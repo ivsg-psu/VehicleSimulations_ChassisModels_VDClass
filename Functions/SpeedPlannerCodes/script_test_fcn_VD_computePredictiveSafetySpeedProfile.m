@@ -3050,7 +3050,7 @@ end
 
 % 1. Define a tight constant-radius curved path
 
-curveRadius = 20.0;
+curveRadius = 200.0;
 
 thetaStart = 0;
 thetaEnd   = pi/2;
@@ -3058,14 +3058,15 @@ thetaEnd   = pi/2;
 numberOfPathPoints = 500;
 
 theta = linspace( ...
-    thetaStart, ...
-    thetaEnd, ...
+   thetaStart, ...
+  thetaEnd, ...
     numberOfPathPoints)';
 
-predictedPath = [
+ predictedPath = [
     curveRadius .* sin(theta), ...
     curveRadius .* (1 - cos(theta))
 ];
+
 
 % 2. Define an obstacle near the end of the curve
 %
@@ -3096,13 +3097,14 @@ boundaryPath = [
     obstacleCenter + 0.5 * obstacleLength * localNormal
 ];
 
+
 % 3. Define planner settings
 
-muValue = 0.6;
+muValue = 2;
 ds = 0.05;
 
-plannerSettings.U_posted   = 10.0;
-plannerSettings.U_initial  = 10.0;
+plannerSettings.U_posted   = 40.0;
+plannerSettings.U_initial  = 40.0;
 plannerSettings.U_terminal = 0.0;
 plannerSettings.lambda     = 0.9;
 plannerSettings.g          = 9.81;
@@ -3467,3 +3469,319 @@ fprintf('Maximum combined acceleration: %.3f m/s^2\n', ...
 
 fprintf('Maximum lateral friction use: %.2f %%\n', ...
     100 * maximumLateralFrictionUse);
+
+
+
+%% BASIC test 13 - Effect of initial speed on curved braking
+%
+% Based on BASIC test 12. The existing predictive safety speed planner
+% is used without changes. For each radius, a straight path with the
+% SAME obstacle station serves as the reference.
+%
+% Important interpretation:
+% - UxDesired is the SAFE speed profile, not the actual vehicle speed.
+% - Only cases allowing the requested speed at the first path station
+%   are compared. Infeasible cases are left NaN (not zero).
+% - BrakingRegion is identified using the same U_backward criterion
+%   as test 12; it need not mean braking all the way from U_initial.
+% - Finite arc length can limit the testable speeds. This test does NOT
+%   establish safe high-speed operation in a 20 m radius curve.
+
+% 1. Settings
+
+muValue = 0.6;
+ds = 0.05;
+radiusValues = [20 40 80];
+speedValues = 5:1:40;
+thetaEnd = pi/2;
+obstacleTheta = 0.90*thetaEnd;
+numberOfPathPoints = 500;
+obstacleLength = 12;
+tolerance = 1e-3;
+
+plannerSettings.U_terminal = 0.0;
+plannerSettings.lambda = 0.9;
+plannerSettings.g = 9.81;
+
+nSpeed = numel(speedValues);
+nRadius = numel(radiusValues);
+
+% Third dimension: 1 = straight; 2 = curve
+brakingRegion = NaN(nSpeed,nRadius,2);
+safeInitialSpeed = NaN(nSpeed,nRadius,2);
+feasibleFromStart = false(nSpeed,nRadius,2);
+obstacleStation = NaN(nSpeed,nRadius,2);
+
+% 2. Geometry sweep
+
+for iRadius = 1:nRadius
+
+    R = radiusValues(iRadius);
+    targetStation = R*obstacleTheta;
+
+    for iGeometry = 1:2
+
+        if iGeometry == 1
+
+            % Straight with the same collision station as the curved case
+            pathDistance = linspace( ...
+                0,R*thetaEnd,numberOfPathPoints)';
+
+            predictedPath = [ ...
+                pathDistance,zeros(size(pathDistance))];
+
+            obstacleCenter = [targetStation,0];
+            localNormal = [0,1];
+
+        else
+
+            theta = linspace( ...
+                0,thetaEnd,numberOfPathPoints)';
+
+            predictedPath = [ ...
+                R*sin(theta), ...
+                R*(1-cos(theta))];
+
+            obstacleCenter = [ ...
+                R*sin(obstacleTheta), ...
+                R*(1-cos(obstacleTheta))];
+
+            localTangent = [ ...
+                cos(obstacleTheta), ...
+                sin(obstacleTheta)];
+
+            localNormal = [ ...
+                -localTangent(2), ...
+                 localTangent(1)];
+
+        end
+
+        boundaryPath = [ ...
+            obstacleCenter-0.5*obstacleLength*localNormal;
+            obstacleCenter+0.5*obstacleLength*localNormal];
+
+        % 3. Speed sweep
+
+        for iSpeed = 1:nSpeed
+
+            requestedSpeed = speedValues(iSpeed);
+
+            plannerSettings.U_posted = requestedSpeed;
+            plannerSettings.U_initial = requestedSpeed;
+
+            [UxDesired,road,intersectionPoints,sCollision,~,~, ...
+             speedProfileData] = ...
+                fcn_VD_computePredictiveSafetySpeedProfile( ...
+                    predictedPath, ...
+                    boundaryPath, ...
+                    muValue, ...
+                    plannerSettings, ...
+                    ds, ...
+                    []);
+
+            assert(size(intersectionPoints,1)==1, ...
+                'Test 13: expected one obstacle intersection.');
+
+            assert(abs(UxDesired(end))<1e-6, ...
+                'Test 13: safe profile must end at zero speed.');
+
+            assert(abs(sCollision-targetStation)<2*ds, ...
+                ['Test 13: obstacle station differs ', ...
+                 'from the intended value.']);
+
+            obstacleStation(iSpeed,iRadius,iGeometry) = sCollision;
+
+            safeInitialSpeed(iSpeed,iRadius,iGeometry) = ...
+                UxDesired(1);
+
+            % Do NOT interpret a capped safe initial speed as stopping
+            % from the requested speed.
+
+            if UxDesired(1)<requestedSpeed-tolerance
+                continue;
+            end
+
+            feasibleFromStart(iSpeed,iRadius,iGeometry) = true;
+
+            % Same obstacle-related braking-region definition as test 12
+            nonObstacleSpeedLimit = min( ...
+                speedProfileData.U_forward, ...
+                speedProfileData.U_corner);
+
+            brakingIndex = find( ...
+                speedProfileData.U_backward < ...
+                nonObstacleSpeedLimit-tolerance, ...
+                1,'first');
+
+            if ~isempty(brakingIndex)
+
+                brakingRegion(iSpeed,iRadius,iGeometry) = ...
+                    sCollision-road.s(brakingIndex);
+
+            end
+
+        end
+    end
+end
+
+% 4. Results table and comparisons
+
+% Compare only pairs where BOTH scenarios accept the requested start speed.
+
+straightDistance = brakingRegion(:,:,1);
+curvedDistance = brakingRegion(:,:,2);
+
+validPair = feasibleFromStart(:,:,1) & ...
+    feasibleFromStart(:,:,2) & ...
+    isfinite(straightDistance) & ...
+    isfinite(curvedDistance);
+
+deltaDistance = NaN(nSpeed,nRadius);
+
+deltaDistance(validPair) = ...
+    curvedDistance(validPair) - ...
+    straightDistance(validPair);
+
+[requestedSpeedGrid,radiusGrid] = ...
+    ndgrid(speedValues,radiusValues);
+
+results = table( ...
+    requestedSpeedGrid(:), ...
+    radiusGrid(:), ...
+    straightDistance(:), ...
+    curvedDistance(:), ...
+    deltaDistance(:), ...
+    validPair(:), ...
+    'VariableNames', { ...
+        'RequestedSpeed_mps', ...
+        'Radius_m', ...
+        'StraightBrakingRegion_m', ...
+        'CurveBrakingRegion_m', ...
+        'AdditionalBrakingRegion_m', ...
+        'ValidComparison'});
+
+disp(results);
+
+fprintf('\nBASIC test 13 - Initial speed sweep\n');
+
+fprintf('Friction mu = %.2f, lambda = %.2f\n', ...
+    muValue,plannerSettings.lambda);
+
+fprintf('Valid speed-radius comparisons: %d / %d\n', ...
+    nnz(validPair),numel(validPair));
+
+fprintf(['NaN indicates a rejected or unavailable comparison, ', ...
+    'not a zero braking distance.\n']);
+
+% 5. Curved vs straight comparisons at equal obstacle station
+
+figure(30022);
+clf;
+
+tiledlayout(nRadius,1);
+
+for iRadius = 1:nRadius
+
+    nexttile;
+    hold on;
+    grid on;
+    box on;
+
+    valid = validPair(:,iRadius);
+
+    plot( ...
+        speedValues(valid), ...
+        straightDistance(valid,iRadius), ...
+        'o-', ...
+        'LineWidth',1.6, ...
+        'DisplayName','Straight');
+
+    plot( ...
+        speedValues(valid), ...
+        curvedDistance(valid,iRadius), ...
+        's-', ...
+        'LineWidth',1.6, ...
+        'DisplayName','Curve');
+
+    ylabel('Braking region [m]');
+
+    title(sprintf( ...
+        'R = %g m; obstacle station = %.1f m', ...
+        radiusValues(iRadius), ...
+        radiusValues(iRadius)*obstacleTheta));
+
+    legend('Location','best');
+
+end
+
+xlabel('Requested initial speed [m/s]');
+
+sgtitle( ...
+    'BASIC test 13 - Straight vs curved braking region');
+
+% 6. Additional obstacle-related braking-region length
+
+figure(30023);
+clf;
+hold on;
+grid on;
+box on;
+
+for iRadius = 1:nRadius
+
+    plot( ...
+        speedValues, ...
+        deltaDistance(:,iRadius), ...
+        '-o', ...
+        'LineWidth',1.8, ...
+        'MarkerSize',4, ...
+        'DisplayName',sprintf( ...
+            'R = %g m',radiusValues(iRadius)));
+
+end
+
+xlabel('Requested initial speed [m/s]');
+
+ylabel('Curve minus straight braking region [m]');
+
+title( ...
+    'BASIC test 13 - Effect of curvature at equal obstacle station');
+
+yline(0,'k:');
+
+legend('Location','best');
+
+% 7. Initial-speed feasibility report
+
+figure(30024);
+clf;
+hold on;
+grid on;
+box on;
+
+for iRadius = 1:nRadius
+
+    plot( ...
+        speedValues, ...
+        safeInitialSpeed(:,iRadius,2), ...
+        'LineWidth',1.8, ...
+        'DisplayName',sprintf( ...
+            'Curve R = %g m',radiusValues(iRadius)));
+
+end
+
+plot( ...
+    speedValues, ...
+    speedValues, ...
+    'k:', ...
+    'LineWidth',1.3, ...
+    'DisplayName','Requested initial speed');
+
+xlabel('Requested initial speed [m/s]');
+
+ylabel('Safe speed at path start [m/s]');
+
+title( ...
+    'BASIC test 13 - Available safe speed at path start');
+
+legend('Location','northwest');
