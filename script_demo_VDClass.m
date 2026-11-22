@@ -172,10 +172,306 @@
 %   % * Used fcn_VD_forwardReachabilityTreeRK4 as starter
 %
 % (new release)
+%
+% 2026_10_21 by Sean Brennan, sbrennan@psu.edu
+% - In script_test_fcn_VD_derivatives2DOFBicycleModel
+%   % * Wrote the code originally, 
+%   % * Used script_test_fcn_VD_derivativesKinematicBicycleModel as starter
+% - In fcn_VD_derivatives2DOFBicycleModel
+%   % * First write of function, 
+%   % * Using fcn_VD_kinematicBicycleModel as starter
+% - In script_test_fcn_VD_2DOFBicycleModelRK4
+%   % * Used script_test_fcn_VD_kinematicBicycleModelRK4 as starter
+%   % * Copied material over from script_test_fcn_VD_bicycle2dofModel
+% - In fcn_VD_2DOFBicycleModelRK4
+%   % * Used fcn_VD_kinematicBicycleModelRK4 as starter
+%   % * Copied material over from fcn_VD_bicycle2dofModel
+%
+% 2026_10_22 by Sean Brennan, sbrennan@psu.edu
+% - In script_test_fcn_VD_wheelVelocitiesBicycleModel
+%   % * First write of script
+%   % * Used script_test_fcn_VD_2DOFBicycleModelRK4 as starter
+% - In fcn_VD_2DOFBicycleModelRK4
+%   % * Used script_test_fcn_VD_2DOFBicycleModelRK4 as starter
+%   % * Copied material over from fcn_VD_stWheelVelocity
+%
+% 2026_10_28 by Sean Brennan, sbrennan@psu.edu
+% - In script_test_fcn_VD_parkingPlotSolution
+%   % * First write of script
+%   % * Used script_test_fcn_VD_plotStickFigure2DOFBicycleModel as starter
+% - In fcn_VD_parkingPlotSolution
+%   % * Used fcn_VD_plotStickFigure2DOFBicycleModel as starter
+%
+% 2026_10_29 by Sean Brennan, sbrennan@psu.edu
+% - In script_test_fcn_VD_parkingCalcEntryArcExitPaths
+%   % * First write of script
+%   % * Used script_test_fcn_VD_parking+XYPhiToTU as starter
+% - In fcn_VD_parkingCalcEntryArcExitPaths
+%   % * Used fcn_VD_parking+XYPhiToTU as starter
+%
+% 2026_10_30 by Sean Brennan, sbrennan@psu.edu
+% - In script_test_fcn_VD_parkingFillStandardParkingTurnPath
+%   % * First write of script
+%   % * Used script_test_fcn_VD_parkingCalcEntryArcExitPaths as starter
+% - In fcn_VD_parkingFillStandardParkingTurnPath
+%   % * Used fcn_VD_parkingCalcEntry+ArcExitPaths as starter
+% - In script_test_fcn_VD_parkingPlotParkingSpot
+%   % * First write of script
+%   % * Used script_test_fcn_VD_plotStick+Figure2DOFBicycleModel as starter
+% - In fcn_VD_parkingPlotParkingSpot
+%   % * Used fcn_VD_plotSt+ickFigure2DOFBicycleModel as starter
+% - In script_test_fcn_VD_parkingPlotSolution
+%   % * Created test cases for negative parking angles, entry, and exits
+% - In fcn_VD_parkingPlotSolution
+%   % * Modified to allow negative input angles
+% - In fcn_VD_plotStickFigure2DOFBicycleModel
+%   % * Added xyPlottingPoints as an output
+%
+% (new release)
+%
+% 2026_11_04 by Sean Brennan, sbrennan@psu.edu
+% - In script_test_fcn_VD_getStudentVehicle
+%   % * First write of the script
+%   % * Used script_test_fcn_fcn_VDCore_get+StudentID as starter
+% - In fcn_VD_getStudentVehicle
+%   % * First write of the function
+%   % * Used fcn_VDCore_getStudent+ID as starter
+%
+% (new release)
+%
+% 2026_11_04b by Sean Brennan, sbrennan@psu.edu
+% - In fcn_VD_getStudentVehicle
+%   % * Added cornering coefficient values
+%   % * Added 0-60 times
+%
+% (new release)
+%
+% 2026_11_07 by Sean Brennan, sbrennan@psu.edu
+% - In script_test_fcn_VD_fill2DOFBicycleModelStateSpace
+%   % * Wrote the code originally, 
+%   % * Used script_test_fcn_VD_derivativesKinematicBicycleModel as starter
+% - In fcn_VD_fill2DOFBicycleModelStateSpace
+%   % * First write of function, 
+%   % * Using fcn_VD_derivatives2DOFBicycleModel as starter
+% - In script_test_fcn_VD_derivatives2DOFBicycleModelStateSpace
+%   % * Wrote the code originally, 
+%   % * Used script_test_fcn_VD_derivativesKinematicBicycleModel as starter
+% - In fcn_VD_derivatives2DOFBicycleModelStateSpace
+%   % * First write of function, 
+%   % * Using fcn_VD_derivatives2DOFBicycleModel as starter
+%   % * NOT complete yet
+% - In script_test_fcn_VD_processParameters
+%   % * First write of the script
+%   % * Used script_test_fcn_VD_getStudentVehicle as starter
+%   % * NOT complete yet
+% - In fcn_VD_processParameters
+%   % * First write of the function
+%   % * Used fcn_VD_getStudentVehicle as starter
+%
+% (new release)
+%
+% 2026_11_08 by Sean Brennan, sbrennan@psu.edu
+% - In script_test_fcn_VD_parkingGenerateRandomParkingSpot
+%   % * First write of script
+%   % * Used script_test_fcn_VD_parking+CalcEntryArcExitPaths as starter
+% - In fcn_VD_parkingGenerateRandomParkingSpot
+%   % * First write of function
+%   % * Used fcn_VD_parkingCalcEntryArcExitPaths as starter
+%
+% (new release)
+%
+% 2026_11_10 by Sean Brennan, sbrennan@psu.edu
+% - In script_test_fcn_VD_st2dofStateSpace
+%   % * Renamed the function
+%   % * Used to be script_test_fcn_VD_fill2DOFBicycleModelStateSpace
+% - In fcn_VD_st2dofStateSpace
+%   % * Renamed function
+%   % * Used to be fcn_VD_fill2DOFBicycleModelStateSpace
+% - In script_test_fcn_VD_st2dofDerivatives
+%   % * Renamed function
+%   % * Used to be called script_test_fcn_VD_derivatives2DOFBicycleModel
+% - In fcn_VD_st2dofDerivatives
+%   % * Renamed function
+%   % * Used to be called fcn_VD_derivatives2DOFBicycleModel
+% - In script_test_fcn_VD_st2dofDerivatives
+%   % * Renamed function
+%   % * Used to be called script_test_fcn_VD_slipAnglesBicycleModel
+% - In fcn_VD_st2dofSlipAngles
+%   % * Renamed function
+%   % * Used to be called fcn_VD_slipAnglesBicycleModel
+% - In script_test_fcn_VD_st2dofTireForcesLinear
+%   % * First write of script
+%   % * Used script_test_fcn_VD_slipAnglesBicycleModel as starter
+% - In fcn_VD_st2dofTireForcesLinear
+%   % * Renamed function
+%   % * Used to be called fcn_VD_stTireForceLinear
+%   % * Changed inputs and outputs to be column vectors, not row vectors
+% - In script_test_fcn_VD_st2dofTireForcesLinear
+%   % * First write of script
+%   % * Used script_test_fcn_VD_slipAnglesBicycleModel as starter
+% - In fcn_VD_st2dofLateralDynamics
+%   % * Renamed function
+%   % * Used to be called fcn_VD_stLateralDynamics
+%   % * Changed inputs and outputs to be column vectors, not row vectors
+% - In fcn_VD_st2dofWheelVelocities
+%   % * Renamed script for consistency
+%   % * Copied material over from script_test_fcn_VD_wheelVelocitiesBicycleModel
+% - In fcn_VD_st2dofWheelVelocities
+%   % * Renamed function for consistency
+%   % * Copied material over from fcn_VD_wheelVelocitiesBicycleModel
+%
+% 2026_11_11 by Sean Brennan, sbrennan@psu.edu
+% - In fcn_VD_st2dofSlipAngles
+%   % * Updated header to match correct vehicleParameters structure
+%   % * Changed inputs and outputs to 1x2 format, not 2x1
+%   % * Added intermediate variable for debugging, velocityAnglesInRadians
+%   % * Added flagUseLinear optional input to allow linear or nonlinear calculations
+% - In script_test_fcn_VD_st2dofDerivatives
+%   % * Updated test cases to match change in formatting for inputs/outputs
+%   % * Updated test cases to check new flag input
+% - In fcn_VD_plotTimeSlipAngle
+%   % * Added plot handles as output
+%   % * Removed plot clearing
+%   % * Updated figure naming
+% - In script_test_fcn_VD_plotTimeSlipAngle
+%   % * Added test cases to check plot handles
+% - In script_compare_dtSlipAngles_MATvsSIM
+%   % * Renamed script to be consistent with 2DOF testing
+%   % * Updated fcn_VD_dtSlipAngle to new name, fcn_VD_st2dofSlipAngles
+%   % * Updated vehicle variable name to vehicleParameters, for consistency
+% - In script_test_fcn_VD_st2dofTireForcesLinear
+%   % * Added test case to sweep through tire slips
+% - In fcn_VD_st2dofStateSpace
+%   % * Updated header to reflect parameter dependency
+%   % * Fixed -1 error on cornering stiffnesses in matrix
+% - In script_test_fcn_VD_plotTimeLateralTireForce
+%   % * Renamed script
+%   % * Previously named script_test_fcn_VD_plotLateralTireForce
+% - In fcn_VD_plotTimeLateralTireForce
+%   % * Added plot handles as output
+%   % * Removed plot clearing
+%   % * Updated figure naming
+% - In script_test_fcn_VD_plotTimeLateralTireForce
+%   % * Renamed script
+%   % * Previously named script_test_fcn_VD_plotLateralTireForce
+%   % * Added tests for handle outputs
+% - In fcn_VD_st2dofTireForcesLinear
+%   % * Fixed -1 sign error in cornering stiffness 
+%   % * Negative because direction of rotation is negative from tire
+%   %   to slip velocity vector)
+% - In script_compare_dtTireForcesLinear_MATvsSIM
+%   % * First write of script
+%   % * Used script_compare_st2dofSlipAngles_MATvsSIM as starter
+%
+% 2026_11_12 by Sean Brennan, sbrennan@psu.edu
+% - In fcn_VD_body2GlobalCoordinatesDerivatives
+%   % * Fixed bugs in header comment
+% - In script_test_fcn_VD_st2dofDerivatives
+%   % * Updated test cases to finish testing
+% - In fcn_VD_st2dofDerivatives
+%   % * Updated plotting outputs
+% - In script_test_fcn_VD_steeringFillTestCase
+%   % * Wrote the code originally, 
+%   % * Used script_test_fcn_VD_st2dofDerivatives as starter
+% - In fcn_VD_steeringFillTestCase
+%   % * First write of function,
+%   % * Using fcn_VD_derivatives2DOFBicycleModel as starter
+% - In script_test_fcn_VD_steeringApplyRateLimit
+%   % * Wrote the code originally,
+%   % * Used script_test_fcn_VD_st2dofDerivatives as starter
+% - In fcn_VD_steeringApplyRateLimit
+%   % * First write of function,
+%   % * Using fcn_VD_derivatives2DOFBicycleModel as starter
+% - In script_test_fcn_VD_st2dofSimulink
+%   % * First write of function
+%   % * Used script_test_fcn_VD_kinematicBicycleModelSimulink as starter
+% - In fcn_VD_st2dofSimulink
+%   % * First write of function
+%   % * Used fcn_VD_kinematicBicycleModelSimulink as starter
+% - In script_compare_dt2dof_MATvsSIM
+%   % * First write of function
+%   % * Used script_compare_st2dofSlipAngles_MATvsSIM.m as template
+% - In script_test_fcn_VD_steeringFillTestCase
+%   % * Wrote the code originally, 
+%   % * Used script_test_fcn_VD_st2dofDerivatives as starter
+% - In fcn_VD_steeringFillTestCase
+%   % * First write of function,
+%   % * Using fcn_VD_derivatives2DOFBicycleModel as starter
+%
+% 2026_11_13 by Sean Brennan, sbrennan@psu.edu
+% - In fcn_VD_signalAddNoise
+%   % * First write of function,
+%   % * Using fcn_VD_derivatives2DOFBicycleModel as starter
+% - In script_test_fcn_VD_signalAddNoise
+%   % * Wrote the code originally, 
+%   % * Used script_test_fcn_VD_st2dofDerivatives as starter
+%
+% (new release)
+%
+% 2026_11_13 by Sean Brennan, sbrennan@psu.edu
+% - In script_demo_VDClass
+%   % * Did major directory reorganization and renaming
+%   % * Goal is to clearly separate and isolate the different dof models
+% - In fcn_VD_plotTimeLateralVelocity
+%   % * Updated the format to repo standards
+% - In script_test_fcn_VD_plotTimeLateralVelocity
+%   % * Wrote the code originally, 
+%   % * Used script_test_fcn_VD_plotTimeLateralTireForce as starter
+% - In fcn_VD_plotTimeYawRate
+%   % * Updated the format to repo standards
+%   % * Used fcn_VD_plotTimeLateralVelocity as a template
+% - In script_test_fcn_VD_plotTimeYawRate
+%   % * Wrote the code originally, 
+%   % * Used script_test_fcn_VD_plotTimeLateralVelocity as starter
+% - In fcn_VD_plotTimeYaw
+%   % * Updated the format to repo standards
+%   % * Used fcn_VD_plotTimeLateralVelocity as a template
+% - In script_test_fcn_VD_plotTimeYaw
+%   % * Wrote the code originally, 
+%   % * Used script_test_fcn_VD_plotTimeLateralTireForce as starter
+%
+% (new release)
+%
+% 2026_11_13 by Sean Brennan, sbrennan@psu.edu
+% - In script_test_fcn_VD_plotTimeSteeringInputs
+%   % * Wrote the code originally, 
+%   % * Used script_test_fcn_VD_plotTimeLateralTireForce as starter
+% - In fcn_VD_plotTimeSteeringInputs
+%   % * Wrote the code originally
+%   % * Used fcn_VD_plotTimeLateralVelocity as template
+%
+% (new release)
+%
+% 2026_11_14 by Sean Brennan, sbrennan@psu.edu
+% - In script_demo_VDClass
+%   % * Fixed flag_VDCLass_Folders_Initialized bug
+%   % * Major changes to installer code so that it will work offline
+%   %   % - Copied from script_demo_2026Spring
 
 % TO-DO:
-% 2026_09_03 by Sean Brennan, sbrennan@psu.edu
-% - Add items here
+% 2026_11_12 by Sean Brennan, sbrennan@psu.edu
+% - Need to rename the kinematic bicycle functions and folder 
+%   % * Should be st2kinematic, not KinematicBicycle
+% - Need to update the vector inputs/outputs in
+%   % fcn_VD_body2GlobalCoordinatesDerivatives to match column-wise, not
+%   % row-wise format used in all other functions
+% - Need to move / use plotting tools for plotVehicle
+%
+% 2026_11_14 by Sean Brennan, sbrennan@psu.edu
+% - Need to update definitions of state ordering
+%   % * Goal is to be consistent across simulation toolsets
+%   % * States were [X Y yaw] in kinematic, [V U X Y yaw] in 2dof, etc
+%   % * This made mistakes common, where plotting of X for example becomes
+%   %   % plotting of V
+%   % * States are now ordered as:
+%   %   % [X Y Yaw ...  (these 3 are used for kinematics)
+%   %   %  U V yaw ...  (these 3 are used for 2dof and 3dof)
+%   %   %  omegaTireFL omegaTireRL omegaTireRR omegaTireFR (for 7dof - ABS)
+%   %   %  zFL zdotFL zFL zdotFL zFL zdotFL zFL zdotFL (for 15dof - suspension)
+%    %  %
+%   %   %  NOTE: the tires are ordered to follow the quadrant directions in
+%   %   %  ISO coordinates, namely quadrants [1 2 3 4] corresponds to:
+%   %   %  [FrontLeft; RearLeft; RearRight; FrontRight]
 %
 
 
@@ -185,117 +481,33 @@ thisFile = which(st(1).file);
 [filepath,name,ext] = fileparts(thisFile);
 cd(filepath);
 
-%%% START OF STANDARD INSTALLER CODE %%%%%%%%%
 
-%% Clear paths and folders, if needed
+%% START OF STANDARD INSTALLER CODE %%%%%%%%%
+
+%%% Clear paths and folders, if needed
 if 1==1
-    clear flag_Laps_Folders_Initialized
+	clear flag_VDCLass_Folders_Initialized
 end
 
 if 1==0
-    fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+	fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
 end
 
 if 1==0
-    % Resets all paths to factory default
-    restoredefaultpath;
+	% Resets all paths to factory default
+	restoredefaultpath;
 end
 
-%% Install dependencies
-% Define a universal resource locator (URL) pointing to the repos of
-% dependencies to install. Note that DebugTools is always installed
-% automatically, first, even if not listed:
-clear dependencyURLs dependencySubfolders
-ith_repo = 0;
 
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_GeomTools_GeomClassLibrary';
-dependencySubfolders{ith_repo} = {'Functions','Data'};
-
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary';
-dependencySubfolders{ith_repo} = {'Functions','Data'};
-
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass';
-dependencySubfolders{ith_repo} = {'Functions'};
-
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_GeomTools_GeomClassLibrary';
-dependencySubfolders{ith_repo} = {'Functions','Data'};
-
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary';
-dependencySubfolders{ith_repo} = {'Functions','Data'};
-
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass';
-dependencySubfolders{ith_repo} = {'Functions'};
-
-% ith_repo = ith_repo+1;
-% dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_PathTools_GetUserInputPath';
-% dependencySubfolders{ith_repo} = {''};
-%
-% ith_repo = ith_repo+1;
-% dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad';
-% dependencySubfolders{ith_repo} = {'Functions','Data'};
-%
-% ith_repo = ith_repo+1;
-% dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_MapTools_MapGenClassLibrary';
-% dependencySubfolders{ith_repo} = {'Functions','testFixtures','GridMapGen'};
-
-
-
-%% Do we need to set up the work space?
-if ~exist('flag_Laps_Folders_Initialized','var')
-
-    % Clear prior global variable flags
-    clear global FLAG_*
-
-    % Navigate to the Installer directory
-    currentFolder = pwd;
-    cd('Installer');
-    % Create a function handle
-    func_handle = @fcn_DebugTools_autoInstallRepos;
-
-    % Return to the original directory
-    cd(currentFolder);
-
-    % Call the function to do the install
-    func_handle(dependencyURLs, dependencySubfolders, (0), (-1));
-
-    % Add this function's folders to the path
-    this_project_folders = {...
-        'Functions', ...
-        'Data'};
-    fcn_DebugTools_addSubdirectoriesToPath(pwd,this_project_folders)
-
-    flag_Laps_Folders_Initialized = 1;
+% Do we need to set up the work space?
+if ~exist('flag_VDCLass_Folders_Initialized','var') || 0==flag_VDCLass_Folders_Initialized
+	fcn_INTERNAL_setupWorkspace;
+	flag_VDCLass_Folders_Initialized = 1;
+else
+	fprintf(1,'Skipping installs as it appears this was completed previously in this session.\n');
 end
 
-%%% END OF STANDARD INSTALLER CODE %%%%%%%%%
-
-%% Set environment flags for input checking in Laps library
-% These are values to set if we want to check inputs or do debugging
-setenv('MATLABFLAG_VD_FLAG_CHECK_INPUTS','1');
-setenv('MATLABFLAG_VD_FLAG_DO_DEBUG','0');
-
-%% Set environment flags that define the ENU origin
-% This sets the "center" of the ENU coordinate system for all plotting
-% functions
-% Location for Test Track base station
-setenv('MATLABFLAG_PLOTROAD_REFERENCE_LATITUDE','40.86368573');
-setenv('MATLABFLAG_PLOTROAD_REFERENCE_LONGITUDE','-77.83592832');
-setenv('MATLABFLAG_PLOTROAD_REFERENCE_ALTITUDE','344.189');
-
-
-%% Set environment flags for plotting
-% These are values to set if we are forcing image alignment via Lat and Lon
-% shifting, when doing geoplot. This is added because the geoplot images
-% are very, very slightly off at the test track, which is confusing when
-% plotting data
-setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LAT','-0.0000008');
-setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LON','0.0000054');
+%%%% END OF STANDARD INSTALLER CODE %%%%%%%%%
 
 %% Check if repo is ready for release
 if 1==0
@@ -321,8 +533,60 @@ end
 disp('Welcome to the demo code for the Vehicle Dynamics (VD) class library!')
 
 
+%% Vehicle Parameter Entry
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% __      __  _     _      _
+% \ \    / / | |   (_)    | |
+%  \ \  / /__| |__  _  ___| | ___
+%   \ \/ / _ \ '_ \| |/ __| |/ _ \
+%    \  /  __/ | | | | (__| |  __/
+%  ___\/ \___|_| |_|_|\___|_|\___|     _
+% |  __ \                             | |
+% | |__) |_ _ _ __ __ _ _ __ ___   ___| |_ ___ _ __
+% |  ___/ _` | '__/ _` | '_ ` _ \ / _ \ __/ _ \ '__|
+% | |  | (_| | | | (_| | | | | | |  __/ ||  __/ |
+% |_|___\__,_|_|_ \__,_|_| |_| |_|\___|\__\___|_|
+% |  ____|     | |
+% | |__   _ __ | |_ _ __ _   _
+% |  __| | '_ \| __| '__| | | |
+% | |____| | | | |_| |  | |_| |
+% |______|_| |_|\__|_|   \__, |
+%                         __/ |
+%                        |___/
+% See https://patorjk.com/software/taag/#p=display&f=Big&t=Vehicle%0AParameter+%0AEntry&x=none&v=4&h=4&w=80&we=false
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_VD_getStudentVehicle
+figNum = 10003;
+titleString = sprintf('fcn_VD_getStudentVehicle loads vehicle parameters with an optional menu system');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Set input arguments
+vehicleParametersFile = fullfile(pwd,'Data','vehicleParameters_2013ToyotaPriusFour.mat');
+
+%%%%%%%%%%
+% Call the function
+% Set figNum to anything but -1 to enter menu
+figNum = 22;
+vehicleParameters = fcn_VD_getStudentVehicle((vehicleParametersFile), (figNum));
+
+% sgtitle(titleString, 'Interpreter','none');
+
+% Check variable types
+assert(isstruct(vehicleParameters));
+
+% Check variable sizes
+assert(isequal(size(vehicleParameters),[1 1]));
+
+% Check variable values
+% Too many to check
+
+% % Make sure plot opened up
+% assert(isequal(get(gcf,'Number'),figNum));
 
 
+% See also: https://github.com/ivsg-psu/VehicleSimulations_ParameterSets_AveragePassengerVehicleChassisParameters 
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -363,4 +627,263 @@ if  exist(utilities_dir,'dir')
 end
 
 end % Ends fcn_INTERNAL_clearUtilitiesFromPathAndFolders
+
+%% function fcn_INTERNAL_checkForPriorDebugInstall
+function [flag_previousInstallFound, func_handle_addSubdirectoriesToPath, func_handle_autoInstallRepos, func_handle_isThisComputerOnline] = fcn_INTERNAL_checkForPriorDebugInstall
+
+% Initialize default outputs
+flag_previousInstallFound = false;
+func_handle_addSubdirectoriesToPath = [];
+func_handle_autoInstallRepos  = [];
+func_handle_isThisComputerOnline  = [];
+
+% Navigate to the Utilities directory
+utilitiesFolderSearch = fullfile(pwd,'Utilities');
+if exist(utilitiesFolderSearch,'dir')
+	dirCommand = fullfile(utilitiesFolderSearch,'DebugTools*.');
+	debugsInstalled = dir(dirCommand);
+
+	% Were any DebugTools installs found?
+	if ~isempty(debugsInstalled)
+		flag_previousInstallFound = true; % Mark flag that it was found
+		mostRecentDebugInstall = fullfile(debugsInstalled(end).folder,debugsInstalled(end).name,'Functions');
+
+		currentFolder = pwd; % Save the current folder
+
+		cd(mostRecentDebugInstall); % Move into the utilities folder
+
+		% Create a function handles
+		func_handle_addSubdirectoriesToPath = @fcn_DebugTools_addSubdirectoriesToPath;
+		func_handle_autoInstallRepos = @fcn_DebugTools_autoInstallRepos;
+		func_handle_isThisComputerOnline = @fcn_DebugTools_isThisComputerOnline;
+
+		% Return to the root directory
+		cd(currentFolder);
+	end
+end
+end % Ends fcn_INTERNAL_checkForPriorDebugInstall
+
+
+%% function fcn_INTERNAL_checkForAutoinstall
+function [flag_previousInstallFound, func_handle_autoInstallRepos] = fcn_INTERNAL_checkForAutoinstall
+
+flag_previousInstallFound = false;
+
+% Navigate to the Utilities directory
+autoinstallFolderSearch = fullfile(pwd,'Installer');
+if exist(autoinstallFolderSearch,'dir')
+	flag_previousInstallFound = true;% Set flag to indicate it was found
+	currentFolder = pwd; % Save the current folder
+	cd(autoinstallFolderSearch); % Move into the Installer folder
+	func_handle_autoInstallRepos = @fcn_DebugTools_autoInstallRepos; % Create function handle
+	cd(currentFolder); % Return to the root directory
+end
+end % fcn_INTERNAL_checkForAutoinstall
+
+%% fcn_INTERNAL_setupWorkspace
+function fcn_INTERNAL_setupWorkspace 
+
+%% Install dependencies
+
+% Define a universal resource locator (URL) pointing to the repos of
+% dependencies to install. Note that DebugTools is always installed
+% automatically, first, even if not listed:
+ith_repo = 0;
+
+ith_repo = ith_repo+1;
+dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary';
+dependencySubfolders{ith_repo} = {'Functions','Data'};
+dependencyInstallRootName{ith_repo} = 'PathClass';
+dependencySubdependencyRootNames{ith_repo} = {}; 
+
+ith_repo = ith_repo+1;
+dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_PathTools_GetUserInputPath';
+dependencySubfolders{ith_repo} = {''};
+dependencyInstallRootName{ith_repo} = 'GetUserInputPath';
+dependencySubdependencyRootNames{ith_repo} = {}; 
+
+ith_repo = ith_repo+1;
+dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/Classes_Grading_PrepareSubmission';
+dependencySubfolders{ith_repo} = {''};
+dependencyInstallRootName{ith_repo} = 'PrepareSubmission';
+dependencySubdependencyRootNames{ith_repo} = {}; 
+
+ith_repo = ith_repo+1;
+dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_GeomTools_GeomClassLibrary';
+dependencySubfolders{ith_repo} = {'Functions','Data'};
+dependencyInstallRootName{ith_repo} = 'GeometryClass';
+dependencySubdependencyRootNames{ith_repo} = {}; 
+
+ith_repo = ith_repo+1;
+dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass';
+dependencySubfolders{ith_repo} = {'Functions'};
+dependencyInstallRootName{ith_repo} = 'GPSClass';
+dependencySubdependencyRootNames{ith_repo} = {}; 
+
+ith_repo = ith_repo+1;
+dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/VehicleSimulations_ChassisModels_VDClass';
+dependencySubfolders{ith_repo} = {'Functions','Data'};
+dependencyInstallRootName{ith_repo} = 'VDClass';
+dependencySubdependencyRootNames{ith_repo} = {}; 
+
+ith_repo = ith_repo+1;
+dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad';
+dependencySubfolders{ith_repo} = {'Functions','Data'};
+dependencyInstallRootName{ith_repo} = 'PlotRoad';
+dependencySubdependencyRootNames{ith_repo} = {}; 
+
+ith_repo = ith_repo+1;
+dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/VehicleSimulations_VehiclePlotting_PlotTire';
+dependencySubfolders{ith_repo} = {'Functions','Data'};
+dependencyInstallRootName{ith_repo} = 'PlotTire';
+dependencySubdependencyRootNames{ith_repo} = {}; %#ok<NASGU>
+
+% Check if prior installs exist
+[flag_previousDebugFound, func_handle_addSubdirectoriesToPath, func_handle_autoInstallReposDebug, func_handle_isThisComputerOnline] = fcn_INTERNAL_checkForPriorDebugInstall;
+[flag_previousAutoinstallFound, func_handle_autoInstallReposAutoinstall] = fcn_INTERNAL_checkForAutoinstall;
+
+if ~flag_previousDebugFound && ~flag_previousAutoinstallFound
+	error('Installers are missing. Irrecoverable error!');
+else
+	% Decide which autoInstaller to use, defaulting to the most recent
+	% one
+	if flag_previousDebugFound
+		func_handle_autoInstallRepos = func_handle_autoInstallReposDebug;
+	else
+		func_handle_autoInstallRepos = func_handle_autoInstallReposAutoinstall;
+	end
+end
+
+% Check if online?
+if flag_previousDebugFound
+	flag_isOnline = func_handle_isThisComputerOnline();
+else
+	flag_isOnline = true; % Default to assuming online
+end
+
+% If computer is onffline, install folders manually
+if ~flag_isOnline
+	fprintf(1,'This computer appears to be offline. The code will be run with libraries that are already installed. However, any updates to these libraries including bug fixes may be missed. Use code with caution!\n');
+	fprintf(1,'Press any key to continue.\n');
+	% pause;
+
+	if ~flag_previousDebugFound
+		error('Computer appears offline and no prior installs found of debug folders. A prior install of this folder is needed to proceed. Quitting.');
+	end
+	pathToSearch = fullfile(pwd,'Utilities');
+	subfolders = dir(pathToSearch);
+	subfolders = subfolders([subfolders.isdir]);
+	namedSubfolders = subfolders(~ismember({subfolders.name},{'.','..'}));
+	existingFolderNameList = {namedSubfolders.name}';
+
+	dependencyInstallRootName = [{'DebugTools'},dependencyInstallRootName(:)']';
+	dependencySubfolders      = [{{'Functions','Data'}},dependencySubfolders(:)']';
+	% Add each locally available dependency to the MATLAB path
+	for ith_repo = 1:length(dependencyInstallRootName)
+		thisRootName = dependencyInstallRootName{ith_repo};
+
+		if ~contains(existingFolderNameList,thisRootName)
+			error('A required dependency, named %.s, was not found among the packages already installed in the Utilities folder. A prior install of this folder is needed to proceed. Quitting.',thisRootName);
+		else
+			folderIndexToAdd = find(contains(existingFolderNameList,thisRootName),1);
+		end
+
+		fprintf(1,'\tAdding already installed library to the path: %s\n',namedSubfolders(folderIndexToAdd).name);
+		thisFolderRoot = fullfile(namedSubfolders(folderIndexToAdd).folder,namedSubfolders(folderIndexToAdd).name);
+		func_handle_addSubdirectoriesToPath(thisFolderRoot,dependencySubfolders{ith_repo});
+	end
+
+else
+	% Clear prior global variable flags
+	clear global FLAG_*
+
+	% Call the function to do the install
+	func_handle_autoInstallRepos(dependencyURLs, dependencySubfolders, (0), (-1));
+end
+
+% Add this function's folders to the path
+this_project_folders = {...
+	'Functions','Data', 'Assignments', 'Submissions'};
+fprintf(1,'\tAdding this project folders to the path: \n');
+for ith_folder = 1:length(this_project_folders)
+	thisFolder = this_project_folders{ith_folder};
+	fprintf(1,'\t\tAdding subfolder: %s\n',thisFolder);
+end
+fcn_DebugTools_addSubdirectoriesToPath(pwd,this_project_folders)
+
+
+%% Set environment flags for input checking in VD2026 library
+% These are values to set if we want to check inputs or do debugging
+setenv('MATLABFLAG_VD2026_FLAG_CHECK_INPUTS','1');
+setenv('MATLABFLAG_VD2026_FLAG_DO_DEBUG','0');
+
+%% Set environment flags that define the ENU origin
+% This sets the "center" of the ENU coordinate system for all plotting
+% functions
+% Location for Test Track base station
+setenv('MATLABFLAG_PLOTROAD_REFERENCE_LATITUDE','40.86368573');
+setenv('MATLABFLAG_PLOTROAD_REFERENCE_LONGITUDE','-77.83592832');
+setenv('MATLABFLAG_PLOTROAD_REFERENCE_ALTITUDE','344.189');
+
+
+%% Set environment flags for plotting
+% These are values to set if we are forcing image alignment via Lat and Lon
+% shifting, when doing geoplot. This is added because the geoplot images
+% are very, very slightly off at the test track, which is confusing when
+% plotting data
+setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LAT','-0.0000008');
+setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LON','0.0000054');
+
+%% Set up warnings
+thisVersion = version('-release');
+thisVersionYear = str2double(thisVersion(1:4));
+
+% Confirm that this is 2025b
+if ~strcmpi(thisVersion,'2025b')
+
+	% Save current backtrace state, turn it off, issue the warning, then restore
+	saved = warning("query","backtrace");
+	warning("off","backtrace");
+	if thisVersionYear<2025
+		warning('Expected release versions 2025a or 2025b, but found older release %s instead.',thisVersion);
+		fcn_DebugTools_cprintf('*red','Many errors may be introduced by using an older MATLAB version.\n Students using out-of-date versions are far more likely to face additional challenges in completing assignments.\n');
+	else
+		warning('Expected release versions 2025a or 2025b, but found newer release %s instead.',thisVersion);
+		fcn_DebugTools_cprintf('*red','Newer versions have not been tested yet but should work.\nStudents are asked to report any code discrepancies so that the code can remain up-to-date!.\n');
+	end
+	warning(saved);
+	fprintf(1,'Press any key to continue.\n');
+	pause;
+end
+
+thisPath = pwd;
+
+% Confirm that path contains no spaces
+if contains(thisPath,' ')
+	warning('A space character was found in the working path: %s. Spaces in file names and paths can cause evaluation errors in some of the functions within this code set.',thisPath);
+	fcn_DebugTools_cprintf('*red','Please consider installing the code into a folder that has no spaces.');
+	fprintf(1,'Press any key to continue.\n');
+	pause;
+end
+
+% Confirm that path contains no minus signs
+if contains(thisPath,'-')
+	warning('A minus character was found in the working path: %s. Minus signs in file names and paths will cause evaluation errors in some of the functions within this code set.',thisPath);
+	fcn_DebugTools_cprintf('*red','Please re-install the code into a folder that has no minus signs in the path name.');
+	fprintf(1,'Press any key to continue.\n');
+	pause;
+end
+
+
+%% Create Submissions folder
+if ~exist(fullfile(pwd,'Submissions'),'dir')
+	mkdir('Submissions');
+end
+
+%% Create StudentWork folder
+if ~exist(fullfile(pwd,'StudentWork'),'dir')
+	mkdir('StudentWork');
+end
+
+end % Ends fcn_INTERNAL_setupWorkspace
 
