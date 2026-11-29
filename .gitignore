@@ -33,3 +33,13 @@ octave-workspace
 
 # Utilities
 Utilities/
+
+# Class repos: student work is never committed
+Submissions/
+StudentWork/
+
+# Large data, backed up internally, never committed
+LargeData/
+
+# Office lock files
+~$*
