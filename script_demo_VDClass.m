@@ -12,6 +12,8 @@
 %
 % This script was written by S. Brennan using code from Satya
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: main demo v1.2 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -447,6 +449,35 @@
 %   % * Fixed flag_VDCLass_Folders_Initialized bug
 %   % * Major changes to installer code so that it will work offline
 %   %   % - Copied from script_demo_2026Spring
+%
+% 2026_11_29 by Sean Brennan, sbrennan@psu.edu
+% - In script_demo_VDClass
+%   % * Moved to IVSG template v1.1: settings this repo changes are in
+%   %   % the "EDIT HERE" sections near the top; the install code is the
+%   %   % verbatim "IVSG BOOTSTRAP" block at the end of this file, which
+%   %   % also lists the dependencies before installing
+%   % * Removed VDClass from its own dependency list. The demo installed
+%   %   % a released copy of this repo into Utilities, so every fcn_VD_
+%   %   % function was on the path twice
+%   % * One short name, VD, for the function prefix, the environment
+%   %   % flags and the folders flag. The demo used to set
+%   %   % MATLABFLAG_VD2026_..., which no function reads (they read
+%   %   % MATLABFLAG_VD_...), and its folders flag was
+%   %   % flag_VDCLass_Folders_Initialized
+%   % * Class repo: Submissions, StudentWork and Assignments are handled
+%   %   % by the FlagClassRepo setting
+%   % * Bootstrap v1.2: in a class repo, Submissions and StudentWork are
+%   %   % created before the path is set, and only the folders listed in
+%   %   % ProjectFolders go on the path (v1.1 also added Assignments and
+%   %   % Submissions, and stopped with an error since this repo has no
+%   %   % Assignments folder)
+% - .gitignore: added Submissions/ and StudentWork/ (student work is
+%   % never committed), LargeData/, and Office lock files
+% - Removed leftover copies: the Laps images in Images, speedTest.m in
+%   % the root folder, the older copy of
+%   % script_VD_reproduceGaoChapter5Figs in PennDOTNIRA, and two of the
+%   % three copies of the trajectory-replanning paper (one is kept in
+%   % Documents)
 
 % TO-DO:
 % 2026_11_12 by Sean Brennan, sbrennan@psu.edu
@@ -473,20 +504,125 @@
 %   %   %  ISO coordinates, namely quadrants [1 2 3 4] corresponds to:
 %   %   %  [FrontLeft; RearLeft; RearRight; FrontRight]
 %
+%
+% 2026_11_29 by Sean Brennan, sbrennan@psu.edu
+% - Deferred (master list: Claude kit, docs/someday.md):
+%   % * Old code under Functions (DEPRECATED, VD_plot/OLD_finished,
+%   %   % VD_plot/OLD_willNotBeImplemented, ComparisonScripts/ToAddFromOld,
+%   %   % DEPRECATED_ and _OLD files) stays for now: it is needed to compare
+%   %   % names with student theses. It is on the MATLAB path
+%   % * 22 fcn_VD_ functions have no test script, mostly in dt7dof_MATLAB
+%   %   % and st5dof_MATLAB
+%   % * Files in Functions that do not follow the fcn_/script_test_
+%   %   % naming (sfcn_, script_compare_, scriptTestParking, ...), and
+%   %   % optional inputs still positional (not Name=Value)
+%   % * Simulink: the per-release model copies (R2018b to R2025b) are
+%   %   % intentional, since students run releases back to 2018; the
+%   %   % template needs rules that allow this
+%   % * Functions/Parking/script_solve_HW4_AutomatedParking is a solution
+%   %   % shared with students on purpose. Rename it as a demo script, or
+%   %   % move its content into this demo script (SD016)
 
 
 %% Make sure we are running out of root directory
 st = dbstack;
 thisFile = which(st(1).file);
-[filepath,name,ext] = fileparts(thisFile);
+[filepath,~,~] = fileparts(thisFile);
 cd(filepath);
+
+%% Settings for this repo (EDIT HERE)
+% Everything a repo changes is in this section. The bootstrap block at the
+% end of this file reads these settings; it must not be edited.
+
+% Short name of this repo, as used in function names (fcn_VD_...)
+% and in its environment flags (MATLABFLAG_VD_...)
+repoSettings.RepoShortName = 'VD';
+
+% The MATLAB release this code is tested on. Users on another release are
+% warned at install.
+repoSettings.ExpectedRelease = '2025b';
+
+% Folders of this repo to add to the MATLAB path
+repoSettings.ProjectFolders = {'Functions','Data'};
+
+% Class repos only: set to true to create the Submissions and StudentWork
+% folders. Folders go on the path only if listed in ProjectFolders above
+% (for example 'Assignments' or 'Submissions')
+repoSettings.FlagClassRepo = true;
+
+% Dependencies: the GitHub repos this repo needs. DebugTools is always
+% installed first, even if not listed. Each dependency takes five lines.
+% This repo must never list itself.
+repoSettings.DependencyURLs = {};
+repoSettings.DependencySubfolders = {};
+repoSettings.DependencyInstallRootNames = {};
+repoSettings.DependencySubdependencyRootNames = {};
+
+ithRepo = length(repoSettings.DependencyURLs) + 1;
+repoSettings.DependencyURLs{ithRepo} = 'https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary';
+repoSettings.DependencySubfolders{ithRepo} = {'Functions','Data'};
+repoSettings.DependencyInstallRootNames{ithRepo} = 'PathClass';
+repoSettings.DependencySubdependencyRootNames{ithRepo} = {}; % Not yet mapped (someday list, SD001)
+
+ithRepo = length(repoSettings.DependencyURLs) + 1;
+repoSettings.DependencyURLs{ithRepo} = 'https://github.com/ivsg-psu/PathPlanning_PathTools_GetUserInputPath';
+repoSettings.DependencySubfolders{ithRepo} = {''};
+repoSettings.DependencyInstallRootNames{ithRepo} = 'GetUserInputPath';
+repoSettings.DependencySubdependencyRootNames{ithRepo} = {}; % Not yet mapped (someday list, SD001)
+
+ithRepo = length(repoSettings.DependencyURLs) + 1;
+repoSettings.DependencyURLs{ithRepo} = 'https://github.com/ivsg-psu/Classes_Grading_PrepareSubmission';
+repoSettings.DependencySubfolders{ithRepo} = {''};
+repoSettings.DependencyInstallRootNames{ithRepo} = 'PrepareSubmission';
+repoSettings.DependencySubdependencyRootNames{ithRepo} = {}; % Not yet mapped (someday list, SD001)
+
+ithRepo = length(repoSettings.DependencyURLs) + 1;
+repoSettings.DependencyURLs{ithRepo} = 'https://github.com/ivsg-psu/PathPlanning_GeomTools_GeomClassLibrary';
+repoSettings.DependencySubfolders{ithRepo} = {'Functions','Data'};
+repoSettings.DependencyInstallRootNames{ithRepo} = 'GeometryClass';
+repoSettings.DependencySubdependencyRootNames{ithRepo} = {}; % Not yet mapped (someday list, SD001)
+
+ithRepo = length(repoSettings.DependencyURLs) + 1;
+repoSettings.DependencyURLs{ithRepo} = 'https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass';
+repoSettings.DependencySubfolders{ithRepo} = {'Functions'};
+repoSettings.DependencyInstallRootNames{ithRepo} = 'GPSClass';
+repoSettings.DependencySubdependencyRootNames{ithRepo} = {}; % Not yet mapped (someday list, SD001)
+
+ithRepo = length(repoSettings.DependencyURLs) + 1;
+repoSettings.DependencyURLs{ithRepo} = 'https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad';
+repoSettings.DependencySubfolders{ithRepo} = {'Functions','Data'};
+repoSettings.DependencyInstallRootNames{ithRepo} = 'PlotRoad';
+repoSettings.DependencySubdependencyRootNames{ithRepo} = {}; % Not yet mapped (someday list, SD001)
+
+ithRepo = length(repoSettings.DependencyURLs) + 1;
+repoSettings.DependencyURLs{ithRepo} = 'https://github.com/ivsg-psu/VehicleSimulations_VehiclePlotting_PlotTire';
+repoSettings.DependencySubfolders{ithRepo} = {'Functions','Data'};
+repoSettings.DependencyInstallRootNames{ithRepo} = 'PlotTire';
+repoSettings.DependencySubdependencyRootNames{ithRepo} = {}; % Not yet mapped (someday list, SD001)
+
+
+%% Settings for installed libraries (EDIT HERE)
+% PlotRoad settings, switched on because this repo plots with PlotRoad.
+
+% PlotRoad: the "center" of the ENU coordinate system for all plotting
+% functions (here, the Test Track base station)
+setenv('MATLABFLAG_PLOTROAD_REFERENCE_LATITUDE','40.86368573');
+setenv('MATLABFLAG_PLOTROAD_REFERENCE_LONGITUDE','-77.83592832');
+setenv('MATLABFLAG_PLOTROAD_REFERENCE_ALTITUDE','344.189');
+
+% PlotRoad: shifts in latitude and longitude that align MATLAB's geoplot
+% images with true positions (the images are very slightly off at the
+% Test Track)
+setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LAT','-0.0000008');
+setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LON','0.0000054');
 
 
 %% START OF STANDARD INSTALLER CODE %%%%%%%%%
+% Only the two flag names below carry the repo's short name.
 
 %%% Clear paths and folders, if needed
 if 1==1
-	clear flag_VDCLass_Folders_Initialized
+	clear flag_VD_Folders_Initialized
 end
 
 if 1==0
@@ -500,19 +636,21 @@ end
 
 
 % Do we need to set up the work space?
-if ~exist('flag_VDCLass_Folders_Initialized','var') || 0==flag_VDCLass_Folders_Initialized
-	fcn_INTERNAL_setupWorkspace;
-	flag_VDCLass_Folders_Initialized = 1;
+if ~exist('flag_VD_Folders_Initialized','var') || 0==flag_VD_Folders_Initialized
+	fcn_INTERNAL_setupWorkspace(repoSettings);
+	flag_VD_Folders_Initialized = 1;
 else
 	fprintf(1,'Skipping installs as it appears this was completed previously in this session.\n');
 end
 
 %%%% END OF STANDARD INSTALLER CODE %%%%%%%%%
 
+
 %% Check if repo is ready for release
+% Slow: runs every test script in the repo. Use before a release only.
 if 1==0
 	figNum = 999999;
-	repoShortName = '_VD_';
+	repoShortName = ['_' repoSettings.RepoShortName '_'];
 	fcn_DebugTools_testRepoForRelease(repoShortName, (figNum));
 end
 
@@ -588,6 +726,7 @@ assert(isequal(size(vehicleParameters),[1 1]));
 
 % See also: https://github.com/ivsg-psu/VehicleSimulations_ParameterSets_AveragePassengerVehicleChassisParameters 
 
+
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______                _   _
@@ -600,6 +739,12 @@ assert(isequal(size(vehicleParameters),[1 1]));
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
+%% IVSG BOOTSTRAP v1.2 (2026-11-29) BEGIN %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Copy this block verbatim from Errata_MATLAB_Templates. Do not edit it:
+% everything a repo changes is in "Settings for this repo (EDIT HERE)" at
+% the top of this file. A newer version of this block is copied over the
+% whole block, from BEGIN to END.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% function fcn_INTERNAL_clearUtilitiesFromPathAndFolders
 function fcn_INTERNAL_clearUtilitiesFromPathAndFolders
@@ -681,62 +826,38 @@ end
 end % fcn_INTERNAL_checkForAutoinstall
 
 %% fcn_INTERNAL_setupWorkspace
-function fcn_INTERNAL_setupWorkspace 
+function fcn_INTERNAL_setupWorkspace(repoSettings)
 
 %% Install dependencies
+% The repos to install are listed in repoSettings (see "Settings for this
+% repo (EDIT HERE)" at the top of the demo script). Note that DebugTools
+% is always installed automatically, first, even if not listed.
+dependencyURLs = repoSettings.DependencyURLs;
+dependencySubfolders = repoSettings.DependencySubfolders;
+dependencyInstallRootName = repoSettings.DependencyInstallRootNames;
+dependencySubdependencyRootNames = repoSettings.DependencySubdependencyRootNames;
 
-% Define a universal resource locator (URL) pointing to the repos of
-% dependencies to install. Note that DebugTools is always installed
-% automatically, first, even if not listed:
-ith_repo = 0;
+% Collect all the dependencies together in one list, and print them
+directDependencies = {};
+indirectDependencies = {};
+for jth_repo = 1:length(dependencyURLs)
+	directDependencies = unique([directDependencies; dependencyInstallRootName{jth_repo}], 'stable');
+	indirectDependencies = unique([indirectDependencies; dependencySubdependencyRootNames{jth_repo}(:)], 'stable');
+end
+indirectDependencies = unique([indirectDependencies; directDependencies]);
 
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary';
-dependencySubfolders{ith_repo} = {'Functions','Data'};
-dependencyInstallRootName{ith_repo} = 'PathClass';
-dependencySubdependencyRootNames{ith_repo} = {}; 
-
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_PathTools_GetUserInputPath';
-dependencySubfolders{ith_repo} = {''};
-dependencyInstallRootName{ith_repo} = 'GetUserInputPath';
-dependencySubdependencyRootNames{ith_repo} = {}; 
-
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/Classes_Grading_PrepareSubmission';
-dependencySubfolders{ith_repo} = {''};
-dependencyInstallRootName{ith_repo} = 'PrepareSubmission';
-dependencySubdependencyRootNames{ith_repo} = {}; 
-
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_GeomTools_GeomClassLibrary';
-dependencySubfolders{ith_repo} = {'Functions','Data'};
-dependencyInstallRootName{ith_repo} = 'GeometryClass';
-dependencySubdependencyRootNames{ith_repo} = {}; 
-
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass';
-dependencySubfolders{ith_repo} = {'Functions'};
-dependencyInstallRootName{ith_repo} = 'GPSClass';
-dependencySubdependencyRootNames{ith_repo} = {}; 
-
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/VehicleSimulations_ChassisModels_VDClass';
-dependencySubfolders{ith_repo} = {'Functions','Data'};
-dependencyInstallRootName{ith_repo} = 'VDClass';
-dependencySubdependencyRootNames{ith_repo} = {}; 
-
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad';
-dependencySubfolders{ith_repo} = {'Functions','Data'};
-dependencyInstallRootName{ith_repo} = 'PlotRoad';
-dependencySubdependencyRootNames{ith_repo} = {}; 
-
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/VehicleSimulations_VehiclePlotting_PlotTire';
-dependencySubfolders{ith_repo} = {'Functions','Data'};
-dependencyInstallRootName{ith_repo} = 'PlotTire';
-dependencySubdependencyRootNames{ith_repo} = {}; %#ok<NASGU>
+fprintf(1,'This %s repo has the following direct dependencies:\n',repoSettings.RepoShortName);
+if isempty(directDependencies)
+	fprintf(1,'\t(none besides DebugTools)\n');
+else
+	fprintf(1,'\t%s\n', directDependencies{:});
+end
+fprintf(1,'This %s repo has the following indirect dependencies:\n',repoSettings.RepoShortName);
+if isempty(indirectDependencies)
+	fprintf(1,'\t(none besides DebugTools)\n');
+else
+	fprintf(1,'\t%s\n', indirectDependencies{:});
+end
 
 % Check if prior installs exist
 [flag_previousDebugFound, func_handle_addSubdirectoriesToPath, func_handle_autoInstallReposDebug, func_handle_isThisComputerOnline] = fcn_INTERNAL_checkForPriorDebugInstall;
@@ -761,9 +882,9 @@ else
 	flag_isOnline = true; % Default to assuming online
 end
 
-% If computer is onffline, install folders manually
+% If computer is offline, install folders manually
 if ~flag_isOnline
-	fprintf(1,'This computer appears to be offline. The code will be run with libraries that are already installed. However, any updates to these libraries including bug fixes may be missed. Use code with caution!\n');
+	fprintf(1,'This computer appears to be offline. The code will be run with libraries that are already installed. However, any updates to these libraries including bug fixes may be missed. Use code with caution.\n');
 	fprintf(1,'Press any key to continue.\n');
 	% pause;
 
@@ -782,8 +903,8 @@ if ~flag_isOnline
 	for ith_repo = 1:length(dependencyInstallRootName)
 		thisRootName = dependencyInstallRootName{ith_repo};
 
-		if ~contains(existingFolderNameList,thisRootName)
-			error('A required dependency, named %.s, was not found among the packages already installed in the Utilities folder. A prior install of this folder is needed to proceed. Quitting.',thisRootName);
+		if ~any(contains(existingFolderNameList,thisRootName))
+			error('A required dependency, named %s, was not found among the packages already installed in the Utilities folder. A prior install of this folder is needed to proceed. Quitting.',thisRootName);
 		else
 			folderIndexToAdd = find(contains(existingFolderNameList,thisRootName),1);
 		end
@@ -801,9 +922,20 @@ else
 	func_handle_autoInstallRepos(dependencyURLs, dependencySubfolders, (0), (-1));
 end
 
-% Add this function's folders to the path
-this_project_folders = {...
-	'Functions','Data', 'Assignments', 'Submissions'};
+%% Class repos only: create the Submissions and StudentWork folders
+% Done before the path is set, so that Submissions exists when it is added
+if repoSettings.FlagClassRepo
+	if ~exist(fullfile(pwd,'Submissions'),'dir')
+		mkdir('Submissions');
+	end
+	if ~exist(fullfile(pwd,'StudentWork'),'dir')
+		mkdir('StudentWork');
+	end
+end
+
+% Add this repo's folders to the path. ProjectFolders is the only list of
+% folders put on the path, including class folders such as Assignments
+this_project_folders = repoSettings.ProjectFolders;
 fprintf(1,'\tAdding this project folders to the path: \n');
 for ith_folder = 1:length(this_project_folders)
 	thisFolder = this_project_folders{ith_folder};
@@ -812,44 +944,31 @@ end
 fcn_DebugTools_addSubdirectoriesToPath(pwd,this_project_folders)
 
 
-%% Set environment flags for input checking in VD2026 library
+%% Set environment flags for input checking in this library
 % These are values to set if we want to check inputs or do debugging
-setenv('MATLABFLAG_VD2026_FLAG_CHECK_INPUTS','1');
-setenv('MATLABFLAG_VD2026_FLAG_DO_DEBUG','0');
+upperName = upper(repoSettings.RepoShortName);
+setenv(sprintf('MATLABFLAG_%s_FLAG_CHECK_INPUTS',upperName),'1');
+setenv(sprintf('MATLABFLAG_%s_FLAG_DO_DEBUG',upperName),'0');
 
-%% Set environment flags that define the ENU origin
-% This sets the "center" of the ENU coordinate system for all plotting
-% functions
-% Location for Test Track base station
-setenv('MATLABFLAG_PLOTROAD_REFERENCE_LATITUDE','40.86368573');
-setenv('MATLABFLAG_PLOTROAD_REFERENCE_LONGITUDE','-77.83592832');
-setenv('MATLABFLAG_PLOTROAD_REFERENCE_ALTITUDE','344.189');
-
-
-%% Set environment flags for plotting
-% These are values to set if we are forcing image alignment via Lat and Lon
-% shifting, when doing geoplot. This is added because the geoplot images
-% are very, very slightly off at the test track, which is confusing when
-% plotting data
-setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LAT','-0.0000008');
-setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LON','0.0000054');
 
 %% Set up warnings
 thisVersion = version('-release');
 thisVersionYear = str2double(thisVersion(1:4));
+expectedRelease = repoSettings.ExpectedRelease;
+expectedYear = str2double(expectedRelease(1:4));
 
-% Confirm that this is 2025b
-if ~strcmpi(thisVersion,'2025b')
+% Confirm that this is the expected release
+if ~strcmpi(thisVersion,expectedRelease)
 
 	% Save current backtrace state, turn it off, issue the warning, then restore
 	saved = warning("query","backtrace");
 	warning("off","backtrace");
-	if thisVersionYear<2025
-		warning('Expected release versions 2025a or 2025b, but found older release %s instead.',thisVersion);
-		fcn_DebugTools_cprintf('*red','Many errors may be introduced by using an older MATLAB version.\n Students using out-of-date versions are far more likely to face additional challenges in completing assignments.\n');
+	if thisVersionYear<expectedYear
+		warning('Expected MATLAB release %s, but found older release %s instead.',expectedRelease,thisVersion);
+		fcn_DebugTools_cprintf('*red','Many errors may be introduced by using an older MATLAB version.\n Users of out-of-date versions are far more likely to face additional challenges in running this code.\n');
 	else
-		warning('Expected release versions 2025a or 2025b, but found newer release %s instead.',thisVersion);
-		fcn_DebugTools_cprintf('*red','Newer versions have not been tested yet but should work.\nStudents are asked to report any code discrepancies so that the code can remain up-to-date!.\n');
+		warning('Expected MATLAB release %s, but found release %s instead.',expectedRelease,thisVersion);
+		fcn_DebugTools_cprintf('*red','Other versions have not been tested yet but should work.\nPlease report any code discrepancies so that the code can remain up-to-date!\n');
 	end
 	warning(saved);
 	fprintf(1,'Press any key to continue.\n');
@@ -875,15 +994,6 @@ if contains(thisPath,'-')
 end
 
 
-%% Create Submissions folder
-if ~exist(fullfile(pwd,'Submissions'),'dir')
-	mkdir('Submissions');
-end
-
-%% Create StudentWork folder
-if ~exist(fullfile(pwd,'StudentWork'),'dir')
-	mkdir('StudentWork');
-end
-
 end % Ends fcn_INTERNAL_setupWorkspace
 
+%% IVSG BOOTSTRAP v1.2 (2026-11-29) END %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
