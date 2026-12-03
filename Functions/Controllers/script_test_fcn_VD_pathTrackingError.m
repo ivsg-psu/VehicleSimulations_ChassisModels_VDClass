@@ -9,6 +9,7 @@
 % - In script_test_fcn_VD_pathTrackingError
 %   % * First write (W019, D008). Each section makes its own inputs, so it
 %   %   passes when run alone.
+%   % * trajectoryXY renamed drivenPathXY (README C8, D018, W027).
 
 % TO-DO:
 %
@@ -37,15 +38,15 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: a trajectory 0.3 m left of a straight path
+%% DEMO case: a driven path 0.3 m left of a straight path
 figNum = 10001;
-titleString = sprintf('DEMO case: a trajectory 0.3 m left of a straight path');
+titleString = sprintf('DEMO case: a driven path 0.3 m left of a straight path');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
 
 referencePath = [0 0; 100 0];
-trajectoryXY = [(0:10:90)', 0.3*ones(10,1)];
-[lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError(trajectoryXY, referencePath, FigNum=figNum);
+drivenPathXY = [(0:10:90)', 0.3*ones(10,1)];
+[lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError(drivenPathXY, referencePath, FigNum=figNum);
 
 % Check variable types
 assert(isnumeric(lateralErrors));
@@ -64,7 +65,7 @@ assert(abs(errorSummary.RMS - 0.3) < 1E-12);
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
-%% DEMO case: a trajectory 0.2 m outside the standard corner (left of a right turn)
+%% DEMO case: a driven path 0.2 m outside the standard corner (left of a right turn)
 figNum = 10002;
 titleString = sprintf('DEMO case: 0.2 m outside the standard corner');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
@@ -74,11 +75,11 @@ figure(figNum); clf;
 cornerRadius = pathInfo.CornerRadius;
 % Approach 0.2 m left (+Y), arc 0.2 m farther from the center, exit 0.2 m left (+X)
 arcAngles = linspace(pi/2, 0, 50)';
-trajectoryXY = [ ...
+drivenPathXY = [ ...
 	(0:1:49)', 0.2*ones(50,1); ...
 	[50 -cornerRadius] + (cornerRadius + 0.2)*[cos(arcAngles), sin(arcAngles)]; ...
 	(50 + cornerRadius + 0.2)*ones(49,1), -cornerRadius - (1:49)'];
-[lateralErrors, ~, errorSummary] = fcn_VD_pathTrackingError(trajectoryXY, referencePath, FigNum=figNum);
+[lateralErrors, ~, errorSummary] = fcn_VD_pathTrackingError(drivenPathXY, referencePath, FigNum=figNum);
 
 % Check variable values: 0.2 m left everywhere, to within the sagitta of
 % the path's chords on the arc (0.25^2/(8*7) = 1.1 mm: the polyline cuts
@@ -116,8 +117,8 @@ titleString = sprintf('TEST case: sign and summary');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 referencePath = [0 0; 100 0];
-trajectoryXY = [10 1; 20 -2; 30 0; 40 3];
-[lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError(trajectoryXY, referencePath);
+drivenPathXY = [10 1; 20 -2; 30 0; 40 3];
+[lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError(drivenPathXY, referencePath);
 assert(isequal(lateralErrors, [1; -2; 0; 3]));
 assert(isequal(stations, [10; 20; 30; 40]));
 assert(abs(errorSummary.RMS - sqrt((1+4+0+9)/4)) < 1E-12);
@@ -133,8 +134,8 @@ titleString = sprintf('TEST case: points past the end are not counted');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 referencePath = [0 0; 100 0];
-trajectoryXY = [50 0.5; 105 0; 120 5];
-[~, stations, errorSummary] = fcn_VD_pathTrackingError(trajectoryXY, referencePath);
+drivenPathXY = [50 0.5; 105 0; 120 5];
+[~, stations, errorSummary] = fcn_VD_pathTrackingError(drivenPathXY, referencePath);
 assert(isequal(stations, [50; 100; 100]));
 assert(errorSummary.NumPoints==1);
 assert(abs(errorSummary.RMS - 0.5) < 1E-12);
@@ -145,8 +146,8 @@ titleString = sprintf('TEST case: stations along a bent path');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 referencePath = [0 0; 10 0; 10 -10];
-trajectoryXY = [5 0.1; 10.1 -5];
-[lateralErrors, stations] = fcn_VD_pathTrackingError(trajectoryXY, referencePath);
+drivenPathXY = [5 0.1; 10.1 -5];
+[lateralErrors, stations] = fcn_VD_pathTrackingError(drivenPathXY, referencePath);
 assert(max(abs(stations - [5; 15])) < 1E-12);
 % Second point is 0.1 m to the LEFT of the downward (-Y) segment
 assert(max(abs(lateralErrors - [0.1; 0.1])) < 1E-12);
@@ -157,11 +158,11 @@ titleString = sprintf('TEST case: same distance as fcn_Path_snapPointToPathViaVe
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 referencePath = fcn_VD_fillStandardReferencePath('laneChange', FigNum=-1);
-trajectoryXY = [20 0.4; 75 1.2; 80 2.5; 130 3.0];
-lateralErrors = fcn_VD_pathTrackingError(trajectoryXY, referencePath);
-for ith_point = 1:size(trajectoryXY,1)
-	closestPointPath = fcn_Path_snapPointToPathViaVectors(trajectoryXY(ith_point,:), referencePath, [], -1);
-	assert(abs(abs(lateralErrors(ith_point)) - norm(trajectoryXY(ith_point,:) - closestPointPath)) < 1E-9);
+drivenPathXY = [20 0.4; 75 1.2; 80 2.5; 130 3.0];
+lateralErrors = fcn_VD_pathTrackingError(drivenPathXY, referencePath);
+for ith_point = 1:size(drivenPathXY,1)
+	closestPointPath = fcn_Path_snapPointToPathViaVectors(drivenPathXY(ith_point,:), referencePath, [], -1);
+	assert(abs(abs(lateralErrors(ith_point)) - norm(drivenPathXY(ith_point,:) - closestPointPath)) < 1E-9);
 end
 
 
@@ -214,18 +215,18 @@ figure(figNum);
 close(figNum);
 
 referencePath = fcn_VD_fillStandardReferencePath('laneChange', FigNum=-1);
-trajectoryXY = referencePath(1:4:end,:) + [0 0.1];
+drivenPathXY = referencePath(1:4:end,:) + [0 0.1];
 Niterations = 5;
 
 tic;
 for ith_test = 1:Niterations
-	lateralErrors = fcn_VD_pathTrackingError(trajectoryXY, referencePath, FigNum=[]);
+	lateralErrors = fcn_VD_pathTrackingError(drivenPathXY, referencePath, FigNum=[]);
 end
 slowMethod = toc;
 
 tic;
 for ith_test = 1:Niterations
-	lateralErrors = fcn_VD_pathTrackingError(trajectoryXY, referencePath, FigNum=-1);
+	lateralErrors = fcn_VD_pathTrackingError(drivenPathXY, referencePath, FigNum=-1);
 end
 fastMethod = toc;
 
@@ -233,7 +234,7 @@ fastMethod = toc;
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
-fprintf(1,'Fast mode comparison (%d calls, %d points): normal %.4f s, fast %.4f s\n', Niterations, size(trajectoryXY,1), slowMethod, fastMethod);
+fprintf(1,'Fast mode comparison (%d calls, %d points): normal %.4f s, fast %.4f s\n', Niterations, size(drivenPathXY,1), slowMethod, fastMethod);
 
 
 %% BUG cases

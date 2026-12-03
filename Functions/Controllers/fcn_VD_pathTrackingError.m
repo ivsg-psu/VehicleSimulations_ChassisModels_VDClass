@@ -1,7 +1,7 @@
-function [lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError(trajectoryXY, referencePath, options)
+function [lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError(drivenPathXY, referencePath, options)
 %% fcn_VD_pathTrackingError
 % How well did a vehicle follow its reference path? For every point of
-% the vehicle's trajectory (normally its CG), this finds the signed
+% the path the vehicle drove (normally its CG), this finds the signed
 % sideways distance to the path, and where along the path that point is
 % (its "station"). It then sums them up as the largest (worst-case) and
 % root-mean-square (RMS) errors. Tracking is judged by the WORST case,
@@ -17,12 +17,13 @@ function [lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError(traj
 % FORMAT:
 %
 %      [lateralErrors, stations, errorSummary] = ...
-%          fcn_VD_pathTrackingError(trajectoryXY, referencePath, (FigNum=...))
+%          fcn_VD_pathTrackingError(drivenPathXY, referencePath, (FigNum=...))
 %
 % INPUTS:
 %
-%      trajectoryXY: an Mx2 matrix of [X Y] points the vehicle drove, in m
-%      (for a closed-loop simulation, stateTrajectory's X and Y columns).
+%      drivenPathXY: an Mx2 matrix of [X Y] points the vehicle drove, in m
+%      (for a closed-loop simulation, stateHistory's X and Y columns). It
+%      has no time column, so it is a path, not a trajectory (README C8).
 %
 %      referencePath: an Nx2 matrix of [X Y] path points, in m, in the
 %      order to be driven (N >= 2), as from
@@ -30,13 +31,13 @@ function [lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError(traj
 %
 %      (OPTIONAL INPUTS, as Name=Value)
 %
-%      FigNum: a figure number for two plots: the trajectory over the path,
+%      FigNum: a figure number for two plots: the driven path over the path,
 %      and the lateral error versus station. -1 skips input checks (fast
 %      mode). Default: [] (no plot).
 %
 % OUTPUTS:
 %
-%      lateralErrors: Mx1 signed distance of each trajectory point from the
+%      lateralErrors: Mx1 signed distance of each driven point from the
 %      path, in m, positive when the point is left of the path.
 %
 %      stations: Mx1 distance along the path, in m, from the path's start
@@ -73,6 +74,9 @@ function [lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError(traj
 %   %   trajectory point, RMS and largest errors, and the plots used to
 %   %   check closed-loop runs.
 %   % * Plot title leads with the worst case (D012).
+%   % * Input trajectoryXY renamed drivenPathXY: it has no time, so it is a
+%   %   path (README C8, VDClass D018, W027). Callers pass it by position,
+%   %   so none change.
 
 % TO-DO:
 %
@@ -80,7 +84,7 @@ function [lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError(traj
 % - (add items here)
 
 arguments
-	trajectoryXY (:,2) double
+	drivenPathXY (:,2) double
 	referencePath (:,2) double
 	options.FigNum = []
 end
@@ -109,10 +113,10 @@ if flag_check_inputs
 	if size(referencePath,1) < 2
 		error('fcn_VD_pathTrackingError:shortPath', 'referencePath needs at least 2 points.');
 	end
-	if isempty(trajectoryXY)
-		error('fcn_VD_pathTrackingError:noTrajectory', 'trajectoryXY needs at least 1 point.');
+	if isempty(drivenPathXY)
+		error('fcn_VD_pathTrackingError:noPoints', 'drivenPathXY needs at least 1 point.');
 	end
-	if any(~isfinite(referencePath(:))) || any(~isfinite(trajectoryXY(:)))
+	if any(~isfinite(referencePath(:))) || any(~isfinite(drivenPathXY(:)))
 		error('fcn_VD_pathTrackingError:notFinite', 'Inputs must be finite numbers.');
 	end
 end
@@ -126,12 +130,12 @@ segmentLengths = sqrt(sum(diff(referencePath).^2, 2));
 stationAtSegmentStart = [0; cumsum(segmentLengths)];
 pathLength = stationAtSegmentStart(end);
 
-numPoints = size(trajectoryXY,1);
+numPoints = size(drivenPathXY,1);
 lateralErrors = zeros(numPoints,1);
 stations = zeros(numPoints,1);
 for ith_point = 1:numPoints
 	[lateralErrors(ith_point), closestPoint, ~, segmentIndex] = ...
-		fcn_VD_pathLateralOffset(trajectoryXY(ith_point,:), referencePath, FigNum=-1);
+		fcn_VD_pathLateralOffset(drivenPathXY(ith_point,:), referencePath, FigNum=-1);
 	stations(ith_point) = stationAtSegmentStart(segmentIndex) ...
 		+ norm(closestPoint - referencePath(segmentIndex,:));
 end
@@ -163,11 +167,11 @@ if flag_do_plots
 	grid(axesHandle, 'on');
 	axis(axesHandle, 'equal');
 	plot(axesHandle, referencePath(:,1), referencePath(:,2), 'k--', 'LineWidth', 1, 'DisplayName', 'Reference path');
-	plot(axesHandle, trajectoryXY(:,1), trajectoryXY(:,2), 'b-', 'LineWidth', 1.5, 'DisplayName', 'Vehicle (CG)');
+	plot(axesHandle, drivenPathXY(:,1), drivenPathXY(:,2), 'b-', 'LineWidth', 1.5, 'DisplayName', 'Vehicle (CG)');
 	xlabel(axesHandle, 'X [m]');
 	ylabel(axesHandle, 'Y [m]');
 	legend(axesHandle, 'Location', 'best');
-	title(axesHandle, 'Trajectory over the reference path');
+	title(axesHandle, 'Driven path over the reference path');
 
 	% Bottom: the sideways error along the path
 	axesHandle = nexttile(tiles);

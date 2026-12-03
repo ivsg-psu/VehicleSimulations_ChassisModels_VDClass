@@ -120,6 +120,8 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 %   %   the path than the sine's middle; the shape is unchanged.
 %   % * Corner speed 6 m/s, not the request's 10 m/s, which needs about
 %   %   1.5 g on a 7 m radius (Sean, 2026-12-03 04:22, Q006 A).
+%   % * Internal stateTrajectory renamed stateHistory (README C8, D018,
+%   %   W027). No change to inputs or outputs.
 
 % TO-DO:
 %
@@ -231,7 +233,7 @@ switch pathName
 		steeringAmplitudeDegrees = guessDegrees;
 		maxIterations = 20;
 		for ith_iteration = 1:maxIterations
-			[finalShift, stateTrajectory] = fcn_INTERNAL_laneChangeShift(steeringAmplitudeDegrees, sinePeriod, sineStartTime, ...
+			[finalShift, stateHistory] = fcn_INTERNAL_laneChangeShift(steeringAmplitudeDegrees, sinePeriod, sineStartTime, ...
 				simulationTimes, deltaT, timeInterval, kinematicParameters);
 			if abs(finalShift - laneWidth) < 1E-12
 				break;
@@ -242,7 +244,7 @@ switch pathName
 			error('fcn_VD_fillStandardReferencePath:noConvergence', ...
 				'The lane change shift did not reach one lane (got %.6f m).', finalShift);
 		end
-		referencePath = stateTrajectory(:,1:2);
+		referencePath = stateHistory(:,1:2);
 
 		pathLabel = sprintf('%s, %g m', pathName, changeLength);
 		standardSpeed = laneChangeSpeed;
@@ -330,15 +332,15 @@ end % Ends main function
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-function [finalShift, stateTrajectory] = fcn_INTERNAL_laneChangeShift(amplitudeDegrees, sinePeriod, sineStartTime, ...
+function [finalShift, stateHistory] = fcn_INTERNAL_laneChangeShift(amplitudeDegrees, sinePeriod, sineStartTime, ...
 	simulationTimes, deltaT, timeInterval, kinematicParameters)
 % Drives the kinematic bicycle with one period of sine steering (zero
 % before and after) and returns the sideways (Y) position at the end.
 % fcn_VD_steeringFillTestCase case 1 is the single-period sine.
 steeringInputsVsTime = fcn_VD_steeringFillTestCase(1, {amplitudeDegrees, sinePeriod, sineStartTime}, simulationTimes, -1);
-stateTrajectory = fcn_VD_kinematicBicycleModelRK4([0 0 0], deltaT, timeInterval, ...
+stateHistory = fcn_VD_kinematicBicycleModelRK4([0 0 0], deltaT, timeInterval, ...
 	steeringInputsVsTime, kinematicParameters, -1);
-finalShift = stateTrajectory(end,2);
+finalShift = stateHistory(end,2);
 end % Ends fcn_INTERNAL_laneChangeShift
 
 function values = fcn_INTERNAL_evenPoints(startValue, endValue, maxSpacing)

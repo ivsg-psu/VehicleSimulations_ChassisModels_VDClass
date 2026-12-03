@@ -19,6 +19,7 @@
 %   % * Steps 6 and 7 (W029): grade a setting on several maneuvers with
 %   %   fcn_VD_evaluateSteeringController, and search gains with
 %   %   fcn_VD_tuneSteeringController. Maneuvers kept under 0.7 g (D023).
+%   % * stateTrajectory renamed stateHistory (README C8, D018, W027).
 
 % TO-DO:
 %
@@ -62,16 +63,16 @@ for ith_controller = 1:size(controllerSettings,1)
 	controllerType = controllerSettings{ith_controller,1};
 	controllerParameters = controllerSettings{ith_controller,2};
 
-	[stateTrajectory, controllerStates, t, steeringUsed] = fcn_VD_st2dofClosedLoopControllerRK4( ...
+	[stateHistory, controllerStates, t, steeringUsed] = fcn_VD_st2dofClosedLoopControllerRK4( ...
 		initialStates, deltaT, [0 endTime], controllerType, referencePath, controllerParameters, ...
 		vehicleParameters, U, MaxLateralError=1);   % stops if the vehicle gets 1 m off the path
 
 	% How well did it track? Score by the WORST error (D012)
-	[lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError(stateTrajectory(:,3:4), referencePath);
+	[lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError(stateHistory(:,3:4), referencePath);
 	fprintf(1, '%-14s worst-case error %.3f m, RMS %.3f m, peak steering %.2f deg\n', controllerType, ...
 		errorSummary.MaxAbs, errorSummary.RMS, max(abs(steeringUsed))*180/pi);
 
-	plot(pathAxes, stateTrajectory(:,3), stateTrajectory(:,4), 'Color', colors(ith_controller,:), 'LineWidth', 1.5, 'DisplayName', controllerType);
+	plot(pathAxes, stateHistory(:,3), stateHistory(:,4), 'Color', colors(ith_controller,:), 'LineWidth', 1.5, 'DisplayName', controllerType);
 	plot(errorAxes, stations, lateralErrors, 'Color', colors(ith_controller,:), 'LineWidth', 1.5, 'DisplayName', ...
 		sprintf('%s (worst %.3f m)', controllerType, errorSummary.MaxAbs));
 end

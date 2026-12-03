@@ -1,4 +1,4 @@
-function [stateTrajectory, controllerStateTrajectory, t, steeringUsed, lateralOffsets] = fcn_VD_st2dofClosedLoopControllerRK4(initialStates, deltaT, timeInterval, controllerType, referencePath, controllerParameters, vehicleParameters, U, options)
+function [stateHistory, controllerStateHistory, t, steeringUsed, lateralOffsets] = fcn_VD_st2dofClosedLoopControllerRK4(initialStates, deltaT, timeInterval, controllerType, referencePath, controllerParameters, vehicleParameters, U, options)
 %% fcn_VD_st2dofClosedLoopControllerRK4
 % Simulates the st2dof (single-track, 2 degree-of-freedom) vehicle driven
 % by a steering controller chosen by NAME from fcn_VD_steeringController,
@@ -15,7 +15,7 @@ function [stateTrajectory, controllerStateTrajectory, t, steeringUsed, lateralOf
 %
 % FORMAT:
 %
-%      [stateTrajectory, controllerStateTrajectory, t, steeringUsed, lateralOffsets] = ...
+%      [stateHistory, controllerStateHistory, t, steeringUsed, lateralOffsets] = ...
 %          fcn_VD_st2dofClosedLoopControllerRK4(initialStates, deltaT, ...
 %          timeInterval, controllerType, referencePath, controllerParameters, ...
 %          vehicleParameters, U, (InitialControllerStates=...), ...
@@ -54,14 +54,14 @@ function [stateTrajectory, controllerStateTrajectory, t, steeringUsed, lateralOf
 %      the path, in m. Default Inf (never). All outputs then end at that
 %      time (see fcn_VD_st2dofClosedLoopRK4).
 %
-%      FigNum: a figure number to plot the path and the trajectory. -1
+%      FigNum: a figure number to plot the reference and driven paths. -1
 %      skips input checks (fast mode). Default: [] (no plot).
 %
 % OUTPUTS:
 %
-%      stateTrajectory: Mx5 vehicle states [V r X Y Phi], one row per t.
+%      stateHistory: Mx5 vehicle states [V r X Y Phi], one row per t.
 %
-%      controllerStateTrajectory: MxN controller states, the ones the
+%      controllerStateHistory: MxN controller states, the ones the
 %      controller used at each time in t (Mx0 if none).
 %
 %      t: Mx1 times, in s.
@@ -92,6 +92,9 @@ function [stateTrajectory, controllerStateTrajectory, t, steeringUsed, lateralOf
 % - In fcn_VD_st2dofClosedLoopControllerRK4
 %   % * First write (W019, D015, D016): controller chosen by name, called
 %   %   once per step (zero-order hold); its states passed step to step.
+%   % * Outputs renamed stateHistory and controllerStateHistory: time is
+%   %   in t, not in them, so they are not trajectories (README C8, VDClass
+%   %   D018, W027). Callers take outputs by position, so none change.
 
 % TO-DO:
 %
@@ -161,8 +164,8 @@ flag_do_plots = ~isempty(options.FigNum) && ~flag_max_speed;
 simulationTimes = (timeInterval(1):deltaT:timeInterval(2))';
 numTimeSteps = length(simulationTimes);
 
-stateTrajectory = nan(numTimeSteps, 5);
-controllerStateTrajectory = nan(numTimeSteps, numControllerStates);
+stateHistory = nan(numTimeSteps, 5);
+controllerStateHistory = nan(numTimeSteps, numControllerStates);
 t = simulationTimes;
 steeringUsed = nan(numTimeSteps, 1);
 lateralOffsets = nan(numTimeSteps, 1);
@@ -172,8 +175,8 @@ currentStates = initialStates;
 currentControllerStates = initialControllerStates;
 for ith_time = 1:numTimeSteps
 	thisTime = simulationTimes(ith_time);
-	stateTrajectory(ith_time,:) = currentStates;
-	controllerStateTrajectory(ith_time,:) = currentControllerStates;
+	stateHistory(ith_time,:) = currentStates;
+	controllerStateHistory(ith_time,:) = currentControllerStates;
 
 	% The controller, once per step: steering to hold, and its next states
 	vehicleState = fcn_VD_st2dofStatesToStruct(currentStates, U, FigNum=-1);
@@ -186,8 +189,8 @@ for ith_time = 1:numTimeSteps
 	if flag_check_error
 		cgError = fcn_VD_pathLateralOffset(currentStates(3:4), referencePath, FigNum=-1);
 		if abs(cgError) > options.MaxLateralError
-			stateTrajectory = stateTrajectory(1:ith_time,:);
-			controllerStateTrajectory = controllerStateTrajectory(1:ith_time,:);
+			stateHistory = stateHistory(1:ith_time,:);
+			controllerStateHistory = controllerStateHistory(1:ith_time,:);
 			t = t(1:ith_time);
 			steeringUsed = steeringUsed(1:ith_time);
 			lateralOffsets = lateralOffsets(1:ith_time);
@@ -211,7 +214,7 @@ if flag_do_plots
 	axesHandle = gca(figHandle);
 	hold(axesHandle, 'on');
 	plot(axesHandle, referencePath(:,1), referencePath(:,2), 'k--', 'LineWidth', 1, 'DisplayName', 'Reference path');
-	hPlot = fcn_VD_plotTrajectory(stateTrajectory(:,3:4), (options.FigNum));
+	hPlot = fcn_VD_plotTrajectory(stateHistory(:,3:4), (options.FigNum));
 	set(hPlot, 'DisplayName', sprintf('st2dof closed loop, %s (MATLAB RK4)', controllerType));
 	legend(axesHandle, 'Location', 'best', 'Interpreter', 'none');
 end
