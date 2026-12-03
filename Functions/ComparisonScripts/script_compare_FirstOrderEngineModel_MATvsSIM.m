@@ -6,6 +6,12 @@
 %
 % 2026_09_02 by Sean Brennan, sbrennan@psu.edu
 % - First write of function
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_FirstOrderEngineModel_MATvsSIM
+%   % * Added the MATLAB vs Simulink assert (fcn_VD_getTestTolerances);
+%   %   before, the script only checked sizes (W037)
+%   % * Comment names the state omegaMotor (README C6; VDCore D110)
 
 
 % TO-DO:
@@ -40,7 +46,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
 
 % Set the simulation time/state arguments
-initialStates = 0; % [Omega] in [rad/sec]
+initialStates = 0; % [omegaMotor] in [rad/sec]
 deltaT = 0.01; % Units are [sec]
 startTime = 0;
 endTime = 4.5;
@@ -94,8 +100,11 @@ assert(size(steeringUsedMATLAB,1)==size(stateTrajectoryMATLAB,1));
 assert(size(steeringUsedMATLAB,1)==size(steeringUsedSimulink,1));
 assert(size(steeringUsedMATLAB,2)==1);
 
-% Check variable values
-% (too complex to check with assertions - check with plots)
+% Check variable values: MATLAB and Simulink must agree (README guideline D2)
+maxDifference = max([max(abs(stateTrajectoryMATLAB - stateTrajectorySimulink), [], 'all'); ...
+	max(abs(steeringUsedMATLAB - steeringUsedSimulink))]);
+fprintf(1,'Max difference MATLAB vs Simulink, state and input: %.3e\n', maxDifference);
+assert(maxDifference < fcn_VD_getTestTolerances('MATLABvsSimulink'));
 
 figure(figNum);
 subplot(4,1,1)

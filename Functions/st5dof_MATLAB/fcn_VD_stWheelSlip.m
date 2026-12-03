@@ -30,6 +30,18 @@ function wheel_slip = fcn_VD_stWheelSlip(U,V,r,wheel_angular_velocity,...
 % This function was written on 2021/08/13 by Satya Prasad
 % Questions or comments? szm888@psu.edu
 
+% REVISION HISTORY:
+%
+% 2021_08_13 by Satya Prasad, szm888@psu.edu
+% - In fcn_VD_stWheelSlip
+%   % * First write of function
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_stWheelSlip
+%   % * Calls fcn_VD_st2dofWheelVelocities (the renamed
+%   %   fcn_VD_stWheelVelocity, which no longer exists), so the function
+%   %   runs again; same wheel velocities (W035)
+
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
 
@@ -76,7 +88,11 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 wheel_slip = nan(2,1); % Initialize a variable
 
-wheel_velocity = fcn_VD_stWheelVelocity(U,V,r,vehicle); % calculate wheel velocities
+% Wheel velocities. fcn_VD_stWheelVelocity was renamed (now
+% fcn_VD_st2dofWheelVelocities, which takes the newer parameter names), so
+% the old a and b are passed under those names (W035, 2026-12-02)
+wheel_velocity = fcn_VD_st2dofWheelVelocities(U,V,r, ...
+    struct('DistancesWheelbase', vehicle.a + vehicle.b, 'DistancesCGFromRearAxle', vehicle.b), -1);
 wheel_longitudinal_velocity = wheel_velocity(:,1).*cos(steering_angle)+...
                               wheel_velocity(:,2).*sin(steering_angle); % velocity of wheel along the wheel direction
 wheel_longitudinal_velocity(0==wheel_longitudinal_velocity) = eps;

@@ -7,6 +7,13 @@
 % - In script_test_fcn_VD_fitTransformationSVD
 %   % * Wrote the code originally, 
 %   % * Using fcn_VD_createTransformMatrix as starter
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_fitTransformationSVD
+%   % * FAST-mode sections no longer call sgtitle(titleString): it
+%   %   used a variable made in an earlier section, so the section
+%   %   failed when run alone (as fcn_DebugTools_testRepoForRelease
+%   %   runs it), and it opened a stray figure. VDCore W065.
 
 % TO-DO:
 %
@@ -137,7 +144,6 @@ weightingArray = [];
 % Call the function
 transformationMatrix = fcn_VD_fitTransformationSVD( sourcePoints, rotated_sourcePoints(:,1:3), (weightingArray), ([]));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(transformationMatrix));
@@ -175,7 +181,6 @@ weightingArray = [];
 % Call the function
 transformationMatrix = fcn_VD_fitTransformationSVD( sourcePoints, rotated_sourcePoints(:,1:3), (weightingArray), (-1));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(transformationMatrix));

@@ -1,0 +1,182 @@
+function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofClosedLoopSimulink(initialStates, deltaT, timeInterval, controllerName, referencePath, controllerParameters, vehicleParameters, U, options)
+%% fcn_VD_st2dofClosedLoopSimulink
+% Simulink twin of fcn_VD_st2dofClosedLoopRK4: simulates the st2dof vehicle
+% with a driver steering controller in the loop, in the Simulink model
+% mdl_VD_st2dofClosedLoop_R<release>_SLX. The model's "Driver Steering
+% Controller" block calls the SAME MATLAB controller function, once per
+% deltaT (through a Zero-Order Hold), and the model uses the ode4 solver
+% (classic Runge-Kutta), so the two versions should agree to round-off.
+%
+% FORMAT:
+%
+%      [stateTrajectory, t, steeringUsed] = ...
+%          fcn_VD_st2dofClosedLoopSimulink(initialStates, deltaT, timeInterval, ...
+%          controllerName, referencePath, controllerParameters, ...
+%          vehicleParameters, U, (FigNum=...))
+%
+% INPUTS:
+%
+%      Same as fcn_VD_st2dofClosedLoopRK4, except:
+%
+%      controllerName: the controller's function NAME as text (for example
+%      'fcn_VD_steeringLookAheadController'), not a function handle,
+%      because a Simulink block parameter cannot hold a handle.
+%
+%      (OPTIONAL INPUTS, as Name=Value)
+%
+%      FigNum: a figure number to plot the path and the trajectory. -1
+%      skips input checks (fast mode). Default: [] (no plot).
+%
+% OUTPUTS:
+%
+%      stateTrajectory: an Nx5 matrix of states [V r X Y Phi].
+%
+%      t: an Nx1 vector of times, in s.
+%
+%      steeringUsed: an Nx1 vector of the steering held over each step,
+%      in rad.
+%
+% DEPENDENCIES:
+%
+%      mdl_VD_st2dofClosedLoop_R2025b_SLX (Simulink),
+%      fcn_VD_st2dofStatesToStruct and the named controller (called by the
+%      model), fcn_VD_plotTrajectory (plots only)
+%
+% EXAMPLES:
+%
+%     See the script: script_compare_st2dofClosedLoop_MATvsSIM
+%
+% This function was written on 2026_12_02 by S. Brennan, drafted with Claude
+% Questions or comments? sbrennan@psu.edu
+
+% REVISION HISTORY:
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofClosedLoopSimulink
+%   % * First write (W019), from fcn_VD_st2dofSimulink.
+%   % * Output stateTrajectory is preallocated with 5 columns (the
+%   %   original preallocates 3 and then fills 5).
+
+% TO-DO:
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu
+% - Only an R2025b model exists so far; older-release copies are made
+%   with Simulink.exportToVersion as in fcn_VD_st2dofSimulink.
+
+arguments
+	initialStates (1,5) double
+	deltaT (1,1) double {mustBePositive}
+	timeInterval (1,2) double
+	controllerName (1,:) char
+	referencePath (:,2) double
+	controllerParameters (1,1) struct
+	vehicleParameters (1,1) struct
+	U (1,1) double
+	options.FigNum = []
+end
+
+%% Debugging and Input checks
+flag_max_speed = isequal(options.FigNum,-1);
+flag_do_debug = 0;
+flag_check_inputs = 1;
+if ~flag_max_speed
+	MATLABFLAG_VD_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_VD_FLAG_CHECK_INPUTS");
+	MATLABFLAG_VD_FLAG_DO_DEBUG = getenv("MATLABFLAG_VD_FLAG_DO_DEBUG");
+	if ~isempty(MATLABFLAG_VD_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_VD_FLAG_DO_DEBUG)
+		flag_do_debug = str2double(MATLABFLAG_VD_FLAG_DO_DEBUG);
+		flag_check_inputs = str2double(MATLABFLAG_VD_FLAG_CHECK_INPUTS);
+	end
+else
+	flag_check_inputs = 0;
+end
+
+if flag_do_debug
+	st = dbstack; %#ok<*UNRCH>
+	fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
+end
+
+if flag_check_inputs
+	if ~exist(controllerName, 'file')
+		error('fcn_VD_st2dofClosedLoopSimulink:noController', 'Controller function not found on the path: %s', controllerName);
+	end
+	if timeInterval(2) <= timeInterval(1)
+		error('fcn_VD_st2dofClosedLoopSimulink:badInterval', 'timeInterval must be [startTime endTime] with endTime > startTime.');
+	end
+end
+
+flag_do_plots = ~isempty(options.FigNum) && ~flag_max_speed;
+
+%% Main code starts here
+startTime = timeInterval(1);
+endTime = timeInterval(2);
+numTimeSteps = length((startTime:deltaT:endTime)');
+
+modelToUse = cat(2, 'mdl_VD_st2dofClosedLoop_R', version('-release'), '_SLX.slx');
+
+% Vehicle parameters for the Simulink blocks, computed exactly as in
+% fcn_VD_st2dofSimulink
+L = vehicleParameters.DistancesWheelbase;
+b = vehicleParameters.DistancesCGFromRearAxle;
+a = L - b;
+m = vehicleParameters.Mass;
+Izz = vehicleParameters.Izz;
+downForce = m*9.81;
+frontDownForce = (b/L)*downForce;
+rearDownForce = (a/L)*downForce;
+parameters = struct;
+parameters.a = a;
+parameters.b = b;
+parameters.Caf = vehicleParameters.TireFrontCorneringCoefficient * frontDownForce;
+parameters.Car = vehicleParameters.TireRearCorneringCoefficient * rearDownForce;
+parameters.m = m;
+parameters.Izz = Izz;
+
+% Variables the model reads (function variables are not seen by Simulink
+% unless passed this way)
+modelWithParameters = Simulink.SimulationInput(modelToUse);
+modelWithParameters = modelWithParameters.setVariable('initialStates', initialStates);
+modelWithParameters = modelWithParameters.setVariable('startTime', startTime);
+modelWithParameters = modelWithParameters.setVariable('endTime', endTime);
+modelWithParameters = modelWithParameters.setVariable('deltaT', deltaT);
+modelWithParameters = modelWithParameters.setVariable('U', U);
+modelWithParameters = modelWithParameters.setVariable('parameters', parameters);
+modelWithParameters = modelWithParameters.setVariable('referencePath', referencePath);
+modelWithParameters = modelWithParameters.setVariable('controllerParameters', controllerParameters);
+% The controller's name goes in as character codes: a Simulink block
+% parameter must be numeric. The block turns it back into text.
+modelWithParameters = modelWithParameters.setVariable('controllerNameCodes', double(controllerName));
+
+simout = sim(modelWithParameters);
+
+numSimSteps = length(simout.simTime);
+if numSimSteps ~= numTimeSteps
+	warning('fcn_VD_st2dofClosedLoopSimulink:length', ...
+		'Simulink gave %.0f time steps; %.0f expected. Keeping the shorter.', numSimSteps, numTimeSteps);
+end
+numKeep = min(numTimeSteps, numSimSteps);
+
+t = simout.simTime(1:numKeep,1);
+steeringUsed = simout.steeringUsed(1:numKeep,1);
+stateTrajectory = [ ...
+	simout.V(1:numKeep,1), ...
+	simout.r(1:numKeep,1), ...
+	simout.X(1:numKeep,1), ...
+	simout.Y(1:numKeep,1), ...
+	simout.phi(1:numKeep,1)];
+
+%% Plot the results (for debugging)?
+if flag_do_plots
+	figHandle = figure(options.FigNum);
+	axesHandle = gca(figHandle);
+	hold(axesHandle, 'on');
+	plot(axesHandle, referencePath(:,1), referencePath(:,2), 'k--', 'LineWidth', 1, 'DisplayName', 'Reference path');
+	hPlot = fcn_VD_plotTrajectory(stateTrajectory(:,3:4), (options.FigNum));
+	set(hPlot, 'DisplayName', 'st2dof closed loop (Simulink ode4)');
+	legend(axesHandle, 'Location', 'best');
+end
+
+if flag_do_debug
+	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
+end
+
+end % Ends main function

@@ -6,6 +6,10 @@
 %
 % 2026_01_26 by Sean Brennan, sbrennan@psu.edu
 % - First write of function, using fcn_VD_bicycle2dofModel as starter
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Passes parameters as a structure (parameters.U), as
+%   fcn_VD_kinematicPointMassModelRK4 now expects (W062)
 
 
 % TO-DO:
@@ -42,8 +46,10 @@ steering_amplitude_degrees = 2; % 2 degrees of steering amplitude for input sine
 Period = 3; % Units are seconds. A typical lane change is about 3 to 4 seconds based on experimental highway measurements
 steeringAndTimeInputs = [simulationTimes steering_amplitude_degrees*sin((2*pi/Period)*simulationTimes)]; % [times steering angles]
 
-% Set up parameters
-U = 20;  % U is forward velocity of vehicle in longitudinal direction, [m/s] (rule of thumb: 1 mph ~= 2* m/s)
+% Set up parameters. The function takes them as a structure (W062,
+% 2026_12_02: this script still passed the bare number U).
+clear parameters
+parameters.U = 20;  % U is forward velocity of vehicle in longitudinal direction, [m/s] (rule of thumb: 1 mph ~= 2* m/s)
 
 %% Fill in the vehicle parameters. 
 % Use a structure array so we can have several vehicles
@@ -94,7 +100,7 @@ for ith_vehicle = 1:N_vehicles
 	% Call the function
 	[stateTrajectory, t, steeringUsed] = ...
 		fcn_VD_kinematicPointMassModelRK4(initialStates, deltaT, ...
-		timeInterval, steeringAndTimeInputs, U, (-1));
+		timeInterval, steeringAndTimeInputs, parameters, (-1));
 
 	% Fill in the results to save
 	all_t(:,ith_vehicle)   = t;

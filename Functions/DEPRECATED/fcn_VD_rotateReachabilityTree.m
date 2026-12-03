@@ -56,6 +56,12 @@ function transformationMatrices = ...
 % - In fcn_VD_rotateReachabilityTree
 %   % * First write of function
 %   % * Used fcn_VD_forwardReachabilityTreeRK4 as starter
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_rotateReachabilityTree
+%   % * DEPRECATED, moved to Functions/DEPRECATED: a stray copy of
+%   %   fcn_VD_convertTrajectoryToRelativeTransform (same code; only the
+%   %   name differs). Use that function instead. VDCore Q088 (A), D105.
 
 
 % TO-DO:

@@ -8,7 +8,7 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_body2GlobalCoordinateRK4(in
 %
 %      [stateTrajectory, t, steeringUsed] =
 %      fcn_VD_body2GlobalCoordinateRK4(initialStates, deltaT,
-%      timeInterval, inputsVsTime, U, (figNum))
+%      timeInterval, inputsVsTime, parameters, (figNum))
 %
 % INPUTS:
 %
@@ -57,7 +57,9 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_body2GlobalCoordinateRK4(in
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_VD_kinematicPointMassModel
+%      fcn_VD_simulateRungeKutta
+%      fcn_VD_body2GlobalCoordinatesDerivatives
+%      fcn_VD_plotTrajectory
 %
 % EXAMPLES:
 %
@@ -80,11 +82,26 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_body2GlobalCoordinateRK4(in
 % - In fcn_VD_body2GlobalCoordinateRK4
 %   % * First write of fcn_VD_body2GlobalCoordinateRK4 function, using
 %   %   % fcn_VD_kinematicPointMassModel as starter
-
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_body2GlobalCoordinateRK4
+%   % * BUG FIX (W062): the Runge-Kutta derivative used the pose at the
+%   %   start of the step (X) instead of the trial state y, so the
+%   %   heading did not turn within a step. Now uses y.
+%   % * The unfinished rotation/translation lines (Tmatrix was never
+%   %   defined, so the function always stopped with an error) are kept
+%   %   as comments; see TO-DO.
+%   % * Simulates with fcn_VD_simulateRungeKutta (W057) instead of its
+%   %   own loop around fcn_VD_RungeKutta. Same inputs and outputs.
+%   % * DEPENDENCIES and FORMAT corrected (the 5th input is parameters,
+%   %   with field U; the input is the yaw rate)
 
 % TO-DO:
 % - 2026_09_10 by Sean Brennan, sbrennan@psu.edu
 %   % (add items here)
+% - 2026_12_02 by Sean Brennan, sbrennan@psu.edu
+%   % * Finish or drop the per-step rotation/translation idea (Tmatrix)
+%   %   left as comments in the main loop
 
 %% Debugging and Input checks
 
@@ -180,44 +197,25 @@ end
 startTime = timeInterval(1);
 endTime = timeInterval(2);
 simulationTimes = (startTime:deltaT:endTime)';
-N_timeSteps = length(simulationTimes); % This is the number of time steps we should have
 
-% Initialize variables
-stateTrajectory = nan(N_timeSteps,3);
-t = nan(N_timeSteps,1);
+% The input (named steering in the outputs) is the yaw rate, in rad/s,
+% interpolated at each simulation time
 steeringUsed = interp1(inputsVsTime(:,1), inputsVsTime(:,2), simulationTimes,'linear',0);
 U = parameters.U;
 
-% Set initial conditions
-currentStates = initialStates;
+% Simulate with classic Runge-Kutta (fcn_VD_simulateRungeKutta). The
+% states are a 3x1 column [X; Y; Phi] inside the solver; the yaw rate is
+% held over each step (zero-order hold), as the earlier loop did. The
+% body-fixed velocities are [U; 0; yawRate].
+[stateTrajectory, t] = fcn_VD_simulateRungeKutta( ...
+	@(time, states, yawRate) fcn_VD_body2GlobalCoordinatesDerivatives(states, [U; 0; yawRate], -1), ...
+	initialStates(:), simulationTimes, Inputs=steeringUsed, FigNum=-1);
 
-for ith_time = 1:N_timeSteps
-	thisTime       = simulationTimes(ith_time);
-
-	% Fill in the results to save
-	t(ith_time,1)  = thisTime; % Update time
-	stateTrajectory(ith_time,:)   = currentStates;
-
-	yawRate = steeringUsed(ith_time,1);
-
-	% Use Runga-Kutta to predict next position
-	X = currentStates';
-	xdot = [U; 0; yawRate];
-	[~, y] = fcn_VD_RungeKutta(...
-		@(t,y) fcn_VD_body2GlobalCoordinatesDerivatives( X, xdot, -1), ...
-		currentStates', thisTime, deltaT, -1);
-
-    % Solve for equivalent rotation and translation matrices
-    deltaTranslation = X(1:2,1) - currentStates(1,1:2)';
-    deltaRotation = X(3)-currentStates(3);
-
-    
-    newPoint = Tmatrix*currentStates;
-
-    currentStates = y';
-
-    
-end
+% (Unfinished idea, kept from the 2026_09_10 version; see TO-DO:
+% solve for the equivalent rotation and translation of each step,
+%   deltaTranslation = y(1:2,1) - currentStates(1,1:2)';
+%   deltaRotation = y(3) - currentStates(3);
+%   newPoint = Tmatrix*currentStates;   % Tmatrix was never defined)
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

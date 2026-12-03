@@ -21,8 +21,10 @@ function vehicleParametersProcessed = fcn_VD_processParameters(vehicleParameters
 %
 % OUTPUTS:
 %
-
-%
+%      vehicleParametersProcessed: the input structure, with every field
+%      of the parameter template present (fields missing from the input
+%      are added, empty, with their _Text, _PrintFormat, _AllowableRange
+%      and _Units descriptors).
 %
 % DEPENDENCIES:
 %
@@ -42,12 +44,24 @@ function vehicleParametersProcessed = fcn_VD_processParameters(vehicleParameters
 % - In fcn_VD_processParameters
 %   % * First write of the function
 %   % * Used fcn_VD_getStudentVehicle as starter
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_processParameters
+%   % * BUG fix (W062): the output was never assigned, and the input was
+%   %   overwritten by the template. Now returns the input with missing
+%   %   template fields added.
+%   % * Debug flags renamed MATLABFLAG_DEBUGTOOLS_... -> MATLABFLAG_VD_...
+%   %   (copy-paste leftover)
+%   % * OUTPUTS section filled in
 
 
 % TO-DO:
-% 
+%
 % 2026_11_07 by Sean Brennan, sbrennan@psu.edu
 % - fill in to-do items here.
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Calculate the missing terms (the header's list is still empty).
 
 %% Debugging and Input checks
 
@@ -64,11 +78,11 @@ else
     % Check to see if we are externally setting debug mode to be "on"
     flag_do_debug = 0; %     % Flag to plot the results for debugging
     flag_check_inputs = 1; % Flag to perform input checking
-    MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS");
-    MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG = getenv("MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG");
-    if ~isempty(MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG)
-        flag_do_debug = str2double(MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG); 
-        flag_check_inputs  = str2double(MATLABFLAG_DEBUGTOOLS_FLAG_CHECK_INPUTS);
+    MATLABFLAG_VD_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_VD_FLAG_CHECK_INPUTS");
+    MATLABFLAG_VD_FLAG_DO_DEBUG = getenv("MATLABFLAG_VD_FLAG_DO_DEBUG");
+    if ~isempty(MATLABFLAG_VD_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_VD_FLAG_DO_DEBUG)
+        flag_do_debug = str2double(MATLABFLAG_VD_FLAG_DO_DEBUG);
+        flag_check_inputs  = str2double(MATLABFLAG_VD_FLAG_CHECK_INPUTS);
     end
 end
 
@@ -160,9 +174,20 @@ end
 
 vehicleParametersTemplate = fcn_INTERNAL_fillTemplate;
 
-% Initialize variable
-vehicleParameters = vehicleParametersTemplate;
+% Start from the parameters given, and add any field of the template that
+% is missing (as the template's empty value), so every later step can
+% count on every field existing. (Before 2026_12_02 the input was
+% overwritten by the template and the output was never set: W062.)
+vehicleParametersProcessed = vehicleParameters;
+templateFields = fieldnames(vehicleParametersTemplate);
+for ith_field = 1:length(templateFields)
+    thisField = templateFields{ith_field};
+    if ~isfield(vehicleParametersProcessed, thisField)
+        vehicleParametersProcessed.(thisField) = vehicleParametersTemplate.(thisField);
+    end
+end
 
+% TO-DO: calculate the missing terms (see the header) from the ones given.
 
 
 

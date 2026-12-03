@@ -11,10 +11,10 @@ function [stateTrajectory, t, inputHistory] = fcn_VD_FirstOrderEngineModelRK4(in
 %
 % INPUTS:
 %
-%      initialStates: A 1x1 vector of inital global pose in form of
-%         [Omega], which stand for:
-% 
-%         Omega: engine rotational speed in rad/sec
+%      initialStates: A 1x1 vector of the initial state, in the form
+%         [omegaMotor], which stands for:
+%
+%         omegaMotor: engine (motor) rotational speed in rad/sec
 %
 %      deltaT: a 1x1 positive number denoting the time step to use, in
 %      seconds
@@ -44,7 +44,7 @@ function [stateTrajectory, t, inputHistory] = fcn_VD_FirstOrderEngineModelRK4(in
 % OUTPUTS:
 %
 %      stateTrajectory: An Nx1 vector of the state trajectory, with the
-%      columns as [Omega] in units of [rad/sec]
+%      columns as [omegaMotor] in units of [rad/sec]
 %
 %      t: An Nx1 vector of the simulation times, in seconds
 %
@@ -54,7 +54,8 @@ function [stateTrajectory, t, inputHistory] = fcn_VD_FirstOrderEngineModelRK4(in
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_VD_kinematicBicycleModel
+%      fcn_VD_derivativesFirstOrderEngineModel
+%      fcn_VD_simulateRungeKutta
 %
 % EXAMPLES:
 %
@@ -72,6 +73,14 @@ function [stateTrajectory, t, inputHistory] = fcn_VD_FirstOrderEngineModelRK4(in
 % - In fcn_VD_FirstOrderEngineModelRK4
 %   % * First write of fcn_VD_FirstOrderEngineModelRK4 function
 %   % * Used fcn_VD_kinematicBicycleModelRK4 as a starter
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_FirstOrderEngineModelRK4
+%   % * Simulates with fcn_VD_simulateRungeKutta, the column-wise solver
+%   %   (W057), instead of its own loop. Same inputs and outputs.
+%   % * DEPENDENCIES list the functions actually called
+%   % * Header: the state is named omegaMotor (README C6; VDCore Q091,
+%   %   D110), and is the initial motor speed, not a "global pose"
 
 % TO-DO:
 % - 2026_09_02 by Sean Brennan, sbrennan@psu.edu
@@ -171,39 +180,18 @@ end
 startTime = timeInterval(1);
 endTime = timeInterval(2);
 simulationTimes = (startTime:deltaT:endTime)';
-N_timeSteps = length(simulationTimes); % This is the number of time steps we should have
-N_variables = length(initialStates);
-
-% Initialize variables
-stateTrajectory = nan(N_timeSteps,N_variables);
-t = nan(N_timeSteps,1);
 inputHistory = interp1(inputsVsTime(:,1), inputsVsTime(:,2), simulationTimes,'linear',0);
-
-
-% Set initial conditions
-currentStates = initialStates;
 
 % Fill in the parameters
 J = parameters.J;
 B = parameters.B;
 
-for ith_time = 1:N_timeSteps
-	thisTime       = simulationTimes(ith_time);
-
-	% Fill in the results to save
-	t(ith_time,1)  = thisTime; % Update time
-	stateTrajectory(ith_time,:)   = currentStates;
-
-
-	% Use Runga-Kutta to predict next position
-	thisState = currentStates'; %#ok<NASGU>
-	thisInput = inputHistory(ith_time,1);
-	[~, y] = fcn_VD_RungeKutta(...
-		@(t,y) fcn_VD_derivativesFirstOrderEngineModel(y,thisInput, J, B, -1), ...
-		currentStates', thisTime, deltaT, -1);
-
-	currentStates = y';
-end
+% Simulate with the column-wise solver (W057, 2026_12_02); the input at
+% each time is held for the step that follows it, as before. (Before
+% 2026_12_02 this loop was written here around fcn_VD_RungeKutta.)
+[stateTrajectory, t] = fcn_VD_simulateRungeKutta( ...
+	@(thisTime, columnStates, thisInput) fcn_VD_derivativesFirstOrderEngineModel(columnStates, thisInput, J, B, -1), ...
+	initialStates(:), simulationTimes, Inputs=inputHistory, FigNum=-1);
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -16,6 +16,13 @@
 % - In fcn_VD_st2dofWheelVelocities
 %   % * Renamed script for consistency
 %   % * Copied material over from script_test_fcn_VD_wheelVelocitiesBicycleModel
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofWheelVelocities
+%   % * FAST-mode sections no longer call sgtitle(titleString): it
+%   %   used a variable made in an earlier section, so the section
+%   %   failed when run alone (as fcn_DebugTools_testRepoForRelease
+%   %   runs it), and it opened a stray figure. VDCore W065.
 
 % TO-DO:
 %
@@ -129,7 +136,6 @@ vehicleParameters = fcn_VD_getStudentVehicle((vehicleParametersFile), (-1));
 
 % Call the function
 wheelVelocities = fcn_VD_st2dofWheelVelocities(U, V, r, vehicleParameters, ([]));
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(wheelVelocities));
@@ -161,7 +167,6 @@ vehicleParameters = fcn_VD_getStudentVehicle((vehicleParametersFile), (-1));
 
 % Call the function
 wheelVelocities = fcn_VD_st2dofWheelVelocities(U, V, r, vehicleParameters, (-1));
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(wheelVelocities));

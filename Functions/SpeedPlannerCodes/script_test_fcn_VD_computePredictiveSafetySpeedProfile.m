@@ -90,12 +90,19 @@
 % - Added longitudinal and lateral friction-use analysis.
 % - Added combined-friction and physical cornering-speed checks.
 %
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Removed the clear-screen command (forbidden in Functions by
+%   fcn_DebugTools_testRepoForRelease; it only cleared the screen).
+%   VDCore W063.
+% - Tests 4 and 5 keep the outputs they use (UxDesired, brakingDistance)
+%   instead of relying on values left by an earlier section; each
+%   section now passes when run alone. VDCore W065.
+%
 % TO-DO:
 %
 %% Prep the workspace
 close all;
 clear;
-clc;
 
 
 %% BASIC test 1 - One intersection
@@ -432,7 +439,7 @@ boundaryPath = [
 
 figNum = 20004;
 
-[~, ~, intersectionPoints, ...
+[UxDesired, ~, intersectionPoints, ...
  sCollision, sBrakingStart, brakingDistance, ...
  ~] = ...
     fcn_VD_computePredictiveSafetySpeedProfile( ...
@@ -523,7 +530,7 @@ boundaryPath = [
 figNum = 20005;
 
 [~, ~, intersectionPoints, ...
- sCollision, sBrakingStart, ~, ...
+ sCollision, sBrakingStart, brakingDistance, ...
  ~] = ...
     fcn_VD_computePredictiveSafetySpeedProfile( ...
         predictedPath, ...

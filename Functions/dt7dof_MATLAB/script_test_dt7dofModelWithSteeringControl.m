@@ -10,6 +10,11 @@
 % 2025_12_29 by Sean Brennan, sbrennan@psu.edu
 % - Updated header formatting and comments
 % - Updated tab stops
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The reference and vehicle paths are drawn with two fcn_VD_plotTrajectory
+%   calls into one figure, because fcn_VD_plotCompareTrajectory is in
+%   VD_plot/OLD_willNotBeImplemented (W035)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -207,8 +212,12 @@ fcn_VD_plotTimeLateralVelocity(matlab_time,matlab_States(:,2));
 fcn_VD_plotTimeYawRate(matlab_time,matlab_States(:,3));
 fcn_VD_plotTimeWheelSpeed(matlab_time,matlab_States(:,(4:7)));
 
-fcn_VD_plotCompareTrajectory([reference_traversal.X, reference_traversal.Y],...
-    'Input',matlab_pose(:,[1,2]),'Output');
+% Reference path and the path the vehicle drove, in one figure
+trajectoryFigure = figure;
+hReference = fcn_VD_plotTrajectory([reference_traversal.X, reference_traversal.Y], trajectoryFigure.Number);
+set(hReference, 'DisplayName', 'Input (reference)');
+hVehicle = fcn_VD_plotTrajectory(matlab_pose(:,[1,2]), trajectoryFigure.Number);
+set(hVehicle, 'DisplayName', 'Output (vehicle)', 'LineWidth', 1.5);
 fcn_VD_plotTimeYaw(matlab_time,matlab_pose(:,3));
 
 fcn_VD_plotTimeFriction(matlab_time,matlab_friction);

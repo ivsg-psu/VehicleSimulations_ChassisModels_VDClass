@@ -9,6 +9,13 @@
 % - In script_test_fcn_VD_signalAddNoise
 %   % * Wrote the code originally, 
 %   % * Used script_test_fcn_VD_st2dofDerivatives as starter
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_signalAddNoise
+%   % * FAST-mode sections no longer call sgtitle(titleString): it
+%   %   used a variable made in an earlier section, so the section
+%   %   failed when run alone (as fcn_DebugTools_testRepoForRelease
+%   %   runs it), and it opened a stray figure. VDCore W065.
 
 % TO-DO:
 %
@@ -55,8 +62,9 @@ signal = steeringInputsVsTime(:,2);
 
 noiseOptions = cell(4,1);
 
-% Call the function
-signalWithNoise = fcn_VD_signalAddNoise(signal, (noiseTypes), (noiseOptions), (figNum));
+% Call the function. Empty noiseTypes means "use the default" (this case
+% passed noiseTypes before it was set; fixed 2026_12_02, W062)
+signalWithNoise = fcn_VD_signalAddNoise(signal, ([]), (noiseOptions), (figNum));
 
 sgtitle(titleString, 'Interpreter','none');
 
@@ -64,7 +72,7 @@ sgtitle(titleString, 'Interpreter','none');
 assert(isnumeric(signalWithNoise));
 
 % Check variable sizes
-assert(isequal(size(signalWithNoise),size(signal))); 
+assert(isequal(size(signalWithNoise),size(signal)));
 
 % Check variable values
 % Too many to check
@@ -174,7 +182,6 @@ noiseOptions{3} = [0.95 0.005];
 % Call the function
 signalWithNoise = fcn_VD_signalAddNoise(signal, (noiseTypes), (noiseOptions), ([]));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(signalWithNoise));
@@ -214,7 +221,6 @@ noiseOptions{3} = [0.95 0.005];
 % Call the function
 signalWithNoise = fcn_VD_signalAddNoise(signal, (noiseTypes), (noiseOptions), (-1));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(signalWithNoise));

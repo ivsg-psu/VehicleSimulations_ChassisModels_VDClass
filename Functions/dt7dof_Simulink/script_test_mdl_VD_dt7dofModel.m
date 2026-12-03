@@ -98,7 +98,7 @@ sim('mdl_VD_dt7dofModel.slx', TotalTime);
 %                                   __/ |
 %                                  |___/
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-fcn_VD_plotTimeSteeringAngle(time, delta);
+fcn_VD_plotTimeSteeringInputs(time, delta); % was fcn_VD_plotTimeSteeringAngle, renamed (W035, 2026-12-02)
 fcn_VD_plotTimeWheelTorque(time, out_wheel_torque);
 
 fcn_VD_plotTimeSlipAngle(time, alpha);

@@ -9,6 +9,13 @@
 % - In script_test_fcn_VD_parkingXYPhiToTU
 %   % * First write of script
 %   % * Used script_test_fcn_VD_parkingSolveUTFromStandardTurn as starter
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_parkingXYPhiToTU
+%   % * FAST-mode sections no longer call sgtitle(titleString): it
+%   %   used a variable made in an earlier section, so the section
+%   %   failed when run alone (as fcn_DebugTools_testRepoForRelease
+%   %   runs it), and it opened a stray figure. VDCore W065.
 
 % TO-DO:
 %
@@ -177,7 +184,6 @@ finalXYPhi = standardParkingTurnPath(500,:);
 [tDistance, uDistance] = fcn_VD_parkingXYPhiToTU(...
 	initialXYPhi, finalXYPhi, ([]));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(tDistance));
@@ -218,7 +224,6 @@ finalXYPhi = standardParkingTurnPath(500,:);
 [tDistance, uDistance] = fcn_VD_parkingXYPhiToTU(...
 	initialXYPhi, finalXYPhi, (-1));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(tDistance));

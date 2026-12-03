@@ -34,6 +34,11 @@
 % - Added curvature and friction-allocation figures.
 % - Fixed the physical obstacle at the location validated in Test 11.
 %
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Removed the clear-screen command (forbidden in Functions by
+%   fcn_DebugTools_testRepoForRelease; it only cleared the screen).
+%   VDCore W063.
+%
 % TO-DO:
 %
 
@@ -41,7 +46,6 @@
 
 close all;
 clear;
-clc;
 
 
 % Load the mapped Test Track boundaries

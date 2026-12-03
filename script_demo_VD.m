@@ -3,7 +3,7 @@
 %
 % This is the explanation of the code that can be found by running
 %
-%       script_demo_VDClass.m
+%       script_demo_VD.m
 %
 % This is a script to demonstrate the functions within the "VD"
 % library. This code repo is typically located at:
@@ -478,6 +478,20 @@
 %   % script_VD_reproduceGaoChapter5Figs in PennDOTNIRA, and two of the
 %   % three copies of the trajectory-replanning paper (one is kept in
 %   % Documents)
+%
+% As script_demo_VD.m
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Renamed script_demo_VDClass.m -> script_demo_VD.m with git mv, so the
+%   % name matches the short name VD, which fcn_DebugTools_testRepoForRelease
+%   % uses to find the demo (W064, D103). The old
+%   % ToAddFromOld/script_demo_VD.m became ToAddFromOld/script_demo_VD_OLD.m
+%   % so the two do not share a name.
+% - The RepoShortName comment names the two debug flags in full, which the
+%   % release check looks for as text (the bootstrap builds them with
+%   % sprintf).
+% - Data/reference_traversal.mat is now the only copy (the identical one
+%   % in ToAddFromOld/Datafiles was removed with git rm)
 
 % TO-DO:
 % 2026_11_12 by Sean Brennan, sbrennan@psu.edu
@@ -535,7 +549,10 @@ cd(filepath);
 % end of this file reads these settings; it must not be edited.
 
 % Short name of this repo, as used in function names (fcn_VD_...)
-% and in its environment flags (MATLABFLAG_VD_...)
+% and in its environment flags (MATLABFLAG_VD_...). The bootstrap sets the
+% two flags every function reads, MATLABFLAG_VD_FLAG_CHECK_INPUTS and
+% MATLABFLAG_VD_FLAG_DO_DEBUG, from this name. (They are spelled out here
+% because fcn_DebugTools_testRepoForRelease looks for them as text.)
 repoSettings.RepoShortName = 'VD';
 
 % The MATLAB release this code is tested on. Users on another release are

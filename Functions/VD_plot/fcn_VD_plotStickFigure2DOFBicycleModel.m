@@ -19,8 +19,8 @@ function [h_fig, xyPlottingPoints] = fcn_VD_plotStickFigure2DOFBicycleModel(vehi
 %            vehicleParameters(1).Caf        = 77500;  % Cornering stiffness of front axle, N/rad;
 %            vehicleParameters(1).Car	     = 116250; % Cornering stiffness of rear axle, N/rad;
 %
-%      vehicleGlobalStates: a 1x3 vector denoting the [X, Y, yaw] positions
-%      respectively, in units of [m m rad]
+%      vehicleGlobalStates: a 1x3 (or 3x1) vector denoting the [X, Y, yaw]
+%      positions respectively, in units of [m m rad]
 %
 %      steeringAnglesInRadians: a 2x1 vector denoting 
 %      [frontSteering rearSteering] 
@@ -64,6 +64,12 @@ function [h_fig, xyPlottingPoints] = fcn_VD_plotStickFigure2DOFBicycleModel(vehi
 % 2026_10_30 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_VD_plotStickFigure2DOFBicycleModel
 %   % * Added xyPlottingPoints as an output
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotStickFigure2DOFBicycleModel
+%   % * vehicleGlobalStates may be 1x3 or 3x1 (W062): the parking
+%   %   functions pass a column, which the input check rejected, so 3
+%   %   parking tests stopped here. The code already used linear indexing.
 
 % TO-DO:
 % - 2026_10_22 by Sean Brennan, sbrennan@psu.edu
@@ -126,8 +132,14 @@ if 0==flag_max_speed
 		% Validate that the steeringAngles input has 1 column, 1 row
         fcn_DebugTools_checkInputsToFunctions(steeringAnglesInRadians, '1column_of_numbers',[2 2]);
 
-		% Validate that the vehicleGlobalStates input has 1 row 3 columns
-        fcn_DebugTools_checkInputsToFunctions(vehicleGlobalStates, '3column_of_numbers',[1 1]);
+		% Validate that the vehicleGlobalStates input has 3 numbers, as a
+		% 1x3 row or a 3x1 column (the parking functions pass a column;
+		% the code below reads it by linear index, so both work)
+        if 3==size(vehicleGlobalStates,1)
+            fcn_DebugTools_checkInputsToFunctions(vehicleGlobalStates', '3column_of_numbers',[1 1]);
+        else
+            fcn_DebugTools_checkInputsToFunctions(vehicleGlobalStates, '3column_of_numbers',[1 1]);
+        end
 
     end
 end

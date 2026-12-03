@@ -9,6 +9,15 @@
 % 2025_12_29 by Sean Brennan, sbrennan@psu.edu
 % - Updated header formatting and comments
 % - Updated tab stops
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_stWheelSlip
+%   % * The %% headings after "Prepare the workspace" are now plain
+%   %   comments, so the calculation is one section: each %%
+%   %   section used variables from the one before, and some
+%   %   headings sat inside the for loop, so the sections failed
+%   %   when run alone (fcn_DebugTools_testRepoForRelease runs them
+%   %   one at a time). No code changed. VDCore W065.
 
 
 % TO-DO:
@@ -19,7 +28,7 @@
 close all; % close all the plots
 
 
-%% Inputs
+% Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____                   _
 %  |_   _|                 | |
@@ -31,7 +40,7 @@ close all; % close all the plots
 %              |_|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% Define vehicle properties
+% Define vehicle properties
 % Define a MATLAB structure that specifies the physical values for a vehicle.
 % For convenience, we ask that you call this stucture 'vehicle'.
 vehicle.m   = 1600; % mass (kg)
@@ -46,7 +55,7 @@ vehicle.h_cg = 0.42; % height of the cg (m)
 vehicle.Ca  = 2*[95000; 110000]; % wheel cornering stiffnesses
 vehicle.Cx  = 2*[65000; 65000]; % longitudinal stiffnesses
 
-%% Define inputs to the vehicle model
+% Define inputs to the vehicle model
 U = 24.59; % longitudinal velocity [m/s]
 V = 0.0; % lateral velocity [m/s]
 r = 0.5; % yaw rate [rad/s]
@@ -59,7 +68,7 @@ TotalTime = 5; % This is how long the simulation will run.
 deltaT = 0.01;
 N_timeSteps = floor(TotalTime/deltaT)+1; % This is the number of time steps we should have
 
-%% Main code
+% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -69,7 +78,7 @@ N_timeSteps = floor(TotalTime/deltaT)+1; % This is the number of time steps we s
 %  |_|  |_|\__,_|_|_| |_|
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% Run the simulation in MATLAB
+% Run the simulation in MATLAB
 % variables to store outputs of Matlab simulation
 matlab_kappa = nan(N_timeSteps,2);
 matlab_time = nan(N_timeSteps,1);
@@ -78,7 +87,7 @@ counter = 1;
 for t = 0:deltaT:TotalTime
     matlab_time(counter) = t;
 
-    %% Inputs
+    % Inputs
     delta_f = (1-1*(0<t-Period))*steering_amplitude*sin((2*pi/Period)*t); % front steering angle
     steering_angle = [delta_f; 0];
 
@@ -86,7 +95,7 @@ for t = 0:deltaT:TotalTime
     Vy = V*sin((pi/Period)*t);
     yaw_rate = r*sin((2*pi/Period)*t);
 
-    %% Slips
+    % Slips
     % Wheel Slip/Longitudinal Slip
     wheel_slip = fcn_VD_stWheelSlip(Vx,Vy,yaw_rate,omega,steering_angle,vehicle);
     matlab_kappa(counter,:) = wheel_slip';
@@ -94,7 +103,7 @@ for t = 0:deltaT:TotalTime
     counter = counter+1;
 end
 
-%% Plot results
+% Plot results
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____  _       _   _   _
 %  |  __ \| |     | | | | (_)

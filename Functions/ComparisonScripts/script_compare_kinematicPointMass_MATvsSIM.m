@@ -15,6 +15,12 @@
 % 2026_09_03 by Sean Brennan, sbrennan@psu.edu
 % - In script_compare_kinematicPointMass_MATvsSIM
 %   % * Changed input naming to match general form (parameters, inputs)
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_kinematicPointMass_MATvsSIM
+%   % * Fixed undefined t (now tMATLAB) in the error plots (W037)
+%   % * Fixed the label of the steering-error plot (said Y-error)
+%   % * Added the MATLAB vs Simulink assert (fcn_VD_getTestTolerances)
 
 
 % TO-DO:
@@ -87,22 +93,30 @@ h_plot = fcn_VD_plotTrajectory(stateTrajectorySimulink(:,1:2),(figNum));
 set(h_plot,'LineWidth',3);
 
 subplot(4,1,2);
-plot(t, abs(stateTrajectoryMATLAB(:,1) - stateTrajectorySimulink(:,1)));
+plot(tMATLAB, abs(stateTrajectoryMATLAB(:,1) - stateTrajectorySimulink(:,1)));
 xlabel('Time [s]','Interpreter','Latex','Fontsize',18)
 ylabel('X-error [m]','Interpreter','Latex','Fontsize',18)
 grid on
 
 subplot(4,1,3);
-plot(t, abs(stateTrajectoryMATLAB(:,2) - (stateTrajectorySimulink(:,2)+eps*10)));
+plot(tMATLAB, abs(stateTrajectoryMATLAB(:,2) - (stateTrajectorySimulink(:,2)+eps*10)));
 xlabel('Time [s]','Interpreter','Latex','Fontsize',18)
 ylabel('Y-error [m]','Interpreter','Latex','Fontsize',18)
 grid on
 
 subplot(4,1,4);
-plot(t, abs(steeringUsedMATLAB(:,1) - steeringUsedSimulink(:,1)));
+plot(tMATLAB, abs(steeringUsedMATLAB(:,1) - steeringUsedSimulink(:,1)));
 xlabel('Time [s]','Interpreter','Latex','Fontsize',18)
-ylabel('Y-error [m]','Interpreter','Latex','Fontsize',18)
+ylabel('Steering error [rad]','Interpreter','Latex','Fontsize',18)
 grid on
+
+% MATLAB and Simulink must agree (README guideline D2)
+assert(isequal(size(stateTrajectoryMATLAB), size(stateTrajectorySimulink)));
+assert(max(abs(tMATLAB - tSimulink)) < fcn_VD_getTestTolerances('MATLABvsSimulink'));
+maxDifference = max([max(abs(stateTrajectoryMATLAB - stateTrajectorySimulink), [], 'all'); ...
+	max(abs(steeringUsedMATLAB - steeringUsedSimulink))]);
+fprintf(1,'Max difference MATLAB vs Simulink, all states and steering: %.3e\n', maxDifference);
+assert(maxDifference < fcn_VD_getTestTolerances('MATLABvsSimulink'));
 
 
 % % Check variable types

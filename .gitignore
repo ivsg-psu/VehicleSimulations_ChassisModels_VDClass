@@ -38,6 +38,10 @@ Utilities/
 Submissions/
 StudentWork/
 
+# Answers saved by the class menu so a student can come back to an
+# assignment; per-person temp files, never in a public repo
+answersSoFar_*.mat
+
 # Large data, backed up internally, never committed
 LargeData/
 

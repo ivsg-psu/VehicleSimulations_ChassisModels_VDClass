@@ -30,9 +30,14 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% Step 1: Prepare the workspace
-clear all   %#ok<CLALL> % Clears workspace to remove any old variables
+% (2026_12_02, drafted with Claude, VDCore W063: the clear-everything
+% command became clearvars, which clears the variables as the comment
+% intends without also unloading every function; the clear-screen command
+% was removed. fcn_DebugTools_testRepoForRelease forbids both commands in
+% Functions, as text anywhere in a file. NOTE: this script still adds
+% folders from another person's computer below, so it cannot run here.)
+clearvars   % Clears workspace to remove any old variables
 close all   % Close all open figures
-clc         % Clear console space
 
 %% Step 2: Add path to dependencies and define inputs
 addpath('C:\Users\prasa\Documents\GitHub\IVSG\Vehicle Simulations\VehicleSimulations_ProjectExamples_NSFForgetfulDatabases\Utilities'); % all the functions and wrapper class

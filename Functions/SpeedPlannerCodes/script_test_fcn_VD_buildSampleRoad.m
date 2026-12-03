@@ -6,6 +6,13 @@
 % 2026_06_04 by Aneesh Batchu, abb6486@psu.edu
 % - In script_test_fcn_VD_buildSampleRoad
 %   % * Wrote the code originally
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_buildSampleRoad
+%   % * FAST-mode sections no longer call sgtitle(titleString): it
+%   %   used a variable made in an earlier section, so the section
+%   %   failed when run alone (as fcn_DebugTools_testRepoForRelease
+%   %   runs it), and it opened a stray figure. VDCore W065.
 
 % TO-DO:
 %
@@ -361,7 +368,6 @@ ds = 1;
 % Build the sample road
 [road, mu] = fcn_VD_buildSampleRoad(roadSpec, frictionSpec, ds, ([]));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isstruct(road));
@@ -419,7 +425,6 @@ ds = 1;
 % Build the sample road
 [road, mu] = fcn_VD_buildSampleRoad(roadSpec, frictionSpec, ds, (-1));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isstruct(road));
