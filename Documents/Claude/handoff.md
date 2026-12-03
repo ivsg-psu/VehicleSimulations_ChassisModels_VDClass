@@ -1,10 +1,10 @@
-# Handoff — 2026-12-03 11:20
-Was doing: HW1 (W019) support tools: W026 assessment functions and W029 evaluate/tune functions built and tested (94/94 sections); demo steps 6-7; README rewritten (purpose, C8 paths vs trajectories, assessment section); 21 placeholder tests made real (W001). Change request placed in VDCore (`...\VDCore\Documents\Claude\requests\from_VDClass_2026-12-03.md`, 11:19).
-Files touched (uncommitted): everything in `git status` (about 60 files); see the commit message.
+# Handoff — 2026-12-03 15:26
+Was doing: W025 (mainline per Sean 12:11: the HW1 steering script must go out). Release prep done: release entry in `script_demo_VD.m` history; release notes at `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\release_notes_VDClass_2026_12_03.md`. Earlier today: HW1 tools committed (`02fb8f6`), W027 renames committed (`38c2be5`); W032/W030 design notes drafted (`Documents/Documentation_VDClass_TireModels.md`, `..._RoadSurface.md`), then paused.
+Files touched (uncommitted): script_demo_VD.m, decisions.md, work_queue.md, the two design notes.
 Running now: nothing
-Next step: Sean reviews and commits (owner-commits mode, D025); then a VDClass release for VDCore (W025). After that: W027 (path/trajectory renames in Claude's new code), then the large items W032 (tire models, HW2) and W030 (road surface), design notes first.
-Open questions: Q015 (HW4 solution file public?), Q013 (B001 fix).
-Waiting on the user: commit; copy `.claude/settings.owner-commits.json` over `.claude/settings.json`; README review; folder line for VDClass_baseline.
+Next step: Sean commits, merges `sean-claude/2026-12-03-kit-and-handoff` into `main` (main is at `9f4ff95`), publishes the GitHub release (proposed name `VDClass_2026_12_03`); then the VDCore session installs it and builds the HW1 script from `from_VDClass_2026-12-03.md`.
+Open questions: Q023, Q024, Q025 (design notes; after HW1), Q013 (B001 fix), Q015 (HW4 file: Sean's own 2026-11-29 TO-DO in script_demo_VD.m says it is shared with students on purpose).
+Waiting on the user: commit; merge + release; README review; folder line for VDClass_baseline.
 Gotchas found this session: the 7 m corner needs < 6.9 m/s for 0.7 g (D023); without steering limits the tuner's best gain is often the grid top; L001 (times written ahead of the clock).
-Commit message ready: `C:\Users\snb10\Desktop\Claude\Project_VDClass\commits\VDClass\commit_message_VDClass_2026_12_03_1115_PASTE_THIS.txt`
+Commit message ready: `C:\Users\snb10\Desktop\Claude\Project_VDClass\commits\VDClass\commit_message_VDClass_2026_12_03_1526_PASTE_THIS.txt`
 Context not carried over: none

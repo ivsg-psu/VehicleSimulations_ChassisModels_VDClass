@@ -135,3 +135,8 @@ Affects: W029, HW1 self-grading (VDCore change request).
 ## D025 · 2026-12-03 11:14 ET · Sean Brennan  ← Q002
 "Q002: (A) for now. That method has been useful for me to catch some items before they are version-controlled"
 Meaning: VDClass is in **owner commits** mode: Claude never commits or pushes; it prepares the commit message file (`Project_VDClass\commits\VDClass\`) and Sean commits in GitHub Desktop. Done 11:15: CLAUDE.md git-mode line changed. Left for Sean: copy `.claude/settings.owner-commits.json` over `.claude/settings.json` (Claude does not change its own permissions).
+
+## D026 · 2026-12-03 12:08 ET · Sean Brennan  ← Q022
+"Q022: A"
+Meaning: Claude writes two design notes before any code, the tire-model note first (HW2 needs it), then the road-surface note: 1. read the existing tire functions and request `from_VDCore_2026-12-03_b.md` §1–2; 2. `Documents/Documentation_VDClass_TireModels.md`; 3. `Documents/Documentation_VDClass_RoadSurface.md`; 4. Sean reviews, then build.
+Affects: W032, W030, W016.
