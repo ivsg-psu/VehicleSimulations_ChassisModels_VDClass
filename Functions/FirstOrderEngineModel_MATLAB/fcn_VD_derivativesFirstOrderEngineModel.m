@@ -11,7 +11,7 @@ function dydt = fcn_VD_derivativesFirstOrderEngineModel( y, inputTorqueNewtonMet
 %
 %      y: A 1x1 vector of the states, specifically where:
 % 
-%         Omega: the rotational velocity of the motor (rad/sec)
+%         omegaMotor: the rotational velocity of the motor (rad/sec)
 %
 %      inputTorqueNewtonMeters: the input torque (input: N-m)
 %
@@ -27,7 +27,7 @@ function dydt = fcn_VD_derivativesFirstOrderEngineModel( y, inputTorqueNewtonMet
 %
 % OUTPUTS:
 %
-%   dydt: A 1x1 vector of the derivatives of state, namely d(Omega)/dt
+%   dydt: A 1x1 vector of the derivatives of state, namely d(omegaMotor)/dt
 %
 % DEPENDENCIES:
 %
@@ -50,6 +50,11 @@ function dydt = fcn_VD_derivativesFirstOrderEngineModel( y, inputTorqueNewtonMet
 %   % * First write of function,
 %   % * Using fcn_VD_derivativesKinematicBicycleModel as starter
 %
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_derivativesFirstOrderEngineModel
+%   % * State renamed Omega -> omegaMotor (README C6 name; VDCore Q091,
+%   %   D110). Local variables only; same inputs, outputs and numbers.
+%   % * "Pose dynamics" comment corrected to "Motor speed dynamics".
 
 % TO-DO:
 % - 2026_09_02 by Sean Brennan, sbrennan@psu.edu
@@ -141,15 +146,15 @@ end
 %  |_|  |_|\__,_|_|_| |_|
 % 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-Omega = y(1);
+omegaMotor = y(1);
 
 %%%%
-%  Pose dynamics
-DOmegaDt = (1/J)*(-B*Omega + inputTorqueNewtonMeters);
+%  Motor speed dynamics
+DomegaMotorDt = (1/J)*(-B*omegaMotor + inputTorqueNewtonMeters);
 
 %%%%
 %  Output
-dydt = DOmegaDt;
+dydt = DomegaMotorDt;
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

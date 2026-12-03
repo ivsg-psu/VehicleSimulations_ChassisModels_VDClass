@@ -66,7 +66,8 @@ function [stateTrajectory, t, steeringUsed, lateralOffsets] = fcn_VD_st2dofClose
 %      step that starts at each time, in rad.
 %
 %      lateralOffsets: an Nx1 vector of the controller's second output
-%      (for the look-ahead controller, the look-ahead offset in m), or NaN
+%      (for the look-ahead controller, the look-ahead point's offset from
+%      the path in m, positive when left of the path, README C2), or NaN
 %      if the controller has only one output.
 %
 % DEPENDENCIES:

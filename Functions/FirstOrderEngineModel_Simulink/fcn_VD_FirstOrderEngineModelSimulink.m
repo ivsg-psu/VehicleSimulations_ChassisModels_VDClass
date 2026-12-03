@@ -11,10 +11,10 @@ function [stateTrajectory, t, inputHistory] = fcn_VD_FirstOrderEngineModelSimuli
 %
 % INPUTS:
 %
-%      initialStates: A 1x1 vector of inital global pose in form of
-%         [Omega], which stand for:
-% 
-%         Omega: engine rotational speed in rad/sec
+%      initialStates: A 1x1 vector of the initial state, in the form
+%         [omegaMotor], which stands for:
+%
+%         omegaMotor: engine (motor) rotational speed in rad/sec
 %
 %      deltaT: a 1x1 positive number denoting the time step to use, in
 %      seconds
@@ -44,7 +44,7 @@ function [stateTrajectory, t, inputHistory] = fcn_VD_FirstOrderEngineModelSimuli
 % OUTPUTS:
 %
 %      stateTrajectory: An Nx1 vector of the state trajectory, with the
-%      columns as [Omega] in units of [rad/sec]
+%      columns as [omegaMotor] in units of [rad/sec]
 %
 %      t: An Nx1 vector of the simulation times, in seconds
 %
@@ -73,10 +73,19 @@ function [stateTrajectory, t, inputHistory] = fcn_VD_FirstOrderEngineModelSimuli
 %   % First write of function, 
 %   % Using fcn_VD_FirstOrderEngineModelSimulink as starter
 %
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_FirstOrderEngineModelSimulink
+%   % * Header: the state is named omegaMotor (README C6; VDCore Q091,
+%   %   D110), and is the initial motor speed, not a "global pose".
+%   %   Code unchanged.
 
 % TO-DO:
 % - 2026_09_02 by Sean Brennan, sbrennan@psu.edu
 %   % (add items here)
+% - 2026_12_02 by Sean Brennan, sbrennan@psu.edu
+%   % * The Simulink model's output signal is still named Omega
+%   %   (simout.Omega); renaming it to omegaMotor means editing every
+%   %   release copy of the model (VDCore D110)
 
 %% Debugging and Input checks
 

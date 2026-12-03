@@ -7,6 +7,10 @@
 % - In script_test_fcn_VD_FirstOrderEngineModelSimulink
 %   % * Wrote the code originally, 
 %   % * Using breakDataIntoLaps as starter
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_FirstOrderEngineModelSimulink
+%   % * Comments name the state omegaMotor (README C6; VDCore D110)
 
 % TO-DO:
 %
@@ -42,7 +46,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
 
 % Set the simulation time/state arguments
-initialStates = 0; % [Omega] in [rad/sec]
+initialStates = 0; % [omegaMotor] in [rad/sec]
 deltaT = 0.01; % Units are [sec]
 startTime = 0;
 endTime = 4.5;
@@ -145,7 +149,7 @@ fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
 figure(figNum); close(figNum);
 
 % Set the simulation time/state arguments
-initialStates = 0; % [Omega] in [rad/sec]
+initialStates = 0; % [omegaMotor] in [rad/sec]
 deltaT = 0.01; % Units are [sec]
 startTime = 0;
 endTime = 4.5;
@@ -203,7 +207,7 @@ fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
 figure(figNum); close(figNum);
 
 % Set the simulation time/state arguments
-initialStates = 0; % [Omega] in [rad/sec]
+initialStates = 0; % [omegaMotor] in [rad/sec]
 deltaT = 0.01; % Units are [sec]
 startTime = 0;
 endTime = 4.5;
@@ -262,7 +266,7 @@ figure(figNum);
 close(figNum);
 
 % Set the simulation time/state arguments
-initialStates = 0; % [Omega] in [rad/sec]
+initialStates = 0; % [omegaMotor] in [rad/sec]
 deltaT = 0.01; % Units are [sec]
 startTime = 0;
 endTime = 4.5;

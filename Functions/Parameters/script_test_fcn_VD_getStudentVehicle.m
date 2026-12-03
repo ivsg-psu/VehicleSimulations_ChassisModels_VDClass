@@ -7,6 +7,11 @@
 % - In script_test_fcn_VD_getStudentVehicle
 %   % * First write of the script
 %   % * Used script_test_fcn_fcn_VDCore_get+StudentID as starter
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_getStudentVehicle
+%   % * The two menu DEMO cases (10001, 10002) run only in an
+%   %   interactive MATLAB, so batch test runs do not hang (W062)
 
 % TO-DO:
 % 
@@ -35,6 +40,13 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
+% The first two DEMO cases open the menu and wait for a person to type.
+% In a batch run (matlab -batch, no person) they would wait forever or
+% fail on input(), so they run only in an interactive MATLAB (W062,
+% 2026_12_02). NOTE: case 10002 saves what is typed over the Prius file.
+flagRunInteractiveCases = ~batchStartupOptionUsed;
+
+if flagRunInteractiveCases
 %% DEMO case: basic example with defaults
 figNum = 10001;
 titleString = sprintf('DEMO case: basic example with defaults');
@@ -88,6 +100,7 @@ assert(isequal(size(vehicleParameters),[1 1]));
 
 % % Make sure plot opened up
 % assert(isequal(get(gcf,'Number'),figNum));
+end % Ends if flagRunInteractiveCases
 
 %% DEMO case: basic example with file specified, skip menu
 figNum = 10003;

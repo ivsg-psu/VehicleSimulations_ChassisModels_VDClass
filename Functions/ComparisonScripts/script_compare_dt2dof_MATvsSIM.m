@@ -10,6 +10,11 @@
 % - In script_compare_dt2dof_MATvsSIM
 %   % * First write of function
 %   % * Used script_compare_st2dofSlipAngles_MATvsSIM.m as template
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_dt2dof_MATvsSIM
+%   % * Added the MATLAB vs Simulink assert (fcn_VD_getTestTolerances);
+%   %   before, the script only plotted, so it could not fail (W037)
 
 % TO-DO:
 % - 2026_11_12 by Sean Brennan, sbrennan@psu.edu
@@ -100,6 +105,12 @@ for ith_state = 1:5
 	grid on
 end
 
+% MATLAB and Simulink must agree (README guideline D2)
+assert(isequal(size(stateTrajectoryMATLAB), size(stateTrajectorySimulink)));
+maxDifference = max([max(abs(stateTrajectoryMATLAB - stateTrajectorySimulink), [], 'all'); ...
+	max(abs(steeringUsedMATLAB - steeringUsedSimulink))]);
+fprintf(1,'Max difference MATLAB vs Simulink, all states and steering: %.3e\n', maxDifference);
+assert(maxDifference < fcn_VD_getTestTolerances('MATLABvsSimulink'));
 
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));

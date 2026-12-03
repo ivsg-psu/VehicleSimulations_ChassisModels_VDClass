@@ -59,6 +59,7 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_kinematicBicycleModelRK4(in
 %
 %      fcn_DebugTools_checkInputsToFunctions
 %      fcn_VD_derivativesKinematicBicycleModel
+%      fcn_VD_simulateRungeKutta
 %
 % EXAMPLES:
 %
@@ -92,6 +93,11 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_kinematicBicycleModelRK4(in
 % 2026_10_20 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_VD_kinematicBicycleModelRK4
 %   % * Fixed header errors where inputs were incorrect
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_kinematicBicycleModelRK4
+%   % * Simulates with fcn_VD_simulateRungeKutta, the column-wise solver
+%   %   (W057), instead of its own loop. Same inputs and outputs.
 
 % TO-DO:
 % - 2026_01_26 by Sean Brennan, sbrennan@psu.edu
@@ -191,39 +197,20 @@ end
 startTime = timeInterval(1);
 endTime = timeInterval(2);
 simulationTimes = (startTime:deltaT:endTime)';
-N_timeSteps = length(simulationTimes); % This is the number of time steps we should have
 
 % Fill in parameters
 U = parameters.U;
 L = parameters.L;
 
-% Initialize variables
-stateTrajectory = nan(N_timeSteps,3);
-t = nan(N_timeSteps,1);
 steeringUsed = interp1(inputsVsTime(:,1), inputsVsTime(:,2), simulationTimes,'linear',0);
 
-
-% Set initial conditions
-currentStates = initialStates;
-
-
-for ith_time = 1:N_timeSteps
-	thisTime       = simulationTimes(ith_time);
-
-	% Fill in the results to save
-	t(ith_time,1)  = thisTime; % Update time
-	stateTrajectory(ith_time,:)   = currentStates;
-
-
-	% Use Runga-Kutta to predict next position
-	y = currentStates';
-	inputFrontRoadWheelAngleRadians = steeringUsed(ith_time,1);
-	[~, y] = fcn_VD_RungeKutta(...
-		@(t,y) fcn_VD_derivativesKinematicBicycleModel(y,inputFrontRoadWheelAngleRadians, U, L, -1), ...
-		currentStates', thisTime, deltaT, -1);
-
-	currentStates = y';
-end
+% Simulate with the column-wise solver (W057, 2026_12_02); the steering
+% at each time is held for the step that follows it, as before. (Before
+% 2026_12_02 this loop was written here around fcn_VD_RungeKutta.)
+[stateTrajectory, t] = fcn_VD_simulateRungeKutta( ...
+	@(thisTime, columnStates, inputFrontRoadWheelAngleRadians) ...
+		fcn_VD_derivativesKinematicBicycleModel(columnStates, inputFrontRoadWheelAngleRadians, U, L, -1), ...
+	initialStates(:), simulationTimes, Inputs=steeringUsed, FigNum=-1);
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

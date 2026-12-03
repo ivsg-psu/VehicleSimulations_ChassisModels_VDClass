@@ -1,14 +1,19 @@
-function [steeringAngle, lateralOffset, lookAheadPoint] = fcn_VD_steeringLookAheadController(vehicleState, referencePath, controllerParameters, options)
+function [steeringAngle, lateralOffset, lookAheadPoint, headingError] = fcn_VD_steeringLookAheadController(vehicleState, referencePath, controllerParameters, options)
 %% fcn_VD_steeringLookAheadController
 % A driver steering controller: it looks a fixed distance ahead of the
-% vehicle along its heading, measures how far the reference path is to the
-% side of that look-ahead point, and steers in proportion to that offset.
+% vehicle's CG along its heading, measures how far that look-ahead point is
+% to the side of the reference path, and steers back toward the path in
+% proportion to that offset.
 %
 %     lookAheadPoint = [X Y] + LookAheadDistance*[cos(Phi) sin(Phi)]
-%     lateralOffset  = signed distance from lookAheadPoint to the path
-%                      (positive when the path is to the LEFT)
-%     steeringAngle  = SteeringGain * lateralOffset, limited to
+%     lateralOffset  = signed distance of lookAheadPoint from the path
+%                      (positive when the point is LEFT of the path,
+%                      README C2)
+%     steeringAngle  = -SteeringGain * lateralOffset, limited to
 %                      +/- MaxSteeringAngle
+%
+% The minus sign: a point left of the path needs steering to the right
+% (negative, ISO), so a POSITIVE SteeringGain always steers toward the path.
 %
 % This is the worked example of the CONTROLLER INTERFACE that every
 % steering controller in VDClass follows, so any controller can drive any
@@ -24,7 +29,7 @@ function [steeringAngle, lateralOffset, lookAheadPoint] = fcn_VD_steeringLookAhe
 %
 % FORMAT:
 %
-%      [steeringAngle, lateralOffset, lookAheadPoint] = ...
+%      [steeringAngle, lateralOffset, lookAheadPoint, headingError] = ...
 %          fcn_VD_steeringLookAheadController(vehicleState, referencePath, ...
 %          controllerParameters, (FigNum=...))
 %
@@ -57,10 +62,15 @@ function [steeringAngle, lateralOffset, lookAheadPoint] = fcn_VD_steeringLookAhe
 %      steeringAngle: front road-wheel steering angle, in rad, positive to
 %      the left (ISO).
 %
-%      lateralOffset: the offset of the path from the look-ahead point,
-%      in m, positive when the path is to the left.
+%      lateralOffset: the offset of the look-ahead point from the path,
+%      in m, positive when the point is left of the path (README C2).
 %
 %      lookAheadPoint: the 1x2 [X Y] look-ahead point, in m.
+%
+%      headingError: the vehicle's heading minus the path's heading, in
+%      rad, wrapped to [-pi, pi) (README C2). The path heading is taken
+%      where the CG projects onto the path. Not used by this controller's
+%      law; given so other controllers and plots can use it.
 %
 % DEPENDENCIES:
 %
@@ -84,6 +94,15 @@ function [steeringAngle, lateralOffset, lookAheadPoint] = fcn_VD_steeringLookAhe
 %   %   and the steering limit as a parameter (it was fixed at 30 deg).
 %   % * The old controller's hidden lag, delta = 0.5*(delta + Kp*offset)
 %   %   on every call, is NOT included (see the header).
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_steeringLookAheadController
+%   % * Path errors follow README C2 (Sean, 2026-12-02 10:15): the offset
+%   %   is the vehicle's look-ahead point relative to the path, positive
+%   %   when left of it, so the law is now steering = -SteeringGain*offset
+%   %   (same steering as before for the same SteeringGain). (W059)
+%   % * New fourth output headingError (vehicle minus path heading, at
+%   %   the CG's projection onto the path). (W059)
 
 % TO-DO:
 %
@@ -137,12 +156,20 @@ heading = vehicleState.Phi;
 lookAheadPoint = [vehicleState.X vehicleState.Y] ...
 	+ controllerParameters.LookAheadDistance * [cos(heading) sin(heading)];
 
-% How far the path is to the left of that point
+% How far that point is to the left of the path (README C2)
 lateralOffset = fcn_VD_pathLateralOffset(lookAheadPoint, referencePath, FigNum=-1);
 
-% Proportional steering, then the steering limit
-steeringAngle = controllerParameters.SteeringGain * lateralOffset;
+% Proportional steering back toward the path, then the steering limit
+steeringAngle = -controllerParameters.SteeringGain * lateralOffset;
 steeringAngle = min(max(steeringAngle, -controllerParameters.MaxSteeringAngle), controllerParameters.MaxSteeringAngle);
+
+% Heading error, only when asked for (it costs a second projection): the
+% path's heading where the CG projects onto it (README C2: projections
+% use the CG), subtracted from the vehicle's heading, wrapped to [-pi, pi)
+if nargout >= 4
+	[~, ~, pathHeadingAtCG] = fcn_VD_pathLateralOffset([vehicleState.X vehicleState.Y], referencePath, FigNum=-1);
+	headingError = mod(heading - pathHeadingAtCG + pi, 2*pi) - pi;
+end
 
 %% Plot the results (for debugging)?
 if flag_do_plots

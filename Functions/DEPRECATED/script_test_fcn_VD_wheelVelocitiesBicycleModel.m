@@ -16,6 +16,15 @@
 % - In fcn_VD_st2dofWheelVelocities
 %   % * Renamed script for consistency
 %   % * Copied material over from script_test_fcn_VD_wheelVelocitiesBicycleModel
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_wheelVelocitiesBicycleModel
+%   % * DEPRECATED: moved from st5dof_MATLAB. This is the older copy left
+%   %   behind by the 2026_11_10 rename; the live test is
+%   %   st2dof_MATLAB/script_test_fcn_VD_st2dofWheelVelocities.m (same
+%   %   cases, current parameters). This copy failed because it still
+%   %   builds vehicleParameters with the old field names a and b.
+%   %   (VDCore W030 note, as D105 for rotateReachabilityTree)
 
 % TO-DO:
 %

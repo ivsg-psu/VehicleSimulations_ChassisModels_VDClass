@@ -65,6 +65,12 @@ function dXdt = fcn_VD_derivativesKinematicBicycleModel( X, inputFrontRoadWheelA
 % 2026_09_16 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_VD_derivativesKinematicBicycleModel
 %   % * Typo fix where variable X used twice in different contexts
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_derivativesKinematicBicycleModel
+%   % * BUG FIX (W062): the plot still used X and Y after the 2026_09_16
+%   %   rename, so any call with a figure number stopped with "Y
+%   %   undefined". The plot now uses globalX = X(1), globalY = X(2).
 
 % TO-DO:
 % - 2026_01_26 by Sean Brennan, sbrennan@psu.edu
@@ -188,8 +194,8 @@ end
 %  |_|  |_|\__,_|_|_| |_|
 % 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% globalX = X(1);
-% globalY = X(2);
+globalX = X(1); % used only by the plot below
+globalY = X(2); % used only by the plot below
 yaw = X(3); % Yaw angle of the vehicle
 
 %%%%
@@ -223,7 +229,7 @@ if flag_do_plots
 	axis equal;
 
 	% Plot the car as a simple stick figure
-	rearLocationXY = [X Y];
+	rearLocationXY = [globalX globalY];
 	frontLocationXY = rearLocationXY + L*[cos(yaw) sin(yaw)];
 	axisLine = [rearLocationXY; frontLocationXY];
 	plot(axisLine(:,1),axisLine(:,2),'-','LineWidth',5);
@@ -232,7 +238,7 @@ if flag_do_plots
 	fcn_INTERNAL_plotWheel(rearLocationXY, wheelRadius, yaw);
 	fcn_INTERNAL_plotWheel(frontLocationXY, wheelRadius, yaw+inputFrontRoadWheelAngleRadians);
 
-	quiver(X,Y,DvelDt(1), DvelDt(2), 0);
+	quiver(globalX,globalY,DvelDt(1), DvelDt(2), 0);
 	hold on;
 	axis equal;
 	axis padded;
@@ -242,8 +248,8 @@ if flag_do_plots
 	rotationAngle = DyawDt;
 	changeVector = [DvelDt(1) DvelDt(2)];
 	newChange = changeVector*[cos(rotationAngle) sin(rotationAngle); -sin(rotationAngle) cos(rotationAngle)];
-	rotationStartPoint = [X Y]+changeVector;
-	rotationEndPoint = [X Y]+newChange;
+	rotationStartPoint = [globalX globalY]+changeVector;
+	rotationEndPoint = [globalX globalY]+newChange;
 	differenceVector = rotationEndPoint - rotationStartPoint;
 	quiver(rotationStartPoint(1),rotationStartPoint(2), differenceVector(1), differenceVector(2),0,'Color',0.8*[1 1 1]);
 

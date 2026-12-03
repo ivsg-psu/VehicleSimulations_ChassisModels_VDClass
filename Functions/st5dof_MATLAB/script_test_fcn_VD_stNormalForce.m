@@ -9,6 +9,15 @@
 % 2025_12_29 by Sean Brennan, sbrennan@psu.edu
 % - Updated header formatting and comments
 % - Updated tab stops
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_stNormalForce
+%   % * The %% headings after "Prepare the workspace" are now plain
+%   %   comments, so the calculation is one section: each %%
+%   %   section used variables from the one before, and some
+%   %   headings sat inside the for loop, so the sections failed
+%   %   when run alone (fcn_DebugTools_testRepoForRelease runs them
+%   %   one at a time). No code changed. VDCore W065.
 
 
 % TO-DO:
@@ -19,7 +28,7 @@
 close all; % close all the plots
 
 
-%% Inputs
+% Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____                   _       
 %  |_   _|                 | |      
@@ -31,7 +40,7 @@ close all; % close all the plots
 %              |_| 
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% Define vehicle properties
+% Define vehicle properties
 % Define a MATLAB structure that specifies the physical values for a vehicle.
 % For convenience, we ask that you call this stucture 'vehicle'.
 vehicle.m   = 1600; % mass (kg)
@@ -46,11 +55,11 @@ vehicle.h_cg = 0.42; % height of the cg (m)
 vehicle.Ca  = 2*[95000; 110000]; % wheel cornering stiffnesses
 vehicle.Cx  = 2*[65000; 65000]; % longitudinal stiffnesses
 
-%% Define load transfer conditions
+% Define load transfer conditions
 type_of_transfer = 'longitudinal';
 % type_of_transfer = 'default';
 
-%% Define inputs to the vehicle model
+% Define inputs to the vehicle model
 road_properties.grade = 0; road_properties.bank_angle = 0; % road properties
 acceleration = [2, 0.5]; % acceleration
 Period = 3; % Units are seconds. A typical lane change is about 3 to 4 seconds based on experimental highway measurements
@@ -60,7 +69,7 @@ TotalTime = 5; % This is how long the simulation will run.
 deltaT = 0.01;
 N_timeSteps = floor(TotalTime/deltaT)+1; % This is the number of time steps we should have
 
-%% Main code
+% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _       
 %  |  \/  |     (_)      
@@ -70,7 +79,7 @@ N_timeSteps = floor(TotalTime/deltaT)+1; % This is the number of time steps we s
 %  |_|  |_|\__,_|_|_| |_|
 % 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% Run the simulation in MATLAB
+% Run the simulation in MATLAB
 % variables to store outputs of Matlab simulation
 matlab_Fz = nan(N_timeSteps,2);
 matlab_time = nan(N_timeSteps,1);
@@ -79,11 +88,11 @@ counter = 1;
 for t = 0:deltaT:TotalTime
 matlab_time(counter) = t;
 
-%% Inputs
+% Inputs
 ax = acceleration(1)*sin(pi/Period*t);
 ay = acceleration(2)*sin(pi/Period*t);
 
-%% Normal Forces
+% Normal Forces
 normal_force = fcn_VD_stNormalForce([ax;ay],vehicle,road_properties,...
                 type_of_transfer);
 matlab_Fz(counter,:) = normal_force';
@@ -91,7 +100,7 @@ matlab_Fz(counter,:) = normal_force';
 counter = counter+1;
 end
 
-%% Plot results
+% Plot results
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____  _       _   _   _             
 %  |  __ \| |     | | | | (_)            

@@ -28,6 +28,18 @@ function slip_angles = fcn_VD_stSlipAngle(U, V, r, steering_angle, vehicle)
 % This function was written on 2021/08/13 by Satya Prasad
 % Questions or comments? szm888@psu.edu
 
+% REVISION HISTORY:
+%
+% 2021_08_13 by Satya Prasad, szm888@psu.edu
+% - In fcn_VD_stSlipAngle
+%   % * First write of function
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_stSlipAngle
+%   % * Calls fcn_VD_st2dofWheelVelocities (the renamed
+%   %   fcn_VD_stWheelVelocity, which no longer exists), so the function
+%   %   runs again; same wheel velocities (W035)
+
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
 
@@ -71,7 +83,11 @@ end
 %  |_|  |_|\__,_|_|_| |_|
 % 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-wheel_velocity = fcn_VD_stWheelVelocity(U,V,r,vehicle); % calculate wheel velocities
+% Wheel velocities. fcn_VD_stWheelVelocity was renamed (now
+% fcn_VD_st2dofWheelVelocities, which takes the newer parameter names), so
+% the old a and b are passed under those names (W035, 2026-12-02)
+wheel_velocity = fcn_VD_st2dofWheelVelocities(U,V,r, ...
+    struct('DistancesWheelbase', vehicle.a + vehicle.b, 'DistancesCGFromRearAxle', vehicle.b), -1);
 slip_angles    = atan(wheel_velocity(:,2)./wheel_velocity(:,1))-steering_angle; % Slip angle
 
 %% Any debugging?

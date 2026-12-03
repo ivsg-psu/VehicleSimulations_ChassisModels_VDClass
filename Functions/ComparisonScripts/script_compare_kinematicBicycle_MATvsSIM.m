@@ -15,6 +15,12 @@
 % 2026_09_03 by Sean Brennan, sbrennan@psu.edu
 % - In script_compare_kinematicBicycle_MATvsSIM
 %   % * Changed input naming to match general form (parameters, inputs)
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_kinematicBicycle_MATvsSIM
+%   % * Added the MATLAB vs Simulink assert (fcn_VD_getTestTolerances);
+%   %   before, the script only plotted, so it could not fail (W037)
+%   % * Fixed the label of the steering-error plot (said Y-error)
 
 
 % TO-DO:
@@ -99,8 +105,15 @@ grid on
 subplot(4,1,4);
 plot(tMATLAB, abs(steeringUsedMATLAB(:,1) - steeringUsedSimulink(:,1)));
 xlabel('Time [s]','Interpreter','Latex','Fontsize',18)
-ylabel('Y-error [m]','Interpreter','Latex','Fontsize',18)
+ylabel('Steering error [rad]','Interpreter','Latex','Fontsize',18)
 grid on
+
+% MATLAB and Simulink must agree (README guideline D2)
+assert(isequal(size(stateTrajectoryMATLAB), size(stateTrajectorySimulink)));
+maxDifference = max([max(abs(stateTrajectoryMATLAB - stateTrajectorySimulink), [], 'all'); ...
+	max(abs(steeringUsedMATLAB - steeringUsedSimulink))]);
+fprintf(1,'Max difference MATLAB vs Simulink, all states and steering: %.3e\n', maxDifference);
+assert(maxDifference < fcn_VD_getTestTolerances('MATLABvsSimulink'));
 
 
 % % Check variable types

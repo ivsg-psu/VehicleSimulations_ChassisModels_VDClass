@@ -7,7 +7,18 @@
 % - In script_test_fcn_VD_convertTrajectoryToRelativeTransform
 %   % * Wrote the code originally, 
 %   % * Using script_test_fcn_VD_kinematicBicycleModelRK4 as starter
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_convertTrajectoryToRelativeTransform
+%   % * GPU timing part runs only when canUseGPU() is true (W062)
 
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_convertTrajectoryToRelativeTransform
+%   % * FAST-mode sections no longer call sgtitle(titleString): it
+%   %   used a variable made in an earlier section, so the section
+%   %   failed when run alone (as fcn_DebugTools_testRepoForRelease
+%   %   runs it), and it opened a stray figure. VDCore W065.
 
 % TO-DO:
 %
@@ -136,7 +147,10 @@ ylabel('Execution time (Milliseconds)')
 title(sprintf('Ratio is %.1f times faster',slow_method/fast_method))
 
 %%%%
-%  now force to use the GPU
+%  now force to use the GPU. Only on a computer with a usable GPU and the
+%  Parallel Computing Toolbox; elsewhere this part is skipped (W062,
+%  2026_12_02: it errored on computers without a GPU).
+if canUseGPU()
 stackedMatrixNoNans_GPU= gpuArray(stackedMatrixNoNans);
 
 % Do calculation using GPU
@@ -167,6 +181,9 @@ Y = [slow_method fast_method ]*1000/Niterations;
 bar(X,Y)
 ylabel('Execution time (Milliseconds)')
 title(sprintf('Ratio is %.1f times faster',slow_method/fast_method))
+else
+    fprintf(1,'   (No usable GPU on this computer: GPU timing part skipped.)\n');
+end % Ends if canUseGPU
 
 %% DEMO case: basic call at 45 degrees post call
 figNum = 10002;
@@ -333,7 +350,6 @@ timeInterval, inputsVsTime, parameters, (-1));
 transformationMatrices = ...
     fcn_VD_convertTrajectoryToRelativeTransform(stateTrajectory, ([]));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(transformationMatrices));
@@ -394,7 +410,6 @@ timeInterval, inputsVsTime, parameters, (-1));
 transformationMatrices = ...
     fcn_VD_convertTrajectoryToRelativeTransform(stateTrajectory, (-1));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(iscell(transformationMatrices));

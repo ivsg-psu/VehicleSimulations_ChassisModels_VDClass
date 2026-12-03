@@ -57,7 +57,9 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_kinematicPointMassModelRK4(
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_VD_kinematicPointMassModel
+%      fcn_VD_derivativesKinematicPointMassModel
+%      fcn_VD_simulateRungeKutta
+%      fcn_VD_plotTrajectory
 %
 % EXAMPLES:
 %
@@ -90,6 +92,12 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_kinematicPointMassModelRK4(
 % 2026_09_16 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_VD_kinematicPointMassModelRK4
 %   % * Typo fixes in header
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_kinematicPointMassModelRK4
+%   % * Simulates with fcn_VD_simulateRungeKutta, the column-wise solver
+%   %   (W057), instead of its own loop. Same inputs and outputs.
+%   % * DEPENDENCIES list the functions actually called
 
 % TO-DO:
 % - 2026_01_26 by Sean Brennan, sbrennan@psu.edu
@@ -189,35 +197,15 @@ end
 startTime = timeInterval(1);
 endTime = timeInterval(2);
 simulationTimes = (startTime:deltaT:endTime)';
-N_timeSteps = length(simulationTimes); % This is the number of time steps we should have
-
-% Initialize variables
-stateTrajectory = nan(N_timeSteps,3);
-t = nan(N_timeSteps,1);
 steeringUsed = interp1(inputsVsTime(:,1), inputsVsTime(:,2), simulationTimes,'linear',0);
 U = parameters.U;
 
-% Set initial conditions
-currentStates = initialStates;
-
-for ith_time = 1:N_timeSteps
-	thisTime       = simulationTimes(ith_time);
-
-	% Fill in the results to save
-	t(ith_time,1)  = thisTime; % Update time
-	stateTrajectory(ith_time,:)   = currentStates;
-
-
-	% Use Runga-Kutta to predict next position
-	y = currentStates';
-	inputOmega = steeringUsed(ith_time,1);
-	[~, y] = fcn_VD_RungeKutta(...
-		@(t,y) fcn_VD_derivativesKinematicPointMassModel(y,inputOmega, U, -1), ...
-		currentStates', thisTime, deltaT, -1);
-
-	currentStates = y';
-
-end
+% Simulate with the column-wise solver (W057, 2026_12_02); the input at
+% each time is held for the step that follows it, as before. (Before
+% 2026_12_02 this loop was written here around fcn_VD_RungeKutta.)
+[stateTrajectory, t] = fcn_VD_simulateRungeKutta( ...
+	@(thisTime, columnStates, inputOmega) fcn_VD_derivativesKinematicPointMassModel(columnStates, inputOmega, U, -1), ...
+	initialStates(:), simulationTimes, Inputs=steeringUsed, FigNum=-1);
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

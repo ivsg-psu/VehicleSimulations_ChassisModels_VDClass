@@ -22,6 +22,11 @@
 %   % * Renamed script to be consistent with 2DOF testing
 %   % * Updated fcn_VD_dtSlipAngle to new name, fcn_VD_st2dofSlipAngles
 %   % * Updated vehicle variable name to vehicleParameters, for consistency
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_dt2dofSlipAngles_MATvsSIM
+%   % * Added the MATLAB vs Simulink assert (fcn_VD_getTestTolerances);
+%   %   before, the script only plotted, so it could not fail (W037)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -153,6 +158,12 @@ plot(simulationTimes, abs(allSlipsMATLAB(:,2) - allSlipsSIMULINK(:,2)),'DisplayN
 xlabel('Time [s]','Interpreter','Latex','Fontsize',18)
 ylabel('Simulation errors [rad]','Interpreter','Latex','Fontsize',18)
 grid on
+
+% MATLAB and Simulink must agree (README guideline D2)
+assert(isequal(size(allSlipsMATLAB), size(allSlipsSIMULINK)));
+maxDifference = max(abs(allSlipsMATLAB - allSlipsSIMULINK), [], 'all');
+fprintf(1,'Max difference MATLAB vs Simulink, slip angles: %.3e rad\n', maxDifference);
+assert(maxDifference < fcn_VD_getTestTolerances('MATLABvsSimulink'));
 
 % % Check variable types
 % assert(isnumeric(stateTrajectory));

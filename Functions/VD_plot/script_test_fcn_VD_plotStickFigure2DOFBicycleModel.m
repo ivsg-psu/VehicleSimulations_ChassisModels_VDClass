@@ -13,6 +13,13 @@
 % 2026_10_30 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_VD_plotStickFigure2DOFBicycleModel
 %   % * Updated test script to test new inputs and formats
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotStickFigure2DOFBicycleModel
+%   % * FAST-mode sections no longer call sgtitle(titleString): it
+%   %   used a variable made in an earlier section, so the section
+%   %   failed when run alone (as fcn_DebugTools_testRepoForRelease
+%   %   runs it), and it opened a stray figure. VDCore W065.
 
 % TO-DO:
 %
@@ -253,7 +260,6 @@ flagPlotFromRear = [];
 % Call the function
 [h_fig, xyPlottingPoints] = fcn_VD_plotStickFigure2DOFBicycleModel(vehicleParameters, vehicleGlobalStates, steeringAnglesInRadians, (flagPlotFromRear), ([]));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(all(ishandle(h_fig)) | iscell(h_fig));
@@ -303,7 +309,6 @@ flagPlotFromRear = [];
 % Call the function
 [h_fig, xyPlottingPoints] = fcn_VD_plotStickFigure2DOFBicycleModel(vehicleParameters, vehicleGlobalStates, steeringAnglesInRadians, (flagPlotFromRear), (-1));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(all(ishandle(h_fig)) | iscell(h_fig));
@@ -408,7 +413,22 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG
+%% BUG 90001: a 3x1 (column) pose must work like a 1x3 row
+% Found 2026_12_02 (W062): the parking functions pass a column pose, which
+% the input check rejected, so 3 parking tests stopped.
+figNum = 90001;
+titleString = sprintf('BUG 90001: column pose gives the same picture as a row pose');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+clear vehicleParameters
+vehicleParameters(1).a = 0.9271; % Distance from front axle to CG, in meters
+vehicleParameters(1).b = 1.5621; % Distance from rear axle to CG, in meters
+steeringAnglesInRadians = [25; 0]*pi/180;
+
+[~, xyPointsRow]    = fcn_VD_plotStickFigure2DOFBicycleModel(vehicleParameters, [10 5 40*pi/180],  steeringAnglesInRadians, (true), (figNum));
+[~, xyPointsColumn] = fcn_VD_plotStickFigure2DOFBicycleModel(vehicleParameters, [10; 5; 40*pi/180], steeringAnglesInRadians, (true), (figNum));
+assert(isequaln(xyPointsRow, xyPointsColumn));
 
 %% Fail conditions
 if 1==0

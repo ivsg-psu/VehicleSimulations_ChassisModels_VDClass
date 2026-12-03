@@ -7,6 +7,12 @@
 % - In script_test_fcn_VD_body2GlobalCoordinateRK4
 %   % * Wrote the code originally, using breakDataIntoLaps as starter
 %
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_body2GlobalCoordinateRK4
+%   % * New TEST 20001: constant yaw rate matches the exact circle
+%   % * New TEST 20002: the same trajectory as the earlier step-by-step
+%   %   loop (written out here), after the move to
+%   %   fcn_VD_simulateRungeKutta (W057)
 
 % TO-DO:
 %
@@ -112,6 +118,49 @@ assert(isequal(get(gcf,'Number'),figNum));
 
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
+
+%% TEST case: constant yaw rate gives the exact circle
+figNum = 20001;
+titleString = sprintf('TEST case: constant yaw rate gives the exact circle');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Driving at U with yaw rate r from the origin, heading along X:
+% X = (U/r) sin(r t), Y = (U/r)(1 - cos(r t)), Phi = r t
+parameters = struct('U', 20);
+yawrate = 2*pi/180;
+simulationTimes = (0:0.01:20)';
+inputsVsTime = [simulationTimes yawrate*ones(size(simulationTimes))];
+[stateTrajectory, t] = fcn_VD_body2GlobalCoordinateRK4([0 0 0], 0.01, [0 20], inputsVsTime, parameters, (-1));
+radius = parameters.U/yawrate;
+exactStates = [radius*sin(yawrate*t), radius*(1-cos(yawrate*t)), yawrate*t];
+assert(max(abs(stateTrajectory - exactStates), [], 'all') < 1E-8);
+
+%% TEST case: same answer as the earlier step-by-step loop (W057)
+figNum = 20002;
+titleString = sprintf('TEST case: same answer as the earlier loop');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% A yaw rate that changes in time (a sine), so the zero-order hold matters
+parameters = struct('U', 20);
+deltaT = 0.01;
+simulationTimes = (0:deltaT:6)';
+inputsVsTime = [simulationTimes 0.2*sin(2*pi*simulationTimes/3)];
+stateTrajectory = fcn_VD_body2GlobalCoordinateRK4([1 -2 0.3], deltaT, [0 6], inputsVsTime, parameters, (-1));
+
+% The loop this function used before it moved to
+% fcn_VD_simulateRungeKutta (2026_12_02 W062 version), written out here
+% as the reference
+yawRates = interp1(inputsVsTime(:,1), inputsVsTime(:,2), simulationTimes, 'linear', 0);
+referenceStates = nan(numel(simulationTimes),3);
+currentStates = [1 -2 0.3];
+for ith_time = 1:numel(simulationTimes)
+	referenceStates(ith_time,:) = currentStates;
+	xdot = [parameters.U; 0; yawRates(ith_time)];
+	[~, y] = fcn_VD_RungeKutta(@(t,y) fcn_VD_body2GlobalCoordinatesDerivatives(y, xdot, -1), ...
+		currentStates', simulationTimes(ith_time), deltaT, -1);
+	currentStates = y';
+end
+assert(max(abs(stateTrajectory - referenceStates), [], 'all') < 1E-12);
 
 
 %% Fast Mode Tests

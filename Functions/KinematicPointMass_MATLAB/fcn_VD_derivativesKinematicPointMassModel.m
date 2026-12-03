@@ -58,7 +58,13 @@ function dXdt = fcn_VD_derivativesKinematicPointMassModel( X, inputOmega, U, var
 % - In fcn_VD_derivativesKinematicPointMassModel
 %   % * Renamed function to indicate that it is for derivatives only
 %   % * Improved header comments
-
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_derivativesKinematicPointMassModel
+%   % * BUG FIX (W062): the plot used X and Y as positions, but X is the
+%   %   whole state and Y did not exist, so any call with a figure number
+%   %   stopped with "Y undefined". The plot now uses xvalue = X(1),
+%   %   yvalue = X(2).
 
 % TO-DO:
 % - 2026_01_26 by Sean Brennan, sbrennan@psu.edu
@@ -180,8 +186,8 @@ end
 %  |_|  |_|\__,_|_|_| |_|
 % 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% xvalue = X(1);
-% yvalue = X(2);
+xvalue = X(1); % used only by the plot below
+yvalue = X(2); % used only by the plot below
 theta  = X(3); % Yaw angle of the vehicle
 
 %% Newtonian Dynamics of CG
@@ -209,7 +215,7 @@ if flag_do_plots
     % plot the derivative outputs as a vector
     figure(figNum);
 
-	quiver(X,Y,DvelDt(1), DvelDt(2), 0);
+	quiver(xvalue,yvalue,DvelDt(1), DvelDt(2), 0);
 	hold on;
 	axis equal;
 	axis padded;
@@ -219,8 +225,8 @@ if flag_do_plots
 	rotationAngle = inputOmega;
 	changeVector = [DvelDt(1) DvelDt(2)];
 	newChange = changeVector*[cos(rotationAngle) sin(rotationAngle); -sin(rotationAngle) cos(rotationAngle)];
-	rotationStartPoint = [X Y]+changeVector;
-	rotationEndPoint = [X Y]+newChange;
+	rotationStartPoint = [xvalue yvalue]+changeVector;
+	rotationEndPoint = [xvalue yvalue]+newChange;
 	differenceVector = rotationEndPoint - rotationStartPoint;
 	quiver(rotationStartPoint(1),rotationStartPoint(2), differenceVector(1), differenceVector(2),0,'Color',0.8*[1 1 1]);
 

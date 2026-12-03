@@ -5,6 +5,12 @@
 % 2026_06_07 by Aneesh Batchu, abb6486@psu.edu
 % - In script_test_fcn_VD_computeSpeedProfile
 %   % * Wrote the code originally
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_computeSpeedProfile
+%   % * The FAST-mode timing section keeps the fast-mode output
+%   %   (UxdFast) that its assertions check; before, it was thrown away,
+%   %   so the section only passed after an earlier one. VDCore W065.
 
 %% Set up the workspace
 close all
@@ -612,7 +618,7 @@ tic;
 for ith_test = 1:Niterations
 
     % Call the function
-    [~, ~] = fcn_VD_computeSpeedProfile(road, mu, plannerSettings, (-1));
+    [UxdFast, ~] = fcn_VD_computeSpeedProfile(road, mu, plannerSettings, (-1));
 
 end
 fast_method = toc;

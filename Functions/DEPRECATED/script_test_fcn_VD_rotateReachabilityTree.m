@@ -7,6 +7,14 @@
 % - In script_test_fcn_VD_rotateReachabilityTree
 %   % * Wrote the code originally, 
 %   % * Using script_test_fcn_VD_kinematicBicycleModelRK4 as starter
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_rotateReachabilityTree
+%   % * DEPRECATED, moved to Functions/DEPRECATED with its function, a
+%   %   stray copy of fcn_VD_convertTrajectoryToRelativeTransform. This
+%   %   test was never finished (it fails); the working test is
+%   %   script_test_fcn_VD_convertTrajectoryToRelativeTransform.
+%   %   VDCore Q088 (A), D105.
 
 
 % TO-DO:

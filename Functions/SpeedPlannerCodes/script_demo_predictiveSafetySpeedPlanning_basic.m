@@ -27,13 +27,17 @@
 % - Added braking-start visualization.
 % - Added friction-coefficient comparison.
 %
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Removed the clear-screen command (forbidden in Functions by
+%   fcn_DebugTools_testRepoForRelease; it only cleared the screen).
+%   VDCore W063.
+%
 % TO-DO:
 %
 
 %% Prep the workspace
 close all;
 clear;
-clc;
 
 %% Start of Demo Code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

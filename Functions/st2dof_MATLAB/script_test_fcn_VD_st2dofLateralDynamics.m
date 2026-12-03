@@ -9,6 +9,13 @@
 % - In script_test_fcn_VD_st2dofTireForcesLinear
 %   % * First write of script
 %   % * Used script_test_fcn_VD_slipAnglesBicycleModel as starter
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofLateralDynamics
+%   % * FAST-mode sections no longer call sgtitle(titleString): it
+%   %   used a variable made in an earlier section, so the section
+%   %   failed when run alone (as fcn_DebugTools_testRepoForRelease
+%   %   runs it), and it opened a stray figure. VDCore W065.
 
 % TO-DO:
 %
@@ -128,7 +135,6 @@ vehicleParameters = fcn_VD_getStudentVehicle((vehicleParametersFile), (-1));
 % Call the function
 dXdt = fcn_VD_st2dofLateralDynamics(X, U, lateralForces, vehicleParameters, ([]));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(dXdt));
@@ -163,7 +169,6 @@ vehicleParameters = fcn_VD_getStudentVehicle((vehicleParametersFile), (-1));
 % Call the function
 dXdt = fcn_VD_st2dofLateralDynamics(X, U, lateralForces, vehicleParameters, (-1));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(dXdt));

@@ -7,6 +7,10 @@
 % - In script_test_fcn_VD_processParameters
 %   % * First write of the script
 %   % * Used script_test_fcn_VD_getStudentVehicle as starter
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_processParameters
+%   % * DEMO 10001 now checks given fields come back unchanged (W062)
 
 % TO-DO:
 % 
@@ -58,7 +62,14 @@ assert(isstruct(vehicleParametersProcessed));
 assert(isequal(size(vehicleParametersProcessed),[1 1]));
 
 % Check variable values
-% Too many to check
+% Too many to check one by one. Every field given must come back
+% unchanged, and template fields must exist (W062, 2026_12_02).
+givenFields = fieldnames(vehicleParameters);
+for ith_field = 1:length(givenFields)
+    assert(isequaln(vehicleParametersProcessed.(givenFields{ith_field}), vehicleParameters.(givenFields{ith_field})));
+end
+assert(isfield(vehicleParametersProcessed,'Mass'));
+assert(isfield(vehicleParametersProcessed,'AccelerationZeroToSixtyTime'));
 
 % % Make sure plot opened up
 % assert(isequal(get(gcf,'Number'),figNum));

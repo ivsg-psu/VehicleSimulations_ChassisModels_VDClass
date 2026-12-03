@@ -7,6 +7,13 @@
 % - In script_test_fcn_VD_createTransformMatrix
 %   % * Wrote the code originally, 
 %   % * Using breakDataIntoLaps as starter
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_createTransformMatrix
+%   % * FAST-mode sections no longer call sgtitle(titleString): it
+%   %   used a variable made in an earlier section, so the section
+%   %   failed when run alone (as fcn_DebugTools_testRepoForRelease
+%   %   runs it), and it opened a stray figure. VDCore W065.
 
 % TO-DO:
 %
@@ -118,7 +125,6 @@ translations = [ 1 2 3]; % 1 2 3]; % radians
 % Call the function
 transformationMatrix = fcn_VD_createTransformMatrix( rotations, translations, ([]));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(transformationMatrix));
@@ -146,7 +152,6 @@ translations = [ 1 2 3]; % 1 2 3]; % radians
 % Call the function
 transformationMatrix = fcn_VD_createTransformMatrix( rotations, translations, (-1));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(transformationMatrix));

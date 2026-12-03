@@ -1,7 +1,9 @@
 function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofRK4(initialStates, deltaT, timeInterval, inputsVsTime, vehicleParameters, U, varargin)
 
 %% fcn_VD_st2dofRK4
-%   Simulates the bicycle kinematic model using Runga Kutta 4th-order
+%   Simulates the 2-DOF (lateral velocity and yaw rate) single-track
+%   (bicycle) model with linear tires, using 4th-order Runge-Kutta, at a
+%   constant longitudinal speed U
 %
 % FORMAT:
 %
@@ -11,9 +13,13 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofRK4(initialStates, de
 %
 % INPUTS:
 %
-%      initialStates: A 1x3 vector of inital global pose in form of
-%         [X Y Phi], which stand for:
-% 
+%      initialStates: A 1x5 vector of initial states in the form
+%         [V r X Y Phi], which stand for:
+%
+%         V: body-fixed lateral velocity, in m/s
+%
+%         r: yaw rate, in rad/sec
+%
 %         X: Global X position in meters
 %
 %         Y: Global Y position in meters
@@ -32,15 +38,15 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofRK4(initialStates, de
 %      linear interpolation at the sampling times. For times outside the
 %      given interval, zero values are used.
 %
-%      vehicleParameters: a structure with the following subfields
-%          % Example below is approximately a Ford Taurus
-%            vehicleParameters(1).U          = 20;     % x-axis velocity, in m/s
-%            vehicleParameters(1).m          = 1031.9; % mass in kg
-%            vehicleParameters(1).Iz         = 1850;   % z-axis rotational inertia in kg-m^2
-%            vehicleParameters(1).a          = 0.9271; % distance from front axle to CG, in meters
-%            vehicleParameters(1).b          = 1.5621; % distance from rear axle to CG, in meters
-%            vehicleParameters(1).Caf        = 77500;  % Cornering stiffness of front axle, N/rad;
-%            vehicleParameters(1).Car	     = 116250; % Cornering stiffness of rear axle, N/rad;
+%      vehicleParameters: a structure with the following subfields (as
+%      used by fcn_VD_st2dofDerivatives; for example the 2013 Prius in
+%      Data/vehicleParameters_2013ToyotaPriusFour.mat)
+%          vehicleParameters.DistancesWheelbase  (m)
+%          vehicleParameters.DistancesCGFromRearAxle  (m)
+%          vehicleParameters.Mass  (kg)
+%          vehicleParameters.Izz  (kg-m^2)
+%          vehicleParameters.TireFrontCorneringCoefficient  (1/rad, times the axle's normal force gives N/rad)
+%          vehicleParameters.TireRearCorneringCoefficient  (1/rad, as above)
 %
 %      U: the vehicle's longitudinal velocity, in m/s
 %
@@ -52,8 +58,8 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofRK4(initialStates, de
 %
 % OUTPUTS:
 %
-%      stateTrajectory: An Nx3 vector of the state trajectory, with the
-%      columns as [X Y Phi] in units of [m],[m],[rad]
+%      stateTrajectory: An Nx5 matrix of the state trajectory, with the
+%      columns as [V r X Y Phi] in units of [m/s],[rad/s],[m],[m],[rad]
 %
 %      t: An Nx1 vector of the simulation times, in seconds
 %
@@ -63,7 +69,8 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofRK4(initialStates, de
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_VD_derivatives2DOFBicycleModel
+%      fcn_VD_st2dofDerivatives
+%      fcn_VD_simulateRungeKutta
 %
 % EXAMPLES:
 %
@@ -90,6 +97,17 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofRK4(initialStates, de
 %   % * Used to be called fcn_VD_2DOFBicycleModelRK4
 %   % * Added longitudinal speed as an input parameter, as it is not a vehicle
 %   %   % parameter
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofRK4
+%   % * Header corrected to what the code does (W031): states are 1x5
+%   %   [V r X Y Phi] in and Nx5 out (said 1x3 [X Y Phi]); vehicle fields
+%   %   are the current ones (said m, Iz, a, b, Caf, Car); dependencies
+%   %   name the derivative and Runge-Kutta functions actually called. No
+%   %   code change.
+%   % * Simulates with fcn_VD_simulateRungeKutta, the column-wise solver
+%   %   (W057), instead of its own loop around fcn_VD_RungeKutta. Same
+%   %   inputs and outputs; same results to 1E-12.
 
 % TO-DO:
 % - 2026_10_20 by Sean Brennan, sbrennan@psu.edu
@@ -145,7 +163,7 @@ if 0==flag_max_speed
         % Are there the right number of inputs?
         narginchk(MAX_NARGIN-1,MAX_NARGIN);
 
-        % Validate that the initialStates input has 3 column, 1 row
+        % Validate that the initialStates input has 5 columns, 1 row
         fcn_DebugTools_checkInputsToFunctions(initialStates, '5column_of_numbers',[1 1]);
 
         % Validate that the deltaT input has 1 column, 1 row
@@ -192,37 +210,18 @@ end
 startTime = timeInterval(1);
 endTime = timeInterval(2);
 simulationTimes = (startTime:deltaT:endTime)';
-N_timeSteps = length(simulationTimes); % This is the number of time steps we should have
-Nstates = size(initialStates,2);
-
-% Initialize variables
-stateTrajectory = nan(N_timeSteps,Nstates);
-t = nan(N_timeSteps,1);
 steeringUsed = interp1(inputsVsTime(:,1), inputsVsTime(:,2), simulationTimes,'linear',0);
 
-
-% Set initial conditions
-currentStates = initialStates;
-
-
-for ith_time = 1:N_timeSteps
-	thisTime       = simulationTimes(ith_time);
-
-	% Fill in the results to save
-	t(ith_time,1)  = thisTime; % Update time
-	stateTrajectory(ith_time,:)   = currentStates;
-
-
-	% Use Runga-Kutta to predict next position
-	y = currentStates; %#ok<NASGU>
-	inputFrontRoadWheelAngleRadians = steeringUsed(ith_time,1);
-
-	[~, y] = fcn_VD_RungeKutta(...
-		@(t,y) fcn_VD_st2dofDerivatives(y, inputFrontRoadWheelAngleRadians, vehicleParameters, U, (-1)), ...
-		currentStates, thisTime, deltaT, -1);
-
-	currentStates = y;
-end
+% Simulate with the column-wise solver (W057, 2026_12_02). The steering
+% at each time is held for the step that follows it, as before. The
+% st2dof derivative still works on a 1x5 row, so this wrapper turns the
+% solver's 5x1 column into a row and back. (Before 2026_12_02 this loop
+% was written here, calling fcn_VD_RungeKutta once per step; the results
+% are the same to 1E-12, script_test_fcn_VD_simulateRungeKutta 20003.)
+st2dofColumnDerivative = @(thisTime, columnStates, inputFrontRoadWheelAngleRadians) ...
+	fcn_VD_st2dofDerivatives(columnStates', inputFrontRoadWheelAngleRadians, vehicleParameters, U, (-1))';
+[stateTrajectory, t] = fcn_VD_simulateRungeKutta(st2dofColumnDerivative, ...
+	initialStates(:), simulationTimes, Inputs=steeringUsed, FigNum=-1);
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -1,14 +1,15 @@
 function [lateralOffset, closestPoint, pathHeading, segmentIndex] = fcn_VD_pathLateralOffset(queryPoint, referencePath, options)
 %% fcn_VD_pathLateralOffset
-% Finds how far a reference path is to the side of a point. The point is
+% Finds how far a point is to the side of a reference path. The point is
 % projected onto the nearest segment of the path (a polyline), and the
-% signed distance from the point to the path is measured at right angles
+% signed distance from the path to the point is measured at right angles
 % to that segment.
 %
-% Sign convention (ISO, z up): the offset is POSITIVE when the path lies to
-% the LEFT of the point, looking along the path's direction of travel. A
-% vehicle whose look-ahead point is to the right of the path therefore sees
-% a positive offset and should steer left (positive steering angle).
+% Sign convention (README C2, ISO, z up): the offset is that of the POINT
+% relative to the PATH. It is POSITIVE when the point lies to the LEFT of
+% the path, looking along the path's direction of travel. A vehicle whose
+% look-ahead point is to the left of the path therefore sees a positive
+% offset and should steer right (negative steering angle).
 %
 % FORMAT:
 %
@@ -32,8 +33,8 @@ function [lateralOffset, closestPoint, pathHeading, segmentIndex] = fcn_VD_pathL
 %
 % OUTPUTS:
 %
-%      lateralOffset: signed distance from queryPoint to the path, in
-%      meters, positive when the path is to the left (see above).
+%      lateralOffset: signed distance of queryPoint from the path, in
+%      meters, positive when the point is left of the path (see above).
 %
 %      closestPoint: the 1x2 [X Y] point on the path nearest queryPoint.
 %
@@ -62,11 +63,20 @@ function [lateralOffset, closestPoint, pathHeading, segmentIndex] = fcn_VD_pathL
 %   % * First write (W019). Replaces the path snapping inside the old
 %   %   dt7dof code (fcn_VD_snapLookAheadPoseOnToTraversal), with no
 %   %   dependence on the old "traversal" structures.
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_pathLateralOffset
+%   % * Sign flipped to README C2 (Sean, 2026-12-02 10:15): the offset is
+%   %   the point's, relative to the path, positive when the point is left
+%   %   of the path (it was the path's, relative to the point). (W059)
 
 % TO-DO:
 %
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu
-% - (add items here)
+% - The Path library's fcn_Path_snapPointToPathViaVectors does the same
+%   projection (and more: station, points beyond the ends). It is not used
+%   inside this function, which runs at every simulation step; the test
+%   script checks that both give the same distance (W059).
 
 arguments
 	queryPoint (1,2) double
@@ -136,11 +146,11 @@ closestPoint = nearestPoints(segmentIndex,:);
 unitDirection = segmentVectors(segmentIndex,:) / sqrt(segmentLengthsSquared(segmentIndex));
 pathHeading = atan2(unitDirection(2), unitDirection(1));
 
-% Signed offset: the path-minus-point vector, measured along the path's
-% LEFT normal [-uy, ux]. Positive means the path is to the left.
-pathMinusPoint = closestPoint - queryPoint;
+% Signed offset: the point-minus-path vector, measured along the path's
+% LEFT normal [-uy, ux]. Positive means the point is left of the path.
+pointMinusPath = queryPoint - closestPoint;
 leftNormal = [-unitDirection(2), unitDirection(1)];
-lateralOffset = sum(pathMinusPoint .* leftNormal);
+lateralOffset = sum(pointMinusPath .* leftNormal);
 
 %% Plot the results (for debugging)?
 if flag_do_plots

@@ -9,6 +9,21 @@
 % - In script_test_fcn_VD_st2dofSimulink
 %   % * First write of function
 %   % * Used script_test_fcn_VD_kinematicBicycleModelSimulink as starter
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofSimulink
+%   % * Test 20001 now asserts MATLAB and Simulink agree within 1E-6
+%   %   (W047: the st2dof models switched from ode3 to ode4)
+%   % * New test 20002: the same check for every standard test case
+%   %   (fcn_VD_fillStandardTestCase, W055) at 3, 20 and 25 deg
+%   % * Tolerance from fcn_VD_getTestTolerances (W058)
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofSimulink
+%   % * FAST-mode sections no longer call sgtitle(titleString): it
+%   %   used a variable made in an earlier section, so the section
+%   %   failed when run alone (as fcn_DebugTools_testRepoForRelease
+%   %   runs it), and it opened a stray figure. VDCore W065.
 
 % TO-DO:
 %
@@ -162,8 +177,55 @@ assert(size(steeringUsed,2)==1);
 assert(isequal(get(gcf,'Number'),figNum));
 
 % Call the MATLAB function
+stateTrajectorySimulink = stateTrajectory;
 [stateTrajectory, t, steeringUsed] = ...
 	fcn_VD_st2dofRK4(initialStates, deltaT, timeInterval, inputsVsTime, vehicleParameters, U, (figNum)); %#ok<ASGLU>
+
+% Check that MATLAB (RK4) and Simulink (ode4, the same method) agree.
+% Until 2026-12-02 the Simulink model used ode3, which gave differences
+% up to 2.3E-5; with ode4 they agree to round-off (W047). The tolerance
+% comes from fcn_VD_getTestTolerances (README guideline D2).
+numCompare = min(size(stateTrajectory,1), size(stateTrajectorySimulink,1));
+maxDifference = max(abs(stateTrajectory(1:numCompare,:) - stateTrajectorySimulink(1:numCompare,:)), [], 'all');
+fprintf(1,'Max difference MATLAB vs Simulink, all states: %.3e\n', maxDifference);
+assert(maxDifference < fcn_VD_getTestTolerances('MATLABvsSimulink'));
+
+%% TEST case: MATLAB and Simulink agree for every steering test case
+figNum = 20002;
+titleString = sprintf('TEST case: MATLAB and Simulink agree for every steering test case');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Every standard test case at every standard amplitude, from the one
+% helper (README guideline D1): zero, constant, single sine, repeated
+% sine, PRBS; 3, 20 and 25 deg; the Prius at 20 m/s.
+initialStates = [0 0 0 0 0]; % [V r X Y phi] in [m/s], [rad/sec], [m],[m],[rad]
+[~, allCaseNames, allAmplitudesDegrees] = fcn_VD_fillStandardTestCase('zero', FigNum=-1);
+for ith_case = 1:numel(allCaseNames)
+	for amplitude = allAmplitudesDegrees
+		testCase = fcn_VD_fillStandardTestCase(allCaseNames{ith_case}, AmplitudeDegrees=amplitude, FigNum=-1);
+		inputsVsTime = fcn_VD_steeringApplyRateLimit(testCase.SteeringInputsVsTime, ([]), (-1));
+
+		stateTrajectorySimulink = ...
+			fcn_VD_st2dofSimulink(initialStates, testCase.DeltaT, testCase.TimeInterval, inputsVsTime, testCase.VehicleParameters, testCase.U, (-1));
+		stateTrajectoryMATLAB = ...
+			fcn_VD_st2dofRK4(initialStates, testCase.DeltaT, testCase.TimeInterval, inputsVsTime, testCase.VehicleParameters, testCase.U, (-1));
+
+		% The trajectories must move, except with zero steering (a test
+		% that compares two zeros proves nothing)
+		if ~strcmp(testCase.CaseName,'zero')
+			assert(max(abs(stateTrajectoryMATLAB(:,4)))>0);
+		end
+
+		numCompare = min(size(stateTrajectoryMATLAB,1), size(stateTrajectorySimulink,1));
+		maxDifference = max(abs(stateTrajectoryMATLAB(1:numCompare,:) - stateTrajectorySimulink(1:numCompare,:)), [], 'all');
+		fprintf(1,'   %-22s: max difference MATLAB vs Simulink %.3e\n', testCase.Name, maxDifference);
+		assert(maxDifference < fcn_VD_getTestTolerances('MATLABvsSimulink'));
+
+		if strcmp(testCase.CaseName,'zero')
+			break  % the amplitude does not change the zero case
+		end
+	end
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -213,7 +275,6 @@ U = 20; % Forward velocity, in m/s
 [stateTrajectory, t, steeringUsed] = ...
 	fcn_VD_st2dofSimulink(initialStates, deltaT, timeInterval, inputsVsTime, vehicleParameters, U, ([]));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(stateTrajectory));
@@ -266,7 +327,6 @@ U = 20; % Forward velocity, in m/s
 [stateTrajectory, t, steeringUsed] = ...
 	fcn_VD_st2dofSimulink(initialStates, deltaT, timeInterval, inputsVsTime, vehicleParameters, U, (-1));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(stateTrajectory));

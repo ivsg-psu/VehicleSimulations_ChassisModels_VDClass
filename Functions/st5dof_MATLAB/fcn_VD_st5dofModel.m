@@ -81,6 +81,12 @@ function dydt = fcn_VD_st5dofModel( t, y,...
 % 2025_12_30 by Sean Brennan, sbrennan@psu.edu
 % - Fixed header formatting to standard form
 % - Fixed input checking to standard form
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofModel
+%   % * Calls fcn_VD_body2GlobalCoordinatesDerivatives instead of the
+%   %   deprecated fcn_VD_Body2GlobalCoordinates, whose input check
+%   %   stopped the model (same rotation) (W035)
 
 % TO-DO:
 %
@@ -290,7 +296,9 @@ if flag_update
 end
 
 %% Body2Global coordinates
-DposeDt = fcn_VD_Body2GlobalCoordinates(t,pose,U,V,r);
+% (fcn_VD_Body2GlobalCoordinates is deprecated, and its input check now
+% rejects a column pose; its replacement does the same rotation, W035)
+DposeDt = fcn_VD_body2GlobalCoordinatesDerivatives(pose, [U; V; r], -1);
 
 %% Write to output
 dydt = [DvelDt; DposeDt];

@@ -10,6 +10,16 @@
 % - In script_compare_dtTireForcesLinear_MATvsSIM
 %   % * First write of script
 %   % * Used script_compare_st2dofSlipAngles_MATvsSIM as starter
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_st2dofTireForcesLinear_MATvsSIM
+%   % * BUG FIX (W037): passed NEGATIVE cornering stiffnesses to the
+%   %   Simulink model, which negates them itself, so Simulink gave the
+%   %   opposite sign of MATLAB (the 1.5E+07 "error" in the plot). Now
+%   %   positive, as everywhere else; MATLAB and Simulink agree.
+%   % * The sweep was -90 to 90 RADIANS; now -90 to 90 degrees
+%   % * Error plot label: force errors in N (said rad)
+%   % * Added the MATLAB vs Simulink assert (fcn_VD_getTestTolerances)
 
 % TO-DO:
 % - 2026_11_11 by Sean Brennan, sbrennan@psu.edu
@@ -49,7 +59,7 @@ startTime = 0;
 
 
 % Set up inputs
-anglesToSweepInRadians = (-90:90)';
+anglesToSweepInRadians = (-90:90)'*pi/180; % -90 to 90 degrees, in radians (was -90 to 90 RADIANS)
 Nangles = length(anglesToSweepInRadians(:,1));
 vehicleParametersFile = fullfile(pwd,'Data','vehicleParameters_2013ToyotaPriusFour.mat');
 vehicleParameters = fcn_VD_getStudentVehicle((vehicleParametersFile), (-1));
@@ -90,8 +100,12 @@ frontDownForce = (b/L)*downForce;
 rearDownForce = (a/L)*downForce;
 
 
-Caf = -1*vehicleParameters.TireFrontCorneringCoefficient * frontDownForce; % Cornering stiffness of front axle, N/rad;
-Car = -1*vehicleParameters.TireRearCorneringCoefficient * rearDownForce; % Cornering stiffness of rear axle, N/rad;
+% Cornering stiffnesses are POSITIVE, as in fcn_VD_st2dofTireForcesLinear,
+% fcn_VD_st2dofDerivatives and fcn_VD_st2dofSimulink; the model applies
+% the minus sign itself (Fy = -C*alpha). Until 2026-12-02 this script
+% passed -C, so Simulink gave the opposite sign of MATLAB (W037).
+Caf = vehicleParameters.TireFrontCorneringCoefficient * frontDownForce; % Cornering stiffness of front axle, N/rad;
+Car = vehicleParameters.TireRearCorneringCoefficient * rearDownForce; % Cornering stiffness of rear axle, N/rad;
 
 parameters.Caf = Caf;
 parameters.Car = Car;
@@ -144,8 +158,16 @@ plot(anglesToSweepInRadians*180/pi, abs(allLateralForcesMATLAB(:,1) - allLateral
 hold on;
 plot(anglesToSweepInRadians*180/pi, abs(allLateralForcesMATLAB(:,2) - allLateralForcesSIMULINK(:,2)),'DisplayName','Rear lateral force');
 xlabel('Slip Angles [deg]','Interpreter','Latex','Fontsize',18)
-ylabel('Simulation errors [rad]','Interpreter','Latex','Fontsize',18)
+ylabel('Force errors [N]','Interpreter','Latex','Fontsize',18)
 grid on
+
+% MATLAB and Simulink must agree (README guideline D2)
+assert(isequal(size(allLateralForcesMATLAB), size(allLateralForcesSIMULINK)));
+maxDifference = max(abs(allLateralForcesMATLAB - allLateralForcesSIMULINK), [], 'all');
+fprintf(1,'Max difference MATLAB vs Simulink, lateral forces: %.3e N\n', maxDifference);
+assert(maxDifference < fcn_VD_getTestTolerances('MATLABvsSimulink'));
+% A positive slip angle gives a negative (rightward) force
+assert(all(allLateralForcesMATLAB(anglesToSweepInRadians>0,:) < 0, 'all'));
 
 % % Check variable types
 % assert(isnumeric(stateTrajectory));

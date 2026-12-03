@@ -37,6 +37,18 @@ function dydt = fcn_VD_dt7dofModel(t,y,...
 % Questions or comments? szm888@psu.edu
 %
 
+% REVISION HISTORY:
+%
+% 2021_07_07 by Satya Prasad, szm888@psu.edu
+% - In fcn_VD_dt7dofModel
+%   % * First write of function
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofModel
+%   % * Calls fcn_VD_body2GlobalCoordinatesDerivatives instead of the
+%   %   deprecated fcn_VD_Body2GlobalCoordinates, whose input check now
+%   %   rejects a column pose; same rotation (W035)
+
 % flag_update: A global variable to decide the value of acceleration at a
 % time-step 't'
 % global_acceleration: A global variable that stores accelerations at a
@@ -128,7 +140,9 @@ if flag_update
 end
 
 %% Body2Global coordinates
-DposeDt = fcn_VD_Body2GlobalCoordinates(t,pose,U,V,r);
+% (fcn_VD_Body2GlobalCoordinates is deprecated, and its input check now
+% rejects a column pose; its replacement does the same rotation, W035)
+DposeDt = fcn_VD_body2GlobalCoordinatesDerivatives(pose, [U; V; r], -1);
 
 %% Write to output
 dydt = [DvelDt; DposeDt];

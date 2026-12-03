@@ -13,6 +13,13 @@
 % 2026_11_11 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_VD_st2dofTireForcesLinear
 %   % * Added test case to sweep through tire slips
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofTireForcesLinear
+%   % * FAST-mode sections no longer call sgtitle(titleString): it
+%   %   used a variable made in an earlier section, so the section
+%   %   failed when run alone (as fcn_DebugTools_testRepoForRelease
+%   %   runs it), and it opened a stray figure. VDCore W065.
 
 % TO-DO:
 %
@@ -166,7 +173,6 @@ vehicleParameters = fcn_VD_getStudentVehicle((vehicleParametersFile), (-1));
 % Call the function
 lateralForces = fcn_VD_st2dofTireForcesLinear(slipAnglesInRadians, vehicleParameters, ([]));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(lateralForces));
@@ -196,7 +202,6 @@ vehicleParameters = fcn_VD_getStudentVehicle((vehicleParametersFile), (-1));
 % Call the function
 lateralForces = fcn_VD_st2dofTireForcesLinear(slipAnglesInRadians, vehicleParameters, (-1));
 
-sgtitle(titleString, 'Interpreter','none');
 
 % Check variable types
 assert(isnumeric(lateralForces));

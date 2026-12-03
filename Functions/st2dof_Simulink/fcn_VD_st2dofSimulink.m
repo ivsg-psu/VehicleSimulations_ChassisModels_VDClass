@@ -1,16 +1,26 @@
 function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofSimulink(initialStates, deltaT, timeInterval, inputsVsTime, vehicleParameters, U, varargin)
 
+%% fcn_VD_st2dofSimulink
+%   Simulates the 2-DOF (lateral velocity and yaw rate) single-track
+%   (bicycle) model with linear tires in Simulink (the per-release model
+%   mdl_VD_st2dof_R<release>_SLX), at a constant longitudinal speed U. Same
+%   inputs and outputs as fcn_VD_st2dofRK4, so the two can be compared.
+%
 % FORMAT:
 %
 %      [stateTrajectory, t, steeringUsed] =
-%      fcn_VD_st2dofRK4(initialStates, deltaT,
+%      fcn_VD_st2dofSimulink(initialStates, deltaT,
 %      timeInterval, inputsVsTime, vehicleParameters, U, (figNum))
 %
 % INPUTS:
 %
-%      initialStates: A 1x3 vector of inital global pose in form of
-%         [X Y Phi], which stand for:
-% 
+%      initialStates: A 1x5 vector of initial states in the form
+%         [V r X Y Phi], which stand for:
+%
+%         V: body-fixed lateral velocity, in m/s
+%
+%         r: yaw rate, in rad/sec
+%
 %         X: Global X position in meters
 %
 %         Y: Global Y position in meters
@@ -29,15 +39,15 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofSimulink(initialState
 %      linear interpolation at the sampling times. For times outside the
 %      given interval, zero values are used.
 %
-%      vehicleParameters: a structure with the following subfields
-%          % Example below is approximately a Ford Taurus
-%            vehicleParameters(1).U          = 20;     % x-axis velocity, in m/s
-%            vehicleParameters(1).m          = 1031.9; % mass in kg
-%            vehicleParameters(1).Iz         = 1850;   % z-axis rotational inertia in kg-m^2
-%            vehicleParameters(1).a          = 0.9271; % distance from front axle to CG, in meters
-%            vehicleParameters(1).b          = 1.5621; % distance from rear axle to CG, in meters
-%            vehicleParameters(1).Caf        = 77500;  % Cornering stiffness of front axle, N/rad;
-%            vehicleParameters(1).Car	     = 116250; % Cornering stiffness of rear axle, N/rad;
+%      vehicleParameters: a structure with the following subfields (for
+%      example the 2013 Prius in
+%      Data/vehicleParameters_2013ToyotaPriusFour.mat)
+%          vehicleParameters.DistancesWheelbase  (m)
+%          vehicleParameters.DistancesCGFromRearAxle  (m)
+%          vehicleParameters.Mass  (kg)
+%          vehicleParameters.Izz  (kg-m^2)
+%          vehicleParameters.TireFrontCorneringCoefficient  (1/rad, times the axle's normal force gives N/rad)
+%          vehicleParameters.TireRearCorneringCoefficient  (1/rad, as above)
 %
 %      U: the vehicle's longitudinal velocity, in m/s
 %
@@ -49,8 +59,8 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofSimulink(initialState
 %
 % OUTPUTS:
 %
-%      stateTrajectory: An Nx3 vector of the state trajectory, with the
-%      columns as [X Y Phi] in units of [m],[m],[rad]
+%      stateTrajectory: An Nx5 matrix of the state trajectory, with the
+%      columns as [V r X Y Phi] in units of [m/s],[rad/s],[m],[m],[rad]
 %
 %      t: An Nx1 vector of the simulation times, in seconds
 %
@@ -60,6 +70,8 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofSimulink(initialState
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
+%      Simulink, and the model mdl_VD_st2dof_R<release>_SLX.slx for the
+%      running MATLAB release
 %
 % EXAMPLES:
 %
@@ -77,7 +89,14 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofSimulink(initialState
 % - In fcn_VD_st2dofSimulink
 %   % * First write of function
 %   % * Used fcn_VD_kinematicBicycleModelSimulink as starter
-
+%
+% 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofSimulink
+%   % * Header corrected (W031): added the name and purpose lines; FORMAT
+%   %   named fcn_VD_st2dofRK4; states are 1x5 [V r X Y Phi] in and Nx5
+%   %   out (said 1x3 [X Y Phi]); vehicle fields are the current ones.
+%   % * stateTrajectory is preallocated with 5 columns (was 3, then
+%   %   filled with 5, so MATLAB grew the array). Same result.
 
 % TO-DO:
 % - 2026_11_12 by Sean Brennan, sbrennan@psu.edu
@@ -133,7 +152,7 @@ if 0==flag_max_speed
         % Are there the right number of inputs?
         narginchk(MAX_NARGIN-1,MAX_NARGIN);
 
-        % Validate that the initialStates input has 3 column, 1 row
+        % Validate that the initialStates input has 5 columns, 1 row
         fcn_DebugTools_checkInputsToFunctions(initialStates, '5column_of_numbers',[1 1]);
 
         % Validate that the deltaT input has 1 column, 1 row
@@ -176,7 +195,7 @@ end
 %  |_|  |_|\__,_|_|_| |_|
 % 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% RK4 in MATLAB Script
+%% Simulation times (the Simulink model uses the same fixed step)
 startTime = timeInterval(1);
 endTime = timeInterval(2);
 simulationTimes = (startTime:deltaT:endTime)';
@@ -285,7 +304,7 @@ end
 shorter_index = min(N_timeSteps,N_simSteps);
 
 % Initialize variables
-stateTrajectory = nan(shorter_index,3);
+stateTrajectory = nan(shorter_index,5); % [V r X Y Phi]
 t = nan(shorter_index,1);
 
 % Fill in the results to save
