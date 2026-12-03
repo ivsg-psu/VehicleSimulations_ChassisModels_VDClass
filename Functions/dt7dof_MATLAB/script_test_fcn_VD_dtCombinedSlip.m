@@ -1,9 +1,5 @@
 % script_test_fcn_VD_dtCombinedSlip.m
 % tests fcn_VD_dtCombinedSlip.m
-%
-% PLACEHOLDER (W038): this script only checks that the code can be
-% found. Real DEMO, TEST and FAST cases are still to be written; see
-% the TO-DO list. Use fcn_VD_fillStandardTestCase for the inputs.
 
 % REVISION HISTORY:
 %
@@ -12,12 +8,17 @@
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dtCombinedSlip
 %   % * First write, as a placeholder (W038)
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dtCombinedSlip
+%   % * Real cases (VDClass W001): the formulas by hand, same as the
+%   %   single-track fcn_VD_stCombinedSlip, locked wheel, bad inputs.
 
 % TO-DO:
 %
-% 2026_12_02 by Sean Brennan, sbrennan@psu.edu
-% - Write real test cases: a basic call, the standard test cases
-%   (fcn_VD_fillStandardTestCase), FAST mode, and the fail conditions.
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu
+% - No FigNum: FAST cases wait for W007. This and the st version could be
+%   one N-wheel function (W017).
 
 
 %% Set up the workspace
@@ -41,14 +42,22 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: the code can be found (placeholder)
+%% DEMO case: combined slip of four tires
 figNum = 10001;
-titleString = sprintf('DEMO case: the code can be found (placeholder)');
+titleString = sprintf('DEMO case: combined slip');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% The function must be on the path and have a help header
-assert(~isempty(which('fcn_VD_dtCombinedSlip')));
-assert(~isempty(strtrim(help('fcn_VD_dtCombinedSlip'))));
+slipAngles = [3; 2.8; 1; 0.9]*pi/180;
+wheelSlips = [-0.05; -0.04; 0.02; 0];
+combinedSlip = fcn_VD_dtCombinedSlip(slipAngles, wheelSlips);
+
+% Check variable types and sizes: rows FL FR RL RR, columns [sigma-x sigma-y]
+assert(isnumeric(combinedSlip));
+assert(isequal(size(combinedSlip), [4 2]));
+
+% Check variable values, by hand, and against the single-track version
+assert(max(abs(combinedSlip - [wheelSlips./(1+wheelSlips), tan(slipAngles)./(1+wheelSlips)]), [], 'all') < 1E-15);
+assert(isequal(combinedSlip([1 3],:), fcn_VD_stCombinedSlip(slipAngles([1 3]), wheelSlips([1 3]))));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -70,7 +79,39 @@ assert(~isempty(strtrim(help('fcn_VD_dtCombinedSlip'))));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-% (none yet: placeholder, W038)
+%% TEST case: no slip at all
+figNum = 20001;
+titleString = sprintf('TEST case: no slip');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+assert(isequal(fcn_VD_dtCombinedSlip(zeros(4,1), zeros(4,1)), zeros(4,2)));
+
+%% TEST case: a locked wheel (slip -1) does not divide by zero
+figNum = 20002;
+titleString = sprintf('TEST case: locked wheel');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+combinedSlip = fcn_VD_dtCombinedSlip([0.01; 0; 0; 0], [-1; 0; 0; 0]);
+assert(all(isfinite(combinedSlip(:))));
+
+%% TEST case: bad inputs stop with an error
+figNum = 20003;
+titleString = sprintf('TEST case: bad inputs');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+badCalls = { ...
+	@() fcn_VD_dtCombinedSlip(zeros(2,1), zeros(4,1)); ...
+	@() fcn_VD_dtCombinedSlip(zeros(4,1), zeros(2,1)); ...
+	@() fcn_VD_dtCombinedSlip(zeros(4,1))};
+for ith_call = 1:numel(badCalls)
+	didError = false;
+	try
+		badCalls{ith_call}();
+	catch
+		didError = true;
+	end
+	assert(didError, 'Bad call %d did not error.', ith_call);
+end
 
 
 %% Fast Mode Tests
@@ -91,7 +132,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% (none yet: placeholder, W038)
+% (none: the function has no FigNum yet; see TO-DO)
 
 
 %% BUG cases
@@ -114,7 +155,8 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 %% Fail conditions
 if 1==0
-
+	% Two slip angles for four wheels errors
+	fcn_VD_dtCombinedSlip(zeros(2,1), zeros(4,1));
 end
 
 

@@ -52,6 +52,14 @@ function [stateTrajectory, t, steeringUsed, lateralOffsets] = fcn_VD_st2dofClose
 %
 %      (OPTIONAL INPUTS, as Name=Value)
 %
+%      MaxLateralError: stop the simulation early once the vehicle's CG is
+%      farther than this from the reference path, in m (Default: Inf,
+%      never stop). A car more than about 1 m off its lane center is
+%      already entering the next lane, so a run that gets there has failed
+%      and need not be finished; MaxLateralError=1 saves time when trying
+%      many gains. When the run stops, all outputs end at the first time
+%      the error was too large (so t is shorter than the full interval).
+%
 %      FigNum: a figure number to plot the path and the trajectory. -1
 %      skips input checks (fast mode). Default: [] (no plot).
 %
@@ -73,7 +81,8 @@ function [stateTrajectory, t, steeringUsed, lateralOffsets] = fcn_VD_st2dofClose
 % DEPENDENCIES:
 %
 %      fcn_VD_st2dofDerivatives, fcn_VD_RungeKutta,
-%      fcn_VD_st2dofStatesToStruct, fcn_VD_plotTrajectory (plots only)
+%      fcn_VD_st2dofStatesToStruct, fcn_VD_pathLateralOffset (only with
+%      MaxLateralError), fcn_VD_plotTrajectory (plots only)
 %
 % EXAMPLES:
 %
@@ -89,6 +98,14 @@ function [stateTrajectory, t, steeringUsed, lateralOffsets] = fcn_VD_st2dofClose
 % - In fcn_VD_st2dofClosedLoopRK4
 %   % * First write (W019), from fcn_VD_st2dofRK4: same RK4 loop and
 %   %   derivatives, with the steering from a controller in the loop.
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofClosedLoopRK4
+%   % * New option MaxLateralError (default Inf, no change for existing
+%   %   callers): stops the run once the CG is that far from the path
+%   %   (Sean, 2026-12-03 04:45: "if you see a situation where the
+%   %   amplitude exceeds 1 meter in tracking error, then the simulation
+%   %   should be stopped"). W019.
 
 % TO-DO:
 %
@@ -104,6 +121,7 @@ arguments
 	controllerParameters (1,1) struct
 	vehicleParameters (1,1) struct
 	U (1,1) double
+	options.MaxLateralError (1,1) double {mustBePositive} = Inf
 	options.FigNum = []
 end
 
@@ -147,10 +165,25 @@ lateralOffsets = nan(numTimeSteps, 1);
 % Does the controller give a second output (such as its offset)?
 numControllerOutputs = abs(nargout(controllerFunction));
 
+flag_check_error = isfinite(options.MaxLateralError);
+
 currentStates = initialStates;
 for ith_time = 1:numTimeSteps
 	thisTime = simulationTimes(ith_time);
 	stateTrajectory(ith_time,:) = currentStates;
+
+	% Stop early if the CG has wandered too far from the path (the run
+	% has failed; see MaxLateralError). Outputs end at this time.
+	if flag_check_error
+		cgError = fcn_VD_pathLateralOffset(currentStates(3:4), referencePath, FigNum=-1);
+		if abs(cgError) > options.MaxLateralError
+			stateTrajectory = stateTrajectory(1:ith_time,:);
+			t = t(1:ith_time);
+			steeringUsed = steeringUsed(1:ith_time);
+			lateralOffsets = lateralOffsets(1:ith_time);
+			break;
+		end
+	end
 
 	% The controller, called once per step with the state named by field
 	vehicleState = fcn_VD_st2dofStatesToStruct(currentStates, U, FigNum=-1);

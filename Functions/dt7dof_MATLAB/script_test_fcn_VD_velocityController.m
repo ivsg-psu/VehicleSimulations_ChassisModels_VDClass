@@ -1,9 +1,5 @@
 % script_test_fcn_VD_velocityController.m
 % tests fcn_VD_velocityController.m
-%
-% PLACEHOLDER (W038): this script only checks that the code can be
-% found. Real DEMO, TEST and FAST cases are still to be written; see
-% the TO-DO list. Use fcn_VD_fillStandardTestCase for the inputs.
 
 % REVISION HISTORY:
 %
@@ -12,12 +8,19 @@
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_velocityController
 %   % * First write, as a placeholder (W038)
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_velocityController
+%   % * Real cases (VDClass W001): rear-wheel torque by hand, at target
+%   %   speed no torque, drive limit 200 N-m, brake limit -400 N-m, bad
+%   %   inputs.
 
 % TO-DO:
 %
-% 2026_12_02 by Sean Brennan, sbrennan@psu.edu
-% - Write real test cases: a basic call, the standard test cases
-%   (fcn_VD_fillStandardTestCase), FAST mode, and the fail conditions.
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu
+% - OLD-style controller structure (velocity_Pgain), built by hand here
+%   (W006, W017). The torque limits are fixed in the code; they could be
+%   parameters. No FigNum: FAST cases wait for W007.
 
 
 %% Set up the workspace
@@ -41,14 +44,20 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: the code can be found (placeholder)
+%% DEMO case: a little below the target speed: rear-wheel drive torque
 figNum = 10001;
-titleString = sprintf('DEMO case: the code can be found (placeholder)');
+titleString = sprintf('DEMO case: rear-wheel drive torque');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% The function must be on the path and have a help header
-assert(~isempty(which('fcn_VD_velocityController')));
-assert(~isempty(strtrim(help('fcn_VD_velocityController'))));
+controller = struct('velocity_Pgain', 50);
+wheelTorque = fcn_VD_velocityController(19, 20, controller);
+
+% Check variable types and sizes: [FL; FR; RL; RR]
+assert(isnumeric(wheelTorque));
+assert(isequal(size(wheelTorque), [4 1]));
+
+% Check variable values: only the rear wheels drive, Kp*(target - speed)
+assert(isequal(wheelTorque, [0; 0; 50; 50]));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -70,7 +79,42 @@ assert(~isempty(strtrim(help('fcn_VD_velocityController'))));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-% (none yet: placeholder, W038)
+%% TEST case: at the target speed: no torque
+figNum = 20001;
+titleString = sprintf('TEST case: at target speed');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+assert(isequal(fcn_VD_velocityController(20, 20, struct('velocity_Pgain', 50)), zeros(4,1)));
+
+%% TEST case: torque limits: drive 200 N-m, brake -400 N-m
+figNum = 20002;
+titleString = sprintf('TEST case: torque limits');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+controller = struct('velocity_Pgain', 50);
+assert(isequal(fcn_VD_velocityController(0, 30, controller), [0; 0; 200; 200]));
+assert(isequal(fcn_VD_velocityController(30, 0, controller), [0; 0; -400; -400]));
+assert(isequal(fcn_VD_velocityController(22, 20, controller), [0; 0; -100; -100]));   % inside the limits
+
+%% TEST case: bad inputs stop with an error
+figNum = 20003;
+titleString = sprintf('TEST case: bad inputs');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+controller = struct('velocity_Pgain', 50);
+badCalls = { ...
+	@() fcn_VD_velocityController(-1, 20, controller); ...
+	@() fcn_VD_velocityController(20, -1, controller); ...
+	@() fcn_VD_velocityController(20, 20)};
+for ith_call = 1:numel(badCalls)
+	didError = false;
+	try
+		badCalls{ith_call}();
+	catch
+		didError = true;
+	end
+	assert(didError, 'Bad call %d did not error.', ith_call);
+end
 
 
 %% Fast Mode Tests
@@ -91,7 +135,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% (none yet: placeholder, W038)
+% (none: the function has no FigNum yet; see TO-DO)
 
 
 %% BUG cases
@@ -114,7 +158,8 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 %% Fail conditions
 if 1==0
-
+	% A negative speed errors
+	fcn_VD_velocityController(-1, 20, struct('velocity_Pgain', 50));
 end
 
 

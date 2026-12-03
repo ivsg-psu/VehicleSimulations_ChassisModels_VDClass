@@ -1,9 +1,5 @@
 % script_test_fcn_VD_estimateFrictionCoefficient.m
 % tests fcn_VD_estimateFrictionCoefficient.m
-%
-% PLACEHOLDER (W038): this script only checks that the code can be
-% found. Real DEMO, TEST and FAST cases are still to be written; see
-% the TO-DO list. Use fcn_VD_fillStandardTestCase for the inputs.
 
 % REVISION HISTORY:
 %
@@ -12,12 +8,22 @@
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_estimateFrictionCoefficient
 %   % * First write, as a placeholder (W038)
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_estimateFrictionCoefficient
+%   % * Real cases (VDClass W001): round trip through
+%   %   fcn_VD_dtAligningMomentBrush, same answer as the single-track
+%   %   fcn_VD_stEstimateFrictionCoefficient, straight driving gives NaN,
+%   %   bad inputs.
 
 % TO-DO:
 %
-% 2026_12_02 by Sean Brennan, sbrennan@psu.edu
-% - Write real test cases: a basic call, the standard test cases
-%   (fcn_VD_fillStandardTestCase), FAST mode, and the fail conditions.
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu
+% - The name has no "dt" although it is the 4-wheel version (its
+%   single-track twin is fcn_VD_stEstimateFrictionCoefficient): rename
+%   with W017 (list callers first).
+% - OLD-style vehicle structure, built by hand here (W006, W017). No
+%   FigNum: FAST cases wait for W007.
 
 
 %% Set up the workspace
@@ -41,14 +47,24 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: the code can be found (placeholder)
+%% DEMO case: recover four friction coefficients from the aligning moments
 figNum = 10001;
-titleString = sprintf('DEMO case: the code can be found (placeholder)');
+titleString = sprintf('DEMO case: friction from aligning moment, four wheels');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% The function must be on the path and have a help header
-assert(~isempty(which('fcn_VD_estimateFrictionCoefficient')));
-assert(~isempty(strtrim(help('fcn_VD_estimateFrictionCoefficient'))));
+vehicle = struct('Ca', 60000, 'contact_patch_length', 0.15, 'friction_ratio', 1);
+slipAngles = [2; 1.8; 1.5; 1.4]*pi/180;
+normalForces = [4500; 4400; 3500; 3600];
+trueFriction = [0.8; 0.7; 0.6; 0.9];   % e.g. a split-friction road
+aligningMoment = fcn_VD_dtAligningMomentBrush(slipAngles, normalForces, trueFriction, vehicle);
+frictionCoefficient = fcn_VD_estimateFrictionCoefficient(slipAngles, normalForces, aligningMoment, vehicle);
+
+% Check variable types and sizes
+assert(isnumeric(frictionCoefficient));
+assert(isequal(size(frictionCoefficient), [4 1]));
+
+% Check variable values: the round trip gives back the friction
+assert(max(abs(frictionCoefficient - trueFriction)) < 1E-6);
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -70,7 +86,47 @@ assert(~isempty(strtrim(help('fcn_VD_estimateFrictionCoefficient'))));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-% (none yet: placeholder, W038)
+%% TEST case: same answer as the single-track version, two wheels at a time
+figNum = 20001;
+titleString = sprintf('TEST case: same as fcn_VD_stEstimateFrictionCoefficient');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('Ca', 60000, 'contact_patch_length', 0.15, 'friction_ratio', 1);
+slipAngles = [-2; 1.8; 1.5; -1.4]*pi/180;
+normalForces = [4500; 4400; 3500; 3600];
+aligningMoment = fcn_VD_dtAligningMomentBrush(slipAngles, normalForces, 0.75*ones(4,1), vehicle);
+frictionCoefficient = fcn_VD_estimateFrictionCoefficient(slipAngles, normalForces, aligningMoment, vehicle);
+singleTrack = [fcn_VD_stEstimateFrictionCoefficient(slipAngles([1 3]), normalForces([1 3]), aligningMoment([1 3]), vehicle); ...
+	fcn_VD_stEstimateFrictionCoefficient(slipAngles([2 4]), normalForces([2 4]), aligningMoment([2 4]), vehicle)];
+assert(max(abs(frictionCoefficient([1 3 2 4]) - singleTrack)) < 1E-12);
+
+%% TEST case: driving straight (no slip angle) gives NaN
+figNum = 20002;
+titleString = sprintf('TEST case: straight driving');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('Ca', 60000, 'contact_patch_length', 0.15, 'friction_ratio', 1);
+assert(all(isnan(fcn_VD_estimateFrictionCoefficient(zeros(4,1), 4000*ones(4,1), zeros(4,1), vehicle))));
+
+%% TEST case: bad inputs stop with an error
+figNum = 20003;
+titleString = sprintf('TEST case: bad inputs');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('Ca', 60000, 'contact_patch_length', 0.15, 'friction_ratio', 1);
+badCalls = { ...
+	@() fcn_VD_estimateFrictionCoefficient(zeros(2,1), ones(4,1), ones(4,1), vehicle); ...
+	@() fcn_VD_estimateFrictionCoefficient(zeros(4,1), ones(4,1), ones(2,1), vehicle); ...
+	@() fcn_VD_estimateFrictionCoefficient(zeros(4,1), ones(4,1), ones(4,1))};
+for ith_call = 1:numel(badCalls)
+	didError = false;
+	try
+		badCalls{ith_call}();
+	catch
+		didError = true;
+	end
+	assert(didError, 'Bad call %d did not error.', ith_call);
+end
 
 
 %% Fast Mode Tests
@@ -91,7 +147,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% (none yet: placeholder, W038)
+% (none: the function has no FigNum yet; see TO-DO)
 
 
 %% BUG cases
@@ -114,7 +170,9 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 %% Fail conditions
 if 1==0
-
+	% Two slip angles for four wheels errors
+	fcn_VD_estimateFrictionCoefficient(zeros(2,1), ones(4,1), ones(4,1), ...
+		struct('Ca', 60000, 'contact_patch_length', 0.15, 'friction_ratio', 1));
 end
 
 

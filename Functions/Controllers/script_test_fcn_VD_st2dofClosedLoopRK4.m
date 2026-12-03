@@ -13,6 +13,10 @@
 %   %   in each section, so every section passes when run alone
 %   %   (fcn_DebugTools_testRepoForRelease runs them one at a time).
 %   %   The FigNum=-1 case makes its own reference run. VDCore W065.
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofClosedLoopRK4
+%   % * New TEST case for the MaxLateralError option (W019).
 
 % TO-DO:
 %
@@ -160,6 +164,28 @@ zeroController =@(vehicleState, referencePath, controllerParameters) 0;
 assert(all(isnan(lateralOffsets)));
 assert(all(steeringUsed==0));
 assert(all(stateTrajectory(:,4)==2));
+
+%% TEST case: MaxLateralError stops a failed run early, and only then
+figNum = 20005;
+titleString = sprintf('TEST case: MaxLateralError stops a failed run');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+[vehicleParameters, U, deltaT, controllerParameters] = fcn_INTERNAL_sharedSettings();
+% No steering at all, heading 0.1 rad off the path: drifts away and must stop
+zeroController =@(vehicleState, referencePath, controllerParameters) 0;
+[stateTrajectory, t, steeringUsed, lateralOffsets] = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0.1], deltaT, [0 5], ...
+	zeroController, [0 0; 500 0], controllerParameters, vehicleParameters, U, MaxLateralError=1);
+assert(numel(t) < numel(0:deltaT:5));                          % stopped early
+assert(isequal(size(stateTrajectory), [numel(t) 5]));
+assert(numel(steeringUsed)==numel(t) && numel(lateralOffsets)==numel(t));
+assert(abs(stateTrajectory(end,4)) > 1);                       % stopped past 1 m ...
+assert(all(abs(stateTrajectory(1:end-1,4)) <= 1));             % ... and not before
+% A run that stays within the limit is the same as one without it
+statesWithLimit = fcn_VD_st2dofClosedLoopRK4([0 0 0 -0.5 0], deltaT, [0 5], ...
+	@fcn_VD_steeringLookAheadController, [0 0; 500 0], controllerParameters, vehicleParameters, U, MaxLateralError=1);
+statesWithoutLimit = fcn_VD_st2dofClosedLoopRK4([0 0 0 -0.5 0], deltaT, [0 5], ...
+	@fcn_VD_steeringLookAheadController, [0 0; 500 0], controllerParameters, vehicleParameters, U);
+assert(isequal(statesWithLimit, statesWithoutLimit));
 
 
 %% Fast Mode Tests

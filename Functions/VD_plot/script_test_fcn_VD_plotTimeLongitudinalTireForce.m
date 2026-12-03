@@ -1,9 +1,5 @@
 % script_test_fcn_VD_plotTimeLongitudinalTireForce.m
 % tests fcn_VD_plotTimeLongitudinalTireForce.m
-%
-% PLACEHOLDER (W038): this script only checks that the code can be
-% found. Real DEMO, TEST and FAST cases are still to be written; see
-% the TO-DO list. Use fcn_VD_fillStandardTestCase for the inputs.
 
 % REVISION HISTORY:
 %
@@ -12,12 +8,21 @@
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_plotTimeLongitudinalTireForce
 %   % * First write, as a placeholder (W038)
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotTimeLongitudinalTireForce
+%   % * Real cases (VDClass W001): four tires and two tires (one line
+%   %   each, labeled), constant forces, bad inputs. BUG case 90001: B002,
+%   %   FAST mode (FigNum -1) still plots.
 
 % TO-DO:
 %
-% 2026_12_02 by Sean Brennan, sbrennan@psu.edu
-% - Write real test cases: a basic call, the standard test cases
-%   (fcn_VD_fillStandardTestCase), FAST mode, and the fail conditions.
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu
+% - B002 (BUG case 90001): when fixed, move 90001 to a FAST case that
+%   checks no figure is made.
+% - The function styles its axes with set(gca, ...); the style rules ask
+%   for the axes handle instead. Header says the forces are [unitless];
+%   they are in N.
 
 
 %% Set up the workspace
@@ -41,14 +46,22 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: the code can be found (placeholder)
+%% DEMO case: four tires, braking then driving
 figNum = 10001;
-titleString = sprintf('DEMO case: the code can be found (placeholder)');
+titleString = sprintf('DEMO case: four tires');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% The function must be on the path and have a help header
-assert(~isempty(which('fcn_VD_plotTimeLongitudinalTireForce')));
-assert(~isempty(strtrim(help('fcn_VD_plotTimeLongitudinalTireForce'))));
+time = (0.01:0.01:5)';
+longTireForces = [-1500*sin(time), -1400*sin(time), 800*cos(time), 900*cos(time)];   % FL FR RL RR, N
+fcn_VD_plotTimeLongitudinalTireForce(time, longTireForces, figNum);
+sgtitle(titleString, 'Interpreter','none');
+
+% Check that the figure exists, with one labeled line per tire
+figHandle = findobj(groot, 'Type', 'figure', 'Number', figNum);
+assert(~isempty(figHandle));
+lineHandles = findobj(figHandle, 'Type', 'line');
+assert(numel(lineHandles)==4);
+assert(isempty(setxor({lineHandles.DisplayName}, {'FL','FR','RL','RR'})));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -70,7 +83,48 @@ assert(~isempty(strtrim(help('fcn_VD_plotTimeLongitudinalTireForce'))));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-% (none yet: placeholder, W038)
+%% TEST case: two tires (front, rear)
+figNum = 20001;
+titleString = sprintf('TEST case: two tires');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+time = (0.01:0.01:5)';
+fcn_VD_plotTimeLongitudinalTireForce(time, [-2000*sin(time), 1500*cos(time)], figNum);
+lineHandles = findobj(findobj(groot, 'Type', 'figure', 'Number', figNum), 'Type', 'line');
+assert(numel(lineHandles)==2);
+assert(isempty(setxor({lineHandles.DisplayName}, {'F','R'})));
+
+%% TEST case: constant forces still plot (the y-limits do not collapse)
+figNum = 20002;
+titleString = sprintf('TEST case: constant forces');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+time = (0.01:0.01:2)';
+fcn_VD_plotTimeLongitudinalTireForce(time, 100*ones(numel(time),4), figNum);
+axesHandle = findobj(findobj(groot, 'Type', 'figure', 'Number', figNum), 'Type', 'axes');
+yLimits = ylim(axesHandle);
+assert(yLimits(1) < 100 && yLimits(2) > 100);
+
+%% TEST case: bad inputs stop with an error
+figNum = 20003;
+titleString = sprintf('TEST case: bad inputs');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+time = (0.01:0.01:2)';
+badCalls = { ...
+	@() fcn_VD_plotTimeLongitudinalTireForce(time, ones(numel(time)-1, 4), figNum); ...   % rows do not match
+	@() fcn_VD_plotTimeLongitudinalTireForce(time, ones(numel(time), 3), figNum); ...     % three tires
+	@() fcn_VD_plotTimeLongitudinalTireForce(-time, ones(numel(time), 4), figNum); ...    % negative time
+	@() fcn_VD_plotTimeLongitudinalTireForce(time)};
+for ith_call = 1:numel(badCalls)
+	didError = false;
+	try
+		badCalls{ith_call}();
+	catch
+		didError = true;
+	end
+	assert(didError, 'Bad call %d did not error.', ith_call);
+end
 
 
 %% Fast Mode Tests
@@ -91,7 +145,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% (none yet: placeholder, W038)
+% (none yet: FAST mode still plots, B002; see BUG case 90001)
 
 
 %% BUG cases
@@ -110,11 +164,29 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 % close all;
 
-%% BUG
+%% BUG case: B002, FAST mode (FigNum -1) still makes a figure
+figNum = 90001;
+titleString = sprintf('BUG case: B002 FAST mode still plots');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% FigNum -1 should skip input checks AND plotting. The function sets
+% flag_do_plots = 1 by default and, with no figure number, opens a new
+% figure, so a figure appears. This case shows the bug as it is today;
+% when B002 is fixed it will fail, and should become a FAST case that
+% checks no figure was made.
+time = (0.01:0.01:2)';
+figuresBefore = numel(findall(groot, 'Type', 'figure'));
+fcn_VD_plotTimeLongitudinalTireForce(time, ones(numel(time), 4), -1);
+figuresAfter = numel(findall(groot, 'Type', 'figure'));
+fprintf(1,'   B002: figures before %d, after %d\n', figuresBefore, figuresAfter);
+assert(figuresAfter==figuresBefore + 1);   % B002 still there
+close(findall(groot, 'Type', 'figure', 'Name', 'fcn_VD_plotTimeLongitudinalTireForce'));
 
 %% Fail conditions
 if 1==0
-
+	% Three tires are not set up and error
+	time = (0.01:0.01:2)';
+	fcn_VD_plotTimeLongitudinalTireForce(time, ones(numel(time), 3), 1);
 end
 
 

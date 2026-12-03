@@ -1,9 +1,5 @@
 % script_test_fcn_VD_stLateralDynamics.m
 % tests fcn_VD_stLateralDynamics.m
-%
-% PLACEHOLDER (W038): this script only checks that the code can be
-% found. Real DEMO, TEST and FAST cases are still to be written; see
-% the TO-DO list. Use fcn_VD_fillStandardTestCase for the inputs.
 
 % REVISION HISTORY:
 %
@@ -12,12 +8,20 @@
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_stLateralDynamics
 %   % * First write, as a placeholder (W038)
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_stLateralDynamics
+%   % * Real cases (VDClass W001): Newton's laws by hand, the r*U term,
+%   %   balanced yaw moment, time ignored, bad inputs.
 
 % TO-DO:
 %
-% 2026_12_02 by Sean Brennan, sbrennan@psu.edu
-% - Write real test cases: a basic call, the standard test cases
-%   (fcn_VD_fillStandardTestCase), FAST mode, and the fail conditions.
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu
+% - The function reads an OLD-style vehicle structure (fields m, Iz, a,
+%   b), not the one fcn_VD_fillStandardTestCase gives (Izz, ...), so the
+%   cases below build a small structure by hand. Switch when st5dof moves
+%   to the current parameters (W006, W017).
+% - No FigNum (old positional form): FAST cases wait for W007.
 
 
 %% Set up the workspace
@@ -41,14 +45,24 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: the code can be found (placeholder)
+%% DEMO case: sideways and yaw acceleration from two tire forces
 figNum = 10001;
-titleString = sprintf('DEMO case: the code can be found (placeholder)');
+titleString = sprintf('DEMO case: lateral and yaw acceleration');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% The function must be on the path and have a help header
-assert(~isempty(which('fcn_VD_stLateralDynamics')));
-assert(~isempty(strtrim(help('fcn_VD_stLateralDynamics'))));
+vehicle = struct('m', 1500, 'Iz', 2500, 'a', 1.2, 'b', 1.4);   % kg, kg-m^2, m, m
+y = [0.5; 0.2];               % lateral velocity m/s, yaw rate rad/s
+U = 20;                       % m/s
+lateralForces = [3000; 2500]; % front, rear, N
+dydt = fcn_VD_stLateralDynamics(0, y, U, lateralForces, vehicle);
+
+% Check variable types and sizes
+assert(isnumeric(dydt));
+assert(isequal(size(dydt), [2 1]));
+
+% Check variable values: Newton's laws, by hand
+assert(abs(dydt(1) - ((3000 + 2500)/1500 - 0.2*20)) < 1E-12);
+assert(abs(dydt(2) - (1.2*3000 - 1.4*2500)/2500) < 1E-12);
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -70,7 +84,65 @@ assert(~isempty(strtrim(help('fcn_VD_stLateralDynamics'))));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-% (none yet: placeholder, W038)
+%% TEST case: no forces and no yaw: nothing changes
+figNum = 20001;
+titleString = sprintf('TEST case: no forces');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('m', 1500, 'Iz', 2500, 'a', 1.2, 'b', 1.4);
+assert(isequal(fcn_VD_stLateralDynamics(0, [0.3; 0], 20, [0; 0], vehicle), [0; 0]));
+
+%% TEST case: yawing with no forces: V changes by -r*U only
+figNum = 20002;
+titleString = sprintf('TEST case: the -r*U term');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('m', 1500, 'Iz', 2500, 'a', 1.2, 'b', 1.4);
+dydt = fcn_VD_stLateralDynamics(0, [0; 0.1], 15, [0; 0], vehicle);
+assert(abs(dydt(1) - (-1.5)) < 1E-12);
+assert(dydt(2)==0);
+
+%% TEST case: forces balanced about the CG give no yaw acceleration
+figNum = 20003;
+titleString = sprintf('TEST case: balanced yaw moment');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('m', 1500, 'Iz', 2500, 'a', 1.2, 'b', 1.4);
+frontForce = 1400;
+rearForce = frontForce*vehicle.a/vehicle.b;   % a*Ff = b*Fr
+dydt = fcn_VD_stLateralDynamics(0, [0; 0], 20, [frontForce; rearForce], vehicle);
+assert(abs(dydt(2)) < 1E-12);
+assert(abs(dydt(1) - (frontForce + rearForce)/vehicle.m) < 1E-12);
+
+%% TEST case: the time input is ignored (for ODE solvers)
+figNum = 20004;
+titleString = sprintf('TEST case: time ignored');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('m', 1500, 'Iz', 2500, 'a', 1.2, 'b', 1.4);
+assert(isequal(fcn_VD_stLateralDynamics(0, [0.5; 0.2], 20, [3000; 2500], vehicle), ...
+	fcn_VD_stLateralDynamics(123.4, [0.5; 0.2], 20, [3000; 2500], vehicle)));
+
+%% TEST case: bad inputs stop with an error
+figNum = 20005;
+titleString = sprintf('TEST case: bad inputs');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('m', 1500, 'Iz', 2500, 'a', 1.2, 'b', 1.4);
+badCalls = { ...
+	@() fcn_VD_stLateralDynamics(0, [0.5; 0.2; 1], 20, [3000; 2500], vehicle); ...
+	@() fcn_VD_stLateralDynamics(0, [0.5; 0.2], -20, [3000; 2500], vehicle); ...
+	@() fcn_VD_stLateralDynamics(0, [0.5; 0.2], 20, [3000; 2500; 1], vehicle); ...
+	@() fcn_VD_stLateralDynamics(0, [0.5; 0.2], 20, [3000; 2500])};
+for ith_call = 1:numel(badCalls)
+	didError = false;
+	try
+		badCalls{ith_call}();
+	catch
+		didError = true;
+	end
+	assert(didError, 'Bad call %d did not error.', ith_call);
+end
 
 
 %% Fast Mode Tests
@@ -91,7 +163,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% (none yet: placeholder, W038)
+% (none: the function has no FigNum yet; see TO-DO)
 
 
 %% BUG cases
@@ -114,7 +186,8 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 %% Fail conditions
 if 1==0
-
+	% A negative speed errors
+	fcn_VD_stLateralDynamics(0, [0.5; 0.2], -20, [3000; 2500], struct('m', 1500, 'Iz', 2500, 'a', 1.2, 'b', 1.4));
 end
 
 

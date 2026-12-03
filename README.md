@@ -1,5 +1,5 @@
 
-# FeatureExtraction_DataClean_BreakDataIntoLaps
+# VehicleSimulations_ChassisModels_VDClass
 
 <!--
 The following template is based on:
@@ -9,28 +9,26 @@ Search for this, and you will find!
 <!-- PROJECT LOGO -->
 <br />
 <p align="center">
-  <!-- <a href="https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation">
+  <!-- <a href="https://github.com/ivsg-psu/VehicleSimulations_ChassisModels_VDClass">
     <img src="images/logo.png" alt="Logo" width="80" height="80">
   </a> -->
 
-  <h2 align="center"> FeatureExtraction_DataClean_BreakDataIntoLaps
+  <h2 align="center"> VehicleSimulations_ChassisModels_VDClass
   </h2>
 
-  <pre align="center">
-    <img src=".\Images\RaceTrack.jpg" alt="main laps picture" width="960" height="540">
-    <!--figcaption>Fig.1 - The typical progression of map generation.</figcaption -->
-    <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
-</pre>
+  <!-- pre align="center">
+    (a picture for the top of this page is still to be chosen)
+  </pre -->
 
   <p align="center">
-    The purpose of this code is to break data into "laps", e.g. segments of data that are defined by a clear start condition and end condition. The code finds when a given path meets the "start" condition, then meets the "end" condition, and returns every portion of the path that is inside both conditions. Advanced features of the code include the ability to return the row indices defining each lap's data, as well as the path portions prior and after the lap area in case the "run in" or "run out" areas are needed. Yay! (I think)
+    The purpose of this code is to simulate vehicle chassis dynamics, mainly for research: vehicle models from a kinematic point mass up to a 7-degree-of-freedom double-track model, in MATLAB and Simulink, together with the parts a model needs (tire models, simple path-tracking controllers, road surfaces) and tools to plot, test and assess them. It is also used, for the first time in 2026, for homework in Sean Brennan's vehicle dynamics class at Penn State.
     <br />
-    <!-- a href="https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation"><strong>Explore the docs »</strong></a>
+    <!-- a href="https://github.com/ivsg-psu/VehicleSimulations_ChassisModels_VDClass"><strong>Explore the docs »</strong></a>
     <br />
     <br />
-    <a href="https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation/tree/main/Documents">View Demo</a>
-    <a href="https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation/issues">Report Bug</a>
-    <a href="https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation/issues">Request Feature</a -->
+    <a href="https://github.com/ivsg-psu/VehicleSimulations_ChassisModels_VDClass/tree/main/Documents">View Demo</a>
+    <a href="https://github.com/ivsg-psu/VehicleSimulations_ChassisModels_VDClass/issues">Report Bug</a>
+    <a href="https://github.com/ivsg-psu/VehicleSimulations_ChassisModels_VDClass/issues">Request Feature</a -->
   </p>
 </p>
 
@@ -57,27 +55,16 @@ Search for this, and you will find!
     </li>
     <li><a href="#functions">Functions</li>
       <ul>
-        <li><a href="#basic-support-functions">Basic Support Functions</li>
-        <ul>
-          <li><a href="#fcn_laps_plotlapsxy">fcn_Laps_plotLapsXY - Plotting utility for lap outputs</li>
-          <li><a href="#fcn_laps_fillsamplelaps">fcn_Laps_fillSampleLaps - Creates test datasets</li>
-          <li><a href="#fcn_laps_plotzonedefinition">fcn_Laps_plotZoneDefinition - Plots zone definitions</li>
-          <li><a href="#fcn_laps_fillsamplelaps">fcn_Laps_fillSampleLaps - Creates test datasets</li>
-        </ul>
-        <li><a href="#core-functions">Core Functions</li>
-        <ul>
-          <li><a href="#fcn_laps_breakdataintolaps">fcn_Laps_breakDataIntoLaps - Core function of the repo, breaks data into laps</li>
-          <li><a href="#fcn_laps_checkzonetype">fcn_Laps_checkZoneType - Checks inputs to determine if zone is a point or line segment type</li>
-          <li><a href="#fcn_laps_breakdataintolapindices">fcn_Laps_breakDataIntoLapIndices - A more advanced version of fcn_Laps_breakDataIntoLaps, where the outputs are the indices that apply to each lap.</li>
-          <li><a href="#fcn_laps_findsegmentzonestartstop">fcn_Laps_findSegmentZoneStartStop - Supporting function that finds the portions of a path that meet a segment zone criteria</li>
-          <li><a href="#fcn_laps_findpointzonestartstopandminimum">fcn_Laps_findPointZoneStartStopAndMinimum - Supporting function that finds the portions of a path that meet a point zone criteria</li>
-        </ul>
+        <li><a href="#chassis-models">Chassis Models</li>
+        <li><a href="#path-tracking-controllers">Path-Tracking Controllers</li>
+        <li><a href="#assessing-path-and-trajectory-tracking">Assessing Path and Trajectory Tracking</li>
+        <li><a href="#support-functions">Support Functions</li>
+        <li><a href="#old-and-deprecated-code">OLD and DEPRECATED Code</li>
       </ul>
     <li><a href="#usage">Usage</a></li>
      <ul>
      <li><a href="#general-usage">General Usage</li>
      <li><a href="#examples">Examples</li>
-     <li><a href="#definition-of-endpoints">Definition of Endpoints</li>
      </ul>
     <li><a href="#license">License</a></li>
     <li><a href="#contact">Contact</a></li>
@@ -91,18 +78,25 @@ Search for this, and you will find!
 
 <!--[![Product Name Screen Shot][product-screenshot]](https://example.com)-->
 
-The most common location of our testing is the Larson Test Track, and we regularly use “laps around the track” as replicates, hence the name of the library. And when not on the test track and on public roads, data often needs to be segmented from one keypoint to another. For example, it is a common task to seek a subset of path data that resides only from one intersection to the next. While one could segment this data during data collection by simply stopping the vehicle recordings at each segment, it is impractical and dangerous to stop data collection at each and every possible intersection or feature point. Rather, vehicle or robot data is often collected by repeated driving of an area over/over without stopping. So, the final data set may contain many replicates of the area of interest.
+VDClass ("vehicle dynamics, class") is a vehicle simulation library used mainly for research. It is rarely used for classwork; the vehicle dynamics course's homework in 2026 is the first time. So the question that guides its design is: **what makes it easier for people who need tools to simulate a vehicle (and, to a small extent here, to automate one) to use?**
 
-This "Laps" code assists in breaking recorded path data into paths by defining specific start and end locations, for example from intersection "A" to stop sign "B". Specifically, the purpose of this code is to break data into "laps", e.g. segments of data that are defined by a clear start condition and end condition. The code finds when a given path meets the "start" condition, then meets the "end" condition, and returns every portion of the path that is inside both conditions. There are many advanced features as well including the ability to define excursion points, the number of points that must be within a condition for it to activate, and the ability to extract the portions of the paths before and after each lap, in addition to the data for each lap.
+What this repo does **not** try to be: a library of advanced steering control. Other IVSG repos go deeply into that (model predictive control, speed- and friction-aware path planning, and more). The controllers here, and the tools to assess and tune them, are kept simple on purpose. They are there so that the simulation tools can be exercised properly in closed loop, not to develop controllers.
 
-* Inputs:
-  * either a "traversals" type, as explained in the Path library, or a path of XY points in N x 2 format
-  * the start, end, and optional excursions can be entered as either a line segment or a point and radius.  
-* Outputs
-  * Separate arrays of XY points, or of indices for the lap, with one array for each lap
-  * The function also can return the points that were not used for laps, e.g. the points before the first start and after the last end
+A user, or anyone learning vehicle dynamics, can start with the simplest model of a car and step up to more detailed ones, each written so that its equations can be read in the code:
 
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+* Kinematic models: a point mass, and a kinematic bicycle (no tire forces).
+* Single-track ("bicycle") models: st2dof (lateral velocity and yaw rate, linear tires) and st5dof (adds longitudinal speed and the front and rear wheel speeds).
+* Double-track model: dt7dof (four wheels, load transfer, brush tire model).
+* A first-order engine model.
+
+Most models exist in MATLAB and in Simulink, and the two versions are tested against each other. Around the models are the parts they use, each tested on its own: tire models, path-tracking (steering) controllers with closed-loop simulations, reference paths for standard maneuvers (lane change, intersection corner), and plotting tools.
+
+* Inputs: a vehicle's parameters (mass, inertia, axle distances, tire stiffness, ...), its starting state, and its inputs over time (steering, wheel torques) or a controller and a reference path to follow.
+* Outputs: the vehicle's states over time (speeds, yaw rate, position and heading), tire forces, and tracking errors, with plots of each.
+
+How the code is laid out, and the rules it is written to, are in the next two sections.
+
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
 ***
 
@@ -143,6 +137,7 @@ These guidelines apply to VDCore, VDClass, and the semester repo (now 2026Fall).
 - C5. **Wheel numbering and letters:** 1 = FL (front left), 2 = RL (rear left), 3 = RR (rear right), 4 = FR (front right). Wherever wheels are listed, in text, names or columns, they go in this order: FL RL RR FR. Code whose own variables use another order still names each wheel by its letters; reordering such code to match is a cleanup, not a requirement.
 - C6. **Field names.** One set of names is used in every structure: `X`, `Y`, `Phi`, `U`, `V`, `r`, `omegaFL`, `omegaRL`, `omegaRR`, `omegaFR` (wheel speeds, each its own state and column, lettered and ordered as in C5; never one 4 x 1 vector), `SteeringAngle` (road wheel angle), `omegaMotor` (motor or engine angular velocity). Single-track (bicycle) models, which have one front and one rear wheel, use `omegaFront` and `omegaRear`; one shared helper maps them to four wheels for plots and comparisons (`omegaFL` = `omegaFR` = `omegaFront`, `omegaRL` = `omegaRR` = `omegaRear`). New names are added to this list before they are used.
 - C7. **Argument style: Name=Value.** Positional arguments are error-prone and hard to read, and code that matures here is often ported to Python, where keyword arguments are the norm. So new functions take only their main data inputs by position (a few, in a fixed order; a topic structure counts as one input), and every setting or option as Name=Value (MATLAB `arguments` block, `options.<Name>`), which maps directly to Python keyword arguments. Existing positional functions move to Name=Value under B1: while they move, a library function accepts both forms (old positional calls keep working, new callers use Name=Value), and the positional form is retired (E3) once no caller uses it.
+- C8. **Paths and trajectories.** A *path* is an ordered series of points, `[X Y]` or `[X Y Z]`, one point per row: the order of the points gives the direction of travel, and their values give positions in space. A path says where a vehicle can go or where it went, but not when. A *trajectory* says where **and when**: it must have a time column, and by convention time is the first column, `[t X Y]` or `[t X Y Z]`, strictly increasing. Variables are named by what they hold: a variable named `...Path` has no time column, and a variable named `...Trajectory` always has one. The *station* of a point is the distance traveled along a path from its start, so every station needs a reference path to be measured on.
 
 ### D. Testing
 
@@ -159,7 +154,7 @@ These guidelines apply to VDCore, VDClass, and the semester repo (now 2026Fall).
 - E5. **Done includes documentation.** A change is finished only when the function's header and the README's function list match the code.
 - E6. **When unsure, keep going safely.** Take the choice that is easiest to undo, write the assumption down where the next person will see it (commit notes or the work queue), and continue; collect the questions for the repo owner.
 
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
 ***
 
@@ -183,7 +178,7 @@ Rules:
 - **Road surfaces.** Road friction affects the vehicle only through the tire forces, so every chassis model always passes a friction coefficient per wheel to its tire model, and that coefficient comes from the chosen road-surface function. The default, a uniform road, returns the same value for every wheel; a road with wet or icy patches looks the value up from each wheel's position. There are no separate "road-dependent" copies of the models, and no optional road argument inside them. Road surfaces that need an outside data source (for example a friction database reached over the network) are non-default road-surface functions; they are kept out of the standard tests, so the library always runs on its own. Each road surface can be plotted, so the user sees the conditions being simulated.
 - Each component has its own test script and is tested on its own before it is used in a chassis model (guideline 1a).
 
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
 ***
 
@@ -194,18 +189,18 @@ To get a local copy up and running follow these simple steps.
 
 ### Installation
 
-1. Make sure to run MATLAB 2020b or higher. Why? The "digitspattern" command used in the DebugTools utilities was released late 2020 and this is used heavily in the Debug routines. If debugging is shut off, then earlier MATLAB versions will likely work, and this has been tested back to 2018 releases.
+1. Use MATLAB R2025b. The code is tested on R2025b, and the demo warns at install if another release is used. The Simulink models are saved for R2025b. Toolboxes: Simulink, for the Simulink models only.
 
 2. Clone the repo
 
    ```sh
-   git clone https://github.com/ivsg-psu/FeatureExtraction_DataClean_BreakDataIntoLaps
+   git clone https://github.com/ivsg-psu/VehicleSimulations_ChassisModels_VDClass
    ```
 
-3. Run the main code in the root of the folder (script_demo_Laps.m), this will download the required utilities for this code, unzip the zip files into a Utilities folder (.\Utilities), and update the MATLAB path to include the Utility locations. This install process will only occur the first time. Note: to force the install to occur again, delete the Utilities directory and clear all global variables in MATLAB (type: "clear global *").
-4. Confirm it works! Run script_demo_Laps. If the code works, the script should run without errors. This script produces numerous example images such as those in this README file.
+3. Run the main demo in the root of the folder (script_demo_VD.m). The first time, it downloads the libraries this code needs (see Dependencies) from GitHub into a Utilities folder (.\Utilities), and adds them and this repo's folders to the MATLAB path. Later runs only set the path. Note: to force the install to occur again, delete the Utilities directory and clear all global variables in MATLAB (type: "clear global *").
+4. Confirm it works! Run script_demo_VD. If the code works, the script runs without errors and makes example plots.
 
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
 ***
 
@@ -214,12 +209,17 @@ To get a local copy up and running follow these simple steps.
 
 The following are the top level directories within the repository:
 <ul>
- <li>/Documents folder: Descriptions of the functionality and usage of the various MATLAB functions and scripts in the repository.</li>
- <li>/Functions folder: The majority of the code for the point and patch association functionalities are implemented in this directory. All functions as well as test scripts are provided.</li>
- <li>/Utilities folder: Dependencies that are utilized but not implemented in this repository are placed in the Utilities directory. These can be single files but are most often folders containing other cloned repositories.</li>
+ <li>/Functions folder: all of the library's code, one subfolder per model or topic (see Functions below). Every function has its test script beside it.</li>
+ <li>/Data folder: data files the functions and demos use.</li>
+ <li>/Documents folder: descriptions of the code and its design, and (in Documents/Claude) the project's work queue and decisions.</li>
+ <li>/Images folder: pictures used in this README.</li>
+ <li>/Installer folder: the installer function the demo uses to download the libraries.</li>
+ <li>/Utilities folder: the libraries this code depends on, downloaded by the demo. Not part of the repo (each computer makes its own).</li>
+ <li>/Submissions and /StudentWork folders: for class use; made by the demo.</li>
+ <li>/ToAddFromOld folder: older code still to be brought in, kept for reference (see OLD and DEPRECATED Code).</li>
 </ul>
 
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
 ***
 
@@ -227,145 +227,112 @@ The following are the top level directories within the repository:
 
 * [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the initial automated folder setup, and for input checking and general debugging calls within subfunctions. The repo can be found at: <https://github.com/ivsg-psu/Errata_Tutorials_DebugTools>
 
-* [PathPlanning_PathTools_PathClassLibrary](https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary) - the PathClassLibrary contains tools used to find intersections of the data with particular line segments, which is used to find start/end/excursion locations in the functions. The repo can be found at: <https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary>
+* [PathPlanning_PathTools_PathClassLibrary](https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary) - tools for paths (lists of XY points): snapping a point onto a path, stations, offsets. Used for reference paths and tracking errors.
 
-    Each should be installed in a folder called "Utilities" under the root folder, namely ./Utilities/DebugTools/ , ./Utilities/PathClassLibrary/ . If you wish to put these codes in different directories, the main call stack in script_demo_Laps can be easily modified with strings specifying the different location, but the user will have to make these edits directly.
+* [PathPlanning_PathTools_GetUserInputPath](https://github.com/ivsg-psu/PathPlanning_PathTools_GetUserInputPath) - draw a path by clicking on a plot.
 
-    For ease of getting started, the zip files of the directories used - without the .git repo information, to keep them small - are included in this repo.
+* [Classes_Grading_PrepareSubmission](https://github.com/ivsg-psu/Classes_Grading_PrepareSubmission) - packs a student's homework for submission.
 
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+* [PathPlanning_GeomTools_GeomClassLibrary](https://github.com/ivsg-psu/PathPlanning_GeomTools_GeomClassLibrary) - geometry tools (lines, arcs, intersections).
+
+* [FieldDataCollection_GPSRelatedCodes_GPSClass](https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass) - GPS coordinate conversions.
+
+* [FieldDataCollection_VisualizingFieldData_PlotRoad](https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad) - plotting of roads and vehicle paths, including on maps.
+
+* [VehicleSimulations_VehiclePlotting_PlotTire](https://github.com/ivsg-psu/VehicleSimulations_VehiclePlotting_PlotTire) - plotting of tires and tire forces.
+
+    The demo script_demo_VD installs each of these into the "Utilities" folder under the root folder. The list itself is in the demo's "Settings for this repo (EDIT HERE)" section; that section is the one list of dependencies.
+
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
 ***
 
 <!-- FUNCTION DEFINITIONS -->
 ## Functions
 
-### Basic Support Functions
+*A map of the main folders and functions. Each function's help header (`help fcn_VD_...`) explains its inputs and outputs, and its test script shows it in use.*
 
-#### fcn_Laps_plotLapsXY
+### Chassis Models
 
-The function fcn_Laps_plotLapsXY plots the laps. For example, the function was used to make the plot below of the last Sample laps.
-<pre align="center">
-  <img src=".\Images\fcn_Laps_plotLapsXY.png" alt="fcn_Laps_plotLapsXY picture" width="400" height="300">
-  <figcaption>Fig.1 - The function fcn_Laps_plotLapsXY plots the lap outputs.</figcaption>
-  <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
-</pre>
+| Model | MATLAB | Simulink | States |
+|---|---|---|---|
+| Kinematic point mass | `Functions/KinematicPointMass_MATLAB/` | `Functions/KinematicPointMass_Simulink/` | position and heading |
+| Kinematic bicycle | `Functions/KinematicBicycle_MATLAB/` | `Functions/KinematicBicycle_Simulink/` | position and heading, no tire forces |
+| st2dof: single track, 2 DoF | `Functions/st2dof_MATLAB/` (`fcn_VD_st2dofDerivatives`, `fcn_VD_st2dofRK4`, `fcn_VD_st2dofStateSpace`) | `Functions/st2dof_Simulink/` | lateral velocity V, yaw rate r (speed U held constant) |
+| st5dof: single track, 5 DoF | `Functions/st5dof_MATLAB/` | `Functions/st5dof_Simulink/` | U, V, r, front and rear wheel speeds |
+| dt7dof: double track, 7 DoF | `Functions/dt7dof_MATLAB/` (`fcn_VD_dt7dofModel`, `fcn_VD_dt7dofModelForController`) | `Functions/dt7dof_Simulink/` | U, V, r, four wheel speeds |
+| First-order engine | `Functions/FirstOrderEngineModel_MATLAB/` | `Functions/FirstOrderEngineModel_Simulink/` | motor speed |
 
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+Vehicle parameters come from `Functions/Parameters/` (for example `fcn_VD_getStudentVehicle`). A st2dof version in Python is in `Functions/st2dof_Python/`.
 
-***
-
-#### fcn_Laps_fillSampleLaps
-
-The function fcn_Laps_fillSampleLaps creates dummy data to test lap functions. The test laps are in general difficult situations, including scenarios where laps loop back onto themself and/or with separate looping structures. These challenges show that the library can work on varying and complicated data sets. NOTE: within this function, commented out typically, there is code to allow users to draw their own lap test cases.
-
-<pre align="center">
-  <img src=".\Images\fcn_Laps_fillSampleLaps.png" alt="fcn_Laps_fillSampleLaps picture" width="400" height="300">
-  <figcaption>Fig.2 - The function fcn_Laps_fillSampleLaps creates test data sets for exercising lap functions.</figcaption>
-  <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
-</pre>
-
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
 ***
 
-#### fcn_Laps_plotZoneDefinition
+### Path-Tracking Controllers
 
-The function fcn_Laps_plotZoneDefinition plots any type of zone, allowing user-defined colors. For example, the figure below shows a radial zone for the start, and a line segment for the end. For the line segment, an arrow is given that indicates which direction the segment must be crossed in order for the condition to be counted.
+In `Functions/Controllers/`:
 
-<pre align="center">
-  <img src=".\Images\fcn_Laps_plotZoneDefinition.png" alt="fcn_Laps_plotZoneDefinition picture" width="400" height="300">
-  <figcaption>Fig.3 - The function fcn_Laps_plotZoneDefinition plots the zone definitions.</figcaption>
-  <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
-</pre>
+* `fcn_VD_steeringController` - one steering controller, its type chosen by name: look-ahead P, look-ahead PD, look-ahead PID, and state feedback (lateral offset and heading error). `fcn_VD_steeringController('list')` lists the types. Controllers that need memory (the PID's integral and its previous look-ahead point) take their states in and give them back out, so a simulation can save, restart or inspect them.
+* `fcn_VD_st2dofClosedLoopControllerRK4` - simulates the st2dof model following a reference path under any of those controllers, sampling the controller once per time step.
+* `fcn_VD_pathLateralOffset` - how far a point is to the left (+) or right (-) of a path, and the path's heading there.
+* `fcn_VD_pathTrackingError` - the lateral error of a whole run: worst case (left and right) and RMS, with a plot.
+* `fcn_VD_steeringLookAheadController` and `fcn_VD_st2dofClosedLoopRK4` - the earlier look-ahead P controller and its closed loop, kept because the Simulink model uses them.
 
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+The script `script_demo_VD_steeringControllers.m` (repo root) runs each controller type on a lane change and plots the paths and the errors.
 
-***
-
-#### fcn_Laps_plotSegmentZoneDefinition
-
-The function fcn_Laps_plotSegmentZoneDefinition plots a segment zone, allowing user-defined colors. This function is mostly used to support fcn_Laps_plotZoneDefinition.m.
-
-<!--pre align="center">
-  <img src=".\Images\fcn_Laps_plotZoneDefinition.png" alt="fcn_Laps_plotZoneDefinition picture" width="400" height="300">
-  <figcaption>Fig.3 - The function fcn_Laps_plotZoneDefinition plots the zone definitions.</figcaption>
-  <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font>
-</pre -->
-
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
 ***
 
-### Core Functions
+### Assessing Path and Trajectory Tracking
 
-#### fcn_Laps_breakDataIntoLaps
+*New; the inputs may still change.* These functions, in `Functions/Controllers/`, say whether a driver (a person or a controller) did well enough on one run. The user sets out the rules for passing, so the scoring is in plain view, not hidden inside a tuning script. (Paths and trajectories are defined in guideline C8.)
 
-The function fcn_Laps_breakDataIntoLaps is the core function for this repo that breaks data into laps. Note: the example shown below uses radial zone definitions, and the results illustrate how a lap, when it is within a start zone, starts at the FIRST point within a start zone. Similarly, each lap ends at the LAST point before exiting the end zone definition. The input data is a traversal type for this particular function.
+* `fcn_VD_driverAssessment` - runs a list of pass/fail tests on one run. Each test is one element of a structure array: a time window (`AssessmentStartTime`, `AssessmentEndTime`; `-inf` and `inf` mean the whole run), a limit (`AssessmentThreshold`), and what to judge (`AssessmentSignal`: `'lateralError'` in m, the default; `'arrivalTimeError'` in s; `'steeringAngle'` in rad; `'steeringRate'` in rad/s). For example, test 1 could check that the error has settled to within 5 cm between 7.2 s and 9 s, and test 2 that it stays within 20 cm for the whole run. For each test it returns pass or fail, the time of the first failure (`NaN` if the test passed), and the largest value in the window. `all([results.FlagPass])` says whether every test passed.
+* `fcn_VD_errorAssessment` - one test on the **output** of the closed loop: lateral error or arrival-time error.
+* `fcn_VD_inputAssessment` - one test on the **input**: the steering angle or the steering rate. A controller can track a path very well by steering harder and faster than any real steering system can; this test catches that. Suggested limits: 30 degrees road-wheel angle and 30 degrees per second road-wheel rate. Controllers that act on an error steer hard the moment the reference jumps, so a rate test over the whole run often fails for that reason alone: choose its window with that in mind.
+* `fcn_VD_assessSignal` - the shared rule all of these use: a sample is judged if it lies in the window; the test fails at the first judged sample over the threshold; a window with no samples fails, with a warning, so a typing mistake cannot pass silently.
 
-<pre align="center">
-  <img src=".\Images\fcn_Laps_breakDataIntoLaps.png" alt="fcn_Laps_breakDataIntoLaps picture" width="400" height="300">
-  <figcaption>Fig.4 - The function fcn_Laps_breakDataIntoLaps is the core function in the repo, and breaks data into laps.</figcaption>
-  <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
-</pre>
+Two functions put these to work on a steering controller (st2dof model for now):
 
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+* `fcn_VD_evaluateSteeringController` - drives one controller setting through a list of scenarios (a standard path at a constant speed) and grades each run. By default, a run passes if it stays within 1 m of the path and has settled to within 1 cm in its last second; each path gets 5 s of straight road after it, so a setting that keeps oscillating fails. Its score is the worst-case lateral error over all the scenarios. The look-ahead may be given as a distance or as a time (distance = speed x time). It warns when a scenario would need more than 0.7 g of lateral acceleration, which real tires could not give (the linear tire model would not complain): on the standard paths, the lane change allows up to about 32.8 m/s and the intersection corner (7 m radius) about 6.9 m/s.
+* `fcn_VD_tuneSteeringController` - tries every combination of the given gain values (a grid search) with `fcn_VD_evaluateSteeringController`, and returns the passing setting with the smallest worst-case error. Any controller parameter can be searched, the look-ahead included. Because the st2dof model has no steering lag or rate limit, the "best" gain is often simply the largest one tried; add steering tests (above) to keep the answer realistic.
 
-***
+**Path reference (the default): position error.** When the reference is a path, the tests check where the vehicle was: its lateral offset from the reference path.
 
-#### fcn_Laps_checkZoneType
+**Trajectory reference (an option): position and timing error.** When the reference is a trajectory, time must be its first column and must be strictly increasing. Then the tests can also check *when* the vehicle got there:
+1. Each point of the measured trajectory is projected onto the reference path, which gives the point's station and the time the vehicle arrived there.
+2. The reference trajectory gives the time the vehicle should have arrived at that same station.
+3. The arrival-time error at each station is the measured arrival time minus the expected one.
 
-The function fcn_Laps_checkZoneType supports fcn_Laps_breakDataIntoLaps by checking if the zone definition inputs are either a point or line segment zone specification.
+This is a timing check on top of the position check.
 
-<!--pre align="center">
-  <img src=".\Images\fcn_Laps_breakDataIntoLaps.png" alt="fcn_Laps_breakDataIntoLaps picture" width="400" height="300">
-  <figcaption>Fig.5 - The function fcn_Laps_checkZoneType checks inputs to determine if zones are point or line segment type.</figcaption>
-  <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font>
-</pre-->
+**Why timing matters: the closing gate.** A vehicle must drive through a garage gate before the gate closes. A "hesitant" controller can follow the road perfectly, with almost no lateral error, and still arrive at the gate too late and be hit as it closes. It tracks the path well and the trajectory badly. That is not a good controller, yet a path-only assessment would pass it. A trajectory assessment catches it, because the arrival-time error at the gate's station is too large.
 
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
-
-***
-
-#### fcn_Laps_breakDataIntoLapIndices
-
-The function fcn_Laps_breakDataIntoLapIndices is a more advanced version of fcn_Laps_breakDataIntoLaps, where the outputs are the indices that apply to each lap. The input type is also easier to use, a "path" type which is just an array of [X Y]. The example here shows the use of a segment type zone for the start zone, a point-radius type zone for the end zone. The results of this function are the row indices of the data. The plot below illustrates that the function returns 3 laps in this example, and as well returns the pre-lap and post-lap data. One can observe that it is common that the prelap data for one lap (Lap 2) consists of the post-lap data for the prior lap (Lap 1).
-
-<pre align="center">
-  <img src=".\Images\fcn_Laps_breakDataIntoLapIndices.png" alt="fcn_Laps_breakDataIntoLapIndices picture" width="600" height="300">
-  <figcaption>Fig.5 - The function fcn_Laps_breakDataIntoLapIndices is a more advanced version of fcn_Laps_breakDataIntoLaps, where the outputs are the indices that apply to each lap.</figcaption>
-  <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
-</pre>
-
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
 ***
 
-#### fcn_Laps_findSegmentZoneStartStop
+### Support Functions
 
-The function fcn_Laps_findSegmentZoneStartStop is a supporting function that finds the portions of a path that meet a segment zone criteria, returning the starting/ending indices for every crossing of a segment zone. The crossing must cross in the correct direction, and a segment is considered crossed if either the start or end of segment lie on the segment line. This is illustrated in the challenging example shown below, where the input path (thin blue) starts at the top, and then zig-zags repeatedly over a segment definition (green). For each time the blue line crosses the line segment, that portion of the path is saved as a separate possible crossing and thus, for this example, there are 5 possible crossings.
+* `Functions/VD_Utilities/`: standard test inputs (`fcn_VD_fillStandardTestCase`), standard reference paths (`fcn_VD_fillStandardReferencePath`: lane change, intersection corner), integration (`fcn_VD_RungeKutta`, `fcn_VD_simulateRungeKutta`), state names and test tolerances (`fcn_VD_getStateNames`, `fcn_VD_statesToStruct`, `fcn_VD_getTestTolerances`).
+* `Functions/Body2GlobalCoordinates_MATLAB/`: turning body-frame velocities into the global pose `[X Y Phi]`.
+* `Functions/VD_plot/`: plots of states, tire forces and slips over time.
+* `Functions/ComparisonScripts/`: scripts that run a MATLAB model and its Simulink twin and compare them.
+* `Functions/Parking/`, `Functions/SpeedPlannerCodes/`: parking-maneuver and speed-planning code.
 
-<pre align="center">
-  <img src=".\Images\fcn_Laps_findSegmentZoneStartStop.png" alt="fcn_Laps_findSegmentZoneStartStop picture" width="400" height="300">
-  <figcaption>Fig.5 - The function fcn_Laps_findSegmentZoneStartStop is a supporting function that finds the portions of a path that meet a segment zone criteria, returning the starting/ending indices for every crossing of a segment zone.</figcaption>
-  <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
-</pre>
-
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
 ***
 
-#### fcn_Laps_findPointZoneStartStopAndMinimum
+### OLD and DEPRECATED Code
 
-The function fcn_Laps_findPointZoneStartStopAndMinimum is a supporting function that finds the portions of a path that meet a point zone criteria, returning the starting/ending indices for every crossing of a point zone. Note that a minimum number of points must be within the zone for it to be considered activated, which is useful for real-world data (such as GPS recordings) where noise may randomly push one point of a path randomly into a zone, and then jump out. This number of points threshold can be user-defined. In the example below, the threshold is 4 points and one can see that, for a path that crosses over the zone three times, that two of the crossings are found to meet the 4-point criteria.
+* **Files whose names start with `OLD_` or end in `_OLD`** (for example in `Functions/VD_plot/OLD_finished/`) are reference copies of earlier code. They are kept until their replacements are built and tested, and are not brought up to the current coding standards.
+* **The `Functions/DEPRECATED/` folder** (and files named `DEPRECATED_...`) is, in Sean Brennan's words, "a "catch" item for when the library may be called by other code sets that did not yet update their calls into this code set, with intent to throw a clear warning to the user. The warnings are often global-flagged so that only one will be shown in a session, to avoid flooding screen of user when deprecated functions are repeatedly called." New code should call the replacement that the warning names.
+* **`ToAddFromOld/`** holds older code still to be brought into `Functions/`.
 
-<pre align="center">
-  <img src=".\Images\fcn_Laps_findPointZoneStartStopAndMinimum.png" alt="fcn_Laps_findPointZoneStartStopAndMinimum picture" width="400" height="300">
-  <figcaption>Fig.6 - The function fcn_Laps_findPointZoneStartStopAndMinimum is a supporting function that finds the portions of a path that meet a point zone criteria, returning the starting/ending indices for every crossing of a point zone.</figcaption>
-  <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
-</pre>
-
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
 ***
 
@@ -393,63 +360,33 @@ help fcn_fcnname
 
 for any function to view function details.
 
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
 ***
 
 ### Examples
 
-1. Run the main script to set up the workspace and demonstrate main outputs, including the figures included here:
+1. Run the main script to install the libraries, set up the path, and show the main outputs:
 
    ```sh
-   script_demo_Laps
+   script_demo_VD
    ```
 
-    This exercises the main function of this code: fcn_Laps_breakDataIntoLaps
-
-2. After running the main script to define the included directories for utility functions, one can then navigate to the Functions directory and run any of the functions or scripts there as well. All functions for this library are found in the Functions sub-folder, and each has an associated test script. Run any of the various test scripts, such as:
+2. Run the steering-controller demo, which drives the st2dof model through a lane change with each controller type and plots the paths and the lateral errors:
 
    ```sh
-   script_test_fcn_Laps_breakDataIntoLapIndices
+   script_demo_VD_steeringControllers
    ```
 
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+3. After running the main script once (it sets the path), any function or test script under Functions can be run. Every function has a test script beside it, and its first cases (the DEMO cases) are the quickest examples. For example:
 
-***
+   ```sh
+   script_test_fcn_VD_steeringController
+   script_test_fcn_VD_st2dofClosedLoopControllerRK4
+   script_test_fcn_VD_fillStandardReferencePath
+   ```
 
-### Definition of Endpoints
-
-The codeset uses two types of zone definitions:
-
-1. A point location defined by the center and radius of the zone, and number of points that must be within this zone. An example of this would be "travel from home" or "to grandma's house". The point "zone" specification is given by an X,Y center location and a radius in the form of [X Y radius], as a 3x1 matrix. Whenever the path passes within the radius with a specified number of points within that radius, the minimum distance point then "triggers" the zone.
-
-    <img src=".\Images\point_zone_definition.png" alt="point_zone_definition picture" width="200" height="200">
-
-2. A line segment. An example is the start line or finish line of a race. A runner has not started or ended the race without crossing these lines. For line segment conditions, the inputs are condition formatted as: [X_start Y_start; X_end Y_end] wherein start denotes the starting coordinate of the line segment, end denotes the ending coordinate of the line segment. The direction of start/end lines of the segment are defined such that a correct crossing of the line is in the positive cross-product direction defined from the vector from start to end of the segment.
-
-    <img src=".\Images\linesegment_zone_definition.png" alt="linesegment_zone_definition picture" width="200" height="200">
-
-These two conditions can be mixed and matched, so that one could, for example, find every lap of data where someone went from a race start line (defined by a line segment) to a specific mountain peak defined by a point and radius.
-
-The two zone types above can be used to define three types of conditions:
-
-1. A start condition - where a lap starts. The lap does not end until and end condition is met.
-2. An end condition - where a lap ends. The lap cannot end until this condition is met.
-3. An excursion condition (optional) - a condition that must be met after the start point, and before the end point. The excursion condition must be met before the end point is counted.
-
-Why is an excursion point needed? Consider an example: it is common for the start line of a marathon to be quite close to the start line, sometimes even just a few hundred feet after the start line. This setup is for the practical reason that runners do not want to make long walks to/from starting locations to finish location either before, and definitely not after, such a race. As a consequence, it is common that, immediately after the start of the race, a runner will cross the finish line before actually finishing the race. This happens in field data collection when one accidentally passes a start/end station, and then backs up the vehicle to reset. In using these data recordings, we would not want these small segment to count as a complete laps, for example the 100-ish meter distance to be counted as a marathon run. Rather, one would require that the recorded data enter some excursion zone far away from the starting line for such a "lap" to count. Thus, this laps code allows one to define an excursion point as a location far out into the course that one must "hit" before the finish line is counted as the actual "finish" of the lap.
-
-* For each lap when there are repeats, the resulting laps of data include the lead-in and fade-out data, namely the datapoint immediately before the start condition was met, and the datapoint after the end condition is met. THIS CREATES REPLICATE DATA. However, this allows better merging of data for repeated laps, for example averaging data exactly from start to finish, or to more exactly calculate velocities on entry and exit of a lap by using windowed averages or filters.
-
-* Points inside the lap can be set for the point-type zones. These occur as optional input arguments in fcn_Laps_findPointZoneStartStopAndMinimum and in the core definition of a point zone as the 2nd argument. For example, the following code:
-
-  ```Matlab
-  start_definition = [10 3 0 0]; % Radius 10, 3 points must pass near [0 0]
-  ```
-
-  requires 3 points to occur within the start zone area.
-
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
 ***
 
@@ -458,7 +395,7 @@ Why is an excursion point needed? Consider an example: it is common for the star
 
 Distributed under the MIT License. See `LICENSE` for more information.
 
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
 ***
 
@@ -466,7 +403,7 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 This code is still in development (alpha testing)
 
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
 ***
 
@@ -475,9 +412,9 @@ This code is still in development (alpha testing)
 
 Sean Brennan - sbrennan@psu.edu
 
-Project Link: [hhttps://github.com/ivsg-psu/FeatureExtraction_DataClean_BreakDataIntoLaps](https://github.com/ivsg-psu/FeatureExtraction_DataClean_BreakDataIntoLaps)
+Project Link: [https://github.com/ivsg-psu/VehicleSimulations_ChassisModels_VDClass](https://github.com/ivsg-psu/VehicleSimulations_ChassisModels_VDClass)
 
-<a href="#featureextraction_dataclean_breakdataintolaps">Back to top</a>
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
 ***
 

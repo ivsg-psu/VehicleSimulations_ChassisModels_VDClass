@@ -1,0 +1,349 @@
+function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferencePath(pathName, options)
+%% fcn_VD_fillStandardReferencePath
+% The ONE place where VDClass's standard REFERENCE PATHS are defined (the
+% sister of fcn_VD_fillStandardTestCase, README guideline D1). A reference
+% path is the line a driver steering controller tries to follow: the
+% vehicle is not forced onto it, it is steered toward it. Every closed-loop
+% test and homework example should get its paths from here, so all
+% controllers are tried on the same maneuvers.
+%
+% The standard paths (all start at [0 0], heading along +X):
+%
+%   'laneChange'         : 50 m straight, a lane change of exactly one
+%                          lane (12 ft = 3.6576 m) to the LEFT, then 50 m
+%                          straight. The path is the one a car actually
+%                          drives when its steering wheel follows ONE
+%                          period of a sine wave (0 to 360 degrees) and is
+%                          straight before and after: the kinematic
+%                          bicycle model is driven with that steering, and
+%                          the sine's amplitude is adjusted until the
+%                          sideways shift is exactly one lane. The change
+%                          takes LaneChangeLength meters (default 60 m: a
+%                          standard 3 s lane change at 20 m/s).
+%
+%   'intersectionCorner' : 50 m straight, a 90-degree RIGHT turn on a
+%                          circle of radius CornerRadius (default 7 m:
+%                          a 15 ft curb radius plus half a 12 ft lane),
+%                          then 50 m straight.
+%
+% Why the lane change is made this way: steering that follows a sine
+% starts and ends at zero, so the path's curvature also starts and ends
+% at zero, and the heading comes back to straight by itself. A path drawn
+% directly (for example a cosine-shaped Y versus X) has a sudden jump in
+% curvature where it leaves the straight, which a real car could only
+% follow with an instant jump in steering.
+%
+% FORMAT:
+%
+%      [referencePath, pathInfo, allPathNames] = ...
+%          fcn_VD_fillStandardReferencePath(pathName, ...
+%          (CornerRadius=...), (LaneChangeLength=...), ...
+%          (PointSpacing=...), (FigNum=...))
+%
+% INPUTS:
+%
+%      pathName: one of the standard path names (text): 'laneChange' or
+%      'intersectionCorner'.
+%
+%      (OPTIONAL INPUTS, as Name=Value)
+%
+%      CornerRadius: radius of the corner's arc, in m, measured to the
+%      path (the lane center), not to the curb. Default 7. Used only by
+%      'intersectionCorner'.
+%
+%      LaneChangeLength: the forward distance driven during the lane
+%      change (one period of the steering sine), in m. Default 60 (3 s at
+%      20 m/s). 50 is a bit more aggressive; 30 is very aggressive. Used
+%      only by 'laneChange'.
+%
+%      PointSpacing: the largest distance between path points, in m.
+%      Default 0.25 (on a 7 m arc the straight lines between points are
+%      then within about 1 mm of the true circle).
+%
+%      FigNum: a figure number to plot the path. -1 skips input checks
+%      (fast mode). Default: [] (no plot).
+%
+% OUTPUTS:
+%
+%      referencePath: an Nx2 matrix of [X Y] points, in m, in the order to
+%      be driven. This is the referencePath input of the VDClass steering
+%      controllers and closed-loop simulations.
+%
+%      pathInfo: a structure with fields
+%          Name             : e.g. 'laneChange, 60 m'
+%          PathName         : the pathName given
+%          U                : the standard forward speed for this path,
+%                             in m/s (lane change 20; corner 6, about
+%                             0.5 g on the 7 m radius: brisk but real)
+%          LaneWidth        : 3.6576 m (12 ft)
+%          CornerRadius     : the radius used (NaN for the lane change)
+%          LaneChangeLength : the length used (NaN for the corner)
+%          SteeringAmplitudeDegrees : for the lane change, the amplitude of
+%                             the steering sine (road-wheel angle, deg)
+%                             that makes the one-lane shift for the 2013
+%                             Prius's wheelbase on the kinematic model;
+%                             NaN for the corner
+%          PathLength       : the total length along the path, in m
+%
+%      allPathNames: 1x2 cell array of every standard path name, so a test
+%      can loop over all of them.
+%
+% DEPENDENCIES:
+%
+%      fcn_VD_steeringFillTestCase, fcn_VD_kinematicBicycleModelRK4,
+%      fcn_VD_getStudentVehicle,
+%      Data/vehicleParameters_2013ToyotaPriusFour.mat (in the VDClass root)
+%
+% EXAMPLES:
+%
+%     See the script: script_test_fcn_VD_fillStandardReferencePath
+%     for a full test suite.
+%
+% This function was written on 2026_12_03 by S. Brennan, drafted with Claude
+% Questions or comments? sbrennan@psu.edu
+
+% REVISION HISTORY:
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_fillStandardReferencePath
+%   % * First write (W019, D006, D007): the lane change (12 ft shift,
+%   %   50 m straights) and the intersection corner (90-degree right
+%   %   turn, 7 m radius, 50 m straights), as Sean set them on 2026-12-03.
+%   % * The lane change is the kinematic bicycle's path under one period
+%   %   of sine steering, its amplitude solved for exactly 12 ft (Sean,
+%   %   2026-12-03 04:20); it replaces a cosine-shaped Y versus X, whose
+%   %   curvature jumped at both ends. Default length 60 m (3 s at 20 m/s).
+%   % * The amplitude is found by scaling (shift is nearly proportional
+%   %   to amplitude; Sean, 04:24), repeated until exact.
+%   % * Note: the solver holds each steering value over its time step, so
+%   %   the whole change comes half a step (PointSpacing/2) later along
+%   %   the path than the sine's middle; the shape is unchanged.
+%   % * Corner speed 6 m/s, not the request's 10 m/s, which needs about
+%   %   1.5 g on a 7 m radius (Sean, 2026-12-03 04:22, Q006 A).
+
+% TO-DO:
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu
+% - (add items here)
+
+arguments
+	pathName {mustBeTextScalar}
+	options.CornerRadius (1,1) double = 7
+	options.LaneChangeLength (1,1) double = 60
+	options.PointSpacing (1,1) double = 0.25
+	options.FigNum = []
+end
+
+%% Debugging and Input checks
+flag_max_speed = isequal(options.FigNum,-1);
+flag_do_debug = 0;
+flag_check_inputs = 1;
+if ~flag_max_speed
+	MATLABFLAG_VD_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_VD_FLAG_CHECK_INPUTS");
+	MATLABFLAG_VD_FLAG_DO_DEBUG = getenv("MATLABFLAG_VD_FLAG_DO_DEBUG");
+	if ~isempty(MATLABFLAG_VD_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_VD_FLAG_DO_DEBUG)
+		flag_do_debug = str2double(MATLABFLAG_VD_FLAG_DO_DEBUG);
+		flag_check_inputs = str2double(MATLABFLAG_VD_FLAG_CHECK_INPUTS);
+	end
+else
+	flag_check_inputs = 0;
+end
+
+if flag_do_debug
+	st = dbstack; %#ok<*UNRCH>
+	fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
+end
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% EDIT HERE: the standard reference paths (the one list, README D1)
+allPathNames = {'laneChange','intersectionCorner'};
+laneWidth = 12*0.3048;         % one lane, 12 ft, in m (= 3.6576 m)
+straightLength = 50;           % straight approach and exit, in m
+laneChangeSpeed = 20;          % standard speed for the lane change, in m/s
+cornerSpeed = 6;               % standard speed for the corner, in m/s (D009: about 0.5 g on 7 m)
+vehicleFileName = 'vehicleParameters_2013ToyotaPriusFour.mat';
+% End of EDIT HERE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+pathName = char(pathName);
+if flag_check_inputs
+	if ~any(strcmp(pathName, allPathNames))
+		error('fcn_VD_fillStandardReferencePath:unknownPath', ...
+			'Unknown pathName ''%s''. Expected one of: %s', pathName, strjoin(allPathNames, ', '));
+	end
+	if ~(isfinite(options.CornerRadius) && options.CornerRadius > 0)
+		error('fcn_VD_fillStandardReferencePath:badRadius', 'CornerRadius must be a finite number > 0.');
+	end
+	if ~(isfinite(options.LaneChangeLength) && options.LaneChangeLength > 0)
+		error('fcn_VD_fillStandardReferencePath:badLength', 'LaneChangeLength must be a finite number > 0.');
+	end
+	if ~(isfinite(options.PointSpacing) && options.PointSpacing > 0)
+		error('fcn_VD_fillStandardReferencePath:badSpacing', 'PointSpacing must be a finite number > 0.');
+	end
+end
+
+flag_do_plots = ~isempty(options.FigNum) && ~flag_max_speed;
+
+%% Main code starts here
+pointSpacing = options.PointSpacing;
+steeringAmplitudeDegrees = NaN;
+
+switch pathName
+	case 'laneChange'
+		changeLength = options.LaneChangeLength;
+
+		% The wheelbase of the standard vehicle, the Prius, from the Data
+		% folder of the VDClass root (two folders up from this file). The
+		% path's SHAPE does not depend on it (the amplitude is solved for
+		% one lane whatever the wheelbase); only the amplitude does.
+		thisFolder = fileparts(mfilename('fullpath'));
+		rootFolder = fileparts(fileparts(thisFolder));
+		vehicleParameters = fcn_VD_getStudentVehicle(fullfile(rootFolder,'Data',vehicleFileName), -1);
+		kinematicParameters = struct('U', laneChangeSpeed, 'L', vehicleParameters.DistancesWheelbase);
+
+		% Time step: at constant speed U the car moves U*deltaT per step,
+		% so this keeps every gap between path points <= pointSpacing.
+		% The approach straight is a whole number of steps, so the sine
+		% starts exactly on a step.
+		numApproachSteps = ceil(straightLength/pointSpacing - 1E-9);
+		deltaT = straightLength/numApproachSteps/laneChangeSpeed;
+		sineStartTime = straightLength/laneChangeSpeed;
+		sinePeriod = changeLength/laneChangeSpeed;
+		numTotalSteps = numApproachSteps + ceil(changeLength/(laneChangeSpeed*deltaT) - 1E-9) + numApproachSteps;
+		% (Half a step past the end, so the colon in the solver keeps the
+		% last time even with round-off.)
+		timeInterval = [0, (numTotalSteps + 0.5)*deltaT];
+		simulationTimes = (0:numTotalSteps)'*deltaT;
+
+		% Small-angle first guess at the amplitude: the shift is about
+		% (peak curvature)*changeLength^2/(2*pi), and the curvature is
+		% about steering/wheelbase.
+		guessDegrees = (2*pi*laneWidth/changeLength^2) * kinematicParameters.L * 180/pi;
+
+		% Adjust the amplitude until the shift at the end is one lane.
+		% For small angles the shift is proportional to the amplitude
+		% (Sean's superposition idea, 2026-12-03 04:24): twice the
+		% steering gives twice the shift. So simulate once and scale the
+		% amplitude by (wanted shift)/(shift we got). The model is not
+		% exactly linear (sin, cos and tan of the angles), so the first
+		% scaling is off by a few millimeters; repeating the scaling two
+		% or three times locks onto the answer.
+		steeringAmplitudeDegrees = guessDegrees;
+		maxIterations = 20;
+		for ith_iteration = 1:maxIterations
+			[finalShift, stateTrajectory] = fcn_INTERNAL_laneChangeShift(steeringAmplitudeDegrees, sinePeriod, sineStartTime, ...
+				simulationTimes, deltaT, timeInterval, kinematicParameters);
+			if abs(finalShift - laneWidth) < 1E-12
+				break;
+			end
+			steeringAmplitudeDegrees = steeringAmplitudeDegrees * laneWidth/finalShift;
+		end
+		if abs(finalShift - laneWidth) > 1E-9
+			error('fcn_VD_fillStandardReferencePath:noConvergence', ...
+				'The lane change shift did not reach one lane (got %.6f m).', finalShift);
+		end
+		referencePath = stateTrajectory(:,1:2);
+
+		pathLabel = sprintf('%s, %g m', pathName, changeLength);
+		standardSpeed = laneChangeSpeed;
+		cornerRadius = NaN;
+		laneChangeLength = changeLength;
+
+	case 'intersectionCorner'
+		cornerRadius = options.CornerRadius;
+
+		% Approach along +X, from [0 0] to [straightLength 0]
+		approachX = fcn_INTERNAL_evenPoints(0, straightLength, pointSpacing);
+		approach = [approachX, zeros(numel(approachX),1)];
+
+		% A right turn: the circle's center is to the right of the
+		% approach (at -Y). Going clockwise from straight above the
+		% center (angle pi/2) to straight beside it (angle 0) turns the
+		% heading from +X to -Y.
+		arcCenter = [straightLength, -cornerRadius];
+		numArcGaps = max(1, ceil((pi/2*cornerRadius)/pointSpacing));
+		arcAngles = linspace(pi/2, 0, numArcGaps+1)';
+		arc = arcCenter + cornerRadius*[cos(arcAngles), sin(arcAngles)];
+
+		% Exit along -Y
+		exitDistance = fcn_INTERNAL_evenPoints(0, straightLength, pointSpacing);
+		exitPath = [arcCenter(1) + cornerRadius + 0*exitDistance, arcCenter(2) - exitDistance];
+
+		% Join the pieces without repeating the shared end points
+		referencePath = [approach(1:end-1,:); arc(1:end-1,:); exitPath];
+
+		pathLabel = sprintf('%s, R %g m', pathName, cornerRadius);
+		standardSpeed = cornerSpeed;
+		laneChangeLength = NaN;
+
+	otherwise
+		error('fcn_VD_fillStandardReferencePath:unknownPath', 'Unknown pathName ''%s''.', pathName);
+end
+
+% Total length along the path (sum of the gaps between points)
+pathLength = sum(sqrt(sum(diff(referencePath).^2, 2)));
+
+pathInfo = struct( ...
+	'Name', pathLabel, ...
+	'PathName', pathName, ...
+	'U', standardSpeed, ...
+	'LaneWidth', laneWidth, ...
+	'CornerRadius', cornerRadius, ...
+	'LaneChangeLength', laneChangeLength, ...
+	'SteeringAmplitudeDegrees', steeringAmplitudeDegrees, ...
+	'PathLength', pathLength);
+
+%% Plot the results (for debugging)?
+if flag_do_plots
+	figHandle = figure(options.FigNum);
+	axesHandle = gca(figHandle);
+	hold(axesHandle, 'on');
+	grid(axesHandle, 'on');
+	axis(axesHandle, 'equal');
+	plot(axesHandle, referencePath(:,1), referencePath(:,2), '-', 'LineWidth', 1.5, ...
+		'DisplayName', pathInfo.Name);
+	plot(axesHandle, referencePath(1,1), referencePath(1,2), 'go', 'MarkerSize', 8, ...
+		'HandleVisibility', 'off');
+	plot(axesHandle, referencePath(end,1), referencePath(end,2), 'rx', 'MarkerSize', 8, ...
+		'HandleVisibility', 'off');
+	xlabel(axesHandle, 'X [m]');
+	ylabel(axesHandle, 'Y [m]');
+	legend(axesHandle, 'Interpreter', 'none', 'Location', 'best');
+	title(axesHandle, 'Reference path (o start, x end)');
+end
+
+if flag_do_debug
+	fprintf(1,'ENDING function: %s, in file: %s\n\n', st(1).name, st(1).file);
+end
+
+end % Ends main function
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+function [finalShift, stateTrajectory] = fcn_INTERNAL_laneChangeShift(amplitudeDegrees, sinePeriod, sineStartTime, ...
+	simulationTimes, deltaT, timeInterval, kinematicParameters)
+% Drives the kinematic bicycle with one period of sine steering (zero
+% before and after) and returns the sideways (Y) position at the end.
+% fcn_VD_steeringFillTestCase case 1 is the single-period sine.
+steeringInputsVsTime = fcn_VD_steeringFillTestCase(1, {amplitudeDegrees, sinePeriod, sineStartTime}, simulationTimes, -1);
+stateTrajectory = fcn_VD_kinematicBicycleModelRK4([0 0 0], deltaT, timeInterval, ...
+	steeringInputsVsTime, kinematicParameters, -1);
+finalShift = stateTrajectory(end,2);
+end % Ends fcn_INTERNAL_laneChangeShift
+
+function values = fcn_INTERNAL_evenPoints(startValue, endValue, maxSpacing)
+% Evenly spaced values from startValue to endValue (both included, as a
+% column), with no gap larger than maxSpacing.
+numGaps = max(1, ceil((endValue - startValue)/maxSpacing - 1E-9));
+values = linspace(startValue, endValue, numGaps+1)';
+end % Ends fcn_INTERNAL_evenPoints

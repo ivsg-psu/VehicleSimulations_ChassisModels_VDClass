@@ -1,9 +1,5 @@
 % script_test_fcn_VD_dt7dofModel.m
 % tests fcn_VD_dt7dofModel.m
-%
-% PLACEHOLDER (W038): this script only checks that the code can be
-% found. Real DEMO, TEST and FAST cases are still to be written; see
-% the TO-DO list. Use fcn_VD_fillStandardTestCase for the inputs.
 
 % REVISION HISTORY:
 %
@@ -12,12 +8,20 @@
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofModel
 %   % * First write, as a placeholder (W038)
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofModel
+%   % * Real cases (VDClass W001): the built-in steering input is one sine
+%   %   period then zero, and the model gives the same answer as
+%   %   fcn_VD_dt7dofModelForController with that steering; bad inputs.
 
 % TO-DO:
 %
-% 2026_12_02 by Sean Brennan, sbrennan@psu.edu
-% - Write real test cases: a basic call, the standard test cases
-%   (fcn_VD_fillStandardTestCase), FAST mode, and the fail conditions.
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu
+% - Same GLOBAL and PERSISTENT memory as fcn_VD_dt7dofModelForController
+%   (see its test script); each case resets it first.
+% - OLD-style vehicle and road structures, built by hand here (W006,
+%   W017). No FigNum: FAST cases wait for W007.
 
 
 %% Set up the workspace
@@ -41,14 +45,30 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: the code can be found (placeholder)
+%% DEMO case: a quarter of the way through the sine steer
 figNum = 10001;
-titleString = sprintf('DEMO case: the code can be found (placeholder)');
+titleString = sprintf('DEMO case: during the sine steer');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% The function must be on the path and have a help header
-assert(~isempty(which('fcn_VD_dt7dofModel')));
-assert(~isempty(strtrim(help('fcn_VD_dt7dofModel'))));
+[vehicle, road] = fcn_INTERNAL_vehicleAndRoad();
+steeringAmplitude = 2*pi/180; period = 2;
+y = [20; 0.3; 0.1; 67; 66; 68; 67.5; 1; 2; 0.2];
+wheelTorque = [0; 0; 50; 50];
+time = period/4;                           % sine at its peak
+
+fcn_INTERNAL_resetModel('fcn_VD_dt7dofModel');
+dydt = fcn_VD_dt7dofModel(time, y, steeringAmplitude, period, wheelTorque, vehicle, road, 0.9*ones(4,1), 'both');
+
+% Check variable types and sizes
+assert(isnumeric(dydt));
+assert(isequal(size(dydt), [10 1]));
+
+% Check variable values: the same as the controller version, front wheels
+% steered by the full amplitude
+fcn_INTERNAL_resetModel('fcn_VD_dt7dofModelForController');
+expected = fcn_VD_dt7dofModelForController(time, y, steeringAmplitude*[1; 1; 0; 0], wheelTorque, vehicle, road, 0.9*ones(4,1), 'both');
+assert(max(abs(dydt - expected)) < 1E-9);
+clear global flag_update global_acceleration
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -70,7 +90,58 @@ assert(~isempty(strtrim(help('fcn_VD_dt7dofModel'))));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-% (none yet: placeholder, W038)
+%% TEST case: after one period the steering is zero
+figNum = 20001;
+titleString = sprintf('TEST case: steering off after one period');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+[vehicle, road] = fcn_INTERNAL_vehicleAndRoad();
+steeringAmplitude = 2*pi/180; period = 2;
+y = [20; 0.3; 0.1; 67; 66; 68; 67.5; 1; 2; 0.2];
+time = 1.25*period;                        % sine would be at its peak, but the steer is over
+
+fcn_INTERNAL_resetModel('fcn_VD_dt7dofModel');
+dydt = fcn_VD_dt7dofModel(time, y, steeringAmplitude, period, zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both');
+fcn_INTERNAL_resetModel('fcn_VD_dt7dofModelForController');
+expected = fcn_VD_dt7dofModelForController(time, y, zeros(4,1), zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both');
+assert(max(abs(dydt - expected)) < 1E-9);
+clear global flag_update global_acceleration
+
+%% TEST case: rolling straight at t = 0 (sine is zero): only the position moves
+figNum = 20002;
+titleString = sprintf('TEST case: rolling straight');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+[vehicle, road] = fcn_INTERNAL_vehicleAndRoad();
+U = 20;
+fcn_INTERNAL_resetModel('fcn_VD_dt7dofModel');
+dydt = fcn_VD_dt7dofModel(0, [U; 0; 0; U/vehicle.Re*ones(4,1); 0; 0; 0], 2*pi/180, 2, zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both');
+assert(max(abs(dydt - [0; 0; 0; 0; 0; 0; 0; U; 0; 0])) < 1E-9);
+clear global flag_update global_acceleration
+
+%% TEST case: bad inputs stop with an error
+figNum = 20003;
+titleString = sprintf('TEST case: bad inputs');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+[vehicle, road] = fcn_INTERNAL_vehicleAndRoad();
+fcn_INTERNAL_resetModel('fcn_VD_dt7dofModel');
+y = [20; 0; 0; 66*ones(4,1); 0; 0; 0];
+badCalls = { ...
+	@() fcn_VD_dt7dofModel(0, y(1:7), 0.03, 2, zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both'); ...
+	@() fcn_VD_dt7dofModel(-1, y, 0.03, 2, zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both'); ...
+	@() fcn_VD_dt7dofModel(0, y, 0.03, 2, zeros(4,1), vehicle, road, 0.9*ones(2,1), 'both'); ...
+	@() fcn_VD_dt7dofModel(0, y, 0.03, 2, zeros(4,1), vehicle, road, 0.9*ones(4,1))};
+for ith_call = 1:numel(badCalls)
+	didError = false;
+	try
+		badCalls{ith_call}();
+	catch
+		didError = true;
+	end
+	assert(didError, 'Bad call %d did not error.', ith_call);
+end
+clear global flag_update global_acceleration
 
 
 %% Fast Mode Tests
@@ -91,7 +162,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% (none yet: placeholder, W038)
+% (none: the function has no FigNum yet; see TO-DO)
 
 
 %% BUG cases
@@ -114,7 +185,9 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 %% Fail conditions
 if 1==0
-
+	% Seven states instead of ten errors
+	[vehicle, road] = fcn_INTERNAL_vehicleAndRoad();
+	fcn_VD_dt7dofModel(0, zeros(7,1), 0.03, 2, zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both');
 end
 
 
@@ -129,3 +202,23 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_vehicleAndRoad
+function [vehicle, road] = fcn_INTERNAL_vehicleAndRoad()
+% An OLD-style vehicle and a flat road, with every field the 7-DoF
+% building blocks read (values are typical of a mid-size car)
+vehicle = struct('m', 1500, 'Izz', 2500, 'a', 1.2, 'b', 1.4, 'L', 2.6, 'd', 1.6, ...
+	'h_cg', 0.5, 'Re', 0.3, 'Iw', 1.2, 'Ca', 60000, 'Cx', 70000, ...
+	'contact_patch_length', 0.15, 'friction_ratio', 1);
+road = struct('bank_angle', 0, 'grade', 0);
+end % Ends fcn_INTERNAL_vehicleAndRoad
+
+%% fcn_INTERNAL_resetModel
+function fcn_INTERNAL_resetModel(modelName)
+% Forgets the model's remembered acceleration (its persistent variable) and
+% starts a new step with zero acceleration remembered (its two globals)
+global flag_update global_acceleration %#ok<GVMIS>
+clear(modelName);
+flag_update = true;
+global_acceleration = zeros(7,1);
+end % Ends fcn_INTERNAL_resetModel
