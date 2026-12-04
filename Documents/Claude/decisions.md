@@ -185,3 +185,8 @@ Affects: README.
 "Q033: I'd separate out the types of sources explicitly. Maneuvers produces two arrows: 1) paths and trajectories - these feed into steering/throttle controllers, and 2) open-loop steering/throttle commands - these feed directly into the vehicle plant models."
 Done 00:27 (Claude): top-level diagram redrawn with the two outputs; README table and open-loop sentence match.
 Affects: `Images/VDClass_signalFlow_topLevel.svg`, README, W033.
+
+## D034 · 2026-12-04 00:56 ET · Sean Brennan  ← Q034
+"Q034: A"
+Meaning: a helper `fcn_VD_setSimulinkFileFolders` (with its test) points Simulink's CacheFolder and CodeGenFolder (`Simulink.fileGenControl`) to `VDClass_SimulinkCache` in the Windows temp folder, made on first use, doing nothing if already set. Called from `script_demo_VD.m` settings (EDIT HERE), the Simulink wrappers, `fcn_VD_st2dofClosedLoopSimulink`, and the Simulink test scripts that call `sim` directly. `ToAddFromOld\` left alone.
+Affects: W035.
