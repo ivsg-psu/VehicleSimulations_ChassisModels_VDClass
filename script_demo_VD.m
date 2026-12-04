@@ -524,6 +524,21 @@
 % - Claude starter kit added (CLAUDE.md, .claude/, Documents/Claude/)
 %
 % (new release)
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Simulink's working files (.slxc cache files, slprj build folders) now
+%   % go to a scratch folder outside the repository (W035, D034):
+%   % * fcn_VD_setSimulinkFileFolders (Functions/VD_Utilities), with its
+%   %   test script, points Simulink's cache and code generation folders
+%   %   to VDClass_SimulinkCache in the computer's temporary folder.
+%   % * Called right after the installer below, and before every run in
+%   %   the Simulink wrappers (st2dof, kinematic point mass, kinematic
+%   %   bicycle, first-order engine, st2dof closed loop), the Simulink
+%   %   test scripts that call sim directly, and the two MATLAB vs
+%   %   Simulink comparison scripts.
+% - README: "How a simulation works", with the two signal-flow diagrams
+%   % (Images/), and a design note for the demo menu
+%   % (Documents/Documentation_VDClass_DemoFlow.md).
 
 % TO-DO:
 % 2026_11_12 by Sean Brennan, sbrennan@psu.edu
@@ -693,6 +708,16 @@ else
 end
 
 %%%% END OF STANDARD INSTALLER CODE %%%%%%%%%
+
+%% Where Simulink writes its working files (EDIT HERE)
+% Running a Simulink model makes cache files (<model>.slxc) and build
+% folders (slprj). By default Simulink writes them in the current folder,
+% which here is the repository. This sends them to a scratch folder
+% instead, VDClass_SimulinkCache in the computer's temporary folder, for
+% the rest of this MATLAB session. To use another folder, add
+% Folder='<full path>' to the call. Simulink.fileGenControl('reset') puts
+% back the user's own Simulink settings.
+fcn_VD_setSimulinkFileFolders(FigNum=1);
 
 
 %% Check if repo is ready for release

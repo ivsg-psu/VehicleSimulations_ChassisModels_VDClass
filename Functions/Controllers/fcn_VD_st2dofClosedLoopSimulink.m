@@ -40,7 +40,8 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofClosedLoopSimulink(in
 %
 %      mdl_VD_st2dofClosedLoop_R2025b_SLX (Simulink),
 %      fcn_VD_st2dofStatesToStruct and the named controller (called by the
-%      model), fcn_VD_plotTrajectory (plots only)
+%      model), fcn_VD_plotTrajectory (plots only),
+%      fcn_VD_setSimulinkFileFolders
 %
 % EXAMPLES:
 %
@@ -56,6 +57,12 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofClosedLoopSimulink(in
 %   % * First write (W019), from fcn_VD_st2dofSimulink.
 %   % * Output stateTrajectory is preallocated with 5 columns (the
 %   %   original preallocates 3 and then fills 5).
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofClosedLoopSimulink
+%   % * Calls fcn_VD_setSimulinkFileFolders before the run, so Simulink's
+%   %   working files (.slxc, slprj) go to a scratch folder, not the
+%   %   repository (W035, D034).
 
 % TO-DO:
 %
@@ -145,6 +152,10 @@ modelWithParameters = modelWithParameters.setVariable('controllerParameters', co
 % The controller's name goes in as character codes: a Simulink block
 % parameter must be numeric. The block turns it back into text.
 modelWithParameters = modelWithParameters.setVariable('controllerNameCodes', double(controllerName));
+
+% Simulink's working files (.slxc, slprj) go to a scratch folder outside
+% the repository, not the current folder (W035)
+fcn_VD_setSimulinkFileFolders(FigNum=-1);
 
 simout = sim(modelWithParameters);
 

@@ -10,6 +10,10 @@
 % 2025_12_29 by Sean Brennan, sbrennan@psu.edu
 % - Updated header formatting and comments
 % - Updated tab stops
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Calls fcn_VD_setSimulinkFileFolders before sim, so Simulink's working
+%   files (.slxc, slprj) go to a scratch folder, not the repository (W035)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -81,6 +85,7 @@ deltaT = 0.01; % simulation step size
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Run the simulation in SIMULINK
+fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
 sim('mdl_VD_dtAligningMomentBrush.slx', TotalTime);
 
 %% Plot the results

@@ -59,6 +59,7 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_kinematicBicycleModelSimuli
 %
 %      fcn_DebugTools_checkInputsToFunctions
 %      fcn_VD_kinematicBicycleModel
+%      fcn_VD_setSimulinkFileFolders
 %
 % EXAMPLES:
 %
@@ -101,6 +102,12 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_kinematicBicycleModelSimuli
 % 2026_09_03 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_VD_kinematicPointMassModelSimulink
 %   % * Changed input arguments for consistency
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_kinematicBicycleModelSimulink
+%   % * Calls fcn_VD_setSimulinkFileFolders before the run, so Simulink's
+%   %   working files (.slxc, slprj) go to a scratch folder, not the
+%   %   repository (W035, D034).
 
 % TO-DO:
 % - 2026_01_26 by Sean Brennan, sbrennan@psu.edu
@@ -266,6 +273,10 @@ modelWithParameters = modelWithParameters.setVariable('endTime', endTime);      
 modelWithParameters = modelWithParameters.setVariable('deltaT', deltaT);                    % makes deltaT available to model
 modelWithParameters = modelWithParameters.setVariable('inputsVsTime', inputsVsTime);        % makes inputsVsTime available to model
 modelWithParameters = modelWithParameters.setVariable('parameters', parameters);            % makes parameters available to model
+
+% Simulink's working files (.slxc, slprj) go to a scratch folder outside
+% the repository, not the current folder (W035)
+fcn_VD_setSimulinkFileFolders(FigNum=-1);
 
 % Run the simulation in SIMULINK
 simout = sim(modelWithParameters);

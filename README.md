@@ -353,7 +353,7 @@ This is a timing check on top of the position check.
 
 ### Support Functions
 
-* `Functions/VD_Utilities/`: standard test inputs (`fcn_VD_fillStandardTestCase`), standard reference paths (`fcn_VD_fillStandardReferencePath`: lane change, intersection corner), integration (`fcn_VD_RungeKutta`, `fcn_VD_simulateRungeKutta`), state names and test tolerances (`fcn_VD_getStateNames`, `fcn_VD_statesToStruct`, `fcn_VD_getTestTolerances`).
+* `Functions/VD_Utilities/`: standard test inputs (`fcn_VD_fillStandardTestCase`), standard reference paths (`fcn_VD_fillStandardReferencePath`: lane change, intersection corner), integration (`fcn_VD_RungeKutta`, `fcn_VD_simulateRungeKutta`), state names and test tolerances (`fcn_VD_getStateNames`, `fcn_VD_statesToStruct`, `fcn_VD_getTestTolerances`), and where Simulink writes its working files (`fcn_VD_setSimulinkFileFolders`: the `.slxc` cache files and `slprj` build folders go to a scratch folder in the computer's temporary folder, not the repository).
 * `Functions/Body2GlobalCoordinates_MATLAB/`: turning body-frame velocities into the global pose `[X Y Phi]`.
 * `Functions/VD_plot/`: plots of states, tire forces and slips over time.
 * `Functions/ComparisonScripts/`: scripts that run a MATLAB model and its Simulink twin and compare them.

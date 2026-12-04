@@ -72,6 +72,7 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofSimulink(initialState
 %      fcn_DebugTools_checkInputsToFunctions
 %      Simulink, and the model mdl_VD_st2dof_R<release>_SLX.slx for the
 %      running MATLAB release
+%      fcn_VD_setSimulinkFileFolders
 %
 % EXAMPLES:
 %
@@ -97,6 +98,12 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofSimulink(initialState
 %   %   out (said 1x3 [X Y Phi]); vehicle fields are the current ones.
 %   % * stateTrajectory is preallocated with 5 columns (was 3, then
 %   %   filled with 5, so MATLAB grew the array). Same result.
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofSimulink
+%   % * Calls fcn_VD_setSimulinkFileFolders before the run, so Simulink's
+%   %   working files (.slxc, slprj) go to a scratch folder, not the
+%   %   repository (W035, D034).
 
 % TO-DO:
 % - 2026_11_12 by Sean Brennan, sbrennan@psu.edu
@@ -288,6 +295,10 @@ modelWithParameters = modelWithParameters.setVariable('deltaT', deltaT);        
 modelWithParameters = modelWithParameters.setVariable('U', U);                              % makes U available to model
 modelWithParameters = modelWithParameters.setVariable('inputsVsTime', inputsVsTime);        % makes inputsVsTime available to model
 modelWithParameters = modelWithParameters.setVariable('parameters', parameters);            % makes parameters available to model
+
+% Simulink's working files (.slxc, slprj) go to a scratch folder outside
+% the repository, not the current folder (W035)
+fcn_VD_setSimulinkFileFolders(FigNum=-1);
 
 % Run the simulation in SIMULINK
 simout = sim(modelWithParameters);

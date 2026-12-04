@@ -27,6 +27,12 @@
 % - In script_compare_dt2dofSlipAngles_MATvsSIM
 %   % * Added the MATLAB vs Simulink assert (fcn_VD_getTestTolerances);
 %   %   before, the script only plotted, so it could not fail (W037)
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_dt2dofSlipAngles_MATvsSIM
+%   % * Calls fcn_VD_setSimulinkFileFolders before sim, so Simulink's
+%   %   working files (.slxc, slprj) go to a scratch folder, not the
+%   %   repository (W035)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -118,6 +124,7 @@ modelWithParameters = modelWithParameters.setVariable('inputsVsTime', inputsVsTi
 modelWithParameters = modelWithParameters.setVariable('parameters', parameters);            % makes parameters available to model
 
 % Run the simulation in SIMULINK
+fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
 simout = sim(modelWithParameters);
 
 % Save the results in a big array (for plotting in next part)
