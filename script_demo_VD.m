@@ -492,6 +492,38 @@
 %   % sprintf).
 % - Data/reference_traversal.mat is now the only copy (the identical one
 %   % in ToAddFromOld/Datafiles was removed with git rm)
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Steering controllers and their assessment, for the driver-controller
+%   % homework (HW1), all in Functions/Controllers:
+%   % * fcn_VD_steeringController: one function, controller chosen by
+%   %   % name (lookAheadP, lookAheadPD, lookAheadPID, stateFeedback);
+%   %   % controller states passed in and out step to step
+%   % * fcn_VD_st2dofClosedLoopControllerRK4: st2dof closed loop with any
+%   %   % of those controllers, sampled once per step
+%   % * fcn_VD_pathTrackingError: lateral error and station of every
+%   %   % driven point; worst-case and RMS summaries
+%   % * fcn_VD_assessSignal, fcn_VD_errorAssessment (lateral error, or
+%   %   % arrival-time error against a reference trajectory),
+%   %   % fcn_VD_inputAssessment (steering angle and rate),
+%   %   % fcn_VD_driverAssessment (a struct array of tests: pass/fail and
+%   %   % time of first failure)
+%   % * fcn_VD_evaluateSteeringController (grades a setting over several
+%   %   % maneuvers, warns above 0.7 g) and fcn_VD_tuneSteeringController
+%   %   % (grid search of any controller parameters)
+% - Functions/VD_Utilities/fcn_VD_fillStandardReferencePath: the standard
+%   % lane change and intersection corner paths
+% - script_demo_VD_steeringControllers.m (root): controllers by name, then
+%   % grading and tuning
+% - Real tests for 21 placeholder test scripts (st5dof, dt7dof, one plot
+%   % function); two bugs found and kept as BUG cases (B001 aligning
+%   % moment at negative slip, B002 fast mode still plots)
+% - README: purpose (research first, first use for classwork in 2026),
+%   % guideline C8 (paths vs trajectories), and a section on assessing
+%   % path and trajectory tracking
+% - Claude starter kit added (CLAUDE.md, .claude/, Documents/Claude/)
+%
+% (new release)
 
 % TO-DO:
 % 2026_11_12 by Sean Brennan, sbrennan@psu.edu

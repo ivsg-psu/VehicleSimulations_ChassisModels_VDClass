@@ -1,0 +1,50 @@
+# VDClass   (project code KT)
+<!-- Kit v0.9 (DRAFT), roles per KIT-D029. Made from Claude_BrennanStarterKit profiles: core, matlab on 2026-12-03. Fill in every <...>; delete sections that don't apply. Keep under ~100 lines: this file loads in every session in this repo. -->
+
+**Owner: Sean Brennan (sbrennan@psu.edu)**   <!-- The repo owner (KIT-D029): creates branches, merges into main, approves exceptions, deletions and copies between repos. Skills say "the repo owner" and mean this person. -->
+
+**Session marker: 🚙 VDClass**   <!-- One icon per project, from the list in the kit README; no two projects share one (KIT-D022). Every message starts with it, then the time. A second session on this project at the same time adds its role: 🚙 VDClass·UI. -->
+
+**This file and `Documents/Claude/` are this project's rules and record.** Nothing else holds project rules (no copies in a Claude app project, no stray how-we-work files). If another document disagrees with this one, say so to the user.
+
+## Never open   <!-- KIT-D042. Files and folders Claude must never read, search, copy or check, even when asked indirectly. Each line here ALSO gets deny rules in .claude/settings.json, so Claude Code enforces it: "Read(/<path>)" and "Edit(/<path>)" (a single leading / means "from the repo root"; use /<folder>/** for a whole folder). The deny rules stop Claude's file tools and common shell reads (cat, type); the rule in the global CLAUDE.md covers everything else (scripts, MATLAB). Delete this section only if the repo has no such files. -->
+- <path from the repo root>: <why, in a few words: e.g. access codes; student data>
+
+## Git
+- **Git mode: owner commits** (D025, Sean 2026-12-03 11:14: "(A) for now")   <!-- "branch mode" (default: Claude commits and pushes only claude/… branches; the repo owner merges into main) or "owner commits" (opt-out: Claude never commits). The two modes differ in .claude/settings.json; .claude/settings.owner-commits.json is the kit's copy of the "owner commits" version. add_kit_to_repo.ps1 -GitMode owner already used it; to switch to owner commits later, the repo owner copies it over settings.json. Details: skill git-workflow. -->
+- File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). (GitHub warns at 50 MB and refuses 100 MB.) `LargeData/` is backed up by the repo owner, by hand: <where>; Claude reminds them after major data changes and weekly.
+
+## Purpose
+Vehicle chassis simulation library (MATLAB and Simulink, point mass to dt7dof), used mainly for research; 2026 is its first use for classwork (D022, full text in `README.md` "About The Project"). Guiding question: what makes it easier for people who need to simulate (and a little, automate) a vehicle? Controllers and their tuning stay simple, only enough to exercise the simulation tools; advanced steering control lives in other IVSG repos.
+
+## Start here
+- State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (handoff and queue are printed at session start by the hook in `.claude/settings.json`).
+- Paths on this computer (where this repo is, Claude's work folder `Project_VDClass`, GitHub Desktop's git, MATLAB version): `CLAUDE.local.md`, one per computer, not committed. If it is missing, ask the user and create it from the kit's template.
+- Design and reference docs: `Documents/Documentation_VDClass_<topic>.md`.
+- Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
+
+## Commands
+- <how to run the demo>
+- <how to run the full test suite>
+- <any rebuild / batch command>
+
+## Layout (only what differs from the profile's standard)
+- <folder>: <what's in it>
+
+## Single sources ("one list in one place")
+- <what list>: <the one function or file that holds it, and its EDIT HERE block>   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
+
+## Conventions for this repo
+- Units and coordinates: <e.g. meters; x forward, y left, z up>
+- Paths vs trajectories (D018, full text in `README.md` guideline C8): a variable named `...Path` is `[X Y(Z)]` with no time; a variable named `...Trajectory` always has time as its first column, `[t X Y(Z)]`, strictly increasing. Never call a time-free series a trajectory.
+
+## Related repos
+- <repo>: <how this one depends on it>; change requests go to `<that repo>\Documents\Claude\requests\` (KIT-D049)
+
+## Glossary
+- path: ordered points `[X Y(Z)]`; the order gives the direction, the values give positions; no time (README C8).
+- trajectory: a time-space series `[t X Y(Z)]`, time first and strictly increasing (README C8).
+- station: distance along a reference path from its start; always measured on a named reference path.
+
+## Gotchas
+- <one line each, with its L- or D-ID>

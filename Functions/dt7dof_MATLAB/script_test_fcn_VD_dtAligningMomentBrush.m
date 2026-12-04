@@ -1,9 +1,5 @@
 % script_test_fcn_VD_dtAligningMomentBrush.m
 % tests fcn_VD_dtAligningMomentBrush.m
-%
-% PLACEHOLDER (W038): this script only checks that the code can be
-% found. Real DEMO, TEST and FAST cases are still to be written; see
-% the TO-DO list. Use fcn_VD_fillStandardTestCase for the inputs.
 
 % REVISION HISTORY:
 %
@@ -12,12 +8,20 @@
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dtAligningMomentBrush
 %   % * First write, as a placeholder (W038)
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dtAligningMomentBrush
+%   % * Real cases (VDClass W001): no slip, linear range (Mz = l*Ca*alpha/3),
+%   %   a value by hand, zero once saturated, rises then falls, bad
+%   %   inputs. BUG case 90001: B001, not odd in the slip angle.
 
 % TO-DO:
 %
-% 2026_12_02 by Sean Brennan, sbrennan@psu.edu
-% - Write real test cases: a basic call, the standard test cases
-%   (fcn_VD_fillStandardTestCase), FAST mode, and the fail conditions.
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu
+% - OLD-style vehicle structure (Ca, contact_patch_length, friction_ratio),
+%   built by hand here (W006, W017). No FigNum: FAST cases wait for W007.
+% - B001 (see BUG case 90001): when fixed, replace 90001 with an odd-symmetry
+%   TEST case.
 
 
 %% Set up the workspace
@@ -41,14 +45,24 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: the code can be found (placeholder)
+%% DEMO case: aligning moment of four cornering tires
 figNum = 10001;
-titleString = sprintf('DEMO case: the code can be found (placeholder)');
+titleString = sprintf('DEMO case: aligning moment');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% The function must be on the path and have a help header
-assert(~isempty(which('fcn_VD_dtAligningMomentBrush')));
-assert(~isempty(strtrim(help('fcn_VD_dtAligningMomentBrush'))));
+vehicle = struct('Ca', 60000, 'contact_patch_length', 0.15, 'friction_ratio', 1);
+slipAngles = [2; 2; 1; 1]*pi/180;
+aligningMoment = fcn_VD_dtAligningMomentBrush(slipAngles, [4500; 4500; 3500; 3500], 0.9*ones(4,1), vehicle);
+
+% Check variable types and sizes
+assert(isnumeric(aligningMoment));
+assert(isequal(size(aligningMoment), [4 1]));
+
+% Check variable values: positive slip angle, positive moment (it turns
+% the wheel back toward its direction of travel), below the linear value
+linearMoment = vehicle.contact_patch_length*vehicle.Ca*tan(slipAngles)/3;
+assert(all(aligningMoment > 0));
+assert(all(aligningMoment < linearMoment));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -70,7 +84,66 @@ assert(~isempty(strtrim(help('fcn_VD_dtAligningMomentBrush'))));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-% (none yet: placeholder, W038)
+%% TEST case: no slip, no moment; tiny slip: the linear value l*Ca*alpha/3
+figNum = 20001;
+titleString = sprintf('TEST case: no slip and linear range');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('Ca', 60000, 'contact_patch_length', 0.15, 'friction_ratio', 1);
+assert(isequal(fcn_VD_dtAligningMomentBrush(zeros(4,1), 4000*ones(4,1), 0.9*ones(4,1), vehicle), zeros(4,1)));
+smallSlip = 1E-5;
+aligningMoment = fcn_VD_dtAligningMomentBrush(smallSlip*ones(4,1), 4000*ones(4,1), 0.9*ones(4,1), vehicle);
+linearMoment = vehicle.contact_patch_length*vehicle.Ca*tan(smallSlip)/3;
+assert(max(abs(aligningMoment - linearMoment)) < 1E-3*linearMoment);
+
+%% TEST case: a value by hand, positive slip angle
+figNum = 20002;
+titleString = sprintf('TEST case: value by hand');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('Ca', 60000, 'contact_patch_length', 0.15, 'friction_ratio', 1);
+t = tan(2*pi/180); F = 0.9*4000;
+Xi1 = 0.15*60000*t/3; Xi2 = 0.15*60000^2*t^2/3; Xi3 = (1/3)*0.15*60000^3*t^3/3; Xi4 = (1/27)*0.15*60000^4*t^4/3;
+aligningMoment = fcn_VD_dtAligningMomentBrush(2*pi/180*ones(4,1), 4000*ones(4,1), 0.9*ones(4,1), vehicle);
+assert(max(abs(aligningMoment - (Xi1 - Xi2/F + Xi3/F^2 - Xi4/F^3))) < 1E-9);
+
+%% TEST case: the moment rises, peaks, and is zero once the whole patch slides
+figNum = 20003;
+titleString = sprintf('TEST case: rise, peak and saturation');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('Ca', 60000, 'contact_patch_length', 0.15, 'friction_ratio', 1);
+normalForce = 4000; friction = 0.9;
+saturationSlip = atan(3*friction*normalForce/vehicle.Ca);   % whole patch slides here
+slipGrid = linspace(0, 1.2*saturationSlip, 61)';
+aligningMoment = nan(size(slipGrid));
+for ith_slip = 1:numel(slipGrid)
+	thisMoment = fcn_VD_dtAligningMomentBrush(slipGrid(ith_slip)*ones(4,1), normalForce*ones(4,1), friction*ones(4,1), vehicle);
+	aligningMoment(ith_slip) = thisMoment(1);
+end
+[~, peakIndex] = max(aligningMoment);
+assert(peakIndex > 1 && peakIndex < numel(slipGrid));
+assert(all(aligningMoment(slipGrid >= saturationSlip)==0));
+
+%% TEST case: bad inputs stop with an error
+figNum = 20004;
+titleString = sprintf('TEST case: bad inputs');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('Ca', 60000, 'contact_patch_length', 0.15, 'friction_ratio', 1);
+badCalls = { ...
+	@() fcn_VD_dtAligningMomentBrush(zeros(2,1), ones(4,1), ones(4,1), vehicle); ...
+	@() fcn_VD_dtAligningMomentBrush(zeros(4,1), ones(3,1), ones(4,1), vehicle); ...
+	@() fcn_VD_dtAligningMomentBrush(zeros(4,1), ones(4,1), ones(4,1))};
+for ith_call = 1:numel(badCalls)
+	didError = false;
+	try
+		badCalls{ith_call}();
+	catch
+		didError = true;
+	end
+	assert(didError, 'Bad call %d did not error.', ith_call);
+end
 
 
 %% Fast Mode Tests
@@ -91,7 +164,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% (none yet: placeholder, W038)
+% (none: the function has no FigNum yet; see TO-DO)
 
 
 %% BUG cases
@@ -110,11 +183,27 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 % close all;
 
-%% BUG
+%% BUG case: B001, the moment is not odd in the slip angle
+figNum = 90001;
+titleString = sprintf('BUG case: B001 aligning moment not odd in slip angle');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Turning the other way should only flip the sign of the moment. It does
+% not: the tan(alpha)^2 and tan(alpha)^4 terms lose the sign, so at -2
+% deg the moment is about -178 N-m instead of -55 N-m. This case shows
+% the bug as it is today; when B001 is fixed it will fail, and should be
+% replaced by: positive + negative moments == 0.
+vehicle = struct('Ca', 60000, 'contact_patch_length', 0.15, 'friction_ratio', 1);
+positiveMoment = fcn_VD_dtAligningMomentBrush( 2*pi/180*ones(4,1), 4000*ones(4,1), 0.9*ones(4,1), vehicle);
+negativeMoment = fcn_VD_dtAligningMomentBrush(-2*pi/180*ones(4,1), 4000*ones(4,1), 0.9*ones(4,1), vehicle);
+fprintf(1,'   B001: moment at +2 deg %.1f N-m, at -2 deg %.1f N-m\n', positiveMoment(1), negativeMoment(1));
+assert(abs(positiveMoment(1) + negativeMoment(1)) > 100);   % B001 still there
 
 %% Fail conditions
 if 1==0
-
+	% Two slip angles for four wheels errors
+	fcn_VD_dtAligningMomentBrush(zeros(2,1), ones(4,1), ones(4,1), ...
+		struct('Ca', 60000, 'contact_patch_length', 0.15, 'friction_ratio', 1));
 end
 
 

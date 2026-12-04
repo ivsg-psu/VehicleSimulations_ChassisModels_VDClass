@@ -1,9 +1,5 @@
 % script_test_fcn_VD_7dofStateEquation.m
 % tests fcn_VD_7dofStateEquation.m
-%
-% PLACEHOLDER (W038): this script only checks that the code can be
-% found. Real DEMO, TEST and FAST cases are still to be written; see
-% the TO-DO list. Use fcn_VD_fillStandardTestCase for the inputs.
 
 % REVISION HISTORY:
 %
@@ -12,12 +8,17 @@
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_7dofStateEquation
 %   % * First write, as a placeholder (W038)
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_7dofStateEquation
+%   % * Real cases (VDClass W001): by hand (body-frame terms r*V and
+%   %   -r*U), steady turn, time ignored, bad inputs.
 
 % TO-DO:
 %
-% 2026_12_02 by Sean Brennan, sbrennan@psu.edu
-% - Write real test cases: a basic call, the standard test cases
-%   (fcn_VD_fillStandardTestCase), FAST mode, and the fail conditions.
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu
+% - The name has no "dt" (others are fcn_VD_dt7dof...): rename with W017
+%   (list callers first). No FigNum: FAST cases wait for W007.
 
 
 %% Set up the workspace
@@ -41,14 +42,21 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: the code can be found (placeholder)
+%% DEMO case: state derivatives of a cornering car
 figNum = 10001;
-titleString = sprintf('DEMO case: the code can be found (placeholder)');
+titleString = sprintf('DEMO case: state derivatives');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% The function must be on the path and have a help header
-assert(~isempty(which('fcn_VD_7dofStateEquation')));
-assert(~isempty(strtrim(help('fcn_VD_7dofStateEquation'))));
+y = [20; 0.3; 0.2; 66; 67; 66.5; 67.5];          % [U; V; r; wheel speeds FL FR RL RR]
+acceleration = [-1; 4; 0.1; 2; 2; -1; -1];        % from fcn_VD_dt7dofForceEquation
+dydt = fcn_VD_7dofStateEquation(0, y, acceleration);
+
+% Check variable types and sizes
+assert(isnumeric(dydt));
+assert(isequal(size(dydt), [7 1]));
+
+% Check variable values, by hand: dU = ax + r*V, dV = ay - r*U
+assert(max(abs(dydt - [-1 + 0.2*0.3; 4 - 0.2*20; 0.1; 2; 2; -1; -1])) < 1E-12);
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -70,7 +78,42 @@ assert(~isempty(strtrim(help('fcn_VD_7dofStateEquation'))));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-% (none yet: placeholder, W038)
+%% TEST case: a steady turn: the sideways force exactly supplies r*U
+figNum = 20001;
+titleString = sprintf('TEST case: steady turn');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+U = 20; r = 0.25;
+dydt = fcn_VD_7dofStateEquation(0, [U; 0; r; 0; 0; 0; 0], [0; r*U; 0; 0; 0; 0; 0]);
+assert(isequal(dydt, zeros(7,1)));
+
+%% TEST case: the time input is ignored
+figNum = 20002;
+titleString = sprintf('TEST case: time ignored');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+y = [20; 0.3; 0.2; 66; 67; 66.5; 67.5];
+acceleration = [-1; 4; 0.1; 2; 2; -1; -1];
+assert(isequal(fcn_VD_7dofStateEquation(0, y, acceleration), fcn_VD_7dofStateEquation(55.5, y, acceleration)));
+
+%% TEST case: bad inputs stop with an error
+figNum = 20003;
+titleString = sprintf('TEST case: bad inputs');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+badCalls = { ...
+	@() fcn_VD_7dofStateEquation(0, zeros(5,1), zeros(7,1)); ...
+	@() fcn_VD_7dofStateEquation(0, zeros(7,1), zeros(5,1)); ...
+	@() fcn_VD_7dofStateEquation(0, zeros(7,1))};
+for ith_call = 1:numel(badCalls)
+	didError = false;
+	try
+		badCalls{ith_call}();
+	catch
+		didError = true;
+	end
+	assert(didError, 'Bad call %d did not error.', ith_call);
+end
 
 
 %% Fast Mode Tests
@@ -91,7 +134,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% (none yet: placeholder, W038)
+% (none: the function has no FigNum yet; see TO-DO)
 
 
 %% BUG cases
@@ -114,7 +157,8 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 %% Fail conditions
 if 1==0
-
+	% Five states instead of seven errors
+	fcn_VD_7dofStateEquation(0, zeros(5,1), zeros(7,1));
 end
 
 

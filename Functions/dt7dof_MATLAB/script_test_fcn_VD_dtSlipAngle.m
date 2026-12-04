@@ -1,9 +1,5 @@
 % script_test_fcn_VD_dtSlipAngle.m
 % tests fcn_VD_dtSlipAngle.m
-%
-% PLACEHOLDER (W038): this script only checks that the code can be
-% found. Real DEMO, TEST and FAST cases are still to be written; see
-% the TO-DO list. Use fcn_VD_fillStandardTestCase for the inputs.
 
 % REVISION HISTORY:
 %
@@ -12,12 +8,17 @@
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dtSlipAngle
 %   % * First write, as a placeholder (W038)
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dtSlipAngle
+%   % * Real cases (VDClass W001): by hand from the wheel velocities,
+%   %   straight driving, steering only, sideways sliding, bad inputs.
 
 % TO-DO:
 %
-% 2026_12_02 by Sean Brennan, sbrennan@psu.edu
-% - Write real test cases: a basic call, the standard test cases
-%   (fcn_VD_fillStandardTestCase), FAST mode, and the fail conditions.
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu
+% - OLD-style vehicle structure (a, b, d), built by hand here (W006,
+%   W017). No FigNum: FAST cases wait for W007.
 
 
 %% Set up the workspace
@@ -41,14 +42,23 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: the code can be found (placeholder)
+%% DEMO case: slip angles of a cornering car
 figNum = 10001;
-titleString = sprintf('DEMO case: the code can be found (placeholder)');
+titleString = sprintf('DEMO case: slip angles while cornering');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% The function must be on the path and have a help header
-assert(~isempty(which('fcn_VD_dtSlipAngle')));
-assert(~isempty(strtrim(help('fcn_VD_dtSlipAngle'))));
+vehicle = struct('a', 1.2, 'b', 1.4, 'd', 1.6);
+U = 20; V = 0.3; r = 0.2;
+steeringAngles = [0.05; 0.05; 0; 0];
+slipAngles = fcn_VD_dtSlipAngle(U, V, r, steeringAngles, vehicle);
+
+% Check variable types and sizes
+assert(isnumeric(slipAngles));
+assert(isequal(size(slipAngles), [4 1]));
+
+% Check variable values: the direction each wheel moves, minus where it points
+wheelVelocity = fcn_VD_dtWheelVelocity(U, V, r, vehicle);
+assert(max(abs(slipAngles - (atan(wheelVelocity(:,2)./wheelVelocity(:,1)) - steeringAngles))) < 1E-12);
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -70,7 +80,50 @@ assert(~isempty(strtrim(help('fcn_VD_dtSlipAngle'))));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-% (none yet: placeholder, W038)
+%% TEST case: driving straight with no steering: no slip
+figNum = 20001;
+titleString = sprintf('TEST case: straight');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('a', 1.2, 'b', 1.4, 'd', 1.6);
+assert(isequal(fcn_VD_dtSlipAngle(20, 0, 0, zeros(4,1), vehicle), zeros(4,1)));
+
+%% TEST case: steering while still moving straight: slip = -steering
+figNum = 20002;
+titleString = sprintf('TEST case: steering only');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('a', 1.2, 'b', 1.4, 'd', 1.6);
+steeringAngles = [0.1; 0.08; 0; 0];
+assert(max(abs(fcn_VD_dtSlipAngle(20, 0, 0, steeringAngles, vehicle) + steeringAngles)) < 1E-15);
+
+%% TEST case: sliding sideways with no yaw: every wheel slips atan(V/U)
+figNum = 20003;
+titleString = sprintf('TEST case: sideways sliding');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('a', 1.2, 'b', 1.4, 'd', 1.6);
+assert(max(abs(fcn_VD_dtSlipAngle(10, 1, 0, zeros(4,1), vehicle) - atan(0.1))) < 1E-15);
+
+%% TEST case: bad inputs stop with an error
+figNum = 20004;
+titleString = sprintf('TEST case: bad inputs');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('a', 1.2, 'b', 1.4, 'd', 1.6);
+badCalls = { ...
+	@() fcn_VD_dtSlipAngle(-1, 0, 0, zeros(4,1), vehicle); ...
+	@() fcn_VD_dtSlipAngle(20, 0, 0, zeros(2,1), vehicle); ...
+	@() fcn_VD_dtSlipAngle(20, 0, 0, zeros(4,1))};
+for ith_call = 1:numel(badCalls)
+	didError = false;
+	try
+		badCalls{ith_call}();
+	catch
+		didError = true;
+	end
+	assert(didError, 'Bad call %d did not error.', ith_call);
+end
 
 
 %% Fast Mode Tests
@@ -91,7 +144,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% (none yet: placeholder, W038)
+% (none: the function has no FigNum yet; see TO-DO)
 
 
 %% BUG cases
@@ -114,7 +167,8 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 %% Fail conditions
 if 1==0
-
+	% Two steering angles for four wheels errors
+	fcn_VD_dtSlipAngle(20, 0, 0, zeros(2,1), struct('a', 1.2, 'b', 1.4, 'd', 1.6));
 end
 
 

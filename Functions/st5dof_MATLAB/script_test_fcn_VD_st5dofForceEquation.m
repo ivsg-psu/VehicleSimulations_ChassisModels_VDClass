@@ -1,9 +1,5 @@
 % script_test_fcn_VD_st5dofForceEquation.m
 % tests fcn_VD_st5dofForceEquation.m
-%
-% PLACEHOLDER (W038): this script only checks that the code can be
-% found. Real DEMO, TEST and FAST cases are still to be written; see
-% the TO-DO list. Use fcn_VD_fillStandardTestCase for the inputs.
 
 % REVISION HISTORY:
 %
@@ -12,12 +8,21 @@
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st5dofForceEquation
 %   % * First write, as a placeholder (W038)
+%
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofForceEquation
+%   % * Real cases (VDClass W001): Newton's laws by hand, flat road with
+%   %   no forces, bank and grade, wheel spin-up, steered front force,
+%   %   bad inputs.
 
 % TO-DO:
 %
-% 2026_12_02 by Sean Brennan, sbrennan@psu.edu
-% - Write real test cases: a basic call, the standard test cases
-%   (fcn_VD_fillStandardTestCase), FAST mode, and the fail conditions.
+% 2026_12_03 by Sean Brennan, sbrennan@psu.edu
+% - The function reads an OLD-style vehicle structure (fields m, Izz, a,
+%   b, Re, Iw) and a road structure (bank_angle, grade); the cases below
+%   build them by hand (W006, W017). Note: fcn_VD_stLateralDynamics names
+%   the yaw inertia Iz, this function Izz.
+% - No FigNum (old positional form): FAST cases wait for W007.
 
 
 %% Set up the workspace
@@ -41,14 +46,28 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: the code can be found (placeholder)
+%% DEMO case: accelerations of a cornering vehicle on a flat road
 figNum = 10001;
-titleString = sprintf('DEMO case: the code can be found (placeholder)');
+titleString = sprintf('DEMO case: cornering on a flat road');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% The function must be on the path and have a help header
-assert(~isempty(which('fcn_VD_st5dofForceEquation')));
-assert(~isempty(strtrim(help('fcn_VD_st5dofForceEquation'))));
+vehicle = struct('m', 1500, 'Izz', 2500, 'a', 1.2, 'b', 1.4, 'Re', 0.3, 'Iw', 1.2);
+road = struct('bank_angle', 0, 'grade', 0);
+wheelForces = [200 3000; 100 2500];   % rows front/rear; columns [along the wheel, sideways], N
+wheelTorques = [100; 20];             % N-m
+steeringAngles = [0.05; 0];           % rad
+acceleration = fcn_VD_st5dofForceEquation(wheelForces, wheelTorques, steeringAngles, vehicle, road);
+
+% Check variable types and sizes: [ax; ay; yaw accel; front and rear wheel spin accel]
+assert(isnumeric(acceleration));
+assert(isequal(size(acceleration), [5 1]));
+
+% Check variable values, by hand
+bodyForces = fcn_VD_stWheel2BodyCoordinates(wheelForces, steeringAngles);
+assert(abs(acceleration(1) - sum(bodyForces(:,1))/1500) < 1E-12);
+assert(abs(acceleration(2) - sum(bodyForces(:,2))/1500) < 1E-12);
+assert(abs(acceleration(3) - (1.2*bodyForces(1,2) - 1.4*bodyForces(2,2))/2500) < 1E-12);
+assert(max(abs(acceleration(4:5) - ([100; 20] - 0.3*[200; 100])/1.2)) < 1E-12);
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -70,7 +89,78 @@ assert(~isempty(strtrim(help('fcn_VD_st5dofForceEquation'))));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-% (none yet: placeholder, W038)
+%% TEST case: no forces on a flat road: no acceleration
+figNum = 20001;
+titleString = sprintf('TEST case: no forces, flat road');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('m', 1500, 'Izz', 2500, 'a', 1.2, 'b', 1.4, 'Re', 0.3, 'Iw', 1.2);
+road = struct('bank_angle', 0, 'grade', 0);
+assert(isequal(fcn_VD_st5dofForceEquation(zeros(2,2), [0; 0], [0; 0], vehicle, road), zeros(5,1)));
+
+%% TEST case: bank and grade add gravity's components
+figNum = 20002;
+titleString = sprintf('TEST case: bank and grade');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('m', 1500, 'Izz', 2500, 'a', 1.2, 'b', 1.4, 'Re', 0.3, 'Iw', 1.2);
+g = 9.81;
+acceleration = fcn_VD_st5dofForceEquation(zeros(2,2), [0; 0], [0; 0], vehicle, struct('bank_angle', 0.1, 'grade', 0));
+assert(abs(acceleration(1)) < 1E-12);
+assert(abs(acceleration(2) - g*sin(0.1)) < 1E-12);
+acceleration = fcn_VD_st5dofForceEquation(zeros(2,2), [0; 0], [0; 0], vehicle, struct('bank_angle', 0, 'grade', 0.05));
+assert(abs(acceleration(1) - (-g*sin(0.05))) < 1E-12);   % uphill slows the vehicle
+assert(abs(acceleration(2)) < 1E-12);
+
+%% TEST case: a wheel with torque and no road force spins up at T/Iw
+figNum = 20003;
+titleString = sprintf('TEST case: wheel spin-up');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('m', 1500, 'Izz', 2500, 'a', 1.2, 'b', 1.4, 'Re', 0.3, 'Iw', 1.2);
+road = struct('bank_angle', 0, 'grade', 0);
+acceleration = fcn_VD_st5dofForceEquation(zeros(2,2), [60; 0], [0; 0], vehicle, road);
+assert(abs(acceleration(4) - 60/1.2) < 1E-12);
+assert(acceleration(5)==0);
+% A road force that balances the torque (T = Re*Fx): no spin-up
+acceleration = fcn_VD_st5dofForceEquation([200 0; 0 0], [60; 0], [0; 0], vehicle, road);
+assert(abs(acceleration(4)) < 1E-12);
+
+%% TEST case: steering turns the front force; the wheel's spin uses the force along the wheel
+figNum = 20004;
+titleString = sprintf('TEST case: steered front force');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('m', 1500, 'Izz', 2500, 'a', 1.2, 'b', 1.4, 'Re', 0.3, 'Iw', 1.2);
+road = struct('bank_angle', 0, 'grade', 0);
+% A pure sideways front tire force, steered 90 degrees, pushes the car backward
+acceleration = fcn_VD_st5dofForceEquation([0 1500; 0 0], [0; 0], [pi/2; 0], vehicle, road);
+assert(abs(acceleration(1) - (-1)) < 1E-12);
+assert(abs(acceleration(2)) < 1E-12);
+assert(abs(acceleration(3)) < 1E-12);
+assert(isequal(acceleration(4:5), [0; 0]));
+
+%% TEST case: bad inputs stop with an error
+figNum = 20005;
+titleString = sprintf('TEST case: bad inputs');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicle = struct('m', 1500, 'Izz', 2500, 'a', 1.2, 'b', 1.4, 'Re', 0.3, 'Iw', 1.2);
+road = struct('bank_angle', 0, 'grade', 0);
+badCalls = { ...
+	@() fcn_VD_st5dofForceEquation(zeros(3,2), [0; 0], [0; 0], vehicle, road); ...
+	@() fcn_VD_st5dofForceEquation(zeros(2,2), [0; 0; 0], [0; 0], vehicle, road); ...
+	@() fcn_VD_st5dofForceEquation(zeros(2,2), [0; 0], [0; 0; 0], vehicle, road); ...
+	@() fcn_VD_st5dofForceEquation(zeros(2,2), [0; 0], [0; 0], vehicle)};
+for ith_call = 1:numel(badCalls)
+	didError = false;
+	try
+		badCalls{ith_call}();
+	catch
+		didError = true;
+	end
+	assert(didError, 'Bad call %d did not error.', ith_call);
+end
 
 
 %% Fast Mode Tests
@@ -91,7 +181,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% (none yet: placeholder, W038)
+% (none: the function has no FigNum yet; see TO-DO)
 
 
 %% BUG cases
@@ -114,7 +204,9 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 %% Fail conditions
 if 1==0
-
+	% A missing road structure errors
+	fcn_VD_st5dofForceEquation(zeros(2,2), [0; 0], [0; 0], ...
+		struct('m', 1500, 'Izz', 2500, 'a', 1.2, 'b', 1.4, 'Re', 0.3, 'Iw', 1.2));
 end
 
 
