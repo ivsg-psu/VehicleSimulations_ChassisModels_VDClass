@@ -190,3 +190,13 @@ Affects: `Images/VDClass_signalFlow_topLevel.svg`, README, W033.
 "Q034: A"
 Meaning: a helper `fcn_VD_setSimulinkFileFolders` (with its test) points Simulink's CacheFolder and CodeGenFolder (`Simulink.fileGenControl`) to `VDClass_SimulinkCache` in the Windows temp folder, made on first use, doing nothing if already set. Called from `script_demo_VD.m` settings (EDIT HERE), the Simulink wrappers, `fcn_VD_st2dofClosedLoopSimulink`, and the Simulink test scripts that call `sim` directly. `ToAddFromOld\` left alone.
 Affects: W035.
+
+## D035 · 2026-12-04 01:48 ET · Sean Brennan  ← Q035
+"Q035 (A)"
+Meaning: the old Simulink working files in the repo root (5 `.slxc` and `slprj\`, dated 2026-12-02, git-ignored) go to the Recycle Bin. Done 01:51 (Claude); a check found none left.
+Affects: W035.
+
+## D036 · 2026-12-04 01:50 ET · Sean Brennan  ← Q036, Q037
+"Q036 (A)" / "Q037 (C)"
+Meaning: the steering-controller tuning and selection demo follows Claude's 01:47 outline as written (maneuvers, driver, chassis, assessment with steering angle and rate limits, tuning, selection table and plot, make it yours), as a rewrite of `script_demo_VD_steeringControllers.m`. Its tuning step loads saved tuning results from a file, with an option to recompute them.
+Affects: W033.
