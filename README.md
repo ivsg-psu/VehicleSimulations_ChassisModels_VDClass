@@ -42,6 +42,9 @@ Search for this, and you will find!
       <a href="#about-the-project">About the Project</a>
     </li>
     <li>
+      <a href="#how-a-simulation-works">How a Simulation Works</a>
+    </li>
+    <li>
       <a href="#getting-started">Getting Started</a>
       <ul>
         <li><a href="#installation">Installation</a></li>
@@ -78,7 +81,7 @@ Search for this, and you will find!
 
 <!--[![Product Name Screen Shot][product-screenshot]](https://example.com)-->
 
-VDClass ("vehicle dynamics, class") is a vehicle simulation library used mainly for research. It is rarely used for classwork; the vehicle dynamics course's homework in 2026 is the first time. So the question that guides its design is: **what makes it easier for people who need tools to simulate a vehicle (and, to a small extent here, to automate one) to use?**
+VDClass ("vehicle dynamics, class") is a vehicle simulation library used mainly for research. It is the bottom layer that other vehicle-dynamics repos build on, and it depends on none of them. So the question that guides its design is: **what makes it easier for people who need tools to simulate a vehicle (and, to a small extent here, to automate one) to use?**
 
 What this repo does **not** try to be: a library of advanced steering control. Other IVSG repos go deeply into that (model predictive control, speed- and friction-aware path planning, and more). The controllers here, and the tools to assess and tune them, are kept simple on purpose. They are there so that the simulation tools can be exercised properly in closed loop, not to develop controllers.
 
@@ -94,7 +97,41 @@ Most models exist in MATLAB and in Simulink, and the two versions are tested aga
 * Inputs: a vehicle's parameters (mass, inertia, axle distances, tire stiffness, ...), its starting state, and its inputs over time (steering, wheel torques) or a controller and a reference path to follow.
 * Outputs: the vehicle's states over time (speeds, yaw rate, position and heading), tire forces, and tracking errors, with plots of each.
 
-How the code is laid out, and the rules it is written to, are in the next two sections.
+How the code is laid out, and the rules it is written to, are in the next sections.
+
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
+
+***
+
+<!-- HOW A SIMULATION WORKS -->
+## How a simulation works
+
+Every simulation in this library passes signals through the same five stages, left to right. A **stage** is a group of functions; the arrows are the **signals** that pass between them (states, steering, errors). The function names in italics are the main VDClass functions for each stage, without their `fcn_VD_` prefix.
+
+![Top-level signal flow: maneuvers, driver, chassis model, then assessment and plotting](Images/VDClass_signalFlow_topLevel.svg)
+
+| Stage | What it does | Where to look |
+|---|---|---|
+| Maneuvers | Says what the vehicle should do. It produces two kinds of signal: **paths and trajectories** (lane change, intersection corner), which go to the driver to follow; and **open-loop commands** (steering and throttle over time), which go straight into the chassis model | `Functions/VD_Utilities/` (`fcn_VD_fillStandardReferencePath`, `fcn_VD_steeringFillTestCase`) |
+| Driver | A driver-like controller: turns the reference path and the vehicle's current states into a steering command (later also throttle and brake) | `Functions/Controllers/` (`fcn_VD_steeringController`) |
+| Chassis model | The vehicle itself: from its inputs and parameters, its states over time | `Functions/<model>_MATLAB/` and `Functions/<model>_Simulink/` (point mass, kinematic bicycle, st2dof, st5dof, dt7dof) |
+| Assessment | Turns the outputs into numbers and pass/fail: tracking error, steering limits, and tuning a controller's settings | `Functions/Controllers/` (`fcn_VD_pathTrackingError`, `fcn_VD_driverAssessment`, `fcn_VD_evaluateSteeringController`, `fcn_VD_tuneSteeringController`) |
+| Plotting | Shows the signals over time and the path driven | `Functions/VD_plot/` (`fcn_VD_plotTime...`, `fcn_VD_plotTrajectory`) |
+
+Two loops close the flow. In **closed loop**, the vehicle's states go back to the driver at every time step, so it can correct its steering. In **tuning** (dashed), the assessment tries many driver settings and keeps the best one. An **open-loop** run has no driver: the maneuver's open-loop commands go straight into the chassis model (the lower arrow).
+
+### Inside a chassis model: one time step
+
+Each chassis model is solved one time step at a time by a Runge-Kutta (RK4) solver. The picture shows the single-track model st2dof; the other models have the same shape, with more parts in the middle (for example dt7dof adds load transfer and wheel spin).
+
+![Inside a chassis model: one RK4 time step of st2dof](Images/VDClass_signalFlow_chassisRK4Step.svg)
+
+* The signals coming in (plain text at the top) are the state at step k, the steering from the Driver stage (held constant over the step), and the parameters (vehicle, speed, road).
+* The **derivative function** (`fcn_VD_st2dofDerivatives`) chains the parts of the model: slip angles at each tire, then tire forces, then the body's motion (lateral velocity and yaw rate), then its motion on the map (X, Y, heading). The solver (`fcn_VD_RungeKutta`) calls it four times per step.
+* The result is the state at step k+1. It is saved, and becomes step k of the next time step.
+* The coral parts are the ones that can be swapped by name, the same way controllers are chosen (see [How the simulation code is organized](#how-the-simulation-code-is-organized)): for example a linear or a brush tire model.
+
+The demos in `script_demo_VD.m` follow these two pictures: the first ones walk one path through the stages, and later ones show the choices inside each stage (a menu of these demos is being built).
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 

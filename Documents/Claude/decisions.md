@@ -140,3 +140,48 @@ Meaning: VDClass is in **owner commits** mode: Claude never commits or pushes; i
 "Q022: A"
 Meaning: Claude writes two design notes before any code, the tire-model note first (HW2 needs it), then the road-surface note: 1. read the existing tire functions and request `from_VDCore_2026-12-03_b.md` §1–2; 2. `Documents/Documentation_VDClass_TireModels.md`; 3. `Documents/Documentation_VDClass_RoadSurface.md`; 4. Sean reviews, then build.
 Affects: W032, W030, W016.
+
+## D027 · 2026-12-03 23:57 ET · Sean Brennan  ← Q026 (asked in the chat 23:41; Q027 dropped with it)
+"To be clear, the HW skeleton should not be named this way. It's actually intended to be a demo of steering controller tuning and selection. The VDClass library is the source for the vehicle simulation codes, not recipient. ... it's likely that the HW assignments in VDCore will change; major changes are planned for as soon as 2 weeks from now. Leaving this marked as "homework" or anything of the sort in VDClass becomes very confusing as there's an implied source, but the source could soon be missing. ... it is usually the bottom-most level that many other VD repos build from. Seems to me the question we need to ask is: what makes a good demo of the VDClass workflow? My suggestion is to actually build a flow chart that represents how the signals actually flow in a simulation, and set up the demonstration "flow" accordingly."
+Meaning: nothing in VDClass names or points to a homework (no "HW", no assignment numbers); demos are named for what they show (e.g. steering-controller tuning and selection). VDClass is the bottom layer: it depends on no course repo. The demo menu follows the signal flow: input maneuvers → driver-like controllers → chassis models → plotting; a second diagram opens up the chassis model (RK solver). Supersedes the "HW1 skeleton" framing of the 23:41 proposal.
+Affects: W033 (new), script_demo_VD.m, README, W029/W025 wording.
+
+## D028 · 2026-12-04 00:16 ET · Sean Brennan  ← Q028
+"Q028: (A) great question and exactly right suggestion"
+Meaning: the signal flow has a fifth stage, Assessment (pathTrackingError, driverAssessment and its parts, evaluate/tune), after the chassis model and beside plotting; tuning loops back through the driver.
+Affects: W033 diagrams and menu; README.
+
+## D029 · 2026-12-04 00:16 ET · Sean Brennan  ← Q029
+"Q029: (A) but with some mods based on target of this repo: to show off modeling tools
+* Student options
+   * a1 vs a2 vs a3 to demo effects of increasing model complexity, given exactly the same inputs
+   * a-b-c to demo whole workflow path on one model (st2dof is fine)
+   * at least one a-A comparison, where a is RungaKutta and A is Simulink implementation of same
+* Dev options:
+   * variants of a1, a2, a3 such as: many different tire models compared e.g. t1 vs t2 vs t3, many different driver controllers e.g c1 vs c2 vs c3, Etc. The goal is to show depth of the subcategories
+   * environment and externalities - showing ability to include pavement
+   * real-time implementation toolsets - showing ability of transform methods to easily handle maneuver tree calculations
+(NOTE: the nice thing about this menu system, unlike a GUI, is that it's very easy to modify.)"
+Diagram notes (same message): save the diagrams for the README when done. Top: add Assessment next to plotting; functions as italic text under each block, not blocks. Bottom: "Driver output" is confusing (it is an input there): e.g. "from Driver block"; keep signals out of blocks, as text, so "state at step k" is not mistaken for a function; show k+1 → k with a connector from bottom back to top labelled e.g. "save data and advance by one time step", or put the "becomes step k" mark on it.
+Affects: W033.
+
+## D030 · 2026-12-04 00:22 ET · Sean Brennan  ← Q030
+"Q030 (A) agree. We can add more later, as we test/refine them"
+Meaning: the a1/a2/a3 model ladder is point mass, kinematic bicycle, st2dof, all with the same steering and speed; st5dof, dt7dof and others join later.
+Affects: W033, `Documents/Documentation_VDClass_DemoFlow.md` section 3.1.
+
+## D031 · 2026-12-04 00:22 ET · Sean Brennan  ← Q031
+"Q031 (A) completely agree."
+Meaning: build order: steering-controller tuning and selection (`c`) first, then the a1–a3 ladder, then `A` (RK4 vs Simulink), then the menu around them, then the programmer demos.
+Same message: "can Claude update the README for the repo with the flow chart assets? These are very useful for the human users (students esp.) to understand the inner workings and function dependencies". Done 00:22: README section "How a simulation works".
+Affects: W033, README.
+
+## D032 · 2026-12-04 00:24 ET · Sean Brennan  ← Q032
+"Q032: A"
+Meaning: README "About The Project" no longer mentions a course or its homework (reworded 00:24: VDClass is the bottom layer other vehicle-dynamics repos build on, depending on none of them). Guideline C2's "In this repo and its homework" stays for now: the guidelines are shared word for word with VDCore and 2026Fall, so Sean changes all three together later.
+Affects: README.
+
+## D033 · 2026-12-04 00:26 ET · Sean Brennan  ← Q033
+"Q033: I'd separate out the types of sources explicitly. Maneuvers produces two arrows: 1) paths and trajectories - these feed into steering/throttle controllers, and 2) open-loop steering/throttle commands - these feed directly into the vehicle plant models."
+Done 00:27 (Claude): top-level diagram redrawn with the two outputs; README table and open-loop sentence match.
+Affects: `Images/VDClass_signalFlow_topLevel.svg`, README, W033.
