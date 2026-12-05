@@ -1,0 +1,308 @@
+% script_test_fcn_VD_st5dofRK4.m
+% tests fcn_VD_st5dofRK4.m
+
+% REVISION HISTORY:
+%
+% As: script_test_fcn_VD_st5dofRK4
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofRK4
+%   % * First write (W036). Each section makes its own inputs, so it
+%   %   passes when run alone.
+
+% TO-DO:
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu
+% - (fill in items here)
+
+
+%% Set up the workspace
+close all
+
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1
+
+close all;
+fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
+
+%% DEMO case: brake hard from 55 mph while changing lanes
+figNum = 10001;
+titleString = sprintf('DEMO case: brake from 55 mph while changing lanes');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+U0 = 55*0.44704;                                    % 55 mph, m/s
+steering = fcn_VD_steeringFillTestCase(1, {1, 3, 0.5}, (0:0.01:10)', -1);   % 1 deg single sine from 0.5 s
+totalTorque = -2500*(steering(:,1) >= 0.5);         % brake (N-m, all four wheels) from 0.5 s
+[stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4([U0 0 0 0 0 0], 0.01, [0 10], ...
+	[steering totalTorque], vehicleParameters, FigNum=figNum);
+
+% Check variable types
+assert(isnumeric(stateTrajectory));
+assert(isstruct(results));
+
+% Check variable sizes
+Nrows = size(stateTrajectory,1);
+assert(size(stateTrajectory,2)==8);
+assert(isequal(size(t), [Nrows 1]));
+assert(isequal(size(inputsUsed), [Nrows 3]));
+assert(isequal(size(results.Acceleration), [Nrows 2]));
+
+% Check variable values: it stops, moved left, and never ran backward
+fprintf(1,'   stopped %d at %.2f s after %.1f m; ended %.2f m to the left\n', results.FlagStopped, results.StopTime, results.StopDistance, stateTrajectory(end,7));
+assert(results.FlagStopped && results.EndReason=="stopped");
+assert(stateTrajectory(end,7) > 0);
+assert(all(stateTrajectory(:,1) > 0));
+assert(all(stateTrajectory(:,4:5) >= 0, 'all'));
+
+% Make sure plot opened up
+assert(isequal(get(gcf,'Number'),figNum));
+
+
+%% Test cases start here. These are very simple, usually trivial
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  _______ ______  _____ _______ _____
+% |__   __|  ____|/ ____|__   __/ ____|
+%    | |  | |__  | (___    | | | (___
+%    | |  |  __|  \___ \   | |  \___ \
+%    | |  | |____ ____) |  | |  ____) |
+%    |_|  |______|_____/   |_| |_____/
+%
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
+
+%% TEST case: small steering matches the 2-DOF model
+figNum = 20001;
+titleString = sprintf('TEST case: small steering matches st2dof');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% With small slip the brush tire is linear (same cornering stiffness as
+% st2dof), and with no drag and no torque the speed barely changes, so
+% the two models must agree.
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+vehicle = fcn_VD_brushModelParameters(vehicleParameters);
+vehicle.AeroDragFactor = 0; vehicle.RollingResistanceCoefficient = 0;
+U0 = 55*0.44704;
+steering = fcn_VD_steeringFillTestCase(1, {0.05, 3, 1}, (0:0.01:6)', -1);   % 0.05 deg
+st2dofStates = fcn_VD_st2dofRK4([0 0 0 0 0], 0.01, [0 6], steering, vehicleParameters, U0, -1);
+st5dofStates = fcn_VD_st5dofRK4([U0 0 0 0 0 0], 0.01, [0 6], [steering zeros(size(steering,1),1)], vehicle, ...
+	FrictionCoefficient=1.0, FigNum=-1);
+peakYawRate = max(abs(st2dofStates(:,2)));
+yawRateMiss = max(abs(st2dofStates(:,2) - st5dofStates(:,3)));
+fprintf(1,'   yaw rate: peak %.5f rad/s, largest difference %.2g rad/s (%.2f%%)\n', peakYawRate, yawRateMiss, 100*yawRateMiss/peakYawRate);
+assert(yawRateMiss < 0.01*peakYawRate);
+assert(abs(st2dofStates(end,4) - st5dofStates(end,7)) < 0.01*abs(st2dofStates(end,4)));
+
+%% TEST case: locked wheels stop in U^2/(2 mu g)
+figNum = 20002;
+titleString = sprintf('TEST case: locked-wheel stopping distance');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Brake torque far above what the tires can take, from the first step,
+% straight, no drag: the tires slide, and the distance to stop is the
+% textbook U^2/(2 mu g), less the last bit below StopSpeed.
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+vehicle = fcn_VD_brushModelParameters(vehicleParameters);
+vehicle.AeroDragFactor = 0; vehicle.RollingResistanceCoefficient = 0;
+U0 = 25; mu = 0.75; stopSpeed = 0.5;
+[~, ~, ~, results] = fcn_VD_st5dofRK4([U0 0 0 0 0 0], 0.01, [0 10], [0 0 -20000; 10 0 -20000], vehicle, ...
+	FrictionCoefficient=mu, StopSpeed=stopSpeed, FigNum=-1);
+expectedDistance = (U0^2 - stopSpeed^2)/(2*mu*9.81);
+fprintf(1,'   stopping distance %.2f m, expected %.2f m\n', results.StopDistance, expectedDistance);
+assert(results.FlagStopped);
+assert(abs(results.StopDistance - expectedDistance) < 0.03*expectedDistance);
+
+%% TEST case: automatic substeps agree with many forced substeps
+figNum = 20003;
+titleString = sprintf('TEST case: substeps converge');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+inputs = [0 0 -2500; 2 0.02 -2500];
+[autoStates, ~, ~, autoResults] = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 2], inputs, vehicleParameters, FigNum=-1);
+fineStates = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 2], inputs, vehicleParameters, Substeps=400, FigNum=-1);
+fprintf(1,'   auto (up to %d substeps) vs 400 substeps: largest speed difference %.2g m/s\n', autoResults.MaxSubsteps, max(abs(autoStates(:,1) - fineStates(:,1))));
+assert(max(abs(autoStates(:,1) - fineStates(:,1))) < 1E-3);
+assert(max(abs(autoStates(:,6:7) - fineStates(:,6:7)), [], 'all') < 1E-3);
+
+%% TEST case: one total torque is split by the ideal (load-proportional) rule
+figNum = 20004;
+titleString = sprintf('TEST case: ideal brake split');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+vehicle = fcn_VD_brushModelParameters(vehicleParameters);
+[~, ~, inputsUsed, results] = fcn_VD_st5dofRK4([25 0 0 0 0 0], 0.01, [0 2], [0 0 -2000; 2 0 -2000], vehicle, FigNum=-1);
+% Each step's split uses the previous step's deceleration
+deceleration = max(-results.Acceleration(1:end-1,1), 0);
+expectedFrontShare = (vehicle.b + vehicle.h_cg*deceleration/9.81)/vehicle.L;
+actualFrontShare = inputsUsed(2:end,2)./(inputsUsed(2:end,2) + inputsUsed(2:end,3));
+assert(max(abs(actualFrontShare - expectedFrontShare)) < 1E-12);
+% At rest (first step) it is the static share, b/L
+assert(abs(inputsUsed(1,2)/sum(inputsUsed(1,2:3)) - vehicle.b/vehicle.L) < 1E-12);
+% Driving torque goes to the front axle
+[~, ~, inputsUsed] = fcn_VD_st5dofRK4([25 0 0 0 0 0], 0.01, [0 0.1], [0 0 500; 1 0 500], vehicle, FigNum=-1);
+assert(all(inputsUsed(:,3)==0) && all(inputsUsed(:,2)==500));
+
+%% TEST case: six starting states roll the wheels freely
+figNum = 20005;
+titleString = sprintf('TEST case: 1 x 6 starting states');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+vehicle = fcn_VD_brushModelParameters(vehicleParameters);
+stateTrajectory = fcn_VD_st5dofRK4([20 0 0 1 2 0.3], 0.01, [0 0.1], [0 0 0; 1 0 0], vehicle, FigNum=-1);
+assert(max(abs(stateTrajectory(1,4:5) - 20./vehicle.Re')) < 1E-12);
+assert(isequal(stateTrajectory(1,6:8), [1 2 0.3]));
+
+%% TEST case: bad inputs stop with an error
+figNum = 20006;
+titleString = sprintf('TEST case: bad inputs');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+badCalls = { ...
+	@() fcn_VD_st5dofRK4([20 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters); ...      % 5 states
+	@() fcn_VD_st5dofRK4([20 0 0 0 0 0]', 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters); ...   % column
+	@() fcn_VD_st5dofRK4([20 0 0 0 0 0], 0, [0 1], [0 0 0; 1 0 0], vehicleParameters); ...       % zero step
+	@() fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [1 0], [0 0 0; 1 0 0], vehicleParameters); ...    % end before start
+	@() fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0; 1 0], vehicleParameters); ...        % 2 input columns
+	@() fcn_VD_st5dofRK4([0.1 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters)};      % below StopSpeed
+for ith_call = 1:numel(badCalls)
+	didError = false;
+	try
+		badCalls{ith_call}();
+	catch
+		didError = true;
+	end
+	assert(didError, 'Bad call %d did not error.', ith_call);
+end
+
+
+%% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8
+
+close all;
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+
+%% Basic example - NO FIGURE
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, empty FigNum\n',figNum);
+figure(figNum); close(figNum);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+stateTrajectory = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 0.5], [0 0 0; 1 0 0], vehicleParameters, FigNum=[]);
+assert(size(stateTrajectory,1)==51);
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% Basic fast mode - NO FIGURE, FAST MODE
+figNum = 80002;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+stateTrajectory = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 0.5], [0 0 0; 1 0 0], vehicleParameters, FigNum=-1);
+assert(size(stateTrajectory,1)==51);
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% Compare speeds of normal versus fast mode
+figNum = 80003;
+fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
+figure(figNum);
+close(figNum);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+Niterations = 3;
+tic;
+for ith_test = 1:Niterations
+	stateTrajectory = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters, FigNum=[]);
+end
+slowMethod = toc;
+tic;
+for ith_test = 1:Niterations
+	stateTrajectory = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters, FigNum=-1);
+end
+fastMethod = toc;
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+fprintf(1,'Fast mode comparison (%d runs of 1 s): normal %.4f s, fast %.4f s\n', Niterations, slowMethod, fastMethod);
+
+
+%% BUG cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ____  _    _  _____
+% |  _ \| |  | |/ ____|
+% | |_) | |  | | |  __    ___ __ _ ___  ___  ___
+% |  _ <| |  | | | |_ |  / __/ _` / __|/ _ \/ __|
+% | |_) | |__| | |__| | | (_| (_| \__ \  __/\__ \
+% |____/ \____/ \_____|  \___\__,_|___/\___||___/
+%
+% See: http://patorjk.com/software/taag/#p=display&v=0&f=Big&t=BUG%20cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% All bug case figures start with the number 9
+
+% close all;
+
+%% BUG
+
+%% Fail conditions
+if 1==0
+	% Starting below StopSpeed errors
+	load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+	fcn_VD_st5dofRK4([0.1 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters);
+end
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

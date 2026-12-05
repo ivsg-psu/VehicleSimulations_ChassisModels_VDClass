@@ -26,6 +26,19 @@ function aligning_moment = fcn_VD_dtAligningMomentBrush(slip_angle,...
 % Questions or comments? szm888@psu.edu
 %
 
+% REVISION HISTORY:
+%
+% 2021_05_18 by Satya Prasad, szm888@psu.edu
+% - In fcn_VD_dtAligningMomentBrush
+%   % * First write of function
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dtAligningMomentBrush
+%   % * Fixed B001 (Q013, D055): the moment is now odd in the slip angle,
+%   %   computed for |slip angle| and given the slip angle's sign. Before,
+%   %   negative slip gave a moment about 3x too large (-178.3 instead of
+%   %   -54.9 N-m in the B001 case). Positive slip is unchanged.
+
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
 
@@ -68,16 +81,22 @@ end
 %  |_|  |_|\__,_|_|_| |_|
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% The brush formula below is written for a positive slip angle. The moment
+% is odd in the slip angle (a negative slip angle gives the same size of
+% moment, opposite sign), so it is computed for |slip angle| and then
+% given the slip angle's sign (B001: the squared and 4th-power terms
+% dropped the sign, so negative slip gave a moment about 3x too large).
+tanAbsSlip = tan(abs(slip_angle));
 % equation 13a, 13b on pg 9
-Xi1 = (vehicle.contact_patch_length*vehicle.Ca.*tan(slip_angle))/3;
-Xi2 = ((2-vehicle.friction_ratio)*vehicle.contact_patch_length*(vehicle.Ca.^2).*(tan(slip_angle).^2))/3;
-Xi3 = ((1-2*vehicle.friction_ratio/3)*vehicle.contact_patch_length*(vehicle.Ca.^3).*(tan(slip_angle).^3))/3;
-Xi4 = ((4/27-vehicle.friction_ratio/9)*vehicle.contact_patch_length*(vehicle.Ca.^4).*(tan(slip_angle).^4))/3;
+Xi1 = (vehicle.contact_patch_length*vehicle.Ca.*tanAbsSlip)/3;
+Xi2 = ((2-vehicle.friction_ratio)*vehicle.contact_patch_length*(vehicle.Ca.^2).*(tanAbsSlip.^2))/3;
+Xi3 = ((1-2*vehicle.friction_ratio/3)*vehicle.contact_patch_length*(vehicle.Ca.^3).*(tanAbsSlip.^3))/3;
+Xi4 = ((4/27-vehicle.friction_ratio/9)*vehicle.contact_patch_length*(vehicle.Ca.^4).*(tanAbsSlip.^4))/3;
 % equation 12 on pg 9
-aligning_moment = Xi1-...
+aligning_moment = sign(slip_angle).*(Xi1-...
     Xi2./(friction_coefficient.*normal_force)+...
     Xi3./((friction_coefficient.*normal_force).^2)-...
-    Xi4./((friction_coefficient.*normal_force).^3);
+    Xi4./((friction_coefficient.*normal_force).^3));
 % check for saturation
 saturation_test = (3*friction_coefficient.*normal_force)./vehicle.Ca-abs(tan(slip_angle));
 aligning_moment(0>=saturation_test) = 0;

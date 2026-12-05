@@ -10,6 +10,8 @@
 %   5. Tuning      a grid search over each controller's knobs (the dashed
 %                  "tuning" arrow from Assessment back to the Driver)
 %   6. Selection   the tuned controllers side by side: which one to use?
+%   6b.            the same search without steering limits: why the
+%                  limits decide the answer
 %   7. Make it yours
 %
 % Run script_demo_VD first (once per MATLAB session): it installs the
@@ -44,6 +46,9 @@
 %   %   (flag_recomputeTuning, flag_saveTuning), and searched again when
 %   %   the script's settings no longer match the saved ones.
 %   % * The corner scenario is 'intersectionCornerEased' (D037).
+%   % * Step 6 explains why every tuned controller ends as plain P; new
+%   %   step 6b shows the search without steering tests (D038). The data
+%   %   file now also holds tuningResultsNoLimits.
 
 % TO-DO:
 %
@@ -135,9 +140,9 @@ tuningPlan = { ...
 	'lookAheadPD',   struct('LookAheadTime', 0.25, 'ProportionalGain', 1, 'DerivativeGain', 0.1, 'MaxSteeringAngle', maxSteering), ...
 	                 {'ProportionalGain', 'DerivativeGain'}, {logspace(-1, 1, 9), [0 0.03 0.1 0.3 1]}; ...
 	'lookAheadPID',  struct('LookAheadTime', 0.25, 'ProportionalGain', 1, 'IntegralGain', 0, 'DerivativeGain', 0, 'MaxSteeringAngle', maxSteering), ...
-	                 {'IntegralGain', 'DerivativeGain'}, {[0 0.03 0.1 0.3 1], [0 0.01 0.03 0.1 0.3]}; ...
+	                 {'IntegralGain', 'DerivativeGain'}, {[0 0.03 0.1 0.3 1], [0 0.01 0.03 0.1 0.3 1]}; ...
 	'stateFeedback', struct('LookAheadTime', 0.25, 'ProportionalGain', 1, 'HeadingGain', 0.1, 'MaxSteeringAngle', maxSteering), ...
-	                 {'ProportionalGain', 'HeadingGain'}, {logspace(-1, 1, 9), [0.01 0.02 0.05 0.1 0.3]}};
+	                 {'ProportionalGain', 'HeadingGain'}, {logspace(-1, 1, 9), [0.01 0.03 0.1 0.3 1 3]}};
 % EDIT HERE: true = search again even if saved results match; true = also
 % overwrite the saved file (for the repo owner, after changing the plan)
 flag_recomputeTuning = false;
@@ -151,9 +156,10 @@ tuningFile = fullfile(repoRoot, 'Data', 'steeringControllerTuning_st2dof.mat');
 
 flag_haveSaved = false;
 if ~flag_recomputeTuning && isfile(tuningFile)
-	savedTuning = load(tuningFile, 'tuningSettings', 'tuningResults');
-	if isequaln(savedTuning.tuningSettings, tuningSettings)
+	savedTuning = load(tuningFile);
+	if isfield(savedTuning, 'tuningResultsNoLimits') && isequaln(savedTuning.tuningSettings, tuningSettings)
 		tuningResults = savedTuning.tuningResults;
+		tuningResultsNoLimits = savedTuning.tuningResultsNoLimits;
 		flag_haveSaved = true;
 		fprintf(1, '\nStep 5: loaded saved tuning results (%s)\n', tuningFile);
 	else
@@ -162,20 +168,29 @@ if ~flag_recomputeTuning && isfile(tuningFile)
 end
 if ~flag_haveSaved
 	numCombinations = sum(cellfun(@(values) prod(cellfun(@numel, values)), tuningPlan(:,4)));
-	fprintf(1, '\nStep 5: searching %d gain combinations over %d scenarios. This takes several minutes.\n', ...
+	fprintf(1, '\nStep 5: searching %d gain combinations over %d scenarios, twice (with and without\n', ...
 		numCombinations, numel(structScenarios));
+	fprintf(1, '   the steering tests; the second search is for step 6b). This takes several minutes.\n');
 	searchTimer = tic;
 	tuningResults = struct('ControllerType', {}, 'BestParameters', {}, 'BestWorstError', {}, 'Search', {});
+	tuningResultsNoLimits = tuningResults;
 	for ith_type = 1:size(tuningPlan, 1)
+		% With the steering tests (the real search)
 		[bestParameters, bestWorstError, structSearch] = fcn_VD_tuneSteeringController(tuningPlan{ith_type,1}, ...
 			tuningPlan{ith_type,2}, tuningPlan{ith_type,3}, tuningPlan{ith_type,4}, vehicleParameters, structScenarios, ...
 			AdditionalTests=steeringTests, FigNum=-1);
 		tuningResults(ith_type) = struct('ControllerType', tuningPlan{ith_type,1}, 'BestParameters', bestParameters, ...
 			'BestWorstError', bestWorstError, 'Search', structSearch);
+		% Without them (tracking error and settling only), for step 6b
+		[bestParameters, bestWorstError, structSearch] = fcn_VD_tuneSteeringController(tuningPlan{ith_type,1}, ...
+			tuningPlan{ith_type,2}, tuningPlan{ith_type,3}, tuningPlan{ith_type,4}, vehicleParameters, structScenarios, ...
+			FigNum=-1);
+		tuningResultsNoLimits(ith_type) = struct('ControllerType', tuningPlan{ith_type,1}, 'BestParameters', bestParameters, ...
+			'BestWorstError', bestWorstError, 'Search', structSearch);
 		fprintf(1, '   %-14s done (%.0f s so far)\n', tuningPlan{ith_type,1}, toc(searchTimer));
 	end
 	if flag_saveTuning
-		save(tuningFile, 'tuningSettings', 'tuningResults');
+		save(tuningFile, 'tuningSettings', 'tuningResults', 'tuningResultsNoLimits');
 		fprintf(1, '   Saved to %s\n', tuningFile);
 	end
 end
@@ -185,6 +200,10 @@ end
 % controller here is the one with the smallest worst-case error that
 % passes every test; a close second with gentler steering may be the
 % better choice on a real car.
+%
+% What to expect: every controller's best setting is plain look-ahead P
+% (the extra terms come out zero, or nearly). Why is still being worked
+% out (W033, 2026-12-04): see step 6b.
 fprintf(1, '\nStep 6: tuned controllers (worst case over all scenarios)\n');
 fprintf(1, '   %-14s %-6s %10s %10s %12s   %s\n', 'controller', 'pass', 'error [m]', 'steer [deg]', 'rate [deg/s]', 'tuned knobs');
 tunedRuns = cell(numel(tuningResults), 1);
@@ -239,6 +258,30 @@ title(errorAxes, sprintf('Step 6: tuned controllers on the hardest scenario, %s 
 legend(errorAxes, 'Location', 'best', 'Interpreter', 'none');
 xlabel(steeringAxes, 'Time [s]'); ylabel(steeringAxes, 'Road-wheel steering [deg]');
 legend(steeringAxes, 'Location', 'best', 'Interpreter', 'none');
+
+%% 6b. The same search WITHOUT the steering tests: why limits matter
+% Graded on tracking error and settling only. Each best setting is run
+% once more and checked against the steering limits of step 4.
+% DRAFT (W033, 2026-12-04): on the current scenarios and grids this gives
+% the same answer as step 6, so it does not yet show what it was meant to
+% show (that the steering limits decide the answer, D038).
+fprintf(1, '\nStep 6b: the same search without the steering tests\n');
+fprintf(1, '   %-14s %10s %10s %12s %-15s   %s\n', 'controller', 'error [m]', 'steer [deg]', 'rate [deg/s]', 'steering tests', 'knobs');
+for ith_type = 1:numel(tuningResultsNoLimits)
+	thisType = tuningResultsNoLimits(ith_type).ControllerType;
+	thisBest = tuningResultsNoLimits(ith_type).BestParameters;
+	if isempty(thisBest)
+		fprintf(1, '   %-14s none of the settings tried passed\n', thisType);
+		continue
+	end
+	[flagPassWithLimits, worstErrorNoLimits, runsNoLimits] = fcn_VD_evaluateSteeringController(thisType, thisBest, ...
+		vehicleParameters, structScenarios, AdditionalTests=steeringTests, FigNum=-1);
+	[peakSteering, peakRate] = fcn_INTERNAL_peakSteering(runsNoLimits);
+	knobNames = tuningResultsNoLimits(ith_type).Search.GainNames;
+	knobText = strjoin(cellfun(@(name) sprintf('%s %.3g', name, thisBest.(name)), knobNames, 'UniformOutput', false), ', ');
+	fprintf(1, '   %-14s %10.3f %10.1f %12.1f %-15s   %s\n', thisType, worstErrorNoLimits, peakSteering*180/pi, ...
+		peakRate*180/pi, fcn_INTERNAL_passText(flagPassWithLimits), knobText);
+end
 
 %% 7. Make it yours
 % - Another vehicle: replace vehicleParameters in step 3 (for example with

@@ -14,14 +14,17 @@
 %   % * Real cases (VDClass W001): no slip, linear range (Mz = l*Ca*alpha/3),
 %   %   a value by hand, zero once saturated, rises then falls, bad
 %   %   inputs. BUG case 90001: B001, not odd in the slip angle.
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dtAligningMomentBrush
+%   % * B001 fixed (D055): BUG case 90001 replaced by TEST case 20005,
+%   %   odd symmetry at 0.5, 2, 5 and 15 deg, and +54.9 N-m at 2 deg.
 
 % TO-DO:
 %
 % 2026_12_03 by Sean Brennan, sbrennan@psu.edu
 % - OLD-style vehicle structure (Ca, contact_patch_length, friction_ratio),
 %   built by hand here (W006, W017). No FigNum: FAST cases wait for W007.
-% - B001 (see BUG case 90001): when fixed, replace 90001 with an odd-symmetry
-%   TEST case.
 
 
 %% Set up the workspace
@@ -125,6 +128,23 @@ end
 assert(peakIndex > 1 && peakIndex < numel(slipGrid));
 assert(all(aligningMoment(slipGrid >= saturationSlip)==0));
 
+%% TEST case: the moment is odd in the slip angle (B001 fixed)
+figNum = 20005;
+titleString = sprintf('TEST case: odd in slip angle (B001)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Turning the other way only flips the sign of the moment, at every slip
+% angle, below and above saturation (B001: before the fix, -2 deg gave
+% -178.3 N-m instead of -54.9 N-m).
+vehicle = struct('Ca', 60000, 'contact_patch_length', 0.15, 'friction_ratio', 1);
+for slipDeg = [0.5 2 5 15]
+	positiveMoment = fcn_VD_dtAligningMomentBrush( slipDeg*pi/180*ones(4,1), 4000*ones(4,1), 0.9*ones(4,1), vehicle);
+	negativeMoment = fcn_VD_dtAligningMomentBrush(-slipDeg*pi/180*ones(4,1), 4000*ones(4,1), 0.9*ones(4,1), vehicle);
+	assert(max(abs(positiveMoment + negativeMoment)) < 1E-9);
+end
+positiveMoment = fcn_VD_dtAligningMomentBrush(2*pi/180*ones(4,1), 4000*ones(4,1), 0.9*ones(4,1), vehicle);
+assert(abs(positiveMoment(1) - 54.9) < 0.05);
+
 %% TEST case: bad inputs stop with an error
 figNum = 20004;
 titleString = sprintf('TEST case: bad inputs');
@@ -183,21 +203,8 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 % close all;
 
-%% BUG case: B001, the moment is not odd in the slip angle
-figNum = 90001;
-titleString = sprintf('BUG case: B001 aligning moment not odd in slip angle');
-fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-
-% Turning the other way should only flip the sign of the moment. It does
-% not: the tan(alpha)^2 and tan(alpha)^4 terms lose the sign, so at -2
-% deg the moment is about -178 N-m instead of -55 N-m. This case shows
-% the bug as it is today; when B001 is fixed it will fail, and should be
-% replaced by: positive + negative moments == 0.
-vehicle = struct('Ca', 60000, 'contact_patch_length', 0.15, 'friction_ratio', 1);
-positiveMoment = fcn_VD_dtAligningMomentBrush( 2*pi/180*ones(4,1), 4000*ones(4,1), 0.9*ones(4,1), vehicle);
-negativeMoment = fcn_VD_dtAligningMomentBrush(-2*pi/180*ones(4,1), 4000*ones(4,1), 0.9*ones(4,1), vehicle);
-fprintf(1,'   B001: moment at +2 deg %.1f N-m, at -2 deg %.1f N-m\n', positiveMoment(1), negativeMoment(1));
-assert(abs(positiveMoment(1) + negativeMoment(1)) > 100);   % B001 still there
+% (B001, the moment not odd in the slip angle, was fixed 2026_12_04; its
+% guard is now TEST case 20005.)
 
 %% Fail conditions
 if 1==0

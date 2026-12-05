@@ -18,6 +18,11 @@
 %   %   headings sat inside the for loop, so the sections failed
 %   %   when run alone (fcn_DebugTools_testRepoForRelease runs them
 %   %   one at a time). No code changed. VDCore W065.
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_stAligningMomentBrush
+%   % * New last section: odd symmetry in the slip angle (B001 fix,
+%   %   D055), and agreement with fcn_VD_dtAligningMomentBrush.
 
 
 % TO-DO:
@@ -138,3 +143,15 @@ end
 %                                  |___/
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 fcn_VD_plotTimeAligningMoment(matlab_time,matlab_Mz);
+
+%% TEST case: the moment is odd in the slip angle (B001 fixed)
+% Turning the other way only flips the sign of the moment, and the
+% single-track and double-track versions agree.
+oddVehicle = struct('Ca', 60000, 'contact_patch_length', 0.15, 'friction_ratio', 1);
+for slipDeg = [0.5 2 5 15]
+	positiveMoment = fcn_VD_stAligningMomentBrush( slipDeg*pi/180*[1; 1], [4000; 3000], [0.9; 0.9], oddVehicle);
+	negativeMoment = fcn_VD_stAligningMomentBrush(-slipDeg*pi/180*[1; 1], [4000; 3000], [0.9; 0.9], oddVehicle);
+	assert(max(abs(positiveMoment + negativeMoment)) < 1E-9);
+	doubleTrack = fcn_VD_dtAligningMomentBrush(-slipDeg*pi/180*ones(4,1), [4000; 4000; 3000; 3000], 0.9*ones(4,1), oddVehicle);
+	assert(max(abs(negativeMoment - doubleTrack([1 3]))) < 1E-9);
+end

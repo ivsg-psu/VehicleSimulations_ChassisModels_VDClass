@@ -1,0 +1,274 @@
+function [dStatesDt, acceleration] = fcn_VD_dt7dofDerivatives(states, inputs, vehicle, delayedAcceleration, frictionCoefficient, roadProperties, loadTransfer, varargin)
+%% fcn_VD_dt7dofDerivatives
+% The derivative of the 7-DOF double-track (four-wheel) model with brush
+% tires: longitudinal velocity U, lateral velocity V, yaw rate r, and the
+% spin speeds of all four wheels, plus the global pose.
+%
+% It is the same model as fcn_VD_dt7dofModel (Satya Prasad, 2021), with
+% the changes made to the single-track model in fcn_VD_st5dofDerivatives
+% (W036, D047):
+%   * Its inputs (steering and the four wheel torques) are passed in, not
+%     built in (the old model always steers one sine wave).
+%   * Load transfer uses the acceleration of the previous time step, which
+%     is passed in as delayedAcceleration, not kept in global and
+%     persistent variables.
+%   * Optional aerodynamic drag and rolling resistance (fields
+%     AeroDragFactor, RollingResistanceCoefficient; 0 or missing gives
+%     exactly the old model).
+%   * Wheel slip is limited to -0.99, not -1, so a locked wheel slides
+%     with a finite force.
+%   * A wheel's normal force is not allowed below zero: when hard
+%     cornering would make it negative, the wheel has lifted and makes no
+%     force (the old model let it pull the road down).
+% Both front wheels steer by the same angle (no Ackermann), as before.
+%
+% Wheel order everywhere: [front left; front right; rear left; rear right].
+%
+% The equations (Pacejka-style brush tire, double track, track width d):
+%   wheel velocity  x: U -/+ (d/2) r (left/right),  y: V + a r (front),
+%                   V - b r (rear)
+%   slip angle      alpha_i = atan(Vy_i / Vx_i) - delta_i
+%   wheel slip      kappa_i = (Re_i omega_i - Vw_i) / Vw_i, Vw_i the speed
+%                   along the wheel (0 if the wheel moves backward)
+%   normal force    static share on grade and bank, plus (if asked) the
+%                   longitudinal transfer m ax h / L and the lateral
+%                   transfer m ay h / d, split front/rear by b/L and a/L
+%   tire force      brush model with combined slip (fcn_VD_dtTireForceBrush)
+%   body            ax = sum(Fx_body)/m - g cos(bank) sin(grade) - drag/m
+%                   ay = sum(Fy_body)/m + g sin(bank)
+%                   dr/dt = [ (d/2)(-Fx_FL + Fx_FR - Fx_RL + Fx_RR)
+%                            + a (Fy_FL + Fy_FR) - b (Fy_RL + Fy_RR) ] / Izz
+%   wheels          domega_i/dt = (T_i - Re_i Fx_i) / Iw_i
+%   states          dU/dt = ax + r V,  dV/dt = ay - r U
+%
+% FORMAT:
+%
+%      [dStatesDt, acceleration] = fcn_VD_dt7dofDerivatives(states, ...
+%          inputs, vehicle, delayedAcceleration, frictionCoefficient, ...
+%          roadProperties, loadTransfer, (figNum))
+%
+% INPUTS:
+%
+%      states: 10 x 1 column [U; V; r; omegaFL; omegaFR; omegaRL;
+%      omegaRR; X; Y; Phi], in m/s, m/s, rad/s, rad/s (x4), m, m, rad.
+%
+%      inputs: 5 values [delta, torqueFL, torqueFR, torqueRL, torqueRR]:
+%      the front road-wheel steering angle (rad) and the drive (+) or
+%      brake (-) torque on each wheel (N-m).
+%
+%      vehicle: the dt7dof parameter structure (old field names), as made
+%      by fcn_VD_brushModelParameters(..., Model="dt7dof"): m, Izz, Iw,
+%      Re, a, b, L, d, h_cg, Ca, Cx (Iw, Re, Ca, Cx are 4 x 1 or 1 x 1, per
+%      wheel), and optionally AeroDragFactor (N per (m/s)^2) and
+%      RollingResistanceCoefficient.
+%
+%      delayedAcceleration: 2 x 1 [ax; ay] of the previous time step, in
+%      m/s^2, for the load transfer. Use [0; 0] at the start.
+%
+%      frictionCoefficient: 4 x 1 (or 1 x 1) tire-road friction, one per
+%      wheel.
+%
+%      roadProperties: structure with grade and bank_angle, in radians.
+%
+%      loadTransfer: 'both' (longitudinal and lateral), 'longitudinal', or
+%      anything else for none (the old model's 'default').
+%
+%      (OPTIONAL INPUTS)
+%
+%      figNum: -1 skips the input checks (fast mode). Nothing is plotted.
+%
+% OUTPUTS:
+%
+%      dStatesDt: 10 x 1 column, the time derivative of the states.
+%
+%      acceleration: 7 x 1 [ax; ay; dr/dt; domegaFL/dt; domegaFR/dt;
+%      domegaRL/dt; domegaRR/dt], the same as the old model's
+%      global_acceleration; its first two values are the next step's
+%      delayedAcceleration.
+%
+% DEPENDENCIES:
+%
+%      (none: the formulas are written out here, the same as in
+%      fcn_VD_dtWheelVelocity, fcn_VD_dtSlipAngle, fcn_VD_dtWheelSlip,
+%      fcn_VD_dtNormalForce, fcn_VD_dtCombinedSlip, fcn_VD_dtTireForceBrush,
+%      fcn_VD_dtWheel2BodyCoordinates, fcn_VD_dt7dofForceEquation,
+%      fcn_VD_7dofStateEquation and fcn_VD_body2GlobalCoordinatesDerivatives;
+%      script_test_fcn_VD_dt7dofDerivatives checks that they agree)
+%
+% EXAMPLES:
+%
+%     See the script: script_test_fcn_VD_dt7dofDerivatives
+%     for a full test suite, and fcn_VD_dt7dofRK4 to simulate.
+%
+% This function was written on 2026_12_04 by S. Brennan, drafted with Claude
+% Questions or comments? sbrennan@psu.edu
+
+% REVISION HISTORY:
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofDerivatives
+%   % * First write (W036, D047), from fcn_VD_dt7dofModel (Satya Prasad,
+%   %   2021_07_07): inputs passed in, load-transfer memory passed in (no
+%   %   globals), formulas written out in one place, drag and rolling
+%   %   resistance added (off when the fields are 0 or missing), wheel
+%   %   slip limited to -0.99, normal forces not below zero.
+
+% TO-DO:
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu
+% - Take K columns of states at once (vectorized), as the envelope work
+%   needs (Q049).
+% - Ackermann steering (inner wheel steers more) as an option.
+
+%% Debugging and Input checks
+MAX_NARGIN = 8; % The largest Number of argument inputs to the function
+flag_max_speed = 0;
+if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+	flag_do_debug = 0;
+	flag_check_inputs = 0;
+	flag_max_speed = 1;
+else
+	% Check to see if we are externally setting debug mode to be "on"
+	flag_do_debug = 0;
+	flag_check_inputs = 1;
+	MATLABFLAG_VD_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_VD_FLAG_CHECK_INPUTS");
+	MATLABFLAG_VD_FLAG_DO_DEBUG = getenv("MATLABFLAG_VD_FLAG_DO_DEBUG");
+	if ~isempty(MATLABFLAG_VD_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_VD_FLAG_DO_DEBUG)
+		flag_do_debug = str2double(MATLABFLAG_VD_FLAG_DO_DEBUG);
+		flag_check_inputs  = str2double(MATLABFLAG_VD_FLAG_CHECK_INPUTS);
+	end
+end
+
+if flag_do_debug
+	st = dbstack; %#ok<*UNRCH>
+	fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
+end
+
+if 0==flag_max_speed && flag_check_inputs
+	narginchk(MAX_NARGIN-1, MAX_NARGIN);
+	if ~isnumeric(states) || ~isequal(size(states),[10 1])
+		error('fcn_VD_dt7dofDerivatives:states', 'states must be a 10 x 1 column [U; V; r; omegaFL; omegaFR; omegaRL; omegaRR; X; Y; Phi].');
+	end
+	if ~isnumeric(inputs) || numel(inputs)~=5
+		error('fcn_VD_dt7dofDerivatives:inputs', 'inputs must have 5 values [delta, torqueFL, torqueFR, torqueRL, torqueRR].');
+	end
+	requiredFields = {'m','Izz','Iw','Re','a','b','L','d','h_cg','Ca','Cx'};
+	missingFields = requiredFields(~isfield(vehicle, requiredFields));
+	if ~isempty(missingFields)
+		error('fcn_VD_dt7dofDerivatives:vehicle', 'vehicle is missing: %s (make it with fcn_VD_brushModelParameters(..., Model="dt7dof")).', strjoin(missingFields, ', '));
+	end
+	if 1~=numel(vehicle.Ca) && 4~=numel(vehicle.Ca)
+		error('fcn_VD_dt7dofDerivatives:vehicle', 'vehicle.Ca must have one value per wheel (4); a 2-value (per axle) structure is for st5dof.');
+	end
+	if ~isnumeric(delayedAcceleration) || numel(delayedAcceleration) < 2
+		error('fcn_VD_dt7dofDerivatives:delayedAcceleration', 'delayedAcceleration must be [ax; ay].');
+	end
+	if ~isstruct(roadProperties) || ~all(isfield(roadProperties, {'grade','bank_angle'}))
+		error('fcn_VD_dt7dofDerivatives:road', 'roadProperties must have fields grade and bank_angle (rad).');
+	end
+end
+
+%% Main code starts here
+g = 9.81; % m/s^2, as in the old model
+U = states(1); V = states(2); r = states(3);
+omega = states(4:7);
+Phi = states(10);
+delta = inputs(1);
+wheelTorque = reshape(inputs(2:5), 4, 1);
+steeringAngle = [delta; delta; 0; 0];
+mu = frictionCoefficient(:).*ones(4,1);
+rollingRadius = vehicle.Re(:).*ones(4,1);    % one value per wheel
+
+% Velocity of each wheel, in the body frame: [x y] (fcn_VD_dtWheelVelocity)
+halfTrack = 0.5*vehicle.d;
+wheelVelocity = [U - halfTrack*r, V + vehicle.a*r; ...
+	U + halfTrack*r, V + vehicle.a*r; ...
+	U - halfTrack*r, V - vehicle.b*r; ...
+	U + halfTrack*r, V - vehicle.b*r];
+
+% Slip angles (fcn_VD_dtSlipAngle)
+slipAngle = atan(wheelVelocity(:,2)./wheelVelocity(:,1)) - steeringAngle;
+
+% Wheel slip (fcn_VD_dtWheelSlip): only while the wheel rolls forward
+wheelForwardVelocity = wheelVelocity(:,1).*cos(steeringAngle) + wheelVelocity(:,2).*sin(steeringAngle);
+wheelForwardVelocity(0==wheelForwardVelocity) = eps;
+wheelSlip = zeros(4,1);
+rollingForward = wheelForwardVelocity > 0;
+wheelSlip(rollingForward) = (rollingRadius(rollingForward).*omega(rollingForward) ...
+	- wheelForwardVelocity(rollingForward))./wheelForwardVelocity(rollingForward);
+% Limited to -0.99 (not the old model's -1): the combined slip below
+% divides by (1 + wheel slip), so a fully locked wheel gave huge or NaN
+% forces. At -0.99 the tire is fully sliding anyway.
+wheelSlip = min(max(wheelSlip, -0.99), 1);
+
+% Normal forces (fcn_VD_dtNormalForce): grade and bank, then load transfer
+staticShare = 0.5*vehicle.m*g*cos(roadProperties.bank_angle)*cos(roadProperties.grade)/vehicle.L;
+frontStatic = staticShare*(vehicle.b - vehicle.h_cg*tan(roadProperties.grade));
+rearStatic  = staticShare*(vehicle.a + vehicle.h_cg*tan(roadProperties.grade));
+bankTransfer = vehicle.m*g*sin(roadProperties.bank_angle)*(vehicle.h_cg/vehicle.d)*([vehicle.b; -vehicle.b; vehicle.a; -vehicle.a]/vehicle.L);
+normalForce = [frontStatic; frontStatic; rearStatic; rearStatic] + bankTransfer;
+if strcmpi(loadTransfer,'both') || strcmpi(loadTransfer,'longitudinal')
+	normalForce = normalForce + vehicle.m*delayedAcceleration(1)*(vehicle.h_cg/vehicle.L)*[-0.5; -0.5; 0.5; 0.5];
+end
+if strcmpi(loadTransfer,'both')
+	normalForce = normalForce + vehicle.m*delayedAcceleration(2)*(vehicle.h_cg/vehicle.d)*([-vehicle.b; vehicle.b; -vehicle.a; vehicle.a]/vehicle.L);
+end
+% A wheel cannot pull the road: below zero, it has lifted off
+normalForce = max(normalForce, 0);
+
+% Brush tire forces with combined slip (fcn_VD_dtCombinedSlip, fcn_VD_dtTireForceBrush)
+sigmaX = wheelSlip./(wheelSlip + 1);
+sigmaY = tan(slipAngle)./(wheelSlip + 1);
+sigma = sqrt(sigmaX.^2 + sigmaY.^2);
+sigma(0==sigma) = eps;
+Psi = sqrt((vehicle.Cx(:).*sigmaX).^2 + (vehicle.Ca(:).*sigmaY).^2)./max(abs(3*mu.*normalForce), realmin);
+Psi(1<=Psi) = 1;
+adhesionX = vehicle.Cx(:).*sigmaX.*((1-Psi).^2);
+adhesionY = -vehicle.Ca(:).*sigmaY.*((1-Psi).^2);
+slidingNormal = normalForce.*(Psi.^2).*(3-2*Psi);
+slidingX = (sigmaX./sigma).*mu.*slidingNormal;
+slidingY = -(sigmaY./sigma).*mu.*slidingNormal;
+tireForce = [adhesionX + slidingX, adhesionY + slidingY];   % wheel frame [Fx Fy]
+
+% Wheel frame to body frame (fcn_VD_dtWheel2BodyCoordinates)
+bodyForce = [tireForce(:,1).*cos(steeringAngle) - tireForce(:,2).*sin(steeringAngle), ...
+	tireForce(:,1).*sin(steeringAngle) + tireForce(:,2).*cos(steeringAngle)];
+
+% Drag and rolling resistance (not in the old model; 0 if not given)
+resistanceForce = 0;
+if isfield(vehicle,'AeroDragFactor')
+	resistanceForce = resistanceForce + vehicle.AeroDragFactor*U*abs(U);
+end
+if isfield(vehicle,'RollingResistanceCoefficient') && U > 0
+	resistanceForce = resistanceForce + vehicle.RollingResistanceCoefficient*vehicle.m*g;
+end
+
+% Force and moment balance (fcn_VD_dt7dofForceEquation)
+ax = sum(bodyForce(:,1))/vehicle.m - g*cos(roadProperties.bank_angle)*sin(roadProperties.grade) - resistanceForce/vehicle.m;
+ay = sum(bodyForce(:,2))/vehicle.m + g*sin(roadProperties.bank_angle);
+dRdt = (halfTrack*(-bodyForce(1,1) + bodyForce(2,1) - bodyForce(3,1) + bodyForce(4,1)) ...
+	+ vehicle.a*sum(bodyForce(1:2,2)) - vehicle.b*sum(bodyForce(3:4,2)))/vehicle.Izz;
+dOmegaDt = (wheelTorque - rollingRadius.*tireForce(:,1))./vehicle.Iw(:);
+acceleration = [ax; ay; dRdt; dOmegaDt];
+
+% States (fcn_VD_7dofStateEquation) and pose (fcn_VD_body2GlobalCoordinatesDerivatives)
+dStatesDt = [ax + r*V; ay - r*U; dRdt; dOmegaDt; ...
+	U*cos(Phi) - V*sin(Phi); U*sin(Phi) + V*cos(Phi); r];
+
+if flag_do_debug
+	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
+end
+
+end % Ends main function
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

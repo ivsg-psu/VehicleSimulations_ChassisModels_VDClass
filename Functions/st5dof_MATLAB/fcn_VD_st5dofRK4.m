@@ -1,0 +1,373 @@
+function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialStates, deltaT, timeInterval, inputsVsTime, vehicleParameters, options)
+%% fcn_VD_st5dofRK4
+% Simulates the 5-DOF single-track (bicycle) model with brush tires, using
+% 4th-order Runge-Kutta. Unlike the 2-DOF model, the speed U is a state:
+% the vehicle can speed up, brake, and stop. Steering and wheel torques
+% are given as values over time, like fcn_VD_st2dofRK4 (W036, D047).
+%
+% How it works:
+%   * The derivative is fcn_VD_st5dofDerivatives (the old
+%     fcn_VD_st5dofModel's equations, with no global variables).
+%   * Load transfer uses the acceleration from the previous time step, as
+%     the old model did.
+%   * Wheel spin is "stiff": at highway speed the wheel slip settles in
+%     about 2 ms, and faster still as the car slows. A 0.01 s step would
+%     make Runge-Kutta blow up, so each step deltaT is split into smaller
+%     substeps, chosen from the current speed (Substeps="auto"). The
+%     outputs are still given every deltaT.
+%   * A braked wheel cannot spin backward: a wheel speed below zero is set
+%     to zero (the wheel is locked and the tire slides).
+%   * The run ends early when the forward speed U falls below StopSpeed
+%     (the tire equations divide by U, so they are not used down to
+%     zero): with FlagStopped true if the vehicle has stopped, or with
+%     EndReason "spun out" if it is still sliding sideways.
+%   * When inputsVsTime gives one total wheel torque, braking is split
+%     between the axles in proportion to each axle's load at that moment
+%     (the "ideal" split, D053, a stand-in for the 2013 Prius's electronic
+%     brake-force distribution): front share = (b + h * deceleration/g)/L.
+%     Driving torque goes to the front axle (front-wheel drive) unless
+%     DriveFrontShare says otherwise.
+%
+% FORMAT:
+%
+%      [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4( ...
+%          initialStates, deltaT, timeInterval, inputsVsTime, ...
+%          vehicleParameters, (FrictionCoefficient=...), (Grade=...), ...
+%          (BankAngle=...), (LoadTransfer=...), (StopSpeed=...), ...
+%          (DriveFrontShare=...), (Substeps=...), (FigNum=...))
+%
+% INPUTS:
+%
+%      initialStates: 1 x 8 [U V r omegaFront omegaRear X Y Phi], or 1 x 6
+%      [U V r X Y Phi], in which case the wheels start rolling freely
+%      (omega = U / rolling radius). Units: m/s, m/s, rad/s, rad/s, rad/s,
+%      m, m, rad.
+%
+%      deltaT: the output time step, in seconds (for example 0.01).
+%
+%      timeInterval: 1 x 2 [startTime endTime], in seconds.
+%
+%      inputsVsTime: M x 3 [time steering totalWheelTorque] or M x 4
+%      [time steering torqueFront torqueRear], in s, rad (front road-wheel
+%      angle), N-m (positive drives, negative brakes). Linearly
+%      interpolated at each output time and held for that step; zero
+%      outside the given times.
+%
+%      vehicleParameters: the standard parameter structure (for example
+%      Data/vehicleParameters_2013ToyotaPriusFour.mat), turned into the
+%      brush-model values by fcn_VD_brushModelParameters with its default
+%      choices; or a structure already made by fcn_VD_brushModelParameters
+%      (Model "st5dof"), to use other choices.
+%
+%      (OPTIONAL INPUTS, Name=Value)
+%
+%      FrictionCoefficient: tire-road friction, one value or [front; rear].
+%      Default 0.75 (dry; see fcn_VD_roadFrictionCoefficient).
+%
+%      Grade, BankAngle: road grade and bank, in radians. Default 0, 0.
+%
+%      LoadTransfer: "longitudinal" (default) or "none".
+%
+%      StopSpeed: m/s; the run ends when U drops below it. Default 0.5.
+%
+%      DriveFrontShare: share of a positive total torque sent to the front
+%      axle (3-column inputs only). Default 1 (front-wheel drive).
+%
+%      Substeps: "auto" (default: as many as the wheel spin needs, up to
+%      2000 per step) or a whole number of substeps per deltaT (1 gives
+%      exactly the old model's stepping).
+%
+%      FigNum: a figure number to plot the path, speed and wheel speeds.
+%      If -1, skips input checks and plotting (fast mode). Default [].
+%
+% OUTPUTS:
+%
+%      stateTrajectory: N x 8 [U V r omegaFront omegaRear X Y Phi], one row
+%      per output time (fewer rows than the full interval if it stopped).
+%
+%      t: N x 1 output times, in seconds.
+%
+%      inputsUsed: N x 3 [steering torqueFront torqueRear] used in each step.
+%
+%      results: structure with
+%          Acceleration: N x 2 [ax ay] body-frame accelerations, m/s^2
+%          FlagStopped: true if the vehicle stopped (U and V both below
+%              StopSpeed)
+%          EndReason: "end of time", "stopped", or "spun out" (U below
+%              StopSpeed while V is not)
+%          StopTime: the time it stopped (NaN if not)
+%          StopDistance: distance driven from the start to there, m (NaN
+%              if it did not stop)
+%          MaxSubsteps: the most substeps used in one step
+%          Vehicle: the brush-model parameters used
+%
+% DEPENDENCIES:
+%
+%      fcn_VD_st5dofDerivatives
+%      fcn_VD_brushModelParameters (when given the standard structure)
+%
+% EXAMPLES:
+%
+%      % Brake hard from 55 mph on a dry road
+%      load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+%      U0 = 55*0.44704;
+%      inputs = [0 0 0; 0.5 0 0; 0.6 0 -6000; 10 0 -6000];   % [t steer totalTorque]
+%      [states, t, ~, results] = fcn_VD_st5dofRK4([U0 0 0 0 0 0], 0.01, [0 10], inputs, vehicleParameters);
+%
+%     See the script: script_test_fcn_VD_st5dofRK4
+%     for a full test suite.
+%
+% This function was written on 2026_12_04 by S. Brennan, drafted with Claude
+% Questions or comments? sbrennan@psu.edu
+
+% REVISION HISTORY:
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofRK4
+%   % * First write (W036, D047, D053). Runge-Kutta is written out here
+%   %   rather than calling fcn_VD_simulateRungeKutta, because between
+%   %   substeps it must hold the load-transfer memory, keep locked wheels
+%   %   from spinning backward, and stop at StopSpeed.
+
+% TO-DO:
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu
+% - Vectorize over K runs at once (envelopes, Q049).
+% - A relaxation-length tire would remove most of the stiffness and allow
+%   large steps (W036 part b).
+
+arguments
+	initialStates
+	deltaT
+	timeInterval
+	inputsVsTime
+	vehicleParameters
+	options.FrictionCoefficient = 0.75
+	options.Grade = 0
+	options.BankAngle = 0
+	options.LoadTransfer = "longitudinal"
+	options.StopSpeed = 0.5
+	options.DriveFrontShare = 1
+	options.Substeps = "auto"
+	options.FigNum = []
+end
+
+%% Debugging and Input checks
+flag_max_speed = isequal(options.FigNum,-1);
+if flag_max_speed
+	flag_do_debug = 0;
+	flag_check_inputs = 0;
+else
+	% Check to see if we are externally setting debug mode to be "on"
+	flag_do_debug = 0;
+	flag_check_inputs = 1;
+	MATLABFLAG_VD_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_VD_FLAG_CHECK_INPUTS");
+	MATLABFLAG_VD_FLAG_DO_DEBUG = getenv("MATLABFLAG_VD_FLAG_DO_DEBUG");
+	if ~isempty(MATLABFLAG_VD_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_VD_FLAG_DO_DEBUG)
+		flag_do_debug = str2double(MATLABFLAG_VD_FLAG_DO_DEBUG);
+		flag_check_inputs = str2double(MATLABFLAG_VD_FLAG_CHECK_INPUTS);
+	end
+end
+
+if flag_do_debug
+	st = dbstack; %#ok<*UNRCH>
+	fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
+end
+
+if flag_check_inputs
+	if ~isnumeric(initialStates) || ~isrow(initialStates) || ~any(numel(initialStates)==[6 8])
+		error('fcn_VD_st5dofRK4:initialStates', 'initialStates must be 1 x 8 [U V r omegaF omegaR X Y Phi] or 1 x 6 [U V r X Y Phi].');
+	end
+	if ~isnumeric(deltaT) || ~isscalar(deltaT) || deltaT <= 0
+		error('fcn_VD_st5dofRK4:deltaT', 'deltaT must be one positive number (s).');
+	end
+	if ~isnumeric(timeInterval) || ~isequal(size(timeInterval),[1 2]) || timeInterval(2) <= timeInterval(1)
+		error('fcn_VD_st5dofRK4:timeInterval', 'timeInterval must be [startTime endTime], end after start.');
+	end
+	if ~isnumeric(inputsVsTime) || ~any(size(inputsVsTime,2)==[3 4]) || size(inputsVsTime,1) < 2
+		error('fcn_VD_st5dofRK4:inputsVsTime', 'inputsVsTime must be M x 3 [t steer totalTorque] or M x 4 [t steer torqueFront torqueRear], M >= 2.');
+	end
+	if ~isstruct(vehicleParameters)
+		error('fcn_VD_st5dofRK4:vehicleParameters', 'vehicleParameters must be a structure.');
+	end
+	if initialStates(1) <= options.StopSpeed
+		error('fcn_VD_st5dofRK4:tooSlow', 'The starting speed U (%.2f m/s) must be above StopSpeed (%.2f m/s).', initialStates(1), options.StopSpeed);
+	end
+end
+
+flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
+
+%% Main code starts here
+% The brush-model parameters
+if isfield(vehicleParameters,'Ca') && isfield(vehicleParameters,'m')
+	vehicle = vehicleParameters;
+else
+	vehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="st5dof", FigNum=-1);
+end
+g = 9.81;
+rollingRadius = vehicle.Re(:).*ones(2,1);
+roadProperties = struct('grade', options.Grade, 'bank_angle', options.BankAngle);
+mu = options.FrictionCoefficient(:).*ones(2,1);
+loadTransfer = char(options.LoadTransfer);
+
+% Starting states, as a column
+if numel(initialStates)==6
+	currentStates = [initialStates(1:3)'; initialStates(1)./rollingRadius; initialStates(4:6)'];
+else
+	currentStates = initialStates(:);
+end
+
+% Output times and the inputs at each
+simulationTimes = (timeInterval(1):deltaT:timeInterval(2))';
+Ntimes = numel(simulationTimes);
+steeringAtTimes = interp1(inputsVsTime(:,1), inputsVsTime(:,2), simulationTimes, 'linear', 0);
+if size(inputsVsTime,2)==3
+	totalTorqueAtTimes = interp1(inputsVsTime(:,1), inputsVsTime(:,3), simulationTimes, 'linear', 0);
+else
+	frontTorqueAtTimes = interp1(inputsVsTime(:,1), inputsVsTime(:,3), simulationTimes, 'linear', 0);
+	rearTorqueAtTimes  = interp1(inputsVsTime(:,1), inputsVsTime(:,4), simulationTimes, 'linear', 0);
+end
+
+stateTrajectory = nan(Ntimes, 8);
+inputsUsed = nan(Ntimes, 3);
+accelerationHistory = nan(Ntimes, 2);
+delayedAcceleration = [0; 0];
+maxSubstepsUsed = 0;
+flagStopped = false;
+stopTime = NaN;
+endReason = "end of time";
+lastRow = Ntimes;
+
+for ith_time = 1:Ntimes
+	stateTrajectory(ith_time,:) = currentStates';
+
+	% Inputs for this step: split one total torque by the current loads
+	if size(inputsVsTime,2)==3
+		totalTorque = totalTorqueAtTimes(ith_time);
+		if totalTorque < 0
+			deceleration = max(-delayedAcceleration(1), 0);
+			frontShare = min(max((vehicle.b + vehicle.h_cg*deceleration/g)/vehicle.L, 0), 1);
+		else
+			frontShare = options.DriveFrontShare;
+		end
+		thisInput = [steeringAtTimes(ith_time), frontShare*totalTorque, (1-frontShare)*totalTorque];
+	else
+		thisInput = [steeringAtTimes(ith_time), frontTorqueAtTimes(ith_time), rearTorqueAtTimes(ith_time)];
+	end
+	inputsUsed(ith_time,:) = thisInput;
+
+	% The acceleration at the start of this step: recorded, and used as the
+	% load-transfer memory for the NEXT step (as the old model did)
+	[~, accelerationNow] = fcn_VD_st5dofDerivatives(currentStates, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+	accelerationHistory(ith_time,:) = accelerationNow(1:2)';
+
+	if ith_time==Ntimes
+		break;
+	end
+
+	% End when the forward speed U is (nearly) zero. If the vehicle is
+	% still sliding sideways, it has spun out, not stopped: the tire
+	% equations divide by U, so the run cannot go on either way.
+	if currentStates(1) < options.StopSpeed
+		lastRow = ith_time;
+		if abs(currentStates(2)) < options.StopSpeed
+			flagStopped = true;
+			stopTime = simulationTimes(ith_time);
+			endReason = "stopped";
+		else
+			endReason = "spun out";
+		end
+		break;
+	end
+
+	% How many substeps: the wheel-slip time constant is
+	% Iw * speed / (Re^2 * Cx); Runge-Kutta needs steps below about 2.8 of
+	% them, so use 1.5 for a margin
+	thisDeltaT = simulationTimes(ith_time+1) - simulationTimes(ith_time);
+	if isnumeric(options.Substeps)
+		Nsubsteps = options.Substeps;
+	else
+		speedForStiffness = max(abs(currentStates(1)), options.StopSpeed);
+		wheelTimeConstant = min(vehicle.Iw(:).*speedForStiffness./(rollingRadius.^2.*vehicle.Cx(:)));
+		Nsubsteps = min(max(ceil(thisDeltaT/(1.5*wheelTimeConstant)), 1), 2000);
+	end
+	maxSubstepsUsed = max(maxSubstepsUsed, Nsubsteps);
+	subDeltaT = thisDeltaT/Nsubsteps;
+
+	% Classic Runge-Kutta, 4th order, over the substeps; inputs and the
+	% load-transfer memory are held for the whole step
+	for ith_substep = 1:Nsubsteps
+		k1 = fcn_VD_st5dofDerivatives(currentStates,                  thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+		k2 = fcn_VD_st5dofDerivatives(currentStates + (subDeltaT/2)*k1, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+		k3 = fcn_VD_st5dofDerivatives(currentStates + (subDeltaT/2)*k2, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+		k4 = fcn_VD_st5dofDerivatives(currentStates + subDeltaT*k3,     thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+		currentStates = currentStates + (subDeltaT/6)*(k1 + 2*k2 + 2*k3 + k4);
+		% A braked wheel locks; it does not spin backward
+		currentStates(4:5) = max(currentStates(4:5), 0);
+	end
+	delayedAcceleration = accelerationNow(1:2);
+end
+
+% Trim the unused rows if the run stopped early
+stateTrajectory = stateTrajectory(1:lastRow,:);
+inputsUsed = inputsUsed(1:lastRow,:);
+accelerationHistory = accelerationHistory(1:lastRow,:);
+t = simulationTimes(1:lastRow);
+
+% Distance driven, along the path
+pathSteps = sqrt(sum(diff(stateTrajectory(:,6:7)).^2, 2));
+if flagStopped
+	stopDistance = sum(pathSteps);
+else
+	stopDistance = NaN;
+end
+
+results = struct( ...
+	'Acceleration', accelerationHistory, ...
+	'FlagStopped', flagStopped, ...
+	'EndReason', endReason, ...
+	'StopTime', stopTime, ...
+	'StopDistance', stopDistance, ...
+	'MaxSubsteps', maxSubstepsUsed, ...
+	'Vehicle', vehicle);
+
+%% Plot the results (for debugging)?
+if flag_do_plots
+	figHandle = figure(options.FigNum);
+	clf(figHandle);
+	tiles = tiledlayout(figHandle, 2, 2, 'TileSpacing','compact');
+	title(tiles, 'fcn\_VD\_st5dofRK4: 5-DOF single-track model with brush tires');
+	axesPath = nexttile(tiles, 1, [1 2]);
+	plot(axesPath, stateTrajectory(:,6), stateTrajectory(:,7), 'b-', 'LineWidth', 2);
+	grid(axesPath,'on'); axis(axesPath,'equal');
+	xlabel(axesPath,'Global X position (m)'); ylabel(axesPath,'Global Y position (m)');
+	title(axesPath,'Path of the CG');
+	axesSpeed = nexttile(tiles, 3);
+	plot(axesSpeed, t, stateTrajectory(:,1), 'b-', t, stateTrajectory(:,4).*rollingRadius(1), 'r--', t, stateTrajectory(:,5).*rollingRadius(2), 'm:', 'LineWidth', 1.5);
+	grid(axesSpeed,'on'); xlabel(axesSpeed,'Time (s)'); ylabel(axesSpeed,'Speed (m/s)');
+	legend(axesSpeed, {'Vehicle U','Front wheel R\omega','Rear wheel R\omega'}, 'Location','best');
+	title(axesSpeed,'Vehicle and wheel speeds');
+	axesAccel = nexttile(tiles, 4);
+	plot(axesAccel, t, accelerationHistory/g, 'LineWidth', 1.5);
+	grid(axesAccel,'on'); xlabel(axesAccel,'Time (s)'); ylabel(axesAccel,'Acceleration (g)');
+	legend(axesAccel, {'Longitudinal a_x','Lateral a_y'}, 'Location','best');
+	title(axesAccel,'Body accelerations');
+end
+
+if flag_do_debug
+	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
+end
+
+end % Ends main function
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

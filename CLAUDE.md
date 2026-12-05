@@ -16,6 +16,7 @@
 
 ## Purpose
 Vehicle chassis simulation library (MATLAB and Simulink, point mass to dt7dof), used mainly for research; 2026 is its first use for classwork (D022, full text in `README.md` "About The Project"). Guiding question: what makes it easier for people who need to simulate (and a little, automate) a vehicle? Controllers and their tuning stay simple, only enough to exercise the simulation tools; advanced steering control lives in other IVSG repos.
+VDClass is the lowest level of vehicle simulation, and its signals run both ways: forward (inputs to motion) and backward (motion to inputs, capability, points of no return). Its core is maneuver envelopes, transforms, and a plainly exposed, vectorizable Runge-Kutta solver (D039, D040; `README.md` "Running the arrows backward").
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (handoff and queue are printed at session start by the hook in `.claude/settings.json`).

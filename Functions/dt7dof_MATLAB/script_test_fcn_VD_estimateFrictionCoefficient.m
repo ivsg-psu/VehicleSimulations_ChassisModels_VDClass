@@ -15,6 +15,10 @@
 %   %   fcn_VD_dtAligningMomentBrush, same answer as the single-track
 %   %   fcn_VD_stEstimateFrictionCoefficient, straight driving gives NaN,
 %   %   bad inputs.
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_estimateFrictionCoefficient
+%   % * TEST case 20004: round trip at negative slip angles (B001 fix, D055).
 
 % TO-DO:
 %
@@ -127,6 +131,22 @@ for ith_call = 1:numel(badCalls)
 	end
 	assert(didError, 'Bad call %d did not error.', ith_call);
 end
+
+%% TEST case: negative slip angles give back the friction too (B001 fixed)
+figNum = 20004;
+titleString = sprintf('TEST case: round trip at negative slip (B001)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Turning the other way: same friction, and a moment of the opposite sign
+vehicle = struct('Ca', 60000, 'contact_patch_length', 0.15, 'friction_ratio', 1);
+slipAngles = -[2; 1.8; 1.5; 1.4]*pi/180;
+normalForces = [4500; 4400; 3500; 3600];
+trueFriction = [0.8; 0.7; 0.6; 0.9];
+aligningMoment = fcn_VD_dtAligningMomentBrush(slipAngles, normalForces, trueFriction, vehicle);
+assert(all(aligningMoment < 0));
+assert(max(abs(aligningMoment + fcn_VD_dtAligningMomentBrush(-slipAngles, normalForces, trueFriction, vehicle))) < 1E-9);
+frictionCoefficient = fcn_VD_estimateFrictionCoefficient(slipAngles, normalForces, aligningMoment, vehicle);
+assert(max(abs(frictionCoefficient - trueFriction)) < 1E-6);
 
 
 %% Fast Mode Tests
