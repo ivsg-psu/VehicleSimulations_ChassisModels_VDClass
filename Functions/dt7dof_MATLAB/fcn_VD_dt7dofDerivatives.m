@@ -33,7 +33,7 @@ function [dStatesDt, acceleration] = fcn_VD_dt7dofDerivatives(states, inputs, ve
 %   normal force    static share on grade and bank, plus (if asked) the
 %                   longitudinal transfer m ax h / L and the lateral
 %                   transfer m ay h / d, split front/rear by b/L and a/L
-%   tire force      brush model with combined slip (fcn_VD_dtTireForceBrush)
+%   tire force      brush model with combined slip (fcn_VD_dt7dofTireForcesBrush)
 %   body            ax = sum(Fx_body)/m - g cos(bank) sin(grade) - drag/m
 %                   ay = sum(Fy_body)/m + g sin(bank)
 %                   dr/dt = [ (d/2)(-Fx_FL + Fx_FR - Fx_RL + Fx_RR)
@@ -89,10 +89,10 @@ function [dStatesDt, acceleration] = fcn_VD_dt7dofDerivatives(states, inputs, ve
 % DEPENDENCIES:
 %
 %      (none: the formulas are written out here, the same as in
-%      fcn_VD_dtWheelVelocity, fcn_VD_dtSlipAngle, fcn_VD_dtWheelSlip,
-%      fcn_VD_dtNormalForce, fcn_VD_dtCombinedSlip, fcn_VD_dtTireForceBrush,
-%      fcn_VD_dtWheel2BodyCoordinates, fcn_VD_dt7dofForceEquation,
-%      fcn_VD_7dofStateEquation and fcn_VD_body2GlobalCoordinatesDerivatives;
+%      fcn_VD_dt7dofWheelVelocities, fcn_VD_dt7dofSlipAngles, fcn_VD_dt7dofWheelSlips,
+%      fcn_VD_dt7dofNormalForces, fcn_VD_dt7dofCombinedSlips, fcn_VD_dt7dofTireForcesBrush,
+%      fcn_VD_dt7dofWheel2BodyCoordinates, fcn_VD_dt7dofForceEquation,
+%      fcn_VD_dt7dofStateEquation and fcn_VD_body2GlobalCoordinatesDerivatives;
 %      script_test_fcn_VD_dt7dofDerivatives checks that they agree)
 %
 % EXAMPLES:
@@ -112,6 +112,10 @@ function [dStatesDt, acceleration] = fcn_VD_dt7dofDerivatives(states, inputs, ve
 %   %   globals), formulas written out in one place, drag and rolling
 %   %   resistance added (off when the fields are 0 or missing), wheel
 %   %   slip limited to -0.99, normal forces not below zero.
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofDerivatives
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 %
@@ -179,17 +183,17 @@ steeringAngle = [delta; delta; 0; 0];
 mu = frictionCoefficient(:).*ones(4,1);
 rollingRadius = vehicle.Re(:).*ones(4,1);    % one value per wheel
 
-% Velocity of each wheel, in the body frame: [x y] (fcn_VD_dtWheelVelocity)
+% Velocity of each wheel, in the body frame: [x y] (fcn_VD_dt7dofWheelVelocities)
 halfTrack = 0.5*vehicle.d;
 wheelVelocity = [U - halfTrack*r, V + vehicle.a*r; ...
 	U + halfTrack*r, V + vehicle.a*r; ...
 	U - halfTrack*r, V - vehicle.b*r; ...
 	U + halfTrack*r, V - vehicle.b*r];
 
-% Slip angles (fcn_VD_dtSlipAngle)
+% Slip angles (fcn_VD_dt7dofSlipAngles)
 slipAngle = atan(wheelVelocity(:,2)./wheelVelocity(:,1)) - steeringAngle;
 
-% Wheel slip (fcn_VD_dtWheelSlip): only while the wheel rolls forward
+% Wheel slip (fcn_VD_dt7dofWheelSlips): only while the wheel rolls forward
 wheelForwardVelocity = wheelVelocity(:,1).*cos(steeringAngle) + wheelVelocity(:,2).*sin(steeringAngle);
 wheelForwardVelocity(0==wheelForwardVelocity) = eps;
 wheelSlip = zeros(4,1);
@@ -201,7 +205,7 @@ wheelSlip(rollingForward) = (rollingRadius(rollingForward).*omega(rollingForward
 % forces. At -0.99 the tire is fully sliding anyway.
 wheelSlip = min(max(wheelSlip, -0.99), 1);
 
-% Normal forces (fcn_VD_dtNormalForce): grade and bank, then load transfer
+% Normal forces (fcn_VD_dt7dofNormalForces): grade and bank, then load transfer
 staticShare = 0.5*vehicle.m*g*cos(roadProperties.bank_angle)*cos(roadProperties.grade)/vehicle.L;
 frontStatic = staticShare*(vehicle.b - vehicle.h_cg*tan(roadProperties.grade));
 rearStatic  = staticShare*(vehicle.a + vehicle.h_cg*tan(roadProperties.grade));
@@ -216,7 +220,7 @@ end
 % A wheel cannot pull the road: below zero, it has lifted off
 normalForce = max(normalForce, 0);
 
-% Brush tire forces with combined slip (fcn_VD_dtCombinedSlip, fcn_VD_dtTireForceBrush)
+% Brush tire forces with combined slip (fcn_VD_dt7dofCombinedSlips, fcn_VD_dt7dofTireForcesBrush)
 sigmaX = wheelSlip./(wheelSlip + 1);
 sigmaY = tan(slipAngle)./(wheelSlip + 1);
 sigma = sqrt(sigmaX.^2 + sigmaY.^2);
@@ -230,7 +234,7 @@ slidingX = (sigmaX./sigma).*mu.*slidingNormal;
 slidingY = -(sigmaY./sigma).*mu.*slidingNormal;
 tireForce = [adhesionX + slidingX, adhesionY + slidingY];   % wheel frame [Fx Fy]
 
-% Wheel frame to body frame (fcn_VD_dtWheel2BodyCoordinates)
+% Wheel frame to body frame (fcn_VD_dt7dofWheel2BodyCoordinates)
 bodyForce = [tireForce(:,1).*cos(steeringAngle) - tireForce(:,2).*sin(steeringAngle), ...
 	tireForce(:,1).*sin(steeringAngle) + tireForce(:,2).*cos(steeringAngle)];
 
@@ -251,7 +255,7 @@ dRdt = (halfTrack*(-bodyForce(1,1) + bodyForce(2,1) - bodyForce(3,1) + bodyForce
 dOmegaDt = (wheelTorque - rollingRadius.*tireForce(:,1))./vehicle.Iw(:);
 acceleration = [ax; ay; dRdt; dOmegaDt];
 
-% States (fcn_VD_7dofStateEquation) and pose (fcn_VD_body2GlobalCoordinatesDerivatives)
+% States (fcn_VD_dt7dofStateEquation) and pose (fcn_VD_body2GlobalCoordinatesDerivatives)
 dStatesDt = [ax + r*V; ay - r*U; dRdt; dOmegaDt; ...
 	U*cos(Phi) - V*sin(Phi); U*sin(Phi) + V*cos(Phi); r];
 

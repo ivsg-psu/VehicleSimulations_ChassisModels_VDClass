@@ -1,5 +1,5 @@
 %% script_test_dt7dofModelWithSteeringControl.m
-% This script tests steering control 'fcn_VD_lookAheadLatController' on the
+% This script tests steering control 'fcn_VD_dt7dofLookAheadLatController' on the
 % vehicle model'fcn_VD_dt7dofModelForController'
 
 % REVISION HISTORY:
@@ -15,6 +15,10 @@
 % - The reference and vehicle paths are drawn with two fcn_VD_plotTrajectory
 %   calls into one figure, because fcn_VD_plotCompareTrajectory is in
 %   VD_plot/OLD_willNotBeImplemented (W035)
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_dt7dofModelWithSteeringControl
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -119,16 +123,16 @@ for t = 0:deltaT:TotalTime
 
     %% Controller: Steering
     pose = matlab_pose(counter,:)';
-    target_lookAhead_pose = fcn_VD_snapLookAheadPoseOnToTraversal(pose,...
+    target_lookAhead_pose = fcn_VD_dt7dofSnapLookAheadPoseOnToTraversal(pose,...
         reference_traversal,controller);
-    steering_angle = fcn_VD_lookAheadLatController(pose,target_lookAhead_pose,...
+    steering_angle = fcn_VD_dt7dofLookAheadLatController(pose,target_lookAhead_pose,...
         controller);
 
     %% Estimate Slips for time 't'
     % Slip Angle/Lateral Slip
-    slip_angle = fcn_VD_dtSlipAngle(U,V,r,steering_angle,vehicle);
+    slip_angle = fcn_VD_dt7dofSlipAngles(U,V,r,steering_angle,vehicle);
     % Wheel Slip/Longitudinal Slip
-    wheel_slip = fcn_VD_dtWheelSlip(U,V,r,omega,steering_angle,vehicle);
+    wheel_slip = fcn_VD_dt7dofWheelSlips(U,V,r,omega,steering_angle,vehicle);
     matlab_alpha(counter,:) = slip_angle';
     matlab_kappa(counter,:) = wheel_slip';
 
@@ -144,22 +148,22 @@ for t = 0:deltaT:TotalTime
 
     %% Estimate Normal Forces for time 't'
     if 1==counter
-        normal_force = fcn_VD_dtNormalForce([0;0],vehicle,road_properties,...
+        normal_force = fcn_VD_dt7dofNormalForces([0;0],vehicle,road_properties,...
             type_of_transfer);
     else
-        normal_force = fcn_VD_dtNormalForce(matlab_States(counter-1,8:9)',vehicle,...
+        normal_force = fcn_VD_dt7dofNormalForces(matlab_States(counter-1,8:9)',vehicle,...
             road_properties,type_of_transfer);
     end
     matlab_Fz(counter,:) = normal_force';
 
     %% Estimate Tire forces for time 't'
-    tire_force = fcn_VD_dtTireForceBrush(slip_angle,wheel_slip,normal_force,...
+    tire_force = fcn_VD_dt7dofTireForcesBrush(slip_angle,wheel_slip,normal_force,...
         friction_coefficient',vehicle);
     matlab_Fx(counter,:) = tire_force(:,1)';
     matlab_Fy(counter,:) = tire_force(:,2)';
 
     %% Aligning Moment
-    aligning_moment = fcn_VD_dtAligningMomentBrush(slip_angle,normal_force,...
+    aligning_moment = fcn_VD_dt7dofAligningMomentsBrush(slip_angle,normal_force,...
         friction_coefficient',vehicle);
     matlab_Mz(counter,:) = aligning_moment';
 
@@ -174,11 +178,11 @@ for t = 0:deltaT:TotalTime
         estimated_accel = matlab_States(counter-1,8:9)'+...
             [normrnd(0,0.5)*(0.01^2); normrnd(0,0.5)*(0.01^2)];
     end
-    slip_angle = fcn_VD_dtSlipAngle(estimated_vel(1),estimated_vel(2),...
+    slip_angle = fcn_VD_dt7dofSlipAngles(estimated_vel(1),estimated_vel(2),...
         estimated_vel(3),steering_angle,vehicle);
-    normal_force = fcn_VD_dtNormalForce(estimated_accel,vehicle,road_properties,...
+    normal_force = fcn_VD_dt7dofNormalForces(estimated_accel,vehicle,road_properties,...
         type_of_transfer);
-    friction_estimate = fcn_VD_estimateFrictionCoefficient(slip_angle,...
+    friction_estimate = fcn_VD_dt7dofEstimateFrictionCoefficient(slip_angle,...
         normal_force,aligning_moment,vehicle);
     matlab_friction(counter,:) = friction_estimate';
 

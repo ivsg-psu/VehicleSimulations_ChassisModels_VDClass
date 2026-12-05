@@ -18,6 +18,10 @@
 %   %   headings sat inside the for loop, so the sections failed
 %   %   when run alone (fcn_DebugTools_testRepoForRelease runs them
 %   %   one at a time). No code changed. VDCore W065.
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofModel
+%   % * Calls functions by their new names (W043, D066)
 
 
 % TO-DO:
@@ -115,9 +119,9 @@ for t = 0:deltaT:TotalTime
 
     % Estimate Slips for time 't'
     % Slip Angle/Lateral Slip
-    slip_angle = fcn_VD_stSlipAngle(U,V,r,steering_angle,vehicle);
+    slip_angle = fcn_VD_st5dofSlipAngles(U,V,r,steering_angle,vehicle);
     % Wheel Slip/Longitudinal Slip
-    wheel_slip = fcn_VD_stWheelSlip(U,V,r,omega,steering_angle,vehicle);
+    wheel_slip = fcn_VD_st5dofWheelSlips(U,V,r,omega,steering_angle,vehicle);
     matlab_alpha(counter,:) = slip_angle';
     matlab_kappa(counter,:) = wheel_slip';
 
@@ -133,16 +137,16 @@ for t = 0:deltaT:TotalTime
 
     % Estimate Normal Forces for time 't'
     if 1==counter
-        normal_force = fcn_VD_stNormalForce([0;0],vehicle,road_properties,...
+        normal_force = fcn_VD_st5dofNormalForces([0;0],vehicle,road_properties,...
             type_of_transfer);
     else
-        normal_force = fcn_VD_stNormalForce(matlab_States(counter-1,6:7)',vehicle,...
+        normal_force = fcn_VD_st5dofNormalForces(matlab_States(counter-1,6:7)',vehicle,...
             road_properties,type_of_transfer);
     end
     matlab_Fz(counter,:) = normal_force';
 
     % Estimate Tire forces for time 't'
-    tire_force = fcn_VD_stTireForceBrush(slip_angle,wheel_slip,normal_force,...
+    tire_force = fcn_VD_st5dofTireForcesBrush(slip_angle,wheel_slip,normal_force,...
         friction_coefficient,vehicle);
     matlab_Fx(counter,:) = tire_force(:,1)';
     matlab_Fy(counter,:) = tire_force(:,2)';

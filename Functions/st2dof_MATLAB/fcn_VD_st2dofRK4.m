@@ -108,6 +108,10 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofRK4(initialStates, de
 %   % * Simulates with fcn_VD_simulateRungeKutta, the column-wise solver
 %   %   (W057), instead of its own loop around fcn_VD_RungeKutta. Same
 %   %   inputs and outputs; same results to 1E-12.
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofRK4
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 % - 2026_10_20 by Sean Brennan, sbrennan@psu.edu

@@ -54,7 +54,7 @@ function [stateTrajectory, t, inputHistory] = fcn_VD_FirstOrderEngineModelRK4(in
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_VD_derivativesFirstOrderEngineModel
+%      fcn_VD_FirstOrderEngineModelDerivatives
 %      fcn_VD_simulateRungeKutta
 %
 % EXAMPLES:
@@ -81,6 +81,10 @@ function [stateTrajectory, t, inputHistory] = fcn_VD_FirstOrderEngineModelRK4(in
 %   % * DEPENDENCIES list the functions actually called
 %   % * Header: the state is named omegaMotor (README C6; VDCore Q091,
 %   %   D110), and is the initial motor speed, not a "global pose"
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_FirstOrderEngineModelRK4
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 % - 2026_09_02 by Sean Brennan, sbrennan@psu.edu
@@ -190,7 +194,7 @@ B = parameters.B;
 % each time is held for the step that follows it, as before. (Before
 % 2026_12_02 this loop was written here around fcn_VD_RungeKutta.)
 [stateTrajectory, t] = fcn_VD_simulateRungeKutta( ...
-	@(thisTime, columnStates, thisInput) fcn_VD_derivativesFirstOrderEngineModel(columnStates, thisInput, J, B, -1), ...
+	@(thisTime, columnStates, thisInput) fcn_VD_FirstOrderEngineModelDerivatives(columnStates, thisInput, J, B, -1), ...
 	initialStates(:), simulationTimes, Inputs=inputHistory, FigNum=-1);
 
 %% Plot the results (for debugging)?

@@ -51,6 +51,10 @@ function transformationMatrix = fcn_VD_createTransformMatrix( rotations, transla
 % - In fcn_VD_createTransformMatrix
 %   % * First write of function, 
 %   % * using fcn_VD_derivativesKinematicPointMassModel as starter
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_createTransformMatrix
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 % - 2026_09_14 by Sean Brennan, sbrennan@psu.edu

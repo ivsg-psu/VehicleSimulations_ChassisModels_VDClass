@@ -76,6 +76,10 @@ function slipAnglesInRadians = fcn_VD_st2dofSlipAngles(U, V, r, steeringAngles, 
 %   % * Changed inputs and outputs to 1x2 format, not 2x1
 %   % * Added intermediate variable for debugging, velocityAnglesInRadians
 %   % * Added flagUseLinear optional input to allow linear or nonlinear calculations
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofSlipAngles
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 % - 2026_10_22 by Sean Brennan, sbrennan@psu.edu

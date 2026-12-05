@@ -344,3 +344,18 @@ Affects: W033, W042, W043.
 "Q063 (A) - it's a good illustration of why open-loop commands are not a good idea. Having this result - well explained as you did above, in README documentation or as other MD files (per demo script) within the Documents folder - this really helps motivate the Step 4. Can you copy your reasoning (and mine) someplace archival, where we will explain each of the demos? As well, please proceed with build."
 Meaning: in `script_demo_VD_brakeAndSwerve.m`, step 3 stays open loop (the same input to every model is how models are compared) but is labeled "one sine of steering", not a lane change; step 4 becomes closed loop: a steering controller follows a one-lane change (3.6576 m) while braking. Built as an opt-in `SteeringController` option of `fcn_VD_dt7dofRK4` and `fcn_VD_st5dofRK4` (W045). Each demo script gets its own explanation file, `Documents/Documentation_VDClass_Demo<Name>.md`; the first is `Documentation_VDClass_DemoBrakeAndSwerve.md`, with Sean's and Claude's reasoning.
 Affects: W045, W033.
+
+## D064 · 2026-12-05 11:05 ET · Sean Brennan  ← Q064 (A)
+"A: plural (Recommended)" (clicked choice; asked after Sean 10:51: "can you make sure the suffix stubs are consistent across the models (2dof, 5dof, 7dof) in terms of usage").
+Meaning: stubs for quantities given per wheel are plural in every model: SlipAngles, WheelVelocities, TireForces<TireModel>, NormalForces, WheelSlips, CombinedSlips, AligningMoments<TireModel>. The st2dof names already follow this and do not change. Table: `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W043_renameTable_2026_12_05.md` section 1.
+Affects: W043.
+
+## D065 · 2026-12-05 11:05 ET · Sean Brennan  ← Q065 (A)
+"A: no stem; move st2dof files (Recommended)" (clicked choice; Sean 10:51: "My thoughts are to do all the renaming at once, so please scan the other folders also!").
+Meaning: topic folders (Controllers, Parameters, SpeedPlannerCodes, VD_Utilities) keep their file names. Model folders get the model's stem. The st2dof closed-loop files move from Controllers to st2dof_MATLAB / st2dof_Simulink with their names unchanged. All renames in one pass (W043).
+Affects: W043.
+
+## D066 · 2026-12-05 11:20 ET · Sean Brennan
+"The update table looks great. Let's formally document this by creating a markdown file in the documentation folder. As well because there are some callers that live outside of this folder. Officially create a deprecated folder that lives inside the functions folder. Throws a warning and points the user to the renamed value. In other words, we would keep the old functions only as bare bone rappers to point to the new functions and within the wrapper throw a warning at the user."
+Meaning: the rename table (version 2; MR1–MR3 at Claude's suggestions) is approved and becomes `Documents/Documentation_VDClass_Renames.md`. Every renamed function keeps its old name as a bare wrapper in `Functions/DEPRECATED/` (that folder already exists and is on the path through ProjectFolders 'Functions'): it warns, names the new function, and passes all inputs and outputs through, so callers outside VDClass (VDCore, student code, theses) keep working until they move. Moved files (same name) and renamed Simulink models get no wrapper.
+Affects: W043.

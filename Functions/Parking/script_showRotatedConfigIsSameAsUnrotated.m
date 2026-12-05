@@ -15,6 +15,11 @@ vehicleParameters.L = 2.700; % wheelbase in meters of a 2013 Prius, standard cla
 vehicleParameters.a =  vehicleParameters.L * 1187/3042;
 vehicleParameters.b =  vehicleParameters.L * 1855/3042;
 
+% REVISION HISTORY:
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_showRotatedConfigIsSameAsUnrotated
+%   % * Calls functions by their new names (W043, D066)
+
 %% Plot 20 degree curve
 % Set up inputs
 steering_amplitude_degrees = 20; % 2 degrees of steering amplitude for input sinewave
@@ -34,7 +39,7 @@ simulationTimes = (startTime:deltaT:endTime)';
 inputsVsTime = [simulationTimes steering_amplitude_radians*ones(length(simulationTimes(:,1)),1)]; % [times steering angles]
 
 % Call the function to just plot it up to 90 degrees
-fcn_VD_kinematicBicycleModelRK4(initialStates, deltaT, ...
+fcn_VD_kinematicBicycleRK4(initialStates, deltaT, ...
 	timeInterval, inputsVsTime, vehicleParameters, (figNum));
 
 sgtitle('Only the 20-degree turn', 'Interpreter','none');

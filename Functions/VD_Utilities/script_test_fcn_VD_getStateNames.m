@@ -8,6 +8,10 @@
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_getStateNames
 %   % * First write (VDCore W030)
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_getStateNames
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 %
@@ -79,7 +83,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 vehicleParameters = fcn_VD_getStudentVehicle(fullfile(pwd,'Data','vehicleParameters_2013ToyotaPriusFour.mat'), -1);
 [stateTrajectory, ~] = fcn_VD_st2dofRK4([0 0 0 0 0], 0.01, [0 0.1], [0 0; 1 0], vehicleParameters, 20, -1);
 assert(size(stateTrajectory,2)==length(fcn_VD_getStateNames("st2dof")));
-[stateTrajectory, ~] = fcn_VD_body2GlobalCoordinateRK4([0 0 0], 0.01, [0 0.1], [0 0; 1 0], struct('U',20), -1);
+[stateTrajectory, ~] = fcn_VD_body2GlobalCoordinatesRK4([0 0 0], 0.01, [0 0.1], [0 0; 1 0], struct('U',20), -1);
 assert(size(stateTrajectory,2)==length(fcn_VD_getStateNames("body2Global")));
 
 %% TEST case: case of the model name does not matter

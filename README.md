@@ -191,12 +191,12 @@ In all three, an answer that can be explained matters more than the last bit of 
 
 The design is in `Documents/Documentation_VDClass_ManeuverEnvelopes.md`; the demo is `script_demo_VD_maneuverEnvelopes.m` (under a second). The functions are in `Functions/ManeuverEnvelopes/`:
 
-* `fcn_VD_maneuverCapability`: the tightest turn at each speed (the smaller of the steering limit tan(δmax)/L and the friction limit μg/U²), and how fast the curvature can grow (steering rate / L). The steering rate is always an input: it depends on comfort settings and how the vehicle is built (D058).
-* `fcn_VD_maneuverPrimitives`: K steering commands that ramp, at the steering-rate limit, from the present angle to targets spread from full right to full left; all K at once, as an N x K matrix.
-* `fcn_VD_maneuverEnvelope`: all K maneuvers in one Runge-Kutta call (one column each, D044), in the vehicle's own frame; end poses, an outline of the swept area, and its area. 100 000 maneuvers take about half a second. Model "kinematicBicycle" (default) or "st2dof" (starting with no sideways velocity and no yaw rate, D044).
-* `fcn_VD_maneuverTransform`, `fcn_VD_maneuverEnvelopePlace`: move points between the vehicle's frame and the world; place an envelope at any pose without simulating again.
-* `fcn_VD_maneuverGrowObstacle`, `fcn_VD_maneuverBlocked`: grow an obstacle by the vehicle's size so the vehicle is one point (D041 to D043), then find which maneuvers it blocks (the inverse map).
-* `fcn_VD_maneuverPointOfNoReturn`: along a path toward an obstacle, the first pose from which neither braking nor steering can avoid it.
+* `fcn_VD_maneuverEnvelopesCapability`: the tightest turn at each speed (the smaller of the steering limit tan(δmax)/L and the friction limit μg/U²), and how fast the curvature can grow (steering rate / L). The steering rate is always an input: it depends on comfort settings and how the vehicle is built (D058).
+* `fcn_VD_maneuverEnvelopesPrimitives`: K steering commands that ramp, at the steering-rate limit, from the present angle to targets spread from full right to full left; all K at once, as an N x K matrix.
+* `fcn_VD_maneuverEnvelopesSimulate`: all K maneuvers in one Runge-Kutta call (one column each, D044), in the vehicle's own frame; end poses, an outline of the swept area, and its area. 100 000 maneuvers take about half a second. Model "kinematicBicycle" (default) or "st2dof" (starting with no sideways velocity and no yaw rate, D044).
+* `fcn_VD_maneuverEnvelopesTransform`, `fcn_VD_maneuverEnvelopesPlace`: move points between the vehicle's frame and the world; place an envelope at any pose without simulating again.
+* `fcn_VD_maneuverEnvelopesGrowObstacle`, `fcn_VD_maneuverEnvelopesBlocked`: grow an obstacle by the vehicle's size so the vehicle is one point (D041 to D043), then find which maneuvers it blocks (the inverse map).
+* `fcn_VD_maneuverEnvelopesPointOfNoReturn`: along a path toward an obstacle, the first pose from which neither braking nor steering can avoid it.
 
 ### 5. States from outside the model: the model as a digital twin
 

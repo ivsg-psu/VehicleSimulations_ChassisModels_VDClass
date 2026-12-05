@@ -113,7 +113,7 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 %
 % DEPENDENCIES:
 %
-%      fcn_VD_steeringFillTestCase, fcn_VD_kinematicBicycleModelRK4,
+%      fcn_VD_steeringFillTestCase, fcn_VD_kinematicBicycleRK4,
 %      fcn_VD_getStudentVehicle,
 %      Data/vehicleParameters_2013ToyotaPriusFour.mat (in the VDClass root)
 %
@@ -152,6 +152,10 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 %   %   clothoid easements (option EasementLength, default 7 m), so the
 %   %   steering does not have to jump where the bend starts. New field
 %   %   pathInfo.EasementLength. The other paths are unchanged.
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_fillStandardReferencePath
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 %
@@ -422,7 +426,7 @@ function [finalShift, stateHistory] = fcn_INTERNAL_laneChangeShift(amplitudeDegr
 % before and after) and returns the sideways (Y) position at the end.
 % fcn_VD_steeringFillTestCase case 1 is the single-period sine.
 steeringInputsVsTime = fcn_VD_steeringFillTestCase(1, {amplitudeDegrees, sinePeriod, sineStartTime}, simulationTimes, -1);
-stateHistory = fcn_VD_kinematicBicycleModelRK4([0 0 0], deltaT, timeInterval, ...
+stateHistory = fcn_VD_kinematicBicycleRK4([0 0 0], deltaT, timeInterval, ...
 	steeringInputsVsTime, kinematicParameters, -1);
 finalShift = stateHistory(end,2);
 end % Ends fcn_INTERNAL_laneChangeShift

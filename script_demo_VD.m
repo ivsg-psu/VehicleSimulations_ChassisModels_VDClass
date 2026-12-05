@@ -539,6 +539,10 @@
 % - README: "How a simulation works", with the two signal-flow diagrams
 %   % (Images/), and a design note for the demo menu
 %   % (Documents/Documentation_VDClass_DemoFlow.md).
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 % 2026_11_12 by Sean Brennan, sbrennan@psu.edu

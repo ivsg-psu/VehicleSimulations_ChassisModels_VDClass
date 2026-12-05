@@ -15,6 +15,10 @@
 % - In script_compare_dt2dof_MATvsSIM
 %   % * Added the MATLAB vs Simulink assert (fcn_VD_getTestTolerances);
 %   %   before, the script only plotted, so it could not fail (W037)
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_dt2dof_MATvsSIM
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 % - 2026_11_12 by Sean Brennan, sbrennan@psu.edu
@@ -179,7 +183,7 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 %
 % % Call the function
 % [stateTrajectory, t, steeringUsed] = ...
-% fcn_VD_kinematicBicycleModelRK4(initialStates, deltaT, ...
+% fcn_VD_kinematicBicycleRK4(initialStates, deltaT, ...
 % timeInterval, steeringAndTimeInputs, U, ([]));
 % 
 % % sgtitle(titleString, 'Interpreter','none');
@@ -230,7 +234,7 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 % 
 % % Call the function
 % [stateTrajectory, t, steeringUsed] = ...
-% fcn_VD_kinematicBicycleModelRK4(initialStates, deltaT, ...
+% fcn_VD_kinematicBicycleRK4(initialStates, deltaT, ...
 % timeInterval, steeringAndTimeInputs, U, (-1));
 % 
 % % sgtitle(titleString, 'Interpreter','none');
@@ -287,7 +291,7 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 % for ith_test = 1:Niterations
 % 	% Call the function
 % 	[stateTrajectory, t, steeringUsed] = ...
-% 		fcn_VD_kinematicBicycleModelRK4(initialStates, deltaT, ...
+% 		fcn_VD_kinematicBicycleRK4(initialStates, deltaT, ...
 % 		timeInterval, steeringAndTimeInputs, U, ([]));
 % end
 % slow_method = toc;
@@ -297,7 +301,7 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 % for ith_test = 1:Niterations
 % 	% Call the function
 % 	[stateTrajectory, t, steeringUsed] = ...
-% 		fcn_VD_kinematicBicycleModelRK4(initialStates, deltaT, ...
+% 		fcn_VD_kinematicBicycleRK4(initialStates, deltaT, ...
 % 		timeInterval, steeringAndTimeInputs, U, (-1));
 % end
 % fast_method = toc;

@@ -34,6 +34,10 @@
 %   % * Step 8, the last chance to avoid the cube at every speed, dry and
 %   %   wet (D059: "It illustrates how the toolset gives very practical
 %   %   answers.")
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_maneuverEnvelopes
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 %
@@ -55,7 +59,7 @@ maxSteeringAngle = 30*pi/180;                    % rad, road wheels
 maxSteeringRate = 30*pi/180;                     % rad/s (D020, D058)
 frictionCoefficient = fcn_VD_roadFrictionCoefficient('dry');
 
-capabilities = fcn_VD_maneuverCapability(vehicleParameters, speeds, MaxSteeringAngle=maxSteeringAngle, ...
+capabilities = fcn_VD_maneuverEnvelopesCapability(vehicleParameters, speeds, MaxSteeringAngle=maxSteeringAngle, ...
 	MaxSteeringRate=maxSteeringRate, FrictionCoefficient=frictionCoefficient, FigNum=1);
 fprintf(1, '\nStep 1: turning capability of the Prius (wheelbase %.2f m, mu = %.2f)\n', capabilities.Wheelbase, frictionCoefficient);
 fprintf(1, '   %8s %10s %12s %10s %12s %12s\n', 'U (m/s)', 'radius (m)', 'limited by', 'steer (deg)', 'time to it', 'lat. acc (g)');
@@ -75,10 +79,10 @@ horizon = 2;                                     % s
 deltaT = 0.01;                                   % s
 numberOfPrimitives = 21;
 
-capability = fcn_VD_maneuverCapability(vehicleParameters, speedDemo, MaxSteeringAngle=maxSteeringAngle, ...
+capability = fcn_VD_maneuverEnvelopesCapability(vehicleParameters, speedDemo, MaxSteeringAngle=maxSteeringAngle, ...
 	MaxSteeringRate=maxSteeringRate, FrictionCoefficient=frictionCoefficient);
 times = (0:deltaT:horizon)';
-steeringHistories = fcn_VD_maneuverPrimitives(capability, times, NumberOfPrimitives=numberOfPrimitives, FigNum=2);
+steeringHistories = fcn_VD_maneuverEnvelopesPrimitives(capability, times, NumberOfPrimitives=numberOfPrimitives, FigNum=2);
 fprintf(1, '\nStep 2: %d primitives at %.1f m/s, up to %.2f deg, reached in %.3f s\n', numberOfPrimitives, ...
 	speedDemo, capability.MaxUsableSteeringAngle*180/pi, capability.TimeToMaxCurvature);
 
@@ -93,11 +97,11 @@ fprintf(1, '\nStep 3: time for K maneuvers, %d time steps (this computer)\n', nu
 fprintf(1, '   %8s %16s %16s\n', 'K', 'one call (s)', 'tree loop (s)');
 for K = [10 1000 100000]
 	tic;
-	envelopeK = fcn_VD_maneuverEnvelope(capability, timesCoarse, ...
-		fcn_VD_maneuverPrimitives(capability, timesCoarse, NumberOfPrimitives=K, FigNum=-1), FigNum=-1);
+	envelopeK = fcn_VD_maneuverEnvelopesSimulate(capability, timesCoarse, ...
+		fcn_VD_maneuverEnvelopesPrimitives(capability, timesCoarse, NumberOfPrimitives=K, FigNum=-1), FigNum=-1);
 	vectorTime = toc;
 	if K <= 1000
-		[~, targetSteering] = fcn_VD_maneuverPrimitives(capability, timesCoarse, NumberOfPrimitives=K, Shape="constant", FigNum=-1);
+		[~, targetSteering] = fcn_VD_maneuverEnvelopesPrimitives(capability, timesCoarse, NumberOfPrimitives=K, Shape="constant", FigNum=-1);
 		tic;
 		fcn_VD_forwardReachabilityTreeRK4([0 0 0], 0.05, [0 horizon], targetSteering', treeVehicle, 1, -1);
 		fprintf(1, '   %8d %16.3f %16.3f\n', K, vectorTime, toc);
@@ -113,12 +117,12 @@ clear envelopeK
 %   - the same with a slow, comfortable steering rate (3 deg/s),
 %   - st2dof, starting with no sideways velocity and no yaw rate (the usual
 %     highway assumption, D044): the tires take time to build up yaw.
-envelope = fcn_VD_maneuverEnvelope(capability, times, steeringHistories, FigNum=4);
-capabilityComfort = fcn_VD_maneuverCapability(vehicleParameters, speedDemo, MaxSteeringRate=3*pi/180, ...
+envelope = fcn_VD_maneuverEnvelopesSimulate(capability, times, steeringHistories, FigNum=4);
+capabilityComfort = fcn_VD_maneuverEnvelopesCapability(vehicleParameters, speedDemo, MaxSteeringRate=3*pi/180, ...
 	FrictionCoefficient=frictionCoefficient);
-envelopeComfort = fcn_VD_maneuverEnvelope(capabilityComfort, times, fcn_VD_maneuverPrimitives(capabilityComfort, times, ...
+envelopeComfort = fcn_VD_maneuverEnvelopesSimulate(capabilityComfort, times, fcn_VD_maneuverEnvelopesPrimitives(capabilityComfort, times, ...
 	NumberOfPrimitives=numberOfPrimitives));
-envelopeSt2dof = fcn_VD_maneuverEnvelope(capability, times, steeringHistories, Model="st2dof", VehicleParameters=vehicleParameters);
+envelopeSt2dof = fcn_VD_maneuverEnvelopesSimulate(capability, times, steeringHistories, Model="st2dof", VehicleParameters=vehicleParameters);
 
 figEnvelopes = figure(41); clf(figEnvelopes);
 axesEnvelopes = axes(figEnvelopes);
@@ -149,19 +153,19 @@ figPlaced = figure(5); clf(figPlaced);
 axesPlaced = axes(figPlaced);
 plot(axesPlaced, bendRadius*sin(linspace(0,pi/2,100)), bendRadius*(1-cos(linspace(0,pi/2,100))), 'k-');
 for ith_pose = 1:size(bendPoses,1)
-	fcn_VD_maneuverEnvelopePlace(envelope, bendPoses(ith_pose,:), FigNum=5);
+	fcn_VD_maneuverEnvelopesPlace(envelope, bendPoses(ith_pose,:), FigNum=5);
 end
 title(axesPlaced, 'One envelope, placed at six poses along a bend');
 
 % Timing, without plotting: transform vs re-simulating from each pose
 tic;
 for ith_pose = 1:size(bendPoses,1)
-	fcn_VD_maneuverEnvelopePlace(envelope, bendPoses(ith_pose,:), FigNum=-1);
+	fcn_VD_maneuverEnvelopesPlace(envelope, bendPoses(ith_pose,:), FigNum=-1);
 end
 placeTime = toc;
 tic;
 for ith_pose = 1:size(bendPoses,1)
-	derivativeFunction = @(t, poses, steering) fcn_VD_derivativesKinematicBicycleModel(poses, steering, speedDemo, capability.Wheelbase, -1);
+	derivativeFunction = @(t, poses, steering) fcn_VD_kinematicBicycleDerivatives(poses, steering, speedDemo, capability.Wheelbase, -1);
 	fcn_VD_simulateRungeKutta(derivativeFunction, repmat(bendPoses(ith_pose,:)', 1, numberOfPrimitives), times, ...
 		Inputs=reshape(steeringHistories, numel(times), 1, numberOfPrimitives), MultipleRuns=true, FigNum=-1);
 end
@@ -175,12 +179,12 @@ fprintf(1, '\nStep 5: placing at %d poses: %.4f s by transform, %.4f s by re-sim
 % every maneuver is checked against it at once.
 % EDIT HERE: the vehicle's pose and the obstacle
 vehiclePose = bendPoses(3,:);
-parkedCarCenter = fcn_VD_maneuverTransform([30 -1.5], vehiclePose);    % 30 m ahead, 1.5 m right
-parkedCar = fcn_VD_maneuverTransform([-2.25 -0.9; 2.25 -0.9; 2.25 0.9; -2.25 0.9], [parkedCarCenter vehiclePose(3)]);
+parkedCarCenter = fcn_VD_maneuverEnvelopesTransform([30 -1.5], vehiclePose);    % 30 m ahead, 1.5 m right
+parkedCar = fcn_VD_maneuverEnvelopesTransform([-2.25 -0.9; 2.25 -0.9; 2.25 0.9; -2.25 0.9], [parkedCarCenter vehiclePose(3)]);
 
-parkedCarSeen = fcn_VD_maneuverTransform(parkedCar, vehiclePose, Direction="worldToVehicle");
-grownParkedCar = fcn_VD_maneuverGrowObstacle(parkedCarSeen, VehicleParameters=vehicleParameters);
-flagBlocked = fcn_VD_maneuverBlocked(envelope, grownParkedCar, FigNum=6);
+parkedCarSeen = fcn_VD_maneuverEnvelopesTransform(parkedCar, vehiclePose, Direction="worldToVehicle");
+grownParkedCar = fcn_VD_maneuverEnvelopesGrowObstacle(parkedCarSeen, VehicleParameters=vehicleParameters);
+flagBlocked = fcn_VD_maneuverEnvelopesBlocked(envelope, grownParkedCar, FigNum=6);
 fprintf(1, '\nStep 6: a parked car 30 m ahead, 1.5 m to the right: %d of %d maneuvers blocked\n', ...
 	sum(flagBlocked), numberOfPrimitives);
 fprintf(1, '   blocked targets (deg): %s\n', mat2str(round(steeringHistories(end, flagBlocked)*180/pi, 2)));
@@ -190,7 +194,7 @@ fprintf(1, '   blocked targets (deg): %s\n', mat2str(round(steeringHistories(end
 % vehicle can be treated as one point (D041 to D043): about 8 times wider
 % and 19 times longer, and not centered.
 cube = 0.127*[-1 -1; 1 -1; 1 1; -1 1];
-fcn_VD_maneuverGrowObstacle(cube, VehicleParameters=vehicleParameters, FigNum=71);
+fcn_VD_maneuverEnvelopesGrowObstacle(cube, VehicleParameters=vehicleParameters, FigNum=71);
 
 % Driving straight at the cube, 80 m ahead: from which point can neither
 % braking nor steering avoid it? Braking needs U^2/(2 mu g), which grows
@@ -205,15 +209,15 @@ timesLong = (0:0.01:3)';
 fprintf(1, '\nStep 7: points of no return, driving straight at the 10 in cube (stations from 80 m out)\n');
 fprintf(1, '   %8s %14s %14s %14s\n', 'U (m/s)', 'braking (m)', 'steering (m)', 'either (m)');
 for speedHere = [6 15 55*0.44704 30]
-	capabilityHere = fcn_VD_maneuverCapability(vehicleParameters, speedHere, FrictionCoefficient=frictionCoefficient);
-	envelopeHere = fcn_VD_maneuverEnvelope(capabilityHere, timesLong, ...
-		fcn_VD_maneuverPrimitives(capabilityHere, timesLong, NumberOfPrimitives=41), FigNum=-1);
+	capabilityHere = fcn_VD_maneuverEnvelopesCapability(vehicleParameters, speedHere, FrictionCoefficient=frictionCoefficient);
+	envelopeHere = fcn_VD_maneuverEnvelopesSimulate(capabilityHere, timesLong, ...
+		fcn_VD_maneuverEnvelopesPrimitives(capabilityHere, timesLong, NumberOfPrimitives=41), FigNum=-1);
 	if abs(speedHere - 55*0.44704) < 1E-9
 		figNumHere = 72;
 	else
 		figNumHere = -1;
 	end
-	noReturn = fcn_VD_maneuverPointOfNoReturn(envelopeHere, pathPoses, cubeAhead, ...
+	noReturn = fcn_VD_maneuverEnvelopesPointOfNoReturn(envelopeHere, pathPoses, cubeAhead, ...
 		FrictionCoefficient=frictionCoefficient, VehicleParameters=vehicleParameters, FigNum=figNumHere);
 	fprintf(1, '   %8.2f %14.2f %14.2f %14.2f   (%.1f m before the cube)\n', speedHere, noReturn.StationBraking, ...
 		noReturn.StationSteering, noReturn.StationEither, 80 - noReturn.StationEither);
@@ -234,7 +238,7 @@ surfaces = ["dry" "wet"];
 cubeFar = cube + [160 0];                          % far enough for braking from 36 m/s
 pathXFar = (0:0.1:159)';
 pathPosesFar = [pathXFar zeros(size(pathXFar)) zeros(size(pathXFar))];
-[~, growthPrius] = fcn_VD_maneuverGrowObstacle(cubeFar, VehicleParameters=vehicleParameters, FigNum=-1);
+[~, growthPrius] = fcn_VD_maneuverEnvelopesGrowObstacle(cubeFar, VehicleParameters=vehicleParameters, FigNum=-1);
 nearFace = 160 - 0.127;
 gapBraking = nan(numel(surfaces), numel(speedsLastChance));
 gapSteering = nan(numel(surfaces), numel(speedsLastChance));
@@ -243,10 +247,10 @@ for ith_surface = 1:numel(surfaces)
 	muHere = fcn_VD_roadFrictionCoefficient(surfaces(ith_surface));
 	for ith_speed = 1:numel(speedsLastChance)
 		speedHere = speedsLastChance(ith_speed);
-		capabilityHere = fcn_VD_maneuverCapability(vehicleParameters, speedHere, FrictionCoefficient=muHere, FigNum=-1);
-		envelopeHere = fcn_VD_maneuverEnvelope(capabilityHere, timesLong, ...
-			fcn_VD_maneuverPrimitives(capabilityHere, timesLong, NumberOfPrimitives=41, FigNum=-1), FigNum=-1);
-		noReturn = fcn_VD_maneuverPointOfNoReturn(envelopeHere, pathPosesFar, cubeFar, ...
+		capabilityHere = fcn_VD_maneuverEnvelopesCapability(vehicleParameters, speedHere, FrictionCoefficient=muHere, FigNum=-1);
+		envelopeHere = fcn_VD_maneuverEnvelopesSimulate(capabilityHere, timesLong, ...
+			fcn_VD_maneuverEnvelopesPrimitives(capabilityHere, timesLong, NumberOfPrimitives=41, FigNum=-1), FigNum=-1);
+		noReturn = fcn_VD_maneuverEnvelopesPointOfNoReturn(envelopeHere, pathPosesFar, cubeFar, ...
 			FrictionCoefficient=muHere, VehicleParameters=vehicleParameters, FigNum=-1);
 		% Gap from the front bumper to the cube at the point of no return
 		gapBraking(ith_surface, ith_speed) = nearFace - noReturn.StationBraking - growthPrius.CGToFrontBumper;
@@ -292,5 +296,5 @@ end
 % * Comfort: lower maxSteeringRate in step 1 (D058) and watch the envelope
 %   in step 4 shrink and the point of no return in step 7 move out.
 % * A wet road: frictionCoefficient = fcn_VD_roadFrictionCoefficient('wet').
-% * A moving obstacle: in fcn_VD_maneuverBlocked, give one grown box per
+% * A moving obstacle: in fcn_VD_maneuverEnvelopesBlocked, give one grown box per
 %   time row (its TO-DO).

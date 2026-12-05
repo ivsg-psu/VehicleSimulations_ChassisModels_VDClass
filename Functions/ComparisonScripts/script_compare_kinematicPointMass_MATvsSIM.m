@@ -21,6 +21,10 @@
 %   % * Fixed undefined t (now tMATLAB) in the error plots (W037)
 %   % * Fixed the label of the steering-error plot (said Y-error)
 %   % * Added the MATLAB vs Simulink assert (fcn_VD_getTestTolerances)
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_kinematicPointMass_MATvsSIM
+%   % * Calls functions by their new names (W043, D066)
 
 
 % TO-DO:
@@ -76,12 +80,12 @@ parameters.U = 20;  % U is forward velocity of vehicle in longitudinal direction
 
 % Call the MATLAB RK4 function
 [stateTrajectoryMATLAB, tMATLAB, steeringUsedMATLAB] = ...
-fcn_VD_kinematicPointMassModelRK4(initialStates, deltaT, ...
+fcn_VD_kinematicPointMassRK4(initialStates, deltaT, ...
 timeInterval, steeringAndTimeInputs, parameters, (-1));
 
 % Call the Simulink runing RK4 solver
 [stateTrajectorySimulink, tSimulink, steeringUsedSimulink] = ...
-fcn_VD_kinematicPointMassModelSimulink(initialStates, deltaT, ...
+fcn_VD_kinematicPointMassSimulink(initialStates, deltaT, ...
 timeInterval, steeringAndTimeInputs, parameters, (-1));
 sgtitle(titleString, 'Interpreter','none');
 
@@ -201,7 +205,7 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 % 
 % % Call the function
 % [stateTrajectory, t, steeringUsed] = ...
-% fcn_VD_kinematicPointMassModelRK4(initialStates, deltaT, ...
+% fcn_VD_kinematicPointMassRK4(initialStates, deltaT, ...
 % timeInterval, steeringAndTimeInputs, parameters, ([]));
 % 
 % % sgtitle(titleString, 'Interpreter','none');
@@ -251,7 +255,7 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 % 
 % % Call the function
 % [stateTrajectory, t, steeringUsed] = ...
-% fcn_VD_kinematicPointMassModelRK4(initialStates, deltaT, ...
+% fcn_VD_kinematicPointMassRK4(initialStates, deltaT, ...
 % timeInterval, steeringAndTimeInputs, parameters, (-1));
 % 
 % % sgtitle(titleString, 'Interpreter','none');
@@ -307,7 +311,7 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 % for ith_test = 1:Niterations
 % 	% Call the function
 % 	[stateTrajectory, t, steeringUsed] = ...
-% 		fcn_VD_kinematicPointMassModelRK4(initialStates, deltaT, ...
+% 		fcn_VD_kinematicPointMassRK4(initialStates, deltaT, ...
 % 		timeInterval, steeringAndTimeInputs, parameters, ([]));
 % end
 % slow_method = toc;
@@ -317,7 +321,7 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 % for ith_test = 1:Niterations
 % 	% Call the function
 % 	[stateTrajectory, t, steeringUsed] = ...
-% 		fcn_VD_kinematicPointMassModelRK4(initialStates, deltaT, ...
+% 		fcn_VD_kinematicPointMassRK4(initialStates, deltaT, ...
 % 		timeInterval, steeringAndTimeInputs, parameters, (-1));
 % end
 % fast_method = toc;

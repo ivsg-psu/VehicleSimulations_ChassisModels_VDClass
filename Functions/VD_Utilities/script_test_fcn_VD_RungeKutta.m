@@ -5,6 +5,10 @@
 %
 % 2026_01_31 by Sean Brennan, sbrennan@psu.edu
 % - wrote the code originally, using breakDataIntoLaps as starter
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_RungeKutta
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 %
@@ -51,7 +55,7 @@ timeInterval = 0.1; % Define the time interval for the simulation
 initialStates = [0 0 0]'; % [X Y phi] in [m],[m],[rad]
 
 % Call the function
-[finalTime, finalStates] = fcn_VD_RungeKutta(@(t,y) fcn_VD_derivativesKinematicPointMassModel(y,inputOmega, U, -1), ...
+[finalTime, finalStates] = fcn_VD_RungeKutta(@(t,y) fcn_VD_kinematicPointMassDerivatives(y,inputOmega, U, -1), ...
                                       initialStates, initialTime, ...
                                       timeInterval, (figNum));
 
@@ -130,7 +134,7 @@ timeInterval = 0.1; % Define the time interval for the simulation
 initialStates = [0 0 0]'; % [X Y phi] in [m],[m],[rad]
 
 % Call the function
-[finalTime, finalStates] = fcn_VD_RungeKutta(@(t,y) fcn_VD_derivativesKinematicPointMassModel(y,inputOmega, U, -1), ...
+[finalTime, finalStates] = fcn_VD_RungeKutta(@(t,y) fcn_VD_kinematicPointMassDerivatives(y,inputOmega, U, -1), ...
                                       initialStates, initialTime, ...
                                       timeInterval, ([]));
 
@@ -169,7 +173,7 @@ timeInterval = 0.1; % Define the time interval for the simulation
 initialStates = [0 0 0]'; % [X Y phi] in [m],[m],[rad]
 
 % Call the function
-[finalTime, finalStates] = fcn_VD_RungeKutta(@(t,y) fcn_VD_derivativesKinematicPointMassModel(y,inputOmega, U, -1), ...
+[finalTime, finalStates] = fcn_VD_RungeKutta(@(t,y) fcn_VD_kinematicPointMassDerivatives(y,inputOmega, U, -1), ...
                                       initialStates, initialTime, ...
                                       timeInterval, (-1));
 
@@ -214,7 +218,7 @@ Niterations = 500;
 tic;
 for ith_test = 1:Niterations
 	% Call the function
-	[finalTime, finalStates] = fcn_VD_RungeKutta(@(t,y) fcn_VD_derivativesKinematicPointMassModel(y,inputOmega, U, -1), ...
+	[finalTime, finalStates] = fcn_VD_RungeKutta(@(t,y) fcn_VD_kinematicPointMassDerivatives(y,inputOmega, U, -1), ...
 		initialStates, initialTime, ...
 		timeInterval, ([]));
 end
@@ -224,7 +228,7 @@ slow_method = toc;
 tic;
 for ith_test = 1:Niterations
 	% Call the function
-	[finalTime, finalStates] = fcn_VD_RungeKutta(@(t,y) fcn_VD_derivativesKinematicPointMassModel(y,inputOmega, U, -1), ...
+	[finalTime, finalStates] = fcn_VD_RungeKutta(@(t,y) fcn_VD_kinematicPointMassDerivatives(y,inputOmega, U, -1), ...
 		initialStates, initialTime, ...
 		timeInterval, (-1));
 end

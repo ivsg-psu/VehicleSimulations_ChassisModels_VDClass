@@ -30,6 +30,11 @@ function acceleration = fcn_VD_dt7dofForceEquation(wheel_force,wheel_torque,...
 % Questions or comments? szm888@psu.edu
 %
 
+% REVISION HISTORY:
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofForceEquation
+%   % * Calls functions by their new names (W043, D066)
+
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
 
@@ -73,7 +78,7 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 g = 9.81; % [m/s^2]
-body_force = fcn_VD_dtWheel2BodyCoordinates(wheel_force,steering_angle); % find body forces
+body_force = fcn_VD_dt7dofWheel2BodyCoordinates(wheel_force,steering_angle); % find body forces
 % Force and torque balance on the vehicle body
 ax = sum(body_force(:,1))/vehicle.m-g*cos(road_properties.bank_angle)*sin(road_properties.grade); % longitudinal acceleration
 ay = sum(body_force(:,2))/vehicle.m+g*sin(road_properties.bank_angle); % lateral acceleration

@@ -104,6 +104,10 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofSimulink(initialState
 %   % * Calls fcn_VD_setSimulinkFileFolders before the run, so Simulink's
 %   %   working files (.slxc, slprj) go to a scratch folder, not the
 %   %   repository (W035, D034).
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofSimulink
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 % - 2026_11_12 by Sean Brennan, sbrennan@psu.edu
