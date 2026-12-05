@@ -9,6 +9,10 @@
 % - In script_test_fcn_VD_st5dofRK4
 %   % * First write (W036). Each section makes its own inputs, so it
 %   %   passes when run alone.
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofRK4
+%   % * Test 20007 and a bad call for SteeringController (W045).
 
 % TO-DO:
 %
@@ -187,7 +191,8 @@ badCalls = { ...
 	@() fcn_VD_st5dofRK4([20 0 0 0 0 0], 0, [0 1], [0 0 0; 1 0 0], vehicleParameters); ...       % zero step
 	@() fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [1 0], [0 0 0; 1 0 0], vehicleParameters); ...    % end before start
 	@() fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0; 1 0], vehicleParameters); ...        % 2 input columns
-	@() fcn_VD_st5dofRK4([0.1 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters)};      % below StopSpeed
+	@() fcn_VD_st5dofRK4([0.1 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters); ...   % below StopSpeed
+	@() fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters, SteeringController=struct('Type','lookAheadP'))}; % controller without path
 for ith_call = 1:numel(badCalls)
 	didError = false;
 	try
@@ -197,6 +202,48 @@ for ith_call = 1:numel(badCalls)
 	end
 	assert(didError, 'Bad call %d did not error.', ith_call);
 end
+
+%% TEST case: closed-loop steering (SteeringController) changes lanes
+figNum = 20007;
+titleString = sprintf('TEST case: closed-loop lane change, st5dof');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% A steering controller follows a one-lane change at 55 mph (W045): with
+% no braking, and with firm braking from where the lane change starts,
+% the car ends one lane over; it matches st2dof's closed loop when not
+% braking (small steering, so the brush tires act like linear tires).
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+vehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="st5dof");
+vehicle.AeroDragFactor = 0; vehicle.RollingResistanceCoefficient = 0;
+U0 = 55*0.44704;
+lanePath = fcn_VD_fillStandardReferencePath('laneChange', LaneChangeLength=60, FigNum=-1);
+controllerParameters = struct('LookAheadDistance', 5, 'ProportionalGain', 0.05, 'HeadingGain', 0.5, 'MaxSteeringAngle', 30*pi/180);
+laneController = struct('Type', 'stateFeedback', 'ReferencePath', lanePath, 'Parameters', controllerParameters);
+st2dofStates = fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], 0.01, [0 7], 'stateFeedback', ...
+	lanePath, controllerParameters, vehicleParameters, U0, FigNum=-1);
+[st5dofStates, t, ~, results] = fcn_VD_st5dofRK4([U0 0 0 0 0 0], 0.01, [0 7], [0 0 0; 7 0 0], vehicle, ...
+	FrictionCoefficient=1.0, SteeringController=laneController, FigNum=-1);
+pathMiss = max(abs(st2dofStates(:,4) - st5dofStates(:,7)));
+fprintf(1,'   no braking: ends %.3f m left (st2dof %.3f m); largest Y difference %.3f m; speed %.2f -> %.2f m/s\n', ...
+	st5dofStates(end,7), st2dofStates(end,4), pathMiss, U0, st5dofStates(end,1));
+assert(isequal(size(results.LateralOffset), [numel(t) 1]));
+assert(abs(st5dofStates(end,7) - 12*0.3048) < 0.05);
+% Measured 2026-12-04: 0.069 m. Not zero: the brush tires are not quite
+% linear at 1 to 2 deg of steering, and in st5dof the speed is a state
+% (st2dof holds it fixed). Limit: 3% of a lane.
+assert(pathMiss < 0.03*12*0.3048);
+
+times = (0:0.01:8)';
+brakeOn = -2500*(times >= 50/U0);
+[brakingStates, ~, ~, brakingResults] = fcn_VD_st5dofRK4([U0 0 0 0 0 0], 0.01, times([1 end])', [times zeros(size(times)) brakeOn], ...
+	vehicleParameters, FrictionCoefficient=0.75, SteeringController=laneController, FigNum=-1);
+fprintf(1,'   braking 2500 N-m: ends %.3f m left, %s after %.1f m\n', brakingStates(end,7), brakingResults.EndReason, brakingResults.StopDistance);
+assert(brakingResults.FlagStopped);
+% Measured 2026-12-04: 3.42 m (dt7dof, same case: 3.66 m). The car stops
+% right where the lane change ends (X near 100 m), still finishing it; why
+% st5dof ends 0.24 m short of dt7dof is not yet worked out (W045). The
+% test asks only that it gets most of the way over.
+assert(brakingStates(end,7) > 0.9*12*0.3048);
 
 
 %% Fast Mode Tests

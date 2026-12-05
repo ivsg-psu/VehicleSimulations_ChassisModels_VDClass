@@ -414,8 +414,9 @@ Vehicle parameters come from `Functions/Parameters/` (for example `fcn_VD_getStu
 * Load transfer uses the previous step's acceleration, as in the older models; the derivative functions take it as an input, with no global variables.
 * Changes from the older models: a locked wheel's slip is held at -0.99 (at -1 the tire equations divide by zero); a wheel cannot carry less than zero load (it lifts); optional aerodynamic drag and rolling resistance. The tests check that the new derivatives give the older models' numbers exactly when these do not act.
 * A run ends when the forward speed falls below `StopSpeed`, as "stopped" or, if the car is still sliding sideways, "spun out" (`results.EndReason`).
+* Steering can be open loop (given over time in the inputs) or closed loop: with the option `SteeringController` (a controller name from `fcn_VD_steeringController`, its parameters, and a reference path), a driver controller steers toward the path once per time step, seeing the vehicle's present speed, while the inputs still give the wheel torques (W045, D063).
 
-The script `script_demo_VD_brakeAndSwerve.m` (repo root) shows stopping distance against brake torque, where the linear st2dof model stops agreeing with the brush-tire models, a lane change while braking (locked wheels cannot steer), and braking on split friction.
+The script `script_demo_VD_brakeAndSwerve.m` (repo root) shows stopping distance against brake torque, where the linear st2dof model stops agreeing with the brush-tire models (one sine of steering, open loop: the same input to every model), a closed-loop lane change while braking (locked wheels cannot steer), and braking on split friction. What each step shows and why it is built that way: `Documents/Documentation_VDClass_DemoBrakeAndSwerve.md`.
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 

@@ -12,6 +12,7 @@
 
 ## Git
 - **Git mode: owner commits** (D025, Sean 2026-12-03 11:14: "(A) for now")   <!-- "branch mode" (default: Claude commits and pushes only claude/… branches; the repo owner merges into main) or "owner commits" (opt-out: Claude never commits). The two modes differ in .claude/settings.json; .claude/settings.owner-commits.json is the kit's copy of the "owner commits" version. add_kit_to_repo.ps1 -GitMode owner already used it; to switch to owner commits later, the repo owner copies it over settings.json. Details: skill git-workflow. -->
+- Commit requests (L002; Sean 2026-12-05 10:43: "commit requests should include a copy/paste box available within the chat interface, where the first line is the commit summary. Sean will cut/paste the first line into the commit details, so only one copy/paste is needed out of Claude"): every time Claude asks Sean to commit, the whole message goes in ONE code block in the chat, summary line first, then the description, ending with the Co-Authored-By line. The file list to tick goes outside the block. The file in the commits folder is kept as well.
 - File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). (GitHub warns at 50 MB and refuses 100 MB.) `LargeData/` is backed up by the repo owner, by hand: <where>; Claude reminds them after major data changes and weekly.
 
 ## Purpose
@@ -49,3 +50,4 @@ VDClass is the lowest level of vehicle simulation, and its signals run both ways
 
 ## Gotchas
 - <one line each, with its L- or D-ID>
+- Time slips (L008, Sean 2026-12-05 09:32): a time written less than 5 minutes off the clock is fixed without reporting it. A slip of 5 minutes or more, or one that puts messages or entries out of order, is still reported. Why: the times let Sean see when messages were posted after a long absence and point back to a message; for that, being exact to the minute does not matter, as long as the order is right. The clock is still read before writing any time (L001).

@@ -7,17 +7,22 @@
 %   1. Parameters   where the brush-tire numbers come from
 %   2. Braking      stopping distance vs brake torque, both models and the
 %                   textbook U^2/(2 mu g)
-%   3. Swerving     a lane-change steer at three sizes: the linear st2dof
-%                   model against the brush-tire models, which saturate
-%   4. Both         a swerve with and without hard braking, dry and wet:
-%                   braking uses up the grip that steering needs
+%   3. Swerving     one sine of steering, open loop, at three sizes: the
+%                   linear st2dof model against the brush-tire models,
+%                   which saturate (not a lane change: see the step)
+%   4. Both         a closed-loop lane change with and without hard
+%                   braking, dry and wet: braking uses up the grip that
+%                   steering needs, and locked wheels cannot steer
+%
+% What each step shows, and why it is built that way:
+% Documents/Documentation_VDClass_DemoBrakeAndSwerve.md
 %   5. Split mu     braking with the left wheels on dry road and the right
 %                   on ice (only the double-track model can show this)
 %   6. Make it yours
 %
 % Run script_demo_VD first (once per MATLAB session): it installs the
-% libraries this repo needs and puts the functions on the path. Every run
-% here takes well under a second.
+% libraries this repo needs and puts the functions on the path. The whole
+% demo takes about 10 s (most of it the closed-loop runs of step 4).
 
 % REVISION HISTORY:
 %
@@ -25,6 +30,13 @@
 % - In script_demo_VD_brakeAndSwerve
 %   % * First write (W036, D047): the st5dof and dt7dof wrappers
 %   %   (fcn_VD_st5dofRK4, fcn_VD_dt7dofRK4) on braking and swerving.
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_brakeAndSwerve
+%   % * Step 3 relabeled: one sine of steering, open loop, not a lane
+%   %   change (Sean 21:23: its "lane changes" ended 1.7, 5 and 10 m over).
+%   % * Step 4 made closed loop (W045, D063 <- Q063 A): a steering
+%   %   controller follows a one-lane change while braking.
 
 % TO-DO:
 %
@@ -96,21 +108,31 @@ xlabel(brakingAxes, 'Total brake torque (N-m)'); ylabel(brakingAxes, 'Stopping d
 title(brakingAxes, sprintf('Step 2: stopping from %.0f mph, dry road', speedStart/0.44704));
 legend(brakingAxes, 'Location', 'best');
 
-%% 3. Swerving: when does the linear model stop being right?
-% One sine of steering (a lane change) at three sizes, no braking. For a
-% small steer all three models agree: the brush tire starts out with the
-% same cornering stiffness as the linear tire. For a larger steer the
-% brush tires start to saturate and the vehicle moves less than the
-% linear model says.
+%% 3. Swerving open loop: when does the linear model stop being right?
+% One sine of steering at three sizes, no braking, given to all three
+% models. This is OPEN LOOP: the steering is fixed ahead of time and
+% nobody corrects it, which is exactly what a fair comparison of models
+% needs (the same input to each). For a small steer all three models
+% agree: the brush tire starts out with the same cornering stiffness as
+% the linear tire. For a larger steer the brush tires start to saturate
+% and the vehicle moves less than the linear model says.
+%
+% Note: these are NOT lane changes. Nothing chose the steering sizes to
+% move the car one lane (3.66 m), so the car ends wherever that steering
+% takes it: about 1.7, 5 and 10 m over. A fixed (open-loop) steering
+% command also cannot adjust when the speed, the road or the vehicle
+% changes. To change lanes, a driver must steer toward the lane: that is
+% closed loop, step 4. (Documents/Documentation_VDClass_DemoBrakeAndSwerve.md.)
 % EDIT HERE: the steering sizes (degrees at the road wheel) and period
 steeringSizesDeg = [0.5 1.5 3];
 steeringPeriod = 3;                            % s
 swerveTimes = (0:0.01:6)';
+laneWidth = 12*0.3048;                         % one lane, 12 ft, in m
 
 figSwerve = figure(3); clf(figSwerve);
 swerveTiles = tiledlayout(figSwerve, 1, numel(steeringSizesDeg), 'TileSpacing', 'compact');
-title(swerveTiles, sprintf('Step 3: lane-change steer at %.0f mph, dry road', speedStart/0.44704));
-fprintf(1, '\nStep 3: sideways move after one sine of steering (no braking)\n');
+title(swerveTiles, sprintf('Step 3: one sine of steering, open loop, at %.0f mph, dry road (not a lane change)', speedStart/0.44704));
+fprintf(1, '\nStep 3: sideways move after one sine of steering (open loop, no braking; one lane is %.2f m)\n', laneWidth);
 fprintf(1, '   %10s %12s %12s %12s\n', 'steer (deg)', 'st2dof (m)', 'st5dof (m)', 'dt7dof (m)');
 for ith_size = 1:numel(steeringSizesDeg)
 	steering = fcn_VD_steeringFillTestCase(1, {steeringSizesDeg(ith_size), steeringPeriod, 0.5}, swerveTimes, -1);
@@ -126,47 +148,74 @@ for ith_size = 1:numel(steeringSizesDeg)
 	plot(swerveAxes, linearStates(:,3), linearStates(:,4), 'k-', 'LineWidth', 1.5, 'DisplayName', 'st2dof (linear)');
 	plot(swerveAxes, singleStates(:,6), singleStates(:,7), 'b--', 'LineWidth', 1.5, 'DisplayName', 'st5dof');
 	plot(swerveAxes, doubleStates(:,8), doubleStates(:,9), 'r:', 'LineWidth', 2, 'DisplayName', 'dt7dof');
+	yline(swerveAxes, laneWidth, 'k-.', 'one lane', 'HandleVisibility', 'off');
 	xlabel(swerveAxes, 'X (m)'); ylabel(swerveAxes, 'Y (m)');
 	title(swerveAxes, sprintf('%.1f deg', steeringSizesDeg(ith_size)));
 	if 1==ith_size
-		legend(swerveAxes, 'Location', 'northwest');
+		legend(swerveAxes, 'Location', 'southeast');
 	end
 end
 
-%% 4. Both: a swerve while braking
-% The same 1.5-degree lane change, with the brakes applied at the same
-% moment: not at all, firmly (below lock-up on a dry road), and hard
-% enough to lock the wheels. A tire has only so much grip (the friction
-% circle): what braking uses, steering cannot, and a locked wheel cannot
-% steer at all, which is why cars have ABS. On a wet road the firm brake
+%% 4. Both, closed loop: a lane change while braking
+% Now a driver STEERS TOWARD the lane: a steering controller
+% (fcn_VD_steeringController, 'stateFeedback') follows a one-lane change
+% from fcn_VD_fillStandardReferencePath, once per time step, from where
+% the car really is. This is CLOSED LOOP: when braking slows the car, the
+% controller sees it and changes the steering, so the car still ends one
+% lane over, as long as the tires have grip to spare.
+%
+% The brakes come on where the lane change starts: not at all, firmly
+% (below lock-up on a dry road), and hard enough to lock the wheels. A
+% tire has only so much grip (the friction circle): what braking uses,
+% steering cannot, and a locked wheel cannot steer at all. With locked
+% wheels the car slides straight on, whatever the driver does with the
+% steering wheel, which is why cars have ABS. On a wet road the firm brake
 % already locks the wheels.
-% EDIT HERE: the steer, the brake torques (N-m, all four wheels), the roads
-swerveSizeDeg = 1.5;
+% EDIT HERE: the lane change, the controller, the brake torques (N-m, all
+% four wheels), the roads
+laneChangeLength = 50;                         % m, from X = 50 m to X = 100 m
+laneController = struct('Type', 'stateFeedback', 'Parameters', struct( ...
+	'LookAheadDistance', 5, 'ProportionalGain', 0.05, 'HeadingGain', 0.5, 'MaxSteeringAngle', 30*pi/180));
 swerveBrakeTorques = [0 2500 6000];
 roadCases = struct('Name', {'dry', 'wet'}, 'Mu', {muDry, muWet});
 
-steering = fcn_VD_steeringFillTestCase(1, {swerveSizeDeg, steeringPeriod, 0.5}, swerveTimes, -1);
+[lanePath, lanePathInfo] = fcn_VD_fillStandardReferencePath('laneChange', LaneChangeLength=laneChangeLength, FigNum=-1);
+laneController.ReferencePath = lanePath;
+laneTimes = (0:0.01:8)';
+brakeStartTime = 50/speedStart;                % s: the lane change starts 50 m ahead
+
 figBoth = figure(4); clf(figBoth);
 bothTiles = tiledlayout(figBoth, 1, numel(roadCases), 'TileSpacing', 'compact');
-title(bothTiles, sprintf('Step 4: a %.1f-degree lane change at %.0f mph while braking (dt7dof)', swerveSizeDeg, speedStart/0.44704));
-fprintf(1, '\nStep 4: a %.1f-degree lane change at %.0f mph while braking, dt7dof\n', swerveSizeDeg, speedStart/0.44704);
-fprintf(1, '   %6s %14s %16s %16s\n', 'road', 'brake (N-m)', 'ends left (m)', 'stopped in (m)');
+title(bothTiles, sprintf('Step 4: closed-loop lane change (%.2f m) at %.0f mph while braking (dt7dof)', ...
+	lanePathInfo.LaneWidth, speedStart/0.44704));
+fprintf(1, '\nStep 4: closed-loop lane change of %.2f m in %.0f m at %.0f mph while braking, dt7dof\n', ...
+	lanePathInfo.LaneWidth, laneChangeLength, speedStart/0.44704);
+fprintf(1, '   %6s %12s %14s %18s %14s %16s\n', 'road', 'brake (N-m)', 'ends left (m)', 'farthest off (m)', 'wheels lock?', 'stopped in (m)');
 brakeColors = {'b', [0.85 0.5 0], 'r'};
 for ith_road = 1:numel(roadCases)
 	bothAxes = nexttile(bothTiles);
 	hold(bothAxes, 'on'); grid(bothAxes, 'on');
+	plot(bothAxes, lanePath(:,1), lanePath(:,2), 'k--', 'LineWidth', 1, 'DisplayName', 'lane to follow');
 	for ith_brake = 1:numel(swerveBrakeTorques)
-		brakeOn = -swerveBrakeTorques(ith_brake)*(swerveTimes >= 0.5);
-		[swerveStates, ~, ~, swerveResults] = fcn_VD_dt7dofRK4([speedStart 0 0 0 0 0], 0.01, swerveTimes([1 end])', ...
-			[steering brakeOn], vehicleParameters, FrictionCoefficient=roadCases(ith_road).Mu, FigNum=-1);
-		plot(bothAxes, swerveStates(:,8), swerveStates(:,9), '-', 'Color', brakeColors{ith_brake}, 'LineWidth', 1.5, ...
+		brakeOn = -swerveBrakeTorques(ith_brake)*(laneTimes >= brakeStartTime);
+		% The steering column (zeros) is ignored: the controller steers
+		[laneStates, ~, ~, laneResults] = fcn_VD_dt7dofRK4([speedStart 0 0 0 0 0], 0.01, laneTimes([1 end])', ...
+			[laneTimes zeros(size(laneTimes)) brakeOn], vehicleParameters, FrictionCoefficient=roadCases(ith_road).Mu, ...
+			SteeringController=laneController, FigNum=-1);
+		% How far the CG got from the lane, and whether any wheel locked
+		cgOffsets = nan(size(laneStates,1),1);
+		for ith_row = 1:size(laneStates,1)
+			cgOffsets(ith_row) = fcn_VD_pathLateralOffset(laneStates(ith_row,8:9), lanePath, FigNum=-1);
+		end
+		flagLocked = any(laneStates(:,4:7)==0, 'all');
+		plot(bothAxes, laneStates(:,8), laneStates(:,9), '-', 'Color', brakeColors{ith_brake}, 'LineWidth', 1.5, ...
 			'DisplayName', sprintf('brake %.0f N-m', swerveBrakeTorques(ith_brake)));
-		fprintf(1, '   %6s %14.0f %16.2f %16.1f\n', roadCases(ith_road).Name, swerveBrakeTorques(ith_brake), ...
-			swerveStates(end,9), swerveResults.StopDistance);
+		fprintf(1, '   %6s %12.0f %14.2f %18.2f %14s %16.1f\n', roadCases(ith_road).Name, swerveBrakeTorques(ith_brake), ...
+			laneStates(end,9), max(abs(cgOffsets)), string(flagLocked), laneResults.StopDistance);
 	end
 	xlabel(bothAxes, 'X (m)'); ylabel(bothAxes, 'Y (m)');
 	title(bothAxes, sprintf('%s road, \\mu = %.2f', roadCases(ith_road).Name, roadCases(ith_road).Mu));
-	legend(bothAxes, 'Location', 'northwest');
+	legend(bothAxes, 'Location', 'southeast');
 end
 
 %% 5. Split mu: left wheels on dry road, right wheels on ice
@@ -200,4 +249,7 @@ title(splitAxes, 'Step 5: braking with the left wheels on dry road, the right on
 %   [t steer torqueFL torqueFR torqueRL torqueRR] for fcn_VD_dt7dofRK4
 %   (try braking only the left wheels).
 % * Grade and BankAngle (radians) tilt the road.
+% * Step 4: try another controller ('lookAheadP' with LookAheadDistance 10
+%   and ProportionalGain 0.05), a shorter lane change (40 m), or a brake
+%   torque between 2500 and 6000 N-m: where does the lane change fail?
 fprintf(1, '\nDone: see figures 2 to 5.\n');

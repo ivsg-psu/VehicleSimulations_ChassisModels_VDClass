@@ -329,3 +329,18 @@ Affects: W040, W042, W033, D029.
 "Yes, 2 separate commits - to clarify"
 Meaning: today's work goes in as two commits, split by whole files: (1) brush-tire models, parameters, B001, brake-and-swerve demo, CG height, HW4 removal, steering-controller demo, CLAUDE.md; (2) maneuver envelopes (W040) plus README, decisions and work queue. Two commit notes, numbered 1of2 and 2of2 (an exception to "one pending note per repo", for this pair only).
 Affects: W036, W040.
+
+## D061 · 2026-12-04 21:11 ET · Sean Brennan  ← Q061 (B)
+"B: maneuverEnvelopes" (asked first, 21:11: "If we use maneuverEnvelopes, will we hit file length error issues for the script_test_(names)?"; answer: no, longest 51 of MATLAB's 63 characters).
+Meaning: the folder stays `Functions/ManeuverEnvelopes/`; its files are renamed to start with `fcn_VD_maneuverEnvelopes`. Proposed names (Claude, 21:12; Sean may change any before the rename): Capability, Primitives, Transform, Place (was EnvelopePlace), GrowObstacle, Blocked, PointOfNoReturn, and Simulate for the old `fcn_VD_maneuverEnvelope` (a verb, so it is not one "s" away from the stem). Same for each test script. Done in W043, after Sean confirms commit 2 (`476d58a`) works; callers listed first.
+Affects: W043, W040, W042.
+
+## D062 · 2026-12-04 21:15 ET · Sean Brennan  ← Q062 (B)
+"Yes, ran the bootstrap loader to test. So expecting change 2. Change 1 came from running demo_script_ that apparently had this load/save (yet another reason the menu system for showing demos needs to be built now, and now has highest priority). I'll remove these changes via GitHub."
+Meaning: the installer change came from Sean's bootstrap test, and the .mat change from a demo run (found by Claude 21:16: `script_demo_VD.m` calls `fcn_VD_getStudentVehicle` with a figure number, whose menu saves over the data file, line 275). Sean discards both in GitHub Desktop. The demo menu system (W033, with W042) is now the highest priority; demos must not write to committed data.
+Affects: W033, W042, W043.
+
+## D063 · 2026-12-04 21:47 ET · Sean Brennan  ← Q063 (A)
+"Q063 (A) - it's a good illustration of why open-loop commands are not a good idea. Having this result - well explained as you did above, in README documentation or as other MD files (per demo script) within the Documents folder - this really helps motivate the Step 4. Can you copy your reasoning (and mine) someplace archival, where we will explain each of the demos? As well, please proceed with build."
+Meaning: in `script_demo_VD_brakeAndSwerve.m`, step 3 stays open loop (the same input to every model is how models are compared) but is labeled "one sine of steering", not a lane change; step 4 becomes closed loop: a steering controller follows a one-lane change (3.6576 m) while braking. Built as an opt-in `SteeringController` option of `fcn_VD_dt7dofRK4` and `fcn_VD_st5dofRK4` (W045). Each demo script gets its own explanation file, `Documents/Documentation_VDClass_Demo<Name>.md`; the first is `Documentation_VDClass_DemoBrakeAndSwerve.md`, with Sean's and Claude's reasoning.
+Affects: W045, W033.

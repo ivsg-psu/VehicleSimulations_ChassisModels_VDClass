@@ -9,6 +9,10 @@
 % - In script_test_fcn_VD_dt7dofRK4
 %   % * First write (W036). Each section makes its own inputs, so it
 %   %   passes when run alone.
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofRK4
+%   % * Tests 20006, 20007 and a bad call for SteeringController (W045).
 
 % TO-DO:
 %
@@ -170,7 +174,8 @@ badCalls = { ...
 	@() fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0, [0 1], [0 0 0; 1 0 0], vehicleParameters); ...         % zero step
 	@() fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0 0; 1 0 0 0], vehicleParameters); ...  % 4 input columns
 	@() fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], singleTrack); ...            % per-axle structure
-	@() fcn_VD_dt7dofRK4([0.1 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters)};        % below StopSpeed
+	@() fcn_VD_dt7dofRK4([0.1 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters); ...     % below StopSpeed
+	@() fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters, SteeringController=struct('Type','lookAheadP'))}; % controller without path
 for ith_call = 1:numel(badCalls)
 	didError = false;
 	try
@@ -180,6 +185,68 @@ for ith_call = 1:numel(badCalls)
 	end
 	assert(didError, 'Bad call %d did not error.', ith_call);
 end
+
+%% TEST case: closed-loop steering (SteeringController) matches st2dof's closed loop
+figNum = 20006;
+titleString = sprintf('TEST case: closed-loop steering matches the st2dof closed loop');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% A one-lane change at 55 mph with no braking: the steering stays small,
+% so the brush tires behave like the linear tires of st2dof, and the same
+% controller must drive both models along almost the same path (W045).
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+vehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof");
+vehicle.AeroDragFactor = 0; vehicle.RollingResistanceCoefficient = 0;
+U0 = 55*0.44704;
+lanePath = fcn_VD_fillStandardReferencePath('laneChange', LaneChangeLength=60, FigNum=-1);
+controllerParameters = struct('LookAheadDistance', 5, 'ProportionalGain', 0.05, 'HeadingGain', 0.5, 'MaxSteeringAngle', 30*pi/180);
+laneController = struct('Type', 'stateFeedback', 'ReferencePath', lanePath, 'Parameters', controllerParameters);
+[st2dofStates, ~, ~, st2dofSteering] = fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], 0.01, [0 7], 'stateFeedback', ...
+	lanePath, controllerParameters, vehicleParameters, U0, FigNum=-1);
+[dt7dofStates, t, inputsUsed, results] = fcn_VD_dt7dofRK4([U0 0 0 0 0 0], 0.01, [0 7], [0 0 0; 7 0 0], vehicle, ...
+	FrictionCoefficient=1.0, SteeringController=laneController, FigNum=-1);
+pathMiss = max(abs(st2dofStates(:,4) - dt7dofStates(:,9)));
+steeringMiss = max(abs(st2dofSteering - inputsUsed(:,1)));
+fprintf(1,'   ends %.3f m left (st2dof %.3f m); largest Y difference %.3f m; largest steering difference %.3f deg; speed %.2f -> %.2f m/s\n', ...
+	dt7dofStates(end,9), st2dofStates(end,4), pathMiss, steeringMiss*180/pi, U0, dt7dofStates(end,1));
+assert(isequal(size(results.LateralOffset), [numel(t) 1]));
+assert(isequal(size(results.ControllerStates), [numel(t) 0]));
+assert(abs(dt7dofStates(end,9) - 12*0.3048) < 0.05);      % one lane over
+% Measured 2026-12-04: 0.075 m and 0.19 deg. Not zero: the brush tires
+% are not quite linear at 1 to 2 deg of steering, and in dt7dof the speed
+% is a state (st2dof holds it fixed). Limits: 3% of a lane, 0.3 deg.
+assert(pathMiss < 0.03*12*0.3048);
+assert(steeringMiss < 0.3*pi/180);
+
+%% TEST case: closed-loop lane change while braking; locked wheels cannot steer
+figNum = 20007;
+titleString = sprintf('TEST case: closed-loop lane change while braking');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The same controller and lane change while braking from where the lane
+% change starts (script_demo_VD_brakeAndSwerve step 4, D063). Firm braking
+% on a dry road: the wheels do not lock and the car still ends one lane
+% over. Braking hard enough to lock all four wheels: the car slides
+% straight on, whatever the steering.
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+U0 = 55*0.44704;
+lanePath = fcn_VD_fillStandardReferencePath('laneChange', LaneChangeLength=50, FigNum=-1);
+laneController = struct('Type', 'stateFeedback', 'ReferencePath', lanePath, 'Parameters', ...
+	struct('LookAheadDistance', 5, 'ProportionalGain', 0.05, 'HeadingGain', 0.5, 'MaxSteeringAngle', 30*pi/180));
+times = (0:0.01:8)';
+endsLeft = nan(1,2);
+for ith_brake = 1:2
+	brakeTorque = [2500 6000];
+	brakeOn = -brakeTorque(ith_brake)*(times >= 50/U0);
+	[states, ~, ~, results] = fcn_VD_dt7dofRK4([U0 0 0 0 0 0], 0.01, times([1 end])', [times zeros(size(times)) brakeOn], ...
+		vehicleParameters, FrictionCoefficient=0.75, SteeringController=laneController, FigNum=-1);
+	endsLeft(ith_brake) = states(end,9);
+	fprintf(1,'   brake %.0f N-m: ends %.2f m left, wheels locked %d, %s after %.1f m\n', brakeTorque(ith_brake), ...
+		states(end,9), any(states(:,4:7)==0,'all'), results.EndReason, results.StopDistance);
+	assert(results.FlagStopped);
+end
+assert(abs(endsLeft(1) - 12*0.3048) < 0.1);
+assert(abs(endsLeft(2)) < 0.5);
 
 
 %% Fast Mode Tests

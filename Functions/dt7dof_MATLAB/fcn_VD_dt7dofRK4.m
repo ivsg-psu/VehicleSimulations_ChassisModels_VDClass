@@ -35,7 +35,8 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %          initialStates, deltaT, timeInterval, inputsVsTime, ...
 %          vehicleParameters, (FrictionCoefficient=...), (Grade=...), ...
 %          (BankAngle=...), (LoadTransfer=...), (StopSpeed=...), ...
-%          (DriveFrontShare=...), (Substeps=...), (FigNum=...))
+%          (DriveFrontShare=...), (Substeps=...), ...
+%          (SteeringController=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -79,6 +80,21 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %      Substeps: "auto" (default: as many as the wheel spin needs, up to
 %      2000 per step) or a whole number of substeps per deltaT.
 %
+%      SteeringController: [] (default: open loop, the steering comes from
+%      inputsVsTime) or a structure that makes the steering CLOSED LOOP: a
+%      driver controller from fcn_VD_steeringController, called once per
+%      deltaT and held for that step (as in
+%      fcn_VD_st2dofClosedLoopControllerRK4), steers toward a reference
+%      path; the steering column of inputsVsTime is then ignored (the wheel
+%      torques are still used). Fields:
+%          Type          : the controller's name, e.g. 'lookAheadP'
+%          ReferencePath : N x 2 [X Y] path to follow, m
+%          Parameters    : the controller's parameters (see
+%                          fcn_VD_steeringController)
+%          InitialStates : (optional) its starting states
+%      The controller sees the vehicle's present speed U, so it keeps
+%      working while the vehicle brakes (W045, D063).
+%
 %      FigNum: a figure number to plot the path, speed and wheel speeds.
 %      If -1, skips input checks and plotting (fast mode). Default [].
 %
@@ -103,11 +119,16 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %              if it did not stop)
 %          MaxSubsteps: the most substeps used in one step
 %          Vehicle: the brush-model parameters used
+%          LateralOffset: N x 1 look-ahead offset the steering controller
+%              saw, m (+ = left of the path); only with SteeringController
+%          ControllerStates: N x n the controller's states; only with
+%              SteeringController
 %
 % DEPENDENCIES:
 %
 %      fcn_VD_dt7dofDerivatives
 %      fcn_VD_brushModelParameters (when given the standard structure)
+%      fcn_VD_steeringController (only with SteeringController)
 %
 % EXAMPLES:
 %
@@ -129,6 +150,12 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 % - In fcn_VD_dt7dofRK4
 %   % * First write (W036, D047, D053), the double-track twin of
 %   %   fcn_VD_st5dofRK4.
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofRK4
+%   % * New option SteeringController (W045, D063 <- Q063 A): closed-loop
+%   %   steering toward a reference path, for a lane change while
+%   %   braking. Calls without it are unchanged.
 
 % TO-DO:
 %
@@ -150,6 +177,7 @@ arguments
 	options.StopSpeed = 0.5
 	options.DriveFrontShare = 1
 	options.Substeps = "auto"
+	options.SteeringController = []
 	options.FigNum = []
 end
 
@@ -194,6 +222,10 @@ if flag_check_inputs
 	if initialStates(1) <= options.StopSpeed
 		error('fcn_VD_dt7dofRK4:tooSlow', 'The starting speed U (%.2f m/s) must be above StopSpeed (%.2f m/s).', initialStates(1), options.StopSpeed);
 	end
+	if ~isempty(options.SteeringController) && (~isstruct(options.SteeringController) || ...
+			~all(isfield(options.SteeringController, {'Type','ReferencePath','Parameters'})))
+		error('fcn_VD_dt7dofRK4:steeringController', 'SteeringController must be [] or a structure with fields Type, ReferencePath and Parameters.');
+	end
 end
 
 flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
@@ -231,6 +263,20 @@ else
 	wheelTorqueAtTimes = interp1(inputsVsTime(:,1), inputsVsTime(:,3:6), simulationTimes, 'linear', 0);
 end
 
+% Closed-loop steering (optional): the controller's starting states
+flagClosedLoop = ~isempty(options.SteeringController);
+if flagClosedLoop
+	steeringController = options.SteeringController;
+	controllerInfo = fcn_VD_steeringController(steeringController.Type);
+	if isfield(steeringController,'InitialStates') && ~isempty(steeringController.InitialStates)
+		controllerStates = reshape(steeringController.InitialStates, 1, []);
+	else
+		controllerStates = controllerInfo.InitialStates;
+	end
+	lateralOffsetHistory = nan(Ntimes, 1);
+	controllerStateHistory = nan(Ntimes, controllerInfo.NumStates);
+end
+
 stateTrajectory = nan(Ntimes, 10);
 inputsUsed = nan(Ntimes, 5);
 accelerationHistory = nan(Ntimes, 2);
@@ -257,6 +303,17 @@ for ith_time = 1:Ntimes
 		thisInput = [steeringAtTimes(ith_time), 0.5*frontShare*totalTorque*[1 1], 0.5*(1-frontShare)*totalTorque*[1 1]];
 	else
 		thisInput = [steeringAtTimes(ith_time), wheelTorqueAtTimes(ith_time,:)];
+	end
+
+	% Closed loop: the driver controller sets the steering for this step,
+	% from where the vehicle is now (its speed U included)
+	if flagClosedLoop
+		vehicleState = struct('U', currentStates(1), 'V', currentStates(2), 'r', currentStates(3), ...
+			'X', currentStates(8), 'Y', currentStates(9), 'Phi', currentStates(10));
+		controllerStateHistory(ith_time,:) = controllerStates;
+		[thisInput(1), controllerStates, controllerOutputs] = fcn_VD_steeringController(steeringController.Type, vehicleState, ...
+			controllerStates, steeringController.ReferencePath, steeringController.Parameters, deltaT, FigNum=-1);
+		lateralOffsetHistory(ith_time,1) = controllerOutputs.LateralOffset;
 	end
 	inputsUsed(ith_time,:) = thisInput;
 
@@ -334,6 +391,10 @@ results = struct( ...
 	'StopDistance', stopDistance, ...
 	'MaxSubsteps', maxSubstepsUsed, ...
 	'Vehicle', vehicle);
+if flagClosedLoop
+	results.LateralOffset = lateralOffsetHistory(1:lastRow,:);
+	results.ControllerStates = controllerStateHistory(1:lastRow,:);
+end
 
 %% Plot the results (for debugging)?
 if flag_do_plots
