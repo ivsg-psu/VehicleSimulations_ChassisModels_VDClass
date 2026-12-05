@@ -45,6 +45,9 @@ Search for this, and you will find!
       <a href="#how-a-simulation-works">How a Simulation Works</a>
     </li>
     <li>
+      <a href="#running-the-arrows-backward-other-uses-of-these-tools">Running the Arrows Backward: Other Uses of These Tools</a>
+    </li>
+    <li>
       <a href="#getting-started">Getting Started</a>
       <ul>
         <li><a href="#installation">Installation</a></li>
@@ -64,6 +67,7 @@ Search for this, and you will find!
         <li><a href="#support-functions">Support Functions</li>
         <li><a href="#old-and-deprecated-code">OLD and DEPRECATED Code</li>
       </ul>
+    <li><a href="#vehicle-and-road-parameters-values-choices-and-sources">Vehicle and Road Parameters: Values, Choices and Sources</a></li>
     <li><a href="#usage">Usage</a></li>
      <ul>
      <li><a href="#general-usage">General Usage</li>
@@ -137,6 +141,107 @@ The demos in `script_demo_VD.m` follow these two pictures: the first ones walk o
 
 ***
 
+<!-- RUNNING THE ARROWS BACKWARD -->
+## Running the arrows backward: other uses of these tools
+
+The diagram above runs forward: from causes (a maneuver, a driver, a vehicle's parameters) to effects (the motion, and how well it went). That makes VDClass a **simulator**: *given the causes, predict the motion*.
+
+Point every arrow the other way and the same tools become an **inference engine**: *given the motion, a place, or an outcome, find the causes*. The users change completely. They are no longer only the people who design controllers, but people who reconstruct crashes, certify automated vehicles, design roads and buildings, set traffic-signal timings, coach drivers, and drive vehicles remotely.
+
+Two questions decide which backward arrows are useful:
+
+1. **Can the block be undone, and is the answer unique?** The kinematic bicycle can: the curvature of a path gives the steering exactly (steering angle = atan(wheelbase x curvature)). Many blocks cannot be undone uniquely: many different intentions produce the same motion, and near the friction limit many tire slips give the same force. Where the answer is not unique, the backward signal is a **set or a distribution, not a single value**. This is where probabilistic outcomes enter the library naturally.
+2. **Is it cheap?** Backward problems are usually solved by trying many forward runs and keeping the ones that match. A Runge-Kutta solver that integrates one state vector or a million of them with the same few lines (one column per candidate) is what makes this practical. That is one reason the solvers in this library are exposed so plainly.
+
+The sections below take each arrow of the diagram in turn, then time itself, then what this means for how VDClass is built. The ideas are directions, not features: most of them are not built yet.
+
+### 1. Assessment → Chassis: from the measured motion, what vehicle and road was this?
+
+*System identification.* A recorded track (a phone's GPS, a dashcam, a fleet's telematics) goes in; the vehicle's parameters (wheelbase, cornering stiffness, mass, tire condition) and the road's friction come out.
+
+* **Fleet operators** could see a worn or soft tire as a slow drift in its estimated cornering stiffness, from ordinary driving, with no added sensors.
+* **Road agencies** could combine many vehicles' estimates of the friction they used into a live map of slippery pavement (ice, oil, worn surfaces), without sensors in the road.
+* **Researchers and students** could get real vehicles' parameters to drive the models in this library.
+
+VDClass already has friction estimators and a transform-fitting tool; a tool that fits a model to a recorded track is not built yet.
+
+### 2. Chassis → Driver: from the motion, what were the commands?
+
+*Inverse dynamics.* From the motion, recover the steering and braking that produced it. For the kinematic bicycle this is exact; for the single-track models it needs the vehicle's states and is still well posed.
+
+* **Crash reconstruction** (police, insurers, courts): from a dashcam track, the steering and braking that must have happened, and whether they were physically possible.
+* **Driver coaching and fitness:** a "steering signature" (how smooth, how late) for training new drivers, assessing older drivers, or studying fatigue.
+* **Insurance and fleet scoring** that judges driving by how close it came to the vehicle's physical limits, rather than by fixed acceleration thresholds.
+
+In all three, an answer that can be explained matters more than the last bit of accuracy: a simple model with physical parameters can be explained to a court or a family; a black box cannot.
+
+### 3. Driver → Maneuvers: from what the driver did, what were they trying to do?
+
+*Intent inference.* The answer is not unique, so it is a distribution over the paths the driver may have intended.
+
+* **Automated vehicles predicting other road users:** another car is a chassis whose observed motion tells, a second or two early, whether it is likely to turn, merge or stop.
+* **Traffic engineers reading "desire lines":** from many recorded turns at an intersection, the path drivers actually want, which shows whether a curb radius or a lane is wrong. The standard intersection corner in this library is itself a road-design number (a curb radius plus half a lane); run backward, the tools tell a designer what corner a given set of vehicles needs.
+
+### 4. Chassis → Maneuvers: what maneuvers can this vehicle make at all?
+
+*Capability and maneuver envelopes.* Instead of a maneuver asking the vehicle to do something, the vehicle tells the maneuver (or a planner) what it can do: its tightest turn, how fast it can change its steering, its friction limit, and the set of places it can reach from where it is (its **maneuver envelope**). This is the backward arrow this library builds first.
+
+* **Motion planners** (obstacle and pothole avoidance, comfort, energy use) get a fast map from "what is around the vehicle" to "which maneuvers are still safe", instead of finding the limits by failing.
+* **Road and site designers** checking whether a delivery truck, a fire engine or an automated shuttle can make a turn, using a model with speed and friction rather than a fixed turning template.
+
+The design is in `Documents/Documentation_VDClass_ManeuverEnvelopes.md`; the demo is `script_demo_VD_maneuverEnvelopes.m` (under a second). The functions are in `Functions/ManeuverEnvelopes/`:
+
+* `fcn_VD_maneuverCapability`: the tightest turn at each speed (the smaller of the steering limit tan(δmax)/L and the friction limit μg/U²), and how fast the curvature can grow (steering rate / L). The steering rate is always an input: it depends on comfort settings and how the vehicle is built (D058).
+* `fcn_VD_maneuverPrimitives`: K steering commands that ramp, at the steering-rate limit, from the present angle to targets spread from full right to full left; all K at once, as an N x K matrix.
+* `fcn_VD_maneuverEnvelope`: all K maneuvers in one Runge-Kutta call (one column each, D044), in the vehicle's own frame; end poses, an outline of the swept area, and its area. 100 000 maneuvers take about half a second. Model "kinematicBicycle" (default) or "st2dof" (starting with no sideways velocity and no yaw rate, D044).
+* `fcn_VD_maneuverTransform`, `fcn_VD_maneuverEnvelopePlace`: move points between the vehicle's frame and the world; place an envelope at any pose without simulating again.
+* `fcn_VD_maneuverGrowObstacle`, `fcn_VD_maneuverBlocked`: grow an obstacle by the vehicle's size so the vehicle is one point (D041 to D043), then find which maneuvers it blocks (the inverse map).
+* `fcn_VD_maneuverPointOfNoReturn`: along a path toward an obstacle, the first pose from which neither braking nor steering can avoid it.
+
+### 5. States from outside the model: the model as a digital twin
+
+*Data assimilation.* Measurements from a real vehicle push the model's states, so the model runs alongside, and ahead of, the real vehicle.
+
+* **Remote driving** (mining trucks, farm machines, delivery robots, rescue vehicles): the operator's video and position arrive late, from a fraction of a second to seconds. Fast prediction from a delayed state shows where the vehicle is now and where it will be when the operator's command arrives; the maneuver envelope shows what it can still do before then. Speed and clarity matter more than detail here.
+
+### 6. Driver → Assessment: given a controller, which tests would break it?
+
+*Falsification.* Instead of tuning a controller until it passes the maneuvers, search the maneuvers for the ones that make the controller fail. A vectorized solver can try thousands of candidate maneuvers at once.
+
+* **Safety certification:** scenario-based testing of automated driving looks for the scenarios a system cannot handle.
+* **Teaching:** students write a controller, and the tools find the maneuver that breaks it. (While building this library, a corner too sharp for the steering limits was found by hand; this arrow would find such cases automatically.)
+
+### 7. Reversing time: where could the vehicle still get to, or get away from?
+
+The Runge-Kutta solver runs just as well with negative time steps. Run backward from a place, the tools answer: *from where could the vehicle still reach this place, or still avoid it?*
+
+* **Points of no return:** the last place a vehicle can still avoid an obstacle, by steering or braking. Beyond it a collision cannot be avoided, whatever the driver does. This is what automatic emergency braking and obstacle-avoidance planners need.
+* **Traffic-signal timing:** a driver who sees a yellow light is either close enough to stop or far enough to clear the intersection; between them is a "dilemma zone" where they can do neither. Its size comes from the vehicle's braking and speed limits run backward from the stop line, and it changes as vehicles change (heavier electric vehicles, trucks, automated vehicles).
+* **Railway and pedestrian crossings:** warning times from the backward envelopes of the slowest and fastest vehicles that use them.
+
+### 8. What this means for how VDClass is built
+
+1. **Each block should say whether it can be undone.** Besides what it needs from the blocks before it (smoothness, limits), each block should state: does an inverse exist, is it unique, how costly is it, and if it is not unique, what set comes back.
+2. **Invertibility is a physical property worth teaching.** The kinematic bicycle can be inverted exactly; a tire near the friction limit cannot (many slips give the same force). Control and estimation get hard exactly where the inverse stops being unique.
+3. **Uncertainty needs no new machinery.** A set of answers can be carried as many columns of states through the same vectorized solver, so probabilistic outcomes flow through the same blocks as single ones.
+4. **One piece of work serves several arrows.** The maneuver envelope answers arrow 4 directly, marks where the breaking maneuvers of arrow 6 live (at its edge), and, run backward in time, gives the points of no return of section 7.
+
+### 9. Beyond cars
+
+A kinematic bicycle is any wheeled thing that cannot slide sideways, so the envelopes, transforms and backward maps apply unchanged to:
+
+* **Accessibility:** a power wheelchair's envelope against a real doorway, bathroom or ramp turn, so a design is checked against a person's actual chair rather than a fixed turning circle.
+* **Warehouses and hospitals:** forklifts, tuggers and wheeled hospital beds, for aisle and corridor layouts.
+* **Farms:** a tractor and towed implement turning at the end of a field, where the envelope decides how much of the field edge is lost on every pass.
+* **Airports:** aircraft taxiing on nose-wheel steering, where taxiway corners are curb radii by another name.
+* **Sport:** a runner or cyclist cornering is a friction-limited vehicle, and a banked track is its road.
+
+The longer thinking note behind this section is `Documents/Documentation_VDClass_ThinkReversedFlow.md`.
+
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
+
+***
+
 <!-- CODE DEVELOPMENT GUIDELINES -->
 ## Code development guidelines
 
@@ -161,7 +266,7 @@ These guidelines apply to VDCore, VDClass, and the semester repo (now 2026Fall).
 ### B. Tie-breakers when two guidelines pull apart
 
 - B1. **Build beside, then retire.** A function whose interface must change is rebuilt as a new function beside the old one. The old one keeps working, with its tests, until every caller has moved to the new one; then it is retired (E3).
-- B2. **Vectors inside solvers, names at boundaries.** Inside an integrator (Runge-Kutta, Simulink) the states are one column vector. Wherever a person reads or writes states, they are a structure with named fields, made by the model's own conversion function. Code outside those conversion functions never picks a state by its number.
+- B2. **Vectors inside solvers, names at boundaries.** Inside an integrator (Runge-Kutta, Simulink) the states are one column vector; to run many cases at once, one column per case (an n x K matrix, D044). Wherever a person reads or writes states, they are a structure with named fields, made by the model's own conversion function. Code outside those conversion functions never picks a state by its number.
 - B3. **Deadlines.** A deadline may move one task ahead of its stage, but never past Part A1 (keep working) for the code that task touches.
 - B4. **MATLAB and Simulink run the same code.** Simulink blocks call the same MATLAB functions where they can, and MATLAB code is written so Simulink can call it (for example, block parameters must be numbers or numeric structures). Simulink models are templates: a test makes a copy of the model (`Simulink.SimulationInput`) and sets parameters only on the copy, never in the saved model. This keeps the template free of fixed values and shows which parameters each test changes.
 
@@ -296,11 +401,21 @@ The following are the top level directories within the repository:
 | Kinematic point mass | `Functions/KinematicPointMass_MATLAB/` | `Functions/KinematicPointMass_Simulink/` | position and heading |
 | Kinematic bicycle | `Functions/KinematicBicycle_MATLAB/` | `Functions/KinematicBicycle_Simulink/` | position and heading, no tire forces |
 | st2dof: single track, 2 DoF | `Functions/st2dof_MATLAB/` (`fcn_VD_st2dofDerivatives`, `fcn_VD_st2dofRK4`, `fcn_VD_st2dofStateSpace`) | `Functions/st2dof_Simulink/` | lateral velocity V, yaw rate r (speed U held constant) |
-| st5dof: single track, 5 DoF | `Functions/st5dof_MATLAB/` | `Functions/st5dof_Simulink/` | U, V, r, front and rear wheel speeds |
-| dt7dof: double track, 7 DoF | `Functions/dt7dof_MATLAB/` (`fcn_VD_dt7dofModel`, `fcn_VD_dt7dofModelForController`) | `Functions/dt7dof_Simulink/` | U, V, r, four wheel speeds |
+| st5dof: single track, 5 DoF | `Functions/st5dof_MATLAB/` (`fcn_VD_st5dofDerivatives`, `fcn_VD_st5dofRK4`) | `Functions/st5dof_Simulink/` | U, V, r, front and rear wheel speeds |
+| dt7dof: double track, 7 DoF | `Functions/dt7dof_MATLAB/` (`fcn_VD_dt7dofDerivatives`, `fcn_VD_dt7dofRK4`; older: `fcn_VD_dt7dofModel`, `fcn_VD_dt7dofModelForController`) | `Functions/dt7dof_Simulink/` | U, V, r, four wheel speeds |
 | First-order engine | `Functions/FirstOrderEngineModel_MATLAB/` | `Functions/FirstOrderEngineModel_Simulink/` | motor speed |
 
 Vehicle parameters come from `Functions/Parameters/` (for example `fcn_VD_getStudentVehicle`). A st2dof version in Python is in `Functions/st2dof_Python/`.
+
+**The 5- and 7-DOF models with brush tires** (*new; the inputs may still change*). `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4` are called like `fcn_VD_st2dofRK4`: starting states, a time step, a time interval, inputs over time (steering, and one total wheel torque or one torque per axle or wheel), and the standard vehicle parameter structure. Unlike st2dof, the speed is a state, so the vehicle can brake, stop, or spin out.
+* The brush-tire numbers the standard structure lacks (stiffnesses, wheel inertia, rolling radius, drag) are worked out by `fcn_VD_brushModelParameters`; the choices are in "Vehicle and road parameters" below. Road friction comes from `fcn_VD_roadFrictionCoefficient` (dry, wet, snow, ice).
+* One total brake torque is split front and rear by load at that moment (the "ideal" split, D053); driving torque goes to the front wheels.
+* Wheel spin is stiff (wheel slip settles in a few milliseconds), so each time step is split into substeps chosen from the speed.
+* Load transfer uses the previous step's acceleration, as in the older models; the derivative functions take it as an input, with no global variables.
+* Changes from the older models: a locked wheel's slip is held at -0.99 (at -1 the tire equations divide by zero); a wheel cannot carry less than zero load (it lifts); optional aerodynamic drag and rolling resistance. The tests check that the new derivatives give the older models' numbers exactly when these do not act.
+* A run ends when the forward speed falls below `StopSpeed`, as "stopped" or, if the car is still sliding sideways, "spun out" (`results.EndReason`).
+
+The script `script_demo_VD_brakeAndSwerve.m` (repo root) shows stopping distance against brake torque, where the linear st2dof model stops agreeing with the brush-tire models, a lane change while braking (locked wheels cannot steer), and braking on split friction.
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
@@ -353,7 +468,7 @@ This is a timing check on top of the position check.
 
 ### Support Functions
 
-* `Functions/VD_Utilities/`: standard test inputs (`fcn_VD_fillStandardTestCase`), standard reference paths (`fcn_VD_fillStandardReferencePath`: lane change, intersection corner), integration (`fcn_VD_RungeKutta`, `fcn_VD_simulateRungeKutta`), state names and test tolerances (`fcn_VD_getStateNames`, `fcn_VD_statesToStruct`, `fcn_VD_getTestTolerances`), and where Simulink writes its working files (`fcn_VD_setSimulinkFileFolders`: the `.slxc` cache files and `slprj` build folders go to a scratch folder in the computer's temporary folder, not the repository).
+* `Functions/VD_Utilities/`: standard test inputs (`fcn_VD_fillStandardTestCase`), standard reference paths (`fcn_VD_fillStandardReferencePath`: lane change, intersection corner), integration (`fcn_VD_RungeKutta`, `fcn_VD_simulateRungeKutta`; the latter also runs K cases at once with `MultipleRuns=true`: starting states n x K, one column per case, inputs shared or one set per case, result N x n x K. The same four Runge-Kutta lines integrate one case or a million, with no loop over cases, so the derivative must work on all K columns at once. This is how many maneuvers are predicted from one starting state, D040, D044), state names and test tolerances (`fcn_VD_getStateNames`, `fcn_VD_statesToStruct`, `fcn_VD_getTestTolerances`), and where Simulink writes its working files (`fcn_VD_setSimulinkFileFolders`: the `.slxc` cache files and `slprj` build folders go to a scratch folder in the computer's temporary folder, not the repository).
 * `Functions/Body2GlobalCoordinates_MATLAB/`: turning body-frame velocities into the global pose `[X Y Phi]`.
 * `Functions/VD_plot/`: plots of states, tire forces and slips over time.
 * `Functions/ComparisonScripts/`: scripts that run a MATLAB model and its Simulink twin and compare them.
@@ -368,6 +483,83 @@ This is a timing check on top of the position check.
 * **Files whose names start with `OLD_` or end in `_OLD`** (for example in `Functions/VD_plot/OLD_finished/`) are reference copies of earlier code. They are kept until their replacements are built and tested, and are not brought up to the current coding standards.
 * **The `Functions/DEPRECATED/` folder** (and files named `DEPRECATED_...`) is, in Sean Brennan's words, "a "catch" item for when the library may be called by other code sets that did not yet update their calls into this code set, with intent to throw a clear warning to the user. The warnings are often global-flagged so that only one will be shown in a session, to avoid flooding screen of user when deprecated functions are repeatedly called." New code should call the replacement that the warning names.
 * **`ToAddFromOld/`** holds older code still to be brought into `Functions/`.
+
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
+
+***
+
+## Vehicle and road parameters: values, choices and sources
+
+*Why each parameter has the value it has.* A simulation is only as believable as its numbers, and many of them cannot be looked up directly: they are worked out from other values or estimated. This section records, one parameter at a time, the value used for the reference vehicle (the 2013 Toyota Prius Four, `Data/vehicleParameters_2013ToyotaPriusFour.mat`), how it was chosen, and the source that supports it.
+
+Where things live (one fact, one home):
+* **What each field means and its units:** the `_Text` and `_Units` entries in `Functions/Parameters/fcn_VD_getStudentVehicle.m`.
+* **The values:** the parameter file in `Data/`.
+* **Why the value is what it is:** this section. Anyone who adds or changes a parameter value adds or updates its row here, with a source.
+
+Status of each value:
+* **P** - published by the maker or a standard.
+* **S** - a modeling choice by the repo owner (Sean Brennan), with its decision ID in `Documents/Claude/decisions.md`.
+* **C** - calculated from other parameters (the rule is given).
+* **E** - an estimate: a reasonable value with a stated reason, to be replaced when a better source is found.
+* **NR** - in the parameter file, but the source was not recorded. These should get a source in time (work item W037).
+* **Open** - not decided yet.
+
+All values can change with the load in the car (passengers, fuel, cargo). They are meant to be typical, not exact.
+
+### A. Body: mass, inertia and dimensions (in the parameter file)
+
+| Field | Prius value | Status | Choice and source |
+|---|---|---|---|
+| `Mass` (test mass) | 1380 kg | NR | Equal to the curb mass. |
+| `MassCurb`, `MassGross` | 1380 kg, 1805 kg | NR | |
+| `MassCurbFrontAxle`, `MassCurbRearAxle` | 765.9 kg, 614.1 kg | NR | **Does not agree with `DistancesCGFromRearAxle`:** these masses put 55.5% of the weight on the front axle, which places the CG 1.50 m ahead of the rear axle, not 1.63 m (60.4% front). Treated as suspect; the models use 1.63 m until a source settles it (D055, bug B005). |
+| `Ixx`, `Iyy`, `Izz` (and curb, gross) | 350, 1700, 1800 kg-m^2 | NR | |
+| `DistancesWheelbase` | 2.70 m | NR | |
+| `DistancesLength`, `DistancesFrontOverhang`, `DistancesRearOverhang` | 4.48, 0.924, 0.856 m | NR | Wheelbase + overhangs = length, as it should. (The `_Text` of the front overhang wrongly says "from the rear axle": bug B004.) |
+| `DistancesFrontTrack`, `DistancesRearTrack` | 1.524, 1.519 m | NR | |
+| `DistancesWidth`, `DistancesWidthWithMirrors` | 1.745, 2.02 m | NR | Half the width is how far obstacles are grown to treat the car as a point (D042). |
+| `DistancesHeight`, `DistancesGroundClearance` | 1.49, 0.14 m | NR | |
+| `DistancesCGFromRearAxle` (b) | 1.63 m | NR | a = wheelbase - b = 1.07 m. See the axle-mass note above. |
+| `DistancesCGAboveGround` (h) | 0.540 m (0.50 m before 2026-12-04) | S, D050 | Sean: published values are 21 to 21.5 in; use the middle, 21.25 in = 0.540 m. It changes with the load anyway. |
+| `MinimumTurnRadius` | 5.5 m | NR | |
+
+### B. Tires and wheels
+
+| Field or quantity | Prius value | Status | Choice and source |
+|---|---|---|---|
+| `TireSidewallMarkings` | P195/65R15 89S | NR | 195 mm section width, 65% aspect ratio, 15 in rim. |
+| Unloaded tire radius R0 | 0.317 m | C | Rim radius + sidewall height = 15 x 25.4/2 + 0.65 x 195 mm (from the sidewall markings). The markings are read by the PlotTire library's `fcn_PlotTire_parseTireSidewallCode` (D057). |
+| Static load per wheel | front 4086 N, rear 2683 N | C | m g b / L / 2 and m g a / L / 2. |
+| Inflation pressure | 35 psi front, 33 psi rear (241, 228 kPa) | E, D054 | The door-placard values as Claude recalls them; not yet checked against a source. |
+| Contact-patch length | front 87 mm, rear 61 mm | S, D049 | Sean's first approximation: patch area = wheel load / inflation pressure; the patch width is the section width from the sidewall; so length = area / width. This gives a smaller patch than a real tire's, because the carcass also carries some load and the tread is narrower than the section width (an option will allow a tread-width fraction). |
+| Loaded radius | front 0.314 m, rear 0.316 m | C, D049 | The radius at which a circle of radius R0 cuts a chord as long as the patch: sqrt(R0^2 - (l/2)^2). |
+| Effective rolling radius `Re` | front 0.3163 m, rear 0.3168 m | E | R0 - deflection/3, where deflection = R0 - loaded radius: a common textbook approximation (a rolling tire travels farther per turn than its loaded radius suggests). Chosen by Claude while building W036; not yet confirmed by Sean. |
+| Wheel-plus-tire mass | 36.5 lb = 16.56 kg | S, D048 | Sean: published values are 31 to 48 lb across Prius variants; 36 to 37 lb for this tire. |
+| Wheel spin inertia `Iw` | 0.83 kg-m^2 | S, D048 | A solid disk: 1/2 m R0^2. A real wheel carries more mass at the rim, so this is a little low; it mainly affects how fast wheel slip builds, not stopping distance. The single-track model (st5dof) lumps both wheels of an axle into one, so it uses twice this value per axle (and twice `Ca` and `Cx`). |
+| `TireFrontCorneringCoefficient`, `TireRearCorneringCoefficient` | 10.2, 14.2 per rad | NR | Cornering stiffness divided by the normal force. |
+| Cornering stiffness `Ca`, per wheel | front 41,680 N/rad, rear 38,090 N/rad | C, D052 | Cornering coefficient x static wheel load. Sean: of the many ways to get it, this is probably the best. It also makes the 5- and 7-DOF models agree with the 2-DOF model at small slip. |
+| Longitudinal stiffness `Cx`, per wheel | front about 93,700, rear about 122,800 N per unit slip | S, D051, D054 | Cx = Ca x (patch width / patch length): longitudinal force deforms the tire along the patch, so the tire is stiffer that way. A first approximation that, in Sean's words, "works surprisingly well". |
+
+### C. Brakes, drag and rolling resistance
+
+| Quantity | Prius value | Status | Choice and source |
+|---|---|---|---|
+| Brake split, front/rear | front share = (b + h a_x/g)/L: 60% at rest, 70% at 0.5 g, 76% at 0.8 g | S, D053 | The "ideal" split: each axle brakes in proportion to the load it carries at that moment. Older cars used a mechanical proportioning valve, equal pressure front and rear up to a "split" or "knee" pressure and a smaller rear share after it ([patent US 3,950,037](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/3950037), [patent US 4,387,932](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4387932)). The 2013 Prius instead has Toyota's electronically controlled brake with electronic brake-force distribution, which sets each wheel's pressure ([Electronically controlled brake](https://en.wikipedia.org/wiki/Electronically_controlled_brake); [Toyota hybrid braking system](https://automotivetechinfo.com/wp-content/uploads/2022/04/Understanding-the-Toyota-Hybrid-Braking-System.pdf)); the ideal split is the closest simple model of that. Regenerative braking (front wheels) is not modeled. |
+| Drag coefficient Cd | 0.25 | P | Toyota, 2013 Prius product information ([PDF](https://attachments.priuschat.com/attachment-files/2020/04/185056_2013_Prius_Product_Info.pdf)). |
+| Frontal area | about 2.2 m^2 | E | Not published by Toyota. Third-party estimates run from 2.1 m^2 ([PriusChat](https://www.priuschat.com/goto/post?id=2512682)) to 2.39 m^2 ([EcoModder, 2012 Prius](https://ecomodder.com/forum/348777-post40.html)). |
+| Rolling-resistance coefficient | 0.0116 | E | A third-party estimate for the 2012 Prius on factory tires ([EcoModder](https://ecomodder.com/forum/348777-post40.html)). |
+
+Drag and rolling resistance together are about 0.026 g at 55 mph. Sean (D052): they start to matter above about 70 mph.
+
+### D. Road inputs (not vehicle parameters)
+
+The road is an input to a simulation, not part of the vehicle, so these values are passed in separately.
+
+| Input | Default | Status | Choice and source |
+|---|---|---|---|
+| Tire-road friction coefficient μ | 0.75 (dry) | S, D052 | Sean's typical values: dry pavement about 0.75, wet about 0.45, snow 0.2 to 0.3, ice 0.05 to 0.1. They change a lot with asphalt versus concrete, bridge decks, and added surface texture, none of which is modeled yet (see `Documents/Documentation_VDClass_RoadSurface.md`). A helper function will list these values for users. |
+| Road grade, bank angle | 0, 0 | S, D052 | Flat road unless the user says otherwise. |
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 

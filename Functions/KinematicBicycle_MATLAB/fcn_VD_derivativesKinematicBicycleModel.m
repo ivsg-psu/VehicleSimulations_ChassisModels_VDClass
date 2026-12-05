@@ -9,8 +9,10 @@ function dXdt = fcn_VD_derivativesKinematicBicycleModel( X, inputFrontRoadWheelA
 %
 % INPUTS:
 %
-%      X: A 3x1 vector of global pose in the form of 
-%         [X; Y; Phi], which stand for:
+%      X: A 3x1 vector of global pose in the form of
+%         [X; Y; Phi], or 3 x K for K vehicles (or K maneuvers) at once,
+%         one column each (D044: used by fcn_VD_simulateRungeKutta with
+%         MultipleRuns=true). The rows stand for:
 % 
 %         X: Global X position in meters
 %
@@ -20,7 +22,9 @@ function dXdt = fcn_VD_derivativesKinematicBicycleModel( X, inputFrontRoadWheelA
 %         to Y axis
 %
 %      inputFrontRoadWheelAngleRadians: the angle of the front wheel of the
-%      vehicle relative to the ground (input: rad)
+%      vehicle relative to the ground (input: rad). With K columns of X:
+%      one value for all, or K values (one per column, as a row or a
+%      column).
 %
 %      U: Longitudinal velocity [m/s]
 %
@@ -35,6 +39,7 @@ function dXdt = fcn_VD_derivativesKinematicBicycleModel( X, inputFrontRoadWheelA
 % OUTPUTS:
 %
 %   dXdt: A 3x1 vector of linear velocities and rotational velocities
+%   (3 x K for K columns of X)
 %
 % DEPENDENCIES:
 %
@@ -71,6 +76,13 @@ function dXdt = fcn_VD_derivativesKinematicBicycleModel( X, inputFrontRoadWheelA
 %   % * BUG FIX (W062): the plot still used X and Y after the 2026_09_16
 %   %   rename, so any call with a figure number stopped with "Y
 %   %   undefined". The plot now uses globalX = X(1), globalY = X(2).
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_derivativesKinematicBicycleModel
+%   % * X may be 3 x K (K vehicles or maneuvers at once), with one
+%   %   steering angle for all or one per column (W040 step 2, D044).
+%   %   A 3 x 1 call gives the same numbers as before. The plot shows the
+%   %   first column.
 
 % TO-DO:
 % - 2026_01_26 by Sean Brennan, sbrennan@psu.edu
@@ -126,11 +138,18 @@ if 0==flag_max_speed
         % Are there the right number of inputs?
         narginchk(MAX_NARGIN-1,MAX_NARGIN);
 
-        % Check the y input to be sure it has 1 column, 3 rows
-        fcn_DebugTools_checkInputsToFunctions(X, '1column_of_numbers',[3 3]);
+        % Check the X input: 3 rows, one column per vehicle (K >= 1)
+        if ~isnumeric(X) || ~ismatrix(X) || size(X,1)~=3 || isempty(X)
+            error('fcn_VD_derivativesKinematicBicycleModel:badPose', ...
+                'X must be 3 x 1 [X; Y; Phi], or 3 x K for K vehicles; it is %d x %d.', size(X,1), size(X,2));
+        end
 
-        % Check the inputFrontRoadWheelAngleRadians input to be sure it has 1 column and 1 row
-        fcn_DebugTools_checkInputsToFunctions(inputFrontRoadWheelAngleRadians, '1column_of_numbers',[1 1]);
+        % Check the steering: one value, or one per column of X
+        if ~isnumeric(inputFrontRoadWheelAngleRadians) || ~isvector(inputFrontRoadWheelAngleRadians) ...
+                || ~any(numel(inputFrontRoadWheelAngleRadians)==[1 size(X,2)])
+            error('fcn_VD_derivativesKinematicBicycleModel:badSteering', ...
+                'The steering angle must be one number, or one per column of X (%d).', size(X,2));
+        end
 
         % Check the U input to be sure it has 1 col, 1 row, positive
         fcn_DebugTools_checkInputsToFunctions(U, 'positive_1column_of_numbers',[1 1]);
@@ -194,21 +213,30 @@ end
 %  |_|  |_|\__,_|_|_| |_|
 % 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-globalX = X(1); % used only by the plot below
-globalY = X(2); % used only by the plot below
-yaw = X(3); % Yaw angle of the vehicle
+% Each column of X is one vehicle; every line below works on all columns
+% at once (no loop), so 1 vehicle or a million use the same code (D040).
+yaw = X(3,:); % Yaw angle of each vehicle (1 x K)
+steeringRow = reshape(inputFrontRoadWheelAngleRadians, 1, []);   % 1 x 1 or 1 x K
 
 %%%%
 %  Kinematics of CG
 DvelDt = [U*cos(yaw); U*sin(yaw)];
 
 %%%%
-%  Pose kinematics from steering
-DyawDt = (U/L)*tan(inputFrontRoadWheelAngleRadians);
+%  Pose kinematics from steering (one value, or one per vehicle)
+DyawDt = (U/L)*tan(steeringRow).*ones(1, size(X,2));
 
 %%%%
 %  Output
 dXdt = [DvelDt; DyawDt];
+
+% For the plot: the first vehicle only
+globalX = X(1,1);
+globalY = X(2,1);
+yaw = X(3,1);
+inputFrontRoadWheelAngleRadians = steeringRow(1);
+DvelDt = DvelDt(:,1);
+DyawDt = DyawDt(1);
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -200,3 +200,132 @@ Affects: W035.
 "Q036 (A)" / "Q037 (C)"
 Meaning: the steering-controller tuning and selection demo follows Claude's 01:47 outline as written (maneuvers, driver, chassis, assessment with steering angle and rate limits, tuning, selection table and plot, make it yours), as a rewrite of `script_demo_VD_steeringControllers.m`. Its tuning step loads saved tuning results from a file, with an option to recompute them.
 Affects: W033.
+
+## D037 · 2026-12-04 02:27 ET · Sean Brennan  ← Q038
+"Q038 (A)"
+Meaning: a new standard path `'intersectionCornerEased'` in `fcn_VD_fillStandardReferencePath`: the same corner, but its curvature ramps up and down over 7 m clothoid easements (as on real roads), so a controller does not have to step the steering. The demo's scenarios use it; `'intersectionCorner'` is unchanged (HW1 and VDCore see no change). The 30 deg/s steering-rate test stays. (This entry was written at 02:27 but the edit failed unnoticed; added 02:44, after commit `06fa7ef`, whose message already lists D037.)
+Affects: W033, `fcn_VD_fillStandardReferencePath` and its test, `script_demo_VD_steeringControllers.m`.
+
+## D038 · 2026-12-04 02:42 ET · Sean Brennan  ← Q039
+"Q039 (A)"
+Meaning: the demo keeps the result that, under the 30 deg/s steering-rate limit, every controller's best setting is plain P, and teaches it: step 6 says why, and a new step 6b shows the same search without the steering tests, whose "winners" would need impossible steering. Lesson: the limits decide which controller is best. Both searches are saved in the demo's data file.
+Affects: W033, `script_demo_VD_steeringControllers.m`, `Data/steeringControllerTuning_st2dof.mat`.
+
+## D039 · 2026-12-04 03:37 ET · Sean Brennan  ← Q040 (answered with a reframing)
+"The goal of this repository is not to tune controllers or justify that one is better than the other. It's to show where and how they would interact within the simulation and how they would ingest factors affecting their decision making. My concern is not whether or not one controller does better than the other, but whether we are at a high level missing key variables interactions, and signal flows."
+"... if we know the proportional controller needs a certain level of smoothness, then that constraint must be passed upward in signal flow to the callers and originators of the signals. Otherwise, the system will break. these two-way signals are ones that we completely ignore in the current architecture. Other factors that we ignore include the computational speed metrics for each block, power demands related to the physical implementation of each system, which processes can be parallelized and which are forced to be serialized."
+"... the algorithms that are making those decisions need to have a common and agreed upon physical representation of the vehicle behavior that is simple to implement, consistent across subsystems and interfaces, explainable, and tied to physical properties of the vehicle. It is these physical factors that we are trying to capture now."
+"To summarize, the goal of this library is to set up just the lowest level of vehicle simulation, a level that allows rapid prediction of vehicle motion, and a clarity and ease of access into this model that it facilitates other analysis later."
+Meaning: demos show where blocks connect and what each consumes and produces, not which controller wins. Ranking parts of D036 (selection table) and D038 (step 6b) are superseded; Q040 closed. Claude does a meta-analysis of missing signals, two-way constraints and block metadata (reply 2026-12-04, after 03:37).
+Affects: W033, the signal-flow diagrams, `Documents/Documentation_VDClass_DemoFlow.md`, `script_demo_VD_steeringControllers.m`.
+
+## D040 · 2026-12-04 04:01 ET · Sean Brennan  ← Q041, Q042
+"For question 041, yes. The reframing is significantly better and clearly starts to understand the challenges that we're trying to solve."
+"... there needs to be mappings that are exceptionally fast and parallelizable, and sometimes by necessity invertible - for example, mapping an obstacle or a sharp corner to a possible maneuver set - then one realizes that there is a need for a framework that can seamlessly go between differential equation solvers projection mapping, signal flows and variable representations, time/tasking allocations with hard deadlines. etc. It's okay that we're starting this repo simple, and focusing on one-directional flows. Because that's how the simplified physics works: forces map to motions. But the power of this tool set is not going to be an ability to simulate a vehicle more accurately than, say, a hyper-realistic 3D simulation. It's that the framework facilitates new ideas in how systems interact: passing of time signals? ... maneuver envelopes? ... probabalistic outcomes? ... Mapping feasible maneuver envelops onto safe and unsafe driving areas?"
+"This is why the maneuver envelope in transform calculations are very important parts of this repo, but also why the solvers are intentionally exposed so plainly. The goal is to teach students that the RK solver is vectorizable to a level where it is completely agnostic to inputs of millions of states or 4 states. This can't be done easily in Simulink, for example."
+"For now, we want to pick something that we can do well, and the maneuver envelopes are a great goal." "... as you've realized!" (finished in a second message, 04:01)
+Meaning: Q041 A. Q042 taken as: the first demo of the new framing is maneuver envelopes (vectorized RK prediction of many motions from one state, mapped by transforms onto safe/unsafe areas), designed first in the demo-flow note.
+Affects: W033, demo `c` (reframed), `Documents/Documentation_VDClass_DemoFlow.md`.
+
+## D041 · 2026-12-04 11:49 ET · Sean Brennan  ← the reversed-flow thinking note (no Q)
+"Please create a section in the readme for this repo that explains the general idea of the inverse arrows and has subsections that describe each of the cases you list. ... The context offered by that discussion gives a very good and high-level appreciation for the use cases of the repo. As well it provides very good guidance going forward."
+"... the safety [envelope around] a small object in front of the vehicle wherein entrance into that envelope is a point of no return. We can add a simple bounding box representation of the vehicle and use the width, dimension and assume travel is primarily in the forward direction. A common strategy to calculate the point of no return boundary by simply dilating a single point of intersection by the vehicle width. This converts the difficult problem of tracking a vehicle outline and the collision of that outline with external objects to simply checking whether or not a single point representing the entire vehicle intersects dilated representations of the surrounding obstacles. Before I continue the discussion further, does this make sense?" (dictated; bracketed words are Claude's reading)
+Meaning: the reversed-arrows idea goes into `README.md` as guidance for the repo's uses. The point-of-no-return demo (vehicle as a point, obstacles dilated by the vehicle's size) is under discussion, not yet agreed.
+Affects: `README.md` (new section "Running the arrows backward"), `Documents/Documentation_VDClass_ManeuverEnvelopes.md` (later).
+
+## D042 · 2026-12-04 12:09 ET · Sean Brennan  ← Claude's 11:50 reading of D041
+"Yes, the total dilation from both sides is the vehicle width for the actual dilation on the obstacle would be one half of that. Your understanding there is correct. Your understanding is also correct in 2 of the need to consider vehicle length. this results in dilating in the longitudinal direction of the vehicle by a different amount than the lateral direction. Your comment about turning is also correct. Especially for the high speeds that matter, the change in orientation has only a very small effect on the apparent size of the obstacle."
+Meaning: point-of-no-return check treats the vehicle as one point; each obstacle is grown by half the vehicle width sideways and by a different (length-based) amount along the vehicle's direction of travel. The change of heading during a primitive is neglected, justified at the high speeds that matter.
+Affects: `Documents/Documentation_VDClass_ManeuverEnvelopes.md` (a point-of-no-return step to be added).
+
+## D043 · 2026-12-04 12:21 ET · Sean Brennan  ← the point-of-no-return discussion (no Q)
+"There is what is considered a standard obstacle that is specified by highway design and that is a 10-in square cube. That is also a good starting obstacle to use because the dilation in each direction is very obviously quite different and noticeable. For this analysis, we'll ignore the z height, of course."
+Meaning: the first obstacle is a 10 in (0.254 m) square in plan view, height ignored.
+Affects: `Documents/Documentation_VDClass_ManeuverEnvelopes.md` (point-of-no-return step).
+
+## D044 · 2026-12-04 13:03 ET · Sean Brennan  ← Q043, Q044, Q048
+"For question Q 043, option A of using the kinematic bicycle model is a good start. That said, option B is a good one, and a typical assumption when doing that on the highway is that the lateral velocity and yaw rate are 0. So it would be good to do that particular case as well."
+"For question 044, I agree. And this extension should be documented as well in the README. So let's go with option A."
+"For question 048, there should be length and width in the specification of the parameters structure. In particular, you should find a track distance which is the distance from the front ax or the rear axle, plus a front and rear overhang distance which are the distances from the front axle to the tip of the front bumper and rear axle to the rear bumper. There's an overall width field as well that specifies the width of the vehicle. If you can't find the parameters, they're very easy to find online and as well you can pass in these to the function itself and just guess some defaults."
+Meaning: Q043 A, plus an st2dof envelope for the highway case starting at lateral velocity 0 and yaw rate 0. Q044 A (`fcn_VD_simulateRungeKutta` takes n x K), documented in `README.md`. Q048: use the existing parameter fields (`DistancesWheelbase`, `DistancesFrontOverhang`, `DistancesRearOverhang`, `DistancesWidth`, `DistancesCGFromRearAxle`; found in `fcn_VD_getStudentVehicle`, values in `Data/vehicleParameters_2013ToyotaPriusFour.mat`); the new functions also take them as inputs, with defaults.
+Affects: W033, `Documents/Documentation_VDClass_ManeuverEnvelopes.md`, `fcn_VD_simulateRungeKutta` and its callers, `README.md`.
+
+## D045 · 2026-12-04 14:11 ET · Sean Brennan  ← Q049
+"Question 049. Set forward speed. equal to the equivalent of 55 miles per hour. But converted to meters per second. Before starting, please estimate duration needed to get this built. We may try other tasks if the runtime is long."
+Meaning: the envelope and point-of-no-return demos use U = 55 mph = 55 x 0.44704 = 24.5872 m/s. Build order of Claude's 13:05 message taken as given (no letter chosen; Claude asked again at 14:12 with the time estimate).
+Affects: W033, `Documents/Documentation_VDClass_ManeuverEnvelopes.md`.
+
+## D046 · 2026-12-04 14:24 ET · Sean Brennan  ← Q050, Q051
+"Question 050. A. Q051 A."
+Meaning: for the recorded live demo with students (until 4 pm, between "Start demo" and "End demo", Sean's 14:23 instructions): plots are PNG images in the chat; messages are short (time stamp, answer, commands block, plot), no Purpose/Summary sections or Status footer. Full format returns after "End demo".
+Affects: this session's messages only.
+
+## D047 · 2026-12-04 17:03 ET · Sean Brennan  ← Q052
+"Q052 (A)"
+Meaning: build the st5dof RK4 wrapper first, then dt7dof, then Q049 (envelopes). Design in Claude's 16:50 message (pure derivative, no globals; inputs vs time [t steer torques]; StopSpeed; mapping from the standard vehicle structure; old functions kept).
+Affects: W036, `Functions/st5dof_MATLAB`, `Functions/dt7dof_MATLAB`.
+
+## D048 · 2026-12-04 17:07 ET · Sean Brennan  ← Q053 (MP1)
+"for MP1, I would simply use an inertia calculated for a rotating disk of the same mass as the tire. online sources say that the weight is between 31 and 48 pounds, including the wheel and tire together. And the range is probably because there's several variants of the tire across the different models. For the one in this parameter set, the weight is 36 to 37 pounds, which is a very tight range."
+Meaning: wheel spin inertia Iw = 1/2 m R^2 (solid disk), m = 36.5 lb = 16.56 kg (wheel plus tire), R = the tire radius (MP2). Source: Sean, from online sources.
+Affects: W036, the st5dof/dt7dof parameter mapping.
+
+## D049 · 2026-12-04 17:11 ET · Sean Brennan  ← Q053 (MP2)
+"For MP2, I would use the stock tire size and create a helper function that calculates based on the tire numbers what the contact patch would need to be with the width of the contact patch given by the tire spec and the length of the contact patch being an unknown variable. The contact patch as a first approximation, and one that is going to be larger than it is in reality, will simply be the tire inflation pressure times the surface area as the force pushing down on the ground. We know the force that it needs to support from the weight on each tire, which is given by the A and B terms that define the location of the center of gravity. [...] And those tire numbers are given in the parameter set, and somewhere there's a helper function that converts those into meaningful physical parameters."
+Meaning: a helper reads `TireSidewallMarkings` (Prius: 'P195/65R15 89S'), gives unloaded radius and section width; static load per wheel from a, b; contact-patch length = load / (pressure x width); loaded and rolling radius from the patch length. Sean's existing sidewall-converter helper is to be reused if found (not in VDClass `Functions\`).
+Affects: W036, new tire-geometry helper, the st5dof/dt7dof parameter mapping.
+
+## D050 · 2026-12-04 17:14 ET · Sean Brennan  ← Q053 (MP3)
+"For MP3, which is the CG height, I would look this up. A quick online search shows that it's somewhere between 21 and 21.5 inches, which is a very tight range. I just use the average of these two numbers myself. We don't have it to have it exactly because it's going to change even with the drivers/pasengers, how much fuel is in the tank, how much load is in the trunk, and so on."
+Meaning: Prius CG height = 21.25 in = 0.5398 m (source: Sean, online). New parameter field (proposed name `DistancesCGHeight`, m), following the `Distances...` naming. Correction (Claude, 17:28): the field already exists as `DistancesCGAboveGround` (Prius file: 0.5 m); no new field; the value 0.540 replaces 0.5 there.
+Affects: W036, the st5dof/dt7dof parameter mapping (load transfer).
+
+## D051 · 2026-12-04 17:15 ET · Sean Brennan  ← Q053 (MP4)
+"for the longitudinal stiffness, it's going to be a multiplier of the cornering stiffness, with that multiplier essentially being the ratio of the longitudinal length of the contact patch to the width of the contact patch. The lateral cornering stiffness acts by deforming the tire in the width direction, and the longitudinal force is higher because deformation is in the longitudinal direction. This is just a first approximation, but it works surprisingly well."
+Meaning: Cx = Ca x (patch ratio). Open point (Q054, Claude 17:15): with the D049 patch (87 x 195 mm front, 61 x 195 mm rear) length/width is below 1, which makes Cx smaller than Ca, the opposite of "the longitudinal force is higher"; the direction of the ratio is waiting on Sean.
+Affects: W036, the st5dof/dt7dof parameter mapping.
+
+## D052 · 2026-12-04 17:19 ET · Sean Brennan  ← Q053 (MP5–MP9)
+"For the cornering stiffness, there's many ways to calculate it, but the method that is listed already is probably the best one. [...] For MP6, those are good defaults. For MP7, a typical friction of a dry pavement is around 0.75. Wet pavement is around 0.45. Snow pavement will be between 0.2 and 0.3. And icy pavement will be .05 to 0.1. We may as well define a helper function that guides users on this. [...] typically the road surface is treated as a non-vehicle input. For MP8, the front to rear weight split is typically 50-50 until the deceleration trips the brake proportioning valve to generate roughly a 70-30 front-rear split [...] do a quick internet search on brake proportioning valves to figure out where that trip point is. [...] Same answer for aerodynamic drag and rolling resistance, these are pretty well known in the literature [...] They start to matter when we get into very high-speed vehicle behavior. Typically for speeds above 70 miles an hour."
+Meaning: MP5 Ca = cornering coefficient x static wheel load. MP6 grade = bank = 0 (options). MP7 mu is a road input (default 0.75 dry), with a helper that lists typical values by surface (dry 0.75, wet 0.45, snow 0.2-0.3, ice 0.05-0.1). MP8 brake split from a search (Claude 17:19: Prius uses electronic brake-force distribution, no fixed valve trip point found). MP9 drag and rolling resistance from literature (Cd 0.25 Toyota; frontal area and rolling coefficient third-party estimates, E).
+Affects: W036, W037, new friction helper, the st5dof/dt7dof wrapper.
+
+## D053 · 2026-12-04 17:27 ET · Sean Brennan  ← Q055
+"Q055, a. is a good answer. Let's create a parameter section in the readme for the whole repo where we document parameter by parameter these types of design choices and the references we use to justify them"
+Meaning: brake split = the ideal, load-proportional split (front share = (b + h ax/g)/L), as a stand-in for the Prius's electronic brake-force distribution. New README section "Vehicle and road parameters": one row per parameter with its value, how it was chosen, the source, and its status (published, Sean's choice, estimated E, or open). Every new parameter value gets a row there.
+Affects: W036, W037, `README.md`.
+
+## D054 · 2026-12-04 17:33 ET · Sean Brennan  ← Q054, MP2a, MP2b
+Q054: "Width/length (Recommended)". MP2b: "35/33 psi, E (Recommended)". MP2a: "We can write a new one but make a note that a separate one already exists. It's in the PlotTire library"
+Meaning: Cx = Ca x (patch width / patch length) per wheel. Tire pressure 35 psi front, 33 psi rear, marked E until checked. Claude writes a new VDClass sidewall-markings helper in `Functions/Parameters/`; its header and the README note that a separate one exists in the PlotTire library (to reconcile under W038).
+Affects: W036, W038, `README.md`.
+
+## D055 · 2026-12-04 17:34 ET · Sean Brennan  ← Q056, Q013
+Q056: "Keep 1.63 m for now (Recommended)". Q013: "Fix it in W036 (Recommended)".
+Meaning: `DistancesCGFromRearAxle` stays 1.63 m; the axle masses are marked suspect in the README; B005 is settled under W037. B001 (brush aligning moment about 3x too large at negative slip) is fixed in W036: sign(alpha) x the formula at |alpha|, in `fcn_VD_dtAligningMomentBrush` and both friction estimators, with odd-symmetry tests.
+Affects: W036, W037, B001, B005, `README.md`.
+
+## D056 · 2026-12-04 17:36 ET · Sean Brennan  ← Q045, Q046, Q015
+Q045: "Yes, add it (Recommended)". Q046: "Yes, record for review (Recommended)". Q015: "Pull it into a scratch folder and raise a high priority item to create a maneuver repo"
+Meaning: CLAUDE.md "Purpose" gets the D039/D040 framing (done 17:36). THINK: tag recorded as L006 for the weekly kit review. `Functions/Parking/script_solve_HW4_AutomatedParking.m` moved (not opened) to `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\`; the only other mention is a revision-history comment in `script_demo_VD.m` line 583; git will show the file as deleted for Sean's commit. New high-priority W039: create a maneuver repo.
+Affects: CLAUDE.md, the kit, `Functions/Parking/`, W039.
+
+## D057 · 2026-12-04 18:31 ET · Sean Brennan  ← MP2a (revises D054)
+"We might add this to the Utilities for this repo, if it's useful."
+Meaning: Claude found PlotTire is already a VDClass dependency (`script_demo_VD.m` lines 661-665) and installed as `Utilities/PlotTire_2026_02_20`, which contains `fcn_PlotTire_parseTireSidewallCode`. So VDClass calls that function instead of writing its own sidewall parser (D054's "write a new one" is replaced). The new VDClass tire helper does only what PlotTire lacks: pressure, static wheel loads, contact patch, loaded radius, Iw, Ca, Cx.
+Affects: W036, W038, D054.
+
+## D058 · 2026-12-04 19:36 ET · Sean Brennan  ← Q059 (A)
+"Q059 (A) But pass this parameter as an optional input, since it changes depending on comfort settings, vehicle build, and many other factors."
+Meaning: the steering-rate limit stays 30 deg/s by default (D020) and is always an optional input (`MaxSteeringRate=...` in `fcn_VD_maneuverCapability`; the primitives and envelope take it from the capability structure), never a fixed number in the code. No default that varies with speed.
+Affects: W040, D020.
+
+## D059 · 2026-12-04 20:27 ET · Sean Brennan  ← W040 report (20:24)
+"This is a great example case to add to one of the demo options. It illustrates how the the toolset gives very practical answers." (About the table: the last chance to avoid the 10 in cube, driving straight at it on a dry road, at 6 / 15 / 24.6 / 30 m/s.)
+Meaning: the point-of-no-return example becomes a featured demo case: in `script_demo_VD_maneuverEnvelopes.m` as its own step (last chance vs speed, dry and wet, braking vs steering), and an entry in the demo menu when it is built (W042, `Documents/Documentation_VDClass_DemoFlow.md`).
+Affects: W040, W042, W033, D029.
+
+## D060 · 2026-12-04 20:35 ET · Sean Brennan  ← Q060 (A)
+"Yes, 2 separate commits - to clarify"
+Meaning: today's work goes in as two commits, split by whole files: (1) brush-tire models, parameters, B001, brake-and-swerve demo, CG height, HW4 removal, steering-controller demo, CLAUDE.md; (2) maneuver envelopes (W040) plus README, decisions and work queue. Two commit notes, numbered 1of2 and 2of2 (an exception to "one pending note per repo", for this pair only).
+Affects: W036, W040.

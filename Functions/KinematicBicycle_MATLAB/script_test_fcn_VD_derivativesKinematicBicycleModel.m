@@ -10,6 +10,10 @@
 % 2026_10_21 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_VD_derivativesKinematicBicycleModel
 %   % * Updated comments
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_derivativesKinematicBicycleModel
+%   % * TEST 20001 to 20003: K vehicles at once (W040 step 2, D044)
 
 
 % TO-DO:
@@ -88,6 +92,54 @@ assert(isequal(get(gcf,'Number'),figNum));
 
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
+
+%% TEST case: K vehicles at once equal K single calls
+figNum = 20001;
+titleString = sprintf('TEST case: K columns at once (W040, D044)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+randomStream = RandStream('mt19937ar','Seed',4);
+Nvehicles = 9;
+poses = [10*randn(randomStream,2,Nvehicles); pi*rand(randomStream,1,Nvehicles)];
+steering = 0.3*(rand(randomStream,1,Nvehicles) - 0.5);
+U = 24.5872; L = 2.7;
+dydtAll = fcn_VD_derivativesKinematicBicycleModel(poses, steering, U, L);
+assert(isequal(size(dydtAll), [3 Nvehicles]));
+for ith_vehicle = 1:Nvehicles
+	dydtOne = fcn_VD_derivativesKinematicBicycleModel(poses(:,ith_vehicle), steering(ith_vehicle), U, L);
+	assert(isequal(dydtAll(:,ith_vehicle), dydtOne));
+end
+% Steering as a column works the same
+assert(isequal(fcn_VD_derivativesKinematicBicycleModel(poses, steering', U, L), dydtAll));
+
+%% TEST case: one steering angle for every vehicle
+figNum = 20002;
+titleString = sprintf('TEST case: one steering angle shared by K vehicles');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+poses = [0 5 -3; 0 1 2; 0 pi/2 -pi/3];
+dydtAll = fcn_VD_derivativesKinematicBicycleModel(poses, 0.1, 20, 2.5);
+assert(isequal(dydtAll(3,:), (20/2.5)*tan(0.1)*[1 1 1]));
+assert(max(abs(dydtAll(1:2,:) - 20*[cos(poses(3,:)); sin(poses(3,:))]), [], 'all') < 1E-12);
+
+%% TEST case: bad inputs stop with an error
+figNum = 20003;
+titleString = sprintf('TEST case: bad inputs');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+badCalls = { ...
+	@() fcn_VD_derivativesKinematicBicycleModel([0 0 0], 0.1, 20, 2.5); ...              % pose as a row
+	@() fcn_VD_derivativesKinematicBicycleModel(zeros(3,4), [0.1 0.2], 20, 2.5); ...     % 2 steering values for 4 vehicles
+	@() fcn_VD_derivativesKinematicBicycleModel(zeros(2,1), 0.1, 20, 2.5)};              % 2 rows
+for ith_call = 1:numel(badCalls)
+	didError = false;
+	try
+		badCalls{ith_call}();
+	catch
+		didError = true;
+	end
+	assert(didError, 'Bad call %d did not error.', ith_call);
+end
 
 
 %% Fast Mode Tests
