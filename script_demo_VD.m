@@ -552,6 +552,12 @@
 %   %   % temporary copy: before, it saved over
 %   %   % Data/vehicleParameters_2013ToyotaPriusFour.mat
 %   % * New menu entry: the last chance to avoid an obstacle (W042, D059)
+%   % * Menu, after Sean's try (2026-12-05 23:45): every option calls one
+%   %   % script and prints only the line or two that run it (again after
+%   %   % the demo, so it is not scrolled away); each option says about
+%   %   % how long it takes; options that run come before "coming" ones;
+%   %   % new: the closed-loop workflow, and the controller search as its
+%   %   % own (slow) option
 
 % TO-DO:
 % 2026_11_12 by Sean Brennan, sbrennan@psu.edu
@@ -767,10 +773,12 @@ vehicleParameters = fcn_VD_getStudentVehicle(vehicleParametersFile, -1);
 
 %% The demo menu
 % A menu, in the Command Window, of what can be demonstrated (W033, D029):
-% type an option's number and press Enter. Each demo first prints its
-% commands, so they can be copied and pasted, then runs them here, so
+% type an option's number and press Enter. Each option says about how
+% long it takes. Each demo is a script: the menu prints the line or two
+% that run it, so they can be copied and pasted, then runs them here, so
 % their results are in this workspace afterward. Options marked
-% "(coming)" are planned and run nothing yet. q leaves the menu; s clears
+% "(coming)" are planned and run nothing yet; they are listed after the
+% ones that run. q leaves the menu; s clears
 % the "shown" marks. The menu remembers which demos were shown in
 % Data/answersSoFar_VD_demo.mat (git-ignored).
 % The list of demos lives in one place: the EDIT HERE block of
@@ -780,6 +788,8 @@ flagShowDemoMenu = true;
 
 if flagShowDemoMenu
 	demoExamples = fcn_VD_demoRunExample('examples');
+	% Demos that run come first, in list order; the "coming" ones after them
+	demoExamples = [demoExamples([demoExamples.IsBuilt]) demoExamples(~[demoExamples.IsBuilt])];
 	clear demoMenu
 	for ith_example = 1:numel(demoExamples)
 		if demoExamples(ith_example).Group == "newUsers"
@@ -787,24 +797,22 @@ if flagShowDemoMenu
 		else
 			groupText = 'PROGRAMMERS';
 		end
-		if demoExamples(ith_example).IsBuilt
-			comingText = '';
-		else
-			comingText = ' (coming)';
-		end
 		demoMenu(ith_example).MenuChar = sprintf('%.0f', ith_example); %#ok<SAGROW>
-		demoMenu(ith_example).Text = sprintf('%s: %s%s', groupText, demoExamples(ith_example).Title, comingText);
-		% (runs the demo, marks it shown, and waits before the menu returns;
-		% the menu passes this text through sprintf, so it holds no % or \)
-		demoMenu(ith_example).FunctionSubmission = sprintf(['fcn_VD_demoRunExample(''%s''); ' ...
-			'answers{%.0f} = ''shown''; disp('' ''); disp(''The commands are printed above. Press any key to return to the menu.''); pause;'], ...
+		demoMenu(ith_example).Text = sprintf('%s: %s (%s)', groupText, demoExamples(ith_example).Title, ...
+			demoExamples(ith_example).RunTime);
+		% (runs the demo, prints its few lines again, since the demo's own
+		% output scrolls them away, marks it shown, and waits before the
+		% menu returns; the menu passes this text through sprintf, so it
+		% holds no % or \)
+		demoMenu(ith_example).FunctionSubmission = sprintf(['fcn_VD_demoRunExample(''%s''); fcn_VD_demoRunExample(''last''); ' ...
+			'answers{%.0f} = ''shown''; disp(''The lines that ran this demo are printed just above. Press any key to return to the menu.''); pause;'], ...
 			demoExamples(ith_example).Name, ith_example);
 	end
 	demoMenu(end+1).MenuChar = 's';
 	demoMenu(end).Text = 'Start over: clear the "shown" marks';
 	demoMenu(end).FunctionSubmission = 'answers = cell(size(answers));';
 	demoMenu(end+1).MenuChar = 'q';
-	demoMenu(end).Text = 'Quit the menu (the last demo''s commands are printed again)';
+	demoMenu(end).Text = 'Quit the menu (the lines that ran the last demo are printed again)';
 	demoMenu(end).FunctionSubmission = 'flag_exitMain = 1;';
 	[demoMenu.AnswerDefault] = deal(' ');
 	[demoMenu.FunctionMore] = deal('');

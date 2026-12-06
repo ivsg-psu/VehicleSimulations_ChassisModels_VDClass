@@ -11,6 +11,8 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_demoRunExample
 %   % * First write (W033 round 1)
+%   % * Every demo is a script; the echo is short; new tests for the
+%   %   closed-loop workflow demo and the controller demo's saved results
 
 % TO-DO:
 %
@@ -71,24 +73,25 @@ for ith_example = 1:numel(examples)
 	assert(any(thisExample.Group == ["newUsers" "programmers"]));
 	assert(~isempty(thisExample.Title) && ~isempty(thisExample.Description));
 	assert(islogical(thisExample.IsBuilt) && islogical(thisExample.IsInteractive));
-	% Built: has commands; not built: has none
+	assert(~isempty(thisExample.RunTime));   % the menu shows it
+	% Built: runs its setup, then its script; not built: runs nothing
 	assert(thisExample.IsBuilt == ~isempty(thisExample.Commands));
+	if thisExample.IsBuilt
+		% Every demo is one script, which exists; at most two setup lines,
+		% so what users copy stays short (Sean, 2026-12-05 23:45)
+		assert(startsWith(thisExample.Script, 'script_demo_VD_'));
+		assert(isfile([thisExample.Script '.m']), 'Missing script: %s', thisExample.Script);
+		assert(numel(thisExample.Commands) <= 3);
+		assert(strcmp(thisExample.Commands{end}, [thisExample.Script ';']));
+	end
 end
 % New users first (D029)
 groupOrder = double([examples.Group] == "programmers");
 assert(issorted(groupOrder));
-% The demos that exist, and W042's entry, are on the list and built
-for builtName = ["steeringControllers" "brakeAndSwerve" "lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters"]
+% The demos that exist are on the list and built
+for builtName = ["workflowClosedLoop" "steeringControllers" "steeringControllersSearch" "brakeAndSwerve" ...
+		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
-end
-% Every script a demo runs by name exists
-for ith_example = 1:numel(examples)
-	for ith_line = 1:numel(examples(ith_example).Commands)
-		thisLine = strtrim(examples(ith_example).Commands{ith_line});
-		if startsWith(thisLine, 'script_')
-			assert(isfile(strrep(thisLine, ';', '.m')), 'Missing script: %s', thisLine);
-		end
-	end
 end
 
 %% TEST case: no demo writes to the committed vehicle file
@@ -99,14 +102,17 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 % The vehicle-parameter demo opens its menu on a copy in tempdir, and the
 % copy is what it hands to fcn_VD_getStudentVehicle (which saves its file)
 thisExample = examples(strcmp(names, 'vehicleParameters'));
-allCommands = strjoin(thisExample.Commands, newline);
+allCommands = fileread([thisExample.Script '.m']);
 assert(thisExample.IsInteractive);
 assert(contains(allCommands, 'tempdir') && contains(allCommands, 'copyfile'));
 assert(contains(allCommands, 'fcn_VD_getStudentVehicle(demoVehicleFile'));
-% No demo saves anything into Data
-for ith_example = 1:numel(examples)
-	allCommands = strjoin(examples(ith_example).Commands, newline);
-	assert(~contains(allCommands, 'save('), 'Demo %s saves a file', examples(ith_example).Name);
+% No demo script saves anything, except the controller demo's save switch,
+% which is off unless someone turns it on (for the repo owner)
+for ith_example = find([examples.IsBuilt])
+	scriptText = fileread([examples(ith_example).Script '.m']);
+	assert(~contains(scriptText, 'save(') || contains(scriptText, 'if flag_saveThisRun'), ...
+		'Demo %s saves a file', examples(ith_example).Name);
+	assert(~any(contains(examples(ith_example).Setup, 'flag_saveTuning')));
 end
 
 %% TEST case: printing only shows the commands and runs nothing
@@ -116,13 +122,23 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'clear gapEither');
 [~, echoText] = fcn_VD_demoRunExample('lastChance', Run=false);
-assert(contains(echoText, 'fcn_VD_maneuverEnvelopesPointOfNoReturn'));
+assert(contains(echoText, 'script_demo_VD_lastChance;'));
 assert(contains(echoText, examples(strcmp(names, 'lastChance')).Title));
+assert(contains(echoText, examples(strcmp(names, 'lastChance')).RunTime));
 assert(~evalin('base', 'exist(''gapEither'', ''var'')'));
+% Short: the script's own code is not printed (Sean, 2026-12-05 23:45)
+assert(~contains(echoText, 'fcn_VD_maneuverEnvelopesPointOfNoReturn'));
+assert(numel(strfind(echoText, newline)) < 15);
 
 % 'last' gives the same text again
 [~, lastText] = fcn_VD_demoRunExample('last');
 assert(isequal(lastText, echoText));
+
+% A setup line is printed before the script's name
+[~, searchText] = fcn_VD_demoRunExample('steeringControllersSearch', Run=false);
+setupPosition = strfind(searchText, 'flag_recomputeTuning = true;');
+scriptPosition = strfind(searchText, 'script_demo_VD_steeringControllers;');
+assert(isscalar(setupPosition) && isscalar(scriptPosition) && setupPosition < scriptPosition);
 
 %% TEST case: a demo not built yet says so and runs nothing
 figNum = 20004;
@@ -149,11 +165,44 @@ assert(all(isfinite(gapEither), 'all'));
 assert(max(abs(gapEither - min(gapBraking, gapSteering)), [], 'all') < 1E-9);
 % Wet needs more room than dry at every speed
 assert(all(gapEither(2,:) >= gapEither(1,:) - 1E-9));
-close(8);
+close(1);
 
-% (The demo scripts themselves, script_demo_VD_*.m, are not run here: all
-% four together take about 5 minutes. Each is run as a whole in the full
-% test run; test 20001 checks that every script a demo names exists.)
+%% TEST case: the closed-loop workflow demo runs and passes its assessment
+figNum = 20006;
+titleString = sprintf('TEST case: the closed-loop workflow demo runs and passes its assessment');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');   % no waiting between its steps
+fcn_VD_demoRunExample('workflowClosedLoop');
+evalin('base', 'clear demoPauseSeconds');
+errorSummary = evalin('base', 'errorSummary');
+assert(evalin('base', 'flagPassAll'));
+assert(errorSummary.MaxAbs > 0.05 && errorSummary.MaxAbs < 1);   % it tracks, not perfectly
+% One figure only, the one the story is told on
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close(1);
+
+%% TEST case: the controller demo's saved search results are current
+figNum = 20007;
+titleString = sprintf('TEST case: the controller demo loads its saved search (seconds, not minutes)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% If the vehicle or the demo's settings change, the saved file no longer
+% matches and the demo quietly searched again for about 5 minutes (found
+% 2026-12-05). It now warns; this test fails on that warning. To fix:
+% flag_recomputeTuning = true; flag_saveTuning = true; then run
+% script_demo_VD_steeringControllers, and commit the data file.
+lastwarn('');
+startTime = tic;
+fcn_VD_demoRunExample('steeringControllers');
+[~, warningID] = lastwarn;
+assert(~strcmp(warningID, 'script_demo_VD_steeringControllers:savedTuningStale'), ...
+	'The saved tuning results are stale: see the comment above this test');
+assert(toc(startTime) < 60);
+close all
+
+% (The other demo scripts are not run here; each is run as a whole in the
+% full test run, and test 20001 checks that every demo's script exists.)
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

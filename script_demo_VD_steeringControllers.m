@@ -19,9 +19,10 @@
 %
 % Step 5 takes several minutes when it really searches, so by default it
 % LOADS saved search results from Data/steeringControllerTuning_st2dof.mat.
-% Set flag_recomputeTuning = true (step 5, EDIT HERE) to search again. The
-% saved results are used only if they were made with exactly the settings
-% in this script; otherwise the search runs again by itself.
+% Set flag_recomputeTuning = true (step 5, EDIT HERE, or before running
+% this script) to search again (about 4 minutes). The saved results are
+% used only if they were made with exactly the settings in this script;
+% otherwise it warns, says which settings differ, and searches again.
 
 % REVISION HISTORY:
 %
@@ -49,11 +50,21 @@
 %   % * Step 6 explains why every tuned controller ends as plain P; new
 %   %   step 6b shows the search without steering tests (D038). The data
 %   %   file now also holds tuningResultsNoLimits.
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_steeringControllers
+%   % * flag_recomputeTuning and flag_saveTuning can be set before the
+%   %   script runs (the demo menu's "compute" option), and are cleared
+%   %   after use (W033 round 2).
+%   % * A stale saved file now warns and names the settings that differ
+%   %   (it had been searching again quietly, for minutes, since a vehicle
+%   %   field changed); the saved file was made again with today's vehicle.
+%   % * The menu entry for this demo is in place (TO-DO done).
 
 % TO-DO:
 %
-% 2026_12_04 by Sean Brennan, sbrennan@psu.edu
-% - Add a menu entry for this demo in script_demo_VD.m (W033, D029).
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu
+% - (add items here)
 
 %% 1. Maneuvers: where the vehicle must go, and how fast
 % Each scenario is a standard reference path driven at a constant speed,
@@ -144,9 +155,19 @@ tuningPlan = { ...
 	'stateFeedback', struct('LookAheadTime', 0.25, 'ProportionalGain', 1, 'HeadingGain', 0.1, 'MaxSteeringAngle', maxSteering), ...
 	                 {'ProportionalGain', 'HeadingGain'}, {logspace(-1, 1, 9), [0.01 0.03 0.1 0.3 1 3]}};
 % EDIT HERE: true = search again even if saved results match; true = also
-% overwrite the saved file (for the repo owner, after changing the plan)
-flag_recomputeTuning = false;
-flag_saveTuning = false;
+% overwrite the saved file (for the repo owner, after changing the plan).
+% Either can also be set BEFORE running this script, as the demo menu
+% does (flag_recomputeTuning = true; script_demo_VD_steeringControllers);
+% the setting is used once and then cleared.
+if ~exist('flag_recomputeTuning', 'var')
+	flag_recomputeTuning = false;
+end
+if ~exist('flag_saveTuning', 'var')
+	flag_saveTuning = false;
+end
+flag_recomputeThisRun = flag_recomputeTuning;
+flag_saveThisRun = flag_saveTuning;
+clear flag_recomputeTuning flag_saveTuning
 
 % Everything the saved results depend on; they are used only if this matches
 tuningSettings = struct('Scenarios', structScenarios, 'VehicleParameters', vehicleParameters, ...
@@ -155,7 +176,7 @@ repoRoot = fileparts(which('script_demo_VD'));
 tuningFile = fullfile(repoRoot, 'Data', 'steeringControllerTuning_st2dof.mat');
 
 flag_haveSaved = false;
-if ~flag_recomputeTuning && isfile(tuningFile)
+if ~flag_recomputeThisRun && isfile(tuningFile)
 	savedTuning = load(tuningFile);
 	if isfield(savedTuning, 'tuningResultsNoLimits') && isequaln(savedTuning.tuningSettings, tuningSettings)
 		tuningResults = savedTuning.tuningResults;
@@ -163,7 +184,15 @@ if ~flag_recomputeTuning && isfile(tuningFile)
 		flag_haveSaved = true;
 		fprintf(1, '\nStep 5: loaded saved tuning results (%s)\n', tuningFile);
 	else
-		fprintf(1, '\nStep 5: the saved tuning results were made with other settings; searching again.\n');
+		% Say which settings differ: a quiet search takes minutes (W033,
+		% 2026-12-05: a changed vehicle field made every run search again)
+		settingNames = fieldnames(tuningSettings);
+		differentNames = settingNames(~cellfun(@(name) isfield(savedTuning.tuningSettings, name) && ...
+			isequaln(savedTuning.tuningSettings.(name), tuningSettings.(name)), settingNames));
+		warning('script_demo_VD_steeringControllers:savedTuningStale', ...
+			['The saved tuning results were made with other settings (%s); searching again, which takes ' ...
+			'several minutes. To refresh the saved file: flag_recomputeTuning = true; flag_saveTuning = true; ' ...
+			'then run this script.'], strjoin(differentNames, ', '));
 	end
 end
 if ~flag_haveSaved
@@ -189,7 +218,7 @@ if ~flag_haveSaved
 			'BestWorstError', bestWorstError, 'Search', structSearch);
 		fprintf(1, '   %-14s done (%.0f s so far)\n', tuningPlan{ith_type,1}, toc(searchTimer));
 	end
-	if flag_saveTuning
+	if flag_saveThisRun
 		save(tuningFile, 'tuningSettings', 'tuningResults', 'tuningResultsNoLimits');
 		fprintf(1, '   Saved to %s\n', tuningFile);
 	end
