@@ -13,6 +13,10 @@
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st5dofRK4
 %   % * Test 20007 and a bad call for SteeringController (W045).
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofRK4
+%   % * Tests 20008 and 20009 for RoadSurface (W048).
 
 % TO-DO:
 %
@@ -244,6 +248,45 @@ assert(brakingResults.FlagStopped);
 % st5dof ends 0.24 m short of dt7dof is not yet worked out (W045). The
 % test asks only that it gets most of the way over.
 assert(brakingStates(end,7) > 0.9*12*0.3048);
+
+%% TEST case: RoadSurface with one friction everywhere matches FrictionCoefficient
+figNum = 20008;
+titleString = sprintf('TEST case: RoadSurface, constant friction, matches FrictionCoefficient');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The road option must change nothing when the road is the same everywhere
+% (W048): the same states, bit for bit.
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+inputs = [0 0.02 0; 1 0.02 -2000; 3 0.02 -2000];
+[statesOld, ~, ~, resultsOld] = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 3], inputs, vehicleParameters, FrictionCoefficient=0.6, FigNum=-1);
+roadSurface = fcn_VD_fillStandardRoadSurface('dry', HighFriction=0.6);
+[statesRoad, ~, ~, resultsRoad] = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 3], inputs, vehicleParameters, RoadSurface=roadSurface, FigNum=-1);
+assert(isequal(statesOld, statesRoad));
+assert(isequal(resultsOld.Acceleration, resultsRoad.Acceleration));
+assert(isequal(size(resultsRoad.FrictionAtWheels), [size(statesRoad,1) 2]) && all(resultsRoad.FrictionAtWheels(:) == 0.6));
+assert(~isfield(resultsOld, 'FrictionAtWheels'));
+
+%% TEST case: braking across an ice patch: the front axle reaches it first, the stop is longer
+figNum = 20009;
+titleString = sprintf('TEST case: braking across an ice patch');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Firm braking from 20 m/s starting at once; ice from X = 15 to 35 m
+% (stations 65 to 85 on the default road).
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+inputs = [0 0 -2500; 10 0 -2500];
+roadDry = fcn_VD_fillStandardRoadSurface('dry');
+roadIce = fcn_VD_fillStandardRoadSurface('icePatch', PatchStart=65, PatchLength=20);
+[~, ~, ~, resultsDry] = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 10], inputs, vehicleParameters, RoadSurface=roadDry, FigNum=-1);
+[statesIce, ~, ~, resultsIce] = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 10], inputs, vehicleParameters, RoadSurface=roadIce, FigNum=-1);
+fprintf(1,'   stops after %.1f m on dry road, %.1f m across the ice patch\n', resultsDry.StopDistance, resultsIce.StopDistance);
+assert(resultsDry.FlagStopped && resultsIce.FlagStopped);
+assert(resultsIce.StopDistance > resultsDry.StopDistance + 1);
+firstFrontRowOnIce = find(resultsIce.FrictionAtWheels(:,1) < 0.5, 1);
+firstRearRowOnIce = find(resultsIce.FrictionAtWheels(:,2) < 0.5, 1);
+assert(firstFrontRowOnIce < firstRearRowOnIce);
+vehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="st5dof");
+assert(abs(statesIce(firstFrontRowOnIce,6) - (15 - vehicle.a)) < 0.01*20 + 1E-9);
 
 
 %% Fast Mode Tests

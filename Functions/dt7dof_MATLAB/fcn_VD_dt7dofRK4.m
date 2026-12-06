@@ -36,7 +36,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %          vehicleParameters, (FrictionCoefficient=...), (Grade=...), ...
 %          (BankAngle=...), (LoadTransfer=...), (StopSpeed=...), ...
 %          (DriveFrontShare=...), (Substeps=...), ...
-%          (SteeringController=...), (FigNum=...))
+%          (SteeringController=...), (RoadSurface=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -95,6 +95,16 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %      The controller sees the vehicle's present speed U, so it keeps
 %      working while the vehicle brakes (W045, D063).
 %
+%      RoadSurface: [] (default: friction from FrictionCoefficient) or a
+%      road structure (fcn_VD_fillStandardRoadSurface, fcn_VD_roadSurface)
+%      that gives the friction under each wheel from where the wheel is:
+%      an ice patch, a split-mu road, a gravel shoulder. Once per deltaT,
+%      each wheel's contact point is found from the CG position, the
+%      heading, a, b and the track width d, and its mu is looked up and
+%      held for that step (as the inputs are). FrictionCoefficient is then
+%      ignored. The step sets how sharp a patch edge is: at 25 m/s and
+%      deltaT 0.01 s a wheel moves 0.25 m per step (W048, D067).
+%
 %      FigNum: a figure number to plot the path, speed and wheel speeds.
 %      If -1, skips input checks and plotting (fast mode). Default [].
 %
@@ -123,12 +133,15 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %              saw, m (+ = left of the path); only with SteeringController
 %          ControllerStates: N x n the controller's states; only with
 %              SteeringController
+%          FrictionAtWheels: N x 4 mu under [FL FR RL RR] used in each
+%              step; only with RoadSurface
 %
 % DEPENDENCIES:
 %
 %      fcn_VD_dt7dofDerivatives
 %      fcn_VD_brushModelParameters (when given the standard structure)
 %      fcn_VD_steeringController (only with SteeringController)
+%      fcn_VD_roadSurface (only with RoadSurface)
 %
 % EXAMPLES:
 %
@@ -156,6 +169,12 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %   % * New option SteeringController (W045, D063 <- Q063 A): closed-loop
 %   %   steering toward a reference path, for a lane change while
 %   %   braking. Calls without it are unchanged.
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofRK4
+%   % * New option RoadSurface (W048, D067): friction under each wheel
+%   %   from where the wheel is on the road. Calls without it are
+%   %   unchanged.
 
 % TO-DO:
 %
@@ -178,6 +197,7 @@ arguments
 	options.DriveFrontShare = 1
 	options.Substeps = "auto"
 	options.SteeringController = []
+	options.RoadSurface = []
 	options.FigNum = []
 end
 
@@ -225,6 +245,10 @@ if flag_check_inputs
 	if ~isempty(options.SteeringController) && (~isstruct(options.SteeringController) || ...
 			~all(isfield(options.SteeringController, {'Type','ReferencePath','Parameters'})))
 		error('fcn_VD_dt7dofRK4:steeringController', 'SteeringController must be [] or a structure with fields Type, ReferencePath and Parameters.');
+	end
+	if ~isempty(options.RoadSurface)
+		% A full check of the road, once, before the loop runs it in fast mode
+		fcn_VD_roadSurface(options.RoadSurface, initialStates(end-2:end-1));
 	end
 end
 
@@ -277,6 +301,14 @@ if flagClosedLoop
 	controllerStateHistory = nan(Ntimes, controllerInfo.NumStates);
 end
 
+% Friction from the road (optional): each wheel's contact point in the body
+% frame (ISO: x forward, y left), wheel order [FL FR RL RR]
+flagRoadSurface = ~isempty(options.RoadSurface);
+if flagRoadSurface
+	wheelOffsetsBody = [vehicle.a  vehicle.d/2; vehicle.a -vehicle.d/2; -vehicle.b  vehicle.d/2; -vehicle.b -vehicle.d/2];
+	frictionHistory = nan(Ntimes, 4);
+end
+
 stateTrajectory = nan(Ntimes, 10);
 inputsUsed = nan(Ntimes, 5);
 accelerationHistory = nan(Ntimes, 2);
@@ -316,6 +348,16 @@ for ith_time = 1:Ntimes
 		lateralOffsetHistory(ith_time,1) = controllerOutputs.LateralOffset;
 	end
 	inputsUsed(ith_time,:) = thisInput;
+
+	% Road friction: the mu under each wheel where it is now, held for this
+	% step
+	if flagRoadSurface
+		heading = currentStates(10);
+		rotation = [cos(heading) -sin(heading); sin(heading) cos(heading)];
+		wheelPositionsXY = currentStates(8:9)' + wheelOffsetsBody*rotation';
+		[~, ~, mu] = fcn_VD_roadSurface(options.RoadSurface, wheelPositionsXY, FigNum=-1);
+		frictionHistory(ith_time,:) = mu';
+	end
 
 	% The acceleration at the start of this step: recorded, and used as the
 	% load-transfer memory for the NEXT step (as the old model did)
@@ -394,6 +436,9 @@ results = struct( ...
 if flagClosedLoop
 	results.LateralOffset = lateralOffsetHistory(1:lastRow,:);
 	results.ControllerStates = controllerStateHistory(1:lastRow,:);
+end
+if flagRoadSurface
+	results.FrictionAtWheels = frictionHistory(1:lastRow,:);
 end
 
 %% Plot the results (for debugging)?

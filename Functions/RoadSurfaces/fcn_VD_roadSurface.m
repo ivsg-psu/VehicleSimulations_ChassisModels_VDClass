@@ -1,0 +1,338 @@
+function [surfaceHeights, surfaceNormals, frictionCoefficients] = fcn_VD_roadSurface(roadSurface, tirePositionsXY, options)
+%% fcn_VD_roadSurface
+% The ground under each tire: its height, its surface normal, and its
+% friction coefficient (mu). Design: Documents/Documentation_VDClass_RoadSurface.md.
+%
+% The road is described by one structure (README C7):
+%   roadSurface.Type           the ground's shape. For now only 'flat'
+%                              (the other shapes of the design note come
+%                              with W030).
+%   roadSurface.Height         height of flat ground (m), default 0.
+%   roadSurface.ReferencePath  [X Y], M x 2, the road's reference
+%                              centerline. Needed by 'stRegions' friction.
+%   roadSurface.Friction       the friction layer, a structure:
+%       .Type = 'constant'     every point gets .Value (default: dry
+%                              pavement, fcn_VD_roadFrictionCoefficient('dry')).
+%       .Type = 'stRegions'    boxes along the road in station-transverse
+%                              coordinates (README C9), one per row of
+%                              .Regions = [sStart sEnd tLow tHigh mu] (m, m,
+%                              m, m, -). A point in no box gets
+%                              .DefaultValue (default: dry pavement). Where boxes
+%                              overlap, the LOWEST mu wins, whatever the row
+%                              order, so a setup mistake can only make the
+%                              road worse, never better (D070). The default
+%                              is not part of that comparison: a box may be
+%                              grippier than the default. Box edges may be
+%                              -Inf or Inf.
+%
+% Why station-transverse: roads bend, but friction patches (a gravel
+% shoulder, a wet lane) keep their place across the road. A box
+% [sStart sEnd tLow tHigh] follows an S-curve with no extra work; the same
+% patch in XY would need a hand-made polygon (Sean, D069). t is positive to
+% the LEFT of the reference centerline, facing its direction of travel, so a
+% car in its own lane usually has negative t (README C9).
+%
+% Each tire's [X Y] is converted to [s t] with fcn_Path_convertXY2St
+% (PathClass). Near a corner of the reference path that function can
+% return a complex t: its imaginary part says how far the bend pushes the
+% point out of the box being asked about. That small error is accepted
+% here and only the real part is used (Sean, 2026-12-05 13:43).
+%
+% FORMAT:
+%
+%      [surfaceHeights, surfaceNormals, frictionCoefficients] = ...
+%          fcn_VD_roadSurface(roadSurface, tirePositionsXY, (FigNum=...))
+%
+%      allTypes = fcn_VD_roadSurface('list')
+%
+% INPUTS:
+%
+%      roadSurface: the structure above (for example from
+%      fcn_VD_fillStandardRoadSurface), or the word 'list'.
+%
+%      tirePositionsXY: N x 2, each tire's contact point [X Y] in meters
+%      (ENU, README C1). One row per tire; for four tires in the order
+%      FL RL RR FR (README C5). The ground is read straight below each
+%      point.
+%
+%      (OPTIONAL INPUTS, Name=Value)
+%
+%      FigNum: a figure number to plot the road's friction boxes and the
+%      points, colored by mu. If -1, skips input checks and plotting (fast
+%      mode, for use inside a simulation loop). Default [].
+%
+% OUTPUTS:
+%
+%      surfaceHeights: N x 1, height of the ground at each point (m).
+%
+%      surfaceNormals: N x 3, unit normal [nE nN nU] at each point; flat
+%      ground gives [0 0 1].
+%
+%      frictionCoefficients: N x 1, mu at each point.
+%
+%      With 'list': a structure array, one element per type, with fields
+%      Layer ('ground' or 'friction'), Name and Description.
+%
+% DEPENDENCIES:
+%
+%      fcn_Path_convertXY2St (PathClass), for 'stRegions' friction
+%      fcn_VD_roadFrictionCoefficient (the default friction, dry pavement)
+%      fcn_VD_roadFrictionColormap (the plot's colors)
+%
+% EXAMPLES:
+%
+%      roadSurface = fcn_VD_fillStandardRoadSurface('splitMu');
+%      [~, ~, mu] = fcn_VD_roadSurface(roadSurface, [10 1; 10 -1], FigNum=1);
+%
+%     See the script: script_test_fcn_VD_roadSurface
+%     for a full test suite.
+%
+% This function was written on 2026_12_05 by S. Brennan, drafted with Claude
+% Questions or comments? sbrennan@psu.edu
+
+% REVISION HISTORY:
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_roadSurface
+%   % * First write: flat ground; constant and stRegions friction
+%   %   (W048; D067 to D070; design note section 2 and 4)
+%   % * Plot colors look like the road, from fcn_VD_roadFrictionColormap
+%   %   (Sean's ASIDE 2026-12-05 14:03)
+
+% TO-DO:
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu
+% - The other ground types of the design note (plane, step, bump, sine,
+%   grid) and grid friction (W030).
+
+arguments
+	roadSurface
+	tirePositionsXY = []
+	options.FigNum = []
+end
+
+%% The list of types (EDIT HERE: the one list, D015)
+typeList = struct( ...
+	'Layer',       {'ground', 'friction', 'friction'}, ...
+	'Name',        {'flat', 'constant', 'stRegions'}, ...
+	'Description', {'flat ground at roadSurface.Height (default 0)', ...
+	'the same mu everywhere: Friction.Value (default: dry pavement)', ...
+	'boxes [sStart sEnd tLow tHigh mu] along roadSurface.ReferencePath; lowest mu wins; Friction.DefaultValue elsewhere (default: dry pavement)'});
+
+if ischar(roadSurface) || isstring(roadSurface)
+	if strcmpi(roadSurface, 'list')
+		surfaceHeights = typeList;
+		surfaceNormals = [];
+		frictionCoefficients = [];
+		return
+	end
+	error('fcn_VD_roadSurface:badRoadSurface', 'roadSurface must be a structure, or the word ''list''.');
+end
+
+%% Debugging and Input checks
+flag_max_speed = isequal(options.FigNum,-1);
+if flag_max_speed
+	flag_do_debug = 0;
+	flag_check_inputs = 0;
+else
+	% Check to see if we are externally setting debug mode to be "on"
+	flag_do_debug = 0;
+	flag_check_inputs = 1;
+	MATLABFLAG_VD_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_VD_FLAG_CHECK_INPUTS");
+	MATLABFLAG_VD_FLAG_DO_DEBUG = getenv("MATLABFLAG_VD_FLAG_DO_DEBUG");
+	if ~isempty(MATLABFLAG_VD_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_VD_FLAG_DO_DEBUG)
+		flag_do_debug = str2double(MATLABFLAG_VD_FLAG_DO_DEBUG);
+		flag_check_inputs = str2double(MATLABFLAG_VD_FLAG_CHECK_INPUTS);
+	end
+end
+
+if flag_do_debug
+	st = dbstack; %#ok<*UNRCH>
+	fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
+end
+
+if flag_check_inputs
+	fcn_INTERNAL_checkInputs(roadSurface, tirePositionsXY, typeList);
+end
+
+flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
+
+%% Main code starts here
+Npoints = size(tirePositionsXY,1);
+
+% Ground. Only flat ground for now (TO-DO): every point at one height,
+% normal straight up.
+groundHeight = 0;
+if isfield(roadSurface,'Height') && ~isempty(roadSurface.Height)
+	groundHeight = roadSurface.Height;
+end
+surfaceHeights = groundHeight*ones(Npoints,1);
+surfaceNormals = repmat([0 0 1], Npoints, 1);
+
+% Friction layer
+frictionLayer = struct('Type','constant');
+if isfield(roadSurface,'Friction') && ~isempty(roadSurface.Friction)
+	frictionLayer = roadSurface.Friction;
+end
+switch lower(frictionLayer.Type)
+	case 'constant'
+		frictionValue = fcn_INTERNAL_fieldOrDefault(frictionLayer, 'Value', []);
+		if isempty(frictionValue), frictionValue = fcn_VD_roadFrictionCoefficient('dry'); end
+		frictionCoefficients = frictionValue*ones(Npoints,1);
+
+	case 'stregions'
+		defaultValue = fcn_INTERNAL_fieldOrDefault(frictionLayer, 'DefaultValue', []);
+		if isempty(defaultValue), defaultValue = fcn_VD_roadFrictionCoefficient('dry'); end
+		frictionCoefficients = defaultValue*ones(Npoints,1);
+		regions = frictionLayer.Regions;
+		if Npoints > 0 && ~isempty(regions)
+			% Each point's station and transverse position on the reference
+			% path; real part only (see the header)
+			stPoints = fcn_Path_convertXY2St(roadSurface.ReferencePath, tirePositionsXY, [], -1);
+			stations = real(stPoints(:,1));
+			transverse = real(stPoints(:,2));
+			% Every point against every box at once: N x B
+			flagInBox = stations >= regions(:,1)' & stations <= regions(:,2)' ...
+				& transverse >= regions(:,3)' & transverse <= regions(:,4)';
+			boxFriction = repmat(regions(:,5)', Npoints, 1);
+			boxFriction(~flagInBox) = Inf;
+			% Where boxes overlap, the lowest mu wins (D070). The default is
+			% used only for points in no box, so a box may also be grippier
+			% than the default (a high-friction surface treatment).
+			lowestBoxFriction = min(boxFriction, [], 2);
+			flagInAnyBox = any(flagInBox, 2);
+			frictionCoefficients(flagInAnyBox) = lowestBoxFriction(flagInAnyBox);
+		end
+
+	otherwise
+		error('fcn_VD_roadSurface:badFrictionType', 'Unknown friction type ''%s''; see fcn_VD_roadSurface(''list'').', frictionLayer.Type);
+end
+
+%% Plot the results (for debugging)?
+if flag_do_plots
+	figHandle = figure(options.FigNum);
+	clf(figHandle);
+	axesHandle = axes(figHandle);
+	hold(axesHandle,'on');
+	grid(axesHandle,'on');
+	axis(axesHandle,'equal');
+	if isfield(roadSurface,'ReferencePath') && ~isempty(roadSurface.ReferencePath)
+		plot(axesHandle, roadSurface.ReferencePath(:,1), roadSurface.ReferencePath(:,2), 'k-', 'LineWidth', 1.5, 'DisplayName', 'reference centerline');
+	end
+	if strcmpi(frictionLayer.Type,'stregions') && ~isempty(frictionLayer.Regions)
+		fcn_INTERNAL_plotBoxes(axesHandle, roadSurface.ReferencePath, frictionLayer.Regions, tirePositionsXY);
+	end
+	if Npoints > 0
+		% Grey edges, so almost-white (icy) points still show on white
+		scatter(axesHandle, tirePositionsXY(:,1), tirePositionsXY(:,2), 40, frictionCoefficients, 'filled', ...
+			'MarkerEdgeColor', [0.5 0.5 0.5], 'DisplayName', 'query points');
+	end
+	% Colors that look like the road: dry grey, wet blue-grey, snow
+	% white-blue, ice almost white (Sean, 2026-12-05 14:03); the colorbar
+	% marks each surface of the friction table
+	[frictionColors, ~, anchorTable] = fcn_VD_roadFrictionColormap(FigNum=-1);
+	colormap(axesHandle, frictionColors);
+	clim(axesHandle, [0 1]);
+	colorbarHandle = colorbar(axesHandle);
+	surfaceRows = 2:height(anchorTable)-1;
+	set(colorbarHandle, 'Ticks', [0; anchorTable.Mu(surfaceRows); 1], ...
+		'TickLabels', [{'0'}; cellstr(compose("%s %.3g", anchorTable.Surface(surfaceRows), anchorTable.Mu(surfaceRows))); {'1'}]);
+	colorbarHandle.Label.String = 'friction coefficient \mu';
+	xlabel(axesHandle, 'X, east (m)');
+	ylabel(axesHandle, 'Y, north (m)');
+	title(axesHandle, 'Road friction: boxes along the road, points colored by \mu');
+	legend(axesHandle, 'Location', 'best');
+end
+
+if flag_do_debug
+	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
+end
+
+end % Ends main function
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_checkInputs
+function fcn_INTERNAL_checkInputs(roadSurface, tirePositionsXY, typeList)
+% Clear errors for a badly built road or bad points
+if ~isstruct(roadSurface) || ~isscalar(roadSurface)
+	error('fcn_VD_roadSurface:badRoadSurface', 'roadSurface must be one structure (see fcn_VD_fillStandardRoadSurface).');
+end
+groundTypes = {typeList(strcmp({typeList.Layer},'ground')).Name};
+if ~isfield(roadSurface,'Type') || ~any(strcmpi(roadSurface.Type, groundTypes))
+	error('fcn_VD_roadSurface:badGroundType', 'roadSurface.Type must be one of: %s.', strjoin(groundTypes, ', '));
+end
+if ~isnumeric(tirePositionsXY) || (~isempty(tirePositionsXY) && size(tirePositionsXY,2) ~= 2) || any(~isfinite(tirePositionsXY(:)))
+	error('fcn_VD_roadSurface:badPoints', 'tirePositionsXY must be N x 2 [X Y], finite.');
+end
+if isfield(roadSurface,'Friction') && ~isempty(roadSurface.Friction)
+	frictionLayer = roadSurface.Friction;
+	frictionTypes = {typeList(strcmp({typeList.Layer},'friction')).Name};
+	if ~isstruct(frictionLayer) || ~isfield(frictionLayer,'Type') || ~any(strcmpi(frictionLayer.Type, frictionTypes))
+		error('fcn_VD_roadSurface:badFrictionType', 'roadSurface.Friction.Type must be one of: %s.', strjoin(frictionTypes, ', '));
+	end
+	if strcmpi(frictionLayer.Type,'stRegions')
+		if ~isfield(frictionLayer,'Regions') || ~isnumeric(frictionLayer.Regions) || ...
+				(~isempty(frictionLayer.Regions) && size(frictionLayer.Regions,2) ~= 5)
+			error('fcn_VD_roadSurface:badRegions', 'Friction.Regions must be B x 5 rows [sStart sEnd tLow tHigh mu].');
+		end
+		regions = frictionLayer.Regions;
+		if any(regions(:,2) < regions(:,1)) || any(regions(:,4) < regions(:,3))
+			error('fcn_VD_roadSurface:badRegions', 'Each friction box needs sStart <= sEnd and tLow <= tHigh.');
+		end
+		if any(~isfinite(regions(:,5))) || any(regions(:,5) < 0)
+			error('fcn_VD_roadSurface:badRegions', 'Each friction box needs a finite mu of 0 or more.');
+		end
+		if ~isfield(roadSurface,'ReferencePath') || ~isnumeric(roadSurface.ReferencePath) || ...
+				size(roadSurface.ReferencePath,2) ~= 2 || size(roadSurface.ReferencePath,1) < 2
+			error('fcn_VD_roadSurface:badReferencePath', 'stRegions friction needs roadSurface.ReferencePath, M x 2 [X Y], M >= 2.');
+		end
+	end
+end
+end % Ends fcn_INTERNAL_checkInputs
+
+%% fcn_INTERNAL_fieldOrDefault
+function value = fcn_INTERNAL_fieldOrDefault(thisStruct, fieldName, defaultValue)
+% A field's value, or the default when it is missing or empty
+value = defaultValue;
+if isfield(thisStruct, fieldName) && ~isempty(thisStruct.(fieldName))
+	value = thisStruct.(fieldName);
+end
+end % Ends fcn_INTERNAL_fieldOrDefault
+
+%% fcn_INTERNAL_plotBoxes
+function fcn_INTERNAL_plotBoxes(axesHandle, referencePath, regions, tirePositionsXY)
+% Draws each friction box as its outline in XY, following the path. Edges at
+% -Inf/Inf are drawn at the path's ends, or a little past the points.
+pathLength = sum(sqrt(sum(diff(referencePath).^2, 2)));
+transverseReach = 10;
+if ~isempty(tirePositionsXY)
+	stPoints = fcn_Path_convertXY2St(referencePath, tirePositionsXY, [], -1);
+	transverseReach = max(transverseReach, max(abs(real(stPoints(:,2)))) + 2);
+end
+% Each box filled in its own friction's color (fcn_VD_roadFrictionColormap)
+[~, boxColors] = fcn_VD_roadFrictionColormap(FrictionValues=regions(:,5), FigNum=-1);
+for ith_box = 1:size(regions,1)
+	box = regions(ith_box,:);
+	box(1) = max(box(1), 0);
+	box(2) = min(box(2), pathLength);
+	box(3) = max(box(3), -transverseReach);
+	box(4) = min(box(4), transverseReach);
+	if box(2) <= box(1), continue, end
+	stations = linspace(box(1), box(2), 50)';
+	outlineSt = [stations box(3)*ones(50,1); flipud(stations) box(4)*ones(50,1)];
+	outlineXY = fcn_Path_convertSt2XY(referencePath, outlineSt, [], -1);
+	fill(axesHandle, real(outlineXY(:,1)), real(outlineXY(:,2)), boxColors(ith_box,:), ...
+		'FaceAlpha', 0.7, 'EdgeColor', 'k', 'DisplayName', sprintf('box %d, \\mu = %.2f', ith_box, box(5)));
+end
+end % Ends fcn_INTERNAL_plotBoxes

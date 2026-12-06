@@ -13,6 +13,10 @@
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofRK4
 %   % * Tests 20006, 20007 and a bad call for SteeringController (W045).
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofRK4
+%   % * Tests 20008 to 20010 for RoadSurface (W048).
 
 % TO-DO:
 %
@@ -247,6 +251,68 @@ for ith_brake = 1:2
 end
 assert(abs(endsLeft(1) - 12*0.3048) < 0.1);
 assert(abs(endsLeft(2)) < 0.5);
+
+%% TEST case: RoadSurface with one friction everywhere matches FrictionCoefficient
+figNum = 20008;
+titleString = sprintf('TEST case: RoadSurface, constant friction, matches FrictionCoefficient');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The road option must change nothing when the road is the same everywhere
+% (W048): the same states, bit for bit.
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+inputs = [0 0.02 0; 1 0.02 -2000; 3 0.02 -2000];
+[statesOld, ~, ~, resultsOld] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 3], inputs, vehicleParameters, FrictionCoefficient=0.6, FigNum=-1);
+roadSurface = fcn_VD_fillStandardRoadSurface('dry', HighFriction=0.6);
+[statesRoad, ~, ~, resultsRoad] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 3], inputs, vehicleParameters, RoadSurface=roadSurface, FigNum=-1);
+assert(isequal(statesOld, statesRoad));
+assert(isequal(resultsOld.Acceleration, resultsRoad.Acceleration));
+assert(isequal(size(resultsRoad.FrictionAtWheels), [size(statesRoad,1) 4]) && all(resultsRoad.FrictionAtWheels(:) == 0.6));
+assert(~isfield(resultsOld, 'FrictionAtWheels'));
+
+%% TEST case: a split-mu road gives each side its own friction
+figNum = 20009;
+titleString = sprintf('TEST case: split-mu road matches per-wheel FrictionCoefficient');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The car is centered on the split line (fcn_VD_fillStandardRoadSurface
+% 'splitMu'): left wheels on ice, right wheels on dry road. While no wheel
+% has crossed the line, this is the same as FrictionCoefficient per wheel
+% [FL FR RL RR] = [low high low high], so the states must match exactly.
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+inputs = [0 0 -3000; 0.5 0 -3000];
+[statesOld, ~, ~, resultsOld] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 0.5], inputs, vehicleParameters, ...
+	FrictionCoefficient=[0.1; 0.9; 0.1; 0.9], FigNum=-1);
+[statesRoad, ~, ~, resultsRoad] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 0.5], inputs, vehicleParameters, ...
+	RoadSurface=fcn_VD_fillStandardRoadSurface('split mu', LowFriction=0.1, HighFriction=0.9), FigNum=-1);
+assert(all(resultsRoad.FrictionAtWheels == [0.1 0.9 0.1 0.9], 'all'));
+assert(isequal(statesOld, statesRoad));
+assert(isequal(resultsOld.EndReason, resultsRoad.EndReason));
+assert(statesRoad(end,10) < 0);   % braking pulls it toward the grippy right side
+
+%% TEST case: braking across an ice patch: front wheels reach it first, the stop is longer
+figNum = 20010;
+titleString = sprintf('TEST case: braking across an ice patch');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Firm braking from 20 m/s starting at once; ice from X = 15 to 35 m
+% (stations 65 to 85 on the default road). On the patch the wheels lock and
+% the car slows less, so it stops further on than on a dry road.
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+inputs = [0 0 -2500; 10 0 -2500];
+roadDry = fcn_VD_fillStandardRoadSurface('dry');
+roadIce = fcn_VD_fillStandardRoadSurface('icePatch', PatchStart=65, PatchLength=20);
+[~, ~, ~, resultsDry] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 10], inputs, vehicleParameters, RoadSurface=roadDry, FigNum=-1);
+[statesIce, ~, ~, resultsIce] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 10], inputs, vehicleParameters, RoadSurface=roadIce, FigNum=-1);
+fprintf(1,'   stops after %.1f m on dry road, %.1f m across the ice patch\n', resultsDry.StopDistance, resultsIce.StopDistance);
+assert(resultsDry.FlagStopped && resultsIce.FlagStopped);
+assert(resultsIce.StopDistance > resultsDry.StopDistance + 1);
+firstRowOnIce = find(resultsIce.FrictionAtWheels(:,1) < 0.5, 1);          % FL
+firstRearRowOnIce = find(resultsIce.FrictionAtWheels(:,3) < 0.5, 1);      % RL
+assert(firstRowOnIce < firstRearRowOnIce);
+% Where the front wheels reach the ice, the CG is a (the CG-to-front-axle
+% distance) short of X = 15 m, to within one step's travel
+vehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof");
+assert(abs(statesIce(firstRowOnIce,8) - (15 - vehicle.a)) < 0.01*20 + 1E-9);
 
 
 %% Fast Mode Tests

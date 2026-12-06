@@ -37,7 +37,7 @@ VDClass is the lowest level of vehicle simulation, and its signals run both ways
 - <what list>: <the one function or file that holds it, and its EDIT HERE block>   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
 
 ## Conventions for this repo
-- Units and coordinates: <e.g. meters; x forward, y left, z up>
+- Units and coordinates: `README.md` guidelines C1 (ISO body axes, ENU map, SI units), C2 (signs), C9 (station-transverse: t positive left of the reference centerline, D070).
 - Paths vs trajectories (D018, full text in `README.md` guideline C8): a variable named `...Path` is `[X Y(Z)]` with no time; a variable named `...Trajectory` always has time as its first column, `[t X Y(Z)]`, strictly increasing. Never call a time-free series a trajectory.
 
 ## Related repos
