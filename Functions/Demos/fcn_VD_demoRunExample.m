@@ -79,6 +79,10 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   %   moved into script_demo_VD_lastChance and
 %   %   script_demo_VD_vehicleParameters. New: workflowClosedLoop (built),
 %   %   steeringControllersSearch (the same demo, searching again).
+%
+% 2026_12_06 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * modelLadder built (script_demo_VD_modelLadder)
 
 % TO-DO:
 %
@@ -189,8 +193,10 @@ examples(end+1).Name = 'modelLadder';
 examples(end).Group = "newUsers";
 examples(end).Title = 'Models from simple to detailed: the same steering into point mass, kinematic bicycle, st2dof';
 examples(end).Description = ['The same open-loop steering and speed go into three models of growing detail ' ...
-	'(D030); their paths and states are drawn on top of each other, so the differences show.'];
-examples(end).Script = '';
+	'(D030), one at a time, on one figure: the point mass and the kinematic bicycle lie on top of each other; ' ...
+	'st2dof, whose tires must slip, turns later and less.'];
+examples(end).RunTime = 'about 10 s';
+examples(end).Script = 'script_demo_VD_modelLadder';
 
 examples(end+1).Name = 'workflowOpenLoop';
 examples(end).Group = "newUsers";

@@ -2,7 +2,7 @@
 
 *Words: a **stage** is one block of the top-level signal flow (section 2). A **signal** is what passes between stages (states, steering, errors); it is never drawn as a box, so it is not mistaken for a function. A **demo** is one menu option: it shows one path of signals through the stages, from where they start to where they end.*
 
-**Status:** menu BUILT (round 2, after Sean's try), 2026-12-05 23:54, Claude (W033, D071, D072, L010); 8 options run, 7 are still "coming". Round 1: 2026-12-05 19:29. Drafted by Claude 2026-12-04 00:21 for W033 (D027, D028, D029). Diagrams approved by Sean 2026-12-04 00:20 ("These look very good, and are very clear").
+**Status:** menu BUILT (round 2, after Sean's try), 2026-12-05 23:54, Claude (W033, D071, D072, L010); model ladder added 2026-12-06 00:06; 9 options run, 6 are still "coming". Round 1: 2026-12-05 19:29. Drafted by Claude 2026-12-04 00:21 for W033 (D027, D028, D029). Diagrams approved by Sean 2026-12-04 00:20 ("These look very good, and are very clear").
 
 ## Review now
 
@@ -59,19 +59,22 @@ Keys are numbers, not the letters above: the menu function matches keys without 
 
 | Key | Group | Demo (`Name`): what it runs | Time shown |
 |---|---|---|---|
-| 1 | new users | `workflowClosedLoop` (b): `script_demo_VD_workflowClosedLoop` | about 10 s |
-| 2 | new users | `steeringControllers` (c): `script_demo_VD_steeringControllers`, search loaded from Data | about 15 s |
-| 3 | new users | `steeringControllersSearch` (c, for real): `flag_recomputeTuning = true;` then the same script | about 5 min |
-| 4 | programmers | `vehicleParameters`: `script_demo_VD_vehicleParameters` (menu on a temporary copy) | waits for your answers |
-| 5 | programmers | `brakeAndSwerve` (chassis variants): `script_demo_VD_brakeAndSwerve` | about 15 s |
-| 6 | programmers | `lowFrictionPatch` (environment): `script_demo_VD_lowFrictionPatch` | about 15 s |
-| 7 | programmers | `maneuverEnvelopes` (real-time tools): `script_demo_VD_maneuverEnvelopes` | about 10 s |
-| 8 | programmers | `lastChance` (W042, D059): `script_demo_VD_lastChance` | about 5 s |
-| 9–15 | both | coming: `modelLadder`, `workflowOpenLoop`, `rk4VsSimulink`, `maneuvers`, `tires`, `assessment`, `plotting` | coming |
+| 1 | new users | `modelLadder` (a1/a2/a3): `script_demo_VD_modelLadder` | about 10 s |
+| 2 | new users | `workflowClosedLoop` (b): `script_demo_VD_workflowClosedLoop` | about 10 s |
+| 3 | new users | `steeringControllers` (c): `script_demo_VD_steeringControllers`, search loaded from Data | about 10 s |
+| 4 | new users | `steeringControllersSearch` (c, for real): `flag_recomputeTuning = true;` then the same script | about 4 min |
+| 5 | programmers | `vehicleParameters`: `script_demo_VD_vehicleParameters` (menu on a temporary copy) | waits for your answers |
+| 6 | programmers | `brakeAndSwerve` (chassis variants): `script_demo_VD_brakeAndSwerve` | about 15 s |
+| 7 | programmers | `lowFrictionPatch` (environment): `script_demo_VD_lowFrictionPatch` | about 15 s |
+| 8 | programmers | `maneuverEnvelopes` (real-time tools): `script_demo_VD_maneuverEnvelopes` | about 10 s |
+| 9 | programmers | `lastChance` (W042, D059): `script_demo_VD_lastChance` | about 5 s |
+| 10–15 | both | coming: `workflowOpenLoop`, `rk4VsSimulink`, `maneuvers`, `tires`, `assessment`, `plotting` | coming |
 | s | | start over: clear the "shown" marks | |
 | q | | quit; the last demo's lines are printed again | |
 
-The "controllers c1–c4" row of section 3.2 is covered for now by option 2, which shows all four controllers.
+The "controllers c1–c4" row of section 3.2 is covered for now by option 3, which shows all four controllers.
+
+**The model ladder (option 1), as built:** a point mass has no steering; its input is a yaw rate. So "the same steering" reaches it as the yaw rate a kinematic bicycle would have, speed x tan(steering)/wheelbase. With that, rungs 1 and 2 are the same model (their paths differ by 6E-17 m), which the demo says out loud: the kinematic bicycle is the point mass plus one rule. The third rung, st2dof, differs: on the 3 deg single sine at 20 m/s its yaw rate peaks 0.08 s later and at 71 % of the kinematic one, and it ends 3.17 m to the side; at 5 m/s the gap is 0.02 m.
 
 ## 4. How it is built
 
@@ -93,7 +96,8 @@ The "controllers c1–c4" row of section 3.2 is covered for now by option 2, whi
 5. 20005: the last-chance demo runs; the last chance is the nearer of braking and steering; wet needs more room than dry at every speed.
 6. 20006: the closed-loop workflow demo runs (no pauses), passes its assessment with an error between 5 cm and 1 m, and uses one figure.
 7. 20007: the controller demo loads its saved search, with no "stale" warning, in under a minute.
-8. FAST 80001: `FigNum=-1` gives the same list and text.
+8. 20008: the model ladder runs; point mass and kinematic bicycle agree to 1E-9 m; st2dof ends more than 1 m apart at 20 m/s and less than 0.1 m at 5 m/s; its yaw-rate peak is lower; one figure.
+9. FAST 80001: `FigNum=-1` gives the same list and text.
 
 Not in the test script: the other demo scripts (each is run as a whole in Claude's full test run), and the menu, which waits for typed answers. The menu block is checked hidden with a stand-in menu that types nothing (Change log).
 
@@ -139,6 +143,8 @@ Key: see `Documentation_VDClass_template.md`.
 - 2026-12-05 19:29, Claude: round 1 built (sections 3.3, 4, 5). Hidden checks (`C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\claudeRun_W033_tests.m`): the test script passes; the menu block of `script_demo_VD.m` run with a stand-in menu (`scratch\W033_menuMock`) that chose options 1 (coming), 14 (last chance), s, 1, q: every option ran, the marks and the quit worked; `Data/vehicleParameters_2013ToyotaPriusFour.mat` byte-for-byte unchanged. Last-chance numbers as before: steering beats braking from about 12 m/s (27 mph) dry, 8 m/s (18 mph) wet.
 - 2026-12-05 23:45, Sean (after trying options 4, 6, 9, 12, 13, 14; "the menu works for me, as do the several scripts I tested"): demo 4 too slow; show run times in the menu; built options before "coming" ones; every option calls a script; echo only the setup and the script name (bug: "The commands are printed above" when none were, for the vehicle-parameter demo); one narrative figure per demo ending on the money plot; build option "closed loop" before sending; keep building the others without waiting (L010).
 - 2026-12-05 23:54, Claude: round 2 built (sections 3.3, 4, 5). Demo 4's slowness: the saved search no longer matched the script's settings (one vehicle field, `DistancesCGAboveGround`, had changed), so every run searched again (about 3.5 min); the file was made again with the script's own save switch, and a stale file now warns and fails test 20007. Load version 6.7 s, search version 213 s (hidden runs). Hidden checks (`claudeRun_W033_tests.m`): test script passes (8 sections, 14.8 s); menu block with the stand-in menu (options 9 coming, 8 last chance, s, 9, q) passes; vehicle file unchanged. Closed-loop demo: 3.8 s without pauses; lookAheadP 10 m, Kp 0.05 on the lane change at 20 m/s: largest error 0.31 m, PASS.
+- 2026-12-06 00:03, Sean: round 2 committed (`1c483a7`). 00:05, Sean: the auto-installer file is committed whenever it changes (L011).
+- 2026-12-06 00:06, Claude: model ladder built (option 1; section 3.3). A first draft gave "peaks 1.58 s later": it compared the largest |yaw rate| of each model, which fell on opposite lobes of the sine; fixed to compare the first (positive) peaks: 0.08 s. Test script passes (9 sections, 16.6 s); menu block with the stand-in menu passes; vehicle file unchanged.
 
 ## Sources
 

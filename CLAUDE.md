@@ -50,4 +50,5 @@ VDClass is the lowest level of vehicle simulation, and its signals run both ways
 
 ## Gotchas
 - <one line each, with its L- or D-ID>
+- `Installer/fcn_DebugTools_autoInstallRepos.m` changes whenever Sean runs the DebugTools install; that is normal, and it is committed with everything else (L011, Sean 2026-12-06 00:05).
 - Time slips (L008, Sean 2026-12-05 09:32): a time written less than 5 minutes off the clock is fixed without reporting it. A slip of 5 minutes or more, or one that puts messages or entries out of order, is still reported. Why: the times let Sean see when messages were posted after a long absence and point back to a message; for that, being exact to the minute does not matter, as long as the order is right. The clock is still read before writing any time (L001).

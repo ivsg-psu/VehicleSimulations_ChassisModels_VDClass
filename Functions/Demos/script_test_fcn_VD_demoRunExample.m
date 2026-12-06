@@ -89,7 +89,7 @@ end
 groupOrder = double([examples.Group] == "programmers");
 assert(issorted(groupOrder));
 % The demos that exist are on the list and built
-for builtName = ["workflowClosedLoop" "steeringControllers" "steeringControllersSearch" "brakeAndSwerve" ...
+for builtName = ["modelLadder" "workflowClosedLoop" "steeringControllers" "steeringControllersSearch" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
@@ -179,6 +179,21 @@ errorSummary = evalin('base', 'errorSummary');
 assert(evalin('base', 'flagPassAll'));
 assert(errorSummary.MaxAbs > 0.05 && errorSummary.MaxAbs < 1);   % it tracks, not perfectly
 % One figure only, the one the story is told on
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close(1);
+
+%% TEST case: the model ladder: point mass = kinematic bicycle; st2dof turns less
+figNum = 20008;
+titleString = sprintf('TEST case: the model-ladder demo runs; its first two rungs agree');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('modelLadder');
+evalin('base', 'clear demoPauseSeconds');
+assert(evalin('base', 'gapKinematic') < 1E-9);                 % rungs 1 and 2 are the same model
+assert(abs(evalin('base', 'endGap')) > 1);                     % st2dof ends well apart at 20 m/s
+assert(abs(evalin('base', 'endGapLow')) < 0.1);                % and nearly together at 5 m/s
+assert(evalin('base', 'peakSt2dof') < evalin('base', 'peakKinematic'));
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close(1);
 
