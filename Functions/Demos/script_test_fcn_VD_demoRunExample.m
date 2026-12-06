@@ -89,7 +89,7 @@ end
 groupOrder = double([examples.Group] == "programmers");
 assert(issorted(groupOrder));
 % The demos that exist are on the list and built
-for builtName = ["modelLadder" "workflowClosedLoop" "steeringControllers" "steeringControllersSearch" "brakeAndSwerve" ...
+for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "steeringControllers" "steeringControllersSearch" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
@@ -194,6 +194,26 @@ assert(evalin('base', 'gapKinematic') < 1E-9);                 % rungs 1 and 2 a
 assert(abs(evalin('base', 'endGap')) > 1);                     % st2dof ends well apart at 20 m/s
 assert(abs(evalin('base', 'endGapLow')) < 0.1);                % and nearly together at 5 m/s
 assert(evalin('base', 'peakSt2dof') < evalin('base', 'peakKinematic'));
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close(1);
+
+%% TEST case: the open-loop workflow: the plan lands short and stays there
+figNum = 20009;
+titleString = sprintf('TEST case: the open-loop workflow demo runs; st2dof lands off the plan');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('workflowOpenLoop');
+evalin('base', 'clear demoPauseSeconds');
+% The plan itself is the reference path: the kinematic bicycle under the
+% planned steering ends exactly one lane over
+replayKinematic = evalin('base', ['fcn_VD_kinematicBicycleRK4([0 0 0], deltaT, [0 endTime], plannedSteering, ' ...
+	'struct(''U'', speed, ''L'', vehicleParameters.DistancesWheelbase), -1);']);
+assert(abs(replayKinematic(end,2) - evalin('base', 'laneWidth')) < 0.01);
+% st2dof lands short, in the new lane, and is not corrected
+offsetAtEndOfChange = evalin('base', 'offsetAtEndOfChange');
+assert(offsetAtEndOfChange < -0.5 && offsetAtEndOfChange > -evalin('base', 'laneWidth')/2);
+assert(abs(evalin('base', 'offsetAtEnd') - offsetAtEndOfChange) < 0.05);
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close(1);
 

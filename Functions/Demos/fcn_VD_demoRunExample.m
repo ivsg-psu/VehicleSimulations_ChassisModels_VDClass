@@ -83,6 +83,7 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 % 2026_12_06 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_demoRunExample
 %   % * modelLadder built (script_demo_VD_modelLadder)
+%   % * workflowOpenLoop built (script_demo_VD_workflowOpenLoop)
 
 % TO-DO:
 %
@@ -201,8 +202,11 @@ examples(end).Script = 'script_demo_VD_modelLadder';
 examples(end+1).Name = 'workflowOpenLoop';
 examples(end).Group = "newUsers";
 examples(end).Title = 'Workflow 1 of 3: drive st2dof open loop (steering given in advance)';
-examples(end).Description = 'A maneuver gives steering in advance; st2dof drives it; the results are plotted.';
-examples(end).Script = '';
+examples(end).Description = ['The steering for a lane change is planned in advance (on the kinematic bicycle); ' ...
+	'st2dof gets exactly that steering, with nothing watching where it goes, and lands about a meter short of ' ...
+	'the new lane''s center. One figure fills in step by step.'];
+examples(end).RunTime = 'about 10 s';
+examples(end).Script = 'script_demo_VD_workflowOpenLoop';
 
 examples(end+1).Name = 'workflowClosedLoop';
 examples(end).Group = "newUsers";
