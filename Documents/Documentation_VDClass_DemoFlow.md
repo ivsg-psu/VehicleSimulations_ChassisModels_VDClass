@@ -2,7 +2,7 @@
 
 *Words: a **stage** is one block of the top-level signal flow (section 2). A **signal** is what passes between stages (states, steering, errors); it is never drawn as a box, so it is not mistaken for a function. A **demo** is one menu option: it shows one path of signals through the stages, from where they start to where they end.*
 
-**Status:** menu BUILT (round 2, after Sean's try), 2026-12-05 23:54, Claude (W033, D071, D072, L010); model ladder added 2026-12-06 00:06, open-loop workflow 00:10; 10 options run, 5 are still "coming". Round 1: 2026-12-05 19:29. Drafted by Claude 2026-12-04 00:21 for W033 (D027, D028, D029). Diagrams approved by Sean 2026-12-04 00:20 ("These look very good, and are very clear").
+**Status:** menu BUILT (round 2, after Sean's try), 2026-12-05 23:54, Claude (W033, D071, D072, L010); model ladder added 2026-12-06 00:06, open-loop workflow 00:10, RK4 vs Simulink 00:16 (every new-user demo now runs); 11 options run, 4 are still "coming". Round 1: 2026-12-05 19:29. Drafted by Claude 2026-12-04 00:21 for W033 (D027, D028, D029). Diagrams approved by Sean 2026-12-04 00:20 ("These look very good, and are very clear").
 
 ## Review now
 
@@ -64,18 +64,21 @@ Keys are numbers, not the letters above: the menu function matches keys without 
 | 3 | new users | `workflowClosedLoop` (b): `script_demo_VD_workflowClosedLoop` | about 10 s |
 | 4 | new users | `steeringControllers` (c): `script_demo_VD_steeringControllers`, search loaded from Data | about 10 s |
 | 5 | new users | `steeringControllersSearch` (c, for real): `flag_recomputeTuning = true;` then the same script | about 4 min |
-| 6 | programmers | `vehicleParameters`: `script_demo_VD_vehicleParameters` (menu on a temporary copy) | waits for your answers |
-| 7 | programmers | `brakeAndSwerve` (chassis variants): `script_demo_VD_brakeAndSwerve` | about 15 s |
-| 8 | programmers | `lowFrictionPatch` (environment): `script_demo_VD_lowFrictionPatch` | about 15 s |
-| 9 | programmers | `maneuverEnvelopes` (real-time tools): `script_demo_VD_maneuverEnvelopes` | about 10 s |
-| 10 | programmers | `lastChance` (W042, D059): `script_demo_VD_lastChance` | about 5 s |
-| 11–15 | both | coming: `rk4VsSimulink`, `maneuvers`, `tires`, `assessment`, `plotting` | coming |
+| 6 | new users | `rk4VsSimulink` (A): `script_demo_VD_rk4VsSimulink` (needs Simulink) | about 20 s |
+| 7 | programmers | `vehicleParameters`: `script_demo_VD_vehicleParameters` (menu on a temporary copy) | waits for your answers |
+| 8 | programmers | `brakeAndSwerve` (chassis variants): `script_demo_VD_brakeAndSwerve` | about 15 s |
+| 9 | programmers | `lowFrictionPatch` (environment): `script_demo_VD_lowFrictionPatch` | about 15 s |
+| 10 | programmers | `maneuverEnvelopes` (real-time tools): `script_demo_VD_maneuverEnvelopes` | about 10 s |
+| 11 | programmers | `lastChance` (W042, D059): `script_demo_VD_lastChance` | about 5 s |
+| 12–15 | programmers | coming: `maneuvers`, `tires`, `assessment`, `plotting` | coming |
 | s | | start over: clear the "shown" marks | |
 | q | | quit; the last demo's lines are printed again | |
 
 The "controllers c1–c4" row of section 3.2 is covered for now by option 4, which shows all four controllers.
 
 **The open-loop workflow (option 2), as built:** the standard lane change is, by construction, the kinematic bicycle's path under one sine period of steering (`fcn_VD_fillStandardReferencePath`, amplitude 0.99 deg for the Prius at 20 m/s). The demo plays that planned steering into st2dof with nothing watching: st2dof ends in the new lane but 1.08 m short of its center, heading straight, and stays there 3 s later. The three workflows then read as one story: plan in advance (lands off), add a driver (follows within 0.31 m), tune the driver.
+
+**RK4 vs Simulink (option 6), as built:** the 3 deg single sine at 20 m/s, run by `fcn_VD_st2dofRK4` and `fcn_VD_st2dofSimulink` at the same 0.01 s step, plus RK4 at 0.1 s. The paths lie on top of each other; below, on a log scale, Simulink minus RK4 stays under 5E-15 m, while the 0.1 s step changes Y by 0.2 m. The point for a new user: the tool does not matter here, the time step does. Simulink took 4 to 9 s of computer time (counting loading the model), RK4 under 0.1 s.
 
 **The model ladder (option 1), as built:** a point mass has no steering; its input is a yaw rate. So "the same steering" reaches it as the yaw rate a kinematic bicycle would have, speed x tan(steering)/wheelbase. With that, rungs 1 and 2 are the same model (their paths differ by 6E-17 m), which the demo says out loud: the kinematic bicycle is the point mass plus one rule. The third rung, st2dof, differs: on the 3 deg single sine at 20 m/s its yaw rate peaks 0.08 s later and at 71 % of the kinematic one, and it ends 3.17 m to the side; at 5 m/s the gap is 0.02 m.
 
@@ -101,7 +104,8 @@ The "controllers c1–c4" row of section 3.2 is covered for now by option 4, whi
 7. 20007: the controller demo loads its saved search, with no "stale" warning, in under a minute.
 8. 20008: the model ladder runs; point mass and kinematic bicycle agree to 1E-9 m; st2dof ends more than 1 m apart at 20 m/s and less than 0.1 m at 5 m/s; its yaw-rate peak is lower; one figure.
 9. 20009: the open-loop workflow runs; the planned steering replayed on the kinematic bicycle ends one lane over (within 1 cm); st2dof ends between 0.5 m and half a lane short, and does not move more than 5 cm after; one figure.
-10. FAST 80001: `FigNum=-1` gives the same list and text.
+10. 20010: the RK4-vs-Simulink demo runs; Simulink and RK4 differ by under 1E-6 m (as in `script_test_fcn_VD_st2dofSimulink`); the coarse step differs by over 1E-3 m; one figure.
+11. FAST 80001: `FigNum=-1` gives the same list and text.
 
 Not in the test script: the other demo scripts (each is run as a whole in Claude's full test run), and the menu, which waits for typed answers. The menu block is checked hidden with a stand-in menu that types nothing (Change log).
 
@@ -151,6 +155,8 @@ Key: see `Documentation_VDClass_template.md`.
 - 2026-12-06 00:06, Claude: model ladder built (option 1; section 3.3). A first draft gave "peaks 1.58 s later": it compared the largest |yaw rate| of each model, which fell on opposite lobes of the sine; fixed to compare the first (positive) peaks: 0.08 s. Test script passes (9 sections, 16.6 s); menu block with the stand-in menu passes; vehicle file unchanged.
 - 2026-12-06 00:07, Sean: model ladder committed (`8d7a79b`).
 - 2026-12-06 00:10, Claude: open-loop workflow built (option 2; section 3.3). A first draft said st2dof was "still drifting" afterward; the numbers showed it heading straight (0.0 deg, same offset 3 s later), so the text now follows the numbers. Test script passes (10 sections, 17.9 s); menu block with the stand-in menu passes; vehicle file unchanged.
+- 2026-12-06 00:14, Sean: open-loop workflow committed (`60bb458`).
+- 2026-12-06 00:16, Claude: RK4 vs Simulink built (option 6; section 3.3); every new-user demo now runs. Test script passes (11 sections, 23.5 s); menu block with the stand-in menu passes; vehicle file unchanged.
 
 ## Sources
 

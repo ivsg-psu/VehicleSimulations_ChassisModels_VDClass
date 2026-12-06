@@ -89,7 +89,7 @@ end
 groupOrder = double([examples.Group] == "programmers");
 assert(issorted(groupOrder));
 % The demos that exist are on the list and built
-for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "steeringControllers" "steeringControllersSearch" "brakeAndSwerve" ...
+for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "steeringControllers" "steeringControllersSearch" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
@@ -216,6 +216,20 @@ assert(offsetAtEndOfChange < -0.5 && offsetAtEndOfChange > -evalin('base', 'lane
 assert(abs(evalin('base', 'offsetAtEnd') - offsetAtEndOfChange) < 0.05);
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close(1);
+
+%% TEST case: RK4 and Simulink agree; the coarse step does not
+figNum = 20010;
+titleString = sprintf('TEST case: the RK4-vs-Simulink demo runs; the two tools agree');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('rk4VsSimulink');
+evalin('base', 'clear demoPauseSeconds');
+assert(evalin('base', 'maxDifferenceSimulink') < 1E-6);     % as in script_test_fcn_VD_st2dofSimulink
+assert(evalin('base', 'maxDifferenceCoarse') > 1E-3);        % the coarse step really differs
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close(1);
+bdclose('all');
 
 %% TEST case: the controller demo's saved search results are current
 figNum = 20007;

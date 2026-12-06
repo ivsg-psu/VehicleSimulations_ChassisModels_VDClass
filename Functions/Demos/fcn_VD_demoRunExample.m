@@ -84,6 +84,7 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 % - In fcn_VD_demoRunExample
 %   % * modelLadder built (script_demo_VD_modelLadder)
 %   % * workflowOpenLoop built (script_demo_VD_workflowOpenLoop)
+%   % * rk4VsSimulink built (script_demo_VD_rk4VsSimulink)
 
 % TO-DO:
 %
@@ -238,8 +239,11 @@ examples(end).Script = 'script_demo_VD_steeringControllers';
 examples(end+1).Name = 'rk4VsSimulink';
 examples(end).Group = "newUsers";
 examples(end).Title = 'The same st2dof run by RK4 in MATLAB and by Simulink, and their difference';
-examples(end).Description = 'One maneuver, two solvers of the same model; their results and the difference are plotted.';
-examples(end).Script = '';
+examples(end).Description = ['One maneuver, the same st2dof model run by RK4 in MATLAB and by Simulink: they agree ' ...
+	'to round-off, while a coarser time step changes the answer far more. One figure fills in step by step. ' ...
+	'Needs Simulink.'];
+examples(end).RunTime = 'about 20 s';
+examples(end).Script = 'script_demo_VD_rk4VsSimulink';
 
 % ---- For programmers: one per group ----
 examples(end+1).Name = 'vehicleParameters';
