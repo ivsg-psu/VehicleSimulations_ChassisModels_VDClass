@@ -89,7 +89,7 @@ end
 groupOrder = double([examples.Group] == "programmers");
 assert(issorted(groupOrder));
 % The demos that exist are on the list and built
-for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "steeringControllers" "steeringControllersSearch" "brakeAndSwerve" ...
+for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "steeringControllers" "steeringControllersSearch" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
@@ -230,6 +230,26 @@ assert(evalin('base', 'maxDifferenceCoarse') > 1E-3);        % the coarse step r
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close(1);
 bdclose('all');
+
+%% TEST case: the maneuvers demo draws every standard path and test case
+figNum = 20011;
+titleString = sprintf('TEST case: the maneuvers demo draws every standard path and steering case');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('maneuvers');
+evalin('base', 'clear demoPauseSeconds');
+[~, ~, allPathNamesHere] = fcn_VD_fillStandardReferencePath('laneChange', FigNum=-1);
+[~, allCaseNamesHere] = fcn_VD_fillStandardTestCase('zero', FigNum=-1);
+% One line per path and per case, each labeled with its call
+pathLines = findobj(evalin('base', 'pathAxes'), 'Type', 'line');
+steeringLines = findobj(evalin('base', 'steeringAxes'), 'Type', 'line');
+assert(numel(pathLines) == numel(allPathNamesHere));
+assert(numel(steeringLines) == numel(allCaseNamesHere));
+assert(all(startsWith({pathLines.DisplayName}, 'fcn_VD_fillStandardReferencePath(')));
+assert(all(startsWith({steeringLines.DisplayName}, 'fcn_VD_fillStandardTestCase(')));
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close(1);
 
 %% TEST case: the controller demo's saved search results are current
 figNum = 20007;

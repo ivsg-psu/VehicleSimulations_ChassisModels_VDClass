@@ -85,6 +85,7 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   % * modelLadder built (script_demo_VD_modelLadder)
 %   % * workflowOpenLoop built (script_demo_VD_workflowOpenLoop)
 %   % * rk4VsSimulink built (script_demo_VD_rk4VsSimulink)
+%   % * maneuvers built (script_demo_VD_maneuvers)
 
 % TO-DO:
 %
@@ -259,8 +260,10 @@ examples(end).IsInteractive = true;
 examples(end+1).Name = 'maneuvers';
 examples(end).Group = "programmers";
 examples(end).Title = 'Maneuvers: the standard reference paths and steering test cases';
-examples(end).Description = 'Every standard path and test case drawn, with the call that makes it.';
-examples(end).Script = '';
+examples(end).Description = ['Every standard reference path (for a driver, closed loop) and steering test case ' ...
+	'(given in advance, open loop), each drawn and labeled with the one call that makes it.'];
+examples(end).RunTime = 'about 10 s';
+examples(end).Script = 'script_demo_VD_maneuvers';
 
 examples(end+1).Name = 'tires';
 examples(end).Group = "programmers";
