@@ -14,6 +14,9 @@
 %                  limits decide the answer
 %   7. Make it yours
 %
+% Everything is told on ONE figure that fills in as the demo goes, and
+% ends on the tuned controllers against the untuned one (L010).
+%
 % Run script_demo_VD first (once per MATLAB session): it installs the
 % libraries this repo needs and puts the functions on the path.
 %
@@ -60,11 +63,41 @@
 %   %   (it had been searching again quietly, for minutes, since a vehicle
 %   %   field changed); the saved file was made again with today's vehicle.
 %   % * The menu entry for this demo is in place (TO-DO done).
+%
+% 2026_12_06 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_steeringControllers
+%   % * One story figure instead of three (W050, L010): a story strip on
+%   %   top, the maneuvers, the untuned run, then the tuned controllers
+%   %   against the untuned one on the hardest scenario. Same settings
+%   %   (the saved tuning file still matches), calculations and printed
+%   %   tables as before.
 
 % TO-DO:
 %
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu
 % - (add items here)
+
+%% Settings (EDIT HERE)
+% Seconds to wait between steps, so each can be read (0: no waiting).
+% Set it before running this script to change it.
+if ~exist('demoPauseSeconds', 'var')
+	demoPauseSeconds = 2;
+end
+
+%% The one figure: a story strip, two small panels, then the money plot
+figControllers = figure(1); clf(figControllers);
+set(figControllers, 'Name', 'Steering controllers', 'NumberTitle', 'off');
+tilesControllers = tiledlayout(figControllers, 13, 4, 'TileSpacing', 'compact');
+storyAxes = nexttile(tilesControllers, [3 4]);
+axis(storyAxes, 'off');
+storyText = text(storyAxes, 0, 1, '', 'VerticalAlignment', 'top', 'FontSize', 8, 'Interpreter', 'none');
+pathAxes = nexttile(tilesControllers, [3 2]);
+untunedAxes = nexttile(tilesControllers, [3 2]);
+errorAxes = nexttile(tilesControllers, [4 4]);
+steeringAxes = nexttile(tilesControllers, [3 4]);
+for thisAxes = [pathAxes untunedAxes errorAxes steeringAxes]
+	hold(thisAxes, 'on'); grid(thisAxes, 'on');
+end
 
 %% 1. Maneuvers: where the vehicle must go, and how fast
 % Each scenario is a standard reference path driven at a constant speed,
@@ -74,18 +107,21 @@
 % EDIT HERE: the scenarios (path names: fcn_VD_fillStandardReferencePath)
 structScenarios = struct('PathName', {'laneChange', 'laneChange', 'intersectionCornerEased'}, 'Speed', {20, 30, 6});
 
-figPaths = figure(1); clf(figPaths);
-pathAxes = axes(figPaths); hold(pathAxes, 'on'); grid(pathAxes, 'on'); axis(pathAxes, 'equal');
+axis(pathAxes, 'equal');
 uniquePathNames = unique({structScenarios.PathName}, 'stable');
 for ith_path = 1:numel(uniquePathNames)
 	[referencePath, pathInfo] = fcn_VD_fillStandardReferencePath(uniquePathNames{ith_path}, FigNum=-1);
 	speedsOnThisPath = [structScenarios(strcmp({structScenarios.PathName}, uniquePathNames{ith_path})).Speed];
 	plot(pathAxes, referencePath(:,1), referencePath(:,2), 'LineWidth', 1.5, 'DisplayName', ...
-		sprintf('%s, driven at %s m/s', pathInfo.Name, strjoin(string(speedsOnThisPath), ' and ')));
+		sprintf('%s at %s m/s', uniquePathNames{ith_path}, strjoin(string(speedsOnThisPath), ' and ')));
 end
 xlabel(pathAxes, 'X [m]'); ylabel(pathAxes, 'Y [m]');
-title(pathAxes, 'Step 1: the maneuvers (reference paths)');
-legend(pathAxes, 'Location', 'best', 'Interpreter', 'none');
+title(pathAxes, '1. The maneuvers (reference paths)');
+legend(pathAxes, 'Location', 'southwest', 'Interpreter', 'none', 'FontSize', 7);
+scenarioTexts = arrayfun(@(scenario) sprintf('%s at %g m/s', scenario.PathName, scenario.Speed), structScenarios, ...
+	'UniformOutput', false);
+storyLines = {sprintf('1. Maneuvers: %s.', strjoin(scenarioTexts, '; '))};
+fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
 %% 2. Driver: which controllers are there, and what knobs does each have?
 allControllers = fcn_VD_steeringController('list');
@@ -95,6 +131,9 @@ for ith_controller = 1:numel(allControllers)
 	fprintf(1, '   %-14s %d state(s); parameters: %s\n', controllerInfo.Type, controllerInfo.NumStates, ...
 		strjoin(controllerInfo.ParameterNames, ', '));
 end
+storyLines{end+1} = sprintf('2. Drivers: %d steering controllers, from fcn_VD_steeringController(''list'').', ...
+	numel(allControllers));
+fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
 %% 3. Chassis: drive the st2dof vehicle with an untuned controller
 % The vehicle is the standard Prius. The controller is look-ahead P with
@@ -121,14 +160,35 @@ steeringTests = struct( ...
 	'AssessmentSignal',    {'steeringAngle', 'steeringRate'});
 
 [flagPassUntuned, worstErrorUntuned, untunedResults] = fcn_VD_evaluateSteeringController(untunedType, untunedParameters, ...
-	vehicleParameters, structScenarios, AdditionalTests=steeringTests, FigNum=2);
+	vehicleParameters, structScenarios, AdditionalTests=steeringTests, FigNum=-1);
 fprintf(1, '\nSteps 3-4: untuned %s (look-ahead %g m, Kp %g): %s, worst-case error %.3f m\n', untunedType, ...
 	untunedParameters.LookAheadDistance, untunedParameters.ProportionalGain, fcn_INTERNAL_passText(flagPassUntuned), worstErrorUntuned);
 for ith_scenario = 1:numel(untunedResults)
 	fprintf(1, '   %-20s %4.1f m/s: %s, worst %.3f m\n', untunedResults(ith_scenario).PathName, ...
 		untunedResults(ith_scenario).Speed, fcn_INTERNAL_passText(untunedResults(ith_scenario).FlagPass), ...
 		untunedResults(ith_scenario).MaxAbsLateralError);
+	plot(untunedAxes, untunedResults(ith_scenario).Stations, untunedResults(ith_scenario).LateralErrors, 'LineWidth', 1.5, ...
+		'DisplayName', sprintf('%s', scenarioTexts{ith_scenario}));
 end
+yline(untunedAxes, [-1 1], 'r--', 'HandleVisibility', 'off');
+errorLimits = 1.2*max(1, worstErrorUntuned)*[-1 1];   % room to see the limit and the worst error
+ylim(untunedAxes, errorLimits);
+xlabel(untunedAxes, 'Station along the path [m]'); ylabel(untunedAxes, 'Lateral error [m]');
+title(untunedAxes, sprintf('3-4. Untuned %s: %s (red: 1 m limit)', untunedType, fcn_INTERNAL_passText(flagPassUntuned)), ...
+	'Interpreter', 'none');
+legend(untunedAxes, 'Location', 'southeast', 'Interpreter', 'none', 'FontSize', 7);
+failedScenarios = find(~[untunedResults.FlagPass]);
+storyLines{end+1} = sprintf('3-4. Untuned %s on st2dof (look-ahead %g m, gain %g): %s, worst %.2f m%s.', ...
+	untunedType, untunedParameters.LookAheadDistance, untunedParameters.ProportionalGain, ...
+	fcn_INTERNAL_passText(flagPassUntuned), worstErrorUntuned, ...
+	fcn_INTERNAL_failedText(scenarioTexts(failedScenarios)));
+fcn_INTERNAL_tellStory(storyText, storyLines, 0);
+% The 1 m and 1 cm are fcn_VD_evaluateSteeringController's defaults; the
+% steering limits come from steeringTests above
+storyLines{end+1} = sprintf('   Graded: within 1 m, settled to 1 cm, steering at most %g deg and %g deg/s.', ...
+	steeringTests(1).AssessmentThreshold*180/pi, ...
+	steeringTests(2).AssessmentThreshold*180/pi);
+fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
 %% 5. Tuning: search each controller's knobs
 % Each controller type gets at most two knobs, each tried on a short list
@@ -223,6 +283,17 @@ if ~flag_haveSaved
 		fprintf(1, '   Saved to %s\n', tuningFile);
 	end
 end
+numCombinationsPlan = sum(cellfun(@(values) prod(cellfun(@numel, values)), tuningPlan(:,4)));
+if flag_haveSaved
+	searchText = 'Loaded from Data/steeringControllerTuning_st2dof.mat (flag_recomputeTuning = true searches again)';
+else
+	searchText = 'Searched just now';
+end
+storyLines{end+1} = sprintf('5. Tuning (fcn_VD_tuneSteeringController): %d knob settings over %d controllers, graded as in step 4.', ...
+	numCombinationsPlan, size(tuningPlan, 1));
+fcn_INTERNAL_tellStory(storyText, storyLines, 0);
+storyLines{end+1} = sprintf('   %s.', searchText);
+fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
 %% 6. Selection: the tuned controllers side by side
 % Each tuned setting is run once more to collect its steering. The best
@@ -236,6 +307,7 @@ end
 fprintf(1, '\nStep 6: tuned controllers (worst case over all scenarios)\n');
 fprintf(1, '   %-14s %-6s %10s %10s %12s   %s\n', 'controller', 'pass', 'error [m]', 'steer [deg]', 'rate [deg/s]', 'tuned knobs');
 tunedRuns = cell(numel(tuningResults), 1);
+flagPassTunedAll = false(1, numel(tuningResults));
 for ith_type = 1:numel(tuningResults)
 	thisType = tuningResults(ith_type).ControllerType;
 	thisBest = tuningResults(ith_type).BestParameters;
@@ -245,6 +317,7 @@ for ith_type = 1:numel(tuningResults)
 	end
 	[flagPassTuned, worstErrorTuned, tunedRuns{ith_type}] = fcn_VD_evaluateSteeringController(thisType, thisBest, ...
 		vehicleParameters, structScenarios, AdditionalTests=steeringTests, FigNum=-1);
+	flagPassTunedAll(ith_type) = flagPassTuned;
 	[peakSteering, peakRate] = fcn_INTERNAL_peakSteering(tunedRuns{ith_type});
 	knobNames = tuningResults(ith_type).Search.GainNames;
 	knobText = strjoin(cellfun(@(name) sprintf('%s %.3g', name, thisBest.(name)), knobNames, 'UniformOutput', false), ', ');
@@ -260,18 +333,15 @@ if ~isinf(bestErrors(bestTypeIndex))
 	fprintf(1, '   Smallest worst-case error: %s (%.3f m)\n', tuningResults(bestTypeIndex).ControllerType, bestErrors(bestTypeIndex));
 end
 
-% Plot every tuned controller on the hardest scenario (largest error)
-scenarioErrors = zeros(numel(structScenarios), 1);
-for ith_type = 1:numel(tunedRuns)
-	if ~isempty(tunedRuns{ith_type})
-		scenarioErrors = max(scenarioErrors, [tunedRuns{ith_type}.MaxAbsLateralError]');
-	end
-end
-[~, hardestScenario] = max(scenarioErrors);
-figSelect = figure(3); clf(figSelect);
-tiles = tiledlayout(figSelect, 2, 1);
-errorAxes = nexttile(tiles); hold(errorAxes, 'on'); grid(errorAxes, 'on');
-steeringAxes = nexttile(tiles); hold(steeringAxes, 'on'); grid(steeringAxes, 'on');
+% Plot every tuned controller on the scenario the UNTUNED controller did
+% worst on, where tuning shows most
+[~, hardestScenario] = max([untunedResults.MaxAbsLateralError]);
+% The untuned run on the same scenario, for comparison
+untunedHere = untunedResults(hardestScenario);
+plot(errorAxes, untunedHere.Stations, untunedHere.LateralErrors, '--', 'Color', [0.5 0.5 0.5], 'LineWidth', 1.5, ...
+	'DisplayName', sprintf('untuned %s (worst %.3f m)', untunedType, untunedHere.MaxAbsLateralError));
+plot(steeringAxes, untunedHere.Time, untunedHere.SteeringAngle*180/pi, '--', 'Color', [0.5 0.5 0.5], 'LineWidth', 1.5, ...
+	'DisplayName', sprintf('untuned %s', untunedType));
 for ith_type = 1:numel(tunedRuns)
 	if isempty(tunedRuns{ith_type})
 		continue
@@ -282,11 +352,17 @@ for ith_type = 1:numel(tunedRuns)
 	plot(steeringAxes, thisRun.Time, thisRun.SteeringAngle*180/pi, 'LineWidth', 1.5, 'DisplayName', tuningResults(ith_type).ControllerType);
 end
 xlabel(errorAxes, 'Station along the path [m]'); ylabel(errorAxes, 'Lateral error [m] (+ = left)');
-title(errorAxes, sprintf('Step 6: tuned controllers on the hardest scenario, %s at %g m/s', ...
-	structScenarios(hardestScenario).PathName, structScenarios(hardestScenario).Speed), 'Interpreter', 'none');
-legend(errorAxes, 'Location', 'best', 'Interpreter', 'none');
+ylim(errorAxes, errorLimits);
+title(errorAxes, sprintf('6. Tuned against untuned, where the untuned one did worst: %s', ...
+	scenarioTexts{hardestScenario}), 'Interpreter', 'none');
+legend(errorAxes, 'Location', 'eastoutside', 'Interpreter', 'none', 'FontSize', 8);
 xlabel(steeringAxes, 'Time [s]'); ylabel(steeringAxes, 'Road-wheel steering [deg]');
-legend(steeringAxes, 'Location', 'best', 'Interpreter', 'none');
+legend(steeringAxes, 'Location', 'eastoutside', 'Interpreter', 'none', 'FontSize', 8);
+tunedWorst = [tuningResults.BestWorstError];
+storyLines{end+1} = sprintf('6. Tuned: %d of %d controllers pass; worst-case errors %.3f to %.3f m (untuned: %.2f m). Below: %s.', ...
+	sum(flagPassTunedAll), numel(flagPassTunedAll), min(tunedWorst), max(tunedWorst), worstErrorUntuned, ...
+	scenarioTexts{hardestScenario});
+fcn_INTERNAL_tellStory(storyText, storyLines, 0);
 
 %% 6b. The same search WITHOUT the steering tests: why limits matter
 % Graded on tracking error and settling only. Each best setting is run
@@ -311,6 +387,13 @@ for ith_type = 1:numel(tuningResultsNoLimits)
 	fprintf(1, '   %-14s %10.3f %10.1f %12.1f %-15s   %s\n', thisType, worstErrorNoLimits, peakSteering*180/pi, ...
 		peakRate*180/pi, fcn_INTERNAL_passText(flagPassWithLimits), knobText);
 end
+% How many controllers got the same best setting with and without the
+% steering tests (today all of them: the step's DRAFT note above)
+numberSame = sum(arrayfun(@(ith) isequaln(tuningResults(ith).BestParameters, tuningResultsNoLimits(ith).BestParameters), ...
+	1:numel(tuningResults)));
+storyLines{end+1} = sprintf('   Without the steering tests, the search picks the same setting for %d of %d (step 6b, a draft).', ...
+	numberSame, numel(tuningResults));
+fcn_INTERNAL_tellStory(storyText, storyLines, 0);
 
 %% 7. Make it yours
 % - Another vehicle: replace vehicleParameters in step 3 (for example with
@@ -336,6 +419,28 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_tellStory
+function fcn_INTERNAL_tellStory(storyText, storyLines, pauseSeconds)
+% Shows the story so far on the figure and prints its newest line, then
+% waits so it can be read
+set(storyText, 'String', storyLines);
+fprintf(1, '%s\n', storyLines{end});
+drawnow;
+if pauseSeconds > 0
+	pause(pauseSeconds);
+end
+end % Ends fcn_INTERNAL_tellStory
+
+%% fcn_INTERNAL_failedText
+function textOut = fcn_INTERNAL_failedText(failedNames)
+% ' (fails: a; b)' for the scenarios that failed, nothing if none did
+if isempty(failedNames)
+	textOut = '';
+else
+	textOut = sprintf(' (fails: %s)', strjoin(failedNames, '; '));
+end
+end % Ends fcn_INTERNAL_failedText
 
 %% fcn_INTERNAL_passText
 function textOut = fcn_INTERNAL_passText(flagPass)

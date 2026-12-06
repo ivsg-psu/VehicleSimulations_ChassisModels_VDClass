@@ -86,6 +86,8 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   % * workflowOpenLoop built (script_demo_VD_workflowOpenLoop)
 %   % * rk4VsSimulink built (script_demo_VD_rk4VsSimulink)
 %   % * maneuvers built (script_demo_VD_maneuvers)
+%   % * tires built (script_demo_VD_tires)
+%   % * assessment built (script_demo_VD_assessment)
 
 % TO-DO:
 %
@@ -268,8 +270,11 @@ examples(end).Script = 'script_demo_VD_maneuvers';
 examples(end+1).Name = 'tires';
 examples(end).Group = "programmers";
 examples(end).Title = 'Tires: the tire models side by side on the same slips and loads';
-examples(end).Description = 'Linear and brush tires today; more after W032.';
-examples(end).Script = '';
+examples(end).Description = ['The same slip angles into the linear tire (st2dof) and the brush tire (st5dof, ' ...
+	'dt7dof), dry and wet; braking while turning on the friction circle; and the slip angle where the linear ' ...
+	'tire stops being right. One figure fills in step by step.'];
+examples(end).RunTime = 'about 5 s';
+examples(end).Script = 'script_demo_VD_tires';
 
 examples(end+1).Name = 'brakeAndSwerve';
 examples(end).Group = "programmers";
@@ -282,8 +287,11 @@ examples(end).Script = 'script_demo_VD_brakeAndSwerve';
 examples(end+1).Name = 'assessment';
 examples(end).Group = "programmers";
 examples(end).Title = 'Assessment: lateral error, arrival-time error, steering limits, pass/fail windows';
-examples(end).Description = 'The assessment functions on one saved run.';
-examples(end).Script = '';
+examples(end).Description = ['One closed-loop run (the one from Workflow 2) judged by six tests: lateral error ' ...
+	'(whole run, a strict limit, and settled at the end), arrival-time error, steering angle and rate, each with ' ...
+	'its own call; then all of them in one call to fcn_VD_driverAssessment, and how close each came to its limit.'];
+examples(end).RunTime = 'about 5 s';
+examples(end).Script = 'script_demo_VD_assessment';
 
 examples(end+1).Name = 'plotting';
 examples(end).Group = "programmers";

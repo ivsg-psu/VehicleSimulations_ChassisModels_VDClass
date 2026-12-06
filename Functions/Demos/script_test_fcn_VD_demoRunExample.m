@@ -13,6 +13,11 @@
 %   % * First write (W033 round 1)
 %   % * Every demo is a script; the echo is short; new tests for the
 %   %   closed-loop workflow demo and the controller demo's saved results
+%
+% 2026_12_06 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * Tests for the built demos (20008 to 20013), including tires (20012)
+%   %   and assessment (20013)
 
 % TO-DO:
 %
@@ -89,7 +94,7 @@ end
 groupOrder = double([examples.Group] == "programmers");
 assert(issorted(groupOrder));
 % The demos that exist are on the list and built
-for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "steeringControllers" "steeringControllersSearch" "brakeAndSwerve" ...
+for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "steeringControllers" "steeringControllersSearch" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
@@ -248,6 +253,60 @@ assert(numel(pathLines) == numel(allPathNamesHere));
 assert(numel(steeringLines) == numel(allCaseNamesHere));
 assert(all(startsWith({pathLines.DisplayName}, 'fcn_VD_fillStandardReferencePath(')));
 assert(all(startsWith({steeringLines.DisplayName}, 'fcn_VD_fillStandardTestCase(')));
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close(1);
+
+%% TEST case: the tires demo: same slope, brush saturates at friction x load
+figNum = 20012;
+titleString = sprintf('TEST case: the tires demo runs; the brush tire levels off at friction x load');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('tires');
+evalin('base', 'clear demoPauseSeconds');
+frontAxleLoadHere = evalin('base', 'frontAxleLoad');
+frictionsHere = evalin('base', 'frictionCoefficients');
+anglesHere = evalin('base', 'slipAnglesDegrees');
+linearHere = evalin('base', 'linearForces');
+brushHere = evalin('base', 'brushForces');
+% The peak of each brush curve is friction x load (within 1 percent)
+assert(all(abs(max(abs(brushHere), [], 1) - frictionsHere*frontAxleLoadHere) < 0.01*frontAxleLoadHere));
+% At small slip angles the two models agree (same cornering stiffness).
+% The brush force is the linear force times (1 - Psi + Psi^2/3), Psi =
+% Ca tan(alpha)/(3 mu Fz): about 0.6 percent low at 0.1 deg, 3 at 0.5 deg
+smallAngles = abs(anglesHere) <= 0.1;
+assert(max(abs(brushHere(smallAngles,1) - linearHere(smallAngles))) < 0.01*max(abs(linearHere(smallAngles))));
+% Positive slip angle gives negative lateral force in both (README C2)
+assert(all(sign(brushHere(anglesHere > 0, 1)) == -1) && all(sign(linearHere(anglesHere > 0)) == -1));
+% Braking while turning: never outside the friction circle; lateral force falls
+combinedHere = evalin('base', 'combinedForces');
+assert(all(vecnorm(combinedHere, 2, 2) <= frictionsHere(1)*frontAxleLoadHere*(1 + 1E-9)));
+assert(abs(combinedHere(end,2)) < abs(combinedHere(1,2)));
+% The 10 percent angle is inside the sweep and below the dry saturation angle
+tenPercentHere = evalin('base', 'tenPercentAngleDegrees');
+assert(tenPercentHere > 0 && tenPercentHere < evalin('base', 'saturationAnglesDegrees(1)'));
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close(1);
+
+%% TEST case: the assessment demo: one call gives what the single calls gave
+figNum = 20013;
+titleString = sprintf('TEST case: the assessment demo runs; fcn_VD_driverAssessment agrees with the single calls');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('assessment');
+evalin('base', 'clear demoPauseSeconds');
+testResultsHere = evalin('base', 'testResults');
+singlePasses = evalin('base', '[flagPassLateral flagPassTight flagPassSettled flagPassArrival flagPassAngle flagPassRate]');
+singleMaxima = evalin('base', '[maxLateral NaN maxSettled maxArrival maxAngle maxRate]');
+assert(numel(testResultsHere) == 6);
+assert(isequal([testResultsHere.FlagPass], singlePasses));
+judgedMaxima = [testResultsHere.MaxAbsValue];
+compared = ~isnan(singleMaxima);
+assert(max(abs(judgedMaxima(compared) - singleMaxima(compared))) < 1E-9);
+% The strict test fails on purpose, the others pass, so the run fails
+assert(isequal(singlePasses, [true false true true true true]));
+assert(~evalin('base', 'flagPassAll'));
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close(1);
 
