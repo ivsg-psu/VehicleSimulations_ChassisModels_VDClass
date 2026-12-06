@@ -2,11 +2,11 @@
 
 *Words: a **stage** is one block of the top-level signal flow (section 2). A **signal** is what passes between stages (states, steering, errors); it is never drawn as a box, so it is not mistaken for a function. A **demo** is one menu option: it shows one path of signals through the stages, from where they start to where they end.*
 
-**Status:** DESIGN. Drafted by Claude 2026-12-04 00:21 for W033 (D027, D028, D029). Diagrams approved by Sean 2026-12-04 00:20 ("These look very good, and are very clear"). Nothing built yet.
+**Status:** menu BUILT (round 1), 2026-12-05 19:29, Claude (W033, D071, D072); 9 of the 14 demos are still "coming". Drafted by Claude 2026-12-04 00:21 for W033 (D027, D028, D029). Diagrams approved by Sean 2026-12-04 00:20 ("These look very good, and are very clear").
 
 ## Review now
 
-- **(Claude to user)** Section 3 (which signals each demo shows). The README now carries both diagrams ("How a simulation works").
+- **(Claude to user)** Section 3.3 (the menu as built: 14 numbered options, new users first) and section 4 (how it is built). Run `script_demo_VD` once to see the menu; option 14 is W042's "last chance".
 
 ## 1. What it is for
 
@@ -53,31 +53,64 @@ Letters are placeholders (to check: whether `fcn_DebugTools_menuManageSelections
 | environment | pavement under each tire: height, normal, friction (after W030; until then a menu line saying it is coming) | road → parameters into the chassis step |
 | real-time tools | the transforms and the maneuver tree (`fcn_VD_createTransformMatrix`, `fcn_VD_convertTrajectoryToRelativeTransform`, `fcn_VD_forwardReachabilityTreeRK4`) | chassis step reused many times from one state → a tree of reachable states → plotting |
 
+### 3.3 The menu as built (round 1, 2026-12-05; D071, D072)
+
+Keys are numbers, not the letters above: the menu function matches keys without regard to case (so `a` and `A` would clash), and it walks through numbered options in order as its default. Each existing demo script is one option that runs the whole script (D072).
+
+| Key | Group | Demo (`Name` in `fcn_VD_demoRunExample`) | Built? |
+|---|---|---|---|
+| 1 | new users | `modelLadder` (a1/a2/a3) | coming |
+| 2 | new users | `workflowOpenLoop` (a) | coming |
+| 3 | new users | `workflowClosedLoop` (b) | coming |
+| 4 | new users | `steeringControllers` (c): `script_demo_VD_steeringControllers` | yes |
+| 5 | new users | `rk4VsSimulink` (A) | coming |
+| 6 | programmers | `vehicleParameters`: `fcn_VD_getStudentVehicle`'s menu on a temporary copy of the Prius file | yes (asks questions) |
+| 7 | programmers | `maneuvers` | coming |
+| 8 | programmers | `tires` | coming |
+| 9 | programmers | `brakeAndSwerve` (chassis variants): `script_demo_VD_brakeAndSwerve` | yes |
+| 10 | programmers | `assessment` | coming |
+| 11 | programmers | `plotting` | coming |
+| 12 | programmers | `lowFrictionPatch` (environment): `script_demo_VD_lowFrictionPatch` | yes |
+| 13 | programmers | `maneuverEnvelopes` (real-time tools): `script_demo_VD_maneuverEnvelopes` | yes |
+| 14 | programmers | `lastChance` (W042, D059): step 8 of the envelopes demo, on its own | yes |
+| s | | start over: clear the "shown" marks | |
+| q | | quit; the last demo's commands are printed again | |
+
+The "controllers c1–c4" row of section 3.2 is covered for now by option 4, which shows all four controllers.
+
 ## 4. How it is built
 
-- The CarMesh3D pattern (read 2026-12-03 23:41, not run): a `demoMenu` struct array passed to `fcn_DebugTools_menuManageSelections`; one function holds the list of demos in an EDIT HERE block (name, title, description, commands), prints a demo's commands, then runs them in the base workspace (proposed: `fcn_VD_runDemoExample`, with its test script).
+- The CarMesh3D pattern (read 2026-12-03 23:41, not run): a `demoMenu` struct array passed to `fcn_DebugTools_menuManageSelections`.
+- **`Functions/Demos/fcn_VD_demoRunExample.m`** holds the list of demos in one EDIT HERE block (Name, Group, Title, Description, Commands, IsBuilt, IsInteractive). Called with `'examples'` it returns the list; with a demo's name it prints the title, what it shows and the exact commands, then runs them in the base workspace (`evalin`), so the results stay there; `Run=false` prints only; `'last'` prints the last demo's text again. A demo with `IsBuilt = false` prints "coming" and runs nothing.
+- **The menu** is built from that list at the top of the demo code in `script_demo_VD.m` (`flagShowDemoMenu = true`, EDIT HERE). The menu runs each option's command through `sprintf`, so those commands hold no `%` or `\`; the demos' own commands are run by `fcn_VD_demoRunExample`, not by the menu, so they may.
+- **No demo writes to committed data.** The old section of `script_demo_VD.m` called `fcn_VD_getStudentVehicle(<Prius file>, 22)`, which opens its menu and then saves over the file. Now the script loads the Prius with `-1` (no menu, no save), and option 6 copies the file to `tempdir` and opens the menu on the copy. The menu's own "shown" marks go to `Data/answersSoFar_VD_demo.mat`, which `.gitignore` keeps out (`answersSoFar_*.mat`).
 - Each demo uses the professor's vehicle (`Data/vehicleParameters_2013ToyotaPriusFour.mat`) unless the demo is about vehicles.
-- The README's "How it works" section uses the two diagrams and lists the demos in the same order.
+- The README's "How a simulation works" section uses the two diagrams and points to the menu.
 
-## 5. Code tests (`script_test_fcn_VD_runDemoExample.m`)
+## 5. Code tests (`Functions/Demos/script_test_fcn_VD_demoRunExample.m`)
 
-1. The list returns every demo with a unique name, a title and commands.
-2. Each demo's commands run hidden without error (fast mode, no figures left open).
-3. Printing only (no run) gives the same text as the run prints.
-4. A demo that needs something not built yet (environment) prints that it is coming and runs nothing.
+1. 20001: every demo has a unique name, a group, a title and a description; built demos have commands, others none; new users come first; the five built demos and W042's entry are built; every script a demo names exists.
+2. 20002: no demo saves a file; the vehicle-parameter demo works on a copy in `tempdir`.
+3. 20003: printing only (`Run=false`) shows the commands and runs nothing; `'last'` gives the same text again.
+4. 20004: a demo not built yet prints "coming".
+5. 20005: the last-chance demo runs by itself; the last chance is the nearer of braking and steering; wet needs more room than dry at every speed.
+6. FAST 80001: `FigNum=-1` gives the same list and text.
+
+Not in the test script: the four demo scripts themselves (about 5 minutes together; each is run as a whole in Claude's full test run), and the menu, which waits for typed answers. The menu block was checked hidden with a stand-in menu that types nothing (Change log, 19:29).
 
 ## 6. Plan
 
 1. Done 00:22: Q030, Q031 answered (D030, D031); README "How a simulation works".
-2. The first demo, steering-controller tuning and selection (`c`, D031), its commands checked hidden.
-3. The rest of the new-user demos, then the menu around them, then the programmer demos one at a time.
-4. README "How it works": the two diagrams and the demo list.
+2. Done 2026-12-04: the first demo, steering-controller tuning and selection (`c`, D031).
+3. Done 2026-12-05 19:29 (round 1, D071): the menu, `fcn_VD_demoRunExample`, the vehicle-file fix, W042's entry.
+4. Next, one at a time, each agreed with Sean first (D071): the coming demos, new users first (ladder, a, b, then RK4 vs Simulink).
+5. README "How a simulation works": the two diagrams, and a pointer to the menu (done 19:30).
 
 ## Tests for the user
 
 Key: see `Documentation_VDClass_template.md`.
 
-(none yet. After the menu exists, one T-step will ask Sean to walk through the new-user demos and judge whether they are clear for a first-time user.)
+(none yet. Once the new-user demos are built, one T-step will ask Sean to walk through them and judge whether they are clear for a first-time user.)
 
 ## Open questions
 
@@ -99,6 +132,11 @@ Key: see `Documentation_VDClass_template.md`.
 - 2026-12-04 00:22, Claude: README section "How a simulation works" added with both diagrams (Sean's request, 00:22).
 - 2026-12-04 00:24, Sean: Q032 A (D032): README "About" reworded without a course; shared guideline C2 left for Sean (W034).
 - 2026-12-04 00:26, Sean: Q033 (open loop: an arrow from maneuvers to the chassis, or text that passes it through the driver): "Maneuvers produces two arrows: 1) paths and trajectories - these feed into steering/throttle controllers, and 2) open-loop steering/throttle commands - these feed directly into the vehicle plant models." (D033). 00:27, Claude: top-level diagram and README redrawn to match.
+
+- 2026-12-05 19:18, Sean answered (asked by Claude 19:14):
+  - Q070 (how much round 1 builds; A the menu, the list function, the vehicle-file fix and W042, with "coming" entries; B all of section 3 now): "Q070 (A)" (D071).
+  - Q071 (how an entry runs an existing demo script; A the whole script by name, W042 as its own short example; B split each script into steps): "Q071(A)" (D072).
+- 2026-12-05 19:29, Claude: round 1 built (sections 3.3, 4, 5). Hidden checks (`C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\claudeRun_W033_tests.m`): the test script passes; the menu block of `script_demo_VD.m` run with a stand-in menu (`scratch\W033_menuMock`) that chose options 1 (coming), 14 (last chance), s, 1, q: every option ran, the marks and the quit worked; `Data/vehicleParameters_2013ToyotaPriusFour.mat` byte-for-byte unchanged. Last-chance numbers as before: steering beats braking from about 12 m/s (27 mph) dry, 8 m/s (18 mph) wet.
 
 ## Sources
 

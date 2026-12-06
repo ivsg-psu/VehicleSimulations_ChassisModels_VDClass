@@ -381,3 +381,13 @@ Affects: W048, W030.
 Meaning: where friction boxes overlap, the lowest μ applies (row order does not matter), so a mistake can only make the road look worse, never better. The st convention is README guideline C9 (written 13:42). Tests of `fcn_VD_roadSurface` check both.
 Sean 13:43: "The complex number returned gives a way to calculate how much the "bend" in the transformation moves the result "out" of the intended box or query. That said, for most operations in real life, dropping that minor out-of-box query issue by simply using the real part is fine." So the lookup uses the real part of `fcn_Path_convertXY2St`'s result (default rounding), and its header says so.
 Affects: W048, W030.
+
+## D071 · 2026-12-05 19:18 ET · Sean Brennan  ← Q070 (A)
+"Q070 (A)"
+Meaning: W033 round 1 builds the menu in `script_demo_VD.m`, the demo-list function `fcn_VD_demoRunExample`, the fix so no demo writes over `Data/vehicleParameters_2013ToyotaPriusFour.mat`, and W042's entry; the four demo scripts that exist get entries; demos not built yet (a1/a2/a3 ladder, a/b workflow, RK4 vs Simulink, tires, assessment, plotting) get entries that only say "coming". Each new demo is then built one at a time, agreed with Sean first.
+Affects: W033, W042.
+
+## D072 · 2026-12-05 19:18 ET · Sean Brennan  ← Q071 (A)
+"Q071(A)"
+Meaning: a menu entry for an existing demo script runs that whole script by name; the scripts stay as they are. W042's "last chance" becomes its own short example in `fcn_VD_demoRunExample`, with the same calls as step 8 of `script_demo_VD_maneuverEnvelopes.m`, so it runs alone.
+Affects: W033, W042.
