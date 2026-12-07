@@ -18,6 +18,11 @@
 % - In script_test_fcn_VD_demoRunExample
 %   % * Tests for the built demos (20008 to 20013), including tires (20012)
 %   %   and assessment (20013)
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * Workflow 3a and 3b (20014, 20015) replace the old controller demo's
+%   %   saved-search test (20007), now off the menu
 
 % TO-DO:
 %
@@ -94,7 +99,7 @@ end
 groupOrder = double([examples.Group] == "programmers");
 assert(issorted(groupOrder));
 % The demos that exist are on the list and built
-for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "steeringControllers" "steeringControllersSearch" "brakeAndSwerve" ...
+for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
@@ -139,11 +144,8 @@ assert(numel(strfind(echoText, newline)) < 15);
 [~, lastText] = fcn_VD_demoRunExample('last');
 assert(isequal(lastText, echoText));
 
-% A setup line is printed before the script's name
-[~, searchText] = fcn_VD_demoRunExample('steeringControllersSearch', Run=false);
-setupPosition = strfind(searchText, 'flag_recomputeTuning = true;');
-scriptPosition = strfind(searchText, 'script_demo_VD_steeringControllers;');
-assert(isscalar(setupPosition) && isscalar(scriptPosition) && setupPosition < scriptPosition);
+% (No demo on the list has a setup line since 2026-12-07; test 20001
+% still checks that the script's name is the last line run.)
 
 %% TEST case: a demo not built yet says so and runs nothing
 figNum = 20004;
@@ -310,23 +312,45 @@ assert(~evalin('base', 'flagPassAll'));
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close(1);
 
-%% TEST case: the controller demo's saved search results are current
-figNum = 20007;
-titleString = sprintf('TEST case: the controller demo loads its saved search (seconds, not minutes)');
+%% TEST case: Workflow 3a: one setting tracks the lane change at a held speed
+figNum = 20014;
+titleString = sprintf('TEST case: the one-setting demo runs; the speed holds; error and rate are inside the limits');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% If the vehicle or the demo's settings change, the saved file no longer
-% matches and the demo quietly searched again for about 5 minutes (found
-% 2026-12-05). It now warns; this test fails on that warning. To fix:
-% flag_recomputeTuning = true; flag_saveTuning = true; then run
-% script_demo_VD_steeringControllers, and commit the data file.
-lastwarn('');
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('trackOneSetting');
+evalin('base', 'clear demoPauseSeconds');
+peakErrorA = evalin('base', 'peakError');
+peakRateA = evalin('base', 'peakRate');
+speedRangeA = evalin('base', 'speedRange');
+assert(peakErrorA > 0.2 && peakErrorA < 1);         % tracks, not perfectly, inside the 1 m limit
+assert(peakRateA > 1 && peakRateA < 30);            % inside the 30 deg/s limit
+assert(speedRangeA(1) > 24.5 && speedRangeA(2) < 25.5);   % the drive torque holds 25 m/s
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close(1);
+
+%% TEST case: Workflow 3b: the search, its front, and 3a's setting on it
+figNum = 20015;
+titleString = sprintf('TEST case: the tuning demo runs; 3a''s run is one of its dots; the front passes');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
 startTime = tic;
-fcn_VD_demoRunExample('steeringControllers');
-[~, warningID] = lastwarn;
-assert(~strcmp(warningID, 'script_demo_VD_steeringControllers:savedTuningStale'), ...
-	'The saved tuning results are stale: see the comment above this test');
-assert(toc(startTime) < 60);
+fcn_VD_demoRunExample('tuneLookAhead');
+fprintf(1, '   tuneLookAhead took %.0f s\n', toc(startTime));
+evalin('base', 'clear demoPauseSeconds');
+searchTimesB = evalin('base', 'searchTimes');
+searchGainsB = evalin('base', 'searchGains');
+peakErrorsB = evalin('base', 'peakErrors');
+peakRatesB = evalin('base', 'peakRates');
+assert(numel(peakErrorsB) == 65);
+assert(evalin('base', 'numPassing') >= 10);
+assert(numel(evalin('base', 'passingFront')) >= 5);
+% Workflow 3a's setting is a dot of 3b's grid, with the same two numbers
+[~, settingA] = min(abs(searchTimesB - 0.75) + abs(log10(searchGainsB) + 1.25));
+assert(abs(peakErrorsB(settingA) - peakErrorA) < 1E-6);
+assert(abs(peakRatesB(settingA) - peakRateA) < 1E-6);
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 
 % (The other demo scripts are not run here; each is run as a whole in the

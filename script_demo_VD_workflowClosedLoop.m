@@ -10,7 +10,8 @@
 %                  something a real car could do?
 %
 % Each call is one block of a few lines, so it can be copied into your own
-% script. To tune the driver's knobs, see script_demo_VD_steeringControllers.
+% script. To tune the driver's knobs, see Workflow 3a and 3b:
+% script_demo_VD_trackOneSetting, script_demo_VD_tuneLookAhead.
 %
 % Run script_demo_VD first (once per MATLAB session): it installs the
 % libraries this repo needs and puts the functions on the path.
@@ -139,7 +140,7 @@ storyLines{end+1} = sprintf(['4. Assessment: largest error %.2f m (limit %g m); 
 	testResults(2).MaxAbsValue*180/pi, testResults(3).MaxAbsValue*180/pi, maxSteeringAngle*180/pi, ...
 	maxSteeringRate*180/pi, fcn_INTERNAL_passText(flagPassAll));
 fcn_INTERNAL_tellStory(storyText, storyLines, 0);
-storyLines{end+1} ='Next: change the knobs (Settings, EDIT HERE) and run again, or search them: script_demo_VD_steeringControllers.';
+storyLines{end+1} ='Next: change the knobs (Settings, EDIT HERE) and run again, or search them: script_demo_VD_trackOneSetting, then script_demo_VD_tuneLookAhead.';
 fcn_INTERNAL_tellStory(storyText, storyLines, 0);
 title(pathAxes, sprintf('Closed-loop workflow: %s drives st2dof on the %s path: %s', controllerType, pathInfo.Name, ...
 	fcn_INTERNAL_passText(flagPassAll)), 'Interpreter', 'none');

@@ -88,6 +88,14 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   % * maneuvers built (script_demo_VD_maneuvers)
 %   % * tires built (script_demo_VD_tires)
 %   % * assessment built (script_demo_VD_assessment)
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * Menu items 4 and 5 are now Workflow 3a and 3b (D073):
+%   %   trackOneSetting (script_demo_VD_trackOneSetting) and tuneLookAhead
+%   %   (script_demo_VD_tuneLookAhead). They replace steeringControllers
+%   %   and steeringControllersSearch; script_demo_VD_steeringControllers
+%   %   stays in the repo, off the menu
 
 % TO-DO:
 %
@@ -221,23 +229,23 @@ examples(end).Description = ['A reference path goes to a driver (a look-ahead st
 examples(end).RunTime = 'about 10 s';
 examples(end).Script = 'script_demo_VD_workflowClosedLoop';
 
-examples(end+1).Name = 'steeringControllers';
+examples(end+1).Name = 'trackOneSetting';
 examples(end).Group = "newUsers";
-examples(end).Title = 'Workflow 3 of 3: tune and choose a steering controller, from saved search results';
-examples(end).Description = ['Maneuvers, the four steering controllers and their knobs, st2dof driven by an untuned ' ...
-	'controller, assessment (is it good enough?), the search over each controller''s knobs (LOADED from ' ...
-	'Data/steeringControllerTuning_st2dof.mat), and the tuned controllers side by side.'];
-examples(end).RunTime = 'about 10 s';
-examples(end).Script = 'script_demo_VD_steeringControllers';
+examples(end).Title = 'Workflow 3a: one controller setting drives a sharp lane change, animated and scored';
+examples(end).Description = ['A look-ahead steering controller drives dt7dof through a 45 m lane change at 25 m/s ' ...
+	'(speed held). The run is animated, then reduced to two numbers, peak lateral error and peak steering ' ...
+	'rate: one dot on the trade-off plane (D073, W054).'];
+examples(end).RunTime = 'about 30 s';
+examples(end).Script = 'script_demo_VD_trackOneSetting';
 
-examples(end+1).Name = 'steeringControllersSearch';
+examples(end+1).Name = 'tuneLookAhead';
 examples(end).Group = "newUsers";
-examples(end).Title = 'Workflow 3 of 3, searching for real: the same demo, but the knob search runs again';
-examples(end).Description = ['The same demo as the one before, but the grid search over every controller''s ' ...
-	'knobs runs again instead of loading saved results: about 330 closed-loop runs.'];
-examples(end).RunTime = 'about 4 min';
-examples(end).Setup = {'flag_recomputeTuning = true;   % search again instead of loading saved results'};
-examples(end).Script = 'script_demo_VD_steeringControllers';
+examples(end).Title = 'Workflow 3b: tune the look-ahead controller: the trade-off plane and its Pareto front';
+examples(end).Description = ['The run of Workflow 3a, repeated for 65 settings of look-ahead and gain (the search ' ...
+	'runs live). Each run is a dot on the trade-off plane, the limits are shaded zones, and the Pareto front ' ...
+	'shows the best settings (D078, W055).'];
+examples(end).RunTime = 'about 1 min';
+examples(end).Script = 'script_demo_VD_tuneLookAhead';
 
 examples(end+1).Name = 'rk4VsSimulink';
 examples(end).Group = "newUsers";

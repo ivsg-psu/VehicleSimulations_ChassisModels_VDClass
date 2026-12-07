@@ -558,6 +558,16 @@
 %   %   % how long it takes; options that run come before "coming" ones;
 %   %   % new: the closed-loop workflow, and the controller search as its
 %   %   % own (slow) option
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD
+%   % * Menu items 4 and 5 are now Workflow 3a (script_demo_VD_trackOneSetting:
+%   %   % one setting on a sharp lane change, dt7dof at a held 25 m/s,
+%   %   % animated and scored) and 3b (script_demo_VD_tuneLookAhead: the
+%   %   % trade-off plane and its Pareto front, the search run live), told
+%   %   % in assertion-evidence style (D073 to D081). The old controller
+%   %   % demo, script_demo_VD_steeringControllers, is off the menu
+%   % * Images/tuneLookAheadController.gif, for the README
 
 % TO-DO:
 % 2026_11_12 by Sean Brennan, sbrennan@psu.edu

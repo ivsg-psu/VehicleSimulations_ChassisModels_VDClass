@@ -391,3 +391,63 @@ Affects: W033, W042.
 "Q071(A)"
 Meaning: a menu entry for an existing demo script runs that whole script by name; the scripts stay as they are. W042's "last chance" becomes its own short example in `fcn_VD_demoRunExample`, with the same calls as step 8 of `script_demo_VD_maneuverEnvelopes.m`, so it runs alone.
 Affects: W033, W042.
+
+## D073 · 2026-12-06 16:06–16:15 ET · Sean Brennan  ← the menu-4 discussion (Claude's 15:53 and 16:06 notes; no Q)
+16:06: "we might separate this into two demos. The first, going into the details that demonstrate for a particular maneuver the ability to simulate a vehicle, the ability to generate error metrics from the trajectory, and plotting all of this more or less as an animation. The second demo then builds upon that tool and shows its true value in tuning controllers." On the metric: "keeping with a very simple and easy to visualize metric, for example, peak error, is my personal preference" (or two: "steering effort and maximum error"). On the trade-off plane: "color code the constraint boundaries in different colors, and each time one of them is violated, the violation shows up by the respective color", with the final trajectory "up side by side next to the trade-off plane".
+16:15: on one controller with its own knobs (Claude's 2.2): "I really like your idea [...] a homework problem could be to ask the students to switch over to a different controller which exposes different knobs". On the maneuver: "at this point in the class we are really talking primarily about high-speed behavior [...] collision avoidance, and aggressive lane changes are par for the course [...] but not so much cornering. So I think 2.1 might be something that we need to play with a little bit to identify a good demo case." On what the controller acts on versus what is graded (Claude's 2.3): "a definite feature we should try to keep." Homework ideas (2.4, 2.5): "document these and pass them on to the VD Core library." "I do think the menu should be 2 entries, and to kick it off, we should probably do the simple one first, which is namely the animation. But that said, I don't want to spend too much time on it [...] This may be a try and see type of approach."
+Meaning: menu 4 becomes two demos: A (one setting, one run, animated, peak error and steering effort marked) and B (the trade-off plane for one controller's two knobs, limits color-coded, matching trajectories beside it). Both use one high-speed maneuver (lane change or collision avoidance, not a corner), to be found by trying. Both show the controller's look-ahead error against the graded error. Demo A comes first, without polish until B's maneuver is known to work. Homework variations go to VDCore as a change request.
+Affects: W053, W054, W055, W056; replaces the menu-4 part of W050.
+
+## D074 · 2026-12-06 16:25 ET · Sean Brennan  ← Q076 (A)
+"Q076 (A) I like your plan!"
+Meaning: scout first (W053: hidden scratch runs, trade-off planes for three high-speed cases on one comparison sheet; Sean picks the case), then a rough Demo A (W054), then a rough Demo B (W055), then polish both.
+Affects: W053, W054, W055.
+
+## D075 · 2026-12-06 19:46 ET · Sean Brennan  ← Q077 (A)
+"Q077: Yes, C2b wins out for many reasons, but for me it is because it respects the friction limits of the road."
+Meaning: Demos A and B (menu 4) use case C2b: the sharp lane change (45 m long, 25 m/s) on dt7dof with brush tires, friction 0.75. The speed must be held in the real demos (the scout had no throttle).
+Same message, a request to try: "can you set up the trade-off plane plotting to where, each time a point is added, it updates the pareto-optimal front? Students could then watch the "front" squeeze in and then stall, hopefully. I'd have to see it in action to check if it's worthwhile". A prototype only; Sean judges it after seeing it.
+Affects: W054, W055.
+
+## D076 · 2026-12-06 22:15 ET · Sean Brennan  ← Q078 (B)
+"Q078 (B) The issue with the stall is not the intent of the demo - we're not trying to show a random sampling method, or that stall occurs. The purpose of the Pareto front is to show, roughly, the limits of what can be achieved across all the controller tests done thus far. The ordering shows the effect of look-ahead. I'm actually wondering if there's a way that we can still label the constant look-ahead curves in the animation, for example with a light trace and a legend? The tricky part is the plot ordering: we want the Pareto plot to be in front. But the legend might still since we're deleting the fails angle and fails settle anyway."
+Meaning: Demo B's plane grows the Pareto front live, in grid order (look-ahead time by time, gain rising); its message is "the limits of what can be achieved across all the tests so far", not the stall. No random order and no claimed-area curve. Each constant look-ahead time gets a light trace with a legend entry, drawn behind the front. The legend drops "fails: angle" and "fails: settle". A static plot of this style comes first, for Sean to look at.
+Affects: W055.
+
+## D077 · 2026-12-06 22:32 ET · Sean Brennan  ← his look at `W055_paretoStyle.png` (no Q)
+"Overall, it looks good and is a great teaching tool."
+- Axes: "I'd stop lateral error axes at around 3 (this is a deviation that has the car completely out of lane). I'd also stop the rate limit at 100 since no production units I know of go larger than 65 deg/sec. The steering robots used for testing get no better than 100 deg/sec, so that's an obvious limit."
+- Limits as zones: "I'd use patch objects (only fill, no line edge colors) with transparency set pretty high (like 70 to 80 percent) to show both areas. Plus, the overlap will automatically look purple. This also avoid us having to put circles with fails on them, so we don't have to include fails: error or fails: rate anymore, which cleans up the legend."
+- Legend: "keep the digits consistent before and after the decimal, e.g. 0.10, 0.25, 0.50".
+- Title (about 24 pt): "Tuning a look-ahead controller: varying look ahead and gain to find Pareto optimal settings". Subtitle (about 12 pt): "Lane change at 25 m/s, XX second period, dt7dof with no ABS, mu 0.75 (dry road). Instabilities and off-plot results not shown." "Font size choices depend on screen size used to grab image, so use judgement."
+Meaning: Demo B's plane: error axis to 3 m, rate axis to 100 deg/s; the two failing regions are see-through patches (no edges), red and blue, purple where they overlap; all dots one kind; legend = front, dots, zones, look-ahead times as 0.10 to 1.50 s. XX = 1.8 s (45 m / 25 m/s, one period of the steering sine). Watch whether the legend gets in the way.
+Affects: W055.
+
+## D078 · 2026-12-06 23:06 ET · Sean Brennan  ← his look at `W055_paretoStyle2.png` (no Q)
+"This looks great! General suggestion is to not plot 0.10s case - none of these pass. The narrative now can be built on this, with a minor reordering of the legend to land each plot there in narrative order:"
+- Plot 1 (Introduction): empty; title "Tuning a look-ahead controller: the previous demo simulations are used here to tune look-ahead distance and gain to use."; subtitle "We assess each setting by peak lateral error and peak steering usage".
+- Plot 2 (What are our constraints?): the limit patches; title "Tuning a look-ahead controller: limits seek to avoid lane departure (1m of error) and steering actuator damage (30 deg/sec)"; subtitle the D077 setup line, "Subtitle stays same hereafter."
+- Plot 3 (What does each trace mean?): one trace (0.25 s); title "Tuning a look-ahead controller: each look-ahead distance is simulated at different gains, each sim result produces a point".
+- Plot 4 (What is the trend?): all traces; title "Tuning a look-ahead controller: after plotting all traces, one can see that look-ahead distance sets achievable minimum error".
+- Plot 5 (What is a best setting?): one point on the front, near the middle, highlighted (green circle) with its "enclosure box" (green patch) from the point to the lower axis limits; title "Tuning a look-ahead controller: any point that has no better results within their point-origin box are the Pareto optimal, e.g. the best". "this one-point highlight (green circle) and enclosure box (green patch) appear in legend ONLY for this plot." ASIDE: "wondering if this should be animated as Pareto front is built? Not sure - let's finish this first and revisit later, maybe?"
+- Plot 6 (What is the Pareto front?): "animate it quickly by just redrawing trace data fast, with Pareto visibility on"; title "Tuning a look-ahead controller: the Pareto optimal points draw the Pareto front, the set of all best points".
+- Plot 7 (Conclusions): static final result; title "Tuning a look-ahead controller: the results show that certain settings give the best trade-offs but exact setting to use depends on preference" ("suggesting a 2-line title followed by 1-line subtitle").
+- "This method of presenting is called "assertion-evidence" style." Reference: https://cpb-us-e1.wpmucdn.com/sites.psu.edu/dist/7/13153/files/2008/10/Assertion-Evidence-Slides-Instruction_Set.pdf
+Meaning: Demo B is these seven steps on one plane, titles as assertions in Sean's words, the legend growing in narrative order. The 0.10 s look-ahead is left out. Animating the enclosure box along the front is parked (Sean's ASIDE), to revisit after the seven steps work.
+Affects: W055.
+
+## D079 · 2026-12-06 23:13 ET · Sean Brennan  ← Q079 (B)
+"Q079 (B), and here's why - the constant location makes the eye notice change - the update to the plot - not a complete "jump" of the legend."
+Meaning: in Demo B the legend stays in the bottom-left corner in every step, even where it covers part of step 5's point-origin box. General lesson for demos: keep fixed elements (legend, axes) in one place so the eye goes to what changed.
+Same message: "please save an animated GIF of this demo, so we can include it into the README". Saved as `Images/tuneLookAheadController.gif` (the folder already holds `parkingXIntercepts.gif`).
+Affects: W055.
+
+## D081 · 2026-12-06 23:33 ET · Sean Brennan  ← Q079 revisited (replaces the legend part of D079)
+"Q079 revisited - looking at the final animation, yes, you were right. The legend is distracting. Can you redo keeping the legend in the top right throughout? Sorry for changing my mind on this"
+Meaning: Demo B's legend sits in the top-right corner in every step (the fails-both region), never moving. D079's reason still holds (one fixed place, so the eye goes to what changed); only the place changes. The README GIF is rebuilt to match.
+Affects: W055.
+
+## D080 · 2026-12-06 23:13 ET · Sean Brennan  ← Q080 (A)
+"Q080 (A) - good catch!"
+Meaning: Demo B's legend gives each look-ahead as time and distance, e.g. "look-ahead 0.25 s (6.3 m)" (distance = speed x time).
+Affects: W055.
