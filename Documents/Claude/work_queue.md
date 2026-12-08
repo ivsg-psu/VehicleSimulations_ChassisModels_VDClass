@@ -1,5 +1,5 @@
 # Work queue: VDClass   (updated 2026-12-07 00:57)
-Next IDs: Q087 · S001 · W061 · D086 · T001 · B006 · L013 · R001
+Next IDs: Q094 · S001 · W061 · D086 · T001 · B006 · L013 · R001
 <!-- 2026-12-06: Claude asked three questions in the chat as Q026, Q027, Q028, which collide with old IDs; they are Q073, Q074, Q075 (ledger fixed 04:22). Q073 (keep running?) closed by Sean 03:51 "Please continue". Q074 (which W-items offline) unanswered; Claude went on its default A: W033 rest, W050, W011, W008 (W008 not reached). Q075 is open below. -->
 
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
@@ -106,7 +106,11 @@ Next IDs: Q087 · S001 · W061 · D086 · T001 · B006 · L013 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix moves to Next or Bugs.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to.*
-- Q075 (2026-12-06, asked in the chat as "Q028"): switch VDClass to branch mode? A: stay owner-commits tonight and switch at the next session (recommended); B: switch now; C: keep owner-commits. Steps for a switch: Sean copies the kit's branch-mode `settings.json` over `.claude\settings.json`; Claude edits the Git line in `CLAUDE.md` and records a D-item; Sean restarts the session; Claude makes `claude/2026-12-06-demos` from the current branch (its five commits are not on `main`).
+- (Q075 closed 2026-12-08: Sean switched VDClass to branch mode with the kit's `update_repo_kit.ps1 -GitMode branch`, commit `15ac89e` 02:01, "Q210 A" in the kit's numbering.)
+- Q087 (2026-12-08 02:03; replaces Q082, whose lettered options were not written down): redraw `Images/tuneLookAheadController.gif` (README) from the finished Workflow 3b demo instead of the scout data? A: yes, now; B: later; C: keep the scout-data GIF.
+- Q088 (2026-12-08): where Claude's work goes now that VDClass is in branch mode? A: a new `claude/2026-12-08-demos` branch made from `sean-claude/2026-12-04-demo-flow`; B: stay on `sean-claude/2026-12-04-demo-flow`, Sean commits; C: a new `claude/` branch from `main`.
+- Q090–Q093 (2026-12-08 02:33, Sean: "stage, with checkboxes or radio buttons, all the remaining priority list items that can be done offline, or with minimal questions to Sean"): four tick-lists of offline items (demos/README; controllers/envelopes; stage-2 code quality; records and requests). The ticked items become Claude's offline batch, in the order listed.
+- Q089 (2026-12-08, W059): the old `script_demo_VD_steeringControllers.m` and `Data/steeringControllerTuning_st2dof.mat`, off the menu? A: move to `Archive/` (git mv); B: keep as is; C: remove (git rm in a commit Sean reviews).
 - Q023, Q024 (tire stiffness vs load; where tire parameters live): `Documents/Documentation_VDClass_TireModels.md`, "Open questions". Q025 (friction layer in the road structure): `Documents/Documentation_VDClass_RoadSurface.md`. Not urgent; after HW1.
 - Action for Sean (D002 ← Q003 A, 03:46): add `C:\Users\snb10\Desktop\Claude\Project_VDCore\scratch\VDClass_baseline\` (read only, for W001) to `CLAUDE.local.md` "Approved folders". Claude does not read it until the line is there.
 
