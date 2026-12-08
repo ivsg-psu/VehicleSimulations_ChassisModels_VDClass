@@ -62,18 +62,21 @@ Keys are numbers, not the letters above: the menu function matches keys without 
 | 1 | new users | `modelLadder` (a1/a2/a3): `script_demo_VD_modelLadder` | about 10 s |
 | 2 | new users | `workflowOpenLoop` (a): `script_demo_VD_workflowOpenLoop` | about 10 s |
 | 3 | new users | `workflowClosedLoop` (b): `script_demo_VD_workflowClosedLoop` | about 10 s |
-| 4 | new users | `steeringControllers` (c): `script_demo_VD_steeringControllers`, search loaded from Data | about 10 s |
-| 5 | new users | `steeringControllersSearch` (c, for real): `flag_recomputeTuning = true;` then the same script | about 4 min |
+| 4 | new users | `trackOneSetting` (Workflow 3a): `script_demo_VD_trackOneSetting` | about 30 s |
+| 5 | new users | `tuneLookAhead` (Workflow 3b): `script_demo_VD_tuneLookAhead` | about 1 min |
 | 6 | new users | `rk4VsSimulink` (A): `script_demo_VD_rk4VsSimulink` (needs Simulink) | about 20 s |
 | 7 | programmers | `vehicleParameters`: `script_demo_VD_vehicleParameters` (menu on a temporary copy) | waits for your answers |
 | 8 | programmers | `maneuvers`: `script_demo_VD_maneuvers` | about 10 s |
 | 9 | programmers | `tires`: `script_demo_VD_tires` | about 5 s |
 | 10 | programmers | `brakeAndSwerve` (chassis variants): `script_demo_VD_brakeAndSwerve` | about 15 s |
 | 11 | programmers | `assessment`: `script_demo_VD_assessment` | about 5 s |
-| 12 | programmers | `lowFrictionPatch` (environment): `script_demo_VD_lowFrictionPatch` | about 15 s |
-| 13 | programmers | `maneuverEnvelopes` (real-time tools): `script_demo_VD_maneuverEnvelopes` | about 10 s |
-| 14 | programmers | `lastChance` (W042, D059): `script_demo_VD_lastChance` | about 5 s |
-| 15 | programmers | coming: `plotting` (waits on W051) | coming |
+| 12 | programmers | `plotting` (W051): `script_demo_VD_plotting` | about 15 s |
+| 13 | programmers | `lowFrictionPatch` (environment): `script_demo_VD_lowFrictionPatch` | about 15 s |
+| 14 | programmers | `workZoneGravel` (environment, W061): `script_demo_VD_workZoneGravel` (design: `Documentation_VDClass_DemoWorkZoneGravel.md`) | about 5 min |
+| 15 | programmers | `maneuverEnvelopes` (real-time tools): `script_demo_VD_maneuverEnvelopes` | about 10 s |
+| 16 | programmers | `lastChance` (W042, D059): `script_demo_VD_lastChance` | about 5 s |
+
+Every option is built (2026-12-08). The order above is the code's (`Functions/Demos/fcn_VD_demoRunExample.m`, EDIT HERE block), checked 2026-12-08 4:55 PM.
 | s | | start over: clear the "shown" marks | |
 | q | | quit; the last demo's lines are printed again | |
 

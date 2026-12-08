@@ -29,6 +29,8 @@
 %   % * The plotting demo (20016, W051): 17 tiles, and the tire forces
 %   %   found after the run agree with the run's lateral acceleration
 %   % * 20004 allows every demo to be built (plotting was the last one)
+%   % * The work-zone gravel demo (20017, W061): its runs agree with the
+%   %   study's results (2026-12-08) and its claims follow them
 
 % TO-DO:
 %
@@ -106,7 +108,7 @@ groupOrder = double([examples.Group] == "programmers");
 assert(issorted(groupOrder));
 % The demos that exist are on the list and built
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
-		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting"]
+		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -401,6 +403,40 @@ assert(lateralMismatch < 0.05);
 % Braking shows: the speed drops and the wheels slip backward
 assert(evalin('base', 'min(states(:,1)) < states(1,1) - 0.5'));
 assert(evalin('base', 'min(wheelSlips(:)) < -0.001'));
+close all
+
+%% TEST case: the work-zone gravel demo: its runs and its claims
+figNum = 20017;
+titleString = sprintf('TEST case: the work-zone gravel demo runs; its numbers match the study (W061)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+startTime = tic;
+fcn_VD_demoRunExample('workZoneGravel');
+fprintf(1, '   workZoneGravel took %.0f s\n', toc(startTime));
+evalin('base', 'clear demoPauseSeconds');
+zoneHere = evalin('base', 'zone');
+% The study's numbers (2026-12-08, Claude's W061 study; the demo reran them to 0.0002 m):
+% 20.6 m taper, gravel shoulder: tuned 1.31 m, gentle 0.79 m, gentle with softer tires 1.12 m;
+% the MUTCD taper: tuned 0.04 m, gentle 0.10 m
+assert(abs(zoneHere.Sweep{end,1,2}.PeakError - 1.31) < 0.01);
+assert(abs(zoneHere.Sweep{end,2,2}.PeakError - 0.79) < 0.01);
+assert(abs(zoneHere.SweepSoft{end,2}.PeakError - 1.12) < 0.01);
+assert(zoneHere.Sweep{1,1,2}.PeakError < 0.06 && zoneHere.Sweep{1,2,2}.PeakError < 0.12);
+% Every case stays in its lane at 25 m and longer
+assert(abs(zoneHere.Tapers(zoneHere.SafeIndex) - 25) < 1E-9);
+% Signed error: the tuned car's worst moment on gravel is toward the shoulder (negative)
+assert(zoneHere.Sweep{end,1,2}.MaxRight < -zoneHere.LaneMargin);
+% The patch pushes the tuned driver over both lines; the gentle driver over neither
+tunedLefts = cellfun(@(run) run.MaxLeft, zoneHere.PatchRuns{1});
+tunedRights = cellfun(@(run) run.MaxRight, zoneHere.PatchRuns{1});
+gentlePeaks = cellfun(@(run) run.PeakError, zoneHere.PatchRuns{2});
+assert(any(tunedLefts > zoneHere.LaneMargin) && any(tunedRights < -zoneHere.LaneMargin));
+assert(all(gentlePeaks < zoneHere.LaneMargin));
+% The claim on screen at the end is the one the runs support
+headlineHere = evalin('base', 'headline');
+assert(startsWith(headlineHere{1}, '10. On standard tapers both drivers handle gravel; very short tapers push them out toward the shoulder edge'));
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 
 % (The other demo scripts are not run here; each is run as a whole in the

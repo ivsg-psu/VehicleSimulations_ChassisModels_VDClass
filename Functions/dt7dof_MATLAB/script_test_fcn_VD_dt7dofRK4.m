@@ -21,6 +21,10 @@
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofRK4
 %   % * Test 20011 and two bad calls for TorqueController (W058).
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofRK4
+%   % * Test 20012 for StiffnessReferenceFriction (W061).
 
 % TO-DO:
 %
@@ -352,6 +356,59 @@ assert(min(coastStates(:,1)) < speed - 1);
 assert(speed - min(heldStates(:,1)) < 0.5*(speed - min(coastStates(:,1))));  % less than half the loss
 assert(all(heldInputs(:,4:5) == 0 | heldInputs(:,2) < 0, 'all'));            % drive only at the front wheels
 assert(abs(heldStates(end,9) - 12*0.3048) < 0.3);                            % still ends one lane over
+
+%% TEST case: StiffnessReferenceFriction: cornering stiffness follows the friction
+figNum = 20012;
+titleString = sprintf('TEST case: cornering stiffness in proportion to friction');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+vehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof");
+inputs = [0 0.5*pi/180 0; 4 0.5*pi/180 0];   % 0.5 deg of steady steering: the tires stay far from their limit
+
+% 1. Measured on the same friction as the road: nothing changes, bit for bit
+[statesPlain, ~, ~, resultsPlain] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 4], inputs, vehicleParameters, FrictionCoefficient=0.6, FigNum=-1);
+[statesSame, ~, ~, resultsSame] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 4], inputs, vehicleParameters, FrictionCoefficient=0.6, ...
+	StiffnessReferenceFriction=0.6, FigNum=-1);
+assert(isequal(statesPlain, statesSame));
+assert(all(resultsSame.CorneringStiffnessAtWheels == vehicle.Ca(:)', 'all'));
+assert(~isfield(resultsPlain, 'CorneringStiffnessAtWheels'));
+
+% 2. Gravel (mu 0.40) under a tire measured on dry (0.75) is the same as a
+% vehicle whose Ca is 0.40/0.75 of the measured one
+[statesScaled, ~, ~, resultsScaled] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 4], inputs, vehicleParameters, FrictionCoefficient=0.40, ...
+	StiffnessReferenceFriction=0.75, FigNum=-1);
+softVehicle = vehicle;
+softVehicle.Ca = vehicle.Ca(:).*ones(4,1).*(0.40*ones(4,1))/0.75;
+statesSoft = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 4], inputs, softVehicle, FrictionCoefficient=0.40, FigNum=-1);
+assert(isequal(statesScaled, statesSoft));
+assert(isequal(resultsScaled.Vehicle.Ca, vehicle.Ca));       % the results keep the measured Ca
+
+% 3. Far from the limit, friction alone changes almost nothing; with the
+% stiffness following it, the car turns less for the same steering
+statesDry = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 4], inputs, vehicleParameters, FrictionCoefficient=0.75, FigNum=-1);
+statesGravel = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 4], inputs, vehicleParameters, FrictionCoefficient=0.40, FigNum=-1);
+fprintf(1,'   yaw rate at 4 s, 0.5 deg steering: dry %.4f, gravel %.4f, gravel with stiffness scaled %.4f rad/s\n', ...
+	statesDry(end,3), statesGravel(end,3), statesScaled(end,3));
+assert(abs(statesGravel(end,3) - statesDry(end,3)) < 0.05*abs(statesDry(end,3)));
+assert(statesScaled(end,3) < 0.95*statesDry(end,3));
+
+% 4. With a road, each wheel's stiffness follows the mu under it, step by step
+roadIce = fcn_VD_fillStandardRoadSurface('icePatch', PatchStart=55, PatchLength=20);
+[~, ~, ~, resultsRoad] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 3], inputs, vehicleParameters, RoadSurface=roadIce, ...
+	StiffnessReferenceFriction=0.75, FigNum=-1);
+assert(any(resultsRoad.FrictionAtWheels(:) < 0.5));
+expectedStiffness = (vehicle.Ca(:).*ones(4,1))'.*resultsRoad.FrictionAtWheels/0.75;
+assert(max(abs(resultsRoad.CorneringStiffnessAtWheels - expectedStiffness), [], 'all') < 1E-9*max(vehicle.Ca));
+
+% 5. A bad reference friction stops with an error
+didError = false;
+try
+	fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 1], inputs, vehicleParameters, StiffnessReferenceFriction=-1);
+catch
+	didError = true;
+end
+assert(didError);
 
 
 %% Fast Mode Tests

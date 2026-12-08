@@ -324,6 +324,15 @@ examples(end).Description = ['Roads whose friction changes from place to place: 
 examples(end).RunTime = 'about 15 s';
 examples(end).Script = 'script_demo_VD_lowFrictionPatch';
 
+examples(end+1).Name = 'workZoneGravel';
+examples(end).Group = "programmers";
+examples(end).Title = 'Environment: a work zone shifts traffic onto a gravel shoulder: do pavement-tuned drivers cope?';
+examples(end).Description = ['A 45 mph work zone moves the lane onto a gravel shoulder. Two steering controllers ' ...
+	'tuned on pavement (never retuned) drive it as the taper gets shorter, over one moving gravel patch, and with ' ...
+	'softer tires; about 170 live runs, told step by step on one figure (W061).'];
+examples(end).RunTime = 'about 5 min';
+examples(end).Script = 'script_demo_VD_workZoneGravel';
+
 examples(end+1).Name = 'maneuverEnvelopes';
 examples(end).Group = "programmers";
 examples(end).Title = 'Real-time tools: maneuver envelopes and the point of no return';
