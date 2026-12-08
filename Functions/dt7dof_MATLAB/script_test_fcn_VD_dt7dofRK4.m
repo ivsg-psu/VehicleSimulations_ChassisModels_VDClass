@@ -17,6 +17,10 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofRK4
 %   % * Tests 20008 to 20010 for RoadSurface (W048).
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofRK4
+%   % * Test 20011 and two bad calls for TorqueController (W058).
 
 % TO-DO:
 %
@@ -179,7 +183,10 @@ badCalls = { ...
 	@() fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0 0; 1 0 0 0], vehicleParameters); ...  % 4 input columns
 	@() fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], singleTrack); ...            % per-axle structure
 	@() fcn_VD_dt7dofRK4([0.1 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters); ...     % below StopSpeed
-	@() fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters, SteeringController=struct('Type','lookAheadP'))}; % controller without path
+	@() fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters, SteeringController=struct('Type','lookAheadP')); ... % controller without path
+	@() fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters, TorqueController=struct('Parameters',[])); ... % torque controller without a function
+	@() fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0 0 0 0; 1 0 0 0 0 0], vehicleParameters, ...
+		TorqueController=struct('Function',@fcn_VD_controllerDriverSpeedProportional,'Parameters',[]))}; % per-wheel torques with a torque controller
 for ith_call = 1:numel(badCalls)
 	didError = false;
 	try
@@ -313,6 +320,38 @@ assert(firstRowOnIce < firstRearRowOnIce);
 % distance) short of X = 15 m, to within one step's travel
 vehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof");
 assert(abs(statesIce(firstRowOnIce,8) - (15 - vehicle.a)) < 0.01*20 + 1E-9);
+
+%% TEST case: TorqueController: a speed controller holds the speed through a sharp lane change
+figNum = 20011;
+titleString = sprintf('TEST case: TorqueController holds the speed in a lane change');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The lane change of Workflow 3a/3b (45 m at 25 m/s, D075). Coasting, the
+% car loses about 2 m/s; the P speed controller (fcn_VD_controller-
+% DriverSpeedProportional, limits from the vehicle) keeps it much closer.
+% The torque column of inputsVsTime is ignored when TorqueController is
+% given, and the drive torque goes to the front wheels (DriveFrontShare 1).
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+speed = 25;
+referencePath = fcn_VD_fillStandardReferencePath('laneChange', LaneChangeLength=45, FigNum=-1);
+referencePath = [referencePath; referencePath(end,:) + 120*[1 0]];
+laneController = struct('Type', 'lookAheadP', 'ReferencePath', referencePath, 'Parameters', ...
+	struct('LookAheadDistance', speed*0.75, 'ProportionalGain', 10^-1.25, 'MaxSteeringAngle', 30*pi/180));
+speedParameters = fcn_VD_controllerDriverSpeedProportional("defaults", vehicleParameters);
+speedParameters.TargetSpeed = speed;
+speedController = struct('Function', @fcn_VD_controllerDriverSpeedProportional, 'Parameters', speedParameters);
+coastStates = fcn_VD_dt7dofRK4([speed 0 0 0 0 0], 0.01, [0 8], [0 0 0; 8 0 0], vehicleParameters, ...
+	SteeringController=laneController, FigNum=-1);
+[heldStates, ~, heldInputs] = fcn_VD_dt7dofRK4([speed 0 0 0 0 0], 0.01, [0 8], [0 0 0; 8 0 0], vehicleParameters, ...
+	SteeringController=laneController, TorqueController=speedController, FigNum=-1);
+ignoredStates = fcn_VD_dt7dofRK4([speed 0 0 0 0 0], 0.01, [0 8], [0 0 -5000; 8 0 -5000], vehicleParameters, ...
+	SteeringController=laneController, TorqueController=speedController, FigNum=-1);
+fprintf(1,'   lowest speed: coasting %.2f m/s, with the speed controller %.2f m/s\n', min(coastStates(:,1)), min(heldStates(:,1)));
+assert(isequal(heldStates, ignoredStates));                                  % the torque column is ignored
+assert(min(coastStates(:,1)) < speed - 1);
+assert(speed - min(heldStates(:,1)) < 0.5*(speed - min(coastStates(:,1))));  % less than half the loss
+assert(all(heldInputs(:,4:5) == 0 | heldInputs(:,2) < 0, 'all'));            % drive only at the front wheels
+assert(abs(heldStates(end,9) - 12*0.3048) < 0.3);                            % still ends one lane over
 
 
 %% Fast Mode Tests

@@ -17,6 +17,10 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st5dofRK4
 %   % * Tests 20008 and 20009 for RoadSurface (W048).
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofRK4
+%   % * Test 20010 and two bad calls for TorqueController (W058).
 
 % TO-DO:
 %
@@ -196,7 +200,10 @@ badCalls = { ...
 	@() fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [1 0], [0 0 0; 1 0 0], vehicleParameters); ...    % end before start
 	@() fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0; 1 0], vehicleParameters); ...        % 2 input columns
 	@() fcn_VD_st5dofRK4([0.1 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters); ...   % below StopSpeed
-	@() fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters, SteeringController=struct('Type','lookAheadP'))}; % controller without path
+	@() fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters, SteeringController=struct('Type','lookAheadP')); ... % controller without path
+	@() fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters, TorqueController=struct('Parameters',[])); ... % torque controller without a function
+	@() fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0 0; 1 0 0 0], vehicleParameters, ...
+		TorqueController=struct('Function',@fcn_VD_controllerDriverSpeedProportional,'Parameters',[]))}; % per-axle torques with a torque controller
 for ith_call = 1:numel(badCalls)
 	didError = false;
 	try
@@ -287,6 +294,33 @@ firstRearRowOnIce = find(resultsIce.FrictionAtWheels(:,2) < 0.5, 1);
 assert(firstFrontRowOnIce < firstRearRowOnIce);
 vehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="st5dof");
 assert(abs(statesIce(firstFrontRowOnIce,6) - (15 - vehicle.a)) < 0.01*20 + 1E-9);
+
+%% TEST case: TorqueController: the same speed controller works on st5dof
+figNum = 20010;
+titleString = sprintf('TEST case: TorqueController speeds st5dof up to the target');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The same P speed controller as in dt7dof's test 20011, unchanged: a
+% driver controller does not care which chassis model it drives (D082).
+% From 20 m/s to a 25 m/s target on a straight road; the torque column of
+% inputsVsTime is ignored.
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+speedParameters = fcn_VD_controllerDriverSpeedProportional("defaults", vehicleParameters);
+speedParameters.TargetSpeed = 25;
+speedController = struct('Function', @fcn_VD_controllerDriverSpeedProportional, 'Parameters', speedParameters);
+[states, ~, inputsUsed] = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 15], [0 0 0; 15 0 0], vehicleParameters, ...
+	TorqueController=speedController, FigNum=-1);
+ignoredStates = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 15], [0 0 3000; 15 0 3000], vehicleParameters, ...
+	TorqueController=speedController, FigNum=-1);
+fprintf(1,'   speed %.3f m/s at 15 s; first torque %.0f N-m\n', states(end,1), sum(inputsUsed(1,2:3)));
+assert(isequal(states, ignoredStates));
+assert(abs(sum(inputsUsed(1,2:3)) - speedParameters.ProportionalGain*5) < 1E-6);
+% A P controller settles below the target by (steady torque) / gain, as in
+% dt7dof (measured 2026-12-08: 24.48 m/s, the same as dt7dof's)
+steadyError = 25 - states(end,1);
+assert(abs(steadyError - sum(inputsUsed(end,2:3))/speedParameters.ProportionalGain) < 1E-9);
+assert(steadyError > 0 && steadyError < 1);
+assert(max(states(:,1)) < 25);
 
 
 %% Fast Mode Tests

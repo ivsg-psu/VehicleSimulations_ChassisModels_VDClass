@@ -1,41 +1,32 @@
-# Handoff — 2026-12-07 00:57 ET
-Was doing: menu item 4 (D073) became two demos, the core of the homework (Sean 00:47: "These 2 we just finished are the core for the homework, so let's commit now so that the VDCore agent can get that homework ready"). Branch `sean-claude/2026-12-04-demo-flow`. Sean's computer is about to hard-reboot (00:47 ASIDE); stopped after the commit note.
+# Handoff — 2026-12-08 01:51 ET
+Was doing: W058 (speed keeping as driver controllers) and the Assessment folder move, both DONE and tested, uncommitted; Sean asked for a handoff at 01:51 (session restart). Branch `sean-claude/2026-12-04-demo-flow`.
 
-Done this session (all uncommitted, one commit note):
-- W053 scout (scratch only): four high-speed cases; Sean picked C2b (D075): 45 m lane change at 25 m/s, dt7dof, mu 0.75.
-- W054 Workflow 3a, `script_demo_VD_trackOneSetting.m` (menu 4, test 20014): one setting (look-ahead 0.75 s, gain 10^-1.25), animated with the stick figure and a grey body outline, six assertion-evidence steps; peak error 0.438 m, peak rate 5.61 deg/s.
-- W055 Workflow 3b, `script_demo_VD_tuneLookAhead.m` (menu 5, test 20015): 65 settings searched live (26 s), seven steps in Sean's words (D078), zones, traces, point-origin box, Pareto front; legend top right throughout (D081), look-ahead as time and distance (D080).
-- Both hold 25 m/s by a planned drive torque (`fcn_INTERNAL_holdSpeed`, a copy in each: W058 moves it to the library).
-- `Images/tuneLookAheadController.gif` (3.1 MB) for the README; made from the scout data by `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\claudeRun_W055_story.m`; the README does not link it yet.
-- The old controller demo (`script_demo_VD_steeringControllers.m`) is off the menu, file kept (W059: Sean decides).
-- Evidence: `matlab -batch "claudeRun_W033_tests"` (scratch) at 00:55: PASS 59.6 s script_test_fcn_VD_demoRunExample (20014, 20015 included; 3a's run equals 3b's grid point to 1E-6), PASS mock menu (15 options; 4 and 5 are 3a and 3b), PASS vehicle file unchanged. The repo versions were not viewed as pictures; the scratch prototypes (same drawing code) were, step by step, by Sean.
+Done this session (2026-12-07 21:29 to 2026-12-08 01:51):
+- README section "Tuning a controller: the trade-off plane" with `Images/tuneLookAheadController.gif` (Sean 22:54: "README is most important").
+- Controller organization decided (D082, D083, D084): driver controllers in `Functions/ControllersDriver/` (`fcn_VD_controllerDriver<Speed|Path>...`), subsystem controllers in `Functions/ControllersSubsystem/` (`fcn_VD_controllerSubsystem<ABS|Steering>...`, fine-scale model and coarse approximations side by side), one model option per input channel (`SteeringController`, `TorqueController`), limits from vehicle parameters; names within 63 characters; "Speed" not "Cruise".
+- Built: `fcn_VD_controllerDriverSpeedPlannedTorque` (today's demos' planned torque, bit-for-bit the same numbers) and `fcn_VD_controllerDriverSpeedProportional` (P law of the old `fcn_VD_dt7dofVelocityController`, limits from the vehicle: gain m·Re/2 s, drive power from EnginePeakHorsepower, brake 1 g; "defaults" call), each with its test; option `TorqueController` in `fcn_VD_dt7dofRK4` and `fcn_VD_st5dofRK4`; Workflow 3a/3b use the library.
+- Moved (git mv, names unchanged): assessSignal, driverAssessment, errorAssessment, inputAssessment, pathTrackingError (+ tests) to `Functions/Assessment/`.
+- Evidence: scratch `claudeRun_W058_tests` (12 scripts: both new tests, dt7dof, st5dof, 5 assessment, evaluate/tune, demoRunExample): 10 PASS; 2 FAIL on Claude's guessed 0.3 m/s limit (a P controller settles 0.52 m/s short, = drag torque / gain); asserts changed to that law; `claudeRun_W058_retest`: both PASS. Workflow 3a unchanged: 0.437609 m, 5.6145 deg/s. Vehicle file unchanged.
 
-Files touched (uncommitted):
-- New: `script_demo_VD_trackOneSetting.m`, `script_demo_VD_tuneLookAhead.m`, `Images/tuneLookAheadController.gif`
-- Changed: `Functions/Demos/fcn_VD_demoRunExample.m`, `Functions/Demos/script_test_fcn_VD_demoRunExample.m`, `script_demo_VD.m` (history), `script_demo_VD_workflowClosedLoop.m` (points to 3a/3b), `Documents/Claude/decisions.md` (D075 to D081), `Documents/Claude/work_queue.md`, `Documents/Claude/handoff.md`
+Files touched (uncommitted): `README.md`; `script_demo_VD_trackOneSetting.m`, `script_demo_VD_tuneLookAhead.m`; `Functions/ControllersDriver/` (4 new files); `Functions/dt7dof_MATLAB/fcn_VD_dt7dofRK4.m` + test; `Functions/st5dof_MATLAB/fcn_VD_st5dofRK4.m` + test; `Functions/Assessment/` (10 files moved from `Functions/Controllers/`, staged by git mv); `Documents/Claude/decisions.md` (D082–D085), `work_queue.md`, `handoff.md`.
 
 Running now: nothing
 
 Next step:
-1. Sean commits with `C:\Users\snb10\Desktop\Claude\Project_VDClass\commits\VDClass\commit_message_VDClass_2026_12_07_0057_PASTE_THIS.txt` (also in the chat as one block, L002).
-2. The VDCore session builds the homework on Workflow 3a/3b (W056's ideas: switch controllers, drop or add a limit, speed and friction changes).
-3. Then: W058 (speed hold into the library), the README section with the GIF, W059.
-4. Then the older list: W051 (`AxesHandle` for `fcn_VD_plot*`), plotting demo, W052, W008.
+1. Sean commits with `C:\Users\snb10\Desktop\Claude\Project_VDClass\commits\VDClass\commit_message_VDClass_2026_12_08_0151_PASTE_THIS.txt` (also in the chat as one block, L002). "Commit everything changed" (L009).
+2. Tidy `work_queue.md`: about 13 finished items still sit under Now/Next (W019 "Now" is from 12-03; W025–W029, W035, W040, W042, W043, W045, W047, W048, W053–W055): move them to Done. Sean was told at 22:50 this would happen.
+3. Q082 (redraw the README GIF from the finished demo): Claude's 00:06 view is that B (after W058) is now natural, and W058 is done, so the redraw can go ahead once Sean answers.
+4. Then: W056 (homework request to VDCore through the shared Requests folder, KIT-D052, skill change-requests), W051, plotting demo, W052, W008. Path following moves to `ControllersDriver` later (callers listed first, VDCore's HW1 included; DEPRECATED wrappers per D066).
 
-Open questions:
-- Q075: branch mode.
-- Q023, Q024, Q025: design notes, not urgent.
-
-Waiting on the user:
-- Sean's look at the reworked demos (options 10, 12, 13 in the old numbering: now brakeAndSwerve 10, lowFrictionPatch 12, maneuverEnvelopes 13).
-- DONE EDITING for `Documents/Documentation_VDClass_DemoBrakeAndSwerve.md` and `Documentation_VDClass_DemoLowFrictionPatch.md`.
-- W059 (the old controller demo's fate).
+Open questions: Q082 (GIF redraw), Q075 (branch mode), Q023–Q025 (design notes, not urgent).
+Waiting on the user: Q082, W059 (old controller demo: keep / Archive / remove), a look at demos 10, 12, 13 (W050), DONE EDITING for the design files (DemoBrakeAndSwerve, DemoLowFrictionPatch, DemoFlow, and old names in TireModels, RoadSurface, ThinkReversedFlow), Q075. W060 (Templates change request) is held until Sean says the mailbox system is ready (D085). No requests out or in waiting (start-up hook: "Nothing new").
 
 Gotchas found this session:
-- dt7dof has no speed controller: a coasting run loses about 2 m/s in this lane change. Planned torque from the coasting run's slowing holds it within 0.2 m/s in one more run; adding a proportional pull each pass made it oscillate (25 to 40 m/s).
-- `fcn_VD_plotStickFigure2DOFBicycleModel` needs fields `a`, `b` and a COLUMN `[front; rear]` steering (W057).
-- `set(handles, {'XData','YData'}, N x 2 cell)` sets several lines in one call.
-- Title lines: about 10.6 pixels per character at 17 pt bold; 122 characters fit a 1400-pixel figure.
-- The assertion-evidence PDF (Sean's link, D078) could not be read: the fetch gave raw binary and the saved copy is in a denied folder.
+- A P speed controller settles below its target by (steady torque)/gain: 0.52 m/s at 25 m/s for the Prius with the default 2 s time constant. A PI version would remove it (TO-DO in the function).
+- `git mv` needs the destination folder to exist (made with mkdir, one prompt).
+- `fcn_VD_getTestTolerances` says "First write (W058)" (2026-12-02): that is VDCore's W058, from before VDClass's own IDs; not this W058.
+- L012 (move commit notes into `Committed\`) conflicts with the newer global rule (leave used PASTE_THIS files where they are); the global rule is followed; the weekly review settles it.
 
-Context not carried over: the start of this session was compacted; this handoff is from the files, the tests and the chat since.
+Commit message ready: `C:\Users\snb10\Desktop\Claude\Project_VDClass\commits\VDClass\commit_message_VDClass_2026_12_08_0151_PASTE_THIS.txt`
+
+Context not carried over: the start of the 12-07 evening session was compacted; this handoff is from the files, the test output and the chat since. None known missing.

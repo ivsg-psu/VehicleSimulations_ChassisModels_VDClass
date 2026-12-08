@@ -117,9 +117,9 @@ Every simulation in this library passes signals through the same five stages, le
 | Stage | What it does | Where to look |
 |---|---|---|
 | Maneuvers | Says what the vehicle should do. It produces two kinds of signal: **paths and trajectories** (lane change, intersection corner), which go to the driver to follow; and **open-loop commands** (steering and throttle over time), which go straight into the chassis model | `Functions/VD_Utilities/` (`fcn_VD_fillStandardReferencePath`, `fcn_VD_steeringFillTestCase`) |
-| Driver | A driver-like controller: turns the reference path and the vehicle's current states into a steering command (later also throttle and brake) | `Functions/Controllers/` (`fcn_VD_steeringController`) |
+| Driver | A driver-like controller: turns the reference path and the vehicle's current states into a steering command, and a target speed into a drive or brake torque | `Functions/Controllers/` (`fcn_VD_steeringController`), `Functions/ControllersDriver/` (`fcn_VD_controllerDriverSpeedProportional`, `fcn_VD_controllerDriverSpeedPlannedTorque`) |
 | Chassis model | The vehicle itself: from its inputs and parameters, its states over time | `Functions/<model>_MATLAB/` and `Functions/<model>_Simulink/` (point mass, kinematic bicycle, st2dof, st5dof, dt7dof) |
-| Assessment | Turns the outputs into numbers and pass/fail: tracking error, steering limits, and tuning a controller's settings | `Functions/Controllers/` (`fcn_VD_pathTrackingError`, `fcn_VD_driverAssessment`, `fcn_VD_evaluateSteeringController`, `fcn_VD_tuneSteeringController`) |
+| Assessment | Turns the outputs into numbers and pass/fail: tracking error, steering limits, and tuning a controller's settings | `Functions/Assessment/` (`fcn_VD_pathTrackingError`, `fcn_VD_driverAssessment`); `Functions/Controllers/` (`fcn_VD_evaluateSteeringController`, `fcn_VD_tuneSteeringController`) |
 | Plotting | Shows the signals over time and the path driven | `Functions/VD_plot/` (`fcn_VD_plotTime...`, `fcn_VD_plotTrajectory`) |
 
 Two loops close the flow. In **closed loop**, the vehicle's states go back to the driver at every time step, so it can correct its steering. In **tuning** (dashed), the assessment tries many driver settings and keeps the best one. An **open-loop** run has no driver: the maneuver's open-loop commands go straight into the chassis model (the lower arrow).
@@ -311,7 +311,9 @@ A chassis model (kinematic, st2dof, st5dof, dt7dof, ...) describes only the vehi
 | Component | Folder | What it does | Default |
 |---|---|---|---|
 | Tire model | `Functions/TireModels/` (planned) | Tire forces from slip, normal load and the friction coefficient at each wheel | linear tire |
-| Path-tracking controller | `Functions/PathTrackingControllers/` (planned; now `Functions/Controllers/`) | Steering command from the vehicle state and a reference path | look-ahead controller |
+| Driver controller: path following | `Functions/ControllersDriver/` (planned; now `Functions/Controllers/`) | Steering command from the vehicle state and a reference path | look-ahead controller |
+| Driver controller: speed keeping | `Functions/ControllersDriver/` | Total wheel torque from the vehicle state and a target speed | none (open-loop torque) |
+| Subsystem controller | `Functions/ControllersSubsystem/` (planned) | What reaches the wheels from the driver's command: ABS, the steering actuator, and their coarse approximations | none |
 | Road surface | `Functions/RoadSurfaces/` (first part built: flat ground, friction boxes along the road; W048) | Friction coefficient at each wheel's position (X, Y) | uniform road (same friction everywhere) |
 | Body to global coordinates | `Functions/Body2GlobalCoordinates_MATLAB/` | Integrates body velocities into the pose `[X Y Phi]` | (one method) |
 
@@ -320,6 +322,20 @@ Rules:
 - The caller passes the chosen components in one structure. A chassis function has no `if` branches for "which tire model" or "which road": it calls the components it is given.
 - **Road surfaces.** Road friction affects the vehicle only through the tire forces, so every chassis model always passes a friction coefficient per wheel to its tire model, and that coefficient comes from the chosen road-surface function. The default, a uniform road, returns the same value for every wheel; a road with wet or icy patches looks the value up from each wheel's position. There are no separate "road-dependent" copies of the models, and no optional road argument inside them. Road surfaces that need an outside data source (for example a friction database reached over the network) are non-default road-surface functions; they are kept out of the standard tests, so the library always runs on its own. Each road surface can be plotted, so the user sees the conditions being simulated.
 - Each component has its own test script and is tested on its own before it is used in a chassis model (guideline 1a).
+- **Controllers plug into a model by input channel, not by type** (D082). A chassis model's RK4 function takes one option per input: `SteeringController` for the steering, `TorqueController` for the total wheel torque. Whatever fills the option (a schedule, a P controller, later a driver controller followed by a subsystem controller), the model only sees the command, as in a block diagram.
+
+**Controllers: the words and the names (D082, D083).** In this README and the design notes, controllers are named in plain words; in code, their names are built from the general to the specific, so a sorted list keeps a family together and the name tells the folder: folder `Controllers<Role>`, functions `fcn_VD_controller<Role><Topic><Variant>`.
+
+| In plain words | Folder | Name stem | Status |
+|---|---|---|---|
+| Driver controllers: what a driver does, sampled once per time step | `Functions/ControllersDriver/` | `fcn_VD_controllerDriver...` | |
+| Speed keeping (longitudinal) | | `fcn_VD_controllerDriverSpeed...` | built: `...SpeedPlannedTorque` (open loop, from a coasting pilot run), `...SpeedProportional` (feedback) |
+| Path following (lateral) | | `fcn_VD_controllerDriverPath...` | planned: today's `fcn_VD_steeringController` and its tools in `Functions/Controllers/` move here later (callers listed first) |
+| Subsystem controllers: vehicle parts that have their own fast dynamics | `Functions/ControllersSubsystem/` | `fcn_VD_controllerSubsystem...` | planned |
+| Anti-lock brakes | | `fcn_VD_controllerSubsystemABS...` | planned |
+| Steering actuator | | `fcn_VD_controllerSubsystemSteering...` | planned: the fine-scale actuator loop (`...Steering`) and its coarse approximations side by side (`...SteeringLag`, `...SteeringFirstOrder`, `...SteeringSecondOrder`) |
+
+A subsystem's fine-scale simulation (a very small time step, without the chassis) is the reference its coarse approximations are fitted to and tested against; the approximations are what a chassis model uses at its normal time step. Every name, test scripts included, stays within MATLAB's 63 characters.
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
@@ -437,10 +453,34 @@ In `Functions/Controllers/`:
 * `fcn_VD_steeringController` - one steering controller, its type chosen by name: look-ahead P, look-ahead PD, look-ahead PID, and state feedback (lateral offset and heading error). `fcn_VD_steeringController('list')` lists the types. Controllers that need memory (the PID's integral and its previous look-ahead point) take their states in and give them back out, so a simulation can save, restart or inspect them.
 * `fcn_VD_st2dofClosedLoopControllerRK4` - simulates the st2dof model following a reference path under any of those controllers, sampling the controller once per time step.
 * `fcn_VD_pathLateralOffset` - how far a point is to the left (+) or right (-) of a path, and the path's heading there.
-* `fcn_VD_pathTrackingError` - the lateral error of a whole run: worst case (left and right) and RMS, with a plot.
+* `fcn_VD_pathTrackingError` (in `Functions/Assessment/`) - the lateral error of a whole run: worst case (left and right) and RMS, with a plot.
 * `fcn_VD_steeringLookAheadController` and `fcn_VD_st2dofClosedLoopRK4` - the earlier look-ahead P controller and its closed loop, kept because the Simulink model uses them.
 
-The script `script_demo_VD_steeringControllers.m` (repo root) runs each controller type on a lane change and plots the paths and the errors.
+The script `script_demo_VD_steeringControllers.m` (repo root) runs each controller type on a lane change and plots the paths and the errors. It is no longer on the demo menu; the two demos below replace it there.
+
+#### Tuning a controller: the trade-off plane
+
+A controller can always cut its tracking error by steering harder and faster, so "best" depends on two numbers at once: how far the car strays from its path, and how hard the steering works to keep it there. Two demos show this on one sharp lane change (45 m long at 25 m/s, dt7dof with brush tires, μ 0.75 on a dry road, no ABS, a planned drive torque holding the speed):
+
+* `script_demo_VD_trackOneSetting.m` (Workflow 3a, menu option 4): one setting of the look-ahead P controller drives the lane change, animated. The whole run is then boiled down to two numbers, its peak lateral error and its peak steering rate, which mark one point on the trade-off plane.
+* `script_demo_VD_tuneLookAhead.m` (Workflow 3b, menu option 5): the same run for 65 settings of the controller's two knobs, look-ahead time and gain (about 30 s, searched live). Each run is one point. The limits are shaded zones: more than 1 m of error leaves the lane, and more than 30 deg/s of steering rate is past what the steering actuator can do. The **Pareto front** is the set of best settings: those with no other setting better on both numbers.
+
+![Tuning a look-ahead controller on the trade-off plane: limits, one trace per look-ahead time, and the Pareto front built run by run](Images/tuneLookAheadController.gif)
+
+What the demo shows, step by step: each look-ahead time traces a curve as its gain rises; the look-ahead time sets the smallest error that can be reached; a setting is Pareto optimal when its "point-origin box" (everything with less error and less steering rate) holds no other run; and those settings together draw the front. Which point on the front to use is a choice of preference, not a calculation. The numbers in 3a are one of the points of 3b (the demo tests check this).
+
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
+
+***
+
+### Speed Keeping (driver controllers)
+
+In `Functions/ControllersDriver/` (D082, D083). Two ways for a driver to keep a speed, for any chassis model that has the speed as a state (st5dof, dt7dof):
+
+* `fcn_VD_controllerDriverSpeedPlannedTorque` - open loop. From a pilot run made with no drive torque (coasting), it gives the torque that cancels the pilot run's slowing, `-m Re dU/dt`, as a schedule `[time totalTorque]` for the next run's inputs. Workflow 3a and 3b hold 25 m/s this way, to within 0.2 m/s.
+* `fcn_VD_controllerDriverSpeedProportional` - feedback, once per time step: torque = gain x (target speed - U), limited by what the vehicle can do. `fcn_VD_controllerDriverSpeedProportional("defaults", vehicleParameters)` takes everything from the vehicle: the gain from a time constant (default 2 s), the drive limit from the engine's peak power at the present speed, the brake limit from a deceleration (default 1 g, an estimate). A P controller alone leaves a small steady error wherever a steady torque is needed (against drag, for example).
+
+`fcn_VD_dt7dofRK4` and `fcn_VD_st5dofRK4` call a feedback speed controller through their `TorqueController` option; the model splits its total torque between the wheels as it does any total torque. The older `fcn_VD_dt7dofVelocityController` (fixed 200/400 N-m limits per rear wheel, set low on purpose for an earlier icy-highway project) is kept for its own test.
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
@@ -448,14 +488,14 @@ The script `script_demo_VD_steeringControllers.m` (repo root) runs each controll
 
 ### Assessing Path and Trajectory Tracking
 
-*New; the inputs may still change.* These functions, in `Functions/Controllers/`, say whether a driver (a person or a controller) did well enough on one run. The user sets out the rules for passing, so the scoring is in plain view, not hidden inside a tuning script. (Paths and trajectories are defined in guideline C8.)
+*New; the inputs may still change.* These functions, in `Functions/Assessment/`, say whether a driver (a person or a controller) did well enough on one run. The user sets out the rules for passing, so the scoring is in plain view, not hidden inside a tuning script. (Paths and trajectories are defined in guideline C8.)
 
 * `fcn_VD_driverAssessment` - runs a list of pass/fail tests on one run. Each test is one element of a structure array: a time window (`AssessmentStartTime`, `AssessmentEndTime`; `-inf` and `inf` mean the whole run), a limit (`AssessmentThreshold`), and what to judge (`AssessmentSignal`: `'lateralError'` in m, the default; `'arrivalTimeError'` in s; `'steeringAngle'` in rad; `'steeringRate'` in rad/s). For example, test 1 could check that the error has settled to within 5 cm between 7.2 s and 9 s, and test 2 that it stays within 20 cm for the whole run. For each test it returns pass or fail, the time of the first failure (`NaN` if the test passed), and the largest value in the window. `all([results.FlagPass])` says whether every test passed.
 * `fcn_VD_errorAssessment` - one test on the **output** of the closed loop: lateral error or arrival-time error.
 * `fcn_VD_inputAssessment` - one test on the **input**: the steering angle or the steering rate. A controller can track a path very well by steering harder and faster than any real steering system can; this test catches that. Suggested limits: 30 degrees road-wheel angle and 30 degrees per second road-wheel rate. Controllers that act on an error steer hard the moment the reference jumps, so a rate test over the whole run often fails for that reason alone: choose its window with that in mind.
 * `fcn_VD_assessSignal` - the shared rule all of these use: a sample is judged if it lies in the window; the test fails at the first judged sample over the threshold; a window with no samples fails, with a warning, so a typing mistake cannot pass silently.
 
-Two functions put these to work on a steering controller (st2dof model for now):
+Two functions in `Functions/Controllers/` put these to work on a steering controller (st2dof model for now):
 
 * `fcn_VD_evaluateSteeringController` - drives one controller setting through a list of scenarios (a standard path at a constant speed) and grades each run. By default, a run passes if it stays within 1 m of the path and has settled to within 1 cm in its last second; each path gets 5 s of straight road after it, so a setting that keeps oscillating fails. Its score is the worst-case lateral error over all the scenarios. The look-ahead may be given as a distance or as a time (distance = speed x time). It warns when a scenario would need more than 0.7 g of lateral acceleration, which real tires could not give (the linear tire model would not complain): on the standard paths, the lane change allows up to about 32.8 m/s and the intersection corner (7 m radius) about 6.9 m/s.
 * `fcn_VD_tuneSteeringController` - tries every combination of the given gain values (a grid search) with `fcn_VD_evaluateSteeringController`, and returns the passing setting with the smallest worst-case error. Any controller parameter can be searched, the look-ahead included. Because the st2dof model has no steering lag or rate limit, the "best" gain is often simply the largest one tried; add steering tests (above) to keep the answer realistic.
@@ -610,10 +650,11 @@ for any function to view function details.
    script_demo_VD
    ```
 
-2. Run the steering-controller demo, which drives the st2dof model through a lane change with each controller type and plots the paths and the lateral errors:
+2. Run the two controller-tuning demos (see [Tuning a controller: the trade-off plane](#tuning-a-controller-the-trade-off-plane)): one controller setting on a sharp lane change, then the search over settings that draws the Pareto front:
 
    ```sh
-   script_demo_VD_steeringControllers
+   script_demo_VD_trackOneSetting
+   script_demo_VD_tuneLookAhead
    ```
 
 3. After running the main script once (it sets the path), any function or test script under Functions can be run. Every function has a test script beside it, and its first cases (the DEMO cases) are the quickest examples. For example:

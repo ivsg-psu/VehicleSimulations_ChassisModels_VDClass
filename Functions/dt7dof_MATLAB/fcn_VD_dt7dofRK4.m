@@ -36,7 +36,8 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %          vehicleParameters, (FrictionCoefficient=...), (Grade=...), ...
 %          (BankAngle=...), (LoadTransfer=...), (StopSpeed=...), ...
 %          (DriveFrontShare=...), (Substeps=...), ...
-%          (SteeringController=...), (RoadSurface=...), (FigNum=...))
+%          (SteeringController=...), (TorqueController=...), ...
+%          (RoadSurface=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -95,6 +96,23 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %      The controller sees the vehicle's present speed U, so it keeps
 %      working while the vehicle brakes (W045, D063).
 %
+%      TorqueController: [] (default: open loop, the total torque comes
+%      from inputsVsTime) or a structure that makes the total wheel torque
+%      CLOSED LOOP: a driver speed controller (for example
+%      fcn_VD_controllerDriverSpeedProportional), called once per deltaT
+%      and held for that step; the torque column of inputsVsTime is then
+%      ignored, and the total torque is split between the wheels as an
+%      open-loop total torque is (DriveFrontShare; braking by load). Needs
+%      the 3-column inputsVsTime. Fields:
+%          Function      : the controller, a function handle or its name;
+%                          called as [totalTorque, states] =
+%                          Function(vehicleState, states, Parameters,
+%                          deltaT, FigNum=-1), where vehicleState has U,
+%                          V, r, X, Y, Phi
+%          Parameters    : the controller's parameters
+%          InitialStates : (optional) its starting states, default []
+%      (W058, D082: one option per input channel, whatever fills it.)
+%
 %      RoadSurface: [] (default: friction from FrictionCoefficient) or a
 %      road structure (fcn_VD_fillStandardRoadSurface, fcn_VD_roadSurface)
 %      that gives the friction under each wheel from where the wheel is:
@@ -141,6 +159,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %      fcn_VD_dt7dofDerivatives
 %      fcn_VD_brushModelParameters (when given the standard structure)
 %      fcn_VD_steeringController (only with SteeringController)
+%      the TorqueController's Function (only with TorqueController)
 %      fcn_VD_roadSurface (only with RoadSurface)
 %
 % EXAMPLES:
@@ -150,6 +169,13 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %      U0 = 55*0.44704;
 %      inputs = [0 0 0; 0.5 0 0; 0.6 0 -6000; 10 0 -6000];   % [t steer totalTorque]
 %      [states, t, ~, results] = fcn_VD_dt7dofRK4([U0 0 0 0 0 0], 0.01, [0 10], inputs, vehicleParameters);
+%
+%      % Speed up from 20 to 25 m/s under a P speed controller
+%      parameters = fcn_VD_controllerDriverSpeedProportional("defaults", vehicleParameters);
+%      parameters.TargetSpeed = 25;
+%      speedController = struct('Function', @fcn_VD_controllerDriverSpeedProportional, 'Parameters', parameters);
+%      states = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 10], [0 0 0; 10 0 0], vehicleParameters, ...
+%          TorqueController=speedController);
 %
 %     See the script: script_test_fcn_VD_dt7dofRK4
 %     for a full test suite.
@@ -175,6 +201,12 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %   % * New option RoadSurface (W048, D067): friction under each wheel
 %   %   from where the wheel is on the road. Calls without it are
 %   %   unchanged.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofRK4
+%   % * New option TorqueController (W058, D082): closed-loop total wheel
+%   %   torque from a driver speed controller. Calls without it are
+%   %   unchanged.
 
 % TO-DO:
 %
@@ -197,6 +229,7 @@ arguments
 	options.DriveFrontShare = 1
 	options.Substeps = "auto"
 	options.SteeringController = []
+	options.TorqueController = []
 	options.RoadSurface = []
 	options.FigNum = []
 end
@@ -245,6 +278,14 @@ if flag_check_inputs
 	if ~isempty(options.SteeringController) && (~isstruct(options.SteeringController) || ...
 			~all(isfield(options.SteeringController, {'Type','ReferencePath','Parameters'})))
 		error('fcn_VD_dt7dofRK4:steeringController', 'SteeringController must be [] or a structure with fields Type, ReferencePath and Parameters.');
+	end
+	if ~isempty(options.TorqueController)
+		if ~isstruct(options.TorqueController) || ~all(isfield(options.TorqueController, {'Function','Parameters'}))
+			error('fcn_VD_dt7dofRK4:torqueController', 'TorqueController must be [] or a structure with fields Function and Parameters.');
+		end
+		if size(inputsVsTime,2) ~= 3
+			error('fcn_VD_dt7dofRK4:torqueControllerInputs', 'TorqueController gives one total torque, so inputsVsTime must be M x 3 [t steer totalTorque].');
+		end
 	end
 	if ~isempty(options.RoadSurface)
 		% A full check of the road, once, before the loop runs it in fast mode
@@ -301,6 +342,16 @@ if flagClosedLoop
 	controllerStateHistory = nan(Ntimes, controllerInfo.NumStates);
 end
 
+% Closed-loop torque (optional): the speed controller's starting states
+flagTorqueController = ~isempty(options.TorqueController);
+if flagTorqueController
+	torqueController = options.TorqueController;
+	torqueControllerStates = [];
+	if isfield(torqueController,'InitialStates')
+		torqueControllerStates = torqueController.InitialStates;
+	end
+end
+
 % Friction from the road (optional): each wheel's contact point in the body
 % frame (ISO: x forward, y left), wheel order [FL FR RL RR]
 flagRoadSurface = ~isempty(options.RoadSurface);
@@ -322,10 +373,21 @@ lastRow = Ntimes;
 for ith_time = 1:Ntimes
 	stateTrajectory(ith_time,:) = currentStates';
 
+	% What the driver controllers see: the vehicle now
+	if flagClosedLoop || flagTorqueController
+		vehicleState = struct('U', currentStates(1), 'V', currentStates(2), 'r', currentStates(3), ...
+			'X', currentStates(8), 'Y', currentStates(9), 'Phi', currentStates(10));
+	end
+
 	% Inputs for this step: split one total torque by the current loads,
 	% half of each axle's share to each of its wheels
 	if size(inputsVsTime,2)==3
 		totalTorque = totalTorqueAtTimes(ith_time);
+		% Closed-loop torque: the speed controller sets the total torque
+		if flagTorqueController
+			[totalTorque, torqueControllerStates] = feval(torqueController.Function, vehicleState, ...
+				torqueControllerStates, torqueController.Parameters, deltaT, 'FigNum', -1);
+		end
 		if totalTorque < 0
 			deceleration = max(-delayedAcceleration(1), 0);
 			frontShare = min(max((vehicle.b + vehicle.h_cg*deceleration/g)/vehicle.L, 0), 1);
@@ -340,8 +402,6 @@ for ith_time = 1:Ntimes
 	% Closed loop: the driver controller sets the steering for this step,
 	% from where the vehicle is now (its speed U included)
 	if flagClosedLoop
-		vehicleState = struct('U', currentStates(1), 'V', currentStates(2), 'r', currentStates(3), ...
-			'X', currentStates(8), 'Y', currentStates(9), 'Phi', currentStates(10));
 		controllerStateHistory(ith_time,:) = controllerStates;
 		[thisInput(1), controllerStates, controllerOutputs] = fcn_VD_steeringController(steeringController.Type, vehicleState, ...
 			controllerStates, steeringController.ReferencePath, steeringController.Parameters, deltaT, FigNum=-1);

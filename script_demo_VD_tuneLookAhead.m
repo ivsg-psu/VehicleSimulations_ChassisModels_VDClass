@@ -19,12 +19,15 @@
 % 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_demo_VD_tuneLookAhead
 %   % * First write (W055), from the scratch prototype claudeRun_W055_story
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_tuneLookAhead
+%   % * The planned drive torque now comes from the library,
+%   %   fcn_VD_controllerDriverSpeedPlannedTorque (W058); same numbers
 
 % TO-DO:
 %
 % 2026_12_07 by Sean Brennan, sbrennan@psu.edu
-% - The speed hold (fcn_INTERNAL_holdSpeed) is also in
-%   script_demo_VD_trackOneSetting; it belongs in the library (W058)
 % - Parked (D078): animate the point-origin box along the front
 
 %% Settings (EDIT HERE)
@@ -201,20 +204,20 @@ fprintf(1, ['%d settings searched in %.0f s; %d finished, %d pass both limits; t
 
 %% fcn_INTERNAL_holdSpeed
 function [states, timeHistory, steering, runResults] = fcn_INTERNAL_holdSpeed(speed, deltaT, endTime, controller, vehicleParameters)
-% dt7dof has no speed controller, so the drive torque is planned: a first
-% run coasts and measures how the car slows; the torque that would have
-% cancelled that slowing drives the second run. The same in
-% script_demo_VD_trackOneSetting, so both demos give the same numbers
-% (W058: move into the library).
+% The speed is held by a planned drive torque: a first run coasts and
+% shows how the car slows; the torque that cancels that slowing
+% (fcn_VD_controllerDriverSpeedPlannedTorque, a driver speed controller)
+% drives the second run. The same in script_demo_VD_trackOneSetting, so
+% both demos give the same numbers.
 timeGrid = (0:deltaT:endTime)';
 torqueSchedule = zeros(size(timeGrid));
 for ith_pass = 1:2
 	[states, timeHistory, inputsUsed, runResults] = fcn_VD_dt7dofRK4([speed 0 0 0 0 0], deltaT, [0 endTime], ...
 		[timeGrid zeros(size(timeGrid)) torqueSchedule], vehicleParameters, 'SteeringController', controller, 'FigNum', -1);
 	if ith_pass == 1 && runResults.EndReason == "end of time"
-		forwardSpeed = interp1(timeHistory, states(:,1), timeGrid, 'linear', 'extrap');
-		massTimesRadius = runResults.Vehicle.m*mean(runResults.Vehicle.Re(:));
-		torqueSchedule = -massTimesRadius*gradient(movmean(forwardSpeed, 25), timeGrid);
+		plannedTorque = fcn_VD_controllerDriverSpeedPlannedTorque(timeHistory, states(:,1), runResults.Vehicle, ...
+			OutputTimes=timeGrid, FigNum=-1);
+		torqueSchedule = plannedTorque(:,2);
 	elseif ith_pass == 1
 		break;   % it spun out while coasting: keep that run
 	end
