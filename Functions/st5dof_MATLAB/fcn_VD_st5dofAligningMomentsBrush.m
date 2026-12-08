@@ -41,6 +41,12 @@ function aligning_moment = fcn_VD_st5dofAligningMomentsBrush(slip_angle,...
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_st5dofAligningMomentsBrush
 %   % * Renamed from fcn_VD_stAligningMomentBrush so the name points to its folder (W043, D066)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofAligningMomentsBrush
+%   % * Fixed B006: contact_patch_length may be one value per axle (as
+%   %   fcn_VD_brushModelParameters makes it), not only one number; it
+%   %   used to stop with a matrix-size error. One number works as before.
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -91,10 +97,10 @@ end
 % dropped the sign, so negative slip gave a moment about 3x too large).
 tanAbsSlip = tan(abs(slip_angle));
 % equation 13a, 13b on pg 9
-Xi1 = (vehicle.contact_patch_length*vehicle.Ca.*tanAbsSlip)/3;
-Xi2 = ((2-vehicle.friction_ratio)*vehicle.contact_patch_length*(vehicle.Ca.^2).*(tanAbsSlip.^2))/3;
-Xi3 = ((1-2*vehicle.friction_ratio/3)*vehicle.contact_patch_length*(vehicle.Ca.^3).*(tanAbsSlip.^3))/3;
-Xi4 = ((4/27-vehicle.friction_ratio/9)*vehicle.contact_patch_length*(vehicle.Ca.^4).*(tanAbsSlip.^4))/3;
+Xi1 = (vehicle.contact_patch_length(:).*vehicle.Ca.*tanAbsSlip)/3;
+Xi2 = ((2-vehicle.friction_ratio)*vehicle.contact_patch_length(:).*(vehicle.Ca.^2).*(tanAbsSlip.^2))/3;
+Xi3 = ((1-2*vehicle.friction_ratio/3)*vehicle.contact_patch_length(:).*(vehicle.Ca.^3).*(tanAbsSlip.^3))/3;
+Xi4 = ((4/27-vehicle.friction_ratio/9)*vehicle.contact_patch_length(:).*(vehicle.Ca.^4).*(tanAbsSlip.^4))/3;
 % equation 12 on pg 9
 aligning_moment = sign(slip_angle).*(Xi1-...
                   Xi2./(friction_coefficient.*normal_force)+...

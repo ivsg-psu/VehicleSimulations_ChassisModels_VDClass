@@ -23,6 +23,12 @@
 % - In script_test_fcn_VD_demoRunExample
 %   % * Workflow 3a and 3b (20014, 20015) replace the old controller demo's
 %   %   saved-search test (20007), now off the menu
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * The plotting demo (20016, W051): 17 tiles, and the tire forces
+%   %   found after the run agree with the run's lateral acceleration
+%   % * 20004 allows every demo to be built (plotting was the last one)
 
 % TO-DO:
 %
@@ -100,7 +106,7 @@ groupOrder = double([examples.Group] == "programmers");
 assert(issorted(groupOrder));
 % The demos that exist are on the list and built
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
-		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters"]
+		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -152,10 +158,15 @@ figNum = 20004;
 titleString = sprintf('TEST case: a demo not built yet says so and runs nothing');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
+% Since 2026-12-08 every demo on the list is built, so there may be none
+% to try; the case runs again as soon as a "coming" demo is added
 notBuilt = examples(~[examples.IsBuilt]);
-assert(~isempty(notBuilt));
-[~, echoText] = fcn_VD_demoRunExample(notBuilt(1).Name);
-assert(contains(echoText, 'coming'));
+if isempty(notBuilt)
+	fprintf(1, '   (every demo is built: nothing to check here)\n');
+else
+	[~, echoText] = fcn_VD_demoRunExample(notBuilt(1).Name);
+	assert(contains(echoText, 'coming'));
+end
 
 %% TEST case: the last-chance demo runs by itself and gives step 8's numbers
 figNum = 20005;
@@ -351,6 +362,45 @@ assert(numel(evalin('base', 'passingFront')) >= 5);
 assert(abs(peakErrorsB(settingA) - peakErrorA) < 1E-6);
 assert(abs(peakRatesB(settingA) - peakRateA) < 1E-6);
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+
+%% TEST case: the plotting demo: 17 functions, each in its own tile
+figNum = 20016;
+titleString = sprintf('TEST case: the plotting demo: every plotting function draws into its own tile (W051)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('plotting');
+evalin('base', 'clear demoPauseSeconds');
+% One figure; the story axes plus 17 tiles, each titled with the function
+% that drew it and holding at least one line
+figureList = findall(groot, 'Type', 'figure');
+assert(numel(figureList) == 1);
+allAxes = findall(figureList(1), 'Type', 'axes');
+plotAxes = allAxes(arrayfun(@(oneAxes) ~isempty(oneAxes.Title.String), allAxes));
+assert(numel(plotAxes) == 17);
+tileTitles = arrayfun(@(oneAxes) char(oneAxes.Title.String), plotAxes, 'UniformOutput', false);
+assert(all(startsWith(tileTitles, 'fcn_VD_plot')));
+assert(numel(unique(tileTitles)) == 17);
+for ith_axes = 1:numel(plotAxes)
+	assert(~isempty(findall(plotAxes(ith_axes), 'Type', 'line')), 'Tile %s is empty', tileTitles{ith_axes});
+end
+% The tire forces found again after the run agree with the run itself: the
+% sideways forces, turned into the body frame, give the lateral
+% acceleration dt7dof reported (a check from outside the plotting)
+longitudinalForcesHere = evalin('base', 'longitudinalTireForces');
+lateralForcesHere = evalin('base', 'lateralTireForces');
+steeringHere = evalin('base', 'inputsUsed(:,1)');
+bodyAccelerationHere = evalin('base', 'bodyAcceleration');
+vehicleMass = evalin('base', 'brushVehicle.m');
+wheelSteering = steeringHere*[1 1 0 0];
+lateralFromTires = sum(longitudinalForcesHere.*sin(wheelSteering) + lateralForcesHere.*cos(wheelSteering), 2)/vehicleMass;
+lateralMismatch = max(abs(lateralFromTires - bodyAccelerationHere(:,2)))/max(abs(bodyAccelerationHere(:,2)));
+fprintf(1, '   lateral acceleration from the tires vs the run: largest difference %.2g of the peak\n', lateralMismatch);
+assert(lateralMismatch < 0.05);
+% Braking shows: the speed drops and the wheels slip backward
+assert(evalin('base', 'min(states(:,1)) < states(1,1) - 0.5'));
+assert(evalin('base', 'min(wheelSlips(:)) < -0.001'));
 close all
 
 % (The other demo scripts are not run here; each is run as a whole in the

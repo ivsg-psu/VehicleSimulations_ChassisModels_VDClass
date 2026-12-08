@@ -1,4 +1,6 @@
 # Handoff — 2026-12-08 01:51 ET
+Update 2026-12-08 03:41: Sean merged the demo-flow branch into `main` (PR #5, `ca1f7c2`). Claude's working branch is now `claude/2026-12-08-demos` (from `origin/main`, branch mode). Staged offline tick-lists Q090–Q093 await Sean's ticks.
+
 Was doing: W058 (speed keeping as driver controllers) and the Assessment folder move, both DONE and tested, uncommitted; Sean asked for a handoff at 01:51 (session restart). Branch `sean-claude/2026-12-04-demo-flow`.
 
 Done this session (2026-12-07 21:29 to 2026-12-08 01:51):

@@ -23,6 +23,11 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofEstimateFrictionCoefficient
 %   % * Renamed from script_test_fcn_VD_estimateFrictionCoefficient (W043, D066)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofEstimateFrictionCoefficient
+%   % * TEST case 20005: round trip with a vehicle made by
+%   %   fcn_VD_brushModelParameters, one patch length per wheel (B006)
 
 % TO-DO:
 %
@@ -150,6 +155,24 @@ aligningMoment = fcn_VD_dt7dofAligningMomentsBrush(slipAngles, normalForces, tru
 assert(all(aligningMoment < 0));
 assert(max(abs(aligningMoment + fcn_VD_dt7dofAligningMomentsBrush(-slipAngles, normalForces, trueFriction, vehicle))) < 1E-9);
 frictionCoefficient = fcn_VD_dt7dofEstimateFrictionCoefficient(slipAngles, normalForces, aligningMoment, vehicle);
+assert(max(abs(frictionCoefficient - trueFriction)) < 1E-6);
+
+%% TEST case: a vehicle from the parameter file (one patch length per wheel)
+figNum = 20005;
+titleString = sprintf('TEST case: round trip with a vehicle from fcn_VD_brushModelParameters (B006)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The builder gives one contact-patch length and stiffness per wheel
+% (B006: the formula used to multiply as if the patch length were one number)
+loadedVehicle = load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
+builtVehicle = fcn_VD_brushModelParameters(loadedVehicle.vehicleParameters, Model="dt7dof", FigNum=-1);
+assert(numel(builtVehicle.contact_patch_length) == 4);
+slipAngles = [2; -1.8; 1.5; -1.4]*pi/180;
+normalForces = [4500; 4400; 3500; 3600];
+trueFriction = [0.8; 0.7; 0.6; 0.9];
+aligningMoment = fcn_VD_dt7dofAligningMomentsBrush(slipAngles, normalForces, trueFriction, builtVehicle);
+frictionCoefficient = fcn_VD_dt7dofEstimateFrictionCoefficient(slipAngles, normalForces, aligningMoment, builtVehicle);
+assert(isequal(size(frictionCoefficient), [4 1]));
 assert(max(abs(frictionCoefficient - trueFriction)) < 1E-6);
 
 

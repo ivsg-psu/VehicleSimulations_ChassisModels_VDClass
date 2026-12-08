@@ -18,6 +18,11 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st5dofEstimateFrictionCoefficient
 %   % * Renamed from script_test_fcn_VD_stEstimateFrictionCoefficient (W043, D066)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofEstimateFrictionCoefficient
+%   % * TEST case 20004: round trip with a vehicle made by
+%   %   fcn_VD_brushModelParameters, one patch length per axle (B006)
 
 % TO-DO:
 %
@@ -147,6 +152,24 @@ for ith_call = 1:numel(badCalls)
 	end
 	assert(didError, 'Bad call %d did not error.', ith_call);
 end
+
+%% TEST case: a vehicle from the parameter file (one patch length per axle)
+figNum = 20004;
+titleString = sprintf('TEST case: round trip with a vehicle from fcn_VD_brushModelParameters (B006)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The builder gives one contact-patch length and stiffness per axle (B006:
+% the formula used to multiply as if the patch length were one number)
+loadedVehicle = load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
+builtVehicle = fcn_VD_brushModelParameters(loadedVehicle.vehicleParameters, Model="st5dof", FigNum=-1);
+assert(numel(builtVehicle.contact_patch_length) == 2);
+slipAngles = [2; -1.5]*pi/180;
+normalForces = [8500; 6800];
+trueFriction = [0.8; 0.6];
+aligningMoment = fcn_VD_st5dofAligningMomentsBrush(slipAngles, normalForces, trueFriction, builtVehicle);
+frictionCoefficient = fcn_VD_st5dofEstimateFrictionCoefficient(slipAngles, normalForces, aligningMoment, builtVehicle);
+assert(isequal(size(frictionCoefficient), [2 1]));
+assert(max(abs(frictionCoefficient - trueFriction)) < 1E-6);
 
 
 %% Fast Mode Tests

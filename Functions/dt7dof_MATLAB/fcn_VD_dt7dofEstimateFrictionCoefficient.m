@@ -43,6 +43,12 @@ function friction_coefficient = fcn_VD_dt7dofEstimateFrictionCoefficient(...
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_dt7dofEstimateFrictionCoefficient
 %   % * Renamed from fcn_VD_estimateFrictionCoefficient so the name points to its folder (W043, D066)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofEstimateFrictionCoefficient
+%   % * Fixed B006: contact_patch_length may be one value per wheel (as
+%   %   fcn_VD_brushModelParameters makes it), not only one number; it
+%   %   used to stop with a matrix-size error. One number works as before.
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -93,10 +99,10 @@ end
 aligning_moment = sign(slip_angle).*aligning_moment;
 tanAbsSlip = tan(abs(slip_angle));
 % equation 13a, 13b on pg 9
-Xi1 = (vehicle.contact_patch_length*vehicle.Ca.*tanAbsSlip)/3;
-Xi2 = ((2-vehicle.friction_ratio)*vehicle.contact_patch_length*(vehicle.Ca.^2).*(tanAbsSlip.^2))/3;
-Xi3 = ((1-2*vehicle.friction_ratio/3)*vehicle.contact_patch_length*(vehicle.Ca.^3).*(tanAbsSlip.^3))/3;
-Xi4 = ((4/27-vehicle.friction_ratio/9)*vehicle.contact_patch_length*(vehicle.Ca.^4).*(tanAbsSlip.^4))/3;
+Xi1 = (vehicle.contact_patch_length(:).*vehicle.Ca.*tanAbsSlip)/3;
+Xi2 = ((2-vehicle.friction_ratio)*vehicle.contact_patch_length(:).*(vehicle.Ca.^2).*(tanAbsSlip.^2))/3;
+Xi3 = ((1-2*vehicle.friction_ratio/3)*vehicle.contact_patch_length(:).*(vehicle.Ca.^3).*(tanAbsSlip.^3))/3;
+Xi4 = ((4/27-vehicle.friction_ratio/9)*vehicle.contact_patch_length(:).*(vehicle.Ca.^4).*(tanAbsSlip.^4))/3;
 
 diff_Mz_Xil = aligning_moment-Xi1; % Difference between aligning moment and Xi1
 diff_Mz_Xil(0==diff_Mz_Xil) = eps; % To avoid division by zero

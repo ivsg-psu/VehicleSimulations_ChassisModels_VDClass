@@ -20,6 +20,10 @@
 %   %   used a variable made in an earlier section, so the section
 %   %   failed when run alone (as fcn_DebugTools_testRepoForRelease
 %   %   runs it), and it opened a stray figure. VDCore W065.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotStickFigure2DOFBicycleModel
+%   % * BUG 90002: a given wheelbase L is used (VDClass W057)
 
 % TO-DO:
 %
@@ -429,6 +433,35 @@ steeringAnglesInRadians = [25; 0]*pi/180;
 [~, xyPointsRow]    = fcn_VD_plotStickFigure2DOFBicycleModel(vehicleParameters, [10 5 40*pi/180],  steeringAnglesInRadians, (true), (figNum));
 [~, xyPointsColumn] = fcn_VD_plotStickFigure2DOFBicycleModel(vehicleParameters, [10; 5; 40*pi/180], steeringAnglesInRadians, (true), (figNum));
 assert(isequaln(xyPointsRow, xyPointsColumn));
+
+%% BUG 90002: a given wheelbase L is used when drawing from the rear axle
+% Found 2026_12_08 (VDClass W057): isfield('L',vehicleParameters) had its
+% inputs reversed, so it was always false and a given L was replaced by
+% a + b. Drawn from the rear axle at the origin, heading along +X, the
+% front axle must sit at [L 0].
+figNum = 90002;
+titleString = sprintf('BUG 90002: a given wheelbase L is used');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+clear vehicleParameters
+vehicleParameters(1).a = 0.9271; % Distance from front axle to CG, in meters
+vehicleParameters(1).b = 1.5621; % Distance from rear axle to CG, in meters
+vehicleParameters(1).L = 3.0;    % Not a + b (2.4892), so the test can tell them apart
+
+[~, xyPointsGivenL] = fcn_VD_plotStickFigure2DOFBicycleModel(vehicleParameters, [0 0 0], [0; 0], (true), (-1));
+assert(isequal(xyPointsGivenL(1,:), [3.0 0]));
+assert(isequal(xyPointsGivenL(2,:), [0 0]));
+
+% With no L given, L = a + b, as before
+vehicleParameters = rmfield(vehicleParameters, 'L');
+[~, xyPointsNoL] = fcn_VD_plotStickFigure2DOFBicycleModel(vehicleParameters, [0 0 0], [0; 0], (true), (-1));
+assert(abs(xyPointsNoL(1,1) - (0.9271 + 1.5621)) < 1E-12);
+assert(xyPointsNoL(1,2) == 0);
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
 
 %% Fail conditions
 if 1==0

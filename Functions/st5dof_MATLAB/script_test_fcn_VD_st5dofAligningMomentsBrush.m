@@ -27,6 +27,11 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st5dofAligningMomentsBrush
 %   % * Renamed from script_test_fcn_VD_stAligningMomentBrush (W043, D066)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofAligningMomentsBrush
+%   % * New last section: a vehicle made by fcn_VD_brushModelParameters,
+%   %   one patch length per axle (B006)
 
 
 % TO-DO:
@@ -158,4 +163,21 @@ for slipDeg = [0.5 2 5 15]
 	assert(max(abs(positiveMoment + negativeMoment)) < 1E-9);
 	doubleTrack = fcn_VD_dt7dofAligningMomentsBrush(-slipDeg*pi/180*ones(4,1), [4000; 4000; 3000; 3000], 0.9*ones(4,1), oddVehicle);
 	assert(max(abs(negativeMoment - doubleTrack([1 3]))) < 1E-9);
+end
+
+%% TEST case: a vehicle from the parameter file (one patch length per axle, B006)
+% The builder gives one contact-patch length and stiffness per axle (B006:
+% the formula used to multiply as if the patch length were one number)
+loadedVehicle = load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
+builtVehicle = fcn_VD_brushModelParameters(loadedVehicle.vehicleParameters, Model="st5dof", FigNum=-1);
+assert(numel(builtVehicle.contact_patch_length) == 2);
+builtMoment = fcn_VD_st5dofAligningMomentsBrush([2; -1]*pi/180, [8500; 6800], [0.9; 0.9], builtVehicle);
+assert(isequal(size(builtMoment), [2 1]) && all(isfinite(builtMoment)));
+% Each axle gives what it gives alone, with its own patch length and stiffness
+for ith_axle = 1:2
+	oneAxle = struct('Ca', builtVehicle.Ca(ith_axle), 'friction_ratio', builtVehicle.friction_ratio, ...
+		'contact_patch_length', builtVehicle.contact_patch_length(ith_axle));
+	slipHere = [2; -1]*pi/180; loadHere = [8500; 6800];
+	oneMoment = fcn_VD_st5dofAligningMomentsBrush(slipHere(ith_axle)*[1; 1], loadHere(ith_axle)*[1; 1], [0.9; 0.9], oneAxle);
+	assert(abs(builtMoment(ith_axle) - oneMoment(1)) < 1E-9*max(1, abs(oneMoment(1))));
 end

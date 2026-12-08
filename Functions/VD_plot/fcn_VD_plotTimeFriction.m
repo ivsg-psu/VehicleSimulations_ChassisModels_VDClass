@@ -17,7 +17,7 @@ function fcn_VD_plotTimeFriction(time, frictionCoefficients, varargin)
 %
 %     (OPTIONAL INPUTS)
 %
-%     figNum: a figure number to plot into. -1 skips input checks and
+%     figNum: a figure number, or an axes handle (a tile or subplot), to plot into. -1 skips input checks and
 %     plotting (fast mode). If left out or empty, a new figure is made.
 %
 % OUTPUTS:
@@ -47,6 +47,11 @@ function fcn_VD_plotTimeFriction(time, frictionCoefficients, varargin)
 %   %   (same inputs), because the dt7dof and st5dof scripts call it and
 %   %   only the _OLD copy existed (W035). One axes with one line per tire
 %   %   instead of four subplots; same y range [-0.1 1.5]. 2 or 4 tires.
+
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - figNum may also be an axes handle: the plot then goes into that axes
+%   (a tile or subplot), other axes are left alone (W051, through
+%   fcn_VD_plotTargetAxes). Calls with a figure number work as before.
 
 % TO-DO:
 %
@@ -112,15 +117,8 @@ end
 
 %% Plot the results
 if flag_do_plots
-	if isempty(figNum)
-		figHandle = figure;
-	else
-		figHandle = figure(figNum);
-	end
-	set(figHandle, 'Name', 'fcn_VD_plotTimeFriction');
-	clf(figHandle);
-	axesHandle = axes(figHandle);
-	hold(axesHandle, 'on');
+	% A given axes, or figure figNum cleared, or a new figure (W051)
+	axesHandle = fcn_VD_plotTargetAxes(figNum, 'fcn_VD_plotTimeFriction', true);
 
 	for ith_tire = 1:Ntires
 		plot(axesHandle, time, frictionCoefficients(:,ith_tire), colorStrings{ith_tire}, ...

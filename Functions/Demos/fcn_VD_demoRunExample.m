@@ -96,6 +96,11 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   %   (script_demo_VD_tuneLookAhead). They replace steeringControllers
 %   %   and steeringControllersSearch; script_demo_VD_steeringControllers
 %   %   stays in the repo, off the menu
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * plotting built (script_demo_VD_plotting, W051): every menu item
+%   %   is now built
 
 % TO-DO:
 %
@@ -303,9 +308,12 @@ examples(end).Script = 'script_demo_VD_assessment';
 
 examples(end+1).Name = 'plotting';
 examples(end).Group = "programmers";
-examples(end).Title = 'Plotting: the plotting tools on one saved run';
-examples(end).Description = 'Each plotting function, on the same results.';
-examples(end).Script = '';
+examples(end).Title = 'Plotting: every plotting function on one run, each in a tile of one figure';
+examples(end).Description = ['One dt7dof run (a lane change with light braking) drawn by all 17 fcn_VD_plot* ' ...
+	'time-history functions, each given a tile''s axes as its last input instead of a figure number (W051): ' ...
+	'path, speeds, yaw, steering and torque, accelerations, wheels, and the tire slips, loads and forces.'];
+examples(end).RunTime = 'about 15 s';
+examples(end).Script = 'script_demo_VD_plotting';
 
 examples(end+1).Name = 'lowFrictionPatch';
 examples(end).Group = "programmers";
