@@ -23,6 +23,14 @@
 % - In script_test_fcn_VD_demoRunExample
 %   % * Workflow 3a and 3b (20014, 20015) replace the old controller demo's
 %   %   saved-search test (20007), now off the menu
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * The plotting demo (20016, W051): 17 tiles, and the tire forces
+%   %   found after the run agree with the run's lateral acceleration
+%   % * 20004 allows every demo to be built (plotting was the last one)
+%   % * The work-zone gravel demo (20017, W061): its runs agree with the
+%   %   study's results (2026-12-08) and its claims follow them
 
 % TO-DO:
 %
@@ -100,7 +108,7 @@ groupOrder = double([examples.Group] == "programmers");
 assert(issorted(groupOrder));
 % The demos that exist are on the list and built
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
-		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters"]
+		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -152,10 +160,15 @@ figNum = 20004;
 titleString = sprintf('TEST case: a demo not built yet says so and runs nothing');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
+% Since 2026-12-08 every demo on the list is built, so there may be none
+% to try; the case runs again as soon as a "coming" demo is added
 notBuilt = examples(~[examples.IsBuilt]);
-assert(~isempty(notBuilt));
-[~, echoText] = fcn_VD_demoRunExample(notBuilt(1).Name);
-assert(contains(echoText, 'coming'));
+if isempty(notBuilt)
+	fprintf(1, '   (every demo is built: nothing to check here)\n');
+else
+	[~, echoText] = fcn_VD_demoRunExample(notBuilt(1).Name);
+	assert(contains(echoText, 'coming'));
+end
 
 %% TEST case: the last-chance demo runs by itself and gives step 8's numbers
 figNum = 20005;
@@ -350,6 +363,79 @@ assert(numel(evalin('base', 'passingFront')) >= 5);
 [~, settingA] = min(abs(searchTimesB - 0.75) + abs(log10(searchGainsB) + 1.25));
 assert(abs(peakErrorsB(settingA) - peakErrorA) < 1E-6);
 assert(abs(peakRatesB(settingA) - peakRateA) < 1E-6);
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+
+%% TEST case: the plotting demo: 17 functions, each in its own tile
+figNum = 20016;
+titleString = sprintf('TEST case: the plotting demo: every plotting function draws into its own tile (W051)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('plotting');
+evalin('base', 'clear demoPauseSeconds');
+% One figure; the story axes plus 17 tiles, each titled with the function
+% that drew it and holding at least one line
+figureList = findall(groot, 'Type', 'figure');
+assert(numel(figureList) == 1);
+allAxes = findall(figureList(1), 'Type', 'axes');
+plotAxes = allAxes(arrayfun(@(oneAxes) ~isempty(oneAxes.Title.String), allAxes));
+assert(numel(plotAxes) == 17);
+tileTitles = arrayfun(@(oneAxes) char(oneAxes.Title.String), plotAxes, 'UniformOutput', false);
+assert(all(startsWith(tileTitles, 'fcn_VD_plot')));
+assert(numel(unique(tileTitles)) == 17);
+for ith_axes = 1:numel(plotAxes)
+	assert(~isempty(findall(plotAxes(ith_axes), 'Type', 'line')), 'Tile %s is empty', tileTitles{ith_axes});
+end
+% The tire forces found again after the run agree with the run itself: the
+% sideways forces, turned into the body frame, give the lateral
+% acceleration dt7dof reported (a check from outside the plotting)
+longitudinalForcesHere = evalin('base', 'longitudinalTireForces');
+lateralForcesHere = evalin('base', 'lateralTireForces');
+steeringHere = evalin('base', 'inputsUsed(:,1)');
+bodyAccelerationHere = evalin('base', 'bodyAcceleration');
+vehicleMass = evalin('base', 'brushVehicle.m');
+wheelSteering = steeringHere*[1 1 0 0];
+lateralFromTires = sum(longitudinalForcesHere.*sin(wheelSteering) + lateralForcesHere.*cos(wheelSteering), 2)/vehicleMass;
+lateralMismatch = max(abs(lateralFromTires - bodyAccelerationHere(:,2)))/max(abs(bodyAccelerationHere(:,2)));
+fprintf(1, '   lateral acceleration from the tires vs the run: largest difference %.2g of the peak\n', lateralMismatch);
+assert(lateralMismatch < 0.05);
+% Braking shows: the speed drops and the wheels slip backward
+assert(evalin('base', 'min(states(:,1)) < states(1,1) - 0.5'));
+assert(evalin('base', 'min(wheelSlips(:)) < -0.001'));
+close all
+
+%% TEST case: the work-zone gravel demo: its runs and its claims
+figNum = 20017;
+titleString = sprintf('TEST case: the work-zone gravel demo runs; its numbers match the study (W061)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+startTime = tic;
+fcn_VD_demoRunExample('workZoneGravel');
+fprintf(1, '   workZoneGravel took %.0f s\n', toc(startTime));
+evalin('base', 'clear demoPauseSeconds');
+zoneHere = evalin('base', 'zone');
+% The study's numbers (2026-12-08, Claude's W061 study; the demo reran them to 0.0002 m):
+% 20.6 m taper, gravel shoulder: tuned 1.31 m, gentle 0.79 m, gentle with softer tires 1.12 m;
+% the MUTCD taper: tuned 0.04 m, gentle 0.10 m
+assert(abs(zoneHere.Sweep{end,1,2}.PeakError - 1.31) < 0.01);
+assert(abs(zoneHere.Sweep{end,2,2}.PeakError - 0.79) < 0.01);
+assert(abs(zoneHere.SweepSoft{end,2}.PeakError - 1.12) < 0.01);
+assert(zoneHere.Sweep{1,1,2}.PeakError < 0.06 && zoneHere.Sweep{1,2,2}.PeakError < 0.12);
+% Every case stays in its lane at 25 m and longer
+assert(abs(zoneHere.Tapers(zoneHere.SafeIndex) - 25) < 1E-9);
+% Signed error: the tuned car's worst moment on gravel is toward the shoulder (negative)
+assert(zoneHere.Sweep{end,1,2}.MaxRight < -zoneHere.LaneMargin);
+% The patch pushes the tuned driver over both lines; the gentle driver over neither
+tunedLefts = cellfun(@(run) run.MaxLeft, zoneHere.PatchRuns{1});
+tunedRights = cellfun(@(run) run.MaxRight, zoneHere.PatchRuns{1});
+gentlePeaks = cellfun(@(run) run.PeakError, zoneHere.PatchRuns{2});
+assert(any(tunedLefts > zoneHere.LaneMargin) && any(tunedRights < -zoneHere.LaneMargin));
+assert(all(gentlePeaks < zoneHere.LaneMargin));
+% The claim on screen at the end is the one the runs support
+headlineHere = evalin('base', 'headline');
+assert(startsWith(headlineHere{1}, '10. On standard tapers both drivers handle gravel; very short tapers push them out toward the shoulder edge'));
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 

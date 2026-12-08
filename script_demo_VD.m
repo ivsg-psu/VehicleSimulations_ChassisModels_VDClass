@@ -568,6 +568,33 @@
 %   %   % in assertion-evidence style (D073 to D081). The old controller
 %   %   % demo, script_demo_VD_steeringControllers, is off the menu
 %   % * Images/tuneLookAheadController.gif, for the README
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD (the menu, Functions/Demos/fcn_VD_demoRunExample)
+%   % * New menu demo workZoneGravel (script_demo_VD_workZoneGravel, about
+%   %   % 5 min, W061, D089 to D101): a 45 mph work zone shifts traffic
+%   %   % onto a gravel shoulder; a tightly tuned and a gentle look-ahead
+%   %   % driver are simulated live over shorter tapers, a moving gravel
+%   %   % patch and softer tires; the error is signed, so each claim says
+%   %   % which side a car leaves on (cones or shoulder)
+%   % * New menu demo plotting (script_demo_VD_plotting, W051); every
+%   %   % menu item is now built
+% - New functions
+%   % * fcn_VD_controllerDriverSpeedProportionalIntegral: PI speed keeping
+%   %   % with anti-windup (W063)
+%   % * fcn_VD_maneuverEnvelopesNoManeuverZone: start positions from which
+%   %   % no maneuver misses an obstacle (W049)
+% - Changed functions (calls without the new options are unchanged)
+%   % * fcn_VD_fillStandardReferencePath: new path 'workZoneShift' (MUTCD
+%   %   % shifting taper, cone positions in pathInfo)
+%   % * fcn_VD_dt7dofRK4: option StiffnessReferenceFriction, cornering
+%   %   % stiffness that follows the road friction under each wheel
+%   % * fcn_VD_maneuverEnvelopesCapability: option Model="st2dof" (W041)
+%   % * The plot functions take an axes handle (AxesHandle, W051)
+%   % * fcn_VD_plotStickFigure2DOFBicycleModel: isfield bug fixed (W057)
+%   % * Brush tire aligning moment uses each wheel's patch length (B006)
+% - Images/tuneLookAheadController.gif redrawn from the demo's own run
+%   % (W062); Documents/Documentation_VDClass_dt7dofControllerMap.md (W008)
 
 % TO-DO:
 % 2026_11_12 by Sean Brennan, sbrennan@psu.edu

@@ -23,6 +23,11 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofAligningMomentsBrush
 %   % * Renamed from script_test_fcn_VD_dtAligningMomentBrush (W043, D066)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofAligningMomentsBrush
+%   % * TEST case 20006: a vehicle made by fcn_VD_brushModelParameters,
+%   %   one patch length per wheel (B006)
 
 % TO-DO:
 %
@@ -167,6 +172,30 @@ for ith_call = 1:numel(badCalls)
 		didError = true;
 	end
 	assert(didError, 'Bad call %d did not error.', ith_call);
+end
+
+%% TEST case: a vehicle from the parameter file (one patch length per wheel)
+figNum = 20006;
+titleString = sprintf('TEST case: a vehicle from fcn_VD_brushModelParameters (B006)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The builder gives one contact-patch length and stiffness per wheel
+% (B006: the formula used to multiply as if the patch length were one
+% number, and stopped with a size error)
+loadedVehicle = load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
+builtVehicle = fcn_VD_brushModelParameters(loadedVehicle.vehicleParameters, Model="dt7dof", FigNum=-1);
+assert(numel(builtVehicle.contact_patch_length) == 4);
+slipAngles = [2; -2; 1; -1]*pi/180;
+normalForces = [4500; 4300; 3500; 3300];
+aligningMoment = fcn_VD_dt7dofAligningMomentsBrush(slipAngles, normalForces, 0.9*ones(4,1), builtVehicle);
+assert(isequal(size(aligningMoment), [4 1]) && all(isfinite(aligningMoment)));
+% Each wheel gives what it gives alone, with its own patch length and stiffness
+for ith_wheel = 1:4
+	oneWheel = struct('Ca', builtVehicle.Ca(ith_wheel), 'friction_ratio', builtVehicle.friction_ratio, ...
+		'contact_patch_length', builtVehicle.contact_patch_length(ith_wheel));
+	oneMoment = fcn_VD_dt7dofAligningMomentsBrush(slipAngles(ith_wheel)*ones(4,1), normalForces(ith_wheel)*ones(4,1), ...
+		0.9*ones(4,1), oneWheel);
+	assert(abs(aligningMoment(ith_wheel) - oneMoment(1)) < 1E-9*max(1, abs(oneMoment(1))));
 end
 
 

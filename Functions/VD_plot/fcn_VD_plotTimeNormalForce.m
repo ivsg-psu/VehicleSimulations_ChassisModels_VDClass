@@ -17,7 +17,8 @@ function fcn_VD_plotTimeNormalForce(time, normalForces, varargin)
 %
 %     (OPTIONAL INPUTS)
 %
-%     figNum: a figure number to plot results.
+%     figNum: a figure number to plot results, or an axes handle to plot
+%     into (a tile or subplot; other axes are left alone).
 %
 % OUTPUTS:
 %
@@ -42,6 +43,12 @@ function fcn_VD_plotTimeNormalForce(time, normalForces, varargin)
 % 
 % 2026_01_07 by Sean Brennan, sbrennan@psu.edu
 % - Fixed header formatting to standard form
+
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - figNum may also be an axes handle: the plot then goes into that axes
+%   (a tile or subplot), other axes are left alone (W051, through
+%   fcn_VD_plotTargetAxes). Calls with a figure number work as before.
+% - The set call names its axes instead of gca (style MUST 11)
 
 % TO-DO:
 %
@@ -192,11 +199,8 @@ if flag_do_plots
         offset = 0.5;
     end
 
-    h_fig = figure(figNum);
-    set(h_fig, 'Name', 'fcn_VD_plotTimeNormalForce');
-    % width = 600; height = 400; right = 100; bottom = 400;
-    % set(gcf, 'position', [right, bottom, width, height])
-    clf
+    % A given axes, or figure figNum cleared, or a new figure (W051)
+    axesHandle = fcn_VD_plotTargetAxes(figNum, 'fcn_VD_plotTimeNormalForce', true);
     hold on
 
     if 4==Ntires
@@ -219,7 +223,7 @@ if flag_do_plots
     legend('Interpreter','latex','Fontsize',13,...
         'NumColumns',1,'Location','best')
 
-    set(gca,'Fontsize',13)
+    set(axesHandle,'Fontsize',13)
     ylabel('Normal Force $[N]$','Interpreter','latex','Fontsize',18)
     xlabel('Time $[s]$','Interpreter','latex','Fontsize',18)
     ylim([min_value-offset max_value+offset])

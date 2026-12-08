@@ -16,6 +16,13 @@
 %   %   radius, curvature growing steadily), TEST 20007 (easement as long
 %   %   as allowed: all spiral), fail condition for a too-long easement;
 %   %   TEST 20001 now lists three paths.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_fillStandardReferencePath
+%   % * The work-zone shift (W061): DEMO 10005, TEST 20008 (MUTCD taper
+%   %   length, corners, shape), TEST 20009 (cones: half a lane left of
+%   %   the path, 20 ft apart), TEST 20010 (new fields empty for the other
+%   %   paths); fail conditions for its options; TEST 20001 lists four.
 
 % TO-DO:
 %
@@ -134,6 +141,31 @@ assert(isnan(pathInfo.LaneChangeLength));
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
+%% DEMO case: the work-zone shift, MUTCD taper and a short one
+figNum = 10005;
+titleString = sprintf('DEMO case: the work-zone shift and its cones');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+fcn_VD_fillStandardReferencePath('workZoneShift', TaperLength=20.6, FigNum=figNum);
+[referencePath, pathInfo] = fcn_VD_fillStandardReferencePath('workZoneShift', FigNum=figNum);
+
+% Check variable types and sizes
+assert(isnumeric(referencePath));
+assert(isstruct(pathInfo));
+assert(size(referencePath,2)==2);
+assert(isequal(size(pathInfo.Corners), [4 2]));
+assert(size(pathInfo.Cones,2)==2);
+
+% Check variable values: starts at [0 0], ends back at Y = 0, 45 mph
+assert(isequal(referencePath(1,:), [0 0]));
+assert(referencePath(end,2)==0);
+assert(abs(pathInfo.U - 45*0.44704) < 1E-12);
+assert(abs(pathInfo.TaperLength - 82.296) < 1E-9);
+
+% Make sure plot opened up
+assert(isequal(get(gcf,'Number'),figNum));
+
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -160,7 +192,7 @@ titleString = sprintf('TEST case: the list of path names');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 [~, ~, allPathNames] = fcn_VD_fillStandardReferencePath('laneChange');
-assert(isequal(allPathNames, {'laneChange','intersectionCorner','intersectionCornerEased'}));
+assert(isequal(allPathNames, {'laneChange','intersectionCorner','intersectionCornerEased','workZoneShift'}));
 
 %% TEST case: every path has no gap over the spacing and no repeated point
 figNum = 20002;
@@ -316,6 +348,101 @@ headings = unwrap(atan2(diff(referencePath(:,2)), diff(referencePath(:,1))));
 assert(abs(headings(end) + pi/2) < 1E-9);
 assert(abs(pathInfo.PathLength - (100 + pi*7)) < 0.01);
 
+%% TEST case: work-zone shift, MUTCD taper length, corners and shape
+figNum = 20008;
+titleString = sprintf('TEST case: work-zone shift taper and shape');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+laneWidth = 12*0.3048;
+% MUTCD: 45 mph and up, L = W*S (ft); a shifting taper is L/2.
+% 12 ft at 45 mph: 540 ft, so 270 ft = 82.296 m
+[~, pathInfo] = fcn_VD_fillStandardReferencePath('workZoneShift');
+assert(abs(pathInfo.TaperLength - 270*0.3048) < 1E-9);
+% 55 mph: 12*55/2 = 330 ft
+[~, pathInfo] = fcn_VD_fillStandardReferencePath('workZoneShift', WorkZoneSpeed=55*0.44704);
+assert(abs(pathInfo.TaperLength - 330*0.3048) < 1E-9);
+% Below 45 mph, L = W*S^2/60: 35 mph gives 12*35^2/60/2 = 122.5 ft
+[~, pathInfo] = fcn_VD_fillStandardReferencePath('workZoneShift', WorkZoneSpeed=35*0.44704);
+assert(abs(pathInfo.TaperLength - 122.5*0.3048) < 1E-9);
+
+% A taper given by length overrides the MUTCD one; corners in driving order
+for taperLength = [82.296 20.6]
+	[referencePath, pathInfo] = fcn_VD_fillStandardReferencePath('workZoneShift', TaperLength=taperLength, WorkLength=150);
+	expectedCorners = [100 0; 100+taperLength -laneWidth; 250+taperLength -laneWidth; 250+2*taperLength 0];
+	assert(max(abs(pathInfo.Corners - expectedCorners), [], 'all') < 1E-9);
+	assert(pathInfo.TaperLength==taperLength);
+	assert(pathInfo.WorkLength==150);
+	% Every corner is a point of the path (the corners are sharp)
+	for ith_corner = 1:4
+		assert(min(sqrt(sum((referencePath - pathInfo.Corners(ith_corner,:)).^2, 2))) < 1E-9);
+	end
+	% Flat before the first taper and after the second; on the shoulder between
+	X = referencePath(:,1); Y = referencePath(:,2);
+	assert(all(Y(X <= 100)==0));
+	assert(all(abs(Y(X >= expectedCorners(4,1))) < 1E-12));
+	assert(all(abs(Y(X >= expectedCorners(2,1) & X <= expectedCorners(3,1)) + laneWidth) < 1E-12));
+	% Never outside the two lanes; always moving forward
+	assert(all(Y <= 1E-12 & Y >= -laneWidth - 1E-12));
+	assert(all(diff(X) > 0));
+	% Length: the straights plus the two slanted tapers
+	trueLength = 100 + 150 + 200 + 2*sqrt(taperLength^2 + laneWidth^2);
+	assert(abs(pathInfo.PathLength - trueLength) < 1E-9);
+end
+
+%% TEST case: work-zone cones, half a lane left of the path, 20 ft apart
+figNum = 20009;
+titleString = sprintf('TEST case: work-zone cones');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+laneWidth = 12*0.3048;
+for taperLength = [82.296 20.6]
+	[referencePath, pathInfo] = fcn_VD_fillStandardReferencePath('workZoneShift', TaperLength=taperLength);
+	cones = pathInfo.Cones;
+	assert(pathInfo.ConeSpacing==20*0.3048);
+	% The first cone at the start of the first taper, half a lane left (at
+	% a corner the path's direction is averaged over 0.5 m, so it is
+	% turned by half the taper's angle: up to 0.2 m off for a 20.6 m taper)
+	assert(max(abs(cones(1,:) - (pathInfo.Corners(1,:) + [0 laneWidth/2]))) < 0.2);
+	% On the work area the cones stand on the old lane line, Y = -laneWidth/2
+	onShoulder = cones(:,1) > pathInfo.Corners(2,1) + 1 & cones(:,1) < pathInfo.Corners(3,1) - 1;
+	assert(any(onShoulder));
+	assert(max(abs(cones(onShoulder,2) + laneWidth/2)) < 1E-9);
+	% Every cone is half a lane from the path (a cone right at a corner may be a little closer)
+	distances = zeros(size(cones,1),1);
+	for ith_cone = 1:size(cones,1)
+		distances(ith_cone) = min(sqrt(sum((referencePath - cones(ith_cone,:)).^2, 2)));
+	end
+	assert(max(abs(distances - laneWidth/2)) < 0.15);
+	assert(median(abs(distances - laneWidth/2)) < 0.15);
+	% All cones lie to the LEFT of the path (+Y side of the driving direction):
+	% never below the old lane line (a corner cone may sit a few cm lower)
+	assert(all(cones(:,2) > -laneWidth/2 - 0.05));
+	% Spaced 20 ft along the path: neighbors are about 6.1 m apart (wider
+	% around the outside of a corner)
+	coneGaps = sqrt(sum(diff(cones).^2, 2));
+	assert(all(coneGaps < 6.5) && abs(median(coneGaps) - 20*0.3048) < 1E-6);
+	% None past the end of the second taper
+	assert(all(cones(:,1) <= pathInfo.Corners(4,1) + 0.2));
+end
+
+%% TEST case: the new fields are empty or NaN for the other paths
+figNum = 20010;
+titleString = sprintf('TEST case: work-zone fields on other paths');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+for pathName = {'laneChange','intersectionCorner','intersectionCornerEased'}
+	[~, pathInfo] = fcn_VD_fillStandardReferencePath(pathName{1});
+	assert(isnan(pathInfo.TaperLength));
+	assert(isnan(pathInfo.WorkLength));
+	assert(isempty(pathInfo.Corners));
+	assert(isempty(pathInfo.Cones));
+	assert(isnan(pathInfo.ConeSpacing));
+end
+% And the work-zone options leave the other paths unchanged
+pathDefault = fcn_VD_fillStandardReferencePath('laneChange');
+pathWithTaper = fcn_VD_fillStandardReferencePath('laneChange', TaperLength=10, WorkLength=20, WorkZoneSpeed=5);
+assert(isequal(pathDefault, pathWithTaper));
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -416,6 +543,12 @@ if 1==0
 
 	% An easement longer than pi/2*CornerRadius errors (no room for it)
 	fcn_VD_fillStandardReferencePath('intersectionCornerEased', EasementLength=20);
+
+	% Work zone: a speed, taper, work length or cone spacing that is not positive errors
+	fcn_VD_fillStandardReferencePath('workZoneShift', WorkZoneSpeed=0);
+	fcn_VD_fillStandardReferencePath('workZoneShift', TaperLength=-5);
+	fcn_VD_fillStandardReferencePath('workZoneShift', WorkLength=0);
+	fcn_VD_fillStandardReferencePath('workZoneShift', ConeSpacing=0);
 end
 
 

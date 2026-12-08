@@ -41,6 +41,24 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 %                          that tracks well needs more than 30 deg/s of
 %                          steering rate where the bend starts).
 %
+%   'workZoneShift'      : a work zone whose cones shift the lane one lane
+%                          (12 ft) to the RIGHT, onto the shoulder, and
+%                          back: 100 m straight, a straight shifting
+%                          taper, WorkLength meters on the shoulder (the
+%                          work area), a taper back, then 200 m straight.
+%                          The taper is straight, as cones lay it out, so
+%                          the path has sharp corners: the driver must
+%                          round them. Its length defaults to the MUTCD
+%                          shifting taper (2009 MUTCD, Part 6, Table
+%                          6C-3): L/2, where L = W*S for speeds of 45 mph
+%                          and up and L = W*S^2/60 below (W the shift in
+%                          ft, S the speed in mph). At 45 mph and 12 ft:
+%                          82.3 m. pathInfo also gives the four taper
+%                          corners and the cones: half a lane to the left
+%                          of the path, one every ConeSpacing meters along
+%                          it, from the start of the first taper to the
+%                          end of the second (W061).
+%
 % Why the lane change is made this way: steering that follows a sine
 % starts and ends at zero, so the path's curvature also starts and ends
 % at zero, and the heading comes back to straight by itself. A path drawn
@@ -53,12 +71,13 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 %      [referencePath, pathInfo, allPathNames] = ...
 %          fcn_VD_fillStandardReferencePath(pathName, ...
 %          (CornerRadius=...), (EasementLength=...), ...
-%          (LaneChangeLength=...), (PointSpacing=...), (FigNum=...))
+%          (LaneChangeLength=...), (WorkZoneSpeed=...), (TaperLength=...), ...
+%          (WorkLength=...), (ConeSpacing=...), (PointSpacing=...), (FigNum=...))
 %
 % INPUTS:
 %
 %      pathName: one of the standard path names (text): 'laneChange',
-%      'intersectionCorner' or 'intersectionCornerEased'.
+%      'intersectionCorner', 'intersectionCornerEased' or 'workZoneShift'.
 %
 %      (OPTIONAL INPUTS, as Name=Value)
 %
@@ -76,6 +95,20 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 %      change (one period of the steering sine), in m. Default 60 (3 s at
 %      20 m/s). 50 is a bit more aggressive; 30 is very aggressive. Used
 %      only by 'laneChange'.
+%
+%      WorkZoneSpeed: for 'workZoneShift', the posted speed, in m/s.
+%      Default 45 mph (20.1168 m/s). It sets pathInfo.U and the MUTCD
+%      taper length.
+%
+%      TaperLength: for 'workZoneShift', the length of each shifting
+%      taper along the road, in m. Default NaN: the MUTCD length for
+%      WorkZoneSpeed. Shorter tapers make sharper shifts.
+%
+%      WorkLength: for 'workZoneShift', the length driven on the
+%      shoulder between the two tapers, in m. Default 150.
+%
+%      ConeSpacing: for 'workZoneShift', the distance between cones along
+%      the path, in m. Default 20 ft (6.096 m).
 %
 %      PointSpacing: the largest distance between path points, in m.
 %      Default 0.25 (on a 7 m arc the straight lines between points are
@@ -107,6 +140,18 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 %                             Prius's wheelbase on the kinematic model;
 %                             NaN for the corner
 %          PathLength       : the total length along the path, in m
+%          TaperLength      : for 'workZoneShift', the taper length used
+%                             (NaN for the other paths)
+%          WorkLength       : for 'workZoneShift', the work-area length
+%                             used (NaN for the other paths)
+%          Corners          : for 'workZoneShift', 4x2 [X Y] of the taper
+%                             corners, in driving order: first taper start
+%                             and end, second taper start and end ([] for
+%                             the other paths)
+%          Cones            : for 'workZoneShift', Kx2 [X Y] of the cones
+%                             ([] for the other paths)
+%          ConeSpacing      : the cone spacing used (NaN for the other
+%                             paths)
 %
 %      allPathNames: 1xP cell array of every standard path name, so a test
 %      can loop over all of them.
@@ -156,6 +201,14 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_fillStandardReferencePath
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_fillStandardReferencePath
+%   % * New path 'workZoneShift' (W061): a lane shift onto the shoulder
+%   %   and back, with MUTCD tapers by default, and its cones. New options
+%   %   WorkZoneSpeed, TaperLength, WorkLength, ConeSpacing; new pathInfo
+%   %   fields TaperLength, WorkLength, Corners, Cones, ConeSpacing (empty
+%   %   or NaN for the other paths). The other paths are unchanged.
 
 % TO-DO:
 %
@@ -167,6 +220,10 @@ arguments
 	options.CornerRadius (1,1) double = 7
 	options.EasementLength (1,1) double = 7
 	options.LaneChangeLength (1,1) double = 60
+	options.WorkZoneSpeed (1,1) double = 45*0.44704
+	options.TaperLength (1,1) double = NaN
+	options.WorkLength (1,1) double = 150
+	options.ConeSpacing (1,1) double = 20*0.3048
 	options.PointSpacing (1,1) double = 0.25
 	options.FigNum = []
 end
@@ -193,9 +250,11 @@ end
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % EDIT HERE: the standard reference paths (the one list, README D1)
-allPathNames = {'laneChange','intersectionCorner','intersectionCornerEased'};
+allPathNames = {'laneChange','intersectionCorner','intersectionCornerEased','workZoneShift'};
 laneWidth = 12*0.3048;         % one lane, 12 ft, in m (= 3.6576 m)
 straightLength = 50;           % straight approach and exit, in m
+workZoneApproach = 100;        % straight before the work zone's first taper, in m
+workZoneExit = 200;            % straight after its second taper, in m (a driver looking ahead never runs out of path)
 laneChangeSpeed = 20;          % standard speed for the lane change, in m/s
 cornerSpeed = 6;               % standard speed for the corner, in m/s (D009: about 0.5 g on 7 m)
 vehicleFileName = 'vehicleParameters_2013ToyotaPriusFour.mat';
@@ -222,6 +281,18 @@ if flag_check_inputs
 	if ~(isfinite(options.PointSpacing) && options.PointSpacing > 0)
 		error('fcn_VD_fillStandardReferencePath:badSpacing', 'PointSpacing must be a finite number > 0.');
 	end
+	if ~(isfinite(options.WorkZoneSpeed) && options.WorkZoneSpeed > 0)
+		error('fcn_VD_fillStandardReferencePath:badSpeed', 'WorkZoneSpeed must be a finite number > 0 (m/s).');
+	end
+	if ~(isnan(options.TaperLength) || (isfinite(options.TaperLength) && options.TaperLength > 0))
+		error('fcn_VD_fillStandardReferencePath:badTaper', 'TaperLength must be NaN (the MUTCD length) or a finite number > 0.');
+	end
+	if ~(isfinite(options.WorkLength) && options.WorkLength > 0)
+		error('fcn_VD_fillStandardReferencePath:badWorkLength', 'WorkLength must be a finite number > 0.');
+	end
+	if ~(isfinite(options.ConeSpacing) && options.ConeSpacing > 0)
+		error('fcn_VD_fillStandardReferencePath:badConeSpacing', 'ConeSpacing must be a finite number > 0.');
+	end
 end
 
 flag_do_plots = ~isempty(options.FigNum) && ~flag_max_speed;
@@ -230,6 +301,11 @@ flag_do_plots = ~isempty(options.FigNum) && ~flag_max_speed;
 pointSpacing = options.PointSpacing;
 steeringAmplitudeDegrees = NaN;
 easementLength = NaN;
+taperLength = NaN;
+workLength = NaN;
+taperCorners = [];
+cones = [];
+coneSpacing = NaN;
 
 switch pathName
 	case 'laneChange'
@@ -365,6 +441,61 @@ switch pathName
 		standardSpeed = cornerSpeed;
 		laneChangeLength = NaN;
 
+	case 'workZoneShift'
+		standardSpeed = options.WorkZoneSpeed;
+		workLength = options.WorkLength;
+		coneSpacing = options.ConeSpacing;
+		shift = laneWidth;                     % one lane, to the right (-Y)
+		taperLength = options.TaperLength;
+		if isnan(taperLength)
+			% MUTCD (2009) Table 6C-3: merging taper L = W*S for S >= 45 mph,
+			% W*S^2/60 below (W in ft, S in mph); a shifting taper is L/2.
+			% The 1E-9 keeps 45 mph from rounding to just below 45.
+			speedMph = standardSpeed/0.44704;
+			shiftFeet = shift/0.3048;
+			if speedMph >= 45 - 1E-9
+				mergingTaperFeet = shiftFeet*speedMph;
+			else
+				mergingTaperFeet = shiftFeet*speedMph^2/60;
+			end
+			taperLength = mergingTaperFeet*0.3048/2;
+		end
+
+		% The corners, in driving order: start, the two ends of each taper, end
+		cornerX = cumsum([0 workZoneApproach taperLength workLength taperLength workZoneExit]);
+		cornerY = [0 0 -shift -shift 0 0];
+		allCorners = [cornerX' cornerY'];
+		taperCorners = allCorners(2:5,:);
+
+		% Straight segments between the corners, no gap over pointSpacing,
+		% each corner kept exactly (so the path's corners are sharp)
+		referencePath = allCorners(1,:);
+		for ith_segment = 1:size(allCorners,1)-1
+			fractions = fcn_INTERNAL_evenPoints(0, 1, pointSpacing/norm(allCorners(ith_segment+1,:) - allCorners(ith_segment,:)));
+			segmentPoints = allCorners(ith_segment,:) + fractions*(allCorners(ith_segment+1,:) - allCorners(ith_segment,:));
+			referencePath = [referencePath; segmentPoints(2:end,:)]; %#ok<AGROW>
+		end
+
+		% The cones: half a lane to the left of the path, square to it, one
+		% every coneSpacing along the path from the first taper's start to
+		% the second taper's end. They outline the closed lane.
+		stations = [0; cumsum(sqrt(sum(diff(referencePath).^2, 2)))];
+		cornerStations = [0; cumsum(sqrt(sum(diff(allCorners).^2, 2)))];
+		coneStations = (cornerStations(2):coneSpacing:cornerStations(5) + 1E-9)';
+		cones = zeros(numel(coneStations), 2);
+		for ith_cone = 1:numel(coneStations)
+			% The direction of the path here, from 0.25 m either side
+			ahead = interp1(stations, referencePath, min(coneStations(ith_cone) + 0.25, stations(end)));
+			behind = interp1(stations, referencePath, max(coneStations(ith_cone) - 0.25, 0));
+			tangent = (ahead - behind)/norm(ahead - behind);
+			center = interp1(stations, referencePath, coneStations(ith_cone));
+			cones(ith_cone,:) = center + laneWidth/2*[-tangent(2) tangent(1)];
+		end
+
+		pathLabel = sprintf('%s, %.1f m tapers at %.0f mph', pathName, taperLength, standardSpeed/0.44704);
+		cornerRadius = NaN;
+		laneChangeLength = NaN;
+
 	otherwise
 		error('fcn_VD_fillStandardReferencePath:unknownPath', 'Unknown pathName ''%s''.', pathName);
 end
@@ -381,7 +512,12 @@ pathInfo = struct( ...
 	'EasementLength', easementLength, ...
 	'LaneChangeLength', laneChangeLength, ...
 	'SteeringAmplitudeDegrees', steeringAmplitudeDegrees, ...
-	'PathLength', pathLength);
+	'PathLength', pathLength, ...
+	'TaperLength', taperLength, ...
+	'WorkLength', workLength, ...
+	'Corners', taperCorners, ...
+	'Cones', cones, ...
+	'ConeSpacing', coneSpacing);
 
 %% Plot the results (for debugging)?
 if flag_do_plots
@@ -396,6 +532,10 @@ if flag_do_plots
 		'HandleVisibility', 'off');
 	plot(axesHandle, referencePath(end,1), referencePath(end,2), 'rx', 'MarkerSize', 8, ...
 		'HandleVisibility', 'off');
+	if ~isempty(cones)
+		plot(axesHandle, cones(:,1), cones(:,2), 's', 'MarkerSize', 5, 'MarkerFaceColor', [1 0.5 0], ...
+			'MarkerEdgeColor', 'k', 'DisplayName', 'cones');
+	end
 	xlabel(axesHandle, 'X [m]');
 	ylabel(axesHandle, 'Y [m]');
 	legend(axesHandle, 'Interpreter', 'none', 'Location', 'best');

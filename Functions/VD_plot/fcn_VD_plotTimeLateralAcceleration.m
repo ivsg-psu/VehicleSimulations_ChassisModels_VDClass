@@ -16,7 +16,7 @@ function hPlots = fcn_VD_plotTimeLateralAcceleration(time, lateralAcceleration, 
 %
 %     (OPTIONAL INPUTS)
 %
-%     figNum: a figure number to plot into. -1 skips input checks and
+%     figNum: a figure number, or an axes handle (a tile or subplot), to plot into. -1 skips input checks and
 %     plotting (fast mode). If left out or empty, a new figure is made.
 %
 % OUTPUTS:
@@ -45,6 +45,11 @@ function hPlots = fcn_VD_plotTimeLateralAcceleration(time, lateralAcceleration, 
 %   % * Rewritten in the form of its sibling fcn_VD_plotTimeLateralVelocity
 %   %   (same inputs and output), because the st5dof/dt7dof scripts call it
 %   %   and only the _OLD copy existed (W035). Plot calls name their axes.
+
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - figNum may also be an axes handle: the plot then goes into that axes
+%   (a tile or subplot), other axes are left alone (W051, through
+%   fcn_VD_plotTargetAxes). Calls with a figure number work as before.
 
 % TO-DO:
 %
@@ -119,15 +124,8 @@ end % Ends main function
 %% fcn_INTERNAL_plotOneSignal
 % Plots one signal versus time, with the family's labels and axis limits
 function hPlots = fcn_INTERNAL_plotOneSignal(time, signal, figNum, figName, displayName, yLabelString)
-if isempty(figNum)
-	figHandle = figure;
-else
-	figHandle = figure(figNum);
-end
-set(figHandle, 'Name', figName);
-clf(figHandle);
-axesHandle = axes(figHandle);
-hold(axesHandle, 'on');
+% A given axes, or figure figNum cleared, or a new figure (W051)
+axesHandle = fcn_VD_plotTargetAxes(figNum, figName, true);
 
 hPlots = plot(axesHandle, time, signal, '-', 'Linewidth', 1, 'DisplayName', displayName);
 

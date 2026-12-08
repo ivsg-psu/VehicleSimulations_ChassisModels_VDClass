@@ -118,11 +118,16 @@ function [totalTorque, controllerStates, controllerOutputs] = fcn_VD_controllerD
 %   %   fcn_VD_dt7dofVelocityController (Satya Prasad, 2021), with limits
 %   %   from the vehicle parameters instead of fixed 200/400 N-m per rear
 %   %   wheel (those were set low on purpose for an icy-highway project).
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerDriverSpeedProportional
+%   % * TO-DO done (W063): the PI version is
+%   %   fcn_VD_controllerDriverSpeedProportionalIntegral, which removes the
+%   %   steady speed error; this function is unchanged.
 
 % TO-DO:
 %
-% 2026_12_08 by Sean Brennan, sbrennan@psu.edu
-% - A PI version (an integral state) would remove the steady speed error.
+% (none)
 
 arguments
 	vehicleState

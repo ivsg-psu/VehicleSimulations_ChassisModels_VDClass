@@ -70,6 +70,12 @@ function [h_fig, xyPlottingPoints] = fcn_VD_plotStickFigure2DOFBicycleModel(vehi
 %   % * vehicleGlobalStates may be 1x3 or 3x1 (W062): the parking
 %   %   functions pass a column, which the input check rejected, so 3
 %   %   parking tests stopped here. The code already used linear indexing.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotStickFigure2DOFBicycleModel
+%   % * Fixed the check for a given wheelbase L: isfield had its two
+%   %   inputs reversed, so it was always false and a given L was always
+%   %   replaced by a + b (VDClass W057; test BUG 90002)
 
 % TO-DO:
 % - 2026_10_22 by Sean Brennan, sbrennan@psu.edu
@@ -182,7 +188,8 @@ end
 
 h_fig = cell(3,1);
 
-if ~isfield('L',vehicleParameters)
+% The wheelbase L: used as given, or found from a and b when not given
+if ~isfield(vehicleParameters,'L')
 	vehicleParameters.L = vehicleParameters.a + vehicleParameters.b;
 end
 

@@ -472,3 +472,84 @@ Affects: W058, W016.
 "I agree with the suggestion to the templates owner to update the template file according to different options. That's a good suggestion overall. Because the previous format is, in this case, quite restricting. Please hold on that template submission because we're building a mailbox system now to allow change requests to be passed from agent to agent. That's nearly done."
 Meaning: a change request to the Templates owner (allow `fcn_<Repo>_<familyStem><Topic>` names, noun first, besides `<verbNoun>`; examples: `dt7dof...`, `maneuverEnvelopes...`, `controllerDriver...`) is written only when Sean says the mailbox system is ready (W060).
 Affects: W060.
+
+## D086 · 2026-12-08 04:02 ET · Sean Brennan  ← Q090, Q091, Q092, Q093 (all items ticked)
+Sean ticked every item of the four offline tick-lists (1.1–1.4, 2.1–2.4, 3.1–3.4, 4.1–4.4) and added, in Q090: "Would love to see a simulation of a vehicle maneuvering through a work zone type situation (search online for example layouts) where the friction is suddenly changing from high (0.75) to low (0.40) due to hitting gravel somewhere in the maneuver. Thinking this should be about 45 mph. The question to investigate: for a controller that is fairly well tuned on pavement, does it have difficulty due to the gravel transition (without retuning the gains, of course)?"
+Meaning: Claude's offline batch on branch `claude/2026-12-08-demos` is all sixteen items plus the work-zone gravel study (W061), which goes first after the queue tidy. Q087 (redraw the GIF) is answered A by 1.1. Items that end in a choice for Sean (W052 fix or move; W056 placing the request; renames in 2.1 if the caller list holds surprises) stop at that choice.
+Affects: W061, W051, W052, W056, W057, W041, W049, W005, W006, W008, W010, W031, W045, D082 (path-following move).
+
+## D087 · 2026-12-08 04:58 ET · Sean Brennan  ← Q094 (A)
+"A: Move with wrappers (Recommended)" (clicked choice).
+Meaning: W064 goes ahead although VDCore's callers cannot be listed from here: the path-following files move to `Functions/ControllersDriver/` with the names RN1–RN5 of `W064_callers_and_renames.md` (Claude's work folder), every VDClass caller is updated, and each old name stays as a bare DEPRECATED wrapper (D066) that warns and passes through, so VDCore's HW1 and the st2dof Simulink closed loop's name text keep working.
+Affects: W064, D083.
+
+## D088 · 2026-12-08 04:58 ET · Sean Brennan  ← Q095 (B)
+"B: Claude fixes it" (clicked choice).
+Meaning: `Functions/dt7dof_Simulink/script_simulateFrictionUtilization.m` stays and is fixed: it calls the current plot functions and runs hidden, with a test.
+Affects: W052.
+
+## D089 · 2026-12-08 04:58 ET · Sean Brennan  ← Q096 (A)
+"A: Yes, after Sean reads it" (clicked choice).
+Meaning: the work-zone gravel study (W061) becomes a menu demo, built after Sean has read the write-up in Claude's work folder (`scratch\W061\W061_workZoneGravel.md`).
+Affects: W061.
+
+## D090 · 2026-12-08 11:21 ET · Sean Brennan  ← Q097 (A)
+"A: Friction, then twist (Recommended)" (clicked choice).
+Meaning: the W061 demo tells its story with friction-only gravel tires; one extra step at the end adds the stiffness-scaled runs (cornering stiffness × mu/0.75) to the charts.
+Affects: W061 demo, `Documents/Documentation_VDClass_DemoWorkZoneGravel.md` section 4.
+
+## D091 · 2026-12-08 11:21 ET · Sean Brennan  ← Q098 (A)
+"A: Red and blue (Recommended)" (clicked choice).
+Meaning: in the W061 demo the tuned controller is red and the gentle one blue (readable with red-green color blindness); orange stays for the cones, tan for gravel.
+Affects: W061 demo.
+
+## D092 · 2026-12-08 11:21 ET · Sean Brennan  ← Q099 (A)
+"A: 41 m taper (Recommended)" (clicked choice).
+Meaning: the W061 demo's moving gravel patch runs on the 41 m taper (error and friction use r = 0.93); the 41 m points get a thin ring in the charts.
+Affects: W061 demo. Replaced by D093 (12:28).
+
+## D093 · 2026-12-08 12:28 ET · Sean Brennan  ← Q100 (A); replaces D092
+"A: 20.6 m, after the worst case (Recommended)" (clicked choice). Context, Sean 12:27: "Step 6 is still a little bit confusing. Is the vehicle simulation being repeated as the gravel is slid sideways? [...] those changes don't seem to match the worst case behavior as seen in step 5. Is this the same controller? I think we need to be very clear on which controller is being used. At each of the steps."
+Meaning: the moving-patch step runs on the 20.6 m taper with the tuned driver, right after the worst case, so only one thing changes (the whole shoulder becomes one patch). Its headline no longer claims "error follows friction use" (r = 0.81 there). Every step says which driver(s), which taper and which road it shows.
+Affects: W061 demo.
+
+## D094 · 2026-12-08 12:28 ET · Sean Brennan  ← Q101 (A)
+"A: Yes, in every animation (Recommended)" (clicked choice). Sean 12:27: "I'm even wondering if we should be plotting the look-ahead point like we did in the earlier demo. That can make it clear to the user exactly what type of controller is being used."
+Meaning: each animation draws each car's look-ahead point and its offset from the path, as `script_demo_VD_trackOneSetting` does; step 2 introduces the controller with one still showing the points.
+Affects: W061 demo.
+
+## D095 · 2026-12-08 12:24 ET · Sean Brennan
+"After step 5, where the worst case is shown, it would be good to repeat an animation similar to step 3, where the differences between the two vehicles can now be seen. This is a panel that would appear between step 5 and step 6 in the current design."
+Meaning: a new step 6, the worst case driven (both cars, 20.6 m taper, gravel shoulder, camera following); the later steps move up by one (nine steps).
+Affects: W061 demo.
+
+## D096 · 2026-12-08 13:25 ET · Sean Brennan  ← Q102 (A)
+"A: Yes, as a new step 8 (Recommended)" (clicked choice). Context, Sean 13:24: "For the slide through case, currently panel 7, wondering if we should include the gentle case here also. [...] Thinking we should have another panel between 7 and 8, that's basically saying, now let's repeat the gravel test with the gentle controller". Claude's check before asking (57 runs): with the gentle driver on the 20.6 m taper, the patch raises peak friction use 0.41 → 0.73 but the error only 0.735 → 0.798 m (r = 0.74); the round-1 agreement Sean recalled (r = 0.93) was the tuned driver on the 41 m taper.
+Meaning: a new step 8 repeats the moving patch with the gentle driver (same taper, same patch); its line joins the bottom row beside the tuned one. The demo has ten steps.
+Affects: W061 demo.
+
+## D097 · 2026-12-08 14:03 ET · Sean Brennan  ← Q103 (A)
+"A: Two lines, rest faint (Recommended)" (clicked choice). Context, Sean 14:01, on storyboard round 3, step 9: "there's so much data on the bottom 3 plots that it's very hard to understand what the point of the plot should be. [...] Was expecting this panel to really just show two different traces. One the vehicle with soft tires, 2 the vehicle with regular tires. [...] Some of these simplification issues overlap into other plots. Wherein some of the legends have four or even six very similarly colored traces when a simple comparison of two traces would probably make the main point more clear. Especially with simple assertions, most of the evidence simply needs to be a before and after comparison."
+Meaning: each step's charts show only the two lines its headline compares (before and after), bold, with plain legend entries; lines from earlier steps stay as thin grey with no legend entry. Applies to every step.
+Affects: W061 demo; a candidate rule for every demo (assertion-evidence: one comparison per step).
+
+## D098 · 2026-12-08 14:03 ET · Sean Brennan  ← Q104 (A)
+"A: All steps (Recommended)" (clicked choice). Sean 14:01: "Nearly all of this title is technical details, that really should be subheader level. And the main point of the plot that, allowing friction to reduce both the peak force and the cornering stiffness causes worse behavior. That point is very much lost."
+Meaning: every headline is a short, plain claim in bold; the technical details and numbers go to a smaller grey subheader line under it. Words such as "hurt" are used only for what the figure shows (leaving the lane), and "driver" never stands for "error".
+Affects: W061 demo; a candidate rule for every demo.
+
+## D099 · 2026-12-08 2:48 PM ET · Sean Brennan  ← Q105, Q106 (A, amended), Q107 (go)
+Q105 (2:07 PM): "it is useful to show both the peak friction and peak lateral error on the same plot. But the same effect could be done by simply replacing the middle plots with essentially the same plot as the bottom one, so that the pancake stacking of plots is the road maneuver followed by the peak lateral error followed by the peak friction usage. [...] After panel 5, there doesn't seem to be much benefit to carrying these middle row plots around, but there could be great benefit to showing the differences in and similarities between lateral error and peak friction usage." Q106: "I like option A, but we lose the trend lines of the current middle plots. [...] these panels ONLY appear where they are generated (Step 4) and be the only focus at this point (remove the empty bottom plot in this panel - no information there anyway). The middle error vs taper and peak friction vs taper plots would then disappear thereafter, after panel 5 "tags" the areas we will look at hereafter. All plots afterwards, except conclusions, use the short taper anyway." Q107 (2:48 PM): "Q107 go. Good reasoning overall."
+Meaning: three rows stacked, full width: road map, then lateral error, then friction use (never two y-axes). The charts' x-axis is chosen per step: road X, lined up with the map, for the driven steps (3, 6, 9); taper length for the trend (4), the worst case tagged (5) and the conclusion (10); the patch's place, one dot per run, for the patch steps (7, 8). Steps 1-2 show the road only (no empty charts).
+Affects: W061 demo.
+
+## D100 · 2026-12-08 4:02 PM ET · Sean Brennan
+"the peak friction use y-axis limits change from plot to plot. Let's keep them all at a range of 0 to 1.2 for consistency across the panels. [...] it may be easier to plot this simply as an error plot that goes from negative 1.5 to 1.5 in range. The sign of the error indicates the type of failure [...] deviations of the dotted line in the top direction correspond to a vehicle colliding with the cones, whereas deviations of the dotted line in the negative direction at approximately negative 0.9 correspond to the vehicle departing into the shoulder. The purpose of this distinction is that departure into the shoulder is much more forgiving, usually, in terms of potential injury or collision with work zone artifacts. But departure into the cones represents colliding with a known object and that object flying into the work zone, potentially injuring or killing someone. [...] Please keep this panel set available as a concept in case we need to rewind to this after we see the error plot results."
+Meaning: friction use 0 to 1.2 on every chart; lateral error signed, −1.5 to 1.5 m, + (left of the path) toward the cones, as on the map; lane-departure lines at ±0.96 m. Round 4 (unsigned error) kept in `Project_VDClass\backups\2026_12_08_W061_storyboard_round4_absError\`.
+Why: the side of a departure is the kind of failure: the shoulder is usually forgiving; a cone that is hit flies into the work zone.
+Affects: W061 demo (design file sections 3 and 7.14).
+
+## D101 · 2026-12-08 4:34 PM ET · Sean Brennan
+"This looks great! Let's push this into the demos now as a release. When done, I want to push changes into GitHub to share with the students immediately, so please don't jump into next tasking after you have the script_demo updated. Also, we can look at the visibility bug later. It's a known issue with the kit agent."
+Meaning: storyboard round 5 is approved; the work-zone gravel demo goes into the menu and out in a release now. Claude stops after the release text; the figure-visibility issue (L014) waits.
+Affects: W061, L014.

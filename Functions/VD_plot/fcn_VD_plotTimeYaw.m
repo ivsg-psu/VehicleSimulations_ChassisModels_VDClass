@@ -14,7 +14,8 @@ function hPlots = fcn_VD_plotTimeYaw(time, yaw, varargin)
 %
 %     (OPTIONAL INPUTS)
 %
-%     figNum: a figure number to plot results.
+%     figNum: a figure number to plot results, or an axes handle to plot
+%     into (a tile or subplot; other axes are left alone).
 %
 % OUTPUTS:
 %
@@ -44,6 +45,12 @@ function hPlots = fcn_VD_plotTimeYaw(time, yaw, varargin)
 % - In fcn_VD_plotTimeYaw
 %   % * Updated the format to repo standards
 %   % * Used fcn_VD_plotTimeLateralVelocity as a template
+
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - figNum may also be an axes handle: the plot then goes into that axes
+%   (a tile or subplot), other axes are left alone (W051, through
+%   fcn_VD_plotTargetAxes). Calls with a figure number work as before.
+% - The set call names its axes instead of gca (style MUST 11)
 
 % TO-DO:
 %
@@ -195,8 +202,8 @@ if flag_do_plots
         offset = 0.5;
     end
 
-    h_fig = figure(figNum);
-    set(h_fig, 'Name', 'fcn_VD_plotTimeYaw');
+    % A given axes, or figure figNum (not cleared: plots overlay), or a new figure (W051)
+    axesHandle = fcn_VD_plotTargetAxes(figNum, 'fcn_VD_plotTimeYaw', false);
     % width = 600; height = 400; right = 100; bottom = 400;
     % set(gcf, 'position', [right, bottom, width, height])
     hold on
@@ -208,7 +215,7 @@ if flag_do_plots
     legend('Interpreter','latex','Fontsize',13,...
         'NumColumns',1,'Location','best')
 
-	set(gca,'Fontsize',13)
+	set(axesHandle,'Fontsize',13)
 	xlabel('Time $[s]$','Interpreter','Latex','Fontsize',18)
 	ylabel('Yaw $[rad]$','Interpreter','Latex','Fontsize',18)
 	ylim([min_value-offset max_value+offset])

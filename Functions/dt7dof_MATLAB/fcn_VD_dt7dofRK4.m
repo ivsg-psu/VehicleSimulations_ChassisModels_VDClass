@@ -37,7 +37,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %          (BankAngle=...), (LoadTransfer=...), (StopSpeed=...), ...
 %          (DriveFrontShare=...), (Substeps=...), ...
 %          (SteeringController=...), (TorqueController=...), ...
-%          (RoadSurface=...), (FigNum=...))
+%          (RoadSurface=...), (StiffnessReferenceFriction=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -123,6 +123,18 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %      ignored. The step sets how sharp a patch edge is: at 25 m/s and
 %      deltaT 0.01 s a wheel moves 0.25 m per step (W048, D067).
 %
+%      StiffnessReferenceFriction: [] (default: each tire keeps its
+%      cornering stiffness Ca on every surface) or the friction of the road
+%      on which Ca was measured, e.g. 0.75 for dry pavement. When given,
+%      each wheel's cornering stiffness is scaled every step by (the mu
+%      under that wheel) / StiffnessReferenceFriction: on gravel at mu 0.40
+%      a tire measured at 0.75 has 0.40/0.75 = 53% of its stiffness, so it
+%      gives less force for the same slip angle, not only a lower limit.
+%      The slip angle at which the tire saturates stays the same. Works
+%      with RoadSurface (mu per wheel, per step) and with
+%      FrictionCoefficient. The longitudinal stiffness Cx is not scaled
+%      (W061, Sean 2026-12-08 04:58).
+%
 %      FigNum: a figure number to plot the path, speed and wheel speeds.
 %      If -1, skips input checks and plotting (fast mode). Default [].
 %
@@ -153,6 +165,8 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %              SteeringController
 %          FrictionAtWheels: N x 4 mu under [FL FR RL RR] used in each
 %              step; only with RoadSurface
+%          CorneringStiffnessAtWheels: N x 4 Ca of [FL FR RL RR] used in
+%              each step, N/rad; only with StiffnessReferenceFriction
 %
 % DEPENDENCIES:
 %
@@ -207,8 +221,18 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %   % * New option TorqueController (W058, D082): closed-loop total wheel
 %   %   torque from a driver speed controller. Calls without it are
 %   %   unchanged.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofRK4
+%   % * New option StiffnessReferenceFriction (W061; Sean 04:58: "Cornering
+%   %   stiffness proportional to friction"): each wheel's Ca scales with
+%   %   the mu under it. Calls without it are unchanged.
 
 % TO-DO:
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu
+% - StiffnessReferenceFriction in fcn_VD_st5dofRK4 too, if the dt7dof
+%   result says it matters.
 %
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu
 % - Vectorize over K runs at once (envelopes, Q049).
@@ -231,6 +255,7 @@ arguments
 	options.SteeringController = []
 	options.TorqueController = []
 	options.RoadSurface = []
+	options.StiffnessReferenceFriction = []
 	options.FigNum = []
 end
 
@@ -290,6 +315,10 @@ if flag_check_inputs
 	if ~isempty(options.RoadSurface)
 		% A full check of the road, once, before the loop runs it in fast mode
 		fcn_VD_roadSurface(options.RoadSurface, initialStates(end-2:end-1));
+	end
+	if ~isempty(options.StiffnessReferenceFriction) && (~isnumeric(options.StiffnessReferenceFriction) || ...
+			~isscalar(options.StiffnessReferenceFriction) || ~(options.StiffnessReferenceFriction > 0))
+		error('fcn_VD_dt7dofRK4:stiffnessReferenceFriction', 'StiffnessReferenceFriction must be [] or one positive number (the mu Ca was measured on).');
 	end
 end
 
@@ -360,6 +389,14 @@ if flagRoadSurface
 	frictionHistory = nan(Ntimes, 4);
 end
 
+% Cornering stiffness that follows the friction (optional): Ca as measured,
+% per wheel, kept to scale from each step
+flagScaleStiffness = ~isempty(options.StiffnessReferenceFriction);
+if flagScaleStiffness
+	measuredCorneringStiffness = vehicle.Ca(:).*ones(4,1);
+	stiffnessHistory = nan(Ntimes, 4);
+end
+
 stateTrajectory = nan(Ntimes, 10);
 inputsUsed = nan(Ntimes, 5);
 accelerationHistory = nan(Ntimes, 2);
@@ -417,6 +454,12 @@ for ith_time = 1:Ntimes
 		wheelPositionsXY = currentStates(8:9)' + wheelOffsetsBody*rotation';
 		[~, ~, mu] = fcn_VD_roadSurface(options.RoadSurface, wheelPositionsXY, FigNum=-1);
 		frictionHistory(ith_time,:) = mu';
+	end
+
+	% Cornering stiffness in proportion to that friction, held for this step
+	if flagScaleStiffness
+		vehicle.Ca = measuredCorneringStiffness.*mu(:)/options.StiffnessReferenceFriction;
+		stiffnessHistory(ith_time,:) = vehicle.Ca';
 	end
 
 	% The acceleration at the start of this step: recorded, and used as the
@@ -477,6 +520,11 @@ inputsUsed = inputsUsed(1:lastRow,:);
 accelerationHistory = accelerationHistory(1:lastRow,:);
 t = simulationTimes(1:lastRow);
 
+% The vehicle as given (Ca as measured), for the results
+if flagScaleStiffness
+	vehicle.Ca = reshape(measuredCorneringStiffness, size(vehicle.Ca));
+end
+
 % Distance driven, along the path
 pathSteps = sqrt(sum(diff(stateTrajectory(:,8:9)).^2, 2));
 if flagStopped
@@ -499,6 +547,9 @@ if flagClosedLoop
 end
 if flagRoadSurface
 	results.FrictionAtWheels = frictionHistory(1:lastRow,:);
+end
+if flagScaleStiffness
+	results.CorneringStiffnessAtWheels = stiffnessHistory(1:lastRow,:);
 end
 
 %% Plot the results (for debugging)?

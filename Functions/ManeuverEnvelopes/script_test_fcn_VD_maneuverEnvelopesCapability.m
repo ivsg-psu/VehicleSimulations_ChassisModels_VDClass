@@ -12,6 +12,12 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_maneuverEnvelopesCapability
 %   % * Renamed from script_test_fcn_VD_maneuverCapability (W043, D066)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_maneuverEnvelopesCapability
+%   % * Model="st2dof" cases 20005-20007 (hand calculation; the Prius
+%   %   against the st2dof steady state and an RK4 run; oversteer);
+%   %   bad calls for Model (W041)
 
 % TO-DO:
 %
@@ -150,7 +156,11 @@ badCalls = { ...
 	@() fcn_VD_maneuverEnvelopesCapability(struct('a',1), 10); ...
 	@() fcn_VD_maneuverEnvelopesCapability(testVehicle, 0); ...
 	@() fcn_VD_maneuverEnvelopesCapability(testVehicle, 10, MaxSteeringRate=-1); ...
-	@() fcn_VD_maneuverEnvelopesCapability(testVehicle, 10, MaxSteeringAngle=pi/2)};
+	@() fcn_VD_maneuverEnvelopesCapability(testVehicle, 10, MaxSteeringAngle=pi/2); ...
+	@() fcn_VD_maneuverEnvelopesCapability(testVehicle, 10, Model="dt7dof"); ...                 % not a model this function knows
+	@() fcn_VD_maneuverEnvelopesCapability(testVehicle, 10, Model="st2dof"); ...                 % no cornering coefficients
+	@() fcn_VD_maneuverEnvelopesCapability(struct('L',2.7,'TireFrontCorneringCoefficient',0, ...
+		'TireRearCorneringCoefficient',10), 10, Model="st2dof")};                                 % a zero coefficient
 for ith_call = 1:numel(badCalls)
 	didError = false;
 	try
@@ -160,6 +170,80 @@ for ith_call = 1:numel(badCalls)
 	end
 	assert(didError, 'Bad call %d did not error.', ith_call);
 end
+
+%% TEST case: st2dof by hand, L = 2.70 m, cf = 10, cr = 12.5 (understeer)
+figNum = 20005;
+titleString = sprintf('TEST case: st2dof hand calculation');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% By hand (g = 9.81):
+%   K = (1/9.81)(1/10 - 1/12.5) = 0.02/9.81 = 0.00203874 rad per m/s^2
+%   At 20 m/s: L + K U^2 = 2.70 + 0.815494 = 3.515494 m
+%     steering limit  (30 deg = 0.523599 rad)/3.515494 = 0.148940 1/m
+%     friction limit  7.3575/400 = 0.01839375 1/m  -> friction wins
+%     usable angle    3.515494 x 0.01839375 = 0.0646631 rad = 3.7049 deg
+%     (kinematic: atan(2.70 x 0.01839375) = 0.0496224 rad = 2.8432 deg)
+%   At 2 m/s: L + K U^2 = 2.70 + 0.008155 = 2.708155 m
+%     steering limit 0.523599/2.708155 = 0.193342 1/m; friction 1.839 1/m -> steering wins
+st2dofVehicle = struct('L', 2.70, 'TireFrontCorneringCoefficient', 10, 'TireRearCorneringCoefficient', 12.5);
+capabilitySt2dof = fcn_VD_maneuverEnvelopesCapability(st2dofVehicle, [2 20], Model="st2dof");
+assert(capabilitySt2dof.Model=="st2dof");
+assert(abs(capabilitySt2dof.UndersteerGradient - 0.00203874) < 1E-8);
+assert(isequal(capabilitySt2dof.LimitedBy, ["steering";"friction"]));
+assert(abs(capabilitySt2dof.MaxCurvature(1) - 0.193342) < 1E-6);
+assert(abs(capabilitySt2dof.MaxCurvature(2) - 0.01839375) < 1E-9);
+assert(abs(capabilitySt2dof.MaxUsableSteeringAngle(2) - 0.0646631) < 1E-7);
+assert(abs(capabilitySt2dof.MaxCurvatureRate(2) - 0.523599/3.515494) < 1E-6);
+% The same vehicle as a kinematic bicycle needs less steering for the same curvature
+capabilityKinematic = fcn_VD_maneuverEnvelopesCapability(st2dofVehicle, 20);
+assert(capabilityKinematic.Model=="kinematic" && capabilityKinematic.UndersteerGradient==0);
+assert(abs(capabilityKinematic.MaxUsableSteeringAngle - 0.0496224) < 1E-7);
+
+%% TEST case: st2dof agrees with the model's own steady state and with an RK4 run (Prius, 55 mph)
+figNum = 20006;
+titleString = sprintf('TEST case: st2dof steady turn of the Prius at 55 mph');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+U = 55*0.44704;
+capabilityPrius = fcn_VD_maneuverEnvelopesCapability(vehicleParameters, U, Model="st2dof");
+capabilityPriusKinematic = fcn_VD_maneuverEnvelopesCapability(vehicleParameters, U);
+assert(capabilityPrius.LimitedBy=="friction");
+steeringAngle = capabilityPrius.MaxUsableSteeringAngle;
+
+% 1. The state-space model's steady state: 0 = A x + B(:,1) delta, curvature = r/U
+[A, B] = fcn_VD_st2dofStateSpace(vehicleParameters, U);
+steadyStates = -A\(B(:,1)*steeringAngle);
+assert(abs(steadyStates(2)/U - capabilityPrius.MaxCurvature)/capabilityPrius.MaxCurvature < 1E-9);
+
+% 2. A simulated run, steering held at that angle: the lateral acceleration settles at mu g
+deltaT = 0.01;
+[stateTrajectory, timeVector] = fcn_VD_st2dofRK4([0 0 0 0 0], deltaT, [0 8], [0 steeringAngle; 8 steeringAngle], vehicleParameters, U, -1);
+lateralAccelerationEnd = U*stateTrajectory(end,2);   % in a steady turn dV/dt = 0, so ay = U r
+assert(abs(timeVector(end) - 8) < deltaT);
+assert(abs(lateralAccelerationEnd - 0.75*9.81)/(0.75*9.81) < 0.01);
+
+% 3. The kinematic angle is not enough for st2dof (its tires need slip)
+steeringRatio = steeringAngle/capabilityPriusKinematic.MaxUsableSteeringAngle;
+assert(steeringRatio > 1);
+fprintf(1,'   K = %.5f rad per m/s^2; st2dof needs %.3f deg to reach mu g = %.2f m/s^2 (kinematic %.3f deg, x%.2f); RK4 ends at %.3f m/s^2\n', ...
+	capabilityPrius.UndersteerGradient, steeringAngle*180/pi, 0.75*9.81, ...
+	capabilityPriusKinematic.MaxUsableSteeringAngle*180/pi, steeringRatio, lateralAccelerationEnd);
+
+%% TEST case: an oversteering vehicle has no steady turn above its critical speed
+figNum = 20007;
+titleString = sprintf('TEST case: st2dof oversteer and the critical speed');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% By hand: cf = 12.5, cr = 10: K = -0.00203874; critical speed sqrt(2.70/0.00203874) = 36.39 m/s.
+% At 20 m/s: L + K U^2 = 2.70 - 0.815494 = 1.884506 m, usable angle 1.884506 x 0.01839375 = 0.0346631 rad
+oversteerVehicle = struct('L', 2.70, 'TireFrontCorneringCoefficient', 12.5, 'TireRearCorneringCoefficient', 10);
+capabilityOversteer = fcn_VD_maneuverEnvelopesCapability(oversteerVehicle, [20 40], Model="st2dof");
+assert(isequal(capabilityOversteer.LimitedBy, ["friction";"unstable"]));
+assert(abs(capabilityOversteer.MaxUsableSteeringAngle(1) - 0.0346631) < 1E-7);
+assert(isnan(capabilityOversteer.MaxCurvature(2)) && isnan(capabilityOversteer.MaxUsableSteeringAngle(2)));
+% The friction limit itself does not depend on the model
+assert(capabilityOversteer.MaxCurvatureFriction(2) == 0.75*9.81/1600);
 
 
 %% Fast Mode Tests
