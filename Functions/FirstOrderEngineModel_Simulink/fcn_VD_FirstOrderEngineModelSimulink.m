@@ -55,6 +55,7 @@ function [stateTrajectory, t, inputHistory] = fcn_VD_FirstOrderEngineModelSimuli
 %
 %      fcn_DebugTools_checkInputsToFunctions
 %      fcn_VD_FirstOrderEngineModel
+%      fcn_VD_setSimulinkFileFolders
 %
 % EXAMPLES:
 %
@@ -78,6 +79,12 @@ function [stateTrajectory, t, inputHistory] = fcn_VD_FirstOrderEngineModelSimuli
 %   % * Header: the state is named omegaMotor (README C6; VDCore Q091,
 %   %   D110), and is the initial motor speed, not a "global pose".
 %   %   Code unchanged.
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_FirstOrderEngineModelSimulink
+%   % * Calls fcn_VD_setSimulinkFileFolders before the run, so Simulink's
+%   %   working files (.slxc, slprj) go to a scratch folder, not the
+%   %   repository (W035, D034).
 
 % TO-DO:
 % - 2026_09_02 by Sean Brennan, sbrennan@psu.edu
@@ -249,6 +256,10 @@ modelWithParameters = modelWithParameters.setVariable('deltaT', deltaT);        
 modelWithParameters = modelWithParameters.setVariable('inputsVsTime', inputsVsTime);        % makes inputsVsTime available to model
 modelWithParameters = modelWithParameters.setVariable('parameters', parameters);            % makes parameters available to model
 
+
+% Simulink's working files (.slxc, slprj) go to a scratch folder outside
+% the repository, not the current folder (W035)
+fcn_VD_setSimulinkFileFolders(FigNum=-1);
 
 % Run the simulation in SIMULINK
 simout = sim(modelWithParameters);

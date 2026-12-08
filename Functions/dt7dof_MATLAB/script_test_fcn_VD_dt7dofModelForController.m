@@ -15,6 +15,10 @@
 %   %   heading moves the velocity into Y, the same answer as calling the
 %   %   building blocks one by one, the load-transfer memory (globals),
 %   %   bad inputs.
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofModelForController
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 %
@@ -116,12 +120,12 @@ friction = [0.9; 0.9; 0.8; 0.8];
 dydt = fcn_VD_dt7dofModelForController(0, y, steeringAngle, wheelTorque, vehicle, road, friction, 'both');
 
 % By hand, with no load transfer yet (the remembered acceleration starts at zero)
-slipAngle = fcn_VD_dtSlipAngle(y(1), y(2), y(3), steeringAngle, vehicle);
-wheelSlip = fcn_VD_dtWheelSlip(y(1), y(2), y(3), y(4:7), steeringAngle, vehicle);
-normalForce = fcn_VD_dtNormalForce([0; 0], vehicle, road, 'both');
-tireForce = fcn_VD_dtTireForceBrush(slipAngle, wheelSlip, normalForce, friction, vehicle);
+slipAngle = fcn_VD_dt7dofSlipAngles(y(1), y(2), y(3), steeringAngle, vehicle);
+wheelSlip = fcn_VD_dt7dofWheelSlips(y(1), y(2), y(3), y(4:7), steeringAngle, vehicle);
+normalForce = fcn_VD_dt7dofNormalForces([0; 0], vehicle, road, 'both');
+tireForce = fcn_VD_dt7dofTireForcesBrush(slipAngle, wheelSlip, normalForce, friction, vehicle);
 acceleration = fcn_VD_dt7dofForceEquation(tireForce, wheelTorque, steeringAngle, vehicle, road);
-expected = [fcn_VD_7dofStateEquation(0, y(1:7), acceleration); ...
+expected = [fcn_VD_dt7dofStateEquation(0, y(1:7), acceleration); ...
 	y(1)*cos(y(10)) - y(2)*sin(y(10)); y(1)*sin(y(10)) + y(2)*cos(y(10)); y(3)];
 assert(max(abs(dydt - expected)) < 1E-9);
 clear global flag_update global_acceleration

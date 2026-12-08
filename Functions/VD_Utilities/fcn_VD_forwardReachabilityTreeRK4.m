@@ -45,10 +45,10 @@ function [stateTrajectories, times, steeringAnglesUsed] = ...
 %      one of the following:
 %
 %          0:  the kinematic point mass model is used by calling
-%              fcn_VD_kinematicPointMassModelRK4
+%              fcn_VD_kinematicPointMassRK4
 %
 %          1:  the kinematic bicycle model is used by calling
-%              fcn_VD_kinematicBicycleModelRK4
+%              fcn_VD_kinematicBicycleRK4
 
 %
 %      (OPTIONAL INPUTS)
@@ -72,7 +72,7 @@ function [stateTrajectories, times, steeringAnglesUsed] = ...
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_VD_kinematicPointMassModelRK4
+%      fcn_VD_kinematicPointMassRK4
 %
 % EXAMPLES:
 %
@@ -90,6 +90,10 @@ function [stateTrajectories, times, steeringAnglesUsed] = ...
 % - In fcn_VD_forwardReachabilityTreeRK4
 %   % * First write of function
 %   % * Used fcn_VD_kinematicPointMassModelRK4 as starter
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_forwardReachabilityTreeRK4
+%   % * Calls functions by their new names (W043, D066)
 
 
 % TO-DO:
@@ -230,11 +234,11 @@ for ith_steeringInput = 1:N_steeringInputs
     switch modelIDToUse
         case 0
             [thisSteeringStateTrajectories, thisSteeringTimes, thisSteeringAnglesUsed] = ...
-                fcn_VD_kinematicPointMassModelRK4(initialStates, deltaT, ...
+                fcn_VD_kinematicPointMassRK4(initialStates, deltaT, ...
                 timeInterval, inputsVsTime, vehicleParameters, (-1));
         case 1
             [thisSteeringStateTrajectories, thisSteeringTimes, thisSteeringAnglesUsed] = ...
-                fcn_VD_kinematicBicycleModelRK4(initialStates, deltaT, ...
+                fcn_VD_kinematicBicycleRK4(initialStates, deltaT, ...
                 timeInterval, inputsVsTime, vehicleParameters, (-1));
         otherwise
             error('Unrecognized modelIDToUse input found. Function received entry of %.0d . Expecting values between 0 and 1.',modelIDToUse);

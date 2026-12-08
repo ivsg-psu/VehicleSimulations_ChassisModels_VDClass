@@ -26,6 +26,21 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 %                          a 15 ft curb radius plus half a 12 ft lane),
 %                          then 50 m straight.
 %
+%   'intersectionCornerEased' : the same 90-degree RIGHT turn, but the
+%                          bend is EASED in and out, as real roads are:
+%                          the curvature grows steadily from zero to
+%                          1/CornerRadius over EasementLength meters (a
+%                          clothoid, or Euler spiral), stays there on a
+%                          shorter circular arc, then shrinks steadily
+%                          back to zero. The tightest radius is still
+%                          CornerRadius, so the peak sideways
+%                          acceleration at a given speed is the same as on
+%                          'intersectionCorner', but a driver can turn the
+%                          wheel in gradually instead of all at once
+%                          (D037: on the plain corner, every controller
+%                          that tracks well needs more than 30 deg/s of
+%                          steering rate where the bend starts).
+%
 % Why the lane change is made this way: steering that follows a sine
 % starts and ends at zero, so the path's curvature also starts and ends
 % at zero, and the heading comes back to straight by itself. A path drawn
@@ -37,19 +52,25 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 %
 %      [referencePath, pathInfo, allPathNames] = ...
 %          fcn_VD_fillStandardReferencePath(pathName, ...
-%          (CornerRadius=...), (LaneChangeLength=...), ...
-%          (PointSpacing=...), (FigNum=...))
+%          (CornerRadius=...), (EasementLength=...), ...
+%          (LaneChangeLength=...), (PointSpacing=...), (FigNum=...))
 %
 % INPUTS:
 %
-%      pathName: one of the standard path names (text): 'laneChange' or
-%      'intersectionCorner'.
+%      pathName: one of the standard path names (text): 'laneChange',
+%      'intersectionCorner' or 'intersectionCornerEased'.
 %
 %      (OPTIONAL INPUTS, as Name=Value)
 %
 %      CornerRadius: radius of the corner's arc, in m, measured to the
 %      path (the lane center), not to the curb. Default 7. Used only by
-%      'intersectionCorner'.
+%      the two corners (for the eased one, the tightest radius).
+%
+%      EasementLength: for 'intersectionCornerEased', the length of each
+%      easing spiral (into and out of the bend), in m. Default 7 (at the
+%      corner's 6 m/s, about 1.2 s to turn the wheel in). It must be at
+%      most pi/2*CornerRadius (then the bend is all spiral, with no
+%      circular arc left). Ignored by the other paths.
 %
 %      LaneChangeLength: the forward distance driven during the lane
 %      change (one period of the steering sine), in m. Default 60 (3 s at
@@ -77,7 +98,9 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 %                             0.5 g on the 7 m radius: brisk but real)
 %          LaneWidth        : 3.6576 m (12 ft)
 %          CornerRadius     : the radius used (NaN for the lane change)
-%          LaneChangeLength : the length used (NaN for the corner)
+%          EasementLength   : the easing spiral length used (NaN except
+%                             for 'intersectionCornerEased')
+%          LaneChangeLength : the length used (NaN for the corners)
 %          SteeringAmplitudeDegrees : for the lane change, the amplitude of
 %                             the steering sine (road-wheel angle, deg)
 %                             that makes the one-lane shift for the 2013
@@ -85,12 +108,12 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 %                             NaN for the corner
 %          PathLength       : the total length along the path, in m
 %
-%      allPathNames: 1x2 cell array of every standard path name, so a test
+%      allPathNames: 1xP cell array of every standard path name, so a test
 %      can loop over all of them.
 %
 % DEPENDENCIES:
 %
-%      fcn_VD_steeringFillTestCase, fcn_VD_kinematicBicycleModelRK4,
+%      fcn_VD_steeringFillTestCase, fcn_VD_kinematicBicycleRK4,
 %      fcn_VD_getStudentVehicle,
 %      Data/vehicleParameters_2013ToyotaPriusFour.mat (in the VDClass root)
 %
@@ -122,6 +145,17 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 %   %   1.5 g on a 7 m radius (Sean, 2026-12-03 04:22, Q006 A).
 %   % * Internal stateTrajectory renamed stateHistory (README C8, D018,
 %   %   W027). No change to inputs or outputs.
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_fillStandardReferencePath
+%   % * New path 'intersectionCornerEased' (D037, W033): the corner with
+%   %   clothoid easements (option EasementLength, default 7 m), so the
+%   %   steering does not have to jump where the bend starts. New field
+%   %   pathInfo.EasementLength. The other paths are unchanged.
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_fillStandardReferencePath
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 %
@@ -131,6 +165,7 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 arguments
 	pathName {mustBeTextScalar}
 	options.CornerRadius (1,1) double = 7
+	options.EasementLength (1,1) double = 7
 	options.LaneChangeLength (1,1) double = 60
 	options.PointSpacing (1,1) double = 0.25
 	options.FigNum = []
@@ -158,7 +193,7 @@ end
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % EDIT HERE: the standard reference paths (the one list, README D1)
-allPathNames = {'laneChange','intersectionCorner'};
+allPathNames = {'laneChange','intersectionCorner','intersectionCornerEased'};
 laneWidth = 12*0.3048;         % one lane, 12 ft, in m (= 3.6576 m)
 straightLength = 50;           % straight approach and exit, in m
 laneChangeSpeed = 20;          % standard speed for the lane change, in m/s
@@ -176,6 +211,11 @@ if flag_check_inputs
 	if ~(isfinite(options.CornerRadius) && options.CornerRadius > 0)
 		error('fcn_VD_fillStandardReferencePath:badRadius', 'CornerRadius must be a finite number > 0.');
 	end
+	if strcmp(pathName, 'intersectionCornerEased') && ...
+			~(isfinite(options.EasementLength) && options.EasementLength > 0 && options.EasementLength <= pi/2*options.CornerRadius + 1E-12)
+		error('fcn_VD_fillStandardReferencePath:badEasement', ...
+			'EasementLength must be > 0 and at most pi/2*CornerRadius (%.3f m).', pi/2*options.CornerRadius);
+	end
 	if ~(isfinite(options.LaneChangeLength) && options.LaneChangeLength > 0)
 		error('fcn_VD_fillStandardReferencePath:badLength', 'LaneChangeLength must be a finite number > 0.');
 	end
@@ -189,6 +229,7 @@ flag_do_plots = ~isempty(options.FigNum) && ~flag_max_speed;
 %% Main code starts here
 pointSpacing = options.PointSpacing;
 steeringAmplitudeDegrees = NaN;
+easementLength = NaN;
 
 switch pathName
 	case 'laneChange'
@@ -278,6 +319,52 @@ switch pathName
 		standardSpeed = cornerSpeed;
 		laneChangeLength = NaN;
 
+	case 'intersectionCornerEased'
+		cornerRadius = options.CornerRadius;
+		easementLength = options.EasementLength;
+		if easementLength > pi/2*cornerRadius + 1E-12
+			error('fcn_VD_fillStandardReferencePath:badEasement', ...
+				'EasementLength must be at most pi/2*CornerRadius (%.3f m).', pi/2*cornerRadius);
+		end
+
+		% The bend, described by its curvature k (1/radius) along the
+		% distance s driven in it: up from 0 to kMax over the first
+		% easement, kMax on the arc, back down to 0 over the last easement.
+		% The heading turns by the area under k: kMax*(arcLength +
+		% easementLength) must be the 90 degrees (pi/2) of the corner.
+		kMax = 1/cornerRadius;
+		arcLength = max(0, pi/2*cornerRadius - easementLength);
+		bendLength = arcLength + 2*easementLength;
+
+		% Fine steps for building the shape (100 per output gap), then
+		% every 100th point is kept, so no gap is longer than pointSpacing
+		numBendGaps = max(1, ceil(bendLength/pointSpacing - 1E-9));
+		sFine = linspace(0, bendLength, 100*numBendGaps + 1)';
+		curvature = kMax*min(1, min(sFine/easementLength, (bendLength - sFine)/easementLength));
+		% Heading: the integral of the curvature (negative: a right turn).
+		% The curvature is piecewise straight, so the trapezoid rule is exact.
+		heading = -cumtrapz(sFine, curvature);
+		heading(end) = -pi/2;     % exact by design; removes round-off
+		% Position: the integral of the heading's direction
+		bendX = straightLength + cumtrapz(sFine, cos(heading));
+		bendY = cumtrapz(sFine, sin(heading));
+		bend = [bendX(1:100:end), bendY(1:100:end)];
+
+		% Approach along +X, from [0 0] to [straightLength 0]
+		approachX = fcn_INTERNAL_evenPoints(0, straightLength, pointSpacing);
+		approach = [approachX, zeros(numel(approachX),1)];
+
+		% Exit along -Y from the end of the bend
+		exitDistance = fcn_INTERNAL_evenPoints(0, straightLength, pointSpacing);
+		exitPath = [bend(end,1) + 0*exitDistance, bend(end,2) - exitDistance];
+
+		% Join the pieces without repeating the shared end points
+		referencePath = [approach(1:end-1,:); bend(1:end-1,:); exitPath];
+
+		pathLabel = sprintf('%s, R %g m, easements %g m', pathName, cornerRadius, easementLength);
+		standardSpeed = cornerSpeed;
+		laneChangeLength = NaN;
+
 	otherwise
 		error('fcn_VD_fillStandardReferencePath:unknownPath', 'Unknown pathName ''%s''.', pathName);
 end
@@ -291,6 +378,7 @@ pathInfo = struct( ...
 	'U', standardSpeed, ...
 	'LaneWidth', laneWidth, ...
 	'CornerRadius', cornerRadius, ...
+	'EasementLength', easementLength, ...
 	'LaneChangeLength', laneChangeLength, ...
 	'SteeringAmplitudeDegrees', steeringAmplitudeDegrees, ...
 	'PathLength', pathLength);
@@ -338,7 +426,7 @@ function [finalShift, stateHistory] = fcn_INTERNAL_laneChangeShift(amplitudeDegr
 % before and after) and returns the sideways (Y) position at the end.
 % fcn_VD_steeringFillTestCase case 1 is the single-period sine.
 steeringInputsVsTime = fcn_VD_steeringFillTestCase(1, {amplitudeDegrees, sinePeriod, sineStartTime}, simulationTimes, -1);
-stateHistory = fcn_VD_kinematicBicycleModelRK4([0 0 0], deltaT, timeInterval, ...
+stateHistory = fcn_VD_kinematicBicycleRK4([0 0 0], deltaT, timeInterval, ...
 	steeringInputsVsTime, kinematicParameters, -1);
 finalShift = stateHistory(end,2);
 end % Ends fcn_INTERNAL_laneChangeShift

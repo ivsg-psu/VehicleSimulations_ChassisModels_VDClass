@@ -9,6 +9,13 @@
 % - In script_test_fcn_VD_fillStandardReferencePath
 %   % * First write (W019, D006, D007). Each section makes its own
 %   %   inputs, so it passes when run alone.
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_fillStandardReferencePath
+%   % * The eased corner (D037): DEMO 10004, TEST 20006 (shape, tightest
+%   %   radius, curvature growing steadily), TEST 20007 (easement as long
+%   %   as allowed: all spiral), fail condition for a too-long easement;
+%   %   TEST 20001 now lists three paths.
 
 % TO-DO:
 %
@@ -103,6 +110,30 @@ end
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
+%% DEMO case: the eased corner, next to the plain one
+figNum = 10004;
+titleString = sprintf('DEMO case: the eased intersection corner');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+fcn_VD_fillStandardReferencePath('intersectionCorner', FigNum=figNum);
+[referencePath, pathInfo] = fcn_VD_fillStandardReferencePath('intersectionCornerEased', FigNum=figNum);
+
+% Check variable types and sizes
+assert(isnumeric(referencePath));
+assert(isstruct(pathInfo));
+assert(size(referencePath,2)==2);
+
+% Check variable values
+assert(isequal(referencePath(1,:), [0 0]));
+assert(pathInfo.CornerRadius==7);
+assert(pathInfo.EasementLength==7);
+assert(pathInfo.U==6);
+assert(isnan(pathInfo.LaneChangeLength));
+
+% Make sure plot opened up
+assert(isequal(get(gcf,'Number'),figNum));
+
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -129,7 +160,7 @@ titleString = sprintf('TEST case: the list of path names');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 [~, ~, allPathNames] = fcn_VD_fillStandardReferencePath('laneChange');
-assert(isequal(allPathNames, {'laneChange','intersectionCorner'}));
+assert(isequal(allPathNames, {'laneChange','intersectionCorner','intersectionCornerEased'}));
 
 %% TEST case: every path has no gap over the spacing and no repeated point
 figNum = 20002;
@@ -224,6 +255,66 @@ assert(isequal(pathDefault, pathWithRadius));
 pathDefault = fcn_VD_fillStandardReferencePath('intersectionCorner');
 pathWithLength = fcn_VD_fillStandardReferencePath('intersectionCorner', LaneChangeLength=30);
 assert(isequal(pathDefault, pathWithLength));
+pathWithEasement = fcn_VD_fillStandardReferencePath('intersectionCorner', EasementLength=3);
+assert(isequal(pathDefault, pathWithEasement));
+
+%% TEST case: eased corner shape (right turn, tightest radius, steady curvature)
+figNum = 20006;
+titleString = sprintf('TEST case: eased corner shape');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+for cornerRadius = [7 10]
+	for easementLength = [3 7]
+		[referencePath, pathInfo] = fcn_VD_fillStandardReferencePath('intersectionCornerEased', ...
+			CornerRadius=cornerRadius, EasementLength=easementLength);
+		X = referencePath(:,1);
+		Y = referencePath(:,2);
+		gaps = sqrt(sum(diff(referencePath).^2, 2));
+
+		% Straight and flat approach
+		assert(all(Y(X<=50)==0));
+		% Heading +X at the start, -Y at the end: a 90-degree right turn
+		headings = unwrap(atan2(diff(Y), diff(X)));
+		assert(abs(headings(1)) < 1E-12);
+		assert(abs(headings(end) + pi/2) < 1E-9);
+		% Exit straight: 50 m along -Y at one X
+		exitPart = Y <= Y(end) + 50 + 1E-9;
+		assert(max(abs(X(exitPart) - X(end))) < 1E-9);
+
+		% Curvature from one gap to the next (heading change / distance)
+		curvatures = -diff(headings) ./ ((gaps(1:end-1) + gaps(2:end))/2);
+		% Never tighter than CornerRadius (within 1%), and reaching it
+		assert(max(curvatures) <= 1.01/cornerRadius);
+		assert(max(curvatures) >= 0.99/cornerRadius);
+		assert(all(curvatures >= -1E-9));
+		% Grows steadily: no jump bigger than the spiral's own slope allows
+		curvatureSlope = (1/cornerRadius)/easementLength;   % 1/m per m
+		assert(max(abs(diff(curvatures))) <= 2*curvatureSlope*max(gaps) + 1E-9);
+
+		% Length: two straights, two spirals and the arc (chords a bit shorter)
+		trueLength = 100 + pi/2*cornerRadius + easementLength;
+		assert(pathInfo.PathLength <= trueLength + 1E-9);
+		assert(pathInfo.PathLength >  trueLength - 0.01);
+		assert(pathInfo.EasementLength==easementLength);
+	end
+end
+
+% The plain corner, by contrast, jumps to full curvature in one gap
+referencePath = fcn_VD_fillStandardReferencePath('intersectionCorner');
+headings = unwrap(atan2(diff(referencePath(:,2)), diff(referencePath(:,1))));
+headingChanges = abs(diff(headings));
+iFirstChange = find(headingChanges > 1E-12, 1, 'first');
+assert(headingChanges(iFirstChange) > 0.3*max(headingChanges));
+
+%% TEST case: an easement as long as allowed makes an all-spiral bend
+figNum = 20007;
+titleString = sprintf('TEST case: all-spiral eased corner');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+[referencePath, pathInfo] = fcn_VD_fillStandardReferencePath('intersectionCornerEased', EasementLength=pi/2*7);
+headings = unwrap(atan2(diff(referencePath(:,2)), diff(referencePath(:,1))));
+assert(abs(headings(end) + pi/2) < 1E-9);
+assert(abs(pathInfo.PathLength - (100 + pi*7)) < 0.01);
 
 
 %% Fast Mode Tests
@@ -322,6 +413,9 @@ if 1==0
 
 	% A radius that is not positive errors
 	fcn_VD_fillStandardReferencePath('intersectionCorner', CornerRadius=0);
+
+	% An easement longer than pi/2*CornerRadius errors (no room for it)
+	fcn_VD_fillStandardReferencePath('intersectionCornerEased', EasementLength=20);
 end
 
 

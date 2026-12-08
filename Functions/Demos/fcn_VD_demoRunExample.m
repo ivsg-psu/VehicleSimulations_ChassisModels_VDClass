@@ -1,0 +1,394 @@
+function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
+%% fcn_VD_demoRunExample
+% The list of VDClass demos, and how to run one: the menu in
+% script_demo_VD.m is built from this list (W033, D029, D071, D072).
+% Every demo is a script, script_demo_VD_<topic>.m. Running an example
+% first prints its title, about how long it takes, what it shows, and the
+% few lines that run it (any setup, then the script's name), so they can
+% be copied and pasted; then it runs those lines in the base workspace,
+% so the results are there afterward. The script's own code is never
+% printed: open it with edit <script name> (Sean, 2026-12-05 23:45).
+% A demo that is not built yet prints that it is coming and runs nothing.
+%
+% FORMAT:
+%
+%      [examples, echoText] = fcn_VD_demoRunExample(exampleName, (Name=Value...))
+%
+% INPUTS:
+%
+%      exampleName: one of
+%           'examples'    return the list of examples (for building a menu)
+%           'last'        print the last example's commands again
+%           <a Name>      print and run that example (names: call with
+%                         'examples' and look at the Name field)
+%
+%      (OPTIONAL INPUTS, Name=Value)
+%
+%      Run: true (default) prints the example, then runs its commands;
+%      false only prints them.
+%
+%      FigNum: if -1, skips input checks and printing (fast mode). The
+%      demos make their own figures; this function draws none. Default [].
+%
+% OUTPUTS:
+%
+%      examples: the list, one element per example, with fields
+%           Name        short name, used to run it
+%           Group       "newUsers" or "programmers" (D029)
+%           Title       one line for the menu
+%           Description what it shows, in a few sentences
+%           RunTime     about how long it takes, as text for the menu
+%           Setup       cell column of lines run before the script ({} if
+%                       none), for example a flag the script reads
+%           Script      the demo script's name ('' if not built)
+%           Commands    Setup, then the script's name: the lines it runs
+%           IsBuilt     false: the menu says "coming", nothing runs
+%           IsInteractive  true: it asks questions in the Command Window
+%                       (so code tests print it but do not run it)
+%
+%      echoText: the text printed for the example ('' for 'examples').
+%
+% DEPENDENCIES:
+%
+%      (none; the demos themselves call the library)
+%
+% EXAMPLES:
+%
+%      examples = fcn_VD_demoRunExample('examples');
+%      fcn_VD_demoRunExample('lastChance');
+%      fcn_VD_demoRunExample('lowFrictionPatch', Run=false);   % print only
+%
+%     See the script: script_test_fcn_VD_demoRunExample
+%     for a full test suite.
+%
+% This function was written on 2026_12_05 by S. Brennan, drafted with Claude
+% Questions or comments? sbrennan@psu.edu
+
+% REVISION HISTORY:
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * First write (W033 round 1, D071, D072; the CarMesh3D pattern)
+%   % * The vehicle-parameters example works on a temporary copy, so no
+%   %   demo writes over Data/vehicleParameters_2013ToyotaPriusFour.mat
+%   % * The "last chance" example (W042, D059), the same calls as step 8
+%   %   of script_demo_VD_maneuverEnvelopes
+%   % * Every demo is now a script: fields Setup, Script and RunTime; the
+%   %   echo shows only the setup lines and the script's name, never pages
+%   %   of code (Sean, 2026-12-05 23:45). lastChance and vehicleParameters
+%   %   moved into script_demo_VD_lastChance and
+%   %   script_demo_VD_vehicleParameters. New: workflowClosedLoop (built),
+%   %   steeringControllersSearch (the same demo, searching again).
+%
+% 2026_12_06 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * modelLadder built (script_demo_VD_modelLadder)
+%   % * workflowOpenLoop built (script_demo_VD_workflowOpenLoop)
+%   % * rk4VsSimulink built (script_demo_VD_rk4VsSimulink)
+%   % * maneuvers built (script_demo_VD_maneuvers)
+%   % * tires built (script_demo_VD_tires)
+%   % * assessment built (script_demo_VD_assessment)
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * Menu items 4 and 5 are now Workflow 3a and 3b (D073):
+%   %   trackOneSetting (script_demo_VD_trackOneSetting) and tuneLookAhead
+%   %   (script_demo_VD_tuneLookAhead). They replace steeringControllers
+%   %   and steeringControllersSearch; script_demo_VD_steeringControllers
+%   %   stays in the repo, off the menu
+
+% TO-DO:
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu
+% - Build the demos marked "coming", one at a time (D071)
+
+arguments
+	exampleName {mustBeTextScalar}
+	options.Run (1,1) logical = true
+	options.FigNum = []
+end
+
+%% Debugging and Input checks
+flag_max_speed = isequal(options.FigNum,-1);
+if flag_max_speed
+	flag_do_debug = 0;
+	flag_check_inputs = 0;
+else
+	% Check to see if we are externally setting debug mode to be "on"
+	flag_do_debug = 0;
+	flag_check_inputs = 1;
+	MATLABFLAG_VD_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_VD_FLAG_CHECK_INPUTS");
+	MATLABFLAG_VD_FLAG_DO_DEBUG = getenv("MATLABFLAG_VD_FLAG_DO_DEBUG");
+	if ~isempty(MATLABFLAG_VD_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_VD_FLAG_DO_DEBUG)
+		flag_do_debug = str2double(MATLABFLAG_VD_FLAG_DO_DEBUG);
+		flag_check_inputs = str2double(MATLABFLAG_VD_FLAG_CHECK_INPUTS);
+	end
+end
+
+if flag_do_debug
+	st = dbstack; %#ok<*UNRCH>
+	fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
+end
+
+exampleName = char(exampleName);
+examples = fcn_INTERNAL_examples;
+
+if flag_check_inputs
+	knownNames = [{examples.Name}, {'examples', 'last'}];
+	if ~any(strcmp(exampleName, knownNames))
+		error('fcn_VD_demoRunExample:unknownExample', ...
+			'Unknown example "%s". Known: %s', exampleName, strjoin(knownNames, ', '));
+	end
+end
+
+flag_do_plots = 0; %#ok<NASGU> (the demos draw their own figures)
+
+%% Main code starts here
+% The last example's text is kept between calls, for 'last'
+persistent lastEchoText
+if isempty(lastEchoText)
+	lastEchoText = '';
+end
+
+echoText = '';
+switch exampleName
+	case 'examples'
+		% Only the list is wanted
+	case 'last'
+		echoText = lastEchoText;
+		if ~flag_max_speed && ~isempty(echoText)
+			fprintf(1, '%s', echoText);
+		end
+	otherwise
+		thisExample = examples(strcmp({examples.Name}, exampleName));
+		echoText = fcn_INTERNAL_echoText(thisExample);
+		lastEchoText = echoText;
+		if ~flag_max_speed
+			fprintf(1, '%s', echoText);
+		end
+		if options.Run && thisExample.IsBuilt
+			% In the base workspace, as if typed there: the results stay
+			evalin('base', strjoin(thisExample.Commands, newline));
+		end
+end
+
+if flag_do_debug
+	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
+end
+
+end % Ends main function
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_examples
+function examples = fcn_INTERNAL_examples
+% ---- EDIT HERE: the demos (D029: new users first) ----
+% One block per demo. Script is the demo script's name; Setup holds any
+% lines run before it (keep it to a line or two: this is what users copy).
+% A demo not built yet has Script = '' and the menu shows it as "coming".
+% RunTime is what the menu shows: re-time a demo after changing it.
+% Everything runs in the base workspace, from the repo's root folder.
+examples = struct('Name', {}, 'Group', {}, 'Title', {}, 'Description', {}, 'RunTime', {}, ...
+	'Setup', {}, 'Script', {}, 'Commands', {}, 'IsBuilt', {}, 'IsInteractive', {});
+
+% ---- For new users ----
+examples(end+1).Name = 'modelLadder';
+examples(end).Group = "newUsers";
+examples(end).Title = 'Models from simple to detailed: the same steering into point mass, kinematic bicycle, st2dof';
+examples(end).Description = ['The same open-loop steering and speed go into three models of growing detail ' ...
+	'(D030), one at a time, on one figure: the point mass and the kinematic bicycle lie on top of each other; ' ...
+	'st2dof, whose tires must slip, turns later and less.'];
+examples(end).RunTime = 'about 10 s';
+examples(end).Script = 'script_demo_VD_modelLadder';
+
+examples(end+1).Name = 'workflowOpenLoop';
+examples(end).Group = "newUsers";
+examples(end).Title = 'Workflow 1 of 3: drive st2dof open loop (steering given in advance)';
+examples(end).Description = ['The steering for a lane change is planned in advance (on the kinematic bicycle); ' ...
+	'st2dof gets exactly that steering, with nothing watching where it goes, and lands about a meter short of ' ...
+	'the new lane''s center. One figure fills in step by step.'];
+examples(end).RunTime = 'about 10 s';
+examples(end).Script = 'script_demo_VD_workflowOpenLoop';
+
+examples(end+1).Name = 'workflowClosedLoop';
+examples(end).Group = "newUsers";
+examples(end).Title = 'Workflow 2 of 3: drive st2dof closed loop (a driver follows a path)';
+examples(end).Description = ['A reference path goes to a driver (a look-ahead steering controller), the driver ' ...
+	'steers st2dof, and the vehicle''s position goes back to the driver each step; the lateral error and the ' ...
+	'steering are assessed. One figure fills in step by step.'];
+examples(end).RunTime = 'about 10 s';
+examples(end).Script = 'script_demo_VD_workflowClosedLoop';
+
+examples(end+1).Name = 'trackOneSetting';
+examples(end).Group = "newUsers";
+examples(end).Title = 'Workflow 3a: one controller setting drives a sharp lane change, animated and scored';
+examples(end).Description = ['A look-ahead steering controller drives dt7dof through a 45 m lane change at 25 m/s ' ...
+	'(speed held). The run is animated, then reduced to two numbers, peak lateral error and peak steering ' ...
+	'rate: one dot on the trade-off plane (D073, W054).'];
+examples(end).RunTime = 'about 30 s';
+examples(end).Script = 'script_demo_VD_trackOneSetting';
+
+examples(end+1).Name = 'tuneLookAhead';
+examples(end).Group = "newUsers";
+examples(end).Title = 'Workflow 3b: tune the look-ahead controller: the trade-off plane and its Pareto front';
+examples(end).Description = ['The run of Workflow 3a, repeated for 65 settings of look-ahead and gain (the search ' ...
+	'runs live). Each run is a dot on the trade-off plane, the limits are shaded zones, and the Pareto front ' ...
+	'shows the best settings (D078, W055).'];
+examples(end).RunTime = 'about 1 min';
+examples(end).Script = 'script_demo_VD_tuneLookAhead';
+
+examples(end+1).Name = 'rk4VsSimulink';
+examples(end).Group = "newUsers";
+examples(end).Title = 'The same st2dof run by RK4 in MATLAB and by Simulink, and their difference';
+examples(end).Description = ['One maneuver, the same st2dof model run by RK4 in MATLAB and by Simulink: they agree ' ...
+	'to round-off, while a coarser time step changes the answer far more. One figure fills in step by step. ' ...
+	'Needs Simulink.'];
+examples(end).RunTime = 'about 20 s';
+examples(end).Script = 'script_demo_VD_rk4VsSimulink';
+
+% ---- For programmers: one per group ----
+examples(end+1).Name = 'vehicleParameters';
+examples(end).Group = "programmers";
+examples(end).Title = 'Vehicle parameters: view and edit them in a menu (fcn_VD_getStudentVehicle), on a COPY';
+examples(end).Description = ['Opens the vehicle-parameter menu on a temporary copy of the Prius file, in the ' ...
+	'computer''s temporary folder, so the file in Data is never changed. To edit your own vehicle, ' ...
+	'give the function your own file instead of the copy.'];
+examples(end).RunTime = 'waits for your answers';
+examples(end).Script = 'script_demo_VD_vehicleParameters';
+examples(end).IsInteractive = true;
+
+examples(end+1).Name = 'maneuvers';
+examples(end).Group = "programmers";
+examples(end).Title = 'Maneuvers: the standard reference paths and steering test cases';
+examples(end).Description = ['Every standard reference path (for a driver, closed loop) and steering test case ' ...
+	'(given in advance, open loop), each drawn and labeled with the one call that makes it.'];
+examples(end).RunTime = 'about 10 s';
+examples(end).Script = 'script_demo_VD_maneuvers';
+
+examples(end+1).Name = 'tires';
+examples(end).Group = "programmers";
+examples(end).Title = 'Tires: the tire models side by side on the same slips and loads';
+examples(end).Description = ['The same slip angles into the linear tire (st2dof) and the brush tire (st5dof, ' ...
+	'dt7dof), dry and wet; braking while turning on the friction circle; and the slip angle where the linear ' ...
+	'tire stops being right. One figure fills in step by step.'];
+examples(end).RunTime = 'about 5 s';
+examples(end).Script = 'script_demo_VD_tires';
+
+examples(end+1).Name = 'brakeAndSwerve';
+examples(end).Group = "programmers";
+examples(end).Title = 'Chassis: braking and swerving with st5dof and dt7dof';
+examples(end).Description = ['Brush-tire parameters, stopping distance against brake torque, an open-loop swerve, ' ...
+	'a closed-loop lane change while braking, and split-mu braking with friction set per wheel.'];
+examples(end).RunTime = 'about 15 s';
+examples(end).Script = 'script_demo_VD_brakeAndSwerve';
+
+examples(end+1).Name = 'assessment';
+examples(end).Group = "programmers";
+examples(end).Title = 'Assessment: lateral error, arrival-time error, steering limits, pass/fail windows';
+examples(end).Description = ['One closed-loop run (the one from Workflow 2) judged by six tests: lateral error ' ...
+	'(whole run, a strict limit, and settled at the end), arrival-time error, steering angle and rate, each with ' ...
+	'its own call; then all of them in one call to fcn_VD_driverAssessment, and how close each came to its limit.'];
+examples(end).RunTime = 'about 5 s';
+examples(end).Script = 'script_demo_VD_assessment';
+
+examples(end+1).Name = 'plotting';
+examples(end).Group = "programmers";
+examples(end).Title = 'Plotting: the plotting tools on one saved run';
+examples(end).Description = 'Each plotting function, on the same results.';
+examples(end).Script = '';
+
+examples(end+1).Name = 'lowFrictionPatch';
+examples(end).Group = "programmers";
+examples(end).Title = 'Environment: driving over low-friction patches';
+examples(end).Description = ['Roads whose friction changes from place to place: braking across an ice patch, ' ...
+	'a lane change over a slippery patch, and split-mu braking with and without a driver steering. ' ...
+	'The friction under each wheel is looked up every step.'];
+examples(end).RunTime = 'about 15 s';
+examples(end).Script = 'script_demo_VD_lowFrictionPatch';
+
+examples(end+1).Name = 'maneuverEnvelopes';
+examples(end).Group = "programmers";
+examples(end).Title = 'Real-time tools: maneuver envelopes and the point of no return';
+examples(end).Description = ['What can this vehicle do from here, and what can it no longer avoid? Turning ' ...
+	'capability, steering primitives, one solver call for thousands of maneuvers, the envelope, placing it by a ' ...
+	'transform, an obstacle seen from the vehicle, and the point of no return.'];
+examples(end).RunTime = 'about 10 s';
+examples(end).Script = 'script_demo_VD_maneuverEnvelopes';
+
+examples(end+1).Name = 'lastChance';
+examples(end).Group = "programmers";
+examples(end).Title = 'Real-time tools: the last chance to avoid an obstacle in the lane, at every speed';
+examples(end).Description = ['Driving straight at a 10 in cube in the lane: how close can it get before nothing ' ...
+	'the driver does will miss it? The gap from the front bumper at the point of no return, for braking only, ' ...
+	'steering only and either, on a dry and a wet road (W042, D059).'];
+examples(end).RunTime = 'about 5 s';
+examples(end).Script = 'script_demo_VD_lastChance';
+% ---- end of EDIT HERE ----
+
+% Filled in from the above: the lines each demo runs, and whether it is built
+for ith_example = 1:numel(examples)
+	thisSetup = examples(ith_example).Setup;
+	if isempty(thisSetup)
+		thisSetup = {};
+	end
+	examples(ith_example).Setup = reshape(thisSetup, [], 1);
+	examples(ith_example).IsBuilt = ~isempty(examples(ith_example).Script);
+	if examples(ith_example).IsBuilt
+		examples(ith_example).Commands = [examples(ith_example).Setup; {[examples(ith_example).Script ';']}];
+	else
+		examples(ith_example).Commands = {};
+		examples(ith_example).RunTime = 'coming';
+	end
+	if isempty(examples(ith_example).IsInteractive)
+		examples(ith_example).IsInteractive = false;
+	end
+end
+end % Ends fcn_INTERNAL_examples
+
+%% fcn_INTERNAL_echoText
+function echoText = fcn_INTERNAL_echoText(thisExample)
+% The text printed before an example runs: title, time, what it shows,
+% and the few lines that run it; never the script's own code
+rule = repmat('=', 1, 78);
+lines = {'', rule, sprintf('%% %s (%s)', thisExample.Title, thisExample.RunTime)};
+lines = [lines, strcat({'% '}, fcn_INTERNAL_wrap(thisExample.Description, 74))];
+if thisExample.IsBuilt
+	lines = [lines, {'% ----- To run it again, copy and paste: -----'}, ...
+		reshape(thisExample.Commands, 1, []), ...
+		{sprintf('%% ----- To read or change it: edit %s -----', thisExample.Script)}, {rule, ''}];
+else
+	lines = [lines, {'% (coming: this demo is not built yet; nothing runs)'}, {rule, ''}];
+end
+echoText = sprintf('%s\n', lines{:});
+end % Ends fcn_INTERNAL_echoText
+
+%% fcn_INTERNAL_wrap
+function lines = fcn_INTERNAL_wrap(text, width)
+% Splits text into lines of at most width characters, at spaces
+words = strsplit(char(text), ' ');
+lines = {};
+thisLine = '';
+for ith_word = 1:numel(words)
+	if isempty(thisLine)
+		thisLine = words{ith_word};
+	elseif numel(thisLine) + 1 + numel(words{ith_word}) <= width
+		thisLine = [thisLine ' ' words{ith_word}]; %#ok<AGROW>
+	else
+		lines{end+1} = thisLine; %#ok<AGROW>
+		thisLine = words{ith_word};
+	end
+end
+if ~isempty(thisLine)
+	lines{end+1} = thisLine;
+end
+end % Ends fcn_INTERNAL_wrap

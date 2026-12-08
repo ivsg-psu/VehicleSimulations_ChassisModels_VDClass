@@ -23,7 +23,7 @@ function [steeringAngle, lateralOffset, lookAheadPoint, headingError] = fcn_VD_s
 %
 % The controller is a PURE function: the same inputs always give the same
 % output, with no memory between calls. (The old dt7dof controller,
-% fcn_VD_lookAheadLatController, kept a hidden "persistent" lag, so its
+% fcn_VD_dt7dofLookAheadLatController, kept a hidden "persistent" lag, so its
 % output depended on how often it was called.) A controller that needs
 % memory must say so by adding a state to the vehicle simulation.
 %
@@ -103,6 +103,10 @@ function [steeringAngle, lateralOffset, lookAheadPoint, headingError] = fcn_VD_s
 %   %   (same steering as before for the same SteeringGain). (W059)
 %   % * New fourth output headingError (vehicle minus path heading, at
 %   %   the CG's projection onto the path). (W059)
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_steeringLookAheadController
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 %

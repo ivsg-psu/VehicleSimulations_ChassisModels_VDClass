@@ -9,6 +9,11 @@
 %   % * Each section makes its own inputs, so it passes when run alone
 %   %   (fcn_DebugTools_testRepoForRelease runs sections one at a
 %   %   time). VDCore W065.
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_simulateRungeKutta
+%   % * TEST 20004, 20005 and three fail conditions for MultipleRuns
+%   %   (K runs at once, D044)
 
 % TO-DO:
 %
@@ -154,6 +159,49 @@ assert(isequal(size(stateHistoryNew), size(stateTrajectoryOld)));
 assert(max(abs(stateHistoryNew - stateTrajectoryOld),[],'all') < 1E-12);
 assert(max(abs(stateTrajectoryModel - stateTrajectoryOld),[],'all') < 1E-12);
 
+%% TEST case: K runs at once equal K single runs (MultipleRuns, D044)
+figNum = 20004;
+titleString = sprintf('TEST case: K runs at once equal K single runs');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% A forced, damped oscillator: x'' = -x - 0.3 x' + u, with a different
+% starting state AND a different input history for every run. The
+% derivative is written once for all columns (u is K x 1, one row per run).
+oscillator = @(t,y,u) [y(2,:); -y(1,:) - 0.3*y(2,:) + u(:,1)'];
+simulationTimes = [0; cumsum(0.01 + 0.02*rand(RandStream('mt19937ar','Seed',2),150,1))];   % uneven steps
+Nruns = 7;
+randomStream = RandStream('mt19937ar','Seed',3);
+initialStatesAll = randn(randomStream, 2, Nruns);
+inputsAll = reshape(sin(simulationTimes*(1:Nruns)), numel(simulationTimes), 1, Nruns);   % N x 1 x K
+stateHistoryAll = fcn_VD_simulateRungeKutta(oscillator, initialStatesAll, simulationTimes, Inputs=inputsAll, MultipleRuns=true);
+assert(isequal(size(stateHistoryAll), [numel(simulationTimes) 2 Nruns]));
+worstDifference = 0;
+for ith_run = 1:Nruns
+	stateHistoryOne = fcn_VD_simulateRungeKutta(oscillator, initialStatesAll(:,ith_run), simulationTimes, Inputs=inputsAll(:,:,ith_run));
+	worstDifference = max(worstDifference, max(abs(stateHistoryAll(:,:,ith_run) - stateHistoryOne), [], 'all'));
+end
+fprintf(1,'   largest difference, %d runs at once vs one at a time: %.2g\n', Nruns, worstDifference);
+assert(worstDifference < 1E-12);
+
+%% TEST case: shared inputs, and K = 1 gives the old answer
+figNum = 20005;
+titleString = sprintf('TEST case: MultipleRuns with shared inputs, and with K = 1');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+oscillator = @(t,y,u) [y(2,:); -y(1,:) - 0.3*y(2,:) + u(1)];
+simulationTimes = (0:0.02:3)';
+sharedInputs = cos(simulationTimes);                       % N x 1, the same for every run
+initialStatesAll = [1 0 -2; 0 1 0.5];
+stateHistoryAll = fcn_VD_simulateRungeKutta(oscillator, initialStatesAll, simulationTimes, Inputs=sharedInputs, MultipleRuns=true);
+for ith_run = 1:3
+	stateHistoryOne = fcn_VD_simulateRungeKutta(oscillator, initialStatesAll(:,ith_run), simulationTimes, Inputs=sharedInputs);
+	assert(max(abs(stateHistoryAll(:,:,ith_run) - stateHistoryOne), [], 'all') < 1E-12);
+end
+% One run with MultipleRuns: N x n x 1, which is N x n, the same numbers
+stateHistoryK1 = fcn_VD_simulateRungeKutta(oscillator, [1; 0], simulationTimes, Inputs=sharedInputs, MultipleRuns=true);
+stateHistoryOld = fcn_VD_simulateRungeKutta(oscillator, [1; 0], simulationTimes, Inputs=sharedInputs);
+assert(isequal(stateHistoryK1, stateHistoryOld));
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______        _     __  __           _        _______        _
@@ -253,7 +301,8 @@ assert(~any(figHandles==figNum));
 % error identifier checked, so the script still finishes.
 fprintf(1,'Fail conditions\n');
 
-% States as a row (README C3 wants a column)
+% States as a row (README C3 wants a column); still an error unless
+% MultipleRuns=true is asked for
 fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y, [1 2], (0:0.1:1)'), ...
 	'fcn_VD_simulateRungeKutta:statesNotColumn');
 
@@ -271,6 +320,18 @@ fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y, 1, (0:0.1:
 
 % Derivative that returns a row
 fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y', [1; 2], (0:0.1:1)'), ...
+	'fcn_VD_simulateRungeKutta:derivativeSize');
+
+% Several runs' inputs (pages) without MultipleRuns
+fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y, 1, (0:0.1:1)', Inputs=zeros(11,1,3)), ...
+	'fcn_VD_simulateRungeKutta:inputsPages');
+
+% One page of inputs per run, but the wrong number of pages
+fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y, [1 2], (0:0.1:1)', Inputs=zeros(11,1,3), MultipleRuns=true), ...
+	'fcn_VD_simulateRungeKutta:inputsPages');
+
+% Many runs, but a derivative that returns only one column
+fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y(:,1), [1 2 3], (0:0.1:1)', MultipleRuns=true), ...
 	'fcn_VD_simulateRungeKutta:derivativeSize');
 
 % Not a function handle

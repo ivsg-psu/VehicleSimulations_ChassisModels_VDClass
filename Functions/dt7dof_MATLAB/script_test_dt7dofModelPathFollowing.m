@@ -12,6 +12,10 @@
 % 2025_12_29 by Sean Brennan, sbrennan@psu.edu
 % - Updated header formatting and comments
 % - Updated tab stops
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Calls fcn_VD_setSimulinkFileFolders before sim, so Simulink's working
+%   files (.slxc, slprj) go to a scratch folder, not the repository (W035)
 
 
 % TO-DO:
@@ -123,6 +127,7 @@ N_timeSteps = floor(TotalTime/deltaT)+1; % This is the number of time steps we s
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Run the simulation in SIMULINK
+fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
 sim('mdl_VD_dt7dofModelPathFollowing.slx', TotalTime);
 
 %% Plot the results

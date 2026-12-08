@@ -14,13 +14,17 @@
 %   % * Real cases (VDClass W001): Newton's laws by hand, flat road with
 %   %   no forces, bank and grade, wheel spin-up, steered front force,
 %   %   bad inputs.
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofForceEquation
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 %
 % 2026_12_03 by Sean Brennan, sbrennan@psu.edu
 % - The function reads an OLD-style vehicle structure (fields m, Izz, a,
 %   b, Re, Iw) and a road structure (bank_angle, grade); the cases below
-%   build them by hand (W006, W017). Note: fcn_VD_stLateralDynamics names
+%   build them by hand (W006, W017). Note: fcn_VD_st5dofLateralDynamics names
 %   the yaw inertia Iz, this function Izz.
 % - No FigNum (old positional form): FAST cases wait for W007.
 
@@ -63,7 +67,7 @@ assert(isnumeric(acceleration));
 assert(isequal(size(acceleration), [5 1]));
 
 % Check variable values, by hand
-bodyForces = fcn_VD_stWheel2BodyCoordinates(wheelForces, steeringAngles);
+bodyForces = fcn_VD_st5dofWheel2BodyCoordinates(wheelForces, steeringAngles);
 assert(abs(acceleration(1) - sum(bodyForces(:,1))/1500) < 1E-12);
 assert(abs(acceleration(2) - sum(bodyForces(:,2))/1500) < 1E-12);
 assert(abs(acceleration(3) - (1.2*bodyForces(1,2) - 1.4*bodyForces(2,2))/2500) < 1E-12);

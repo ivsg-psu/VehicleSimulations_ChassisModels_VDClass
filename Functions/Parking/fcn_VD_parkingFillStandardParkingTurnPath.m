@@ -59,6 +59,10 @@ function [standardParkingTurnPath, tDistancesEachAngle, uDistancesEachAngle] = .
 % 2026_10_30 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_VD_parkingFillStandardParkingTurnPath
 %   % * Used fcn_VD_parkingCalcEntry+ArcExitPaths as starter
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_parkingFillStandardParkingTurnPath
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 % - 2026_10_30 by Sean Brennan, sbrennan@psu.edu
@@ -174,7 +178,7 @@ else
 	
 	figure(figNum);clf;
 	[standardParkingTurnPath, ~, ~] = ...
-		fcn_VD_kinematicBicycleModelRK4(initialStates, deltaT, ...
+		fcn_VD_kinematicBicycleRK4(initialStates, deltaT, ...
 		timeInterval, inputsVsTime, vehicleParameters, (figNum));
 
 	% Call a function to convert the standard path into t- and u-distances

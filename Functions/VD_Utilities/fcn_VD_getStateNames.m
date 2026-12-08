@@ -49,6 +49,10 @@ function [stateNames, stateUnits, stateDescriptions] = fcn_VD_getStateNames(mode
 % - In fcn_VD_getStateNames
 %   % * First write (VDCore W030): one home for every model's state order,
 %   %   read from each model's code (not only its header).
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_getStateNames
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 %
@@ -94,11 +98,11 @@ flag_do_plots = ~isempty(options.FigNum) && ~flag_max_speed;
 % Each entry: {name, units, description}. Where each order was read:
 %   st2dof:   fcn_VD_st2dofDerivatives, fcn_VD_st2dofStatesToStruct (U is an input)
 %   st5dof:   fcn_VD_st5dofModel lines 258-262 (wheels [Front; Rear])
-%   dt7dof:   fcn_VD_dt7dofModel lines 102-106, fcn_VD_7dofStateEquation
+%   dt7dof:   fcn_VD_dt7dofModel lines 102-106, fcn_VD_dt7dofStateEquation
 %             (wheels [FL; FR; RL; RR])
 %   kinematicPointMass, kinematicBicycle, body2Global: their derivative
 %             functions, [X; Y; Phi]
-%   firstOrderEngine: fcn_VD_derivativesFirstOrderEngineModel, [omegaMotor]
+%   firstOrderEngine: fcn_VD_FirstOrderEngineModelDerivatives, [omegaMotor]
 pose = {
 	'X',   'm',   'global X position of the CG'
 	'Y',   'm',   'global Y position of the CG'

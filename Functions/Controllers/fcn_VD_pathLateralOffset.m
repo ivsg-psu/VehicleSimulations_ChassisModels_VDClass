@@ -69,6 +69,10 @@ function [lateralOffset, closestPoint, pathHeading, segmentIndex] = fcn_VD_pathL
 %   % * Sign flipped to README C2 (Sean, 2026-12-02 10:15): the offset is
 %   %   the point's, relative to the path, positive when the point is left
 %   %   of the path (it was the path's, relative to the point). (W059)
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_pathLateralOffset
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 %

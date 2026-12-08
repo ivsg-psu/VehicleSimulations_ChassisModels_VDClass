@@ -11,6 +11,10 @@
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_convertTrajectoryToRelativeTransform
 %   % * GPU timing part runs only when canUseGPU() is true (W062)
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_convertTrajectoryToRelativeTransform
+%   % * Calls functions by their new names (W043, D066)
 
 %
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
@@ -73,7 +77,7 @@ parameters.L = 2.5; % wheelbase in meters
 
 % Calculate the trajectory
 [stateTrajectory, ~, ~] = ...
-fcn_VD_kinematicBicycleModelRK4(initialStates, deltaT, ...
+fcn_VD_kinematicBicycleRK4(initialStates, deltaT, ...
 timeInterval, inputsVsTime, parameters, (-1));
 
 % Call the function
@@ -117,7 +121,7 @@ Niterations = 10;
 tic;
 for ith_test = 1:Niterations
     [stateTrajectory, ~, ~] = ...
-        fcn_VD_kinematicBicycleModelRK4(initialStates, deltaT, ...
+        fcn_VD_kinematicBicycleRK4(initialStates, deltaT, ...
         timeInterval, inputsVsTime, parameters, (-1));
 end
 slow_method = toc;
@@ -211,7 +215,7 @@ parameters.L = 2.5; % wheelbase in meters
 
 % Calculate the trajectory
 [stateTrajectory, ~, ~] = ...
-fcn_VD_kinematicBicycleModelRK4(initialStates, deltaT, ...
+fcn_VD_kinematicBicycleRK4(initialStates, deltaT, ...
 timeInterval, inputsVsTime, parameters, (-1));
 
 % Call the function
@@ -260,7 +264,7 @@ parameters.L = 2.5; % wheelbase in meters
 
 % Calculate the trajectory
 [stateTrajectory, ~, ~] = ...
-fcn_VD_kinematicBicycleModelRK4(initialStates, deltaT, ...
+fcn_VD_kinematicBicycleRK4(initialStates, deltaT, ...
 timeInterval, inputsVsTime, parameters, (-1));
 
 
@@ -343,7 +347,7 @@ parameters.L = 2.5; % wheelbase in meters
 
 % Calculate the trajectory
 [stateTrajectory, ~, ~] = ...
-fcn_VD_kinematicBicycleModelRK4(initialStates, deltaT, ...
+fcn_VD_kinematicBicycleRK4(initialStates, deltaT, ...
 timeInterval, inputsVsTime, parameters, (-1));
 
 % Call the function
@@ -403,7 +407,7 @@ parameters.L = 2.5; % wheelbase in meters
 
 % Calculate the trajectory
 [stateTrajectory, ~, ~] = ...
-fcn_VD_kinematicBicycleModelRK4(initialStates, deltaT, ...
+fcn_VD_kinematicBicycleRK4(initialStates, deltaT, ...
 timeInterval, inputsVsTime, parameters, (-1));
 
 % Call the function
@@ -464,7 +468,7 @@ parameters.L = 2.5; % wheelbase in meters
 
 % Calculate the trajectory
 [stateTrajectory, ~, ~] = ...
-fcn_VD_kinematicBicycleModelRK4(initialStates, deltaT, ...
+fcn_VD_kinematicBicycleRK4(initialStates, deltaT, ...
 timeInterval, inputsVsTime, parameters, (-1));
 
 Niterations = 10;

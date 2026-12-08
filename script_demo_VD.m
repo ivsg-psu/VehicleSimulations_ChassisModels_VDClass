@@ -524,6 +524,50 @@
 % - Claude starter kit added (CLAUDE.md, .claude/, Documents/Claude/)
 %
 % (new release)
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Simulink's working files (.slxc cache files, slprj build folders) now
+%   % go to a scratch folder outside the repository (W035, D034):
+%   % * fcn_VD_setSimulinkFileFolders (Functions/VD_Utilities), with its
+%   %   test script, points Simulink's cache and code generation folders
+%   %   to VDClass_SimulinkCache in the computer's temporary folder.
+%   % * Called right after the installer below, and before every run in
+%   %   the Simulink wrappers (st2dof, kinematic point mass, kinematic
+%   %   bicycle, first-order engine, st2dof closed loop), the Simulink
+%   %   test scripts that call sim directly, and the two MATLAB vs
+%   %   Simulink comparison scripts.
+% - README: "How a simulation works", with the two signal-flow diagrams
+%   % (Images/), and a design note for the demo menu
+%   % (Documents/Documentation_VDClass_DemoFlow.md).
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD
+%   % * Calls functions by their new names (W043, D066)
+%   % * Opens with a menu of demos (W033 round 1, D029, D071, D072; the
+%   %   % CarMesh3D pattern): new-user demos first, then one per group for
+%   %   % programmers. The list lives in Functions/Demos/
+%   %   % fcn_VD_demoRunExample (EDIT HERE block), which prints each demo's
+%   %   % commands and then runs them. Demos not built yet say "coming".
+%   % * The vehicle-parameter demo (fcn_VD_getStudentVehicle) now works on a
+%   %   % temporary copy: before, it saved over
+%   %   % Data/vehicleParameters_2013ToyotaPriusFour.mat
+%   % * New menu entry: the last chance to avoid an obstacle (W042, D059)
+%   % * Menu, after Sean's try (2026-12-05 23:45): every option calls one
+%   %   % script and prints only the line or two that run it (again after
+%   %   % the demo, so it is not scrolled away); each option says about
+%   %   % how long it takes; options that run come before "coming" ones;
+%   %   % new: the closed-loop workflow, and the controller search as its
+%   %   % own (slow) option
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD
+%   % * Menu items 4 and 5 are now Workflow 3a (script_demo_VD_trackOneSetting:
+%   %   % one setting on a sharp lane change, dt7dof at a held 25 m/s,
+%   %   % animated and scored) and 3b (script_demo_VD_tuneLookAhead: the
+%   %   % trade-off plane and its Pareto front, the search run live), told
+%   %   % in assertion-evidence style (D073 to D081). The old controller
+%   %   % demo, script_demo_VD_steeringControllers, is off the menu
+%   % * Images/tuneLookAheadController.gif, for the README
 
 % TO-DO:
 % 2026_11_12 by Sean Brennan, sbrennan@psu.edu
@@ -694,6 +738,16 @@ end
 
 %%%% END OF STANDARD INSTALLER CODE %%%%%%%%%
 
+%% Where Simulink writes its working files (EDIT HERE)
+% Running a Simulink model makes cache files (<model>.slxc) and build
+% folders (slprj). By default Simulink writes them in the current folder,
+% which here is the repository. This sends them to a scratch folder
+% instead, VDClass_SimulinkCache in the computer's temporary folder, for
+% the rest of this MATLAB session. To use another folder, add
+% Folder='<full path>' to the call. Simulink.fileGenControl('reset') puts
+% back the user's own Simulink settings.
+fcn_VD_setSimulinkFileFolders(FigNum=1);
+
 
 %% Check if repo is ready for release
 % Slow: runs every test script in the repo. Use before a release only.
@@ -718,62 +772,68 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 disp('Welcome to the demo code for the Vehicle Dynamics (VD) class library!')
+disp('NEW USERS: start with the first options. The PROGRAMMERS options show each group of tools in depth.')
 
-
-%% Vehicle Parameter Entry
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% __      __  _     _      _
-% \ \    / / | |   (_)    | |
-%  \ \  / /__| |__  _  ___| | ___
-%   \ \/ / _ \ '_ \| |/ __| |/ _ \
-%    \  /  __/ | | | | (__| |  __/
-%  ___\/ \___|_| |_|_|\___|_|\___|     _
-% |  __ \                             | |
-% | |__) |_ _ _ __ __ _ _ __ ___   ___| |_ ___ _ __
-% |  ___/ _` | '__/ _` | '_ ` _ \ / _ \ __/ _ \ '__|
-% | |  | (_| | | | (_| | | | | | |  __/ ||  __/ |
-% |_|___\__,_|_|_ \__,_|_| |_| |_|\___|\__\___|_|
-% |  ____|     | |
-% | |__   _ __ | |_ _ __ _   _
-% |  __| | '_ \| __| '__| | | |
-% | |____| | | | |_| |  | |_| |
-% |______|_| |_|\__|_|   \__, |
-%                         __/ |
-%                        |___/
-% See https://patorjk.com/software/taag/#p=display&f=Big&t=Vehicle%0AParameter+%0AEntry&x=none&v=4&h=4&w=80&we=false
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-%% fcn_VD_getStudentVehicle
-figNum = 10003;
-titleString = sprintf('fcn_VD_getStudentVehicle loads vehicle parameters with an optional menu system');
-fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); close(figNum);
-
-% Set input arguments
+%% The vehicle every demo uses
+% The professor's vehicle, loaded without its menu (-1: just load). The
+% demos load it again themselves; this copy is here to look at.
 vehicleParametersFile = fullfile(pwd,'Data','vehicleParameters_2013ToyotaPriusFour.mat');
+vehicleParameters = fcn_VD_getStudentVehicle(vehicleParametersFile, -1);
+% See also: https://github.com/ivsg-psu/VehicleSimulations_ParameterSets_AveragePassengerVehicleChassisParameters
 
-%%%%%%%%%%
-% Call the function
-% Set figNum to anything but -1 to enter menu
-figNum = 22;
-vehicleParameters = fcn_VD_getStudentVehicle((vehicleParametersFile), (figNum));
+%% The demo menu
+% A menu, in the Command Window, of what can be demonstrated (W033, D029):
+% type an option's number and press Enter. Each option says about how
+% long it takes. Each demo is a script: the menu prints the line or two
+% that run it, so they can be copied and pasted, then runs them here, so
+% their results are in this workspace afterward. Options marked
+% "(coming)" are planned and run nothing yet; they are listed after the
+% ones that run. q leaves the menu; s clears
+% the "shown" marks. The menu remembers which demos were shown in
+% Data/answersSoFar_VD_demo.mat (git-ignored).
+% The list of demos lives in one place: the EDIT HERE block of
+% Functions/Demos/fcn_VD_demoRunExample.m.
+% EDIT HERE: false skips the menu (for example, to only install)
+flagShowDemoMenu = true;
 
-% sgtitle(titleString, 'Interpreter','none');
+if flagShowDemoMenu
+	demoExamples = fcn_VD_demoRunExample('examples');
+	% Demos that run come first, in list order; the "coming" ones after them
+	demoExamples = [demoExamples([demoExamples.IsBuilt]) demoExamples(~[demoExamples.IsBuilt])];
+	clear demoMenu
+	for ith_example = 1:numel(demoExamples)
+		if demoExamples(ith_example).Group == "newUsers"
+			groupText = 'NEW USERS';
+		else
+			groupText = 'PROGRAMMERS';
+		end
+		demoMenu(ith_example).MenuChar = sprintf('%.0f', ith_example); %#ok<SAGROW>
+		demoMenu(ith_example).Text = sprintf('%s: %s (%s)', groupText, demoExamples(ith_example).Title, ...
+			demoExamples(ith_example).RunTime);
+		% (runs the demo, prints its few lines again, since the demo's own
+		% output scrolls them away, marks it shown, and waits before the
+		% menu returns; the menu passes this text through sprintf, so it
+		% holds no % or \)
+		demoMenu(ith_example).FunctionSubmission = sprintf(['fcn_VD_demoRunExample(''%s''); fcn_VD_demoRunExample(''last''); ' ...
+			'answers{%.0f} = ''shown''; disp(''The lines that ran this demo are printed just above. Press any key to return to the menu.''); pause;'], ...
+			demoExamples(ith_example).Name, ith_example);
+	end
+	demoMenu(end+1).MenuChar = 's';
+	demoMenu(end).Text = 'Start over: clear the "shown" marks';
+	demoMenu(end).FunctionSubmission = 'answers = cell(size(answers));';
+	demoMenu(end+1).MenuChar = 'q';
+	demoMenu(end).Text = 'Quit the menu (the lines that ran the last demo are printed again)';
+	demoMenu(end).FunctionSubmission = 'flag_exitMain = 1;';
+	[demoMenu.AnswerDefault] = deal(' ');
+	[demoMenu.FunctionMore] = deal('');
+	[demoMenu.isAllowableMenuOption] = deal(true);
+	[demoMenu.AssignmentString] = deal('VD_demo');
 
-% Check variable types
-assert(isstruct(vehicleParameters));
+	fcn_DebugTools_menuManageSelections(demoMenu);
 
-% Check variable sizes
-assert(isequal(size(vehicleParameters),[1 1]));
-
-% Check variable values
-% Too many to check
-
-% % Make sure plot opened up
-% assert(isequal(get(gcf,'Number'),figNum));
-
-
-% See also: https://github.com/ivsg-psu/VehicleSimulations_ParameterSets_AveragePassengerVehicleChassisParameters 
+	% Leaving the menu: the last demo's commands again, to copy
+	fcn_VD_demoRunExample('last');
+end
 
 
 %% Functions follow

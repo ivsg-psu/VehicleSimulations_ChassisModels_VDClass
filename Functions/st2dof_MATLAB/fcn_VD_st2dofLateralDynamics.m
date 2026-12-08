@@ -1,11 +1,11 @@
 function dXdt = fcn_VD_st2dofLateralDynamics(X, U, lateralForces, vehicleParameters, varargin)
-%% fcn_VD_stLateralDynamics
+%% fcn_VD_st2dofLateralDynamics
 %   This function calculates lateral acceleration and yaw acceleration for
 %   the 2DOF single-track "bicycle" model.
 %
 % FORMAT:
 %
-%   dXdt = fcn_VD_stLateralDynamics(X, U, lateralForces, vehicleParameters, (figNum))
+%   dXdt = fcn_VD_st2dofLateralDynamics(X, U, lateralForces, vehicleParameters, (figNum))
 %
 %   dXdt ~ [Vdot; rdot]
 %
@@ -65,6 +65,10 @@ function dXdt = fcn_VD_st2dofLateralDynamics(X, U, lateralForces, vehicleParamet
 %   % * Renamed function
 %   % * Used to be called fcn_VD_stLateralDynamics
 %   % * Changed inputs and outputs to be column vectors, not row vectors
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofLateralDynamics
+%   % * Calls functions by their new names (W043, D066)
 
 % TO-DO:
 % - 2026_11_10 by Sean Brennan, sbrennan@psu.edu

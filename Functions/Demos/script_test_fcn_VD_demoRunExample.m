@@ -1,0 +1,397 @@
+% script_test_fcn_VD_demoRunExample.m
+% tests fcn_VD_demoRunExample: the list of demos the menu in
+% script_demo_VD.m is built from; printing an example's commands; running
+% them in the base workspace; demos not built yet run nothing (W033, D071,
+% D072).
+%
+% Run it from the repo's root folder: the demos load files from Data.
+
+% REVISION HISTORY:
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * First write (W033 round 1)
+%   % * Every demo is a script; the echo is short; new tests for the
+%   %   closed-loop workflow demo and the controller demo's saved results
+%
+% 2026_12_06 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * Tests for the built demos (20008 to 20013), including tires (20012)
+%   %   and assessment (20013)
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * Workflow 3a and 3b (20014, 20015) replace the old controller demo's
+%   %   saved-search test (20007), now off the menu
+
+% TO-DO:
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu
+% - (none)
+
+%% Set up the workspace
+close all
+
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% DEMO case: the list of demos, as the menu shows it
+figNum = 10001;
+titleString = sprintf('DEMO case: the list of demos, as the menu shows it');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+examples = fcn_VD_demoRunExample('examples');
+for ith_example = 1:numel(examples)
+	if examples(ith_example).IsBuilt
+		builtText = '';
+	else
+		builtText = ' (coming)';
+	end
+	fprintf(1, '   %2d  %-12s %-20s %s%s\n', ith_example, examples(ith_example).Group, ...
+		examples(ith_example).Name, examples(ith_example).Title, builtText);
+end
+assert(isstruct(examples) && numel(examples) >= 1);
+
+%% Code tests start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____          _        _______        _
+%  / ____|        | |      |__   __|      | |
+% | |     ___   __| | ___     | | ___  ___| |_ ___
+% | |    / _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | |___| (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+%  \_____\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% TEST case: every demo has a unique name, a group, a title and a description
+figNum = 20001;
+titleString = sprintf('TEST case: every demo has a unique name, a group, a title and a description');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+examples = fcn_VD_demoRunExample('examples');
+names = {examples.Name};
+assert(numel(unique(names)) == numel(names));
+assert(~any(ismember(names, {'examples', 'last'})));   % the reserved words
+for ith_example = 1:numel(examples)
+	thisExample = examples(ith_example);
+	assert(any(thisExample.Group == ["newUsers" "programmers"]));
+	assert(~isempty(thisExample.Title) && ~isempty(thisExample.Description));
+	assert(islogical(thisExample.IsBuilt) && islogical(thisExample.IsInteractive));
+	assert(~isempty(thisExample.RunTime));   % the menu shows it
+	% Built: runs its setup, then its script; not built: runs nothing
+	assert(thisExample.IsBuilt == ~isempty(thisExample.Commands));
+	if thisExample.IsBuilt
+		% Every demo is one script, which exists; at most two setup lines,
+		% so what users copy stays short (Sean, 2026-12-05 23:45)
+		assert(startsWith(thisExample.Script, 'script_demo_VD_'));
+		assert(isfile([thisExample.Script '.m']), 'Missing script: %s', thisExample.Script);
+		assert(numel(thisExample.Commands) <= 3);
+		assert(strcmp(thisExample.Commands{end}, [thisExample.Script ';']));
+	end
+end
+% New users first (D029)
+groupOrder = double([examples.Group] == "programmers");
+assert(issorted(groupOrder));
+% The demos that exist are on the list and built
+for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
+		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters"]
+	assert(examples(strcmp(names, builtName)).IsBuilt);
+end
+
+%% TEST case: no demo writes to the committed vehicle file
+figNum = 20002;
+titleString = sprintf('TEST case: no demo writes to the committed vehicle file');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The vehicle-parameter demo opens its menu on a copy in tempdir, and the
+% copy is what it hands to fcn_VD_getStudentVehicle (which saves its file)
+thisExample = examples(strcmp(names, 'vehicleParameters'));
+allCommands = fileread([thisExample.Script '.m']);
+assert(thisExample.IsInteractive);
+assert(contains(allCommands, 'tempdir') && contains(allCommands, 'copyfile'));
+assert(contains(allCommands, 'fcn_VD_getStudentVehicle(demoVehicleFile'));
+% No demo script saves anything, except the controller demo's save switch,
+% which is off unless someone turns it on (for the repo owner)
+for ith_example = find([examples.IsBuilt])
+	scriptText = fileread([examples(ith_example).Script '.m']);
+	assert(~contains(scriptText, 'save(') || contains(scriptText, 'if flag_saveThisRun'), ...
+		'Demo %s saves a file', examples(ith_example).Name);
+	assert(~any(contains(examples(ith_example).Setup, 'flag_saveTuning')));
+end
+
+%% TEST case: printing only shows the commands and runs nothing
+figNum = 20003;
+titleString = sprintf('TEST case: printing only shows the commands and runs nothing');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'clear gapEither');
+[~, echoText] = fcn_VD_demoRunExample('lastChance', Run=false);
+assert(contains(echoText, 'script_demo_VD_lastChance;'));
+assert(contains(echoText, examples(strcmp(names, 'lastChance')).Title));
+assert(contains(echoText, examples(strcmp(names, 'lastChance')).RunTime));
+assert(~evalin('base', 'exist(''gapEither'', ''var'')'));
+% Short: the script's own code is not printed (Sean, 2026-12-05 23:45)
+assert(~contains(echoText, 'fcn_VD_maneuverEnvelopesPointOfNoReturn'));
+assert(numel(strfind(echoText, newline)) < 15);
+
+% 'last' gives the same text again
+[~, lastText] = fcn_VD_demoRunExample('last');
+assert(isequal(lastText, echoText));
+
+% (No demo on the list has a setup line since 2026-12-07; test 20001
+% still checks that the script's name is the last line run.)
+
+%% TEST case: a demo not built yet says so and runs nothing
+figNum = 20004;
+titleString = sprintf('TEST case: a demo not built yet says so and runs nothing');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+notBuilt = examples(~[examples.IsBuilt]);
+assert(~isempty(notBuilt));
+[~, echoText] = fcn_VD_demoRunExample(notBuilt(1).Name);
+assert(contains(echoText, 'coming'));
+
+%% TEST case: the last-chance demo runs by itself and gives step 8's numbers
+figNum = 20005;
+titleString = sprintf('TEST case: the last-chance demo runs by itself (W042)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_VD_demoRunExample('lastChance');
+gapEither = evalin('base', 'gapEither');
+gapBraking = evalin('base', 'gapBraking');
+gapSteering = evalin('base', 'gapSteering');
+assert(isequal(size(gapEither), [2 18]));
+assert(all(isfinite(gapEither), 'all'));
+% The last chance is the closer of the two ways out
+assert(max(abs(gapEither - min(gapBraking, gapSteering)), [], 'all') < 1E-9);
+% Wet needs more room than dry at every speed
+assert(all(gapEither(2,:) >= gapEither(1,:) - 1E-9));
+close(1);
+
+%% TEST case: the closed-loop workflow demo runs and passes its assessment
+figNum = 20006;
+titleString = sprintf('TEST case: the closed-loop workflow demo runs and passes its assessment');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');   % no waiting between its steps
+fcn_VD_demoRunExample('workflowClosedLoop');
+evalin('base', 'clear demoPauseSeconds');
+errorSummary = evalin('base', 'errorSummary');
+assert(evalin('base', 'flagPassAll'));
+assert(errorSummary.MaxAbs > 0.05 && errorSummary.MaxAbs < 1);   % it tracks, not perfectly
+% One figure only, the one the story is told on
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close(1);
+
+%% TEST case: the model ladder: point mass = kinematic bicycle; st2dof turns less
+figNum = 20008;
+titleString = sprintf('TEST case: the model-ladder demo runs; its first two rungs agree');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('modelLadder');
+evalin('base', 'clear demoPauseSeconds');
+assert(evalin('base', 'gapKinematic') < 1E-9);                 % rungs 1 and 2 are the same model
+assert(abs(evalin('base', 'endGap')) > 1);                     % st2dof ends well apart at 20 m/s
+assert(abs(evalin('base', 'endGapLow')) < 0.1);                % and nearly together at 5 m/s
+assert(evalin('base', 'peakSt2dof') < evalin('base', 'peakKinematic'));
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close(1);
+
+%% TEST case: the open-loop workflow: the plan lands short and stays there
+figNum = 20009;
+titleString = sprintf('TEST case: the open-loop workflow demo runs; st2dof lands off the plan');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('workflowOpenLoop');
+evalin('base', 'clear demoPauseSeconds');
+% The plan itself is the reference path: the kinematic bicycle under the
+% planned steering ends exactly one lane over
+replayKinematic = evalin('base', ['fcn_VD_kinematicBicycleRK4([0 0 0], deltaT, [0 endTime], plannedSteering, ' ...
+	'struct(''U'', speed, ''L'', vehicleParameters.DistancesWheelbase), -1);']);
+assert(abs(replayKinematic(end,2) - evalin('base', 'laneWidth')) < 0.01);
+% st2dof lands short, in the new lane, and is not corrected
+offsetAtEndOfChange = evalin('base', 'offsetAtEndOfChange');
+assert(offsetAtEndOfChange < -0.5 && offsetAtEndOfChange > -evalin('base', 'laneWidth')/2);
+assert(abs(evalin('base', 'offsetAtEnd') - offsetAtEndOfChange) < 0.05);
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close(1);
+
+%% TEST case: RK4 and Simulink agree; the coarse step does not
+figNum = 20010;
+titleString = sprintf('TEST case: the RK4-vs-Simulink demo runs; the two tools agree');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('rk4VsSimulink');
+evalin('base', 'clear demoPauseSeconds');
+assert(evalin('base', 'maxDifferenceSimulink') < 1E-6);     % as in script_test_fcn_VD_st2dofSimulink
+assert(evalin('base', 'maxDifferenceCoarse') > 1E-3);        % the coarse step really differs
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close(1);
+bdclose('all');
+
+%% TEST case: the maneuvers demo draws every standard path and test case
+figNum = 20011;
+titleString = sprintf('TEST case: the maneuvers demo draws every standard path and steering case');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('maneuvers');
+evalin('base', 'clear demoPauseSeconds');
+[~, ~, allPathNamesHere] = fcn_VD_fillStandardReferencePath('laneChange', FigNum=-1);
+[~, allCaseNamesHere] = fcn_VD_fillStandardTestCase('zero', FigNum=-1);
+% One line per path and per case, each labeled with its call
+pathLines = findobj(evalin('base', 'pathAxes'), 'Type', 'line');
+steeringLines = findobj(evalin('base', 'steeringAxes'), 'Type', 'line');
+assert(numel(pathLines) == numel(allPathNamesHere));
+assert(numel(steeringLines) == numel(allCaseNamesHere));
+assert(all(startsWith({pathLines.DisplayName}, 'fcn_VD_fillStandardReferencePath(')));
+assert(all(startsWith({steeringLines.DisplayName}, 'fcn_VD_fillStandardTestCase(')));
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close(1);
+
+%% TEST case: the tires demo: same slope, brush saturates at friction x load
+figNum = 20012;
+titleString = sprintf('TEST case: the tires demo runs; the brush tire levels off at friction x load');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('tires');
+evalin('base', 'clear demoPauseSeconds');
+frontAxleLoadHere = evalin('base', 'frontAxleLoad');
+frictionsHere = evalin('base', 'frictionCoefficients');
+anglesHere = evalin('base', 'slipAnglesDegrees');
+linearHere = evalin('base', 'linearForces');
+brushHere = evalin('base', 'brushForces');
+% The peak of each brush curve is friction x load (within 1 percent)
+assert(all(abs(max(abs(brushHere), [], 1) - frictionsHere*frontAxleLoadHere) < 0.01*frontAxleLoadHere));
+% At small slip angles the two models agree (same cornering stiffness).
+% The brush force is the linear force times (1 - Psi + Psi^2/3), Psi =
+% Ca tan(alpha)/(3 mu Fz): about 0.6 percent low at 0.1 deg, 3 at 0.5 deg
+smallAngles = abs(anglesHere) <= 0.1;
+assert(max(abs(brushHere(smallAngles,1) - linearHere(smallAngles))) < 0.01*max(abs(linearHere(smallAngles))));
+% Positive slip angle gives negative lateral force in both (README C2)
+assert(all(sign(brushHere(anglesHere > 0, 1)) == -1) && all(sign(linearHere(anglesHere > 0)) == -1));
+% Braking while turning: never outside the friction circle; lateral force falls
+combinedHere = evalin('base', 'combinedForces');
+assert(all(vecnorm(combinedHere, 2, 2) <= frictionsHere(1)*frontAxleLoadHere*(1 + 1E-9)));
+assert(abs(combinedHere(end,2)) < abs(combinedHere(1,2)));
+% The 10 percent angle is inside the sweep and below the dry saturation angle
+tenPercentHere = evalin('base', 'tenPercentAngleDegrees');
+assert(tenPercentHere > 0 && tenPercentHere < evalin('base', 'saturationAnglesDegrees(1)'));
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close(1);
+
+%% TEST case: the assessment demo: one call gives what the single calls gave
+figNum = 20013;
+titleString = sprintf('TEST case: the assessment demo runs; fcn_VD_driverAssessment agrees with the single calls');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('assessment');
+evalin('base', 'clear demoPauseSeconds');
+testResultsHere = evalin('base', 'testResults');
+singlePasses = evalin('base', '[flagPassLateral flagPassTight flagPassSettled flagPassArrival flagPassAngle flagPassRate]');
+singleMaxima = evalin('base', '[maxLateral NaN maxSettled maxArrival maxAngle maxRate]');
+assert(numel(testResultsHere) == 6);
+assert(isequal([testResultsHere.FlagPass], singlePasses));
+judgedMaxima = [testResultsHere.MaxAbsValue];
+compared = ~isnan(singleMaxima);
+assert(max(abs(judgedMaxima(compared) - singleMaxima(compared))) < 1E-9);
+% The strict test fails on purpose, the others pass, so the run fails
+assert(isequal(singlePasses, [true false true true true true]));
+assert(~evalin('base', 'flagPassAll'));
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close(1);
+
+%% TEST case: Workflow 3a: one setting tracks the lane change at a held speed
+figNum = 20014;
+titleString = sprintf('TEST case: the one-setting demo runs; the speed holds; error and rate are inside the limits');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('trackOneSetting');
+evalin('base', 'clear demoPauseSeconds');
+peakErrorA = evalin('base', 'peakError');
+peakRateA = evalin('base', 'peakRate');
+speedRangeA = evalin('base', 'speedRange');
+assert(peakErrorA > 0.2 && peakErrorA < 1);         % tracks, not perfectly, inside the 1 m limit
+assert(peakRateA > 1 && peakRateA < 30);            % inside the 30 deg/s limit
+assert(speedRangeA(1) > 24.5 && speedRangeA(2) < 25.5);   % the drive torque holds 25 m/s
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close(1);
+
+%% TEST case: Workflow 3b: the search, its front, and 3a's setting on it
+figNum = 20015;
+titleString = sprintf('TEST case: the tuning demo runs; 3a''s run is one of its dots; the front passes');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+startTime = tic;
+fcn_VD_demoRunExample('tuneLookAhead');
+fprintf(1, '   tuneLookAhead took %.0f s\n', toc(startTime));
+evalin('base', 'clear demoPauseSeconds');
+searchTimesB = evalin('base', 'searchTimes');
+searchGainsB = evalin('base', 'searchGains');
+peakErrorsB = evalin('base', 'peakErrors');
+peakRatesB = evalin('base', 'peakRates');
+assert(numel(peakErrorsB) == 65);
+assert(evalin('base', 'numPassing') >= 10);
+assert(numel(evalin('base', 'passingFront')) >= 5);
+% Workflow 3a's setting is a dot of 3b's grid, with the same two numbers
+[~, settingA] = min(abs(searchTimesB - 0.75) + abs(log10(searchGainsB) + 1.25));
+assert(abs(peakErrorsB(settingA) - peakErrorA) < 1E-6);
+assert(abs(peakRatesB(settingA) - peakRateA) < 1E-6);
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+
+% (The other demo scripts are not run here; each is run as a whole in the
+% full test run, and test 20001 checks that every demo's script exists.)
+
+%% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% FAST mode: FigNum=-1 gives the same list and the same text, printed nowhere
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
+assert(isequal(fcn_VD_demoRunExample('examples'), fcn_VD_demoRunExample('examples', FigNum=-1)));
+[~, slowText] = fcn_VD_demoRunExample('maneuvers', Run=false);
+[~, fastText] = fcn_VD_demoRunExample('maneuvers', Run=false, FigNum=-1);
+assert(isequal(slowText, fastText));
+
+%% BUG cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  ____  _    _  _____
+% |  _ \| |  | |/ ____|
+% | |_) | |  | | |  __    ___ __ _ ___  ___  ___
+% |  _ <| |  | | | |_ |  / __/ _` / __|/ _ \/ __|
+% | |_) | |__| | |__| | | (_| (_| \__ \  __/\__ \
+% |____/ \____/ \_____|  \___\__,_|___/\___||___/
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% (none)
+
+%% Fail conditions
+if 1==0
+	%% An unknown demo
+	fcn_VD_demoRunExample('noSuchDemo');
+	%% Not text
+	fcn_VD_demoRunExample(3);
+end
+
+%% Functions follow

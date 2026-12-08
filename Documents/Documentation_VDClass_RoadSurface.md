@@ -2,11 +2,11 @@
 
 *Words: the **road surface** is the ground the tires stand on. A **lookup** takes a tire's map position and returns the ground under it: its **height** (z), its **surface normal** (the unit vector pointing straight out of the ground), and its **friction coefficient** (μ). A **surface type** is one way of describing the ground (flat, a plane, a bump, a grid of measured heights, ...).*
 
-**Status:** DESIGN. Drafted by Claude 2026-12-03 12:10 for W030 (VDC-W071, request `from_VDCore_2026-12-03_b.md` §2; Sean's ASIDE 2026-12-03 10:32; D026). Nothing built yet.
+**Status:** DESIGN; the friction part (flat ground, `constant` and `stRegions` friction, the standard roads of section 4.1, the friction colors of section 4.2) BUILT 2026-12-05 14:08 under W048 (D067–D070); not yet reviewed by Sean. Heights and normals: DESIGN (W030). Drafted by Claude 2026-12-03 12:10 for W030 (VDC-W071, request `from_VDCore_2026-12-03_b.md` §2; Sean's ASIDE 2026-12-03 10:32; D026).
 
 ## Review now
 
-- **(Claude to user)** Section 2 (the interface), section 4 (the first surface types), section 6 (code tests), and Q025 under "Open questions".
+- **(Claude to user)** Nothing new to review: section 2 and section 4 now hold Sean's 2026-12-05 decisions (friction boxes in station-transverse coordinates, lowest μ wins). Heights and normals (the other ground types) are unchanged and still wait for W030.
 
 ## 1. What it is for
 
@@ -29,7 +29,7 @@ allTypes    = fcn_VD_roadSurface('list')
 
 | | Size | Units | Meaning |
 |---|---|---|---|
-| `roadSurface` | struct | - | What the ground is. `roadSurface.Type` names the type (section 4); the other fields are that type's numbers. One structure is one input (README C7). |
+| `roadSurface` | struct | - | What the ground is. `roadSurface.Type` names the type (section 4); the other fields are that type's numbers. `roadSurface.ReferencePath` (`[X Y]`, M x 2) is the road's reference centerline, needed by anything described in station-transverse coordinates (README C9). `roadSurface.Friction` is the friction layer (section 4). One structure is one input (README C7). |
 | `tirePositionsXY` | N x 2 | m | Each tire's contact point, `[X Y]` in ENU (README C1: east, north; origin at the Test Track base station). One row per tire, FL RL RR FR for four tires (README C5). **Pure z**: the lookup reads the ground straight below each point and ignores the small sideways shift of a leaning tire (Sean, 10:32). |
 | `surfaceHeights` | N x 1 | m | Z of the ground at each point (ENU up). |
 | `surfaceNormals` | N x 3 | - | The unit normal `[nE nN nU]` at each point, pointing up out of the ground (nU > 0). Flat ground gives `[0 0 1]`. |
@@ -37,7 +37,8 @@ allTypes    = fcn_VD_roadSurface('list')
 
 - **The list of types lives in one place:** an EDIT HERE block in `fcn_VD_roadSurface` (name, required fields, description), as for the controllers (D015).
 - **The normal comes from the slope of the height**: n = [−∂z/∂X, −∂z/∂Y, 1] / ‖·‖. Analytic types use exact derivatives. Grid types use the derivative of their interpolant, so the normal matches the heights the same call returns.
-- **Friction is a separate layer of the same structure** (`roadSurface.Friction`, its own type: constant, regions, or grid). Any height shape can then be paired with any friction pattern: a split-μ patch on a banked road, for example. Q025 asks whether to keep this.
+- **Friction is a separate layer of the same structure** (`roadSurface.Friction`, its own type: constant, stRegions, or grid). Any height shape can then be paired with any friction pattern: a split-μ patch on a banked road, for example (Q025 A, D069).
+- **Friction follows the road, so it is described in station-transverse (st) coordinates** (D069, README C9): roads curve, but friction patches (a gravel shoulder, a wet lane) keep a constant transverse position, so a box `[sStart sEnd tLow tHigh]` bends with the road for free. Tires still arrive as XY; the lookup converts them with `fcn_Path_convertXY2St` (PathClass) and uses the real part of its answer: near a corner of the reference path the answer can be complex, its imaginary part measuring how far the bend pushes the point out of the box, and that small error is accepted (Sean, 2026-12-05 13:43).
 - **Grade and bank for today's models:** a helper, `fcn_VD_surfaceNormalToGradeBank(surfaceNormals, vehicleHeading)`, gives each tire's grade and bank in the vehicle's own axes. The existing `road_properties` code can then use the new lookup before the models are rebuilt (README B1).
 
 ## 3. What changes in the models (not part of the first build)
@@ -59,9 +60,42 @@ allTypes    = fcn_VD_roadSurface('list')
 | `tiles` (later) | a folder of grid tiles and an index | large maps (the Test Track), loading only the tiles near the vehicle; the "database call" of old, kept inside the lookup |
 
 Friction layer (`roadSurface.Friction.Type`):
-- `constant` (`Value`, default 0.9);
-- `regions` (polygons in `[X Y]`, each with its μ; points outside use `DefaultValue`): split-μ, ice patches, wet lanes;
-- `grid` (as for heights, `Method` 'nearest' or 'linear').
+- `constant` (`Value`, default dry pavement, `fcn_VD_roadFrictionCoefficient('dry')`, 0.75; D052);
+- `stRegions` (`Regions`: B x 5, one box per row, `[sStart sEnd tLow tHigh mu]` in meters along `roadSurface.ReferencePath`; `DefaultValue` for points in no box, default dry pavement as for `constant`): split-μ, ice patches, wet lanes, gravel shoulders. **Where boxes overlap, the lowest μ wins**, whatever the row order, so a setup mistake can only make the road worse, never better (D070). `-Inf`/`Inf` are allowed as box edges (a patch across the whole road). Points before the path's start or past its end get stations below 0 or beyond the path length and fall in a box only if the box reaches there.
+- `grid` (later; as for heights, `Method` 'nearest' or 'linear').
+
+### 4.1 Standard roads (`fcn_VD_fillStandardRoadSurface`)
+
+Named, ready-made roads, so a test setup is reused by name (D068). Every road is flat and every number below can be changed by Name=Value. The name is matched ignoring case, spaces, hyphens and underscores, and "μ" reads as "mu" ("Split-mu", "split mu", "splitMu" are one road; D068).
+
+Layout, from Sean's example (D069): the centerline is the double yellow; two lanes go the car's way to its right (left lane t = −`LaneWidth` to 0, right lane −2`LaneWidth` to −`LaneWidth`; `LaneWidth` 3.6576 m, 12 ft), then the shoulder (−3`LaneWidth` to −2`LaneWidth`). The default reference path is straight along +X at Y = 1.5`LaneWidth`, from X = −50 to 500 m, so a car at the origin heading +X is centered in the right lane (station = X + 50), and a lane change of one lane width to the left ends centered in the left lane.
+
+| Name | Friction | Used for |
+|---|---|---|
+| `dry` | constant, `HighFriction` (dry pavement, 0.75) | the default road |
+| `icePatch` | `LowFriction` (ice, 0.075) for stations `PatchStart` to `PatchStart + PatchLength` (90 to 110 m: 40 m ahead of a car at the origin), across the whole road | braking across a patch (W048 scene A) |
+| `lanePatch` | `LowFriction` (0.075) for stations 90 to 110 m, in the right lane only (the lane a lane change starts in) | lane change over a patch (W048 scene B) |
+| `splitMu` | `LowFriction` (0.075) for t ≥ `SplitAt` (default −1.5`LaneWidth`, the middle of the right lane: the car's left wheels on the low side), all stations | split-μ braking (W048 scene C) |
+| `gravelShoulder` | `ShoulderFriction` (0.5) for t from −3`LaneWidth` to −2`LaneWidth` (−36 to −24 ft), all stations | Sean's example (D069) |
+
+The list of names lives in one EDIT HERE block of `fcn_VD_fillStandardRoadSurface`. The default frictions are not repeated there: they come from the project's one table of surface frictions, `fcn_VD_roadFrictionCoefficient` (dry 0.75, ice 0.075; D052).
+
+### 4.2 Friction colors (`fcn_VD_roadFrictionColormap`)
+
+**(User to Claude)** Sean, 2026-12-05 14:03 (ASIDE): "for viewing road friction, it would be nice to have a colorbar that goes from dark grey to ice-blue, such that the colors make sense: pavement values (0.75 or so) are obviously grey. Wet road values (around 0.4 to 0.5) are obviously wet, and snow values (below 0.3) are obviously white mixed with blue, and ice values (0.1 or below) look "almost" pure white (almost meaning what? not pure white because it doesn't plot or show up in a legend well, but barely any blue in it at all)".
+
+**(Claude to user)** Built that way. One color is pinned at each surface's typical μ from `fcn_VD_roadFrictionCoefficient` (so the colors follow that table if it changes), and colors blend in a straight line between them:
+
+| μ | Surface | Color (RGB) | Looks like |
+|---|---|---|---|
+| 0 | – | 0.95 0.98 1.00 | almost white, the faintest blue |
+| 0.075 | ice | 0.89 0.94 1.00 | almost white, barely blue |
+| 0.25 | snow | 0.68 0.83 0.96 | white mixed with blue |
+| 0.45 | wet | 0.30 0.45 0.62 | dark, wet blue-grey |
+| 0.75 | dry | 0.40 0.40 0.42 | grey pavement |
+| 1 | – | 0.20 0.20 0.21 | dark grey |
+
+Lower μ is always lighter. `fcn_VD_roadSurface`'s plot uses it, with a colorbar whose ticks name the surfaces, and grey edges on its points so icy (almost white) points still show. The colors live in one EDIT HERE block of `fcn_VD_roadFrictionColormap`. Code tests: `script_test_fcn_VD_roadFrictionColormap` (each surface's color looks like it, ice is not pure white, lighter as μ falls, no jumps).
 
 ## 5. Lookup methods compared (request §2, step 2)
 
@@ -83,14 +117,15 @@ Checked by the script, not by a person:
 5. `grid` built by sampling a `plane` gives the plane's heights and normals back (exactly for 'linear').
 6. `step`: heights equal the low side before the ramp and the high side after it; the normal is `[0 0 1]` away from the ramp.
 7. `bump` and `sine`: peak height, length and period are right; the surface is flat outside the bump.
-8. Friction `regions`: a point inside each polygon gets that μ; a point outside gets the default; split-μ gives left and right tires different μ.
+8. Friction `stRegions`: a point inside each box gets that μ; a point outside gets the default; overlapping boxes give the lowest μ in either row order; split-μ gives left and right tires different μ; t is positive to the left of the path (README C9); on a bent (S-shaped) path a box follows the bend; a point just outside a corner of the path gets a real, finite μ.
 9. Points off a `grid`: a clear rule (default: the nearest edge value, with one warning per call), never NaN.
 10. N = 1, 4 and 1000 points (vectorized, no loop per point); fast mode gives the same answer; bad inputs give clear errors.
 11. `fcn_VD_surfaceNormalToGradeBank`: on a `plane`, it returns the plane's grade and bank for headings of 0, 90 and 180 deg.
 
 ## 7. Plan
 
-1. Sean reviews this note and answers Q025.
+1. Sean reviews this note and answers Q025. Done: Q025 A (D069).
+1a. First slice, W048 (2026-12-05): `fcn_VD_roadSurface` with `flat` ground and `constant` and `stRegions` friction; `fcn_VD_fillStandardRoadSurface` (section 4.1); an opt-in `RoadSurface` option in `fcn_VD_dt7dofRK4` and `fcn_VD_st5dofRK4` (D067) that looks up each wheel's μ every step; the demo `script_demo_VD_lowFrictionPatch.m`.
 2. `fcn_VD_roadSurface` (flat, plane, step, bump, sine, grid; constant and regions friction), `fcn_VD_fillStandardRoadSurface`, `fcn_VD_surfaceNormalToGradeBank`, and their test scripts.
 3. A demo: a car-sized set of four tire points driven over each standard road, with height, normal and μ plotted against station.
 4. Callers: fill dt7dof's friction input from the lookup (a small change in the callers, not in the model).
@@ -108,11 +143,13 @@ Key: see `Documentation_VDClass_template.md`.
 
 ### Question list
 
-**Q025 (Claude to user, 2026-12-03 12:10).** Should friction be a separate layer inside the same road structure (section 2)?
-- A *(Recommended)*: yes, `roadSurface.Friction` with its own type. Any shape pairs with any friction pattern, and one call returns height, normal and μ together, as the request asks.
-- B: friction comes from a separate lookup and function. Cleaner if friction maps will come from a different source (for example a live friction estimate), but two calls everywhere.
+(none)
 
 ## Change log
+
+- 2026-12-05 14:08, Claude: friction part BUILT (W048). Default frictions now come from `fcn_VD_roadFrictionCoefficient` (dry 0.75, ice 0.075; D052) instead of 0.9 and 0.1 (section 4, 4.1). New section 4.2, friction colors (Sean's ASIDE 14:03). Tests: `script_test_fcn_VD_roadSurface`, `script_test_fcn_VD_fillStandardRoadSurface`, `script_test_fcn_VD_roadFrictionColormap` pass hidden; full suite 114 pass / 13 fail, the same 13 as before W048.
+- 2026-12-05 13:45, Claude: friction part of the design updated from Sean's decisions D067–D070 (W048): friction boxes in station-transverse coordinates along `ReferencePath` (`stRegions`, replacing XY polygons), lowest μ wins where boxes overlap, real part of the XY-to-st conversion, standard roads (section 4.1), plan step 1a. README gained guideline C9 (st coordinates).
+  - Q025 (Claude to user, 2026-12-03 12:10): "Should friction be a separate layer inside the same road structure?" A (recommended): yes, `roadSurface.Friction` with its own type; B: a separate lookup. **Answer: A** (Sean 2026-12-05 13:34, "Q068 (A)", where Q068 A said it also answers Q025 A; D069).
 
 - 2026-12-03 12:10, Claude: first draft (W030, D026).
 
@@ -121,4 +158,6 @@ Key: see `Documentation_VDClass_template.md`.
 - Request `Documents/Claude/requests/from_VDCore_2026-12-03_b.md` §2 (Sean's words of 2026-12-02 and 17:45).
 - Sean's ASIDE in the VDClass chat, 2026-12-03 10:32 (recorded in `work_queue.md`, W030).
 - Existing code: `Functions/dt7dof_MATLAB/fcn_VD_dt7dofModel.m` (friction input), `fcn_VD_dtNormalForce.m` (`road_properties` grade and bank), `fcn_udpDB2V_receiveFriction` (the old database call).
-- README C1, C5, C7, B1; D015 (one list in one place, by name).
+- README C1, C5, C7, C9, B1; D015 (one list in one place, by name).
+- Sean in the VDClass chat, 2026-12-05 13:26, 13:27, 13:34, 13:41, 13:43 (D067–D070).
+- PathClass `Utilities/PathClass_v2026_06_01/Functions/fcn_Path_convertXY2St.m` (header: complex answers at vertices).

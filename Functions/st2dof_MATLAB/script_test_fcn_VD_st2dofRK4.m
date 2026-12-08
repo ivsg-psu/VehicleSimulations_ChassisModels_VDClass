@@ -17,6 +17,10 @@
 %   % * Renamed script to be consistent with single-track (bicycle) naming
 %   % * Used to be called script_test_fcn_VD_2DOFBicycleModelRK4
 %
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofRK4
+%   % * Calls functions by their new names (W043, D066)
 
 %
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
@@ -185,7 +189,7 @@ vehicleParameters.U = U;
 vehicleParameters.L = vehicleParameters.DistancesWheelbase;
 
 [stateTrajectory, t, steeringUsed] = ...
-fcn_VD_kinematicBicycleModelRK4(initialStates, deltaT, ...
+fcn_VD_kinematicBicycleRK4(initialStates, deltaT, ...
 timeInterval, inputsVsTime, vehicleParameters, (figNum)); %#ok<ASGLU>
 
 %% DEMO case: PRBS input

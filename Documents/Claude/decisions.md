@@ -190,3 +190,285 @@ Affects: `Images/VDClass_signalFlow_topLevel.svg`, README, W033.
 "Q034: A"
 Meaning: a helper `fcn_VD_setSimulinkFileFolders` (with its test) points Simulink's CacheFolder and CodeGenFolder (`Simulink.fileGenControl`) to `VDClass_SimulinkCache` in the Windows temp folder, made on first use, doing nothing if already set. Called from `script_demo_VD.m` settings (EDIT HERE), the Simulink wrappers, `fcn_VD_st2dofClosedLoopSimulink`, and the Simulink test scripts that call `sim` directly. `ToAddFromOld\` left alone.
 Affects: W035.
+
+## D035 · 2026-12-04 01:48 ET · Sean Brennan  ← Q035
+"Q035 (A)"
+Meaning: the old Simulink working files in the repo root (5 `.slxc` and `slprj\`, dated 2026-12-02, git-ignored) go to the Recycle Bin. Done 01:51 (Claude); a check found none left.
+Affects: W035.
+
+## D036 · 2026-12-04 01:50 ET · Sean Brennan  ← Q036, Q037
+"Q036 (A)" / "Q037 (C)"
+Meaning: the steering-controller tuning and selection demo follows Claude's 01:47 outline as written (maneuvers, driver, chassis, assessment with steering angle and rate limits, tuning, selection table and plot, make it yours), as a rewrite of `script_demo_VD_steeringControllers.m`. Its tuning step loads saved tuning results from a file, with an option to recompute them.
+Affects: W033.
+
+## D037 · 2026-12-04 02:27 ET · Sean Brennan  ← Q038
+"Q038 (A)"
+Meaning: a new standard path `'intersectionCornerEased'` in `fcn_VD_fillStandardReferencePath`: the same corner, but its curvature ramps up and down over 7 m clothoid easements (as on real roads), so a controller does not have to step the steering. The demo's scenarios use it; `'intersectionCorner'` is unchanged (HW1 and VDCore see no change). The 30 deg/s steering-rate test stays. (This entry was written at 02:27 but the edit failed unnoticed; added 02:44, after commit `06fa7ef`, whose message already lists D037.)
+Affects: W033, `fcn_VD_fillStandardReferencePath` and its test, `script_demo_VD_steeringControllers.m`.
+
+## D038 · 2026-12-04 02:42 ET · Sean Brennan  ← Q039
+"Q039 (A)"
+Meaning: the demo keeps the result that, under the 30 deg/s steering-rate limit, every controller's best setting is plain P, and teaches it: step 6 says why, and a new step 6b shows the same search without the steering tests, whose "winners" would need impossible steering. Lesson: the limits decide which controller is best. Both searches are saved in the demo's data file.
+Affects: W033, `script_demo_VD_steeringControllers.m`, `Data/steeringControllerTuning_st2dof.mat`.
+
+## D039 · 2026-12-04 03:37 ET · Sean Brennan  ← Q040 (answered with a reframing)
+"The goal of this repository is not to tune controllers or justify that one is better than the other. It's to show where and how they would interact within the simulation and how they would ingest factors affecting their decision making. My concern is not whether or not one controller does better than the other, but whether we are at a high level missing key variables interactions, and signal flows."
+"... if we know the proportional controller needs a certain level of smoothness, then that constraint must be passed upward in signal flow to the callers and originators of the signals. Otherwise, the system will break. these two-way signals are ones that we completely ignore in the current architecture. Other factors that we ignore include the computational speed metrics for each block, power demands related to the physical implementation of each system, which processes can be parallelized and which are forced to be serialized."
+"... the algorithms that are making those decisions need to have a common and agreed upon physical representation of the vehicle behavior that is simple to implement, consistent across subsystems and interfaces, explainable, and tied to physical properties of the vehicle. It is these physical factors that we are trying to capture now."
+"To summarize, the goal of this library is to set up just the lowest level of vehicle simulation, a level that allows rapid prediction of vehicle motion, and a clarity and ease of access into this model that it facilitates other analysis later."
+Meaning: demos show where blocks connect and what each consumes and produces, not which controller wins. Ranking parts of D036 (selection table) and D038 (step 6b) are superseded; Q040 closed. Claude does a meta-analysis of missing signals, two-way constraints and block metadata (reply 2026-12-04, after 03:37).
+Affects: W033, the signal-flow diagrams, `Documents/Documentation_VDClass_DemoFlow.md`, `script_demo_VD_steeringControllers.m`.
+
+## D040 · 2026-12-04 04:01 ET · Sean Brennan  ← Q041, Q042
+"For question 041, yes. The reframing is significantly better and clearly starts to understand the challenges that we're trying to solve."
+"... there needs to be mappings that are exceptionally fast and parallelizable, and sometimes by necessity invertible - for example, mapping an obstacle or a sharp corner to a possible maneuver set - then one realizes that there is a need for a framework that can seamlessly go between differential equation solvers projection mapping, signal flows and variable representations, time/tasking allocations with hard deadlines. etc. It's okay that we're starting this repo simple, and focusing on one-directional flows. Because that's how the simplified physics works: forces map to motions. But the power of this tool set is not going to be an ability to simulate a vehicle more accurately than, say, a hyper-realistic 3D simulation. It's that the framework facilitates new ideas in how systems interact: passing of time signals? ... maneuver envelopes? ... probabalistic outcomes? ... Mapping feasible maneuver envelops onto safe and unsafe driving areas?"
+"This is why the maneuver envelope in transform calculations are very important parts of this repo, but also why the solvers are intentionally exposed so plainly. The goal is to teach students that the RK solver is vectorizable to a level where it is completely agnostic to inputs of millions of states or 4 states. This can't be done easily in Simulink, for example."
+"For now, we want to pick something that we can do well, and the maneuver envelopes are a great goal." "... as you've realized!" (finished in a second message, 04:01)
+Meaning: Q041 A. Q042 taken as: the first demo of the new framing is maneuver envelopes (vectorized RK prediction of many motions from one state, mapped by transforms onto safe/unsafe areas), designed first in the demo-flow note.
+Affects: W033, demo `c` (reframed), `Documents/Documentation_VDClass_DemoFlow.md`.
+
+## D041 · 2026-12-04 11:49 ET · Sean Brennan  ← the reversed-flow thinking note (no Q)
+"Please create a section in the readme for this repo that explains the general idea of the inverse arrows and has subsections that describe each of the cases you list. ... The context offered by that discussion gives a very good and high-level appreciation for the use cases of the repo. As well it provides very good guidance going forward."
+"... the safety [envelope around] a small object in front of the vehicle wherein entrance into that envelope is a point of no return. We can add a simple bounding box representation of the vehicle and use the width, dimension and assume travel is primarily in the forward direction. A common strategy to calculate the point of no return boundary by simply dilating a single point of intersection by the vehicle width. This converts the difficult problem of tracking a vehicle outline and the collision of that outline with external objects to simply checking whether or not a single point representing the entire vehicle intersects dilated representations of the surrounding obstacles. Before I continue the discussion further, does this make sense?" (dictated; bracketed words are Claude's reading)
+Meaning: the reversed-arrows idea goes into `README.md` as guidance for the repo's uses. The point-of-no-return demo (vehicle as a point, obstacles dilated by the vehicle's size) is under discussion, not yet agreed.
+Affects: `README.md` (new section "Running the arrows backward"), `Documents/Documentation_VDClass_ManeuverEnvelopes.md` (later).
+
+## D042 · 2026-12-04 12:09 ET · Sean Brennan  ← Claude's 11:50 reading of D041
+"Yes, the total dilation from both sides is the vehicle width for the actual dilation on the obstacle would be one half of that. Your understanding there is correct. Your understanding is also correct in 2 of the need to consider vehicle length. this results in dilating in the longitudinal direction of the vehicle by a different amount than the lateral direction. Your comment about turning is also correct. Especially for the high speeds that matter, the change in orientation has only a very small effect on the apparent size of the obstacle."
+Meaning: point-of-no-return check treats the vehicle as one point; each obstacle is grown by half the vehicle width sideways and by a different (length-based) amount along the vehicle's direction of travel. The change of heading during a primitive is neglected, justified at the high speeds that matter.
+Affects: `Documents/Documentation_VDClass_ManeuverEnvelopes.md` (a point-of-no-return step to be added).
+
+## D043 · 2026-12-04 12:21 ET · Sean Brennan  ← the point-of-no-return discussion (no Q)
+"There is what is considered a standard obstacle that is specified by highway design and that is a 10-in square cube. That is also a good starting obstacle to use because the dilation in each direction is very obviously quite different and noticeable. For this analysis, we'll ignore the z height, of course."
+Meaning: the first obstacle is a 10 in (0.254 m) square in plan view, height ignored.
+Affects: `Documents/Documentation_VDClass_ManeuverEnvelopes.md` (point-of-no-return step).
+
+## D044 · 2026-12-04 13:03 ET · Sean Brennan  ← Q043, Q044, Q048
+"For question Q 043, option A of using the kinematic bicycle model is a good start. That said, option B is a good one, and a typical assumption when doing that on the highway is that the lateral velocity and yaw rate are 0. So it would be good to do that particular case as well."
+"For question 044, I agree. And this extension should be documented as well in the README. So let's go with option A."
+"For question 048, there should be length and width in the specification of the parameters structure. In particular, you should find a track distance which is the distance from the front ax or the rear axle, plus a front and rear overhang distance which are the distances from the front axle to the tip of the front bumper and rear axle to the rear bumper. There's an overall width field as well that specifies the width of the vehicle. If you can't find the parameters, they're very easy to find online and as well you can pass in these to the function itself and just guess some defaults."
+Meaning: Q043 A, plus an st2dof envelope for the highway case starting at lateral velocity 0 and yaw rate 0. Q044 A (`fcn_VD_simulateRungeKutta` takes n x K), documented in `README.md`. Q048: use the existing parameter fields (`DistancesWheelbase`, `DistancesFrontOverhang`, `DistancesRearOverhang`, `DistancesWidth`, `DistancesCGFromRearAxle`; found in `fcn_VD_getStudentVehicle`, values in `Data/vehicleParameters_2013ToyotaPriusFour.mat`); the new functions also take them as inputs, with defaults.
+Affects: W033, `Documents/Documentation_VDClass_ManeuverEnvelopes.md`, `fcn_VD_simulateRungeKutta` and its callers, `README.md`.
+
+## D045 · 2026-12-04 14:11 ET · Sean Brennan  ← Q049
+"Question 049. Set forward speed. equal to the equivalent of 55 miles per hour. But converted to meters per second. Before starting, please estimate duration needed to get this built. We may try other tasks if the runtime is long."
+Meaning: the envelope and point-of-no-return demos use U = 55 mph = 55 x 0.44704 = 24.5872 m/s. Build order of Claude's 13:05 message taken as given (no letter chosen; Claude asked again at 14:12 with the time estimate).
+Affects: W033, `Documents/Documentation_VDClass_ManeuverEnvelopes.md`.
+
+## D046 · 2026-12-04 14:24 ET · Sean Brennan  ← Q050, Q051
+"Question 050. A. Q051 A."
+Meaning: for the recorded live demo with students (until 4 pm, between "Start demo" and "End demo", Sean's 14:23 instructions): plots are PNG images in the chat; messages are short (time stamp, answer, commands block, plot), no Purpose/Summary sections or Status footer. Full format returns after "End demo".
+Affects: this session's messages only.
+
+## D047 · 2026-12-04 17:03 ET · Sean Brennan  ← Q052
+"Q052 (A)"
+Meaning: build the st5dof RK4 wrapper first, then dt7dof, then Q049 (envelopes). Design in Claude's 16:50 message (pure derivative, no globals; inputs vs time [t steer torques]; StopSpeed; mapping from the standard vehicle structure; old functions kept).
+Affects: W036, `Functions/st5dof_MATLAB`, `Functions/dt7dof_MATLAB`.
+
+## D048 · 2026-12-04 17:07 ET · Sean Brennan  ← Q053 (MP1)
+"for MP1, I would simply use an inertia calculated for a rotating disk of the same mass as the tire. online sources say that the weight is between 31 and 48 pounds, including the wheel and tire together. And the range is probably because there's several variants of the tire across the different models. For the one in this parameter set, the weight is 36 to 37 pounds, which is a very tight range."
+Meaning: wheel spin inertia Iw = 1/2 m R^2 (solid disk), m = 36.5 lb = 16.56 kg (wheel plus tire), R = the tire radius (MP2). Source: Sean, from online sources.
+Affects: W036, the st5dof/dt7dof parameter mapping.
+
+## D049 · 2026-12-04 17:11 ET · Sean Brennan  ← Q053 (MP2)
+"For MP2, I would use the stock tire size and create a helper function that calculates based on the tire numbers what the contact patch would need to be with the width of the contact patch given by the tire spec and the length of the contact patch being an unknown variable. The contact patch as a first approximation, and one that is going to be larger than it is in reality, will simply be the tire inflation pressure times the surface area as the force pushing down on the ground. We know the force that it needs to support from the weight on each tire, which is given by the A and B terms that define the location of the center of gravity. [...] And those tire numbers are given in the parameter set, and somewhere there's a helper function that converts those into meaningful physical parameters."
+Meaning: a helper reads `TireSidewallMarkings` (Prius: 'P195/65R15 89S'), gives unloaded radius and section width; static load per wheel from a, b; contact-patch length = load / (pressure x width); loaded and rolling radius from the patch length. Sean's existing sidewall-converter helper is to be reused if found (not in VDClass `Functions\`).
+Affects: W036, new tire-geometry helper, the st5dof/dt7dof parameter mapping.
+
+## D050 · 2026-12-04 17:14 ET · Sean Brennan  ← Q053 (MP3)
+"For MP3, which is the CG height, I would look this up. A quick online search shows that it's somewhere between 21 and 21.5 inches, which is a very tight range. I just use the average of these two numbers myself. We don't have it to have it exactly because it's going to change even with the drivers/pasengers, how much fuel is in the tank, how much load is in the trunk, and so on."
+Meaning: Prius CG height = 21.25 in = 0.5398 m (source: Sean, online). New parameter field (proposed name `DistancesCGHeight`, m), following the `Distances...` naming. Correction (Claude, 17:28): the field already exists as `DistancesCGAboveGround` (Prius file: 0.5 m); no new field; the value 0.540 replaces 0.5 there.
+Affects: W036, the st5dof/dt7dof parameter mapping (load transfer).
+
+## D051 · 2026-12-04 17:15 ET · Sean Brennan  ← Q053 (MP4)
+"for the longitudinal stiffness, it's going to be a multiplier of the cornering stiffness, with that multiplier essentially being the ratio of the longitudinal length of the contact patch to the width of the contact patch. The lateral cornering stiffness acts by deforming the tire in the width direction, and the longitudinal force is higher because deformation is in the longitudinal direction. This is just a first approximation, but it works surprisingly well."
+Meaning: Cx = Ca x (patch ratio). Open point (Q054, Claude 17:15): with the D049 patch (87 x 195 mm front, 61 x 195 mm rear) length/width is below 1, which makes Cx smaller than Ca, the opposite of "the longitudinal force is higher"; the direction of the ratio is waiting on Sean.
+Affects: W036, the st5dof/dt7dof parameter mapping.
+
+## D052 · 2026-12-04 17:19 ET · Sean Brennan  ← Q053 (MP5–MP9)
+"For the cornering stiffness, there's many ways to calculate it, but the method that is listed already is probably the best one. [...] For MP6, those are good defaults. For MP7, a typical friction of a dry pavement is around 0.75. Wet pavement is around 0.45. Snow pavement will be between 0.2 and 0.3. And icy pavement will be .05 to 0.1. We may as well define a helper function that guides users on this. [...] typically the road surface is treated as a non-vehicle input. For MP8, the front to rear weight split is typically 50-50 until the deceleration trips the brake proportioning valve to generate roughly a 70-30 front-rear split [...] do a quick internet search on brake proportioning valves to figure out where that trip point is. [...] Same answer for aerodynamic drag and rolling resistance, these are pretty well known in the literature [...] They start to matter when we get into very high-speed vehicle behavior. Typically for speeds above 70 miles an hour."
+Meaning: MP5 Ca = cornering coefficient x static wheel load. MP6 grade = bank = 0 (options). MP7 mu is a road input (default 0.75 dry), with a helper that lists typical values by surface (dry 0.75, wet 0.45, snow 0.2-0.3, ice 0.05-0.1). MP8 brake split from a search (Claude 17:19: Prius uses electronic brake-force distribution, no fixed valve trip point found). MP9 drag and rolling resistance from literature (Cd 0.25 Toyota; frontal area and rolling coefficient third-party estimates, E).
+Affects: W036, W037, new friction helper, the st5dof/dt7dof wrapper.
+
+## D053 · 2026-12-04 17:27 ET · Sean Brennan  ← Q055
+"Q055, a. is a good answer. Let's create a parameter section in the readme for the whole repo where we document parameter by parameter these types of design choices and the references we use to justify them"
+Meaning: brake split = the ideal, load-proportional split (front share = (b + h ax/g)/L), as a stand-in for the Prius's electronic brake-force distribution. New README section "Vehicle and road parameters": one row per parameter with its value, how it was chosen, the source, and its status (published, Sean's choice, estimated E, or open). Every new parameter value gets a row there.
+Affects: W036, W037, `README.md`.
+
+## D054 · 2026-12-04 17:33 ET · Sean Brennan  ← Q054, MP2a, MP2b
+Q054: "Width/length (Recommended)". MP2b: "35/33 psi, E (Recommended)". MP2a: "We can write a new one but make a note that a separate one already exists. It's in the PlotTire library"
+Meaning: Cx = Ca x (patch width / patch length) per wheel. Tire pressure 35 psi front, 33 psi rear, marked E until checked. Claude writes a new VDClass sidewall-markings helper in `Functions/Parameters/`; its header and the README note that a separate one exists in the PlotTire library (to reconcile under W038).
+Affects: W036, W038, `README.md`.
+
+## D055 · 2026-12-04 17:34 ET · Sean Brennan  ← Q056, Q013
+Q056: "Keep 1.63 m for now (Recommended)". Q013: "Fix it in W036 (Recommended)".
+Meaning: `DistancesCGFromRearAxle` stays 1.63 m; the axle masses are marked suspect in the README; B005 is settled under W037. B001 (brush aligning moment about 3x too large at negative slip) is fixed in W036: sign(alpha) x the formula at |alpha|, in `fcn_VD_dtAligningMomentBrush` and both friction estimators, with odd-symmetry tests.
+Affects: W036, W037, B001, B005, `README.md`.
+
+## D056 · 2026-12-04 17:36 ET · Sean Brennan  ← Q045, Q046, Q015
+Q045: "Yes, add it (Recommended)". Q046: "Yes, record for review (Recommended)". Q015: "Pull it into a scratch folder and raise a high priority item to create a maneuver repo"
+Meaning: CLAUDE.md "Purpose" gets the D039/D040 framing (done 17:36). THINK: tag recorded as L006 for the weekly kit review. `Functions/Parking/script_solve_HW4_AutomatedParking.m` moved (not opened) to `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\`; the only other mention is a revision-history comment in `script_demo_VD.m` line 583; git will show the file as deleted for Sean's commit. New high-priority W039: create a maneuver repo.
+Affects: CLAUDE.md, the kit, `Functions/Parking/`, W039.
+
+## D057 · 2026-12-04 18:31 ET · Sean Brennan  ← MP2a (revises D054)
+"We might add this to the Utilities for this repo, if it's useful."
+Meaning: Claude found PlotTire is already a VDClass dependency (`script_demo_VD.m` lines 661-665) and installed as `Utilities/PlotTire_2026_02_20`, which contains `fcn_PlotTire_parseTireSidewallCode`. So VDClass calls that function instead of writing its own sidewall parser (D054's "write a new one" is replaced). The new VDClass tire helper does only what PlotTire lacks: pressure, static wheel loads, contact patch, loaded radius, Iw, Ca, Cx.
+Affects: W036, W038, D054.
+
+## D058 · 2026-12-04 19:36 ET · Sean Brennan  ← Q059 (A)
+"Q059 (A) But pass this parameter as an optional input, since it changes depending on comfort settings, vehicle build, and many other factors."
+Meaning: the steering-rate limit stays 30 deg/s by default (D020) and is always an optional input (`MaxSteeringRate=...` in `fcn_VD_maneuverCapability`; the primitives and envelope take it from the capability structure), never a fixed number in the code. No default that varies with speed.
+Affects: W040, D020.
+
+## D059 · 2026-12-04 20:27 ET · Sean Brennan  ← W040 report (20:24)
+"This is a great example case to add to one of the demo options. It illustrates how the the toolset gives very practical answers." (About the table: the last chance to avoid the 10 in cube, driving straight at it on a dry road, at 6 / 15 / 24.6 / 30 m/s.)
+Meaning: the point-of-no-return example becomes a featured demo case: in `script_demo_VD_maneuverEnvelopes.m` as its own step (last chance vs speed, dry and wet, braking vs steering), and an entry in the demo menu when it is built (W042, `Documents/Documentation_VDClass_DemoFlow.md`).
+Affects: W040, W042, W033, D029.
+
+## D060 · 2026-12-04 20:35 ET · Sean Brennan  ← Q060 (A)
+"Yes, 2 separate commits - to clarify"
+Meaning: today's work goes in as two commits, split by whole files: (1) brush-tire models, parameters, B001, brake-and-swerve demo, CG height, HW4 removal, steering-controller demo, CLAUDE.md; (2) maneuver envelopes (W040) plus README, decisions and work queue. Two commit notes, numbered 1of2 and 2of2 (an exception to "one pending note per repo", for this pair only).
+Affects: W036, W040.
+
+## D061 · 2026-12-04 21:11 ET · Sean Brennan  ← Q061 (B)
+"B: maneuverEnvelopes" (asked first, 21:11: "If we use maneuverEnvelopes, will we hit file length error issues for the script_test_(names)?"; answer: no, longest 51 of MATLAB's 63 characters).
+Meaning: the folder stays `Functions/ManeuverEnvelopes/`; its files are renamed to start with `fcn_VD_maneuverEnvelopes`. Proposed names (Claude, 21:12; Sean may change any before the rename): Capability, Primitives, Transform, Place (was EnvelopePlace), GrowObstacle, Blocked, PointOfNoReturn, and Simulate for the old `fcn_VD_maneuverEnvelope` (a verb, so it is not one "s" away from the stem). Same for each test script. Done in W043, after Sean confirms commit 2 (`476d58a`) works; callers listed first.
+Affects: W043, W040, W042.
+
+## D062 · 2026-12-04 21:15 ET · Sean Brennan  ← Q062 (B)
+"Yes, ran the bootstrap loader to test. So expecting change 2. Change 1 came from running demo_script_ that apparently had this load/save (yet another reason the menu system for showing demos needs to be built now, and now has highest priority). I'll remove these changes via GitHub."
+Meaning: the installer change came from Sean's bootstrap test, and the .mat change from a demo run (found by Claude 21:16: `script_demo_VD.m` calls `fcn_VD_getStudentVehicle` with a figure number, whose menu saves over the data file, line 275). Sean discards both in GitHub Desktop. The demo menu system (W033, with W042) is now the highest priority; demos must not write to committed data.
+Affects: W033, W042, W043.
+
+## D063 · 2026-12-04 21:47 ET · Sean Brennan  ← Q063 (A)
+"Q063 (A) - it's a good illustration of why open-loop commands are not a good idea. Having this result - well explained as you did above, in README documentation or as other MD files (per demo script) within the Documents folder - this really helps motivate the Step 4. Can you copy your reasoning (and mine) someplace archival, where we will explain each of the demos? As well, please proceed with build."
+Meaning: in `script_demo_VD_brakeAndSwerve.m`, step 3 stays open loop (the same input to every model is how models are compared) but is labeled "one sine of steering", not a lane change; step 4 becomes closed loop: a steering controller follows a one-lane change (3.6576 m) while braking. Built as an opt-in `SteeringController` option of `fcn_VD_dt7dofRK4` and `fcn_VD_st5dofRK4` (W045). Each demo script gets its own explanation file, `Documents/Documentation_VDClass_Demo<Name>.md`; the first is `Documentation_VDClass_DemoBrakeAndSwerve.md`, with Sean's and Claude's reasoning.
+Affects: W045, W033.
+
+## D064 · 2026-12-05 11:05 ET · Sean Brennan  ← Q064 (A)
+"A: plural (Recommended)" (clicked choice; asked after Sean 10:51: "can you make sure the suffix stubs are consistent across the models (2dof, 5dof, 7dof) in terms of usage").
+Meaning: stubs for quantities given per wheel are plural in every model: SlipAngles, WheelVelocities, TireForces<TireModel>, NormalForces, WheelSlips, CombinedSlips, AligningMoments<TireModel>. The st2dof names already follow this and do not change. Table: `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W043_renameTable_2026_12_05.md` section 1.
+Affects: W043.
+
+## D065 · 2026-12-05 11:05 ET · Sean Brennan  ← Q065 (A)
+"A: no stem; move st2dof files (Recommended)" (clicked choice; Sean 10:51: "My thoughts are to do all the renaming at once, so please scan the other folders also!").
+Meaning: topic folders (Controllers, Parameters, SpeedPlannerCodes, VD_Utilities) keep their file names. Model folders get the model's stem. The st2dof closed-loop files move from Controllers to st2dof_MATLAB / st2dof_Simulink with their names unchanged. All renames in one pass (W043).
+Affects: W043.
+
+## D066 · 2026-12-05 11:20 ET · Sean Brennan
+"The update table looks great. Let's formally document this by creating a markdown file in the documentation folder. As well because there are some callers that live outside of this folder. Officially create a deprecated folder that lives inside the functions folder. Throws a warning and points the user to the renamed value. In other words, we would keep the old functions only as bare bone rappers to point to the new functions and within the wrapper throw a warning at the user."
+Meaning: the rename table (version 2; MR1–MR3 at Claude's suggestions) is approved and becomes `Documents/Documentation_VDClass_Renames.md`. Every renamed function keeps its old name as a bare wrapper in `Functions/DEPRECATED/` (that folder already exists and is on the path through ProjectFolders 'Functions'): it warns, names the new function, and passes all inputs and outputs through, so callers outside VDClass (VDCore, student code, theses) keep working until they move. Moved files (same name) and renamed Simulink models get no wrapper.
+Affects: W043.
+
+## D067 · 2026-12-05 13:26 ET · Sean Brennan  ← Q066 (A)
+"A: dt7dof + st5dof (Recommended)" (clicked choice on the card, kept when Sean's 13:26 message closed it).
+Meaning: road friction that changes with position (an opt-in option, checked at each wheel's ground point every step) goes into both `fcn_VD_dt7dofRK4` and `fcn_VD_st5dofRK4`; calls without it give the same answers as before. Simulink not now.
+Affects: W048.
+
+## D068 · 2026-12-05 13:26 ET · Sean Brennan  ← Q067
+"FYI: Test C is called a "Split-mu" test. Suggest A,B,C be named flag options so that the setup can be reused over/over. As well, please think about whether the setup of the friction patch itself should be a setup function (which moves the named flag options there). I vaguely recall we may have had that function to build a friction patch for testing, but not sure how built out that was, if at all."
+Meaning: the W048 scenes are A brake across a patch, B lane change over a patch, C split-mu (D, the friction-estimator scene, not chosen now). Each is a named option so it can be set up again and again; Claude looks at whether the patch setup belongs in its own setup function that holds those names. Found 13:27: the planned `fcn_VD_fillStandardRoadSurface` (design `Documents/Documentation_VDClass_RoadSurface.md`, W030, not built) and the station-based `fcn_VD_buildSampleRoad` (SpeedPlannerCodes, built).
+Sean 13:27: "C "Split-mu" could also be "split mu", "split-mu", etc. (variants show up all over the literature)". So the setup function takes a road name in any of these spellings: case, spaces, hyphens and underscores are ignored, and "μ" reads as "mu"; the one name in code is `splitMu`.
+Affects: W048, W030.
+
+## D069 · 2026-12-05 13:34 ET · Sean Brennan  ← Q068 (A), Q025 (A)
+"Q068 (A). I like the regions idea. To clarify, does this allow the user to specify the bounding box of the region (or even pass a cell array so multiple bounding boxes and associated friction levels could be used)? Also, to clarify - it doesn't change the code now but would have significant issues soon: instead of XY lookup, let's use station-transverse (st) coordinates. The path library has helper functions to transform directly from XY to st, and st to XY. The context: roads curve and bend, and don't travel in straight lines. However, the friction values usually follow "constant transverse" patches. As an example: consider the shoulder of a road (which may have a transverse coordinate location that goes from (-24 ft to -36 ft, e.g. one "lane" width next to 2 lanes that go from 0 to -12 and -12 to -24ft). The shoulders usually have gravel, and their friction coefficients are around 0.5, much lower than the pavement. This shoulder "bends" directly along the road. So simulating a bending shoulder for stations 0 to 100 meters is trivial: [0 100 -36 -24], even if the road has a bending "S" shape. It's extremely difficult to make the same specification in XY coordinates."
+Meaning: W048 builds the friction part of the W030 road-surface design (friction is a layer of the road structure, Q025 A). Friction regions are boxes in station-transverse coordinates along a reference path stored in the road structure, one row per box `[sStart sEnd tLow tHigh mu]`, any number of rows; tire positions still come in as XY and are converted with `fcn_Path_convertXY2St` (PathClass). The design file `Documentation_VDClass_RoadSurface.md` section 4 (friction `regions` as XY polygons) is replaced by this when Sean gives DONE EDITING.
+Affects: W048, W030.
+
+## D070 · 2026-12-05 13:41 ET · Sean Brennan
+"> Where boxes overlap, the later row wins — Suggest that lowest mu wins. We don't want to predict a "good" road accidentally, and this nuance is very easy to miss." And: "st coordinates follow right-hand rule where t is measured from a reference centerline: positive is to left, negative to right, with left-right meaning from the road nominal travel direction, and one side of the road chosen as the source definition if there is 2-way travel (e.g. coordinates don't "flip" if traveling opposite way). Note: reference centerline is usually left-most center of double yellow or single-yellow line, as this is a very consistent marking that rarely "breaks" due to off/on ramps, and it works well even with divided roads. Might document this note somewhere (README probably, since convention passes over many other fuctions). Due to ref centerline convention, vehicles are usually traveling in "negative" t-values. Station is 0 at start by convention (though negative allowed), increase positive when driving forward along side chosen by source definition choice."
+Meaning: where friction boxes overlap, the lowest μ applies (row order does not matter), so a mistake can only make the road look worse, never better. The st convention is README guideline C9 (written 13:42). Tests of `fcn_VD_roadSurface` check both.
+Sean 13:43: "The complex number returned gives a way to calculate how much the "bend" in the transformation moves the result "out" of the intended box or query. That said, for most operations in real life, dropping that minor out-of-box query issue by simply using the real part is fine." So the lookup uses the real part of `fcn_Path_convertXY2St`'s result (default rounding), and its header says so.
+Affects: W048, W030.
+
+## D071 · 2026-12-05 19:18 ET · Sean Brennan  ← Q070 (A)
+"Q070 (A)"
+Meaning: W033 round 1 builds the menu in `script_demo_VD.m`, the demo-list function `fcn_VD_demoRunExample`, the fix so no demo writes over `Data/vehicleParameters_2013ToyotaPriusFour.mat`, and W042's entry; the four demo scripts that exist get entries; demos not built yet (a1/a2/a3 ladder, a/b workflow, RK4 vs Simulink, tires, assessment, plotting) get entries that only say "coming". Each new demo is then built one at a time, agreed with Sean first.
+Affects: W033, W042.
+
+## D072 · 2026-12-05 19:18 ET · Sean Brennan  ← Q071 (A)
+"Q071(A)"
+Meaning: a menu entry for an existing demo script runs that whole script by name; the scripts stay as they are. W042's "last chance" becomes its own short example in `fcn_VD_demoRunExample`, with the same calls as step 8 of `script_demo_VD_maneuverEnvelopes.m`, so it runs alone.
+Affects: W033, W042.
+
+## D073 · 2026-12-06 16:06–16:15 ET · Sean Brennan  ← the menu-4 discussion (Claude's 15:53 and 16:06 notes; no Q)
+16:06: "we might separate this into two demos. The first, going into the details that demonstrate for a particular maneuver the ability to simulate a vehicle, the ability to generate error metrics from the trajectory, and plotting all of this more or less as an animation. The second demo then builds upon that tool and shows its true value in tuning controllers." On the metric: "keeping with a very simple and easy to visualize metric, for example, peak error, is my personal preference" (or two: "steering effort and maximum error"). On the trade-off plane: "color code the constraint boundaries in different colors, and each time one of them is violated, the violation shows up by the respective color", with the final trajectory "up side by side next to the trade-off plane".
+16:15: on one controller with its own knobs (Claude's 2.2): "I really like your idea [...] a homework problem could be to ask the students to switch over to a different controller which exposes different knobs". On the maneuver: "at this point in the class we are really talking primarily about high-speed behavior [...] collision avoidance, and aggressive lane changes are par for the course [...] but not so much cornering. So I think 2.1 might be something that we need to play with a little bit to identify a good demo case." On what the controller acts on versus what is graded (Claude's 2.3): "a definite feature we should try to keep." Homework ideas (2.4, 2.5): "document these and pass them on to the VD Core library." "I do think the menu should be 2 entries, and to kick it off, we should probably do the simple one first, which is namely the animation. But that said, I don't want to spend too much time on it [...] This may be a try and see type of approach."
+Meaning: menu 4 becomes two demos: A (one setting, one run, animated, peak error and steering effort marked) and B (the trade-off plane for one controller's two knobs, limits color-coded, matching trajectories beside it). Both use one high-speed maneuver (lane change or collision avoidance, not a corner), to be found by trying. Both show the controller's look-ahead error against the graded error. Demo A comes first, without polish until B's maneuver is known to work. Homework variations go to VDCore as a change request.
+Affects: W053, W054, W055, W056; replaces the menu-4 part of W050.
+
+## D074 · 2026-12-06 16:25 ET · Sean Brennan  ← Q076 (A)
+"Q076 (A) I like your plan!"
+Meaning: scout first (W053: hidden scratch runs, trade-off planes for three high-speed cases on one comparison sheet; Sean picks the case), then a rough Demo A (W054), then a rough Demo B (W055), then polish both.
+Affects: W053, W054, W055.
+
+## D075 · 2026-12-06 19:46 ET · Sean Brennan  ← Q077 (A)
+"Q077: Yes, C2b wins out for many reasons, but for me it is because it respects the friction limits of the road."
+Meaning: Demos A and B (menu 4) use case C2b: the sharp lane change (45 m long, 25 m/s) on dt7dof with brush tires, friction 0.75. The speed must be held in the real demos (the scout had no throttle).
+Same message, a request to try: "can you set up the trade-off plane plotting to where, each time a point is added, it updates the pareto-optimal front? Students could then watch the "front" squeeze in and then stall, hopefully. I'd have to see it in action to check if it's worthwhile". A prototype only; Sean judges it after seeing it.
+Affects: W054, W055.
+
+## D076 · 2026-12-06 22:15 ET · Sean Brennan  ← Q078 (B)
+"Q078 (B) The issue with the stall is not the intent of the demo - we're not trying to show a random sampling method, or that stall occurs. The purpose of the Pareto front is to show, roughly, the limits of what can be achieved across all the controller tests done thus far. The ordering shows the effect of look-ahead. I'm actually wondering if there's a way that we can still label the constant look-ahead curves in the animation, for example with a light trace and a legend? The tricky part is the plot ordering: we want the Pareto plot to be in front. But the legend might still since we're deleting the fails angle and fails settle anyway."
+Meaning: Demo B's plane grows the Pareto front live, in grid order (look-ahead time by time, gain rising); its message is "the limits of what can be achieved across all the tests so far", not the stall. No random order and no claimed-area curve. Each constant look-ahead time gets a light trace with a legend entry, drawn behind the front. The legend drops "fails: angle" and "fails: settle". A static plot of this style comes first, for Sean to look at.
+Affects: W055.
+
+## D077 · 2026-12-06 22:32 ET · Sean Brennan  ← his look at `W055_paretoStyle.png` (no Q)
+"Overall, it looks good and is a great teaching tool."
+- Axes: "I'd stop lateral error axes at around 3 (this is a deviation that has the car completely out of lane). I'd also stop the rate limit at 100 since no production units I know of go larger than 65 deg/sec. The steering robots used for testing get no better than 100 deg/sec, so that's an obvious limit."
+- Limits as zones: "I'd use patch objects (only fill, no line edge colors) with transparency set pretty high (like 70 to 80 percent) to show both areas. Plus, the overlap will automatically look purple. This also avoid us having to put circles with fails on them, so we don't have to include fails: error or fails: rate anymore, which cleans up the legend."
+- Legend: "keep the digits consistent before and after the decimal, e.g. 0.10, 0.25, 0.50".
+- Title (about 24 pt): "Tuning a look-ahead controller: varying look ahead and gain to find Pareto optimal settings". Subtitle (about 12 pt): "Lane change at 25 m/s, XX second period, dt7dof with no ABS, mu 0.75 (dry road). Instabilities and off-plot results not shown." "Font size choices depend on screen size used to grab image, so use judgement."
+Meaning: Demo B's plane: error axis to 3 m, rate axis to 100 deg/s; the two failing regions are see-through patches (no edges), red and blue, purple where they overlap; all dots one kind; legend = front, dots, zones, look-ahead times as 0.10 to 1.50 s. XX = 1.8 s (45 m / 25 m/s, one period of the steering sine). Watch whether the legend gets in the way.
+Affects: W055.
+
+## D078 · 2026-12-06 23:06 ET · Sean Brennan  ← his look at `W055_paretoStyle2.png` (no Q)
+"This looks great! General suggestion is to not plot 0.10s case - none of these pass. The narrative now can be built on this, with a minor reordering of the legend to land each plot there in narrative order:"
+- Plot 1 (Introduction): empty; title "Tuning a look-ahead controller: the previous demo simulations are used here to tune look-ahead distance and gain to use."; subtitle "We assess each setting by peak lateral error and peak steering usage".
+- Plot 2 (What are our constraints?): the limit patches; title "Tuning a look-ahead controller: limits seek to avoid lane departure (1m of error) and steering actuator damage (30 deg/sec)"; subtitle the D077 setup line, "Subtitle stays same hereafter."
+- Plot 3 (What does each trace mean?): one trace (0.25 s); title "Tuning a look-ahead controller: each look-ahead distance is simulated at different gains, each sim result produces a point".
+- Plot 4 (What is the trend?): all traces; title "Tuning a look-ahead controller: after plotting all traces, one can see that look-ahead distance sets achievable minimum error".
+- Plot 5 (What is a best setting?): one point on the front, near the middle, highlighted (green circle) with its "enclosure box" (green patch) from the point to the lower axis limits; title "Tuning a look-ahead controller: any point that has no better results within their point-origin box are the Pareto optimal, e.g. the best". "this one-point highlight (green circle) and enclosure box (green patch) appear in legend ONLY for this plot." ASIDE: "wondering if this should be animated as Pareto front is built? Not sure - let's finish this first and revisit later, maybe?"
+- Plot 6 (What is the Pareto front?): "animate it quickly by just redrawing trace data fast, with Pareto visibility on"; title "Tuning a look-ahead controller: the Pareto optimal points draw the Pareto front, the set of all best points".
+- Plot 7 (Conclusions): static final result; title "Tuning a look-ahead controller: the results show that certain settings give the best trade-offs but exact setting to use depends on preference" ("suggesting a 2-line title followed by 1-line subtitle").
+- "This method of presenting is called "assertion-evidence" style." Reference: https://cpb-us-e1.wpmucdn.com/sites.psu.edu/dist/7/13153/files/2008/10/Assertion-Evidence-Slides-Instruction_Set.pdf
+Meaning: Demo B is these seven steps on one plane, titles as assertions in Sean's words, the legend growing in narrative order. The 0.10 s look-ahead is left out. Animating the enclosure box along the front is parked (Sean's ASIDE), to revisit after the seven steps work.
+Affects: W055.
+
+## D079 · 2026-12-06 23:13 ET · Sean Brennan  ← Q079 (B)
+"Q079 (B), and here's why - the constant location makes the eye notice change - the update to the plot - not a complete "jump" of the legend."
+Meaning: in Demo B the legend stays in the bottom-left corner in every step, even where it covers part of step 5's point-origin box. General lesson for demos: keep fixed elements (legend, axes) in one place so the eye goes to what changed.
+Same message: "please save an animated GIF of this demo, so we can include it into the README". Saved as `Images/tuneLookAheadController.gif` (the folder already holds `parkingXIntercepts.gif`).
+Affects: W055.
+
+## D081 · 2026-12-06 23:33 ET · Sean Brennan  ← Q079 revisited (replaces the legend part of D079)
+"Q079 revisited - looking at the final animation, yes, you were right. The legend is distracting. Can you redo keeping the legend in the top right throughout? Sorry for changing my mind on this"
+Meaning: Demo B's legend sits in the top-right corner in every step (the fails-both region), never moving. D079's reason still holds (one fixed place, so the eye goes to what changed); only the place changes. The README GIF is rebuilt to match.
+Affects: W055.
+
+## D080 · 2026-12-06 23:13 ET · Sean Brennan  ← Q080 (A)
+"Q080 (A) - good catch!"
+Meaning: Demo B's legend gives each look-ahead as time and distance, e.g. "look-ahead 0.25 s (6.3 m)" (distance = speed x time).
+Affects: W055.
+
+## D082 · 2026-12-07 23:10–23:57 ET · Sean Brennan  ← Q081 (set aside), Q083, Q084 (in his words, no letters)
+23:10: "Controllers do depend on models, but something like a cruise controller that is this simple, basically just two different options, that are open loop or proportional control, these should live in the subfolder outside of the models. The intent of the models is to explain the dynamics being simulated. And this particular controller could work on the 5DOF model, just as easily as the 7DOF model."
+23:57: "I like the idea of separating controllers into driver controllers or subsystem controllers. [...] the word subsystem is more clear. Because the entire vehicle is technically a system as well." On ABS and steering actuation: they need much finer time steps; "this is exactly the idea behind the approximation, namely to perform subsystem level simulations at very fine scale without even inclusion of vehicle chassis dynamics in order to form accurate approximations of these subsystems that can be used at a coarse time scale [...] both the fine scale and coarse scale simulations should exist side by side. And in the same folder." On Claude's 3.2 (one input per channel): "this very much replicates the block diagram idea where the input variables are agnostic to the upstream sources." On assessment: "I also agree that assessment needs its own folder". On the old velocity controller's 200/400 N-m limits: low on purpose for an earlier icy-highway project; "we should use the vehicle parameters themselves to calculate what the limits should be. And indeed, these should not be hard-coded." Scope: "tonight, let's only work on the cruise control, and of course basic organization of functions we already have (Assessment)."
+Meaning: controllers live outside the model folders, in two families: driver controllers (speed keeping, path following; sampled once per time step) and subsystem controllers (ABS, steering actuator; a fine-scale simulation and its coarse approximations side by side in one folder). Each model's RK4 wrapper takes one option per input channel (`SteeringController`, `TorqueController`), whatever fills it. Torque and brake limits come from the vehicle parameters, not hard-coded. Assessment functions get their own folder. Q081's three options (all inside or beside the models) are set aside.
+Affects: W058, W016, W010, W028.
+
+## D083 · 2026-12-08 00:05 ET · Sean Brennan  ← Q085 (A)
+"I like the idea of using speed instead of cruise. This is a good point. Good catch and fix in 3.2 on plural versus singular. Let's go with your suggestion. Good catch on 3.3 also. We would have hit that very quickly. But I like the suggested change. I very much agree with the sections 4 and 5. Q085 (A)"
+Meaning: folders `Functions/ControllersDriver/` and `Functions/ControllersSubsystem/` (one level under Functions, side by side in a listing). Names: `fcn_VD_controller<Role><Topic><Variant>`, e.g. `fcn_VD_controllerDriverSpeedProportional`, `fcn_VD_controllerDriverSpeedPlannedTorque`, `fcn_VD_controllerDriverPath...`, `fcn_VD_controllerSubsystemABS...`, `fcn_VD_controllerSubsystemSteering` (fine scale) with `...SteeringLag`, `...SteeringFirstOrder`, `...SteeringSecondOrder` (approximations). "Speed" not "Cruise" (a human driver keeps speed; cruise control is a vehicle feature). Every name, test scripts included, stays within MATLAB's 63 characters. Prose (README, design notes) uses ordinary words, mapped once to the stems in a README table. The path-following files stay in `Functions/Controllers/` until their own rename (callers listed first, VDCore's HW1 included; DEPRECATED wrappers, D066).
+Affects: W058, W016.
+
+## D084 · 2026-12-08 00:05 ET · Sean Brennan  ← Q086 (A)
+"Q086 (A)"
+Meaning: `fcn_VD_assessSignal`, `fcn_VD_driverAssessment`, `fcn_VD_errorAssessment`, `fcn_VD_inputAssessment`, `fcn_VD_pathTrackingError` and their test scripts move (git mv, names unchanged, no wrappers) from `Functions/Controllers/` to `Functions/Assessment/`. Renaming them to an `assessment...` stem is decided later, with the caller list (VDCore included). `fcn_VD_evaluateSteeringController`, `fcn_VD_tuneSteeringController` and `fcn_VD_pathLateralOffset` stay with path following.
+Affects: W058, W016.
+
+## D085 · 2026-12-08 00:05 ET · Sean Brennan
+"I agree with the suggestion to the templates owner to update the template file according to different options. That's a good suggestion overall. Because the previous format is, in this case, quite restricting. Please hold on that template submission because we're building a mailbox system now to allow change requests to be passed from agent to agent. That's nearly done."
+Meaning: a change request to the Templates owner (allow `fcn_<Repo>_<familyStem><Topic>` names, noun first, besides `<verbNoun>`; examples: `dt7dof...`, `maneuverEnvelopes...`, `controllerDriver...`) is written only when Sean says the mailbox system is ready (W060).
+Affects: W060.

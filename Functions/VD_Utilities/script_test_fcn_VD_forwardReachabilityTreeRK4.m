@@ -7,6 +7,10 @@
 % - In script_test_fcn_VD_forwardReachabilityTreeRK4
 %   % * Wrote the code originally, 
 %   % * Using script_test_fcn_VD_kinematicPointMassModelRK4 as starter
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_forwardReachabilityTreeRK4
+%   % * Calls functions by their new names (W043, D066)
 
 %
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

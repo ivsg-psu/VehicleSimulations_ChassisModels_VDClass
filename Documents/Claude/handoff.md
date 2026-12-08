@@ -1,10 +1,32 @@
-# Handoff — 2026-12-03 15:26
-Was doing: W025 (mainline per Sean 12:11: the HW1 steering script must go out). Release prep done: release entry in `script_demo_VD.m` history; release notes at `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\release_notes_VDClass_2026_12_03.md`. Earlier today: HW1 tools committed (`02fb8f6`), W027 renames committed (`38c2be5`); W032/W030 design notes drafted (`Documents/Documentation_VDClass_TireModels.md`, `..._RoadSurface.md`), then paused.
-Files touched (uncommitted): script_demo_VD.m, decisions.md, work_queue.md, the two design notes.
+# Handoff — 2026-12-08 01:51 ET
+Was doing: W058 (speed keeping as driver controllers) and the Assessment folder move, both DONE and tested, uncommitted; Sean asked for a handoff at 01:51 (session restart). Branch `sean-claude/2026-12-04-demo-flow`.
+
+Done this session (2026-12-07 21:29 to 2026-12-08 01:51):
+- README section "Tuning a controller: the trade-off plane" with `Images/tuneLookAheadController.gif` (Sean 22:54: "README is most important").
+- Controller organization decided (D082, D083, D084): driver controllers in `Functions/ControllersDriver/` (`fcn_VD_controllerDriver<Speed|Path>...`), subsystem controllers in `Functions/ControllersSubsystem/` (`fcn_VD_controllerSubsystem<ABS|Steering>...`, fine-scale model and coarse approximations side by side), one model option per input channel (`SteeringController`, `TorqueController`), limits from vehicle parameters; names within 63 characters; "Speed" not "Cruise".
+- Built: `fcn_VD_controllerDriverSpeedPlannedTorque` (today's demos' planned torque, bit-for-bit the same numbers) and `fcn_VD_controllerDriverSpeedProportional` (P law of the old `fcn_VD_dt7dofVelocityController`, limits from the vehicle: gain m·Re/2 s, drive power from EnginePeakHorsepower, brake 1 g; "defaults" call), each with its test; option `TorqueController` in `fcn_VD_dt7dofRK4` and `fcn_VD_st5dofRK4`; Workflow 3a/3b use the library.
+- Moved (git mv, names unchanged): assessSignal, driverAssessment, errorAssessment, inputAssessment, pathTrackingError (+ tests) to `Functions/Assessment/`.
+- Evidence: scratch `claudeRun_W058_tests` (12 scripts: both new tests, dt7dof, st5dof, 5 assessment, evaluate/tune, demoRunExample): 10 PASS; 2 FAIL on Claude's guessed 0.3 m/s limit (a P controller settles 0.52 m/s short, = drag torque / gain); asserts changed to that law; `claudeRun_W058_retest`: both PASS. Workflow 3a unchanged: 0.437609 m, 5.6145 deg/s. Vehicle file unchanged.
+
+Files touched (uncommitted): `README.md`; `script_demo_VD_trackOneSetting.m`, `script_demo_VD_tuneLookAhead.m`; `Functions/ControllersDriver/` (4 new files); `Functions/dt7dof_MATLAB/fcn_VD_dt7dofRK4.m` + test; `Functions/st5dof_MATLAB/fcn_VD_st5dofRK4.m` + test; `Functions/Assessment/` (10 files moved from `Functions/Controllers/`, staged by git mv); `Documents/Claude/decisions.md` (D082–D085), `work_queue.md`, `handoff.md`.
+
 Running now: nothing
-Next step: Sean commits, merges `sean-claude/2026-12-03-kit-and-handoff` into `main` (main is at `9f4ff95`), publishes the GitHub release (proposed name `VDClass_2026_12_03`); then the VDCore session installs it and builds the HW1 script from `from_VDClass_2026-12-03.md`.
-Open questions: Q023, Q024, Q025 (design notes; after HW1), Q013 (B001 fix), Q015 (HW4 file: Sean's own 2026-11-29 TO-DO in script_demo_VD.m says it is shared with students on purpose).
-Waiting on the user: commit; merge + release; README review; folder line for VDClass_baseline.
-Gotchas found this session: the 7 m corner needs < 6.9 m/s for 0.7 g (D023); without steering limits the tuner's best gain is often the grid top; L001 (times written ahead of the clock).
-Commit message ready: `C:\Users\snb10\Desktop\Claude\Project_VDClass\commits\VDClass\commit_message_VDClass_2026_12_03_1526_PASTE_THIS.txt`
-Context not carried over: none
+
+Next step:
+1. Sean commits with `C:\Users\snb10\Desktop\Claude\Project_VDClass\commits\VDClass\commit_message_VDClass_2026_12_08_0151_PASTE_THIS.txt` (also in the chat as one block, L002). "Commit everything changed" (L009).
+2. Tidy `work_queue.md`: about 13 finished items still sit under Now/Next (W019 "Now" is from 12-03; W025–W029, W035, W040, W042, W043, W045, W047, W048, W053–W055): move them to Done. Sean was told at 22:50 this would happen.
+3. Q082 (redraw the README GIF from the finished demo): Claude's 00:06 view is that B (after W058) is now natural, and W058 is done, so the redraw can go ahead once Sean answers.
+4. Then: W056 (homework request to VDCore through the shared Requests folder, KIT-D052, skill change-requests), W051, plotting demo, W052, W008. Path following moves to `ControllersDriver` later (callers listed first, VDCore's HW1 included; DEPRECATED wrappers per D066).
+
+Open questions: Q082 (GIF redraw), Q075 (branch mode), Q023–Q025 (design notes, not urgent).
+Waiting on the user: Q082, W059 (old controller demo: keep / Archive / remove), a look at demos 10, 12, 13 (W050), DONE EDITING for the design files (DemoBrakeAndSwerve, DemoLowFrictionPatch, DemoFlow, and old names in TireModels, RoadSurface, ThinkReversedFlow), Q075. W060 (Templates change request) is held until Sean says the mailbox system is ready (D085). No requests out or in waiting (start-up hook: "Nothing new").
+
+Gotchas found this session:
+- A P speed controller settles below its target by (steady torque)/gain: 0.52 m/s at 25 m/s for the Prius with the default 2 s time constant. A PI version would remove it (TO-DO in the function).
+- `git mv` needs the destination folder to exist (made with mkdir, one prompt).
+- `fcn_VD_getTestTolerances` says "First write (W058)" (2026-12-02): that is VDCore's W058, from before VDClass's own IDs; not this W058.
+- L012 (move commit notes into `Committed\`) conflicts with the newer global rule (leave used PASTE_THIS files where they are); the global rule is followed; the weekly review settles it.
+
+Commit message ready: `C:\Users\snb10\Desktop\Claude\Project_VDClass\commits\VDClass\commit_message_VDClass_2026_12_08_0151_PASTE_THIS.txt`
+
+Context not carried over: the start of the 12-07 evening session was compacted; this handoff is from the files, the test output and the chat since. None known missing.

@@ -1,0 +1,546 @@
+function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialStates, deltaT, timeInterval, inputsVsTime, vehicleParameters, options)
+%% fcn_VD_dt7dofRK4
+% Simulates the 7-DOF double-track (four-wheel) model with brush tires,
+% using 4th-order Runge-Kutta. Like fcn_VD_st5dofRK4, the speed U is a
+% state, so the vehicle can speed up, brake and stop; unlike it, the left
+% and right wheels are separate, so load moves to the outside wheels in a
+% turn and each wheel can be braked on its own (W036, D047).
+%
+% How it works (the same as fcn_VD_st5dofRK4):
+%   * The derivative is fcn_VD_dt7dofDerivatives (the old
+%     fcn_VD_dt7dofModel's equations, with no global variables).
+%   * Load transfer uses the acceleration from the previous time step, as
+%     the old model did.
+%   * Wheel spin is "stiff", so each step deltaT is split into smaller
+%     substeps chosen from the current speed (Substeps="auto"). The
+%     outputs are still given every deltaT.
+%   * A braked wheel cannot spin backward: a wheel speed below zero is set
+%     to zero (locked; the tire slides).
+%   * The run ends early when the forward speed U falls below StopSpeed:
+%     with FlagStopped true if the vehicle has stopped, or with EndReason
+%     "spun out" if it is still sliding sideways (a spin on split mu, for
+%     example). The tire equations divide by U, so neither can go on.
+%   * When inputsVsTime gives one total wheel torque, braking is split
+%     between the axles by load (the "ideal" split, D053): front share =
+%     (b + h * deceleration/g)/L, and half of each axle's share to each of
+%     its wheels. Driving torque goes to the front axle (front-wheel
+%     drive), half to each wheel (an open differential), unless
+%     DriveFrontShare says otherwise.
+%
+% Wheel order everywhere: [front left, front right, rear left, rear right].
+%
+% FORMAT:
+%
+%      [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4( ...
+%          initialStates, deltaT, timeInterval, inputsVsTime, ...
+%          vehicleParameters, (FrictionCoefficient=...), (Grade=...), ...
+%          (BankAngle=...), (LoadTransfer=...), (StopSpeed=...), ...
+%          (DriveFrontShare=...), (Substeps=...), ...
+%          (SteeringController=...), (TorqueController=...), ...
+%          (RoadSurface=...), (FigNum=...))
+%
+% INPUTS:
+%
+%      initialStates: 1 x 10 [U V r omegaFL omegaFR omegaRL omegaRR X Y
+%      Phi], or 1 x 6 [U V r X Y Phi], in which case the wheels start
+%      rolling freely (omega = U / rolling radius). Units: m/s, m/s, rad/s,
+%      rad/s (x4), m, m, rad.
+%
+%      deltaT: the output time step, in seconds (for example 0.01).
+%
+%      timeInterval: 1 x 2 [startTime endTime], in seconds.
+%
+%      inputsVsTime: M x 3 [time steering totalWheelTorque] or M x 6
+%      [time steering torqueFL torqueFR torqueRL torqueRR], in s, rad
+%      (front road-wheel angle), N-m (positive drives, negative brakes).
+%      Linearly interpolated at each output time and held for that step;
+%      zero outside the given times.
+%
+%      vehicleParameters: the standard parameter structure (for example
+%      Data/vehicleParameters_2013ToyotaPriusFour.mat), turned into the
+%      brush-model values by fcn_VD_brushModelParameters with its default
+%      choices; or a structure already made by fcn_VD_brushModelParameters
+%      with Model="dt7dof", to use other choices.
+%
+%      (OPTIONAL INPUTS, Name=Value)
+%
+%      FrictionCoefficient: tire-road friction, one value or one per wheel
+%      (4 x 1). Default 0.75 (dry; see fcn_VD_roadFrictionCoefficient).
+%      Different values left and right give a split-mu road.
+%
+%      Grade, BankAngle: road grade and bank, in radians. Default 0, 0.
+%
+%      LoadTransfer: "both" (default: front-rear and side to side),
+%      "longitudinal", or "none".
+%
+%      StopSpeed: m/s; the run ends when U drops below it. Default 0.5.
+%
+%      DriveFrontShare: share of a positive total torque sent to the front
+%      axle (3-column inputs only). Default 1 (front-wheel drive).
+%
+%      Substeps: "auto" (default: as many as the wheel spin needs, up to
+%      2000 per step) or a whole number of substeps per deltaT.
+%
+%      SteeringController: [] (default: open loop, the steering comes from
+%      inputsVsTime) or a structure that makes the steering CLOSED LOOP: a
+%      driver controller from fcn_VD_steeringController, called once per
+%      deltaT and held for that step (as in
+%      fcn_VD_st2dofClosedLoopControllerRK4), steers toward a reference
+%      path; the steering column of inputsVsTime is then ignored (the wheel
+%      torques are still used). Fields:
+%          Type          : the controller's name, e.g. 'lookAheadP'
+%          ReferencePath : N x 2 [X Y] path to follow, m
+%          Parameters    : the controller's parameters (see
+%                          fcn_VD_steeringController)
+%          InitialStates : (optional) its starting states
+%      The controller sees the vehicle's present speed U, so it keeps
+%      working while the vehicle brakes (W045, D063).
+%
+%      TorqueController: [] (default: open loop, the total torque comes
+%      from inputsVsTime) or a structure that makes the total wheel torque
+%      CLOSED LOOP: a driver speed controller (for example
+%      fcn_VD_controllerDriverSpeedProportional), called once per deltaT
+%      and held for that step; the torque column of inputsVsTime is then
+%      ignored, and the total torque is split between the wheels as an
+%      open-loop total torque is (DriveFrontShare; braking by load). Needs
+%      the 3-column inputsVsTime. Fields:
+%          Function      : the controller, a function handle or its name;
+%                          called as [totalTorque, states] =
+%                          Function(vehicleState, states, Parameters,
+%                          deltaT, FigNum=-1), where vehicleState has U,
+%                          V, r, X, Y, Phi
+%          Parameters    : the controller's parameters
+%          InitialStates : (optional) its starting states, default []
+%      (W058, D082: one option per input channel, whatever fills it.)
+%
+%      RoadSurface: [] (default: friction from FrictionCoefficient) or a
+%      road structure (fcn_VD_fillStandardRoadSurface, fcn_VD_roadSurface)
+%      that gives the friction under each wheel from where the wheel is:
+%      an ice patch, a split-mu road, a gravel shoulder. Once per deltaT,
+%      each wheel's contact point is found from the CG position, the
+%      heading, a, b and the track width d, and its mu is looked up and
+%      held for that step (as the inputs are). FrictionCoefficient is then
+%      ignored. The step sets how sharp a patch edge is: at 25 m/s and
+%      deltaT 0.01 s a wheel moves 0.25 m per step (W048, D067).
+%
+%      FigNum: a figure number to plot the path, speed and wheel speeds.
+%      If -1, skips input checks and plotting (fast mode). Default [].
+%
+% OUTPUTS:
+%
+%      stateTrajectory: N x 10 [U V r omegaFL omegaFR omegaRL omegaRR X Y
+%      Phi], one row per output time (fewer rows if it stopped).
+%
+%      t: N x 1 output times, in seconds.
+%
+%      inputsUsed: N x 5 [steering torqueFL torqueFR torqueRL torqueRR]
+%      used in each step.
+%
+%      results: structure with
+%          Acceleration: N x 2 [ax ay] body-frame accelerations, m/s^2
+%          FlagStopped: true if the vehicle stopped (U and V both below
+%              StopSpeed)
+%          EndReason: "end of time", "stopped", or "spun out" (U below
+%              StopSpeed while V is not)
+%          StopTime: the time it stopped (NaN if not)
+%          StopDistance: distance driven from the start to there, m (NaN
+%              if it did not stop)
+%          MaxSubsteps: the most substeps used in one step
+%          Vehicle: the brush-model parameters used
+%          LateralOffset: N x 1 look-ahead offset the steering controller
+%              saw, m (+ = left of the path); only with SteeringController
+%          ControllerStates: N x n the controller's states; only with
+%              SteeringController
+%          FrictionAtWheels: N x 4 mu under [FL FR RL RR] used in each
+%              step; only with RoadSurface
+%
+% DEPENDENCIES:
+%
+%      fcn_VD_dt7dofDerivatives
+%      fcn_VD_brushModelParameters (when given the standard structure)
+%      fcn_VD_steeringController (only with SteeringController)
+%      the TorqueController's Function (only with TorqueController)
+%      fcn_VD_roadSurface (only with RoadSurface)
+%
+% EXAMPLES:
+%
+%      % Brake hard from 55 mph on a dry road
+%      load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+%      U0 = 55*0.44704;
+%      inputs = [0 0 0; 0.5 0 0; 0.6 0 -6000; 10 0 -6000];   % [t steer totalTorque]
+%      [states, t, ~, results] = fcn_VD_dt7dofRK4([U0 0 0 0 0 0], 0.01, [0 10], inputs, vehicleParameters);
+%
+%      % Speed up from 20 to 25 m/s under a P speed controller
+%      parameters = fcn_VD_controllerDriverSpeedProportional("defaults", vehicleParameters);
+%      parameters.TargetSpeed = 25;
+%      speedController = struct('Function', @fcn_VD_controllerDriverSpeedProportional, 'Parameters', parameters);
+%      states = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 10], [0 0 0; 10 0 0], vehicleParameters, ...
+%          TorqueController=speedController);
+%
+%     See the script: script_test_fcn_VD_dt7dofRK4
+%     for a full test suite.
+%
+% This function was written on 2026_12_04 by S. Brennan, drafted with Claude
+% Questions or comments? sbrennan@psu.edu
+
+% REVISION HISTORY:
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofRK4
+%   % * First write (W036, D047, D053), the double-track twin of
+%   %   fcn_VD_st5dofRK4.
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofRK4
+%   % * New option SteeringController (W045, D063 <- Q063 A): closed-loop
+%   %   steering toward a reference path, for a lane change while
+%   %   braking. Calls without it are unchanged.
+%
+% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofRK4
+%   % * New option RoadSurface (W048, D067): friction under each wheel
+%   %   from where the wheel is on the road. Calls without it are
+%   %   unchanged.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofRK4
+%   % * New option TorqueController (W058, D082): closed-loop total wheel
+%   %   torque from a driver speed controller. Calls without it are
+%   %   unchanged.
+
+% TO-DO:
+%
+% 2026_12_04 by Sean Brennan, sbrennan@psu.edu
+% - Vectorize over K runs at once (envelopes, Q049).
+% - fcn_VD_st5dofRK4 and this function share most of their code; once
+%   both settle, one solver with the derivative passed in could serve both.
+
+arguments
+	initialStates
+	deltaT
+	timeInterval
+	inputsVsTime
+	vehicleParameters
+	options.FrictionCoefficient = 0.75
+	options.Grade = 0
+	options.BankAngle = 0
+	options.LoadTransfer = "both"
+	options.StopSpeed = 0.5
+	options.DriveFrontShare = 1
+	options.Substeps = "auto"
+	options.SteeringController = []
+	options.TorqueController = []
+	options.RoadSurface = []
+	options.FigNum = []
+end
+
+%% Debugging and Input checks
+flag_max_speed = isequal(options.FigNum,-1);
+if flag_max_speed
+	flag_do_debug = 0;
+	flag_check_inputs = 0;
+else
+	% Check to see if we are externally setting debug mode to be "on"
+	flag_do_debug = 0;
+	flag_check_inputs = 1;
+	MATLABFLAG_VD_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_VD_FLAG_CHECK_INPUTS");
+	MATLABFLAG_VD_FLAG_DO_DEBUG = getenv("MATLABFLAG_VD_FLAG_DO_DEBUG");
+	if ~isempty(MATLABFLAG_VD_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_VD_FLAG_DO_DEBUG)
+		flag_do_debug = str2double(MATLABFLAG_VD_FLAG_DO_DEBUG);
+		flag_check_inputs = str2double(MATLABFLAG_VD_FLAG_CHECK_INPUTS);
+	end
+end
+
+if flag_do_debug
+	st = dbstack; %#ok<*UNRCH>
+	fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
+end
+
+if flag_check_inputs
+	if ~isnumeric(initialStates) || ~isrow(initialStates) || ~any(numel(initialStates)==[6 10])
+		error('fcn_VD_dt7dofRK4:initialStates', 'initialStates must be 1 x 10 [U V r omegaFL omegaFR omegaRL omegaRR X Y Phi] or 1 x 6 [U V r X Y Phi].');
+	end
+	if ~isnumeric(deltaT) || ~isscalar(deltaT) || deltaT <= 0
+		error('fcn_VD_dt7dofRK4:deltaT', 'deltaT must be one positive number (s).');
+	end
+	if ~isnumeric(timeInterval) || ~isequal(size(timeInterval),[1 2]) || timeInterval(2) <= timeInterval(1)
+		error('fcn_VD_dt7dofRK4:timeInterval', 'timeInterval must be [startTime endTime], end after start.');
+	end
+	if ~isnumeric(inputsVsTime) || ~any(size(inputsVsTime,2)==[3 6]) || size(inputsVsTime,1) < 2
+		error('fcn_VD_dt7dofRK4:inputsVsTime', 'inputsVsTime must be M x 3 [t steer totalTorque] or M x 6 [t steer torqueFL torqueFR torqueRL torqueRR], M >= 2.');
+	end
+	if ~isstruct(vehicleParameters)
+		error('fcn_VD_dt7dofRK4:vehicleParameters', 'vehicleParameters must be a structure.');
+	end
+	if initialStates(1) <= options.StopSpeed
+		error('fcn_VD_dt7dofRK4:tooSlow', 'The starting speed U (%.2f m/s) must be above StopSpeed (%.2f m/s).', initialStates(1), options.StopSpeed);
+	end
+	if ~isempty(options.SteeringController) && (~isstruct(options.SteeringController) || ...
+			~all(isfield(options.SteeringController, {'Type','ReferencePath','Parameters'})))
+		error('fcn_VD_dt7dofRK4:steeringController', 'SteeringController must be [] or a structure with fields Type, ReferencePath and Parameters.');
+	end
+	if ~isempty(options.TorqueController)
+		if ~isstruct(options.TorqueController) || ~all(isfield(options.TorqueController, {'Function','Parameters'}))
+			error('fcn_VD_dt7dofRK4:torqueController', 'TorqueController must be [] or a structure with fields Function and Parameters.');
+		end
+		if size(inputsVsTime,2) ~= 3
+			error('fcn_VD_dt7dofRK4:torqueControllerInputs', 'TorqueController gives one total torque, so inputsVsTime must be M x 3 [t steer totalTorque].');
+		end
+	end
+	if ~isempty(options.RoadSurface)
+		% A full check of the road, once, before the loop runs it in fast mode
+		fcn_VD_roadSurface(options.RoadSurface, initialStates(end-2:end-1));
+	end
+end
+
+flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
+
+%% Main code starts here
+% The brush-model parameters
+if isfield(vehicleParameters,'Ca') && isfield(vehicleParameters,'m')
+	vehicle = vehicleParameters;
+	if flag_check_inputs && 4~=numel(vehicle.Ca) && 1~=numel(vehicle.Ca)
+		error('fcn_VD_dt7dofRK4:vehicleParameters', 'This brush-model structure is per axle (st5dof); make it with Model="dt7dof".');
+	end
+else
+	vehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof", FigNum=-1);
+end
+g = 9.81;
+rollingRadius = vehicle.Re(:).*ones(4,1);
+roadProperties = struct('grade', options.Grade, 'bank_angle', options.BankAngle);
+mu = options.FrictionCoefficient(:).*ones(4,1);
+loadTransfer = char(options.LoadTransfer);
+
+% Starting states, as a column
+if numel(initialStates)==6
+	currentStates = [initialStates(1:3)'; initialStates(1)./rollingRadius; initialStates(4:6)'];
+else
+	currentStates = initialStates(:);
+end
+
+% Output times and the inputs at each
+simulationTimes = (timeInterval(1):deltaT:timeInterval(2))';
+Ntimes = numel(simulationTimes);
+steeringAtTimes = interp1(inputsVsTime(:,1), inputsVsTime(:,2), simulationTimes, 'linear', 0);
+if size(inputsVsTime,2)==3
+	totalTorqueAtTimes = interp1(inputsVsTime(:,1), inputsVsTime(:,3), simulationTimes, 'linear', 0);
+else
+	wheelTorqueAtTimes = interp1(inputsVsTime(:,1), inputsVsTime(:,3:6), simulationTimes, 'linear', 0);
+end
+
+% Closed-loop steering (optional): the controller's starting states
+flagClosedLoop = ~isempty(options.SteeringController);
+if flagClosedLoop
+	steeringController = options.SteeringController;
+	controllerInfo = fcn_VD_steeringController(steeringController.Type);
+	if isfield(steeringController,'InitialStates') && ~isempty(steeringController.InitialStates)
+		controllerStates = reshape(steeringController.InitialStates, 1, []);
+	else
+		controllerStates = controllerInfo.InitialStates;
+	end
+	lateralOffsetHistory = nan(Ntimes, 1);
+	controllerStateHistory = nan(Ntimes, controllerInfo.NumStates);
+end
+
+% Closed-loop torque (optional): the speed controller's starting states
+flagTorqueController = ~isempty(options.TorqueController);
+if flagTorqueController
+	torqueController = options.TorqueController;
+	torqueControllerStates = [];
+	if isfield(torqueController,'InitialStates')
+		torqueControllerStates = torqueController.InitialStates;
+	end
+end
+
+% Friction from the road (optional): each wheel's contact point in the body
+% frame (ISO: x forward, y left), wheel order [FL FR RL RR]
+flagRoadSurface = ~isempty(options.RoadSurface);
+if flagRoadSurface
+	wheelOffsetsBody = [vehicle.a  vehicle.d/2; vehicle.a -vehicle.d/2; -vehicle.b  vehicle.d/2; -vehicle.b -vehicle.d/2];
+	frictionHistory = nan(Ntimes, 4);
+end
+
+stateTrajectory = nan(Ntimes, 10);
+inputsUsed = nan(Ntimes, 5);
+accelerationHistory = nan(Ntimes, 2);
+delayedAcceleration = [0; 0];
+maxSubstepsUsed = 0;
+flagStopped = false;
+stopTime = NaN;
+endReason = "end of time";
+lastRow = Ntimes;
+
+for ith_time = 1:Ntimes
+	stateTrajectory(ith_time,:) = currentStates';
+
+	% What the driver controllers see: the vehicle now
+	if flagClosedLoop || flagTorqueController
+		vehicleState = struct('U', currentStates(1), 'V', currentStates(2), 'r', currentStates(3), ...
+			'X', currentStates(8), 'Y', currentStates(9), 'Phi', currentStates(10));
+	end
+
+	% Inputs for this step: split one total torque by the current loads,
+	% half of each axle's share to each of its wheels
+	if size(inputsVsTime,2)==3
+		totalTorque = totalTorqueAtTimes(ith_time);
+		% Closed-loop torque: the speed controller sets the total torque
+		if flagTorqueController
+			[totalTorque, torqueControllerStates] = feval(torqueController.Function, vehicleState, ...
+				torqueControllerStates, torqueController.Parameters, deltaT, 'FigNum', -1);
+		end
+		if totalTorque < 0
+			deceleration = max(-delayedAcceleration(1), 0);
+			frontShare = min(max((vehicle.b + vehicle.h_cg*deceleration/g)/vehicle.L, 0), 1);
+		else
+			frontShare = options.DriveFrontShare;
+		end
+		thisInput = [steeringAtTimes(ith_time), 0.5*frontShare*totalTorque*[1 1], 0.5*(1-frontShare)*totalTorque*[1 1]];
+	else
+		thisInput = [steeringAtTimes(ith_time), wheelTorqueAtTimes(ith_time,:)];
+	end
+
+	% Closed loop: the driver controller sets the steering for this step,
+	% from where the vehicle is now (its speed U included)
+	if flagClosedLoop
+		controllerStateHistory(ith_time,:) = controllerStates;
+		[thisInput(1), controllerStates, controllerOutputs] = fcn_VD_steeringController(steeringController.Type, vehicleState, ...
+			controllerStates, steeringController.ReferencePath, steeringController.Parameters, deltaT, FigNum=-1);
+		lateralOffsetHistory(ith_time,1) = controllerOutputs.LateralOffset;
+	end
+	inputsUsed(ith_time,:) = thisInput;
+
+	% Road friction: the mu under each wheel where it is now, held for this
+	% step
+	if flagRoadSurface
+		heading = currentStates(10);
+		rotation = [cos(heading) -sin(heading); sin(heading) cos(heading)];
+		wheelPositionsXY = currentStates(8:9)' + wheelOffsetsBody*rotation';
+		[~, ~, mu] = fcn_VD_roadSurface(options.RoadSurface, wheelPositionsXY, FigNum=-1);
+		frictionHistory(ith_time,:) = mu';
+	end
+
+	% The acceleration at the start of this step: recorded, and used as the
+	% load-transfer memory for the NEXT step (as the old model did)
+	[~, accelerationNow] = fcn_VD_dt7dofDerivatives(currentStates, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+	accelerationHistory(ith_time,:) = accelerationNow(1:2)';
+
+	if ith_time==Ntimes
+		break;
+	end
+
+	% End when the forward speed U is (nearly) zero. If the vehicle is
+	% still sliding sideways, it has spun out, not stopped: the tire
+	% equations divide by U, so the run cannot go on either way.
+	if currentStates(1) < options.StopSpeed
+		lastRow = ith_time;
+		if abs(currentStates(2)) < options.StopSpeed
+			flagStopped = true;
+			stopTime = simulationTimes(ith_time);
+			endReason = "stopped";
+		else
+			endReason = "spun out";
+		end
+		break;
+	end
+
+	% How many substeps: the wheel-slip time constant is
+	% Iw * speed / (Re^2 * Cx); Runge-Kutta needs steps below about 2.8 of
+	% them, so use 1.5 for a margin
+	thisDeltaT = simulationTimes(ith_time+1) - simulationTimes(ith_time);
+	if isnumeric(options.Substeps)
+		Nsubsteps = options.Substeps;
+	else
+		speedForStiffness = max(abs(currentStates(1)), options.StopSpeed);
+		wheelTimeConstant = min(vehicle.Iw(:).*speedForStiffness./(rollingRadius.^2.*vehicle.Cx(:)));
+		Nsubsteps = min(max(ceil(thisDeltaT/(1.5*wheelTimeConstant)), 1), 2000);
+	end
+	maxSubstepsUsed = max(maxSubstepsUsed, Nsubsteps);
+	subDeltaT = thisDeltaT/Nsubsteps;
+
+	% Classic Runge-Kutta, 4th order, over the substeps; inputs and the
+	% load-transfer memory are held for the whole step
+	for ith_substep = 1:Nsubsteps
+		k1 = fcn_VD_dt7dofDerivatives(currentStates,                  thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+		k2 = fcn_VD_dt7dofDerivatives(currentStates + (subDeltaT/2)*k1, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+		k3 = fcn_VD_dt7dofDerivatives(currentStates + (subDeltaT/2)*k2, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+		k4 = fcn_VD_dt7dofDerivatives(currentStates + subDeltaT*k3,     thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+		currentStates = currentStates + (subDeltaT/6)*(k1 + 2*k2 + 2*k3 + k4);
+		% A braked wheel locks; it does not spin backward
+		currentStates(4:7) = max(currentStates(4:7), 0);
+	end
+	delayedAcceleration = accelerationNow(1:2);
+end
+
+% Trim the unused rows if the run stopped early
+stateTrajectory = stateTrajectory(1:lastRow,:);
+inputsUsed = inputsUsed(1:lastRow,:);
+accelerationHistory = accelerationHistory(1:lastRow,:);
+t = simulationTimes(1:lastRow);
+
+% Distance driven, along the path
+pathSteps = sqrt(sum(diff(stateTrajectory(:,8:9)).^2, 2));
+if flagStopped
+	stopDistance = sum(pathSteps);
+else
+	stopDistance = NaN;
+end
+
+results = struct( ...
+	'Acceleration', accelerationHistory, ...
+	'FlagStopped', flagStopped, ...
+	'EndReason', endReason, ...
+	'StopTime', stopTime, ...
+	'StopDistance', stopDistance, ...
+	'MaxSubsteps', maxSubstepsUsed, ...
+	'Vehicle', vehicle);
+if flagClosedLoop
+	results.LateralOffset = lateralOffsetHistory(1:lastRow,:);
+	results.ControllerStates = controllerStateHistory(1:lastRow,:);
+end
+if flagRoadSurface
+	results.FrictionAtWheels = frictionHistory(1:lastRow,:);
+end
+
+%% Plot the results (for debugging)?
+if flag_do_plots
+	figHandle = figure(options.FigNum);
+	clf(figHandle);
+	tiles = tiledlayout(figHandle, 2, 2, 'TileSpacing','compact');
+	title(tiles, 'fcn\_VD\_dt7dofRK4: 7-DOF double-track model with brush tires');
+	axesPath = nexttile(tiles, 1, [1 2]);
+	plot(axesPath, stateTrajectory(:,8), stateTrajectory(:,9), 'b-', 'LineWidth', 2);
+	grid(axesPath,'on'); axis(axesPath,'equal');
+	xlabel(axesPath,'Global X position (m)'); ylabel(axesPath,'Global Y position (m)');
+	title(axesPath,'Path of the CG');
+	axesSpeed = nexttile(tiles, 3);
+	wheelSpeeds = stateTrajectory(:,4:7).*rollingRadius';
+	plot(axesSpeed, t, stateTrajectory(:,1), 'k-', 'LineWidth', 2);
+	hold(axesSpeed,'on');
+	plot(axesSpeed, t, wheelSpeeds, 'LineWidth', 1);
+	grid(axesSpeed,'on'); xlabel(axesSpeed,'Time (s)'); ylabel(axesSpeed,'Speed (m/s)');
+	legend(axesSpeed, {'Vehicle U','FL R\omega','FR R\omega','RL R\omega','RR R\omega'}, 'Location','best');
+	title(axesSpeed,'Vehicle and wheel speeds');
+	axesAccel = nexttile(tiles, 4);
+	plot(axesAccel, t, accelerationHistory/g, 'LineWidth', 1.5);
+	grid(axesAccel,'on'); xlabel(axesAccel,'Time (s)'); ylabel(axesAccel,'Acceleration (g)');
+	legend(axesAccel, {'Longitudinal a_x','Lateral a_y'}, 'Location','best');
+	title(axesAccel,'Body accelerations');
+end
+
+if flag_do_debug
+	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
+end
+
+end % Ends main function
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

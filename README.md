@@ -45,6 +45,9 @@ Search for this, and you will find!
       <a href="#how-a-simulation-works">How a Simulation Works</a>
     </li>
     <li>
+      <a href="#running-the-arrows-backward-other-uses-of-these-tools">Running the Arrows Backward: Other Uses of These Tools</a>
+    </li>
+    <li>
       <a href="#getting-started">Getting Started</a>
       <ul>
         <li><a href="#installation">Installation</a></li>
@@ -64,6 +67,7 @@ Search for this, and you will find!
         <li><a href="#support-functions">Support Functions</li>
         <li><a href="#old-and-deprecated-code">OLD and DEPRECATED Code</li>
       </ul>
+    <li><a href="#vehicle-and-road-parameters-values-choices-and-sources">Vehicle and Road Parameters: Values, Choices and Sources</a></li>
     <li><a href="#usage">Usage</a></li>
      <ul>
      <li><a href="#general-usage">General Usage</li>
@@ -113,9 +117,9 @@ Every simulation in this library passes signals through the same five stages, le
 | Stage | What it does | Where to look |
 |---|---|---|
 | Maneuvers | Says what the vehicle should do. It produces two kinds of signal: **paths and trajectories** (lane change, intersection corner), which go to the driver to follow; and **open-loop commands** (steering and throttle over time), which go straight into the chassis model | `Functions/VD_Utilities/` (`fcn_VD_fillStandardReferencePath`, `fcn_VD_steeringFillTestCase`) |
-| Driver | A driver-like controller: turns the reference path and the vehicle's current states into a steering command (later also throttle and brake) | `Functions/Controllers/` (`fcn_VD_steeringController`) |
+| Driver | A driver-like controller: turns the reference path and the vehicle's current states into a steering command, and a target speed into a drive or brake torque | `Functions/Controllers/` (`fcn_VD_steeringController`), `Functions/ControllersDriver/` (`fcn_VD_controllerDriverSpeedProportional`, `fcn_VD_controllerDriverSpeedPlannedTorque`) |
 | Chassis model | The vehicle itself: from its inputs and parameters, its states over time | `Functions/<model>_MATLAB/` and `Functions/<model>_Simulink/` (point mass, kinematic bicycle, st2dof, st5dof, dt7dof) |
-| Assessment | Turns the outputs into numbers and pass/fail: tracking error, steering limits, and tuning a controller's settings | `Functions/Controllers/` (`fcn_VD_pathTrackingError`, `fcn_VD_driverAssessment`, `fcn_VD_evaluateSteeringController`, `fcn_VD_tuneSteeringController`) |
+| Assessment | Turns the outputs into numbers and pass/fail: tracking error, steering limits, and tuning a controller's settings | `Functions/Assessment/` (`fcn_VD_pathTrackingError`, `fcn_VD_driverAssessment`); `Functions/Controllers/` (`fcn_VD_evaluateSteeringController`, `fcn_VD_tuneSteeringController`) |
 | Plotting | Shows the signals over time and the path driven | `Functions/VD_plot/` (`fcn_VD_plotTime...`, `fcn_VD_plotTrajectory`) |
 
 Two loops close the flow. In **closed loop**, the vehicle's states go back to the driver at every time step, so it can correct its steering. In **tuning** (dashed), the assessment tries many driver settings and keeps the best one. An **open-loop** run has no driver: the maneuver's open-loop commands go straight into the chassis model (the lower arrow).
@@ -131,7 +135,108 @@ Each chassis model is solved one time step at a time by a Runge-Kutta (RK4) solv
 * The result is the state at step k+1. It is saved, and becomes step k of the next time step.
 * The coral parts are the ones that can be swapped by name, the same way controllers are chosen (see [How the simulation code is organized](#how-the-simulation-code-is-organized)): for example a linear or a brush tire model.
 
-The demos in `script_demo_VD.m` follow these two pictures: the first ones walk one path through the stages, and later ones show the choices inside each stage (a menu of these demos is being built).
+The demos follow these two pictures: the first ones walk one path through the stages, and later ones show the choices inside each stage. `script_demo_VD.m` opens with a menu of them in the Command Window: type an option's number and press Enter. Options for NEW USERS come first, then one for each group of tools, for PROGRAMMERS. Each demo first prints the exact commands it runs, so they can be copied, then runs them, so its results stay in the workspace. Options marked "(coming)" are planned and run nothing yet. The list of demos is kept in one place, `Functions/Demos/fcn_VD_demoRunExample.m`, which can also run a demo by name, for example `fcn_VD_demoRunExample('lastChance')`.
+
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
+
+***
+
+<!-- RUNNING THE ARROWS BACKWARD -->
+## Running the arrows backward: other uses of these tools
+
+The diagram above runs forward: from causes (a maneuver, a driver, a vehicle's parameters) to effects (the motion, and how well it went). That makes VDClass a **simulator**: *given the causes, predict the motion*.
+
+Point every arrow the other way and the same tools become an **inference engine**: *given the motion, a place, or an outcome, find the causes*. The users change completely. They are no longer only the people who design controllers, but people who reconstruct crashes, certify automated vehicles, design roads and buildings, set traffic-signal timings, coach drivers, and drive vehicles remotely.
+
+Two questions decide which backward arrows are useful:
+
+1. **Can the block be undone, and is the answer unique?** The kinematic bicycle can: the curvature of a path gives the steering exactly (steering angle = atan(wheelbase x curvature)). Many blocks cannot be undone uniquely: many different intentions produce the same motion, and near the friction limit many tire slips give the same force. Where the answer is not unique, the backward signal is a **set or a distribution, not a single value**. This is where probabilistic outcomes enter the library naturally.
+2. **Is it cheap?** Backward problems are usually solved by trying many forward runs and keeping the ones that match. A Runge-Kutta solver that integrates one state vector or a million of them with the same few lines (one column per candidate) is what makes this practical. That is one reason the solvers in this library are exposed so plainly.
+
+The sections below take each arrow of the diagram in turn, then time itself, then what this means for how VDClass is built. The ideas are directions, not features: most of them are not built yet.
+
+### 1. Assessment → Chassis: from the measured motion, what vehicle and road was this?
+
+*System identification.* A recorded track (a phone's GPS, a dashcam, a fleet's telematics) goes in; the vehicle's parameters (wheelbase, cornering stiffness, mass, tire condition) and the road's friction come out.
+
+* **Fleet operators** could see a worn or soft tire as a slow drift in its estimated cornering stiffness, from ordinary driving, with no added sensors.
+* **Road agencies** could combine many vehicles' estimates of the friction they used into a live map of slippery pavement (ice, oil, worn surfaces), without sensors in the road.
+* **Researchers and students** could get real vehicles' parameters to drive the models in this library.
+
+VDClass already has friction estimators and a transform-fitting tool; a tool that fits a model to a recorded track is not built yet.
+
+### 2. Chassis → Driver: from the motion, what were the commands?
+
+*Inverse dynamics.* From the motion, recover the steering and braking that produced it. For the kinematic bicycle this is exact; for the single-track models it needs the vehicle's states and is still well posed.
+
+* **Crash reconstruction** (police, insurers, courts): from a dashcam track, the steering and braking that must have happened, and whether they were physically possible.
+* **Driver coaching and fitness:** a "steering signature" (how smooth, how late) for training new drivers, assessing older drivers, or studying fatigue.
+* **Insurance and fleet scoring** that judges driving by how close it came to the vehicle's physical limits, rather than by fixed acceleration thresholds.
+
+In all three, an answer that can be explained matters more than the last bit of accuracy: a simple model with physical parameters can be explained to a court or a family; a black box cannot.
+
+### 3. Driver → Maneuvers: from what the driver did, what were they trying to do?
+
+*Intent inference.* The answer is not unique, so it is a distribution over the paths the driver may have intended.
+
+* **Automated vehicles predicting other road users:** another car is a chassis whose observed motion tells, a second or two early, whether it is likely to turn, merge or stop.
+* **Traffic engineers reading "desire lines":** from many recorded turns at an intersection, the path drivers actually want, which shows whether a curb radius or a lane is wrong. The standard intersection corner in this library is itself a road-design number (a curb radius plus half a lane); run backward, the tools tell a designer what corner a given set of vehicles needs.
+
+### 4. Chassis → Maneuvers: what maneuvers can this vehicle make at all?
+
+*Capability and maneuver envelopes.* Instead of a maneuver asking the vehicle to do something, the vehicle tells the maneuver (or a planner) what it can do: its tightest turn, how fast it can change its steering, its friction limit, and the set of places it can reach from where it is (its **maneuver envelope**). This is the backward arrow this library builds first.
+
+* **Motion planners** (obstacle and pothole avoidance, comfort, energy use) get a fast map from "what is around the vehicle" to "which maneuvers are still safe", instead of finding the limits by failing.
+* **Road and site designers** checking whether a delivery truck, a fire engine or an automated shuttle can make a turn, using a model with speed and friction rather than a fixed turning template.
+
+The design is in `Documents/Documentation_VDClass_ManeuverEnvelopes.md`; the demo is `script_demo_VD_maneuverEnvelopes.m` (under a second). The functions are in `Functions/ManeuverEnvelopes/`:
+
+* `fcn_VD_maneuverEnvelopesCapability`: the tightest turn at each speed (the smaller of the steering limit tan(δmax)/L and the friction limit μg/U²), and how fast the curvature can grow (steering rate / L). The steering rate is always an input: it depends on comfort settings and how the vehicle is built (D058).
+* `fcn_VD_maneuverEnvelopesPrimitives`: K steering commands that ramp, at the steering-rate limit, from the present angle to targets spread from full right to full left; all K at once, as an N x K matrix.
+* `fcn_VD_maneuverEnvelopesSimulate`: all K maneuvers in one Runge-Kutta call (one column each, D044), in the vehicle's own frame; end poses, an outline of the swept area, and its area. 100 000 maneuvers take about half a second. Model "kinematicBicycle" (default) or "st2dof" (starting with no sideways velocity and no yaw rate, D044).
+* `fcn_VD_maneuverEnvelopesTransform`, `fcn_VD_maneuverEnvelopesPlace`: move points between the vehicle's frame and the world; place an envelope at any pose without simulating again.
+* `fcn_VD_maneuverEnvelopesGrowObstacle`, `fcn_VD_maneuverEnvelopesBlocked`: grow an obstacle by the vehicle's size so the vehicle is one point (D041 to D043), then find which maneuvers it blocks (the inverse map).
+* `fcn_VD_maneuverEnvelopesPointOfNoReturn`: along a path toward an obstacle, the first pose from which neither braking nor steering can avoid it.
+
+### 5. States from outside the model: the model as a digital twin
+
+*Data assimilation.* Measurements from a real vehicle push the model's states, so the model runs alongside, and ahead of, the real vehicle.
+
+* **Remote driving** (mining trucks, farm machines, delivery robots, rescue vehicles): the operator's video and position arrive late, from a fraction of a second to seconds. Fast prediction from a delayed state shows where the vehicle is now and where it will be when the operator's command arrives; the maneuver envelope shows what it can still do before then. Speed and clarity matter more than detail here.
+
+### 6. Driver → Assessment: given a controller, which tests would break it?
+
+*Falsification.* Instead of tuning a controller until it passes the maneuvers, search the maneuvers for the ones that make the controller fail. A vectorized solver can try thousands of candidate maneuvers at once.
+
+* **Safety certification:** scenario-based testing of automated driving looks for the scenarios a system cannot handle.
+* **Teaching:** students write a controller, and the tools find the maneuver that breaks it. (While building this library, a corner too sharp for the steering limits was found by hand; this arrow would find such cases automatically.)
+
+### 7. Reversing time: where could the vehicle still get to, or get away from?
+
+The Runge-Kutta solver runs just as well with negative time steps. Run backward from a place, the tools answer: *from where could the vehicle still reach this place, or still avoid it?*
+
+* **Points of no return:** the last place a vehicle can still avoid an obstacle, by steering or braking. Beyond it a collision cannot be avoided, whatever the driver does. This is what automatic emergency braking and obstacle-avoidance planners need.
+* **Traffic-signal timing:** a driver who sees a yellow light is either close enough to stop or far enough to clear the intersection; between them is a "dilemma zone" where they can do neither. Its size comes from the vehicle's braking and speed limits run backward from the stop line, and it changes as vehicles change (heavier electric vehicles, trucks, automated vehicles).
+* **Railway and pedestrian crossings:** warning times from the backward envelopes of the slowest and fastest vehicles that use them.
+
+### 8. What this means for how VDClass is built
+
+1. **Each block should say whether it can be undone.** Besides what it needs from the blocks before it (smoothness, limits), each block should state: does an inverse exist, is it unique, how costly is it, and if it is not unique, what set comes back.
+2. **Invertibility is a physical property worth teaching.** The kinematic bicycle can be inverted exactly; a tire near the friction limit cannot (many slips give the same force). Control and estimation get hard exactly where the inverse stops being unique.
+3. **Uncertainty needs no new machinery.** A set of answers can be carried as many columns of states through the same vectorized solver, so probabilistic outcomes flow through the same blocks as single ones.
+4. **One piece of work serves several arrows.** The maneuver envelope answers arrow 4 directly, marks where the breaking maneuvers of arrow 6 live (at its edge), and, run backward in time, gives the points of no return of section 7.
+
+### 9. Beyond cars
+
+A kinematic bicycle is any wheeled thing that cannot slide sideways, so the envelopes, transforms and backward maps apply unchanged to:
+
+* **Accessibility:** a power wheelchair's envelope against a real doorway, bathroom or ramp turn, so a design is checked against a person's actual chair rather than a fixed turning circle.
+* **Warehouses and hospitals:** forklifts, tuggers and wheeled hospital beds, for aisle and corridor layouts.
+* **Farms:** a tractor and towed implement turning at the end of a field, where the envelope decides how much of the field edge is lost on every pass.
+* **Airports:** aircraft taxiing on nose-wheel steering, where taxiway corners are curb radii by another name.
+* **Sport:** a runner or cyclist cornering is a friction-limited vehicle, and a banked track is its road.
+
+The longer thinking note behind this section is `Documents/Documentation_VDClass_ThinkReversedFlow.md`.
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
@@ -161,7 +266,7 @@ These guidelines apply to VDCore, VDClass, and the semester repo (now 2026Fall).
 ### B. Tie-breakers when two guidelines pull apart
 
 - B1. **Build beside, then retire.** A function whose interface must change is rebuilt as a new function beside the old one. The old one keeps working, with its tests, until every caller has moved to the new one; then it is retired (E3).
-- B2. **Vectors inside solvers, names at boundaries.** Inside an integrator (Runge-Kutta, Simulink) the states are one column vector. Wherever a person reads or writes states, they are a structure with named fields, made by the model's own conversion function. Code outside those conversion functions never picks a state by its number.
+- B2. **Vectors inside solvers, names at boundaries.** Inside an integrator (Runge-Kutta, Simulink) the states are one column vector; to run many cases at once, one column per case (an n x K matrix, D044). Wherever a person reads or writes states, they are a structure with named fields, made by the model's own conversion function. Code outside those conversion functions never picks a state by its number.
 - B3. **Deadlines.** A deadline may move one task ahead of its stage, but never past Part A1 (keep working) for the code that task touches.
 - B4. **MATLAB and Simulink run the same code.** Simulink blocks call the same MATLAB functions where they can, and MATLAB code is written so Simulink can call it (for example, block parameters must be numbers or numeric structures). Simulink models are templates: a test makes a copy of the model (`Simulink.SimulationInput`) and sets parameters only on the copy, never in the saved model. This keeps the template free of fixed values and shows which parameters each test changes.
 
@@ -175,6 +280,7 @@ These guidelines apply to VDCore, VDClass, and the semester repo (now 2026Fall).
 - C6. **Field names.** One set of names is used in every structure: `X`, `Y`, `Phi`, `U`, `V`, `r`, `omegaFL`, `omegaRL`, `omegaRR`, `omegaFR` (wheel speeds, each its own state and column, lettered and ordered as in C5; never one 4 x 1 vector), `SteeringAngle` (road wheel angle), `omegaMotor` (motor or engine angular velocity). Single-track (bicycle) models, which have one front and one rear wheel, use `omegaFront` and `omegaRear`; one shared helper maps them to four wheels for plots and comparisons (`omegaFL` = `omegaFR` = `omegaFront`, `omegaRL` = `omegaRR` = `omegaRear`). New names are added to this list before they are used.
 - C7. **Argument style: Name=Value.** Positional arguments are error-prone and hard to read, and code that matures here is often ported to Python, where keyword arguments are the norm. So new functions take only their main data inputs by position (a few, in a fixed order; a topic structure counts as one input), and every setting or option as Name=Value (MATLAB `arguments` block, `options.<Name>`), which maps directly to Python keyword arguments. Existing positional functions move to Name=Value under B1: while they move, a library function accepts both forms (old positional calls keep working, new callers use Name=Value), and the positional form is retired (E3) once no caller uses it.
 - C8. **Paths and trajectories.** A *path* is an ordered series of points, `[X Y]` or `[X Y Z]`, one point per row: the order of the points gives the direction of travel, and their values give positions in space. A path says where a vehicle can go or where it went, but not when. A *trajectory* says where **and when**: it must have a time column, and by convention time is the first column, `[t X Y]` or `[t X Y Z]`, strictly increasing. Variables are named by what they hold: a variable named `...Path` has no time column, and a variable named `...Trajectory` always has one. The *station* of a point is the distance traveled along a path from its start, so every station needs a reference path to be measured on.
+- C9. **Station-transverse (st) coordinates.** Road features that follow the road (lanes, shoulders, friction patches) are described in st coordinates along a reference centerline, not in XY, because a box `[sStart sEnd tLow tHigh]` bends with the road for free. The axes follow the right-hand rule: station s runs along the centerline, 0 at its start by convention (negative allowed), increasing in the road's nominal direction of travel; transverse t is measured from the centerline, **positive to the left, negative to the right**, left and right as seen facing the nominal direction. On a two-way road one side is chosen as the source definition, and the coordinates do not flip for traffic going the other way. The reference centerline is usually the leftmost line of the double yellow (or the single yellow), a marking that is consistent and rarely broken by on- and off-ramps, and that works for divided roads too; so vehicles in their own lanes usually have negative t. Example: two 12 ft lanes at t = 0 to −12 ft and −12 to −24 ft, a gravel shoulder at −24 to −36 ft. Convert with the Path library: `fcn_Path_convertXY2St`, `fcn_Path_convertSt2XY` (Sean Brennan, 2026-12-05, D070).
 
 ### D. Testing
 
@@ -205,8 +311,10 @@ A chassis model (kinematic, st2dof, st5dof, dt7dof, ...) describes only the vehi
 | Component | Folder | What it does | Default |
 |---|---|---|---|
 | Tire model | `Functions/TireModels/` (planned) | Tire forces from slip, normal load and the friction coefficient at each wheel | linear tire |
-| Path-tracking controller | `Functions/PathTrackingControllers/` (planned; now `Functions/Controllers/`) | Steering command from the vehicle state and a reference path | look-ahead controller |
-| Road surface | `Functions/RoadSurfaces/` (planned) | Friction coefficient at each wheel's position (X, Y) | uniform road (same friction everywhere) |
+| Driver controller: path following | `Functions/ControllersDriver/` (planned; now `Functions/Controllers/`) | Steering command from the vehicle state and a reference path | look-ahead controller |
+| Driver controller: speed keeping | `Functions/ControllersDriver/` | Total wheel torque from the vehicle state and a target speed | none (open-loop torque) |
+| Subsystem controller | `Functions/ControllersSubsystem/` (planned) | What reaches the wheels from the driver's command: ABS, the steering actuator, and their coarse approximations | none |
+| Road surface | `Functions/RoadSurfaces/` (first part built: flat ground, friction boxes along the road; W048) | Friction coefficient at each wheel's position (X, Y) | uniform road (same friction everywhere) |
 | Body to global coordinates | `Functions/Body2GlobalCoordinates_MATLAB/` | Integrates body velocities into the pose `[X Y Phi]` | (one method) |
 
 Rules:
@@ -214,6 +322,20 @@ Rules:
 - The caller passes the chosen components in one structure. A chassis function has no `if` branches for "which tire model" or "which road": it calls the components it is given.
 - **Road surfaces.** Road friction affects the vehicle only through the tire forces, so every chassis model always passes a friction coefficient per wheel to its tire model, and that coefficient comes from the chosen road-surface function. The default, a uniform road, returns the same value for every wheel; a road with wet or icy patches looks the value up from each wheel's position. There are no separate "road-dependent" copies of the models, and no optional road argument inside them. Road surfaces that need an outside data source (for example a friction database reached over the network) are non-default road-surface functions; they are kept out of the standard tests, so the library always runs on its own. Each road surface can be plotted, so the user sees the conditions being simulated.
 - Each component has its own test script and is tested on its own before it is used in a chassis model (guideline 1a).
+- **Controllers plug into a model by input channel, not by type** (D082). A chassis model's RK4 function takes one option per input: `SteeringController` for the steering, `TorqueController` for the total wheel torque. Whatever fills the option (a schedule, a P controller, later a driver controller followed by a subsystem controller), the model only sees the command, as in a block diagram.
+
+**Controllers: the words and the names (D082, D083).** In this README and the design notes, controllers are named in plain words; in code, their names are built from the general to the specific, so a sorted list keeps a family together and the name tells the folder: folder `Controllers<Role>`, functions `fcn_VD_controller<Role><Topic><Variant>`.
+
+| In plain words | Folder | Name stem | Status |
+|---|---|---|---|
+| Driver controllers: what a driver does, sampled once per time step | `Functions/ControllersDriver/` | `fcn_VD_controllerDriver...` | |
+| Speed keeping (longitudinal) | | `fcn_VD_controllerDriverSpeed...` | built: `...SpeedPlannedTorque` (open loop, from a coasting pilot run), `...SpeedProportional` (feedback) |
+| Path following (lateral) | | `fcn_VD_controllerDriverPath...` | planned: today's `fcn_VD_steeringController` and its tools in `Functions/Controllers/` move here later (callers listed first) |
+| Subsystem controllers: vehicle parts that have their own fast dynamics | `Functions/ControllersSubsystem/` | `fcn_VD_controllerSubsystem...` | planned |
+| Anti-lock brakes | | `fcn_VD_controllerSubsystemABS...` | planned |
+| Steering actuator | | `fcn_VD_controllerSubsystemSteering...` | planned: the fine-scale actuator loop (`...Steering`) and its coarse approximations side by side (`...SteeringLag`, `...SteeringFirstOrder`, `...SteeringSecondOrder`) |
+
+A subsystem's fine-scale simulation (a very small time step, without the chassis) is the reference its coarse approximations are fitted to and tested against; the approximations are what a chassis model uses at its normal time step. Every name, test scripts included, stays within MATLAB's 63 characters.
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
@@ -235,7 +357,7 @@ To get a local copy up and running follow these simple steps.
    ```
 
 3. Run the main demo in the root of the folder (script_demo_VD.m). The first time, it downloads the libraries this code needs (see Dependencies) from GitHub into a Utilities folder (.\Utilities), and adds them and this repo's folders to the MATLAB path. Later runs only set the path. Note: to force the install to occur again, delete the Utilities directory and clear all global variables in MATLAB (type: "clear global *").
-4. Confirm it works! Run script_demo_VD. If the code works, the script runs without errors and makes example plots.
+4. Confirm it works! Run script_demo_VD. If the code works, the script runs without errors and opens the menu of demos (see [How a simulation works](#how-a-simulation-works)); choose a NEW USERS option not marked "(coming)", and it makes example plots.
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
@@ -296,11 +418,29 @@ The following are the top level directories within the repository:
 | Kinematic point mass | `Functions/KinematicPointMass_MATLAB/` | `Functions/KinematicPointMass_Simulink/` | position and heading |
 | Kinematic bicycle | `Functions/KinematicBicycle_MATLAB/` | `Functions/KinematicBicycle_Simulink/` | position and heading, no tire forces |
 | st2dof: single track, 2 DoF | `Functions/st2dof_MATLAB/` (`fcn_VD_st2dofDerivatives`, `fcn_VD_st2dofRK4`, `fcn_VD_st2dofStateSpace`) | `Functions/st2dof_Simulink/` | lateral velocity V, yaw rate r (speed U held constant) |
-| st5dof: single track, 5 DoF | `Functions/st5dof_MATLAB/` | `Functions/st5dof_Simulink/` | U, V, r, front and rear wheel speeds |
-| dt7dof: double track, 7 DoF | `Functions/dt7dof_MATLAB/` (`fcn_VD_dt7dofModel`, `fcn_VD_dt7dofModelForController`) | `Functions/dt7dof_Simulink/` | U, V, r, four wheel speeds |
+| st5dof: single track, 5 DoF | `Functions/st5dof_MATLAB/` (`fcn_VD_st5dofDerivatives`, `fcn_VD_st5dofRK4`) | `Functions/st5dof_Simulink/` | U, V, r, front and rear wheel speeds |
+| dt7dof: double track, 7 DoF | `Functions/dt7dof_MATLAB/` (`fcn_VD_dt7dofDerivatives`, `fcn_VD_dt7dofRK4`; older: `fcn_VD_dt7dofModel`, `fcn_VD_dt7dofModelForController`) | `Functions/dt7dof_Simulink/` | U, V, r, four wheel speeds |
 | First-order engine | `Functions/FirstOrderEngineModel_MATLAB/` | `Functions/FirstOrderEngineModel_Simulink/` | motor speed |
 
 Vehicle parameters come from `Functions/Parameters/` (for example `fcn_VD_getStudentVehicle`). A st2dof version in Python is in `Functions/st2dof_Python/`.
+
+**The 5- and 7-DOF models with brush tires** (*new; the inputs may still change*). `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4` are called like `fcn_VD_st2dofRK4`: starting states, a time step, a time interval, inputs over time (steering, and one total wheel torque or one torque per axle or wheel), and the standard vehicle parameter structure. Unlike st2dof, the speed is a state, so the vehicle can brake, stop, or spin out.
+* The brush-tire numbers the standard structure lacks (stiffnesses, wheel inertia, rolling radius, drag) are worked out by `fcn_VD_brushModelParameters`; the choices are in "Vehicle and road parameters" below. Road friction comes from `fcn_VD_roadFrictionCoefficient` (dry, wet, snow, ice).
+* One total brake torque is split front and rear by load at that moment (the "ideal" split, D053); driving torque goes to the front wheels.
+* Wheel spin is stiff (wheel slip settles in a few milliseconds), so each time step is split into substeps chosen from the speed.
+* Load transfer uses the previous step's acceleration, as in the older models; the derivative functions take it as an input, with no global variables.
+* Changes from the older models: a locked wheel's slip is held at -0.99 (at -1 the tire equations divide by zero); a wheel cannot carry less than zero load (it lifts); optional aerodynamic drag and rolling resistance. The tests check that the new derivatives give the older models' numbers exactly when these do not act.
+* A run ends when the forward speed falls below `StopSpeed`, as "stopped" or, if the car is still sliding sideways, "spun out" (`results.EndReason`).
+* Steering can be open loop (given over time in the inputs) or closed loop: with the option `SteeringController` (a controller name from `fcn_VD_steeringController`, its parameters, and a reference path), a driver controller steers toward the path once per time step, seeing the vehicle's present speed, while the inputs still give the wheel torques (W045, D063).
+
+The script `script_demo_VD_brakeAndSwerve.m` (repo root) shows stopping distance against brake torque, where the linear st2dof model stops agreeing with the brush-tire models (one sine of steering, open loop: the same input to every model), a closed-loop lane change while braking (locked wheels cannot steer), and braking on split friction. What each step shows and why it is built that way: `Documents/Documentation_VDClass_DemoBrakeAndSwerve.md`.
+
+**Roads whose friction changes from place to place** (*new*, W048). In `Functions/RoadSurfaces/`:
+* `fcn_VD_roadSurface(roadSurface, tirePositionsXY)` gives the ground under each point: height, surface normal and friction μ. For now the ground is flat; friction is one value everywhere (`constant`) or boxes along the road (`stRegions`, one row `[sStart sEnd tLow tHigh mu]` per box, in station-transverse coordinates along the road's reference centerline, guideline C9, so a box follows a curved road). Where boxes overlap, the lowest μ wins.
+* `fcn_VD_fillStandardRoadSurface(name)` gives ready-made roads by name: `dry`, `icePatch`, `lanePatch`, `splitMu` (any spelling: "split mu", "Split-mu"), `gravelShoulder`. Every number can be changed by Name=Value. The default frictions come from `fcn_VD_roadFrictionCoefficient`.
+* `fcn_VD_roadFrictionColormap` colors friction so it looks like the road: dry grey, wet blue-grey, snow white-blue, ice almost white.
+* `fcn_VD_dt7dofRK4` and `fcn_VD_st5dofRK4` take the option `RoadSurface`: each step they look up the friction under each wheel (or axle) from where it is, and return it in `results.FrictionAtWheels`.
+* Design: `Documents/Documentation_VDClass_RoadSurface.md`. Demo: `script_demo_VD_lowFrictionPatch.m` (braking across an ice patch, a lane change over a slippery patch, split-μ braking with and without a driver steering); what each step shows: `Documents/Documentation_VDClass_DemoLowFrictionPatch.md`.
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
@@ -313,10 +453,34 @@ In `Functions/Controllers/`:
 * `fcn_VD_steeringController` - one steering controller, its type chosen by name: look-ahead P, look-ahead PD, look-ahead PID, and state feedback (lateral offset and heading error). `fcn_VD_steeringController('list')` lists the types. Controllers that need memory (the PID's integral and its previous look-ahead point) take their states in and give them back out, so a simulation can save, restart or inspect them.
 * `fcn_VD_st2dofClosedLoopControllerRK4` - simulates the st2dof model following a reference path under any of those controllers, sampling the controller once per time step.
 * `fcn_VD_pathLateralOffset` - how far a point is to the left (+) or right (-) of a path, and the path's heading there.
-* `fcn_VD_pathTrackingError` - the lateral error of a whole run: worst case (left and right) and RMS, with a plot.
+* `fcn_VD_pathTrackingError` (in `Functions/Assessment/`) - the lateral error of a whole run: worst case (left and right) and RMS, with a plot.
 * `fcn_VD_steeringLookAheadController` and `fcn_VD_st2dofClosedLoopRK4` - the earlier look-ahead P controller and its closed loop, kept because the Simulink model uses them.
 
-The script `script_demo_VD_steeringControllers.m` (repo root) runs each controller type on a lane change and plots the paths and the errors.
+The script `script_demo_VD_steeringControllers.m` (repo root) runs each controller type on a lane change and plots the paths and the errors. It is no longer on the demo menu; the two demos below replace it there.
+
+#### Tuning a controller: the trade-off plane
+
+A controller can always cut its tracking error by steering harder and faster, so "best" depends on two numbers at once: how far the car strays from its path, and how hard the steering works to keep it there. Two demos show this on one sharp lane change (45 m long at 25 m/s, dt7dof with brush tires, μ 0.75 on a dry road, no ABS, a planned drive torque holding the speed):
+
+* `script_demo_VD_trackOneSetting.m` (Workflow 3a, menu option 4): one setting of the look-ahead P controller drives the lane change, animated. The whole run is then boiled down to two numbers, its peak lateral error and its peak steering rate, which mark one point on the trade-off plane.
+* `script_demo_VD_tuneLookAhead.m` (Workflow 3b, menu option 5): the same run for 65 settings of the controller's two knobs, look-ahead time and gain (about 30 s, searched live). Each run is one point. The limits are shaded zones: more than 1 m of error leaves the lane, and more than 30 deg/s of steering rate is past what the steering actuator can do. The **Pareto front** is the set of best settings: those with no other setting better on both numbers.
+
+![Tuning a look-ahead controller on the trade-off plane: limits, one trace per look-ahead time, and the Pareto front built run by run](Images/tuneLookAheadController.gif)
+
+What the demo shows, step by step: each look-ahead time traces a curve as its gain rises; the look-ahead time sets the smallest error that can be reached; a setting is Pareto optimal when its "point-origin box" (everything with less error and less steering rate) holds no other run; and those settings together draw the front. Which point on the front to use is a choice of preference, not a calculation. The numbers in 3a are one of the points of 3b (the demo tests check this).
+
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
+
+***
+
+### Speed Keeping (driver controllers)
+
+In `Functions/ControllersDriver/` (D082, D083). Two ways for a driver to keep a speed, for any chassis model that has the speed as a state (st5dof, dt7dof):
+
+* `fcn_VD_controllerDriverSpeedPlannedTorque` - open loop. From a pilot run made with no drive torque (coasting), it gives the torque that cancels the pilot run's slowing, `-m Re dU/dt`, as a schedule `[time totalTorque]` for the next run's inputs. Workflow 3a and 3b hold 25 m/s this way, to within 0.2 m/s.
+* `fcn_VD_controllerDriverSpeedProportional` - feedback, once per time step: torque = gain x (target speed - U), limited by what the vehicle can do. `fcn_VD_controllerDriverSpeedProportional("defaults", vehicleParameters)` takes everything from the vehicle: the gain from a time constant (default 2 s), the drive limit from the engine's peak power at the present speed, the brake limit from a deceleration (default 1 g, an estimate). A P controller alone leaves a small steady error wherever a steady torque is needed (against drag, for example).
+
+`fcn_VD_dt7dofRK4` and `fcn_VD_st5dofRK4` call a feedback speed controller through their `TorqueController` option; the model splits its total torque between the wheels as it does any total torque. The older `fcn_VD_dt7dofVelocityController` (fixed 200/400 N-m limits per rear wheel, set low on purpose for an earlier icy-highway project) is kept for its own test.
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
@@ -324,14 +488,14 @@ The script `script_demo_VD_steeringControllers.m` (repo root) runs each controll
 
 ### Assessing Path and Trajectory Tracking
 
-*New; the inputs may still change.* These functions, in `Functions/Controllers/`, say whether a driver (a person or a controller) did well enough on one run. The user sets out the rules for passing, so the scoring is in plain view, not hidden inside a tuning script. (Paths and trajectories are defined in guideline C8.)
+*New; the inputs may still change.* These functions, in `Functions/Assessment/`, say whether a driver (a person or a controller) did well enough on one run. The user sets out the rules for passing, so the scoring is in plain view, not hidden inside a tuning script. (Paths and trajectories are defined in guideline C8.)
 
 * `fcn_VD_driverAssessment` - runs a list of pass/fail tests on one run. Each test is one element of a structure array: a time window (`AssessmentStartTime`, `AssessmentEndTime`; `-inf` and `inf` mean the whole run), a limit (`AssessmentThreshold`), and what to judge (`AssessmentSignal`: `'lateralError'` in m, the default; `'arrivalTimeError'` in s; `'steeringAngle'` in rad; `'steeringRate'` in rad/s). For example, test 1 could check that the error has settled to within 5 cm between 7.2 s and 9 s, and test 2 that it stays within 20 cm for the whole run. For each test it returns pass or fail, the time of the first failure (`NaN` if the test passed), and the largest value in the window. `all([results.FlagPass])` says whether every test passed.
 * `fcn_VD_errorAssessment` - one test on the **output** of the closed loop: lateral error or arrival-time error.
 * `fcn_VD_inputAssessment` - one test on the **input**: the steering angle or the steering rate. A controller can track a path very well by steering harder and faster than any real steering system can; this test catches that. Suggested limits: 30 degrees road-wheel angle and 30 degrees per second road-wheel rate. Controllers that act on an error steer hard the moment the reference jumps, so a rate test over the whole run often fails for that reason alone: choose its window with that in mind.
 * `fcn_VD_assessSignal` - the shared rule all of these use: a sample is judged if it lies in the window; the test fails at the first judged sample over the threshold; a window with no samples fails, with a warning, so a typing mistake cannot pass silently.
 
-Two functions put these to work on a steering controller (st2dof model for now):
+Two functions in `Functions/Controllers/` put these to work on a steering controller (st2dof model for now):
 
 * `fcn_VD_evaluateSteeringController` - drives one controller setting through a list of scenarios (a standard path at a constant speed) and grades each run. By default, a run passes if it stays within 1 m of the path and has settled to within 1 cm in its last second; each path gets 5 s of straight road after it, so a setting that keeps oscillating fails. Its score is the worst-case lateral error over all the scenarios. The look-ahead may be given as a distance or as a time (distance = speed x time). It warns when a scenario would need more than 0.7 g of lateral acceleration, which real tires could not give (the linear tire model would not complain): on the standard paths, the lane change allows up to about 32.8 m/s and the intersection corner (7 m radius) about 6.9 m/s.
 * `fcn_VD_tuneSteeringController` - tries every combination of the given gain values (a grid search) with `fcn_VD_evaluateSteeringController`, and returns the passing setting with the smallest worst-case error. Any controller parameter can be searched, the look-ahead included. Because the st2dof model has no steering lag or rate limit, the "best" gain is often simply the largest one tried; add steering tests (above) to keep the answer realistic.
@@ -353,7 +517,7 @@ This is a timing check on top of the position check.
 
 ### Support Functions
 
-* `Functions/VD_Utilities/`: standard test inputs (`fcn_VD_fillStandardTestCase`), standard reference paths (`fcn_VD_fillStandardReferencePath`: lane change, intersection corner), integration (`fcn_VD_RungeKutta`, `fcn_VD_simulateRungeKutta`), state names and test tolerances (`fcn_VD_getStateNames`, `fcn_VD_statesToStruct`, `fcn_VD_getTestTolerances`).
+* `Functions/VD_Utilities/`: standard test inputs (`fcn_VD_fillStandardTestCase`), standard reference paths (`fcn_VD_fillStandardReferencePath`: lane change, intersection corner), integration (`fcn_VD_RungeKutta`, `fcn_VD_simulateRungeKutta`; the latter also runs K cases at once with `MultipleRuns=true`: starting states n x K, one column per case, inputs shared or one set per case, result N x n x K. The same four Runge-Kutta lines integrate one case or a million, with no loop over cases, so the derivative must work on all K columns at once. This is how many maneuvers are predicted from one starting state, D040, D044), state names and test tolerances (`fcn_VD_getStateNames`, `fcn_VD_statesToStruct`, `fcn_VD_getTestTolerances`), and where Simulink writes its working files (`fcn_VD_setSimulinkFileFolders`: the `.slxc` cache files and `slprj` build folders go to a scratch folder in the computer's temporary folder, not the repository).
 * `Functions/Body2GlobalCoordinates_MATLAB/`: turning body-frame velocities into the global pose `[X Y Phi]`.
 * `Functions/VD_plot/`: plots of states, tire forces and slips over time.
 * `Functions/ComparisonScripts/`: scripts that run a MATLAB model and its Simulink twin and compare them.
@@ -368,6 +532,83 @@ This is a timing check on top of the position check.
 * **Files whose names start with `OLD_` or end in `_OLD`** (for example in `Functions/VD_plot/OLD_finished/`) are reference copies of earlier code. They are kept until their replacements are built and tested, and are not brought up to the current coding standards.
 * **The `Functions/DEPRECATED/` folder** (and files named `DEPRECATED_...`) is, in Sean Brennan's words, "a "catch" item for when the library may be called by other code sets that did not yet update their calls into this code set, with intent to throw a clear warning to the user. The warnings are often global-flagged so that only one will be shown in a session, to avoid flooding screen of user when deprecated functions are repeatedly called." New code should call the replacement that the warning names.
 * **`ToAddFromOld/`** holds older code still to be brought into `Functions/`.
+
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
+
+***
+
+## Vehicle and road parameters: values, choices and sources
+
+*Why each parameter has the value it has.* A simulation is only as believable as its numbers, and many of them cannot be looked up directly: they are worked out from other values or estimated. This section records, one parameter at a time, the value used for the reference vehicle (the 2013 Toyota Prius Four, `Data/vehicleParameters_2013ToyotaPriusFour.mat`), how it was chosen, and the source that supports it.
+
+Where things live (one fact, one home):
+* **What each field means and its units:** the `_Text` and `_Units` entries in `Functions/Parameters/fcn_VD_getStudentVehicle.m`.
+* **The values:** the parameter file in `Data/`.
+* **Why the value is what it is:** this section. Anyone who adds or changes a parameter value adds or updates its row here, with a source.
+
+Status of each value:
+* **P** - published by the maker or a standard.
+* **S** - a modeling choice by the repo owner (Sean Brennan), with its decision ID in `Documents/Claude/decisions.md`.
+* **C** - calculated from other parameters (the rule is given).
+* **E** - an estimate: a reasonable value with a stated reason, to be replaced when a better source is found.
+* **NR** - in the parameter file, but the source was not recorded. These should get a source in time (work item W037).
+* **Open** - not decided yet.
+
+All values can change with the load in the car (passengers, fuel, cargo). They are meant to be typical, not exact.
+
+### A. Body: mass, inertia and dimensions (in the parameter file)
+
+| Field | Prius value | Status | Choice and source |
+|---|---|---|---|
+| `Mass` (test mass) | 1380 kg | NR | Equal to the curb mass. |
+| `MassCurb`, `MassGross` | 1380 kg, 1805 kg | NR | |
+| `MassCurbFrontAxle`, `MassCurbRearAxle` | 765.9 kg, 614.1 kg | NR | **Does not agree with `DistancesCGFromRearAxle`:** these masses put 55.5% of the weight on the front axle, which places the CG 1.50 m ahead of the rear axle, not 1.63 m (60.4% front). Treated as suspect; the models use 1.63 m until a source settles it (D055, bug B005). |
+| `Ixx`, `Iyy`, `Izz` (and curb, gross) | 350, 1700, 1800 kg-m^2 | NR | |
+| `DistancesWheelbase` | 2.70 m | NR | |
+| `DistancesLength`, `DistancesFrontOverhang`, `DistancesRearOverhang` | 4.48, 0.924, 0.856 m | NR | Wheelbase + overhangs = length, as it should. (The `_Text` of the front overhang wrongly says "from the rear axle": bug B004.) |
+| `DistancesFrontTrack`, `DistancesRearTrack` | 1.524, 1.519 m | NR | |
+| `DistancesWidth`, `DistancesWidthWithMirrors` | 1.745, 2.02 m | NR | Half the width is how far obstacles are grown to treat the car as a point (D042). |
+| `DistancesHeight`, `DistancesGroundClearance` | 1.49, 0.14 m | NR | |
+| `DistancesCGFromRearAxle` (b) | 1.63 m | NR | a = wheelbase - b = 1.07 m. See the axle-mass note above. |
+| `DistancesCGAboveGround` (h) | 0.540 m (0.50 m before 2026-12-04) | S, D050 | Sean: published values are 21 to 21.5 in; use the middle, 21.25 in = 0.540 m. It changes with the load anyway. |
+| `MinimumTurnRadius` | 5.5 m | NR | |
+
+### B. Tires and wheels
+
+| Field or quantity | Prius value | Status | Choice and source |
+|---|---|---|---|
+| `TireSidewallMarkings` | P195/65R15 89S | NR | 195 mm section width, 65% aspect ratio, 15 in rim. |
+| Unloaded tire radius R0 | 0.317 m | C | Rim radius + sidewall height = 15 x 25.4/2 + 0.65 x 195 mm (from the sidewall markings). The markings are read by the PlotTire library's `fcn_PlotTire_parseTireSidewallCode` (D057). |
+| Static load per wheel | front 4086 N, rear 2683 N | C | m g b / L / 2 and m g a / L / 2. |
+| Inflation pressure | 35 psi front, 33 psi rear (241, 228 kPa) | E, D054 | The door-placard values as Claude recalls them; not yet checked against a source. |
+| Contact-patch length | front 87 mm, rear 61 mm | S, D049 | Sean's first approximation: patch area = wheel load / inflation pressure; the patch width is the section width from the sidewall; so length = area / width. This gives a smaller patch than a real tire's, because the carcass also carries some load and the tread is narrower than the section width (an option will allow a tread-width fraction). |
+| Loaded radius | front 0.314 m, rear 0.316 m | C, D049 | The radius at which a circle of radius R0 cuts a chord as long as the patch: sqrt(R0^2 - (l/2)^2). |
+| Effective rolling radius `Re` | front 0.3163 m, rear 0.3168 m | E | R0 - deflection/3, where deflection = R0 - loaded radius: a common textbook approximation (a rolling tire travels farther per turn than its loaded radius suggests). Chosen by Claude while building W036; not yet confirmed by Sean. |
+| Wheel-plus-tire mass | 36.5 lb = 16.56 kg | S, D048 | Sean: published values are 31 to 48 lb across Prius variants; 36 to 37 lb for this tire. |
+| Wheel spin inertia `Iw` | 0.83 kg-m^2 | S, D048 | A solid disk: 1/2 m R0^2. A real wheel carries more mass at the rim, so this is a little low; it mainly affects how fast wheel slip builds, not stopping distance. The single-track model (st5dof) lumps both wheels of an axle into one, so it uses twice this value per axle (and twice `Ca` and `Cx`). |
+| `TireFrontCorneringCoefficient`, `TireRearCorneringCoefficient` | 10.2, 14.2 per rad | NR | Cornering stiffness divided by the normal force. |
+| Cornering stiffness `Ca`, per wheel | front 41,680 N/rad, rear 38,090 N/rad | C, D052 | Cornering coefficient x static wheel load. Sean: of the many ways to get it, this is probably the best. It also makes the 5- and 7-DOF models agree with the 2-DOF model at small slip. |
+| Longitudinal stiffness `Cx`, per wheel | front about 93,700, rear about 122,800 N per unit slip | S, D051, D054 | Cx = Ca x (patch width / patch length): longitudinal force deforms the tire along the patch, so the tire is stiffer that way. A first approximation that, in Sean's words, "works surprisingly well". |
+
+### C. Brakes, drag and rolling resistance
+
+| Quantity | Prius value | Status | Choice and source |
+|---|---|---|---|
+| Brake split, front/rear | front share = (b + h a_x/g)/L: 60% at rest, 70% at 0.5 g, 76% at 0.8 g | S, D053 | The "ideal" split: each axle brakes in proportion to the load it carries at that moment. Older cars used a mechanical proportioning valve, equal pressure front and rear up to a "split" or "knee" pressure and a smaller rear share after it ([patent US 3,950,037](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/3950037), [patent US 4,387,932](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4387932)). The 2013 Prius instead has Toyota's electronically controlled brake with electronic brake-force distribution, which sets each wheel's pressure ([Electronically controlled brake](https://en.wikipedia.org/wiki/Electronically_controlled_brake); [Toyota hybrid braking system](https://automotivetechinfo.com/wp-content/uploads/2022/04/Understanding-the-Toyota-Hybrid-Braking-System.pdf)); the ideal split is the closest simple model of that. Regenerative braking (front wheels) is not modeled. |
+| Drag coefficient Cd | 0.25 | P | Toyota, 2013 Prius product information ([PDF](https://attachments.priuschat.com/attachment-files/2020/04/185056_2013_Prius_Product_Info.pdf)). |
+| Frontal area | about 2.2 m^2 | E | Not published by Toyota. Third-party estimates run from 2.1 m^2 ([PriusChat](https://www.priuschat.com/goto/post?id=2512682)) to 2.39 m^2 ([EcoModder, 2012 Prius](https://ecomodder.com/forum/348777-post40.html)). |
+| Rolling-resistance coefficient | 0.0116 | E | A third-party estimate for the 2012 Prius on factory tires ([EcoModder](https://ecomodder.com/forum/348777-post40.html)). |
+
+Drag and rolling resistance together are about 0.026 g at 55 mph. Sean (D052): they start to matter above about 70 mph.
+
+### D. Road inputs (not vehicle parameters)
+
+The road is an input to a simulation, not part of the vehicle, so these values are passed in separately.
+
+| Input | Default | Status | Choice and source |
+|---|---|---|---|
+| Tire-road friction coefficient μ | 0.75 (dry) | S, D052 | Sean's typical values: dry pavement about 0.75, wet about 0.45, snow 0.2 to 0.3, ice 0.05 to 0.1. They change a lot with asphalt versus concrete, bridge decks, and added surface texture, none of which is modeled yet (see `Documents/Documentation_VDClass_RoadSurface.md`). A helper function will list these values for users. |
+| Road grade, bank angle | 0, 0 | S, D052 | Flat road unless the user says otherwise. |
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
@@ -409,10 +650,11 @@ for any function to view function details.
    script_demo_VD
    ```
 
-2. Run the steering-controller demo, which drives the st2dof model through a lane change with each controller type and plots the paths and the lateral errors:
+2. Run the two controller-tuning demos (see [Tuning a controller: the trade-off plane](#tuning-a-controller-the-trade-off-plane)): one controller setting on a sharp lane change, then the search over settings that draws the Pareto front:
 
    ```sh
-   script_demo_VD_steeringControllers
+   script_demo_VD_trackOneSetting
+   script_demo_VD_tuneLookAhead
    ```
 
 3. After running the main script once (it sets the path), any function or test script under Functions can be run. Every function has a test script beside it, and its first cases (the DEMO cases) are the quickest examples. For example:

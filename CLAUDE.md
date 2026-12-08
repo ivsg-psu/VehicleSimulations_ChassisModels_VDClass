@@ -11,11 +11,13 @@
 - <path from the repo root>: <why, in a few words: e.g. access codes; student data>
 
 ## Git
-- **Git mode: owner commits** (D025, Sean 2026-12-03 11:14: "(A) for now")   <!-- "branch mode" (default: Claude commits and pushes only claude/… branches; the repo owner merges into main) or "owner commits" (opt-out: Claude never commits). The two modes differ in .claude/settings.json; .claude/settings.owner-commits.json is the kit's copy of the "owner commits" version. add_kit_to_repo.ps1 -GitMode owner already used it; to switch to owner commits later, the repo owner copies it over settings.json. Details: skill git-workflow. -->
+- **Git mode: branch mode** (D025, Sean 2026-12-03 11:14: "(A) for now")   <!-- "branch mode" (default: Claude commits and pushes only claude/… branches; the repo owner merges into main) or "owner commits" (opt-out: Claude never commits). The two modes differ in .claude/settings.json; .claude/settings.owner-commits.json is the kit's copy of the "owner commits" version. add_kit_to_repo.ps1 -GitMode owner already used it; to switch to owner commits later, the repo owner copies it over settings.json. Details: skill git-workflow. -->
+- Commit requests (L002; Sean 2026-12-05 10:43: "commit requests should include a copy/paste box available within the chat interface, where the first line is the commit summary. Sean will cut/paste the first line into the commit details, so only one copy/paste is needed out of Claude"): every time Claude asks Sean to commit, the whole message goes in ONE code block in the chat, summary line first, then the description, ending with the Co-Authored-By line. The file list to tick goes outside the block. The file in the commits folder is kept as well.
 - File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). (GitHub warns at 50 MB and refuses 100 MB.) `LargeData/` is backed up by the repo owner, by hand: <where>; Claude reminds them after major data changes and weekly.
 
 ## Purpose
 Vehicle chassis simulation library (MATLAB and Simulink, point mass to dt7dof), used mainly for research; 2026 is its first use for classwork (D022, full text in `README.md` "About The Project"). Guiding question: what makes it easier for people who need to simulate (and a little, automate) a vehicle? Controllers and their tuning stay simple, only enough to exercise the simulation tools; advanced steering control lives in other IVSG repos.
+VDClass is the lowest level of vehicle simulation, and its signals run both ways: forward (inputs to motion) and backward (motion to inputs, capability, points of no return). Its core is maneuver envelopes, transforms, and a plainly exposed, vectorizable Runge-Kutta solver (D039, D040; `README.md` "Running the arrows backward").
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (handoff and queue are printed at session start by the hook in `.claude/settings.json`).
@@ -35,11 +37,12 @@ Vehicle chassis simulation library (MATLAB and Simulink, point mass to dt7dof), 
 - <what list>: <the one function or file that holds it, and its EDIT HERE block>   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
 
 ## Conventions for this repo
-- Units and coordinates: <e.g. meters; x forward, y left, z up>
+- Units and coordinates: `README.md` guidelines C1 (ISO body axes, ENU map, SI units), C2 (signs), C9 (station-transverse: t positive left of the reference centerline, D070).
 - Paths vs trajectories (D018, full text in `README.md` guideline C8): a variable named `...Path` is `[X Y(Z)]` with no time; a variable named `...Trajectory` always has time as its first column, `[t X Y(Z)]`, strictly increasing. Never call a time-free series a trajectory.
 
 ## Related repos
-- <repo>: <how this one depends on it>; change requests go to `<that repo>\Documents\Claude\requests\` (KIT-D049)
+- Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
+- <repo>: <how this one depends on it>
 
 ## Glossary
 - path: ordered points `[X Y(Z)]`; the order gives the direction, the values give positions; no time (README C8).
@@ -48,3 +51,5 @@ Vehicle chassis simulation library (MATLAB and Simulink, point mass to dt7dof), 
 
 ## Gotchas
 - <one line each, with its L- or D-ID>
+- `Installer/fcn_DebugTools_autoInstallRepos.m` changes whenever Sean runs the DebugTools install; that is normal, and it is committed with everything else (L011, Sean 2026-12-06 00:05).
+- Time slips (L008, Sean 2026-12-05 09:32): a time written less than 5 minutes off the clock is fixed without reporting it. A slip of 5 minutes or more, or one that puts messages or entries out of order, is still reported. Why: the times let Sean see when messages were posted after a long absence and point back to a message; for that, being exact to the minute does not matter, as long as the order is right. The clock is still read before writing any time (L001).
