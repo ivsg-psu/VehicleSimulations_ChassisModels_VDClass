@@ -595,8 +595,20 @@
 %   % * Brush tire aligning moment uses each wheel's patch length (B006)
 % - Images/tuneLookAheadController.gif redrawn from the demo's own run
 %   % (W062); Documents/Documentation_VDClass_dt7dofControllerMap.md (W008)
-
-% TO-DO:
+%
+% 2026_12_08b by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Path-following controllers renamed and moved from Functions/Controllers
+%   % to Functions/ControllersDriver, beside the speed controllers (W064,
+%   % D083, D087, D102). The old names no longer run (no wrappers); the
+%   % README lists old and new names:
+%   % * fcn_VD_steeringController -> fcn_VD_controllerDriverPath
+%   % * fcn_VD_steeringLookAheadController -> fcn_VD_controllerDriverPathLookAhead
+%   % * fcn_VD_evaluateSteeringController -> fcn_VD_controllerDriverPathEvaluate
+%   % * fcn_VD_tuneSteeringController -> fcn_VD_controllerDriverPathTune
+%   % * fcn_VD_pathLateralOffset moved, name unchanged
+% - The old dt7dof and st5dof test scripts step with
+%   % fcn_VD_simulateRungeKutta, one step per call inside their for loop
+%   % (W005, D103); same results
 % 2026_11_12 by Sean Brennan, sbrennan@psu.edu
 % - Need to rename the kinematic bicycle functions and folder 
 %   % * Should be st2kinematic, not KinematicBicycle

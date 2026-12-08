@@ -1,7 +1,7 @@
 function [stateHistory, controllerStateHistory, t, steeringUsed, lateralOffsets] = fcn_VD_st2dofClosedLoopControllerRK4(initialStates, deltaT, timeInterval, controllerType, referencePath, controllerParameters, vehicleParameters, U, options)
 %% fcn_VD_st2dofClosedLoopControllerRK4
 % Simulates the st2dof (single-track, 2 degree-of-freedom) vehicle driven
-% by a steering controller chosen by NAME from fcn_VD_steeringController,
+% by a steering controller chosen by NAME from fcn_VD_controllerDriverPath,
 % using 4th-order Runge-Kutta.
 %
 % The controller is DIGITAL (sampled): it is called once per time step,
@@ -10,7 +10,7 @@ function [stateHistory, controllerStateHistory, t, steeringUsed, lateralOffsets]
 % and derivative parts of a PID) have CONTROLLER STATES: the controller
 % returns the next step's states, and this function passes them back in
 % at the next step (D016). This function never needs to know what the
-% states mean, so any controller in fcn_VD_steeringController can be
+% states mean, so any controller in fcn_VD_controllerDriverPath can be
 % swapped in by changing its name.
 %
 % FORMAT:
@@ -31,14 +31,14 @@ function [stateHistory, controllerStateHistory, t, steeringUsed, lateralOffsets]
 %      timeInterval: [startTime endTime], in s.
 %
 %      controllerType: the controller's name (text), as listed by
-%      fcn_VD_steeringController('list'), e.g. 'lookAheadP' or
+%      fcn_VD_controllerDriverPath('list'), e.g. 'lookAheadP' or
 %      'lookAheadPID'.
 %
 %      referencePath: an Nx2 matrix of [X Y] points, in m (as from
 %      fcn_VD_fillStandardReferencePath).
 %
 %      controllerParameters: a structure with the fields the controller
-%      needs (see fcn_VD_steeringController).
+%      needs (see fcn_VD_controllerDriverPath).
 %
 %      vehicleParameters: the VDClass vehicle structure (as from
 %      fcn_VD_getStudentVehicle).
@@ -73,7 +73,7 @@ function [stateHistory, controllerStateHistory, t, steeringUsed, lateralOffsets]
 %
 % DEPENDENCIES:
 %
-%      fcn_VD_steeringController, fcn_VD_st2dofDerivatives,
+%      fcn_VD_controllerDriverPath, fcn_VD_st2dofDerivatives,
 %      fcn_VD_st2dofStatesToStruct, fcn_VD_RungeKutta,
 %      fcn_VD_pathLateralOffset (only with MaxLateralError),
 %      fcn_VD_plotTrajectory (plots only)
@@ -99,6 +99,10 @@ function [stateHistory, controllerStateHistory, t, steeringUsed, lateralOffsets]
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_st2dofClosedLoopControllerRK4
 %   % * Moved from Functions/Controllers to Functions/st2dof_MATLAB, name unchanged (W043, D065)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofClosedLoopControllerRK4
+%   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
 
 % TO-DO:
 %
@@ -140,7 +144,7 @@ if flag_do_debug
 end
 
 controllerType = char(controllerType);
-controllerInfo = fcn_VD_steeringController(controllerType);   % also checks the name
+controllerInfo = fcn_VD_controllerDriverPath(controllerType);   % also checks the name
 numControllerStates = controllerInfo.NumStates;
 if isempty(options.InitialControllerStates)
 	initialControllerStates = controllerInfo.InitialStates;
@@ -158,7 +162,7 @@ if flag_check_inputs
 	end
 	% One full check of the controller's parameters before the loop (the
 	% loop itself runs the controller in fast mode)
-	fcn_VD_steeringController(controllerType, fcn_VD_st2dofStatesToStruct(initialStates, U, FigNum=-1), ...
+	fcn_VD_controllerDriverPath(controllerType, fcn_VD_st2dofStatesToStruct(initialStates, U, FigNum=-1), ...
 		initialControllerStates, referencePath, controllerParameters, deltaT);
 end
 
@@ -184,7 +188,7 @@ for ith_time = 1:numTimeSteps
 
 	% The controller, once per step: steering to hold, and its next states
 	vehicleState = fcn_VD_st2dofStatesToStruct(currentStates, U, FigNum=-1);
-	[steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_steeringController(controllerType, vehicleState, ...
+	[steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_controllerDriverPath(controllerType, vehicleState, ...
 		currentControllerStates, referencePath, controllerParameters, deltaT, FigNum=-1);
 	steeringUsed(ith_time,1) = steeringAngle;
 	lateralOffsets(ith_time,1) = controllerOutputs.LateralOffset;

@@ -35,7 +35,7 @@ function [stateTrajectory, t, steeringUsed, lateralOffsets] = fcn_VD_st2dofClose
 %      controllerFunction: a function handle with the VDClass controller
 %      interface,
 %          steeringAngle = controllerFunction(vehicleState, referencePath, controllerParameters)
-%      for example @fcn_VD_steeringLookAheadController. vehicleState is a
+%      for example @fcn_VD_controllerDriverPathLookAhead. vehicleState is a
 %      structure with named fields (V, r, X, Y, Phi, U). A student's own
 %      controller with the same inputs and output can be used here.
 %
@@ -110,6 +110,10 @@ function [stateTrajectory, t, steeringUsed, lateralOffsets] = fcn_VD_st2dofClose
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_st2dofClosedLoopRK4
 %   % * Moved from Functions/Controllers to Functions/st2dof_MATLAB, name unchanged (W043, D065)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofClosedLoopRK4
+%   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
 
 % TO-DO:
 %

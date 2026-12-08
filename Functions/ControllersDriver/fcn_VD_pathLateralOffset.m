@@ -73,6 +73,10 @@ function [lateralOffset, closestPoint, pathHeading, segmentIndex] = fcn_VD_pathL
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_pathLateralOffset
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_pathLateralOffset
+%   % * Moved from Functions/Controllers to Functions/ControllersDriver, name unchanged (W064, D087, D102)
 
 % TO-DO:
 %

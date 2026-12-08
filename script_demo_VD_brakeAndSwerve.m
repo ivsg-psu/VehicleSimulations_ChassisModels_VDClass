@@ -47,6 +47,10 @@
 %   %   top, one panel per step, ending on the lane change while braking.
 %   %   Split mu now comes before it (old step 5 is step 4). Same
 %   %   calculations and printed tables as before.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_brakeAndSwerve
+%   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
 
 % TO-DO:
 %
@@ -227,7 +231,7 @@ fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
 %% 5. Both, closed loop: a lane change while braking (the money plot)
 % Now a driver STEERS TOWARD the lane: a steering controller
-% (fcn_VD_steeringController, 'stateFeedback') follows a one-lane change
+% (fcn_VD_controllerDriverPath, 'stateFeedback') follows a one-lane change
 % from fcn_VD_fillStandardReferencePath, once per time step, from where
 % the car really is. This is CLOSED LOOP: when braking slows the car, the
 % controller sees it and changes the steering, so the car still ends one

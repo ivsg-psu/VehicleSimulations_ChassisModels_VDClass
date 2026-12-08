@@ -83,7 +83,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %
 %      SteeringController: [] (default: open loop, the steering comes from
 %      inputsVsTime) or a structure that makes the steering CLOSED LOOP: a
-%      driver controller from fcn_VD_steeringController, called once per
+%      driver controller from fcn_VD_controllerDriverPath, called once per
 %      deltaT and held for that step (as in
 %      fcn_VD_st2dofClosedLoopControllerRK4), steers toward a reference
 %      path; the steering column of inputsVsTime is then ignored (the wheel
@@ -91,7 +91,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %          Type          : the controller's name, e.g. 'lookAheadP'
 %          ReferencePath : N x 2 [X Y] path to follow, m
 %          Parameters    : the controller's parameters (see
-%                          fcn_VD_steeringController)
+%                          fcn_VD_controllerDriverPath)
 %          InitialStates : (optional) its starting states
 %      The controller sees the vehicle's present speed U, so it keeps
 %      working while the vehicle brakes (W045, D063).
@@ -172,7 +172,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %
 %      fcn_VD_dt7dofDerivatives
 %      fcn_VD_brushModelParameters (when given the standard structure)
-%      fcn_VD_steeringController (only with SteeringController)
+%      fcn_VD_controllerDriverPath (only with SteeringController)
 %      the TorqueController's Function (only with TorqueController)
 %      fcn_VD_roadSurface (only with RoadSurface)
 %
@@ -227,6 +227,10 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %   % * New option StiffnessReferenceFriction (W061; Sean 04:58: "Cornering
 %   %   stiffness proportional to friction"): each wheel's Ca scales with
 %   %   the mu under it. Calls without it are unchanged.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofRK4
+%   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
 
 % TO-DO:
 %
@@ -361,7 +365,7 @@ end
 flagClosedLoop = ~isempty(options.SteeringController);
 if flagClosedLoop
 	steeringController = options.SteeringController;
-	controllerInfo = fcn_VD_steeringController(steeringController.Type);
+	controllerInfo = fcn_VD_controllerDriverPath(steeringController.Type);
 	if isfield(steeringController,'InitialStates') && ~isempty(steeringController.InitialStates)
 		controllerStates = reshape(steeringController.InitialStates, 1, []);
 	else
@@ -440,7 +444,7 @@ for ith_time = 1:Ntimes
 	% from where the vehicle is now (its speed U included)
 	if flagClosedLoop
 		controllerStateHistory(ith_time,:) = controllerStates;
-		[thisInput(1), controllerStates, controllerOutputs] = fcn_VD_steeringController(steeringController.Type, vehicleState, ...
+		[thisInput(1), controllerStates, controllerOutputs] = fcn_VD_controllerDriverPath(steeringController.Type, vehicleState, ...
 			controllerStates, steeringController.ReferencePath, steeringController.Parameters, deltaT, FigNum=-1);
 		lateralOffsetHistory(ith_time,1) = controllerOutputs.LateralOffset;
 	end

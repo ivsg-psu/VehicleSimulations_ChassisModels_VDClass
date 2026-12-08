@@ -14,6 +14,10 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st2dofClosedLoopControllerRK4
 %   % * Moved from Functions/Controllers to Functions/st2dof_MATLAB, name unchanged (W043, D065)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofClosedLoopControllerRK4
+%   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
 
 % TO-DO:
 %
@@ -111,7 +115,7 @@ deltaT = 0.01;
 oldParameters = struct('LookAheadDistance', 10, 'SteeringGain', 0.0979, 'MaxSteeringAngle', 30*pi/180);
 newParameters = struct('LookAheadDistance', 10, 'ProportionalGain', 0.0979, 'MaxSteeringAngle', 30*pi/180);
 [oldStates, oldTimes, oldSteering] = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], deltaT, [0 5], ...
-	@fcn_VD_steeringLookAheadController, referencePath, oldParameters, testCase.VehicleParameters, U);
+	@fcn_VD_controllerDriverPathLookAhead, referencePath, oldParameters, testCase.VehicleParameters, U);
 [newStates, controllerStateHistory, newTimes, newSteering] = fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], deltaT, [0 5], ...
 	'lookAheadP', referencePath, newParameters, testCase.VehicleParameters, U);
 assert(isequal(size(controllerStateHistory), [length(newTimes) 0]));
@@ -230,7 +234,7 @@ badCalls = { ...
 		'lookAheadP', [0 0; 100 0], pParameters, testCase.VehicleParameters, 20, InitialControllerStates=[1 2]); ...
 	'fcn_VD_st2dofClosedLoopControllerRK4:badInterval', @() fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], 0.01, [1 0], ...
 		'lookAheadP', [0 0; 100 0], pParameters, testCase.VehicleParameters, 20); ...
-	'fcn_VD_steeringController:unknownType', @() fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], 0.01, [0 1], ...
+	'fcn_VD_controllerDriverPath:unknownType', @() fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], 0.01, [0 1], ...
 		'noSuchController', [0 0; 100 0], pParameters, testCase.VehicleParameters, 20)};
 for ith_call = 1:size(badCalls,1)
 	errorID = '';

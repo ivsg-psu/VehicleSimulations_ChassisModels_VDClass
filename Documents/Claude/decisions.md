@@ -553,3 +553,18 @@ Affects: W061 demo (design file sections 3 and 7.14).
 "This looks great! Let's push this into the demos now as a release. When done, I want to push changes into GitHub to share with the students immediately, so please don't jump into next tasking after you have the script_demo updated. Also, we can look at the visibility bug later. It's a known issue with the kit agent."
 Meaning: storyboard round 5 is approved; the work-zone gravel demo goes into the menu and out in a release now. Claude stops after the release text; the figure-visibility issue (L014) waits.
 Affects: W061, L014.
+
+## D102 · 2026-12-08 6:02 PM ET · Sean Brennan  (changes D087)
+"Go W064. Homework is not posted, but we'll post very soon. So no need to worry about the wrappers. After that, go W005. And W006. The goal is to have renaming items appear in the same release."
+Meaning: the path-following controllers move to `Functions/ControllersDriver/` under the D087 names with no DEPRECATED wrappers; the old names stop working. The VDCore homework, not yet posted, uses the new names. W064, W005 and W006 go out together in one release.
+Affects: W064, W005, W006, W056, D087.
+
+## D103 · 2026-12-08 6:28 PM ET · Sean Brennan  ← Q110
+"See the implementation of the 2DOF models wherein the simulink version is compared to the Runga-Kutta implementation *after* the Runga-Kutta method is wrapped in a for-loop to implement time stepping."
+Meaning (Claude's reading, applied): the three old dt7dof/st5dof test scripts keep their for loop over time, as `fcn_VD_st2dofClosedLoopRK4` does, and each step calls `fcn_VD_simulateRungeKutta` over one step (t to t+deltaT, `FigNum=-1`) instead of `fcn_VD_RungeKutta`. The controller and the old models' global memory are still updated before every step. Same results to rounding (largest difference 7E-12 m); kept as TEST 20006 of `script_test_fcn_VD_simulateRungeKutta`.
+Affects: W005.
+
+## D104 · 2026-12-08 6:28 PM ET · Sean Brennan  ← Q111
+"Not in this release, but mark it as an offline task that can be done when Sean is away."
+Meaning: W006 (state names instead of numbered indexing, about 300 places in about 60 files) is not in the rename release; Claude does it while Sean is away, model by model, each with its tests.
+Affects: W006.

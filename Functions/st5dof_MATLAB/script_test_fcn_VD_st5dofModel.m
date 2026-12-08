@@ -22,6 +22,13 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st5dofModel
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofModel
+%   % * Each time step calls fcn_VD_simulateRungeKutta for one step
+%   %   instead of fcn_VD_RungeKutta (W005, Q110). Same results: largest
+%   %   difference 2E-13 in the states, 1E-12 m in the pose (rounding),
+%   %   checked by running the script before and after
 
 
 % TO-DO:
@@ -127,10 +134,16 @@ for t = 0:deltaT:TotalTime
 
     % Call to 7-DoF Vehicle Model
     flag_update = true; % set it to to true before every call to RK4 method
-    [~,y] = fcn_VD_RungeKutta(@(t,y) fcn_VD_st5dofModel(t,y,...
+    % One Runge-Kutta step, from t to t+deltaT, with the column-wise solver
+    % (W005). This for loop does the time stepping, as in
+    % fcn_VD_st2dofClosedLoopRK4, so the global acceleration memory is
+    % reset before every step. FigNum=-1 skips the solver's input checks,
+    % which would call the model once more and so change that memory.
+    stepStates = fcn_VD_simulateRungeKutta(@(t,y,~) fcn_VD_st5dofModel(t,y,...
         steering_amplitude,Period,wheel_torque,...
         vehicle,road_properties,friction_coefficient,type_of_transfer),...
-        input_states,t,deltaT);
+        input_states,[t; t+deltaT],FigNum=-1);
+    y = stepStates(end,:)';
     U = y(1); V = y(2); r = y(3); omega = y(4:5);
     input_states = y; clear y;
     matlab_States(counter,6:7) = global_acceleration(1:2)';

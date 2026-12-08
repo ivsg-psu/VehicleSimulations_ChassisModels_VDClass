@@ -25,6 +25,10 @@
 % - In script_demo_VD_trackOneSetting
 %   % * The planned drive torque now comes from the library,
 %   %   fcn_VD_controllerDriverSpeedPlannedTorque (W058); same numbers
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_trackOneSetting
+%   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
 
 % TO-DO:
 %
@@ -281,7 +285,7 @@ bodyCorners = [bodySize.CGToFrontBumper bodySize.Width/2; -bodySize.CGToRearBump
 rotation = [cos(heading(index)) -sin(heading(index)); sin(heading(index)) cos(heading(index))];
 bodyCorners = (rotation*bodyCorners')' + xy(index,:);
 set(bodyHandle, 'XData', bodyCorners(:,1), 'YData', bodyCorners(:,2));
-% The look-ahead point (as fcn_VD_steeringController finds it) and the
+% The look-ahead point (as fcn_VD_controllerDriverPath finds it) and the
 % nearest point of the path, every 0.1 m
 aimPoint = xy(index,:) + lookAheadDistance*[cos(heading(index)) sin(heading(index))];
 pathStationsHere = [0; cumsum(sqrt(sum(diff(referencePath).^2, 2)))];

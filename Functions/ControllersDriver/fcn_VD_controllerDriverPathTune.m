@@ -1,13 +1,13 @@
-function [bestParameters, bestWorstError, structSearch] = fcn_VD_tuneSteeringController(controllerType, baseParameters, gainNames, gainValues, vehicleParameters, structScenarios, options)
-%% fcn_VD_tuneSteeringController
+function [bestParameters, bestWorstError, structSearch] = fcn_VD_controllerDriverPathTune(controllerType, baseParameters, gainNames, gainValues, vehicleParameters, structScenarios, options)
+%% fcn_VD_controllerDriverPathTune
 % Finds good settings for a steering controller by trying every
 % combination of the given gain values (a grid search). Each combination
-% is graded by fcn_VD_evaluateSteeringController; among those that pass
+% is graded by fcn_VD_controllerDriverPathEvaluate; among those that pass
 % every test on every scenario, the one with the smallest worst-case
 % lateral error wins.
 %
 % Students: this is the same search an instructor uses to make answer
-% keys. Try your own gains first with fcn_VD_evaluateSteeringController,
+% keys. Try your own gains first with fcn_VD_controllerDriverPathEvaluate,
 % and see how each gain changes the error, before letting this search for
 % you.
 %
@@ -17,7 +17,7 @@ function [bestParameters, bestWorstError, structSearch] = fcn_VD_tuneSteeringCon
 % FORMAT:
 %
 %      [bestParameters, bestWorstError, structSearch] = ...
-%          fcn_VD_tuneSteeringController(controllerType, baseParameters, ...
+%          fcn_VD_controllerDriverPathTune(controllerType, baseParameters, ...
 %          gainNames, gainValues, vehicleParameters, structScenarios, ...
 %          (DeltaT=..., SettleTime=..., SettleTolerance=..., SettleWindow=..., ...
 %          MaxLateralError=..., AssessmentTests=..., FigNum=...))
@@ -25,7 +25,7 @@ function [bestParameters, bestWorstError, structSearch] = fcn_VD_tuneSteeringCon
 % INPUTS:
 %
 %      controllerType: the controller's name, as listed by
-%      fcn_VD_steeringController('list').
+%      fcn_VD_controllerDriverPath('list').
 %
 %      baseParameters: the controller's parameter structure; the searched
 %      fields are overwritten, the others are used as they are.
@@ -37,13 +37,13 @@ function [bestParameters, bestWorstError, structSearch] = fcn_VD_tuneSteeringCon
 %      {logspace(-2,2,17), [0 0.1 0.3 1]}. Every combination is tried.
 %
 %      vehicleParameters, structScenarios: as for
-%      fcn_VD_evaluateSteeringController.
+%      fcn_VD_controllerDriverPathEvaluate.
 %
 %      (OPTIONAL INPUTS, as Name=Value)
 %
 %      DeltaT, SettleTime, SettleTolerance, SettleWindow, MaxLateralError,
 %      AssessmentTests, AdditionalTests: passed to
-%      fcn_VD_evaluateSteeringController (same defaults).
+%      fcn_VD_controllerDriverPathEvaluate (same defaults).
 %
 %      FigNum: a figure of the best setting's runs. -1 skips input checks
 %      (fast mode). Default: [] (no plot).
@@ -65,11 +65,11 @@ function [bestParameters, bestWorstError, structSearch] = fcn_VD_tuneSteeringCon
 %
 % DEPENDENCIES:
 %
-%      fcn_VD_evaluateSteeringController
+%      fcn_VD_controllerDriverPathEvaluate
 %
 % EXAMPLES:
 %
-%     See the script: script_test_fcn_VD_tuneSteeringController
+%     See the script: script_test_fcn_VD_controllerDriverPathTune
 %     for a full test suite.
 %
 % This function was written on 2026_12_03 by S. Brennan, drafted with Claude
@@ -81,6 +81,10 @@ function [bestParameters, bestWorstError, structSearch] = fcn_VD_tuneSteeringCon
 % - In fcn_VD_tuneSteeringController
 %   % * First write (VDClass W029, D021): Claude's W019 gain sweep, made a
 %   %   public function for answer keys and self-grading.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerDriverPathTune
+%   % * Renamed from fcn_VD_tuneSteeringController and moved from Functions/Controllers to Functions/ControllersDriver (W064, D087, D102)
 
 % TO-DO:
 %
@@ -128,10 +132,10 @@ end
 
 if flag_check_inputs
 	if isempty(gainNames) || numel(gainNames) ~= numel(gainValues) || ~iscellstr(gainNames)
-		error('fcn_VD_tuneSteeringController:badGains', 'gainNames (text) and gainValues must be cell arrays of the same, nonzero length.');
+		error('fcn_VD_controllerDriverPathTune:badGains', 'gainNames (text) and gainValues must be cell arrays of the same, nonzero length.');
 	end
 	if any(cellfun(@(v) isempty(v) || ~isnumeric(v) || any(~isfinite(v(:))), gainValues))
-		error('fcn_VD_tuneSteeringController:badGainValues', 'Each entry of gainValues must be a nonempty list of finite numbers.');
+		error('fcn_VD_controllerDriverPathTune:badGainValues', 'Each entry of gainValues must be a nonempty list of finite numbers.');
 	end
 end
 
@@ -158,7 +162,7 @@ for ith_combination = 1:numCombinations
 	else
 		evaluateFigNum = -1;
 	end
-	[flagPassAll(ith_combination), worstErrors(ith_combination)] = fcn_VD_evaluateSteeringController( ...
+	[flagPassAll(ith_combination), worstErrors(ith_combination)] = fcn_VD_controllerDriverPathEvaluate( ...
 		controllerType, thisParameters, vehicleParameters, structScenarios, evaluateOptions{:}, FigNum=evaluateFigNum);
 end
 
@@ -167,7 +171,7 @@ candidateErrors = worstErrors;
 candidateErrors(~flagPassAll) = inf;
 [bestWorstError, bestIndex] = min(candidateErrors);
 if isinf(bestWorstError)
-	warning('fcn_VD_tuneSteeringController:nonePassed', 'None of the %d gain combinations passed every test.', numCombinations);
+	warning('fcn_VD_controllerDriverPathTune:nonePassed', 'None of the %d gain combinations passed every test.', numCombinations);
 	bestParameters = [];
 	bestWorstError = NaN;
 	bestIndex = NaN;
@@ -180,7 +184,7 @@ structSearch = struct('GainNames', {gainNames}, 'GainGrid', gainGrid, 'FlagPass'
 
 %% Plot the results (for debugging)?
 if ~isempty(options.FigNum) && ~flag_max_speed && ~isempty(bestParameters)
-	fcn_VD_evaluateSteeringController(controllerType, bestParameters, vehicleParameters, structScenarios, ...
+	fcn_VD_controllerDriverPathEvaluate(controllerType, bestParameters, vehicleParameters, structScenarios, ...
 		evaluateOptions{:}, FigNum=options.FigNum);
 end
 

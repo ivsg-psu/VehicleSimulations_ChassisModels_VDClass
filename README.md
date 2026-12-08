@@ -117,9 +117,9 @@ Every simulation in this library passes signals through the same five stages, le
 | Stage | What it does | Where to look |
 |---|---|---|
 | Maneuvers | Says what the vehicle should do. It produces two kinds of signal: **paths and trajectories** (lane change, intersection corner), which go to the driver to follow; and **open-loop commands** (steering and throttle over time), which go straight into the chassis model | `Functions/VD_Utilities/` (`fcn_VD_fillStandardReferencePath`, `fcn_VD_steeringFillTestCase`) |
-| Driver | A driver-like controller: turns the reference path and the vehicle's current states into a steering command, and a target speed into a drive or brake torque | `Functions/Controllers/` (`fcn_VD_steeringController`), `Functions/ControllersDriver/` (`fcn_VD_controllerDriverSpeedProportional`, `fcn_VD_controllerDriverSpeedPlannedTorque`) |
+| Driver | A driver-like controller: turns the reference path and the vehicle's current states into a steering command, and a target speed into a drive or brake torque | `Functions/ControllersDriver/` (`fcn_VD_controllerDriverPath`, `fcn_VD_controllerDriverSpeedProportional`, `fcn_VD_controllerDriverSpeedPlannedTorque`) |
 | Chassis model | The vehicle itself: from its inputs and parameters, its states over time | `Functions/<model>_MATLAB/` and `Functions/<model>_Simulink/` (point mass, kinematic bicycle, st2dof, st5dof, dt7dof) |
-| Assessment | Turns the outputs into numbers and pass/fail: tracking error, steering limits, and tuning a controller's settings | `Functions/Assessment/` (`fcn_VD_pathTrackingError`, `fcn_VD_driverAssessment`); `Functions/Controllers/` (`fcn_VD_evaluateSteeringController`, `fcn_VD_tuneSteeringController`) |
+| Assessment | Turns the outputs into numbers and pass/fail: tracking error, steering limits, and tuning a controller's settings | `Functions/Assessment/` (`fcn_VD_pathTrackingError`, `fcn_VD_driverAssessment`); `Functions/ControllersDriver/` (`fcn_VD_controllerDriverPathEvaluate`, `fcn_VD_controllerDriverPathTune`) |
 | Plotting | Shows the signals over time and the path driven | `Functions/VD_plot/` (`fcn_VD_plotTime...`, `fcn_VD_plotTrajectory`) |
 
 Two loops close the flow. In **closed loop**, the vehicle's states go back to the driver at every time step, so it can correct its steering. In **tuning** (dashed), the assessment tries many driver settings and keeps the best one. An **open-loop** run has no driver: the maneuver's open-loop commands go straight into the chassis model (the lower arrow).
@@ -311,7 +311,7 @@ A chassis model (kinematic, st2dof, st5dof, dt7dof, ...) describes only the vehi
 | Component | Folder | What it does | Default |
 |---|---|---|---|
 | Tire model | `Functions/TireModels/` (planned) | Tire forces from slip, normal load and the friction coefficient at each wheel | linear tire |
-| Driver controller: path following | `Functions/ControllersDriver/` (planned; now `Functions/Controllers/`) | Steering command from the vehicle state and a reference path | look-ahead controller |
+| Driver controller: path following | `Functions/ControllersDriver/` | Steering command from the vehicle state and a reference path | look-ahead controller |
 | Driver controller: speed keeping | `Functions/ControllersDriver/` | Total wheel torque from the vehicle state and a target speed | none (open-loop torque) |
 | Subsystem controller | `Functions/ControllersSubsystem/` (planned) | What reaches the wheels from the driver's command: ABS, the steering actuator, and their coarse approximations | none |
 | Road surface | `Functions/RoadSurfaces/` (first part built: flat ground, friction boxes along the road; W048) | Friction coefficient at each wheel's position (X, Y) | uniform road (same friction everywhere) |
@@ -330,7 +330,7 @@ Rules:
 |---|---|---|---|
 | Driver controllers: what a driver does, sampled once per time step | `Functions/ControllersDriver/` | `fcn_VD_controllerDriver...` | |
 | Speed keeping (longitudinal) | | `fcn_VD_controllerDriverSpeed...` | built: `...SpeedPlannedTorque` (open loop, from a coasting pilot run), `...SpeedProportional` (feedback) |
-| Path following (lateral) | | `fcn_VD_controllerDriverPath...` | planned: today's `fcn_VD_steeringController` and its tools in `Functions/Controllers/` move here later (callers listed first) |
+| Path following (lateral) | | `fcn_VD_controllerDriverPath...` | built: `fcn_VD_controllerDriverPath` (the controller types, chosen by name), `...PathLookAhead`, `...PathEvaluate`, `...PathTune` (moved from `Functions/Controllers/` and renamed, 2026-12-08, W064; old names below) |
 | Subsystem controllers: vehicle parts that have their own fast dynamics | `Functions/ControllersSubsystem/` | `fcn_VD_controllerSubsystem...` | planned |
 | Anti-lock brakes | | `fcn_VD_controllerSubsystemABS...` | planned |
 | Steering actuator | | `fcn_VD_controllerSubsystemSteering...` | planned: the fine-scale actuator loop (`...Steering`) and its coarse approximations side by side (`...SteeringLag`, `...SteeringFirstOrder`, `...SteeringSecondOrder`) |
@@ -431,7 +431,7 @@ Vehicle parameters come from `Functions/Parameters/` (for example `fcn_VD_getStu
 * Load transfer uses the previous step's acceleration, as in the older models; the derivative functions take it as an input, with no global variables.
 * Changes from the older models: a locked wheel's slip is held at -0.99 (at -1 the tire equations divide by zero); a wheel cannot carry less than zero load (it lifts); optional aerodynamic drag and rolling resistance. The tests check that the new derivatives give the older models' numbers exactly when these do not act.
 * A run ends when the forward speed falls below `StopSpeed`, as "stopped" or, if the car is still sliding sideways, "spun out" (`results.EndReason`).
-* Steering can be open loop (given over time in the inputs) or closed loop: with the option `SteeringController` (a controller name from `fcn_VD_steeringController`, its parameters, and a reference path), a driver controller steers toward the path once per time step, seeing the vehicle's present speed, while the inputs still give the wheel torques (W045, D063).
+* Steering can be open loop (given over time in the inputs) or closed loop: with the option `SteeringController` (a controller name from `fcn_VD_controllerDriverPath`, its parameters, and a reference path), a driver controller steers toward the path once per time step, seeing the vehicle's present speed, while the inputs still give the wheel torques (W045, D063).
 
 The script `script_demo_VD_brakeAndSwerve.m` (repo root) shows stopping distance against brake torque, where the linear st2dof model stops agreeing with the brush-tire models (one sine of steering, open loop: the same input to every model), a closed-loop lane change while braking (locked wheels cannot steer), and braking on split friction. What each step shows and why it is built that way: `Documents/Documentation_VDClass_DemoBrakeAndSwerve.md`.
 
@@ -448,13 +448,23 @@ The script `script_demo_VD_brakeAndSwerve.m` (repo root) shows stopping distance
 
 ### Path-Tracking Controllers
 
-In `Functions/Controllers/`:
+In `Functions/ControllersDriver/` (until 2026-12-08 in `Functions/Controllers/`, under the old names in the table below):
 
-* `fcn_VD_steeringController` - one steering controller, its type chosen by name: look-ahead P, look-ahead PD, look-ahead PID, and state feedback (lateral offset and heading error). `fcn_VD_steeringController('list')` lists the types. Controllers that need memory (the PID's integral and its previous look-ahead point) take their states in and give them back out, so a simulation can save, restart or inspect them.
+* `fcn_VD_controllerDriverPath` - one steering controller, its type chosen by name: look-ahead P, look-ahead PD, look-ahead PID, and state feedback (lateral offset and heading error). `fcn_VD_controllerDriverPath('list')` lists the types. Controllers that need memory (the PID's integral and its previous look-ahead point) take their states in and give them back out, so a simulation can save, restart or inspect them.
 * `fcn_VD_st2dofClosedLoopControllerRK4` - simulates the st2dof model following a reference path under any of those controllers, sampling the controller once per time step.
 * `fcn_VD_pathLateralOffset` - how far a point is to the left (+) or right (-) of a path, and the path's heading there.
 * `fcn_VD_pathTrackingError` (in `Functions/Assessment/`) - the lateral error of a whole run: worst case (left and right) and RMS, with a plot.
-* `fcn_VD_steeringLookAheadController` and `fcn_VD_st2dofClosedLoopRK4` - the earlier look-ahead P controller and its closed loop, kept because the Simulink model uses them.
+* `fcn_VD_controllerDriverPathLookAhead` and `fcn_VD_st2dofClosedLoopRK4` - the earlier look-ahead P controller and its closed loop, kept because the Simulink model uses them.
+
+Renamed on 2026-12-08 (W064). The old names no longer run, so change any code that uses them:
+
+| Old name (in `Functions/Controllers/`) | New name (in `Functions/ControllersDriver/`) |
+|---|---|
+| `fcn_VD_steeringController` | `fcn_VD_controllerDriverPath` |
+| `fcn_VD_steeringLookAheadController` | `fcn_VD_controllerDriverPathLookAhead` |
+| `fcn_VD_evaluateSteeringController` | `fcn_VD_controllerDriverPathEvaluate` |
+| `fcn_VD_tuneSteeringController` | `fcn_VD_controllerDriverPathTune` |
+| `fcn_VD_pathLateralOffset` | `fcn_VD_pathLateralOffset` (moved, name unchanged) |
 
 The script `script_demo_VD_steeringControllers.m` (repo root) runs each controller type on a lane change and plots the paths and the errors. It is no longer on the demo menu; the two demos below replace it there.
 
@@ -495,10 +505,10 @@ In `Functions/ControllersDriver/` (D082, D083). Two ways for a driver to keep a 
 * `fcn_VD_inputAssessment` - one test on the **input**: the steering angle or the steering rate. A controller can track a path very well by steering harder and faster than any real steering system can; this test catches that. Suggested limits: 30 degrees road-wheel angle and 30 degrees per second road-wheel rate. Controllers that act on an error steer hard the moment the reference jumps, so a rate test over the whole run often fails for that reason alone: choose its window with that in mind.
 * `fcn_VD_assessSignal` - the shared rule all of these use: a sample is judged if it lies in the window; the test fails at the first judged sample over the threshold; a window with no samples fails, with a warning, so a typing mistake cannot pass silently.
 
-Two functions in `Functions/Controllers/` put these to work on a steering controller (st2dof model for now):
+Two functions in `Functions/ControllersDriver/` put these to work on a steering controller (st2dof model for now):
 
-* `fcn_VD_evaluateSteeringController` - drives one controller setting through a list of scenarios (a standard path at a constant speed) and grades each run. By default, a run passes if it stays within 1 m of the path and has settled to within 1 cm in its last second; each path gets 5 s of straight road after it, so a setting that keeps oscillating fails. Its score is the worst-case lateral error over all the scenarios. The look-ahead may be given as a distance or as a time (distance = speed x time). It warns when a scenario would need more than 0.7 g of lateral acceleration, which real tires could not give (the linear tire model would not complain): on the standard paths, the lane change allows up to about 32.8 m/s and the intersection corner (7 m radius) about 6.9 m/s.
-* `fcn_VD_tuneSteeringController` - tries every combination of the given gain values (a grid search) with `fcn_VD_evaluateSteeringController`, and returns the passing setting with the smallest worst-case error. Any controller parameter can be searched, the look-ahead included. Because the st2dof model has no steering lag or rate limit, the "best" gain is often simply the largest one tried; add steering tests (above) to keep the answer realistic.
+* `fcn_VD_controllerDriverPathEvaluate` - drives one controller setting through a list of scenarios (a standard path at a constant speed) and grades each run. By default, a run passes if it stays within 1 m of the path and has settled to within 1 cm in its last second; each path gets 5 s of straight road after it, so a setting that keeps oscillating fails. Its score is the worst-case lateral error over all the scenarios. The look-ahead may be given as a distance or as a time (distance = speed x time). It warns when a scenario would need more than 0.7 g of lateral acceleration, which real tires could not give (the linear tire model would not complain): on the standard paths, the lane change allows up to about 32.8 m/s and the intersection corner (7 m radius) about 6.9 m/s.
+* `fcn_VD_controllerDriverPathTune` - tries every combination of the given gain values (a grid search) with `fcn_VD_controllerDriverPathEvaluate`, and returns the passing setting with the smallest worst-case error. Any controller parameter can be searched, the look-ahead included. Because the st2dof model has no steering lag or rate limit, the "best" gain is often simply the largest one tried; add steering tests (above) to keep the answer realistic.
 
 **Path reference (the default): position error.** When the reference is a path, the tests check where the vehicle was: its lateral offset from the reference path.
 
@@ -660,7 +670,7 @@ for any function to view function details.
 3. After running the main script once (it sets the path), any function or test script under Functions can be run. Every function has a test script beside it, and its first cases (the DEMO cases) are the quickest examples. For example:
 
    ```sh
-   script_test_fcn_VD_steeringController
+   script_test_fcn_VD_controllerDriverPath
    script_test_fcn_VD_st2dofClosedLoopControllerRK4
    script_test_fcn_VD_fillStandardReferencePath
    ```

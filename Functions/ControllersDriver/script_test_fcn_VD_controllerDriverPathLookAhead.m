@@ -1,5 +1,5 @@
-% script_test_fcn_VD_steeringLookAheadController.m
-% tests fcn_VD_steeringLookAheadController.m
+% script_test_fcn_VD_controllerDriverPathLookAhead.m
+% tests fcn_VD_controllerDriverPathLookAhead.m
 
 % REVISION HISTORY:
 %
@@ -12,6 +12,10 @@
 %   % * Each section sets its own controller and path, so it passes
 %   %   when run alone (fcn_DebugTools_testRepoForRelease runs
 %   %   sections one at a time). VDCore W065.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_controllerDriverPathLookAhead
+%   % * Renamed from script_test_fcn_VD_steeringLookAheadController and moved from Functions/Controllers to Functions/ControllersDriver (W064, D087, D102)
 
 % TO-DO:
 %
@@ -51,7 +55,7 @@ referencePath = [-10 0; 100 0];
 controllerParameters = struct('LookAheadDistance',10,'SteeringGain',0.02,'MaxSteeringAngle',pi/6);
 
 [steeringAngle, lateralOffset, lookAheadPoint, headingError] = ...
-	fcn_VD_steeringLookAheadController(vehicleState, referencePath, controllerParameters, FigNum=figNum);
+	fcn_VD_controllerDriverPathLookAhead(vehicleState, referencePath, controllerParameters, FigNum=figNum);
 
 sgtitle(titleString, 'Interpreter','none');
 
@@ -106,7 +110,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 controllerParameters = struct('LookAheadDistance',10,'SteeringGain',0.02,'MaxSteeringAngle',pi/6);
 referencePath = [-10 0; 100 0];
-steeringAngle = fcn_VD_steeringLookAheadController(struct('X',0,'Y',0,'Phi',0), referencePath, controllerParameters);
+steeringAngle = fcn_VD_controllerDriverPathLookAhead(struct('X',0,'Y',0,'Phi',0), referencePath, controllerParameters);
 assert(abs(steeringAngle) < 1E-12);
 
 %% TEST case: right of the path steers left (positive, ISO)
@@ -116,7 +120,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 controllerParameters = struct('LookAheadDistance',10,'SteeringGain',0.02,'MaxSteeringAngle',pi/6);
 referencePath = [-10 0; 100 0];
-[steeringAngle, lateralOffset] =fcn_VD_steeringLookAheadController(struct('X',0,'Y',-2,'Phi',0), referencePath, controllerParameters);
+[steeringAngle, lateralOffset] =fcn_VD_controllerDriverPathLookAhead(struct('X',0,'Y',-2,'Phi',0), referencePath, controllerParameters);
 assert(abs(lateralOffset + 2) < 1E-12);
 assert(abs(steeringAngle - 0.04) < 1E-12);
 
@@ -127,9 +131,9 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 controllerParameters = struct('LookAheadDistance',10,'SteeringGain',0.02,'MaxSteeringAngle',pi/6);
 referencePath = [-10 0; 100 0];
-steeringAngle = fcn_VD_steeringLookAheadController(struct('X',0,'Y',-100,'Phi',0), referencePath, controllerParameters);
+steeringAngle = fcn_VD_controllerDriverPathLookAhead(struct('X',0,'Y',-100,'Phi',0), referencePath, controllerParameters);
 assert(abs(steeringAngle - pi/6) < 1E-12);
-steeringAngle = fcn_VD_steeringLookAheadController(struct('X',0,'Y',100,'Phi',0), referencePath, controllerParameters);
+steeringAngle = fcn_VD_controllerDriverPathLookAhead(struct('X',0,'Y',100,'Phi',0), referencePath, controllerParameters);
 assert(abs(steeringAngle + pi/6) < 1E-12);
 
 %% TEST case: the look-ahead point follows the heading
@@ -142,7 +146,7 @@ referencePath = [-10 0; 100 0];
 
 % Heading 0.1 rad to the left: the look-ahead point is 10*sin(0.1) left
 [~, lateralOffset, lookAheadPoint, headingError] = ...
-	fcn_VD_steeringLookAheadController(struct('X',0,'Y',0,'Phi',0.1), referencePath, controllerParameters);
+	fcn_VD_controllerDriverPathLookAhead(struct('X',0,'Y',0,'Phi',0.1), referencePath, controllerParameters);
 assert(max(abs(lookAheadPoint - 10*[cos(0.1) sin(0.1)])) < 1E-12);
 assert(abs(lateralOffset - 10*sin(0.1)) < 1E-12);
 assert(abs(headingError - 0.1) < 1E-12);
@@ -151,7 +155,7 @@ assert(abs(headingError - 0.1) < 1E-12);
 controllerParametersZero = controllerParameters;
 controllerParametersZero.LookAheadDistance = 0;
 [~, lateralOffset, lookAheadPoint] = ...
-	fcn_VD_steeringLookAheadController(struct('X',3,'Y',0.5,'Phi',0.1), referencePath, controllerParametersZero);
+	fcn_VD_controllerDriverPathLookAhead(struct('X',3,'Y',0.5,'Phi',0.1), referencePath, controllerParametersZero);
 assert(max(abs(lookAheadPoint - [3 0.5])) < 1E-12);
 assert(abs(lateralOffset - 0.5) < 1E-12);
 
@@ -164,7 +168,7 @@ controllerParameters = struct('LookAheadDistance',10,'SteeringGain',0.02,'MaxSte
 
 % Path heading pi (driving toward -X); vehicle heading -pi+0.1, which is
 % 0.1 rad to the left of the path direction
-[~, ~, ~, headingError] = fcn_VD_steeringLookAheadController( ...
+[~, ~, ~, headingError] = fcn_VD_controllerDriverPathLookAhead( ...
 	struct('X',0,'Y',0,'Phi',-pi+0.1), [100 0; -10 0], controllerParameters);
 assert(abs(headingError - 0.1) < 1E-12);
 
@@ -176,7 +180,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 controllerParameters = struct('LookAheadDistance',10,'SteeringGain',0.02,'MaxSteeringAngle',pi/6);
 referencePath = [-10 0; 100 0];
 vehicleState = fcn_VD_st2dofStatesToStruct([0.3 0.1 0 1 0], 20);
-steeringAngle = fcn_VD_steeringLookAheadController(vehicleState, referencePath, controllerParameters);
+steeringAngle = fcn_VD_controllerDriverPathLookAhead(vehicleState, referencePath, controllerParameters);
 assert(abs(steeringAngle + 0.02) < 1E-12);
 
 
@@ -205,7 +209,7 @@ figure(figNum); close(figNum);
 
 controllerParameters = struct('LookAheadDistance',10,'SteeringGain',0.02,'MaxSteeringAngle',pi/6);
 referencePath = [-10 0; 100 0];
-steeringAngle = fcn_VD_steeringLookAheadController(struct('X',0,'Y',1,'Phi',0), referencePath, controllerParameters, FigNum=[]);
+steeringAngle = fcn_VD_controllerDriverPathLookAhead(struct('X',0,'Y',1,'Phi',0), referencePath, controllerParameters, FigNum=[]);
 assert(abs(steeringAngle + 0.02) < 1E-12);
 
 % Make sure plot did NOT open up
@@ -219,7 +223,7 @@ figure(figNum); close(figNum);
 
 controllerParameters = struct('LookAheadDistance',10,'SteeringGain',0.02,'MaxSteeringAngle',pi/6);
 referencePath = [-10 0; 100 0];
-steeringAngle = fcn_VD_steeringLookAheadController(struct('X',0,'Y',1,'Phi',0), referencePath, controllerParameters, FigNum=-1);
+steeringAngle = fcn_VD_controllerDriverPathLookAhead(struct('X',0,'Y',1,'Phi',0), referencePath, controllerParameters, FigNum=-1);
 assert(abs(steeringAngle + 0.02) < 1E-12);
 
 % Make sure plot did NOT open up
@@ -248,11 +252,11 @@ assert(~any(figHandles==figNum));
 %% Fail conditions
 if 1==0
 	% A missing field in the vehicle state
-	fcn_VD_steeringLookAheadController(struct('X',0,'Y',0), [0 0; 1 0], ...
+	fcn_VD_controllerDriverPathLookAhead(struct('X',0,'Y',0), [0 0; 1 0], ...
 		struct('LookAheadDistance',10,'SteeringGain',0.02,'MaxSteeringAngle',pi/6));
 
 	% A negative look-ahead distance
-	fcn_VD_steeringLookAheadController(struct('X',0,'Y',0,'Phi',0), [0 0; 1 0], ...
+	fcn_VD_controllerDriverPathLookAhead(struct('X',0,'Y',0,'Phi',0), [0 0; 1 0], ...
 		struct('LookAheadDistance',-1,'SteeringGain',0.02,'MaxSteeringAngle',pi/6));
 end
 

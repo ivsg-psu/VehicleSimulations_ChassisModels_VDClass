@@ -81,7 +81,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %
 %      SteeringController: [] (default: open loop, the steering comes from
 %      inputsVsTime) or a structure that makes the steering CLOSED LOOP: a
-%      driver controller from fcn_VD_steeringController, called once per
+%      driver controller from fcn_VD_controllerDriverPath, called once per
 %      deltaT and held for that step, steers toward a reference path; the
 %      steering column of inputsVsTime is then ignored (the wheel torques
 %      are still used). Fields: Type, ReferencePath (N x 2 [X Y], m),
@@ -144,7 +144,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %
 %      fcn_VD_st5dofDerivatives
 %      fcn_VD_brushModelParameters (when given the standard structure)
-%      fcn_VD_steeringController (only with SteeringController)
+%      fcn_VD_controllerDriverPath (only with SteeringController)
 %      the TorqueController's Function (only with TorqueController)
 %      fcn_VD_roadSurface (only with RoadSurface)
 %
@@ -186,6 +186,10 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %   % * New option TorqueController (W058, D082): closed-loop total wheel
 %   %   torque from a driver speed controller. Calls without it are
 %   %   unchanged.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofRK4
+%   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
 
 % TO-DO:
 %
@@ -309,7 +313,7 @@ end
 flagClosedLoop = ~isempty(options.SteeringController);
 if flagClosedLoop
 	steeringController = options.SteeringController;
-	controllerInfo = fcn_VD_steeringController(steeringController.Type);
+	controllerInfo = fcn_VD_controllerDriverPath(steeringController.Type);
 	if isfield(steeringController,'InitialStates') && ~isempty(steeringController.InitialStates)
 		controllerStates = reshape(steeringController.InitialStates, 1, []);
 	else
@@ -379,7 +383,7 @@ for ith_time = 1:Ntimes
 	% from where the vehicle is now (its speed U included)
 	if flagClosedLoop
 		controllerStateHistory(ith_time,:) = controllerStates;
-		[thisInput(1), controllerStates, controllerOutputs] = fcn_VD_steeringController(steeringController.Type, vehicleState, ...
+		[thisInput(1), controllerStates, controllerOutputs] = fcn_VD_controllerDriverPath(steeringController.Type, vehicleState, ...
 			controllerStates, steeringController.ReferencePath, steeringController.Parameters, deltaT, FigNum=-1);
 		lateralOffsetHistory(ith_time,1) = controllerOutputs.LateralOffset;
 	end

@@ -139,6 +139,19 @@ Unchanged: `fcn_VD_FirstOrderEngineModelRK4`, `fcn_VD_FirstOrderEngineModelSimul
 |---|---|
 | fcn_VD_body2GlobalCoordinateRK4 | fcn_VD_body2GlobalCoordinatesRK4 |
 
+### 4.9 Controllers/ → ControllersDriver/ (W064, 2026-12-08; names per D083 and D087)
+Path following joins speed keeping under the stem `fcn_VD_controllerDriver...`. Unlike the rest of section 4, **these have no wrappers** (D102, Sean 2026-12-08 6:02 PM: "Homework is not posted, but we'll post very soon. So no need to worry about the wrappers."): the old names stop working. `Functions/Controllers/` is now empty and gone.
+
+| Before (Controllers/) | After (ControllersDriver/) |
+|---|---|
+| fcn_VD_steeringController | fcn_VD_controllerDriverPath |
+| fcn_VD_steeringLookAheadController | fcn_VD_controllerDriverPathLookAhead |
+| fcn_VD_evaluateSteeringController | fcn_VD_controllerDriverPathEvaluate |
+| fcn_VD_tuneSteeringController | fcn_VD_controllerDriverPathTune |
+| fcn_VD_pathLateralOffset | fcn_VD_pathLateralOffset (moved, name kept) |
+
+The st2dof closed-loop Simulink model takes the controller's name as an input (character codes); only a comment in its MATLAB Function block named the old name, and that was updated (scratch `claudeRun_W064_rename.m`; the saved model holds no old name).
+
 ## 5. Moves (names unchanged)
 
 | File | From | To |
@@ -212,6 +225,7 @@ Answered and moved here: Q061 (B, D061), Q064 (A, D064), Q065 (A, D065); review 
 
 ## Change log
 
+- 2026-12-08 6:06 PM, Claude: section 4.9 (W064). Files moved with `git mv`; 223 names replaced in 28 files, 17 left in revision histories (scratch `claudeRun_W064_rename.m`, report `W064_rename_done.txt`); README's folder names and a rename table fixed by hand. Design files still waiting for DONE EDITING (ManeuverEnvelopes, RoadSurface, ThinkReversedFlow, TireModels) were not touched.
 - 2026-12-05 11:53, Claude: pass done (Plan steps 1–4).
   - Renames and moves: 100 file operations, names replaced in callers, README and demos (scratch `claudeRun_W043_rename.m`, list in `fcn_W043_renameList.m`).
   - Revision histories keep the old names: the rename pass had also rewritten them, so 221 history lines were put back from the last commit (`claudeRun_W043_restoreHistory.m`). A check (`claudeRun_W043_checkEntries.m`) confirms every new entry and `%%` header names its own file; a second (`claudeRun_W043_leftovers.m`) finds no old name in use outside histories and the old-code folders of section 8.

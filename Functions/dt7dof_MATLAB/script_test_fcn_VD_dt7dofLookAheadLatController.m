@@ -18,6 +18,10 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofLookAheadLatController
 %   % * Renamed from script_test_fcn_VD_lookAheadLatController (W043, D066)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofLookAheadLatController
+%   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
 
 % TO-DO:
 %
@@ -25,7 +29,7 @@
 % - The function keeps its last steering angle in a PERSISTENT variable,
 %   so its answer depends on earlier calls (even from another simulation).
 %   Each case below starts with "clear fcn_VD_dt7dofLookAheadLatController" to
-%   reset it. The newer fcn_VD_steeringController passes its states in and
+%   reset it. The newer fcn_VD_controllerDriverPath passes its states in and
 %   out instead (VDClass D016).
 % - OLD-style controller structure (steering_Pgain, look_ahead_distance),
 %   built by hand here (W006, W017). No FigNum: FAST cases wait for W007.

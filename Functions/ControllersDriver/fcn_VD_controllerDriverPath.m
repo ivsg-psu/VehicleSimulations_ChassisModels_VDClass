@@ -1,5 +1,5 @@
-function [steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_steeringController(controllerType, vehicleState, controllerStates, referencePath, controllerParameters, deltaT, options)
-%% fcn_VD_steeringController
+function [steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_controllerDriverPath(controllerType, vehicleState, controllerStates, referencePath, controllerParameters, deltaT, options)
+%% fcn_VD_controllerDriverPath
 % The ONE driver steering controller of VDClass. The kind of controller is
 % chosen by NAME (controllerType), so a closed-loop simulation can switch
 % controllers by changing one word, and the controllers, which differ by
@@ -68,17 +68,17 @@ function [steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_steer
 % FORMAT:
 %
 %      [steeringAngle, nextControllerStates, controllerOutputs] = ...
-%          fcn_VD_steeringController(controllerType, vehicleState, ...
+%          fcn_VD_controllerDriverPath(controllerType, vehicleState, ...
 %          controllerStates, referencePath, controllerParameters, deltaT, ...
 %          (FigNum=...))
 %
-%      controllerInfo = fcn_VD_steeringController(controllerType)
+%      controllerInfo = fcn_VD_controllerDriverPath(controllerType)
 %          (with only the type: what the controller needs; see OUTPUTS)
 %
 % INPUTS:
 %
 %      controllerType: the controller's name (text), one of the names
-%      above. fcn_VD_steeringController('list') gives all of them.
+%      above. fcn_VD_controllerDriverPath('list') gives all of them.
 %
 %      vehicleState: a structure with NAMED fields X, Y (CG position, m)
 %      and Phi (yaw angle, rad). Other fields are ignored. See
@@ -138,7 +138,7 @@ function [steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_steer
 %
 % EXAMPLES:
 %
-%     See the script: script_test_fcn_VD_steeringController
+%     See the script: script_test_fcn_VD_controllerDriverPath
 %     for a full test suite.
 %
 % This function was written on 2026_12_03 by S. Brennan, drafted with Claude
@@ -154,6 +154,10 @@ function [steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_steer
 %   %   on measurement by backward difference, conditional-integration
 %   %   anti-windup); 'stateFeedback' (offset and heading error, D014);
 %   %   'lookAheadPD' (offset rate from the vehicle's states, Sean 05:36).
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerDriverPath
+%   % * Renamed from fcn_VD_steeringController and moved from Functions/Controllers to Functions/ControllersDriver (W064, D087, D102)
 
 % TO-DO:
 %
@@ -213,7 +217,7 @@ if strcmp(controllerType, 'list')
 end
 rowIndex = find(strcmp(controllerType, controllerList(:,1)));
 if isempty(rowIndex)
-	error('fcn_VD_steeringController:unknownType', ...
+	error('fcn_VD_controllerDriverPath:unknownType', ...
 		'Unknown controllerType ''%s''. Expected one of: %s', controllerType, strjoin(controllerList(:,1)', ', '));
 end
 if isempty(vehicleState)
@@ -236,20 +240,20 @@ if flag_check_inputs
 	end
 	fcn_INTERNAL_requireFields(controllerParameters, controllerList{rowIndex,4}, 'controllerParameters');
 	if numel(controllerStates) ~= numel(controllerList{rowIndex,2})
-		error('fcn_VD_steeringController:badStates', '%s needs %d controller state(s); %d given.', ...
+		error('fcn_VD_controllerDriverPath:badStates', '%s needs %d controller state(s); %d given.', ...
 			controllerType, numel(controllerList{rowIndex,2}), numel(controllerStates));
 	end
 	if size(referencePath,2) ~= 2 || size(referencePath,1) < 2
-		error('fcn_VD_steeringController:badPath', 'referencePath must be Nx2 with N >= 2.');
+		error('fcn_VD_controllerDriverPath:badPath', 'referencePath must be Nx2 with N >= 2.');
 	end
 	if controllerParameters.LookAheadDistance < 0
-		error('fcn_VD_steeringController:badLookAhead', 'LookAheadDistance must be >= 0.');
+		error('fcn_VD_controllerDriverPath:badLookAhead', 'LookAheadDistance must be >= 0.');
 	end
 	if controllerParameters.MaxSteeringAngle <= 0
-		error('fcn_VD_steeringController:badLimit', 'MaxSteeringAngle must be > 0.');
+		error('fcn_VD_controllerDriverPath:badLimit', 'MaxSteeringAngle must be > 0.');
 	end
 	if ~isempty(controllerList{rowIndex,2}) && ~(isscalar(deltaT) && deltaT > 0)
-		error('fcn_VD_steeringController:badDeltaT', '%s needs deltaT, the sample time in s (> 0).', controllerType);
+		error('fcn_VD_controllerDriverPath:badDeltaT', '%s needs deltaT, the sample time in s (> 0).', controllerType);
 	end
 end
 
@@ -325,7 +329,7 @@ switch controllerType
 		nextControllerStates = zeros(1,0);
 
 	otherwise
-		error('fcn_VD_steeringController:unknownType', 'Unknown controllerType ''%s''.', controllerType);
+		error('fcn_VD_controllerDriverPath:unknownType', 'Unknown controllerType ''%s''.', controllerType);
 end
 
 % Every controller's steering is limited
@@ -375,11 +379,11 @@ end % Ends main function
 function fcn_INTERNAL_requireFields(inputStruct, fieldList, inputName)
 % Stops with a clear message if a required field is missing.
 if ~isstruct(inputStruct)
-	error('fcn_VD_steeringController:notStruct', '%s must be a structure.', inputName);
+	error('fcn_VD_controllerDriverPath:notStruct', '%s must be a structure.', inputName);
 end
 isMissing = ~isfield(inputStruct, fieldList);
 if any(isMissing)
-	error('fcn_VD_steeringController:missingField', ...
+	error('fcn_VD_controllerDriverPath:missingField', ...
 		'%s is missing field(s): %s', inputName, strjoin(fieldList(isMissing), ', '));
 end
 end % Ends fcn_INTERNAL_requireFields

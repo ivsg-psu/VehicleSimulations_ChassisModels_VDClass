@@ -18,6 +18,10 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st2dofClosedLoopSimulink
 %   % * Moved from Functions/Controllers to Functions/st2dof_Simulink, name unchanged (W043, D065)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofClosedLoopSimulink
+%   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
 
 % TO-DO:
 %
@@ -61,7 +65,7 @@ initialStates = [0 0 0 -1 0]; % [V r X Y Phi]
 referencePath = [0 0; 500 0];
 
 [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofClosedLoopSimulink( ...
-	initialStates, deltaT, [0 15], 'fcn_VD_steeringLookAheadController', ...
+	initialStates, deltaT, [0 15], 'fcn_VD_controllerDriverPathLookAhead', ...
 	referencePath, controllerParameters, vehicleParameters, U, FigNum=figNum);
 
 sgtitle(titleString, 'Interpreter','none');
@@ -114,9 +118,9 @@ testPaths = {[0 0; 500 0], [50*sin(angles) 50-50*cos(angles)]};
 testStarts = {[0 0 0 -1 0], [0 0 0 0 0]};
 for ith_path = 1:numel(testPaths)
 	[statesSIM, tSIM, steerSIM] = fcn_VD_st2dofClosedLoopSimulink(testStarts{ith_path}, deltaT, [0 10], ...
-		'fcn_VD_steeringLookAheadController', testPaths{ith_path}, controllerParameters, vehicleParameters, U);
+		'fcn_VD_controllerDriverPathLookAhead', testPaths{ith_path}, controllerParameters, vehicleParameters, U);
 	[statesMAT, tMAT, steerMAT] = fcn_VD_st2dofClosedLoopRK4(testStarts{ith_path}, deltaT, [0 10], ...
-		@fcn_VD_steeringLookAheadController, testPaths{ith_path}, controllerParameters, vehicleParameters, U);
+		@fcn_VD_controllerDriverPathLookAhead, testPaths{ith_path}, controllerParameters, vehicleParameters, U);
 	assert(isequal(size(statesSIM), size(statesMAT)));
 	maxDifference = max([max(abs(tSIM - tMAT)); max(abs(statesSIM - statesMAT), [], 'all'); max(abs(steerSIM - steerMAT))]);
 	fprintf(1,'   path %d: max difference MATLAB vs Simulink %.3e\n', ith_path, maxDifference);
@@ -149,7 +153,7 @@ figure(figNum); close(figNum);
 
 [vehicleParameters, U, deltaT, controllerParameters] = fcn_INTERNAL_sharedSettings();
 stateTrajectory = fcn_VD_st2dofClosedLoopSimulink([0 0 0 -1 0], deltaT, [0 1], ...
-	'fcn_VD_steeringLookAheadController', [0 0; 500 0], controllerParameters, vehicleParameters, U, FigNum=-1);
+	'fcn_VD_controllerDriverPathLookAhead', [0 0; 500 0], controllerParameters, vehicleParameters, U, FigNum=-1);
 assert(size(stateTrajectory,2)==5);
 
 % Make sure plot did NOT open up
@@ -180,7 +184,7 @@ if 1==0
 	% A controller given as a handle instead of a name
 	[vehicleParameters, ~, ~, controllerParameters] = fcn_INTERNAL_sharedSettings();
 	fcn_VD_st2dofClosedLoopSimulink([0 0 0 0 0], 0.01, [0 1], ...
-		@fcn_VD_steeringLookAheadController, [0 0; 500 0], controllerParameters, vehicleParameters, 20);
+		@fcn_VD_controllerDriverPathLookAhead, [0 0; 500 0], controllerParameters, vehicleParameters, 20);
 end
 
 

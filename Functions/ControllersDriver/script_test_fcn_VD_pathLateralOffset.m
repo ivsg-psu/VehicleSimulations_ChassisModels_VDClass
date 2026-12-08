@@ -10,6 +10,10 @@
 %   % * First write, as a placeholder (W038)
 %   % * Real cases (W028), with the README C2 sign convention (W059): the
 %   %   offset is the point's, positive when left of the path
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_pathLateralOffset
+%   % * Moved from Functions/Controllers to Functions/ControllersDriver, name unchanged (W064, D087, D102)
 
 % TO-DO:
 %

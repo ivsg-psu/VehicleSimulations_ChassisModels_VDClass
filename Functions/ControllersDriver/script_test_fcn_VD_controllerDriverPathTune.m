@@ -1,5 +1,5 @@
-% script_test_fcn_VD_tuneSteeringController.m
-% tests fcn_VD_tuneSteeringController.m
+% script_test_fcn_VD_controllerDriverPathTune.m
+% tests fcn_VD_controllerDriverPathTune.m
 
 % REVISION HISTORY:
 %
@@ -9,6 +9,10 @@
 % - In script_test_fcn_VD_tuneSteeringController
 %   % * First write (VDClass W029). Each section makes its own inputs, so
 %   %   it passes when run alone.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_controllerDriverPathTune
+%   % * Renamed from script_test_fcn_VD_tuneSteeringController and moved from Functions/Controllers to Functions/ControllersDriver (W064, D087, D102)
 
 % TO-DO:
 %
@@ -47,7 +51,7 @@ testCase = fcn_VD_fillStandardTestCase('zero', FigNum=-1);
 vehicleParameters = testCase.VehicleParameters;
 baseParameters = struct('LookAheadDistance', 2, 'ProportionalGain', NaN, 'MaxSteeringAngle', 30*pi/180);
 structScenarios = struct('PathName', 'laneChange', 'Speed', 20);
-[bestParameters, bestWorstError, structSearch] = fcn_VD_tuneSteeringController('lookAheadP', baseParameters, ...
+[bestParameters, bestWorstError, structSearch] = fcn_VD_controllerDriverPathTune('lookAheadP', baseParameters, ...
 	{'ProportionalGain'}, {logspace(-2, 2, 9)}, vehicleParameters, structScenarios, FigNum=figNum);
 
 % Check variable types and sizes
@@ -97,8 +101,8 @@ baseParameters = struct('LookAheadDistance', 2, 'ProportionalGain', NaN, 'MaxSte
 structScenarios = struct('PathName', {'laneChange', 'intersectionCorner', 'laneChange'}, 'Speed', {20, 6, 40});
 % 40 m/s needs 1.04 g (D023: keep under 0.7 g); kept only to reproduce the
 % sweep, so its warning is switched off
-warningState = warning('off', 'fcn_VD_evaluateSteeringController:unrealisticScenario');
-[bestParameters, bestWorstError] = fcn_VD_tuneSteeringController('lookAheadP', baseParameters, ...
+warningState = warning('off', 'fcn_VD_controllerDriverPathEvaluate:unrealisticScenario');
+[bestParameters, bestWorstError] = fcn_VD_controllerDriverPathTune('lookAheadP', baseParameters, ...
 	{'ProportionalGain'}, {logspace(-2, 2, 17)}, vehicleParameters, structScenarios);
 warning(warningState);
 assert(abs(bestParameters.ProportionalGain - 1) < 1E-12);
@@ -113,7 +117,7 @@ testCase = fcn_VD_fillStandardTestCase('zero', FigNum=-1);
 vehicleParameters = testCase.VehicleParameters;
 baseParameters = struct('LookAheadDistance', 5, 'ProportionalGain', NaN, 'MaxSteeringAngle', 30*pi/180);
 structScenarios = struct('PathName', 'laneChange', 'Speed', 20);
-[bestParameters, ~, structSearch] = fcn_VD_tuneSteeringController('lookAheadP', baseParameters, ...
+[bestParameters, ~, structSearch] = fcn_VD_controllerDriverPathTune('lookAheadP', baseParameters, ...
 	{'LookAheadTime', 'ProportionalGain'}, {[0.1 0.25], [0.3 1 3]}, vehicleParameters, structScenarios);
 assert(isequal(size(structSearch.GainGrid), [6 2]));
 assert(isequal(sortrows(structSearch.GainGrid), sortrows([kron([0.1; 0.25], [1; 1; 1]), repmat([0.3; 1; 3], 2, 1)])));
@@ -130,15 +134,15 @@ vehicleParameters = testCase.VehicleParameters;
 baseParameters = struct('LookAheadDistance', 2, 'ProportionalGain', NaN, 'MaxSteeringAngle', 30*pi/180);
 structScenarios = struct('PathName', 'laneChange', 'Speed', 20);
 lastwarn('');
-warningState = warning('off', 'fcn_VD_tuneSteeringController:nonePassed');
-[bestParameters, bestWorstError, structSearch] = fcn_VD_tuneSteeringController('lookAheadP', baseParameters, ...
+warningState = warning('off', 'fcn_VD_controllerDriverPathTune:nonePassed');
+[bestParameters, bestWorstError, structSearch] = fcn_VD_controllerDriverPathTune('lookAheadP', baseParameters, ...
 	{'ProportionalGain'}, {0.001}, vehicleParameters, structScenarios, MaxLateralError=0.5);
 warning(warningState);
 [~, warningID] = lastwarn;
 assert(isempty(bestParameters));
 assert(isnan(bestWorstError));
 assert(isnan(structSearch.BestIndex));
-assert(strcmp(warningID, 'fcn_VD_tuneSteeringController:nonePassed'));
+assert(strcmp(warningID, 'fcn_VD_controllerDriverPathTune:nonePassed'));
 
 %% TEST case: bad inputs stop with an error
 figNum = 20004;
@@ -150,9 +154,9 @@ vehicleParameters = testCase.VehicleParameters;
 baseParameters = struct('LookAheadDistance', 2, 'ProportionalGain', NaN, 'MaxSteeringAngle', 30*pi/180);
 structScenarios = struct('PathName', 'laneChange', 'Speed', 20);
 badCalls = { ...
-	@() fcn_VD_tuneSteeringController('lookAheadP', baseParameters, {'ProportionalGain'}, {}, vehicleParameters, structScenarios); ...       % lengths differ
-	@() fcn_VD_tuneSteeringController('lookAheadP', baseParameters, {'ProportionalGain'}, {[]}, vehicleParameters, structScenarios); ...     % no values
-	@() fcn_VD_tuneSteeringController('lookAheadP', baseParameters, {'ProportionalGain'}, {[1 NaN]}, vehicleParameters, structScenarios)};  % not finite
+	@() fcn_VD_controllerDriverPathTune('lookAheadP', baseParameters, {'ProportionalGain'}, {}, vehicleParameters, structScenarios); ...       % lengths differ
+	@() fcn_VD_controllerDriverPathTune('lookAheadP', baseParameters, {'ProportionalGain'}, {[]}, vehicleParameters, structScenarios); ...     % no values
+	@() fcn_VD_controllerDriverPathTune('lookAheadP', baseParameters, {'ProportionalGain'}, {[1 NaN]}, vehicleParameters, structScenarios)};  % not finite
 for ith_call = 1:numel(badCalls)
 	didError = false;
 	try
@@ -190,10 +194,10 @@ testCase = fcn_VD_fillStandardTestCase('zero', FigNum=-1);
 vehicleParameters = testCase.VehicleParameters;
 baseParameters = struct('LookAheadDistance', 2, 'ProportionalGain', NaN, 'MaxSteeringAngle', 30*pi/180);
 structScenarios = struct('PathName', 'laneChange', 'Speed', 20);
-[~, worstNormal] = fcn_VD_tuneSteeringController('lookAheadP', baseParameters, {'ProportionalGain'}, {[0.3 1 3]}, ...
+[~, worstNormal] = fcn_VD_controllerDriverPathTune('lookAheadP', baseParameters, {'ProportionalGain'}, {[0.3 1 3]}, ...
 	vehicleParameters, structScenarios);
 numFiguresBefore = numel(findall(groot, 'Type', 'figure'));
-[~, worstFast] = fcn_VD_tuneSteeringController('lookAheadP', baseParameters, {'ProportionalGain'}, {[0.3 1 3]}, ...
+[~, worstFast] = fcn_VD_controllerDriverPathTune('lookAheadP', baseParameters, {'ProportionalGain'}, {[0.3 1 3]}, ...
 	vehicleParameters, structScenarios, FigNum=-1);
 assert(worstFast == worstNormal);
 assert(numel(findall(groot, 'Type', 'figure')) == numFiguresBefore);
@@ -221,7 +225,7 @@ assert(numel(findall(groot, 'Type', 'figure')) == numFiguresBefore);
 if 1==0
 	% gainNames and gainValues of different lengths
 	testCase = fcn_VD_fillStandardTestCase('zero', FigNum=-1);
-	fcn_VD_tuneSteeringController('lookAheadP', struct('LookAheadDistance', 2), {'ProportionalGain'}, {}, ...
+	fcn_VD_controllerDriverPathTune('lookAheadP', struct('LookAheadDistance', 2), {'ProportionalGain'}, {}, ...
 		testCase.VehicleParameters, struct('PathName', 'laneChange', 'Speed', 20));
 end
 

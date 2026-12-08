@@ -1,21 +1,22 @@
-# Work queue: VDClass   (updated 2026-12-08 16:49)
-Next IDs: Q110 · S001 · W066 · D102 · T001 · B007 · L015 · R001
+# Work queue: VDClass   (updated 2026-12-08 18:32)
+Next IDs: Q112 · S001 · W066 · D105 · T001 · B007 · L015 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
 ## Priorities
-*Highest first. Redrawn after each finished item; finished items ticked and struck through. Branch: `claude/2026-12-08-demos` (from `main` at `ca1f7c2`).*
+*Highest first. Redrawn after each finished item; finished items ticked and struck through. Branch: `claude/2026-12-08-renames` (from `main` at `592872a`, which holds W061: PR #6).*
 ### High (Sean's offline batch, D086, in this order)
-- [x] ~~W061 Work-zone gravel study (45 mph, friction 0.75 → 0.40)~~ (study done 04:19, scratch `W061\`; menu demo `script_demo_VD_workZoneGravel.m` built 4:49 PM after Sean's 4:34 PM "push this into the demos now as a release"; waiting on Sean's commit and release)
+- [x] ~~W061 Work-zone gravel study (45 mph, friction 0.75 → 0.40)~~ (menu demo merged into `main` 5:04 PM, PR #6; release VDClass_2026_12_08 is Sean's)
+- [x] ~~W064 Path following moves to `ControllersDriver`~~ (6:06 PM, no wrappers D102; 20 tests and demos pass)
+- [x] ~~W005 Old dt7dof/st5dof tests step with `fcn_VD_simulateRungeKutta`~~ (6:31 PM, D103; same results to 7E-12 m; TEST 20006)
 - [x] ~~W057 Stick-figure `isfield` bug + test~~
 - [x] ~~W062 Redraw the README GIF from the finished Workflow 3b demo (Q087 A by D086)~~
 - [ ] W052 Friction-utilization Simulink script: fix it (D088 ← Q095 B, 04:58)
 - [x] ~~W051 `AxesHandle` for the plot family, then the plotting demo (W033 option 15)~~ (04:34; B006 fixed on the way)
 ### Medium (also in the D086 batch)
 - [x] ~~W063 PI speed controller~~ (04:40)
-- [ ] W064 Path following moves to `ControllersDriver` (callers listed approx. 04:42; D087 ← Q094 A 04:58: move with wrappers)
 - [x] ~~W041 st2dof capability~~ (04:44) · [x] ~~W049 no-maneuver zone~~ (04:47; design-note section waits for DONE EDITING)
-- [x] ~~W008 dt7dof controller map~~ (04:50) · [ ] W005 tests to simulateRungeKutta · [ ] W006 state names · [ ] W010 steering lag
+- [x] ~~W008 dt7dof controller map~~ (04:50) · [ ] W006 state names (OFFLINE: when Sean is away, D104) · [ ] W010 steering lag
 - [ ] W056 VDCore homework request (draft; Sean OKs placing it) · [ ] W045 st5dof vs dt7dof gap · [ ] W031 target X table
 ### Low
 - W001 rest, W002, W003, W004, W007, W012, W013, W014, W015, W016, W017, W018, W020, W022, W023, W030/W032, W034, W039, W059, W060
@@ -24,18 +25,15 @@ Next IDs: Q110 · S001 · W066 · D102 · T001 · B007 · L015 · R001
 
 ## Now
 *At most two items, each with what "done" looks like.*
-- W005 [Medium] (Off) dt7dof/st5dof tests to `fcn_VD_simulateRungeKutta` (entry under Next).
-- W061 demo built 4:49 PM (`script_demo_VD_workZoneGravel.m`, menu key `workZoneGravel`, `'workZoneShift'` path in `fcn_VD_fillStandardReferencePath`). Done when: Sean commits, merges and makes the release (Sean 4:34 PM: "I want to push changes into GitHub to share with the students immediately").
+- Rename release (D102: "The goal is to have renaming items appear in the same release"): W064 and W005 on `claude/2026-12-08-renames`. Done when: Sean merges and makes the release.
 
 ## Next
 *Ordered as in Priorities. Format: `W### [level] (Off|On) Title — done when: … — links`*
 - W057 [High] (Off) `Functions/VD_plot/fcn_VD_plotStickFigure2DOFBicycleModel.m` line ~185: `isfield('L',vehicleParameters)` has its arguments reversed (always false), so L is always recomputed from a and b; the function needs fields `a`, `b` (Sean 00:16: CG to front axle, CG to rear axle), which the Prius file does not have under those names (Demo A builds them: a 1.070 m, b 1.630 m). Done when: fixed with a test. Sean 2026-12-06 23:54: "something I threw together [...] The goal here is "self contained" and "fast progress"."
 - W062 [High] (Off) ← Q087 A (D086): `Images/tuneLookAheadController.gif` (README) regenerated from `script_demo_VD_tuneLookAhead.m` instead of the scout data. Done when: the GIF is from the demo's own run, frames checked, Sean looks.
 - W052 [High] (Off) ← W011 finding F1: `Functions/dt7dof_Simulink/script_simulateFrictionUtilization.m` calls `fcn_VD_plotStationFrictionUtilization`, `fcn_VD_plotTimeLateralOffsetError`, `fcn_VD_plotTimeSteeringAngle`, which exist only as `_OLD` / `DEPRECATED_` copies (guess from names; not run). Done when: run hidden; fix proposed or move to old code (Sean decides).
-- W064 [Medium] (Off) ← D083, D086 2.1: path-following controllers move from `Functions/Controllers/` to `Functions/ControllersDriver/` as `fcn_VD_controllerDriverPath...`; every caller listed first (VDCore's HW1 included); DEPRECATED wrappers (D066). Stops before renaming if the caller list holds surprises. Done when: moved, callers updated, tests pass. Approx. 04:42: callers and names RN1–RN5 in `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W064\W064_callers_and_renames.md`; stopped at Q094 (VDCore not readable from here; the st2dof Simulink closed loop takes the controller's name as text).
 - W049 [Medium] (Off) The obstacle's "no-maneuver zone" (Sean 2026-12-05 11:48; full words in `git show be7f241:Documents/Claude/work_queue.md`): from a nominal start (0 lateral velocity, yaw rate, yaw angle), the set of start positions where every maneuver is blocked. Idea: simulate one envelope, place it at a grid of start positions. Done when: a function returns the boundary, checked against the point of no return straight ahead; design-file section waits for DONE EDITING. Links: W040, D039–D045. 04:47: function and test done (see Done); only the section in `Documents/Documentation_VDClass_ManeuverEnvelopes.md` is left, after Sean's DONE EDITING.
-- W005 [Medium] (Off) ← VDC-W057: move the 3 dt7dof/st5dof test scripts to `fcn_VD_simulateRungeKutta`; same numbers. `fcn_VD_RungeKutta` stays.
-- W006 [Medium] (Off) ← VDC-W030: callers that index states by number → `fcn_VD_getStateNames` / `fcn_VD_statesToStruct`, model by model; C6 helper mapping `omegaFront/omegaRear` to four wheels.
+- W006 [Medium] (Off; OFFLINE ONLY: done while Sean is away, D104 ← Q111) ← VDC-W030: callers that index states by number → `fcn_VD_getStateNames` / `fcn_VD_statesToStruct`, model by model; C6 helper mapping `omegaFront/omegaRear` to four wheels. Survey 2026-12-08 6:07 PM: about 300 places in about 60 current files (solvers, tests, 14 demos). Not in the rename release. Done when: each model's callers use names, each with its tests passing; demos students read first.
 - W010 [Medium] (Off) ← VDC-W046: steering-actuator lag as an explicit, tested model state (none / first order), opt-in. Now a subsystem controller per D083 (`fcn_VD_controllerSubsystemSteering...`).
 - W056 [Medium] (Off, then On) Homework variations for VDCore (D073): switch controllers and meet the limits with other knobs; drop or add a limit (settling); the class builds the trade-off plane by hand before Demo B; speed and friction changes on the same maneuver. Draft for VDCore's mailbox in `C:\Users\snb10\Desktop\Claude\Requests\` (skill change-requests); Sean OKs before it is placed.
 - W045 [Medium] (Off) Leftover of the brake-and-swerve work: why st5dof ends 3.42 m and dt7dof 3.66 m with firm braking. Write-up in scratch.
@@ -62,7 +60,7 @@ Next IDs: Q110 · S001 · W066 · D102 · T001 · B007 · L015 · R001
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- W061: commit, merge and release the work-zone gravel demo (storyboard round 5 approved by Sean 4:34 PM; built 4:49 PM).
+- Releases: VDClass_2026_12_08 (W061, merged 5:04 PM, PR #6), then the rename release (W064, W005: merge `claude/2026-12-08-renames`).
 - Q089 (2026-12-08, W059): the old `script_demo_VD_steeringControllers.m` and `Data/steeringControllerTuning_st2dof.mat`, off the menu? A: move to `Archive/` (git mv); B: keep as is; C: remove (git rm in a commit Sean reviews).
 - Q023, Q024 (tire stiffness vs load; where tire parameters live): `Documents/Documentation_VDClass_TireModels.md`, "Open questions". Q025 (friction layer in the road structure): `Documents/Documentation_VDClass_RoadSurface.md`. Not urgent.
 - Action for Sean (D002 ← Q003 A): add `C:\Users\snb10\Desktop\Claude\Project_VDCore\scratch\VDClass_baseline\` (read only, for W001) to `CLAUDE.local.md` "Approved folders". Claude does not read it until the line is there.
@@ -114,6 +112,8 @@ Next IDs: Q110 · S001 · W066 · D102 · T001 · B007 · L015 · R001
 
 ## Done (last two weeks)
 *One line each; full entries before 2026-12-08 04:07: `git show be7f241:Documents/Claude/work_queue.md`. All below are merged into `main` (`ca1f7c2`, PR #5, 2026-12-08) unless noted.*
+- 2026-12-08 6:31 PM, on `claude/2026-12-08-renames` (not merged yet): W064 path-following controllers to `Functions/ControllersDriver/` as `fcn_VD_controllerDriverPath...`, no wrappers (D102; README table; Renames doc 4.9; Simulink comment); W005 old dt7dof/st5dof test scripts step with `fcn_VD_simulateRungeKutta` (D103; TEST 20006).
+- 2026-12-08 5:04 PM, merged (PR #6, `592872a`): W061 work-zone gravel demo, the `workZoneShift` path, `StiffnessReferenceFriction`; W063, W041, W049 (function), W008, W051, W057, W062, B006.
 - 2026-12-08 05:06 W061 stiffness follow-up (Sean 04:58: "Please try this scaling (Cornering stiffness proportional to friction)"), uncommitted: `fcn_VD_dt7dofRK4` option `StiffnessReferenceFriction` (each wheel's Ca × mu under it / reference, every step; opt-in, calls without it unchanged; test 20012, all RK4 tests PASS). Study rerun with it: at the MUTCD taper the dry-tuned error goes 0.045 → 0.083 m (friction only: 0.044); tight trackers get 1.3–3× worse on the shoulder, corner-cutters 0.7–0.9×; retuning on gravel only reaches 0.080 m. Write-up updated: `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W061\W061_workZoneGravel.md`, figure `W061_stiffness.png`.
 - 2026-12-08 04:50 W008 done (uncommitted): `Documents/Documentation_VDClass_dt7dofControllerMap.md`, one page: old MATLAB, Simulink and current MATLAB controllers side by side; laws (Simulink "Steering Lag" = the old 0.5/0.5 lag; the Simulink speed PID has I = D = 0, so it is P); the workspace variables the models need; five gaps for W009 (no real Simulink controller tests, old `vehicle` names, fixed limits inside the models, lag inside the driver model, W052). From headers and three read-only model scans (closed without saving).
 - 2026-12-08 04:47 W049 done in code (uncommitted): `fcn_VD_maneuverEnvelopesNoManeuverZone` (new, with test): a grid of start positions, heading 0; one envelope, the grown obstacle grown once and shifted per start; zone = every maneuver blocked AND straight braking too short; outputs flags per start, each row's front/back edge, an outline. Prius at 55 mph, 10 in cube at 80 m: zone from X = 64.5 m (straight at it) to past the cube, |Y| <= 0.75 m on a 0.25 m grid; at 20 m/s it starts at 67.0 m. Every start of six rows equals `fcn_VD_maneuverEnvelopesPointOfNoReturn` along that row (clear counts, steering, braking, either). PASS.

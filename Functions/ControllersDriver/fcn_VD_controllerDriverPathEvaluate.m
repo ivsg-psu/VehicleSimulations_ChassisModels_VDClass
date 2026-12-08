@@ -1,5 +1,5 @@
-function [flagPass, worstError, structScenarioResults] = fcn_VD_evaluateSteeringController(controllerType, controllerParameters, vehicleParameters, structScenarios, options)
-%% fcn_VD_evaluateSteeringController
+function [flagPass, worstError, structScenarioResults] = fcn_VD_controllerDriverPathEvaluate(controllerType, controllerParameters, vehicleParameters, structScenarios, options)
+%% fcn_VD_controllerDriverPathEvaluate
 % How good is one steering-controller setting? Drives the st2dof vehicle
 % through each scenario (a standard reference path at a constant speed)
 % under the controller, then grades every run with
@@ -20,7 +20,7 @@ function [flagPass, worstError, structScenarioResults] = fcn_VD_evaluateSteering
 % FORMAT:
 %
 %      [flagPass, worstError, structScenarioResults] = ...
-%          fcn_VD_evaluateSteeringController(controllerType, ...
+%          fcn_VD_controllerDriverPathEvaluate(controllerType, ...
 %          controllerParameters, vehicleParameters, structScenarios, ...
 %          (DeltaT=..., SettleTime=..., SettleTolerance=..., SettleWindow=..., ...
 %          MaxLateralError=..., AssessmentTests=..., FigNum=...))
@@ -28,10 +28,10 @@ function [flagPass, worstError, structScenarioResults] = fcn_VD_evaluateSteering
 % INPUTS:
 %
 %      controllerType: the controller's name, as listed by
-%      fcn_VD_steeringController('list'), e.g. 'lookAheadP'.
+%      fcn_VD_controllerDriverPath('list'), e.g. 'lookAheadP'.
 %
 %      controllerParameters: the structure the controller needs (see
-%      fcn_VD_steeringController). It may give LookAheadTime (s) instead
+%      fcn_VD_controllerDriverPath). It may give LookAheadTime (s) instead
 %      of LookAheadDistance (m); then the distance is Speed * LookAheadTime
 %      in each scenario.
 %
@@ -87,7 +87,7 @@ function [flagPass, worstError, structScenarioResults] = fcn_VD_evaluateSteering
 %
 % EXAMPLES:
 %
-%     See the script: script_test_fcn_VD_evaluateSteeringController
+%     See the script: script_test_fcn_VD_controllerDriverPathEvaluate
 %     for a full test suite.
 %
 % This function was written on 2026_12_03 by S. Brennan, drafted with Claude
@@ -103,6 +103,10 @@ function [flagPass, worstError, structScenarioResults] = fcn_VD_evaluateSteering
 %   % * AdditionalTests: extra tests (e.g. steering rate) kept alongside
 %   %   the default settling tests, whose window depends on each run's end.
 %   % * Warns when a scenario needs more than 0.7 g (D023).
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerDriverPathEvaluate
+%   % * Renamed from fcn_VD_evaluateSteeringController and moved from Functions/Controllers to Functions/ControllersDriver (W064, D087, D102)
 
 % TO-DO:
 %
@@ -148,16 +152,16 @@ end
 
 if flag_check_inputs
 	if isempty(structScenarios) || ~all(isfield(structScenarios, {'PathName', 'Speed'}))
-		error('fcn_VD_evaluateSteeringController:badScenarios', 'structScenarios needs at least one element, with fields PathName and Speed.');
+		error('fcn_VD_controllerDriverPathEvaluate:badScenarios', 'structScenarios needs at least one element, with fields PathName and Speed.');
 	end
 	if any(~arrayfun(@(s) isnumeric(s.Speed) && isscalar(s.Speed) && s.Speed > 0, structScenarios))
-		error('fcn_VD_evaluateSteeringController:badSpeed', 'Each scenario''s Speed must be a number > 0, in m/s.');
+		error('fcn_VD_controllerDriverPathEvaluate:badSpeed', 'Each scenario''s Speed must be a number > 0, in m/s.');
 	end
 	if ~isfield(controllerParameters, 'LookAheadDistance') && ~isfield(controllerParameters, 'LookAheadTime')
-		error('fcn_VD_evaluateSteeringController:noLookAhead', 'controllerParameters needs LookAheadDistance (m) or LookAheadTime (s).');
+		error('fcn_VD_controllerDriverPathEvaluate:noLookAhead', 'controllerParameters needs LookAheadDistance (m) or LookAheadTime (s).');
 	end
 	if options.DeltaT <= 0 || options.SettleTime < 0 || options.SettleWindow <= 0 || options.MaxLateralError <= 0
-		error('fcn_VD_evaluateSteeringController:badOption', 'DeltaT, SettleWindow and MaxLateralError must be > 0; SettleTime >= 0.');
+		error('fcn_VD_controllerDriverPathEvaluate:badOption', 'DeltaT, SettleWindow and MaxLateralError must be > 0; SettleTime >= 0.');
 	end
 end
 
@@ -194,7 +198,7 @@ for ith_scenario = 1:numScenarios
 	% linear tire model would not complain)
 	lateralAccelerationG = speed^2 * fcn_INTERNAL_maxCurvature(referencePath) / 9.81;
 	if lateralAccelerationG > options.MaxLateralAccelerationG
-		warning('fcn_VD_evaluateSteeringController:unrealisticScenario', ...
+		warning('fcn_VD_controllerDriverPathEvaluate:unrealisticScenario', ...
 			'%s at %g m/s needs %.2f g of lateral acceleration (limit %.2f g): real tires could not do this. Lower the speed.', ...
 			pathName, speed, lateralAccelerationG, options.MaxLateralAccelerationG);
 	end
