@@ -128,6 +128,8 @@ Not checked against MATLAB's own Magic Formula blocks: Sean noted their code may
 
 ### 5.1 The two load stages, coded (W077, D111, 2026-12-09)
 
+> **Known wrong, to be fixed in W086 (B010, B011; found by Sean 2026-12-09 10:18 AM).** Each figure below pairs two different tires: the lateral curves from one source, the longitudinal from another. A real tire's peak longitudinal force is about 5 % (at most 10 %) above its peak lateral force (Sean); here it is 69 % above (1989 form) and 11–18 % above (MF 5.2). The functions compute each direction from whatever coefficients they are given, so they reproduce published curves correctly; the error is in presenting the pair as one tire. Also to come in W086: an aligning moment from both functions, as the lateral force times a pneumatic trail estimated from the contact patch, instead of no moment.
+
 Both functions return B, C, D, E, Sh, Sv for a given normal force, to pass to `fcn_VD_tireMagicFormula(..., Stage=3)`. Their tests are code checks: each factor by hand, the nominal-load values, the stiffness peak, the E limiter, fast mode. Both PASS.
 
 **1. The 1989 form**, `fcn_VD_tireMagicFormulaCoefficients1989(Fz, coefficients, kind)`.

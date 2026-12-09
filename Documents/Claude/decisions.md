@@ -623,3 +623,7 @@ Affects: B008 (fixed), W085 (the write-up and diagram).
 Order: the saturated linear tire now (W083), then W076 with the models already built ("I'd like to get W076 out of the way with the models we already have"), then W078 and W079. Dugoff, LuGre and the load-dependent Magic Formula are added later as panels of the demo.
 Saturated linear tire, as Sean defined it: "It's simply the linear tire up to the force value that is equivalent to full skid. The moment diagram would come simply from the multiplication of the lateral force times the pneumatic trail value. This method is a very poor approximation, but is commonly used for control systems design because the model is very easy to represent in an optimization framework."
 Affects: W083, W076, W078, W079.
+
+## D117 · 2026-12-09 10:15 AM ET · Sean Brennan  ← Q126 (A)
+Q126 (where the tire-model comparison demo goes in the menu): "A: new item (Recommended)": a new menu item, "Tire models compared", right after "Tires"; "Tires" stays as it is.
+Affects: W076.

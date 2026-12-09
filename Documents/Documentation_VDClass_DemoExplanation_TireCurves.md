@@ -5,7 +5,7 @@
 **Status:** DESIGN, 2026-12-09 10:10 AM, Sean Brennan (drafted with Claude). The template plot it uses is built and tested; the menu demo is not built yet.
 
 ## Review now
-- **(Claude to user)** Section 2 is the summary a user would read; section 3 the design choices; section 4 the build plan. One question, Q126 (section "Open questions"): a new menu item, or a rework of the existing "Tires" item?
+- **(Claude to user)** Section 2 is the summary a user would read; section 3 the design choices; section 4 the build plan. Q126 answered: a new menu item (D117).
 
 ## 1. What it is for
 
@@ -59,7 +59,7 @@ So the demo puts every tire model the repo has on one three-panel plot, at the s
 
 1. ~~The template plot, `fcn_VD_plotTireCurves`, with linear and brush tires.~~ Done 2026-12-09 (technical doc, section 2).
 2. ~~The saturated linear tire on it (W083).~~ Done 2026-12-09 10:10 AM (technical doc, section 2.1).
-3. Q126: where the demo goes in the menu.
+3. ~~Q126: where the demo goes in the menu.~~ A new item, "Tire models compared", right after "Tires" (D117).
 4. The demo script, following the Templates demo rules (one figure that narrates; goal, setup, one step per model, summary; at least 2 s per step):
    1. goal and setup: the Prius front axle, its load, its cornering stiffness, friction 1.0;
    2. the linear tire;
@@ -80,12 +80,10 @@ So the demo puts every tire model the repo has on one three-panel plot, at the s
 ## Open questions
 
 ### Question list
-- **Q126 (Claude to user, 2026-12-09 10:10 AM).** Where does this demo go in the menu? There is already a "Tires" item (`script_demo_VD_tires`: linear and brush lateral force, dry and wet; the friction circle; where the linear tire stops being right).
-  - A *(Recommended)*: a new item, "Tire models compared", right after "Tires". Each demo keeps one figure and one story; "Tires" stays as it is.
-  - B: rework "Tires" so that it opens with this three-panel plot, and drop its friction-circle step.
-  - C: merge both into one longer "Tires" demo, with a figure of four tiles.
+- (none open)
 
 ## Change log
+- 2026-12-09 10:15 AM, Sean (clickable): **Q126 → A (D117).** "Where does this demo go in the menu? There is already a "Tires" item (`script_demo_VD_tires`: linear and brush lateral force, dry and wet; the friction circle; where the linear tire stops being right). A (Recommended): a new item, "Tire models compared", right after "Tires". Each demo keeps one figure and one story; "Tires" stays as it is. B: rework "Tires" so that it opens with this three-panel plot, and drop its friction-circle step. C: merge both into one longer "Tires" demo, with a figure of four tiles." Plan step 3 done: a new item.
 - 2026-12-09 10:10 AM, Claude: first write (D114; Sean 10:06 AM: "The first goal is to create the documentation file that explains the demonstration, and we'll use that documentation as the template to build out and finish W076. If you've already got notes elsewhere, on this task, please fold them into the demonstration document."). Folded in: the purpose quotes and design choices from the technical doc (its sections 1–3, 6) and decisions D105, D112, D114–D116. The technical details stay in the technical doc; this file points to them.
 
 ## Sources
