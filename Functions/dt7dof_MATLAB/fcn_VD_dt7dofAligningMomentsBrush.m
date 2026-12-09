@@ -48,9 +48,27 @@ function aligning_moment = fcn_VD_dt7dofAligningMomentsBrush(slip_angle,...
 %   % * Fixed B006: contact_patch_length may be one value per wheel (as
 %   %   fcn_VD_brushModelParameters makes it), not only one number; it
 %   %   used to stop with a matrix-size error. One number works as before.
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofAligningMomentsBrush
+%   % * Input checks use fcn_DebugTools_checkInputsToFunctions instead of
+%   %   the deprecated fcn_VD_checkInputsToFunctions: same sizes and
+%   %   signs; NaN inputs are now refused (W007)
+%   % * Input checks can be switched off with the environment
+%   %   flags MATLABFLAG_VD_FLAG_CHECK_INPUTS and ..._DO_DEBUG, as in
+%   %   the IVSG template (Q121)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
+% Input checks and debugging can be switched off from outside, for
+% long runs: setenv('MATLABFLAG_VD_FLAG_CHECK_INPUTS','0') and
+% setenv('MATLABFLAG_VD_FLAG_DO_DEBUG','0') (IVSG template; Q121)
+MATLABFLAG_VD_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_VD_FLAG_CHECK_INPUTS");
+MATLABFLAG_VD_FLAG_DO_DEBUG = getenv("MATLABFLAG_VD_FLAG_DO_DEBUG");
+if ~isempty(MATLABFLAG_VD_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_VD_FLAG_DO_DEBUG)
+    flag_do_debug = str2double(MATLABFLAG_VD_FLAG_DO_DEBUG);
+    flag_check_inputs  = str2double(MATLABFLAG_VD_FLAG_CHECK_INPUTS);
+end
 
 if flag_do_debug
     st = dbstack; %#ok<*UNRCH>
@@ -76,9 +94,9 @@ if flag_check_inputs
     end
 
     % Check the inputs
-    fcn_VD_checkInputsToFunctions(slip_angle,'vector4');
-    fcn_VD_checkInputsToFunctions(normal_force,'vector4');
-    fcn_VD_checkInputsToFunctions(friction_coefficient,'vector4');
+    fcn_DebugTools_checkInputsToFunctions(slip_angle, '1column_of_numbers', 4);
+    fcn_DebugTools_checkInputsToFunctions(normal_force, '1column_of_numbers', 4);
+    fcn_DebugTools_checkInputsToFunctions(friction_coefficient, '1column_of_numbers', 4);
 end
 
 %% Calculate Aligning Moment

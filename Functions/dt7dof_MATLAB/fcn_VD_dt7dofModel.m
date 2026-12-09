@@ -52,6 +52,15 @@ function dydt = fcn_VD_dt7dofModel(t,y,...
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_dt7dofModel
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofModel
+%   % * Input checks use fcn_DebugTools_checkInputsToFunctions instead of
+%   %   the deprecated fcn_VD_checkInputsToFunctions: same sizes and
+%   %   signs; NaN inputs are now refused (W007)
+%   % * Input checks can be switched off with the environment
+%   %   flags MATLABFLAG_VD_FLAG_CHECK_INPUTS and ..._DO_DEBUG, as in
+%   %   the IVSG template (Q121)
 
 % flag_update: A global variable to decide the value of acceleration at a
 % time-step 't'
@@ -62,6 +71,15 @@ persistent delayed_acceleration % variable to store acceleration in the previous
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
+% Input checks and debugging can be switched off from outside, for
+% long runs: setenv('MATLABFLAG_VD_FLAG_CHECK_INPUTS','0') and
+% setenv('MATLABFLAG_VD_FLAG_DO_DEBUG','0') (IVSG template; Q121)
+MATLABFLAG_VD_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_VD_FLAG_CHECK_INPUTS");
+MATLABFLAG_VD_FLAG_DO_DEBUG = getenv("MATLABFLAG_VD_FLAG_DO_DEBUG");
+if ~isempty(MATLABFLAG_VD_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_VD_FLAG_DO_DEBUG)
+    flag_do_debug = str2double(MATLABFLAG_VD_FLAG_DO_DEBUG);
+    flag_check_inputs  = str2double(MATLABFLAG_VD_FLAG_CHECK_INPUTS);
+end
 
 if flag_do_debug
     st = dbstack; %#ok<*UNRCH>
@@ -87,10 +105,10 @@ if flag_check_inputs
     end
 
     % Check the inputs
-    fcn_VD_checkInputsToFunctions(t,'non negative');
-    fcn_VD_checkInputsToFunctions(y,'vector10');
-    fcn_VD_checkInputsToFunctions(friction_coefficient,'vector4');
-    fcn_VD_checkInputsToFunctions(type_of_transfer,'string');
+    fcn_DebugTools_checkInputsToFunctions(t, 'positive_1column_of_numbers', 1);
+    fcn_DebugTools_checkInputsToFunctions(y, '1column_of_numbers', 10);
+    fcn_DebugTools_checkInputsToFunctions(friction_coefficient, '1column_of_numbers', 4);
+    fcn_DebugTools_checkInputsToFunctions(type_of_transfer, '_of_char_strings');
 end
 
 %% Implement 7-DoF Vehicle Model

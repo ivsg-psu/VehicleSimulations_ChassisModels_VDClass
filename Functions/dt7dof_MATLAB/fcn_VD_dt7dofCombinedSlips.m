@@ -31,9 +31,27 @@ function combined_slip = fcn_VD_dt7dofCombinedSlips(slip_angle,wheel_slip)
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_dt7dofCombinedSlips
 %   % * Renamed from fcn_VD_dtCombinedSlip so the name points to its folder (W043, D066)
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofCombinedSlips
+%   % * Input checks use fcn_DebugTools_checkInputsToFunctions instead of
+%   %   the deprecated fcn_VD_checkInputsToFunctions: same sizes and
+%   %   signs; NaN inputs are now refused (W007)
+%   % * Input checks can be switched off with the environment
+%   %   flags MATLABFLAG_VD_FLAG_CHECK_INPUTS and ..._DO_DEBUG, as in
+%   %   the IVSG template (Q121)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
+% Input checks and debugging can be switched off from outside, for
+% long runs: setenv('MATLABFLAG_VD_FLAG_CHECK_INPUTS','0') and
+% setenv('MATLABFLAG_VD_FLAG_DO_DEBUG','0') (IVSG template; Q121)
+MATLABFLAG_VD_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_VD_FLAG_CHECK_INPUTS");
+MATLABFLAG_VD_FLAG_DO_DEBUG = getenv("MATLABFLAG_VD_FLAG_DO_DEBUG");
+if ~isempty(MATLABFLAG_VD_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_VD_FLAG_DO_DEBUG)
+    flag_do_debug = str2double(MATLABFLAG_VD_FLAG_DO_DEBUG);
+    flag_check_inputs  = str2double(MATLABFLAG_VD_FLAG_CHECK_INPUTS);
+end
 
 if flag_do_debug
     st = dbstack; %#ok<*UNRCH>
@@ -59,8 +77,8 @@ if flag_check_inputs
     end
 
     % Check the inputs
-    fcn_VD_checkInputsToFunctions(slip_angle,'vector4');
-    fcn_VD_checkInputsToFunctions(wheel_slip,'vector4');
+    fcn_DebugTools_checkInputsToFunctions(slip_angle, '1column_of_numbers', 4);
+    fcn_DebugTools_checkInputsToFunctions(wheel_slip, '1column_of_numbers', 4);
 end
 
 %% Calculate Combined Slip
