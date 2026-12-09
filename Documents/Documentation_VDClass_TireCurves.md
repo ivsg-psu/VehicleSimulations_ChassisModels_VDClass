@@ -147,15 +147,15 @@ Both functions return B, C, D, E, Sh, Sv for a given normal force, to pass to `f
 ## Open questions
 
 ### Question list
-- **Q125 (Claude to user, 2026-12-09 approx. 1:55 AM; to be asked as a clickable question when Sean is back).** The brush moment reads `contact_patch_length` as the half length, while the parameter builder fills it with the full length (section 3 item 2, B008). Which fix?
+- **Q125 (Claude to user, 2026-12-09 between 1:42 and 2:02 AM; to be asked as a clickable question when Sean is back).** The brush moment reads `contact_patch_length` as the half length, while the parameter builder fills it with the full length (section 3 item 2, B008). Which fix?
   - A: the builder passes half the length (the field is documented as the half length a). One line in `fcn_VD_brushModelParameters`; Mz halves for builder-made vehicles; Simulink unchanged.
   - B: the moment formula and the estimators use length/2: 4 MATLAB functions and 4 Simulink subsystems change, and the hand-built test vehicles' Mz halves.
   - C: keep both as they are and document the factor.
 
 ## Change log
-- 2026-12-09 approx. 2:35 AM (Claude): the two load stages coded (section 5.1); tests PASS.
-- 2026-12-09 approx. 2:15 AM (Claude): Magic Formula stages 0–3 coded (section 4.1); test PASS.
-- 2026-12-09 approx. 1:55 AM (Claude): the moment panel is now Mz/(Fz × patch length) (D112), test PASS, figure redrawn. Drawing it showed B008 (section 3 item 2); Q125 opened.
+- 2026-12-09, between 1:42 and 2:02 AM (Claude; the clock was read only at 2:02):
+  - the two load stages coded (section 5.1); tests PASS;
+  - Magic Formula stages 0–3 coded (section 4.1); test PASS;   - the moment panel is now Mz/(Fz × patch length) (D112), test PASS, figure redrawn. Drawing it showed B008 (section 3 item 2); Q125 opened.
 - 2026-12-09 1:32 AM: answered (Sean, clickable):
   - **Q122 → C (D111):** both versions, as two load stages. Correction from reading the saved racer page (Claude, 1:37 AM): its coefficient set is the 1989 version ("Pacejka89"), not '94 as option A said. The decision stands as meant: the racer.nl form first, then MF 5.2/6.x. Question as asked: "Which Magic Formula version does the load stage (stage 4, section 4) follow? A: the "Pacejka '94" form on racer.nl (b0–b13, a0–a17, c0–c17; Fz in kN, degrees, percent); B: the MF-Tyre 5.2/6.x form (TNO; dfz = (Fz − Fz0)/Fz0, pCy1, pDy1, …); C (recommended): both, as two stages."
   - **Q123 → B (D112):** "How is the aligning-moment panel scaled? A: Mz/Fz in meters, as before; B: Mz/(Fz × patch length), no units."
