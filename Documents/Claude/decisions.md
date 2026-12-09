@@ -610,3 +610,16 @@ Affects: W076 (`fcn_VD_plotTireCurves` and its test).
 ## D113 · 2026-12-09 1:32 AM ET · Sean Brennan  ← Q124 A
 Q124 (how Claude reads Sean's two Magic Formula references): "A Sean saves them": Sean saves the TNO PDF and the racer.nl page into `Project_VDClass\scratch\W077_refs\`, and Claude reads them there.
 Affects: W077 (its load stages wait for the files).
+
+## D114 · 2026-12-09 10:06 AM ET · Sean Brennan
+Demo documentation in two kinds: "to separate and organize the documentation let's keep deep details and specifics within a technical document just like you did here with tire curves. We'll have a separate set of documents that are clearly labeled as demonstration explanations. For example, with this tire work, the file would be called: Documentation_VDClass_DemoExplanation_TireCurves.md." The explanation "is just a paragraph summary of what the user is expected to notice panel by panel", points to the technical doc for details, and "goes through the questions and design thoughts that guide the creation of a menu item within the script_demo_VD main menu", including "choice of parameters, intentional omission of certain results, etc." It is also for students "who want to understand more deeply what the demonstrations are trying to show."
+Affects: W076 (its explanation doc first, used as the template to finish the demo), W082 (one per existing demo).
+
+## D115 · 2026-12-09 10:07 AM ET · Sean Brennan  ← Q125 (A)
+"Q125 (A) - the writeup on this, as just requested by Sean, is to clarify this question further and document the results. For now, let's use (A)." The parameter builder puts half the contact patch length (brush theory's a) into `contact_patch_length`, as the brush moment code reads it.
+Affects: B008 (fixed), W085 (the write-up and diagram).
+
+## D116 · 2026-12-09 10:06–10:08 AM ET · Sean Brennan
+Order: the saturated linear tire now (W083), then W076 with the models already built ("I'd like to get W076 out of the way with the models we already have"), then W078 and W079. Dugoff, LuGre and the load-dependent Magic Formula are added later as panels of the demo.
+Saturated linear tire, as Sean defined it: "It's simply the linear tire up to the force value that is equivalent to full skid. The moment diagram would come simply from the multiplication of the lateral force times the pneumatic trail value. This method is a very poor approximation, but is commonly used for control systems design because the model is very easy to represent in an optimization framework."
+Affects: W083, W076, W078, W079.

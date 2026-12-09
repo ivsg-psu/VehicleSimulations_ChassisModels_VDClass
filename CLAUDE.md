@@ -23,6 +23,7 @@ VDClass is the lowest level of vehicle simulation, and its signals run both ways
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (handoff and queue are printed at session start by the hook in `.claude/settings.json`).
 - Paths on this computer (where this repo is, Claude's work folder `Project_VDClass`, GitHub Desktop's git, MATLAB version): `CLAUDE.local.md`, one per computer, not committed. If it is missing, ask the user and create it from the kit's template.
 - Design and reference docs: `Documents/Documentation_VDClass_<topic>.md`.
+- Demo explanations (D114): `Documents/Documentation_VDClass_DemoExplanation_<topic>.md`, one per menu demo: what to notice panel by panel, the design questions and choices, what is left out on purpose; it points to the technical doc for details (W082).
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands

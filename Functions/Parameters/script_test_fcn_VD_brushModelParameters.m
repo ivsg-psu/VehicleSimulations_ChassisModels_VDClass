@@ -9,6 +9,10 @@
 % - In script_test_fcn_VD_brushModelParameters
 %   % * First write (W036). Each section makes its own inputs, so it
 %   %   passes when run alone.
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_brushModelParameters
+%   % * contact_patch_length is checked to be half the patch length (B008)
 
 % TO-DO:
 %
@@ -60,6 +64,7 @@ fprintf(1,'   Ca %.0f / %.0f N/rad; Cx %.0f / %.0f N; Iw %.3f / %.3f kg-m^2; Re 
 assert(max(abs(vehicle.Ca/2 - [41680; 38090])) < 10);              % per wheel, README B
 assert(max(abs(vehicle.Cx./vehicle.Ca - 0.195./tireGeometry.ContactPatchLength)) < 1E-12);   % D054
 assert(max(abs(vehicle.Iw/2 - 0.833)) < 0.001);                     % D048
+assert(max(abs(vehicle.contact_patch_length - tireGeometry.ContactPatchLength/2)) < 1E-12);   % B008: the half length a
 assert(abs(vehicle.AeroDragFactor - 0.5*1.2*0.25*2.2) < 1E-12);
 assert(abs(vehicle.a + vehicle.b - vehicle.L) < 1E-12);
 
