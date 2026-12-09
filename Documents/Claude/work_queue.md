@@ -9,7 +9,7 @@ Next IDs: Q126 · S001 · W081 · D114 · T001 · B009 · L016 · R001
 - [ ] W052 Friction-utilization Simulink script: fix it (D088 ← Q095 B, 04:58) · E 30–60 min
 ### Active now (Sean, 2026-12-09 12:06 AM: the tire-model comparison; W074 waits for it, D109)
 - [ ] W076 Tire-model comparison: template plot (done, PASS) and README `Documents/Documentation_VDClass_TireCurves.md` (done); then the menu demo · E 1–2 h more
-- [ ] W077 Magic Formula in stages (sine → shape C → curvature E → shifts → load), from Lesson 26 and a published source (Q122, Q124); cite Sean's two references in the code · E 3–4 h. Stages 0–3 done 2026-12-09 approx. 2:15 AM (`Functions/TireModels/fcn_VD_tireMagicFormula.m`, test PASS, README section 4.1); next the two load stages (D111)
+- [ ] W077 Magic Formula in stages (sine → shape C → curvature E → shifts → load), from Lesson 26 and a published source (Q122, Q124); cite Sean's two references in the code · E 3–4 h. Stages 0–3 done 2026-12-09 approx. 2:15 AM (`Functions/TireModels/fcn_VD_tireMagicFormula.m`, test PASS, README section 4.1); load stages done approx. 2:35 AM (`fcn_VD_tireMagicFormulaCoefficients1989`, `...MF52`, tests PASS, section 5.1) for Fx and Fy. Left: the MF 5.2 aligning moment and a full published parameter set (Pacejka Appendix 3, paywalled: Sean to supply), then a figure reproduced from it
 - [ ] W078 Pneumatic trail and kingpin geometry into the vehicle parameters and their entry code · E 2–3 h
 - [ ] W079 Saturated linear, Dugoff, LuGre on the same plot · E 2 h each; LuGre 4–6 h (internal states)
 ### Medium (also in the D086 batch)
