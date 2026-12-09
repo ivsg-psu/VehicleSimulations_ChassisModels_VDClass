@@ -1,8 +1,9 @@
 function fcn_DebugTools_autoInstallRepos(...
 	dependencyURLs, dependencySubfolders, varargin)
-%% FCN_DEBUGTOOLS_AUTOINSTALLREPOS - MATLAB package installer from URL
+%% fcn_DebugTools_autoInstallRepos
+% MATLAB package installer from URL
 %
-% FCN_DEBUGTOOLS_AUTOINSTALLREPOS automatically installs GitHub repos. Each
+% fcn_DebugTools_autoInstallRepos automatically installs GitHub repos. Each
 % repo is specified by a URL pointing to the GitHub site.
 %
 % For each repo, GitHub is queried to determine the latest version of that
@@ -108,6 +109,8 @@ function fcn_DebugTools_autoInstallRepos(...
 %
 % This function was written on 2023_01_23 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -302,6 +305,22 @@ function fcn_DebugTools_autoInstallRepos(...
 %   %   % isThisComputerOnline, findLatestGitHubRelease,
 %   %   % addSubdirectoriesToPath. Comments only; no change to the code.
 %   % * thisInstallerRelease set to DebugTools_2026_12_08b for the release
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * thisInstallerRelease set to DebugTools_2026_12_08c for the release
+%   %   % of W026 C and W044 (checkInputsToFunctions). No other change
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos (W042)
+%   % * Header: the title line names the file exactly (it was in capital
+%   %   % letters), and the "IVSG template: function v1.0" line is added.
+%   %   % No change to the code
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * thisInstallerRelease set to DebugTools_2026_12_09 for the release
+%   %   % of B020, W042 and W043. No other change
 
 % TO-DO:
 % - (Done in W012, 2026_12_04: the libraries each dependency needs are
@@ -471,7 +490,7 @@ flag_runningInsideDebugTools = 2==exist(fullfile(root_directory_name,'Functions'
 % copy of this installer (for example, a repo's Installer folder) see that
 % a NEWER DebugTools has been installed, and hand the rest of the work to
 % that newer installer in the same run (see "Hand off" below).
-thisInstallerRelease = 'DebugTools_2026_12_08b';
+thisInstallerRelease = 'DebugTools_2026_12_09';
 
 % EDIT HERE: when GitHub says fewer than this many API requests are left
 % this hour (for this network address, shared by everyone on it), the

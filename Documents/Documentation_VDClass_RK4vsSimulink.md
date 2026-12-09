@@ -1,0 +1,98 @@
+# VDClass: MATLAB Runge-Kutta vs Simulink (W066), and the aligning-moment sign (W067)
+
+## Review now
+- **(Claude to user)** The open loops of st5dof (section 2) and dt7dof (section 3) match Simulink to about 1E-10, now including the aligning moment Mz. W067 (section 4.1): the B007 fix is applied to all 8 Simulink models that have the brush aligning-moment block, with the estimator changed to match (D106 ← Q114 A). Sean approved four models; the scan found three more with the same block (the dt7dof path-following, full-control and steering-control models), and they got the same fix. Those three have only placeholder tests, so their fix is checked by wiring only; they will run for real in W066 step 3.
+
+Goal (Sean, 2026-12-08 7:44 PM): "the goal of the comparison is to ensure that the simulink and Runge Kutta implementations match."
+
+Each Simulink model runs from inside a function, through a wrapper `fcn_VD_<model>Simulink`. The wrapper stages the model with `Simulink.SimulationInput` and passes each variable with `setVariable`, as `fcn_VD_st2dofSimulink` does (Sean, 7:48 PM). Nothing is read from the base workspace, so the comparisons run under `matlab -batch` and in the release test. The tolerance is `fcn_VD_getTestTolerances('MATLABvsSimulink')` = 1E-6, on every signal at every time step.
+
+## 1. Status
+
+| Pair | Script | Result |
+|---|---|---|
+| st5dof, open loop (sine steer) | `Functions/ComparisonScripts/script_compare_st5dofOpenLoop_MATvsSIM.m` | PASS, 2026-12-08, 2 load-transfer cases: largest difference 1.3E-10 (states 1.5E-13, pose 1.2E-12 m, forces 1.3E-10 N). Mz 4.3E-12 N-m for both slip signs since the B007 fix (9:40 PM) |
+| dt7dof, open loop (sine steer) | `Functions/ComparisonScripts/script_compare_dt7dofOpenLoop_MATvsSIM.m` | PASS, 2026-12-08, 3 load-transfer cases: largest difference 3.8E-11 (states 7.2E-14, pose 1.3E-12 m, forces 3.8E-11 N). This model records no Mz |
+| dt7dof / st5dof, closed loop (steering, speed) | | not yet |
+| `fcn_VD_dt7dofRK4`, `fcn_VD_st5dofRK4` | | not yet (may need the driver controller as a Simulink subsystem) |
+
+Wrappers, each with its test script beside it (both PASS): `Functions/st5dof_Simulink/fcn_VD_st5dofSimulink.m`, `Functions/dt7dof_Simulink/fcn_VD_dt7dofSimulink.m`.
+
+## 2. st5dof, open loop
+
+A 1600 kg car at 25 m/s gets one period (3 s) of 2-degree sine steering, then 1.5 s straight. The case runs once without and once with longitudinal load transfer. MATLAB steps `fcn_VD_st5dofModel` with `fcn_VD_simulateRungeKutta`, one step per call in a for loop (D103). Simulink runs `mdl_VD_st5dofModel` with ode4 at the same 0.01 s step.
+
+![st5dof open loop: the two paths lie on top of each other (left); the largest difference of any state, slip or force stays near 1E-10, far below the 1E-6 tolerance line (right)](../Images/W066_st5dofOpenLoop_MATvsSIM.png)
+
+**B007, the aligning moment Mz (fixed 9:38 PM, section 4.1):**
+- Before the fix, Simulink's Mz matched MATLAB's to 4E-12 where the slip angle was 0 or more. For negative slip it was too large: for example -1231 N-m against -88.7 N-m at t = 0.99 s. Mz does not feed back into the motion, so every state matched even then.
+- Since the fix, Mz is asserted like every other signal: 1.5E-12 N-m without load transfer, 4.3E-12 N-m with it. The script also asserts that both slip signs occur in the run.
+
+## 3. dt7dof, open loop
+
+This is the same maneuver on the four-wheel model, with 3 N-m on each rear wheel. It runs three times: without load transfer, with longitudinal load transfer only, and with both longitudinal and lateral.
+
+![dt7dof open loop, three load-transfer cases: the paths overlap (left); the largest difference of any signal stays between 1E-12 and 1E-10, below the 1E-6 tolerance (right)](../Images/W066_dt7dofOpenLoop_MATvsSIM.png)
+
+## 4. W067: the aligning-moment sign in Simulink
+
+The convention is D105 (Sean, 8:34 PM): ISO. A positive slip angle gives a positive Mz near the origin. The fixed MATLAB functions follow it. In MATLAB and Simulink alike, cornering stiffnesses are positive and Fy = -C_alpha * slip near the origin.
+
+Checked 2026-12-08 around 8:40 PM, in hidden batch runs (`scratch\claudeRun_W067_blocks.m`, `scratch\claudeRun_W067_runs.m`):
+
+1. **Every Simulink aligning-moment block has B007.** This covers the st5dof model, the dt7dof aligning-moment model, and both friction models. All have the same 57- or 58-block subsystem, with one Abs block, two Trigonometry blocks and no Sign block.
+   - When run, the dt7dof aligning-moment model matches `fcn_VD_dt7dofAligningMomentsBrush` to 9E-13 where the slip is 0 or more, and is off by up to 4.2E3 where the slip is negative.
+   - Each block computes the 2021 formula with tan(slip) instead of tan(|slip|). That formula is not odd in the slip angle.
+2. **The Simulink friction estimator is matched to that formula.**
+   - `sfcn_estimateFrictionForce_Bicycle` (st5dof), and the MATLAB Function block in the dt7dof friction model, invert the formula directly.
+   - Their inputs come from a "fric est Calculate Xis" subsystem, built with tan(slip) and with no Abs or Sign block.
+   - So the estimator recovers the true friction for both slip signs: in the st5dof friction model, the median estimate is 0.900 for positive slip and 0.900 for negative slip, against a true 0.9, with noise models on.
+3. **The MATLAB estimators** (`fcn_VD_st5dofEstimateFrictionCoefficient`, `fcn_VD_dt7dofEstimateFrictionCoefficient`) take the fixed, odd Mz. At line 99 they form `sign(slip).*Mz` and then use tan(|slip|).
+
+**What this means for the fix (Sean's to decide).** The local sign difference in Simulink is real, but its cause is not an SAE sign flip. It is the 2021 formula, used in the same way by the Mz blocks and by the estimator built on them. Correcting only the Mz blocks would break the Simulink estimator for negative slip. A consistent fix would change both:
+- in the Mz blocks: tan(|slip|), with the result multiplied by sign(slip);
+- in the "Calculate Xis" blocks: tan(|slip|), with the estimator fed sign(slip)*Mz, as the MATLAB estimators already do.
+
+### 4.1 The fix, as applied (D106 ← Q114 A, Sean 9:30 PM)
+
+A script edited the blocks and saved each model in the release it was saved in before: `scratch\claudeRun_W067_fix.m`. It ran as a dry run first, on temporary copies. The models before the fix are in `C:\Users\snb10\Desktop\Claude\Project_VDClass\backups\2026_12_08_W067_models_before_fix\`, and in git.
+
+Three blocks, each with "W067" in its name, went into each subsystem:
+- **"Aligning Moment_Brush Model":** "Abs of slip W067" before the tan block; "Sign of slip W067" from the slip angle; "Mz times sign of slip W067" multiplies the old output by sign(slip) and now feeds everything the old output fed.
+- **"friction estimation" / "Friction Estimation":** in "fric est Calculate Xis", Abs before the tan block; then sign("Slip Angle") times the incoming aligning moment, fed to "Friction Coefficients Estimate" in place of the direct line.
+
+| Model | Saved in | Fixed |
+|---|---|---|
+| `mdl_VD_st5dofModel` | R2019b | Mz |
+| `mdl_VD_st5dofModelFriction` | R2019b | Mz and estimator |
+| `mdl_VD_st5dofModelFriction_ConstantSpeed` | R2019b | Mz and estimator |
+| `mdl_VD_dt7dofAligningMomentsBrush` | R2020b | Mz |
+| `mdl_VD_dt7dofModelFriction` | R2025b | Mz and estimator |
+| `mdl_VD_dt7dofModelPathFollowing` | R2023b | Mz (its Mz goes to a Terminator) |
+| `mdl_VD_dt7dofModelWithFullControl` | R2019b | Mz and estimator |
+| `mdl_VD_dt7dofModelWithSteeringControl` | R2019b | Mz and estimator |
+
+The last three were not among the four Sean approved. Each has the same aligning-moment block, and in the two control models it feeds a "Friction Estimation" subsystem with the same Xi blocks. Fixing only some of the models would have left two sign rules in one library.
+
+**Checks, before and after the fix** (`scratch\claudeRun_W067_verify.m`; output in `scratch\W067_verify_2026_12_08_2136.txt` before, `..._2138.txt` after). Each model's old test script ran in a batch MATLAB's base workspace, then:
+
+| Model | Mz vs MATLAB, slip < 0: before → after | Friction estimate (true 0.9), median for slip > 0 / < 0, after |
+|---|---|---|
+| st5dofModel | 2.6E3 → 4.6E-13 N-m | (no estimator) |
+| st5dofModelFriction | 488 → 7.1E-14 N-m | 0.9000 / 0.9000, both wheels |
+| st5dofModelFriction_ConstantSpeed | (no Mz logged) | 0.9000 / 0.9000, both wheels |
+| dt7dofAligningMomentsBrush | 4.2E3 → 6.8E-13 N-m | (no estimator) |
+| dt7dofModelFriction | (no Mz logged) | 0.9000 / 0.9000, all four wheels |
+
+- Where the slip is 0 or more, nothing changed (differences of 1E-13 before and after).
+- The estimate was 0.900 before the fix as well: the old estimator matched the old Mz. After the fix, it still recovers the true value for both slip signs, now from the ISO Mz.
+- All 8 old test scripts pass. For the three closed-loop models these scripts are placeholders that run no simulation, so for them the check is the wiring: `scratch\claudeRun_W067_ports.m` finds the 3 or 6 W067 blocks in each model and no unconnected port in any edited subsystem. These three models run for real in W066 step 3.
+- `script_compare_st5dofOpenLoop_MATvsSIM` asserts Mz again (section 2); `script_compare_dt7dofOpenLoop_MATvsSIM` still passes (`mdl_VD_dt7dofModel` records no Mz).
+
+## Change log
+- 2026-12-08 7:57 PM: first write, with the st5dof open-loop result and B007 (Claude).
+- 2026-12-08 8:00 PM: Q112 (who fixes B007) withdrawn; Sean: "Let's leave this as a B item choice. But let's assign it a different W number because it's a no longer a question of model agreement. It's now a question of sign convention." Now W067.
+- 2026-12-08 8:34 PM: convention settled as ISO (D105).
+- 2026-12-08 8:42 PM: dt7dof open loop added (section 3); W067 findings added (section 4) (Claude).
+- 2026-12-08 9:30 PM: Q114 answered A (Sean: "Q114 (A)"): Claude fixes the Mz and Xi blocks by script, saving each model in its own release (D106).
+- 2026-12-08 9:41 PM: B007 fix applied to 8 models and checked (section 4.1); Mz asserted again in the st5dof comparison (Claude).
