@@ -78,6 +78,11 @@ function [approachXYPsi, curveXYPsi, exitXYPsi, hPlots] = fcn_VD_parkingPlotSolu
 % 2026_10_30 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_VD_parkingPlotSolution
 %   % * Modified to allow negative input angles
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_parkingPlotSolution
+%   % * Input-check type text corrected (W068, REQ_DebugTools_W045):
+%   %   '3columns_' -> '3column_', so the column count is checked
 
 % TO-DO:
 % - 2026_10_22 by Sean Brennan, sbrennan@psu.edu
@@ -135,7 +140,7 @@ if 0==flag_max_speed
 		narginchk(MAX_NARGIN-2,MAX_NARGIN);
 
 		% Validate the reference path and maneuver parameters
-		fcn_DebugTools_checkInputsToFunctions(referenceTurnPathXYPhi, '3columns_of_numbers',[2 3]);
+		fcn_DebugTools_checkInputsToFunctions(referenceTurnPathXYPhi, '3column_of_numbers',[2 3]);
 		fcn_DebugTools_checkInputsToFunctions(initialXYPhi, '3column_of_numbers',[1 1]);
 		assert(isscalar(approachPathDistance) && isscalar(endOfArcAngleInRadians) && isscalar(exitPathDistance));
 

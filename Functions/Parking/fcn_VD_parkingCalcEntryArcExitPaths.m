@@ -92,6 +92,12 @@ function [approachXYPsi, curveXYPsi, exitXYPsi, ...
 % 2026_10_30 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_VD_parkingCalcEntryArcExitPaths
 %   % * Modified to allow negative steering inputs
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_parkingCalcEntryArcExitPaths
+%   % * Input-check type texts corrected (W068, REQ_DebugTools_W045):
+%   %   '3columns_' -> '3column_', so the column count is checked; the
+%   %   t and u distance tables use '1column_of_mixed', as they hold NaN
 
 % TO-DO:
 % - 2026_10_29 by Sean Brennan, sbrennan@psu.edu
@@ -149,10 +155,12 @@ if 0==flag_max_speed
 		narginchk(MAX_NARGIN-1,MAX_NARGIN);
 
         % Validate the inputs
-        fcn_DebugTools_checkInputsToFunctions(standardParkingTurnPath, '3columns_of_numbers',[2 3]);
+        fcn_DebugTools_checkInputsToFunctions(standardParkingTurnPath, '3column_of_numbers',[2 3]);
         Npoints = length(standardParkingTurnPath(:,1));
-        fcn_DebugTools_checkInputsToFunctions(tDistancesEachAngle, '1columns_of_numbers',[Npoints Npoints]);
-        fcn_DebugTools_checkInputsToFunctions(uDistancesEachAngle, '1columns_of_numbers',[Npoints Npoints]);
+        % The t and u tables hold NaN where a turn angle has no solution:
+        % '_of_mixed' allows NaN
+        fcn_DebugTools_checkInputsToFunctions(tDistancesEachAngle, '1column_of_mixed',[Npoints Npoints]);
+        fcn_DebugTools_checkInputsToFunctions(uDistancesEachAngle, '1column_of_mixed',[Npoints Npoints]);
 		fcn_DebugTools_checkInputsToFunctions(startingPointInXYphi, '3column_of_numbers',[1 1]);
 		fcn_DebugTools_checkInputsToFunctions(goalPointInXYphi, '3column_of_numbers',[1 1]);
 

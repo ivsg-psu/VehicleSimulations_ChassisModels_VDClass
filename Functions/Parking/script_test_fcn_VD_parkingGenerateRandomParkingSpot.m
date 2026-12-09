@@ -16,6 +16,11 @@
 %   %   used a variable made in an earlier section, so the section
 %   %   failed when run alone (as fcn_DebugTools_testRepoForRelease
 %   %   runs it), and it opened a stray figure. VDCore W065.
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_parkingGenerateRandomParkingSpot
+%   % * BUG case 90001 for B009 (a 4-input call); fail conditions for
+%   %   the corrected input checks (W068)
 
 % TO-DO:
 %
@@ -451,11 +456,39 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG
+%% BUG case 90001: B009, a call with only the 4 required inputs
+% (found 2026-12-09 by Claude, W068). roundingLevel was read from the
+% 5th input whatever the number of inputs, so a 4-input call stopped with
+% "Index exceeds array bounds". Fixed: it is the 7th input, as documented.
+figNum = 90001;
+fprintf(1,'Figure: %.0f: BUG case B009, 4 inputs\n',figNum);
+dataFileName = fullfile(pwd,'Data','parkingData.mat');
+load(dataFileName,'standardParkingTurnPath','tDistancesEachAngle','uDistancesEachAngle')
+rng(2);
+figuresBefore = numel(findall(groot, 'Type', 'figure'));
+goalParkingPointInXYphi = fcn_VD_parkingGenerateRandomParkingSpot(...
+	standardParkingTurnPath, tDistancesEachAngle, uDistancesEachAngle, [0 0 0]);
+assert(isequal(size(goalParkingPointInXYphi), [1 3]));
+% Every optional input given, flagDifficulty 0 and roundingLevel 0 are
+% allowed (zero or more)
+goalParkingPointInXYphi = fcn_VD_parkingGenerateRandomParkingSpot(...
+	standardParkingTurnPath, tDistancesEachAngle, uDistancesEachAngle, [0 0 0], 0, [0 10 45*pi/180 90*pi/180 0 10], 0, []);
+assert(isequal(size(goalParkingPointInXYphi), [1 3]));
+assert(numel(findall(groot, 'Type', 'figure')) == figuresBefore);   % no figure number: no plot
 
 %% Fail conditions
 if 1==0
+	dataFileName = fullfile(pwd,'Data','parkingData.mat');
+	load(dataFileName,'standardParkingTurnPath','tDistancesEachAngle','uDistancesEachAngle')
 
+	% inputRange with 5 values instead of 6
+	fcn_VD_parkingGenerateRandomParkingSpot(standardParkingTurnPath, tDistancesEachAngle, uDistancesEachAngle, [0 0 0], [], [0 10 1 2 0], [], []);
+
+	% A negative difficulty
+	fcn_VD_parkingGenerateRandomParkingSpot(standardParkingTurnPath, tDistancesEachAngle, uDistancesEachAngle, [0 0 0], -1, [], [], []);
+
+	% A rounding level that is not an integer
+	fcn_VD_parkingGenerateRandomParkingSpot(standardParkingTurnPath, tDistancesEachAngle, uDistancesEachAngle, [0 0 0], [], [], 1.5, []);
 end
 
 

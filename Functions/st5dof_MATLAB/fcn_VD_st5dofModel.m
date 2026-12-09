@@ -91,6 +91,12 @@ function dydt = fcn_VD_st5dofModel( t, y,...
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_st5dofModel
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofModel
+%   % * Input checks use fcn_DebugTools_checkInputsToFunctions instead of
+%   %   the deprecated fcn_VD_checkInputsToFunctions: same sizes and
+%   %   signs; NaN inputs are now refused (W007)
 
 % TO-DO:
 %
@@ -179,10 +185,10 @@ if 0==flag_max_speed
         fcn_DebugTools_checkInputsToFunctions(type_of_transfer, '_of_char_strings');
 
         % % Check the inputs
-        % fcn_VD_checkInputsToFunctions(t,'non negative');
-        % fcn_VD_checkInputsToFunctions(y,'vector8');
-        % fcn_VD_checkInputsToFunctions(friction_coefficient,'vector2');
-        % fcn_VD_checkInputsToFunctions(type_of_transfer,'string');
+        % fcn_DebugTools_checkInputsToFunctions(t, 'positive_1column_of_numbers', 1);
+        % fcn_DebugTools_checkInputsToFunctions(y, '1column_of_numbers', 8);
+        % fcn_DebugTools_checkInputsToFunctions(friction_coefficient, '1column_of_numbers', 2);
+        % fcn_DebugTools_checkInputsToFunctions(type_of_transfer, '_of_char_strings');
 
     end
 end

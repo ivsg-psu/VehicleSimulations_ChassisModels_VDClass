@@ -1,8 +1,9 @@
 function fcn_DebugTools_autoInstallRepos(...
 	dependencyURLs, dependencySubfolders, varargin)
-%% FCN_DEBUGTOOLS_AUTOINSTALLREPOS - MATLAB package installer from URL
+%% fcn_DebugTools_autoInstallRepos
+% MATLAB package installer from URL
 %
-% FCN_DEBUGTOOLS_AUTOINSTALLREPOS automatically installs GitHub repos. Each
+% fcn_DebugTools_autoInstallRepos automatically installs GitHub repos. Each
 % repo is specified by a URL pointing to the GitHub site.
 %
 % For each repo, GitHub is queried to determine the latest version of that
@@ -108,6 +109,8 @@ function fcn_DebugTools_autoInstallRepos(...
 %
 % This function was written on 2023_01_23 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.0 (2026-11-29)
 
 % REVISION HISTORY:
 %
@@ -263,6 +266,61 @@ function fcn_DebugTools_autoInstallRepos(...
 %   %   % them and who needs each, says nothing was added to the path, and
 %   %   % gives both ways out (connect, or copy a Utilities folder)
 %   % * thisInstallerRelease set to DebugTools_2026_12_05 for the release
+%
+% 2026_12_06 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * W017: INTERNAL copy of fcn_DebugTools_readDependencyList updated:
+%   %   % an empty file lists nothing; a byte-order mark is skipped;
+%   %   % Subfolders must be plain folder names; one Name given to two
+%   %   % different repos stops, naming both
+%   % * W017: a library listed from outside github.com/ivsg-psu is
+%   %   % installed with a "use it with caution" note
+%   % * W017 (D043): with MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG = 1, a library
+%   %   % with no dependencies.json is named (for the maintainer only)
+%   % * W017: when GitHub gives no release for a repo, the error names it,
+%   %   % who needs it, and the likely causes (misspelled, no release yet,
+%   %   % or private: IVSG libraries must be public repos)
+%   % * thisInstallerRelease set to DebugTools_2026_12_06 for the release
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * thisInstallerRelease set to DebugTools_2026_12_07 for the release
+%   %   % (no other change to the installer in this release)
+%
+% 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * thisInstallerRelease set to DebugTools_2026_12_07b for the release
+%   %   % (no other change to the installer in this release; its zip no
+%   %   % longer carries Claude's working files, W021)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * thisInstallerRelease set to DebugTools_2026_12_08 for the release
+%   %   % (no other change to the installer in this release)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos (W027 a)
+%   % * Four internal functions now close with the template's comment,
+%   %   % "end % Ends fcn_INTERNAL_<name>": installDependencies,
+%   %   % isThisComputerOnline, findLatestGitHubRelease,
+%   %   % addSubdirectoriesToPath. Comments only; no change to the code.
+%   % * thisInstallerRelease set to DebugTools_2026_12_08b for the release
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * thisInstallerRelease set to DebugTools_2026_12_08c for the release
+%   %   % of W026 C and W044 (checkInputsToFunctions). No other change
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos (W042)
+%   % * Header: the title line names the file exactly (it was in capital
+%   %   % letters), and the "IVSG template: function v1.0" line is added.
+%   %   % No change to the code
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos
+%   % * thisInstallerRelease set to DebugTools_2026_12_09 for the release
+%   %   % of B020, W042 and W043. No other change
 
 % TO-DO:
 % - (Done in W012, 2026_12_04: the libraries each dependency needs are
@@ -432,7 +490,7 @@ flag_runningInsideDebugTools = 2==exist(fullfile(root_directory_name,'Functions'
 % copy of this installer (for example, a repo's Installer folder) see that
 % a NEWER DebugTools has been installed, and hand the rest of the work to
 % that newer installer in the same run (see "Hand off" below).
-thisInstallerRelease = 'DebugTools_2026_12_05';
+thisInstallerRelease = 'DebugTools_2026_12_09';
 
 % EDIT HERE: when GitHub says fewer than this many API requests are left
 % this hour (for this network address, shared by everyone on it), the
@@ -742,7 +800,16 @@ while ~flag_useInstalledOnly && ith_repo < length(orderedListOfRequestedInstalls
 		% its limited hourly requests (60 per hour per network address)
 		dependency_name = latestDebugReleaseName;
 	else
-		latestReleaseStruct = fcn_INTERNAL_findLatestGitHubRelease(owner, repoName, (-1));
+		try
+			latestReleaseStruct = fcn_INTERNAL_findLatestGitHubRelease(owner, repoName, (-1));
+		catch ME
+			% W017 (case C12): say which repo, who needs it, and the
+			% likely causes, including IVSG's rule that every library
+			% must be a public repo (a private one looks missing)
+			error('fcn_DebugTools_autoInstallRepos:repoNotFound', '%s', ...
+				fcn_INTERNAL_repoNotFoundText(thisURL, ...
+				fcn_INTERNAL_neededByText(orderedListOfRequestedInstalls, parentOfRepo, ith_repo), ME.message));
+		end
 		dependency_name     = latestReleaseStruct.tag_name;
 	end
 	dependency_subfolders = orderedListOfSubfolders{ith_repo,1};
@@ -1347,7 +1414,7 @@ if flag_do_debug
 	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
 end
 
-end % Ends function fcn_INTERNAL_installDependencies
+end % Ends fcn_INTERNAL_installDependencies
 
 
 %% fcn_INTERNAL_confirmDebugToolsIsFirstOnInstallList
@@ -1691,11 +1758,28 @@ function [urlList, subfolderList, parentOfRepo, depthOfRepo, visitedRepoKeys] = 
 % (item ith_parent of the list) and adds to the end of the list each repo
 % it names that is not on the list yet. DebugTools is never added: it is
 % always first. A chain deeper than maxDepth stops with the chain printed.
+% W017 (D043, Q060: A): a library with no list is named, but only when
+% debugging is on (MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG = 1), for the
+% maintainer: until most libraries ship a list, it would be noise for
+% students. DebugTools itself (item 1) needs nothing and is skipped.
+if ith_parent > 1 && ~isfile(fullfile(releaseFolder, 'dependencies.json')) && ...
+		strcmp(strtrim(getenv('MATLABFLAG_DEBUGTOOLS_FLAG_DO_DEBUG')), '1')
+	[~, folderName] = fileparts(releaseFolder);
+	fprintf(1,'\tDebug note: %s has no dependencies.json, so any libraries it needs are installed only if a repo lists them.\n', folderName);
+end
 dependencyList = fcn_INTERNAL_readDependencyList(releaseFolder);
 for ith_dependency = 1:length(dependencyList)
 	thisKey = fcn_INTERNAL_normalizeRepoURL(dependencyList(ith_dependency).URL);
 	if any(strcmp(visitedRepoKeys, thisKey)) || contains(thisKey, 'debugtools')
 		continue
+	end
+	% W017 (case C11): a library from outside the IVSG organization on
+	% GitHub is installed, with a note, since IVSG does not look after it
+	[owner, repoName] = fcn_INTERNAL_extractOwnerAndRepoFromURL(dependencyList(ith_dependency).URL);
+	if ~strcmpi(owner, 'ivsg-psu')
+		[~, parentName] = fcn_INTERNAL_extractOwnerAndRepoFromURL(urlList{ith_parent});
+		fprintf(1,'\tNote: %s (needed by %s) is not an IVSG repo (it is not under github.com/ivsg-psu). Use it with caution.\n', ...
+			repoName, parentName);
 	end
 	newDepth = depthOfRepo(ith_parent) + 1;
 	if newDepth > maxDepth
@@ -1719,6 +1803,18 @@ for ith_dependency = 1:length(dependencyList)
 	visitedRepoKeys{end+1,1} = thisKey; %#ok<AGROW>
 end
 end % Ends fcn_INTERNAL_addListedDependencies
+
+%% fcn_INTERNAL_repoNotFoundText
+function messageText = fcn_INTERNAL_repoNotFoundText(repoURL, neededByText, originalMessage)
+% The error text when GitHub gives no release for a repo on the list
+% (W017, case C12): which repo, who needs it, the likely causes, and what
+% GitHub said
+messageText = sprintf(['GitHub gave no release for %s%s.\n' ...
+	'Likely causes: the address is misspelled; the repo has no release yet; or the repo is private. ' ...
+	'Every library an IVSG repo needs must be a public repo with at least one release, ' ...
+	'since students install it without a GitHub login.\n' ...
+	'What GitHub said: %s'], repoURL, neededByText, strtrim(originalMessage));
+end % Ends fcn_INTERNAL_repoNotFoundText
 
 %% fcn_INTERNAL_neededByText
 function neededByText = fcn_INTERNAL_neededByText(urlList, parentOfRepo, ith_repo)
@@ -1758,8 +1854,19 @@ listFile = fullfile(repoFolder, 'dependencies.json');
 if ~isfile(listFile)
 	return
 end
+listText = fileread(listFile);
+% A byte-order mark (Windows Notepad may add one) is not part of the list
+if startsWith(listText, char(65279))
+	listText = listText(2:end);
+elseif startsWith(listText, char([239 187 191]))
+	listText = listText(4:end);
+end
+% An empty file, or one of only spaces, lists nothing (W017, case C2)
+if all(isspace(listText))
+	return
+end
 try
-	rawList = jsondecode(fileread(listFile));
+	rawList = jsondecode(listText);
 catch ME
 	error('fcn_DebugTools_readDependencyList:badFile', 'Could not read the dependency list %s: %s', listFile, ME.message);
 end
@@ -1790,12 +1897,36 @@ for ith_entry = 1:numel(rawList)
 		error('fcn_DebugTools_readDependencyList:badEntry', ...
 			'Entry %d of the dependency list %s: "Name" and "URL" must be text, and "Subfolders" a list of folder names.', ith_entry, listFile);
 	end
+	% Each subfolder must be a plain folder name inside the library, so a
+	% list can never put a folder outside it on the path (W017, case C5)
+	isNotPlain = cellfun(@(name) isempty(name) || any(ismember(name, '/\:')) || ...
+		strcmp(name, '.') || strcmp(name, '..'), subfolders);
+	if any(isNotPlain)
+		error('fcn_DebugTools_readDependencyList:badEntry', ...
+			'Entry %d of the dependency list %s: "Subfolders" must be plain folder names, with no slashes, drive letters, "." or "..": %s', ...
+			ith_entry, listFile, strjoin(subfolders(isNotPlain), ', '));
+	end
 	prefix = thisEntry.Name;
 	if isfield(thisEntry, 'Prefix') && ischar(thisEntry.Prefix) && ~isempty(thisEntry.Prefix)
 		prefix = thisEntry.Prefix;
 	end
 	dependencyList(ith_entry,1) = struct('Name', thisEntry.Name, 'URL', thisEntry.URL, ...
 		'Subfolders', {reshape(subfolders, 1, [])}, 'Prefix', prefix);
+end
+% One Name must mean one repo: the same Name with two different URLs stops,
+% naming both (W017, case C8). The same repo listed twice is left for the
+% installer, which uses it once. URLs are compared as the installer does:
+% http or https, "www.", a trailing "/" or ".git" and case do not matter.
+simpleURLs = regexprep(lower(strtrim({dependencyList.URL})), '^https?://(www\.)?', '');
+simpleURLs = regexprep(simpleURLs, '(\.git)?/*$', '');
+for ith_entry = 1:numel(dependencyList)
+	sameName = strcmp({dependencyList.Name}, dependencyList(ith_entry).Name);
+	otherURL = find(sameName & ~strcmp(simpleURLs, simpleURLs{ith_entry}), 1);
+	if ~isempty(otherURL)
+		error('fcn_DebugTools_readDependencyList:nameConflict', ...
+			'The dependency list %s gives the Name "%s" to two different repos: %s and %s', ...
+			listFile, dependencyList(ith_entry).Name, dependencyList(ith_entry).URL, dependencyList(otherURL).URL);
+	end
 end
 end % Ends fcn_INTERNAL_readDependencyList
 
@@ -2163,7 +2294,7 @@ if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
 end
 
-end % Ends isThisComputerOnline function
+end % Ends fcn_INTERNAL_isThisComputerOnline
 
 
 
@@ -2483,7 +2614,7 @@ if flag_do_debug
 end
 
 
-end % Ends the function fcn_INTERNAL_findLatestGitHubRelease
+end % Ends fcn_INTERNAL_findLatestGitHubRelease
 
 %% fcn_INTERNAL_tagFromReleasesPage
 function latestReleaseStruct = fcn_INTERNAL_tagFromReleasesPage(owner, repo)
@@ -2720,5 +2851,5 @@ if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file); 
 end
 
-end % Ends the function fcn_INTERNAL_addSubdirectoriesToPath
+end % Ends fcn_INTERNAL_addSubdirectoriesToPath
 

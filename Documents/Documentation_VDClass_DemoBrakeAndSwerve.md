@@ -57,7 +57,7 @@ Its question is "with the same input, where do the models disagree?", and only t
 
 ### 4.1 How it is built
 Its question is "can the car still change lanes while braking?", and that needs a driver trying to (D063).
-- A steering controller (`fcn_VD_steeringController`, `stateFeedback`: look-ahead 5 m, Kp 0.05 rad/m, heading gain 0.5, steering limit 30 degrees) follows a one-lane change (`fcn_VD_fillStandardReferencePath('laneChange')`, 50 m long, from X = 50 m to X = 100 m). It is called once per 0.01 s step, from where the car really is, its present speed included.
+- A steering controller (`fcn_VD_controllerDriverPath`, `stateFeedback`: look-ahead 5 m, Kp 0.05 rad/m, heading gain 0.5, steering limit 30 degrees) follows a one-lane change (`fcn_VD_fillStandardReferencePath('laneChange')`, 50 m long, from X = 50 m to X = 100 m). It is called once per 0.01 s step, from where the car really is, its present speed included.
 - The brakes come on where the lane change starts (X = 50 m): 0, 2500 (firm, below lock-up on a dry road) and 6000 N-m (locks the wheels).
 - The closed loop is the new `SteeringController` option of `fcn_VD_dt7dofRK4` and `fcn_VD_st5dofRK4` (W045); without it, both run as before.
 - The gains are reasonable, not tuned. The overshoot in the unbraked runs (about 0.5 m dry, 0.7 m wet) is the controller's, not the car's.
@@ -85,7 +85,7 @@ Try (the demo's "Make it yours" step): a shorter lane change (40 m), a brake tor
 ### 4.4 The same lane change with the other controllers (W047)
 **(User to Claude)** Sean, 2026-12-05 09:34: "For completeness, can you please try the closed loop Lane chains with breaking with the other three controllers? I suspect that these se other controllers may not perform as well [...] Please append results to the documentation."
 
-**(Claude to user)** The same runs as section 4.2: dt7dof, 50 m lane change, brakes on at X = 50 m. They were run with each controller in `fcn_VD_steeringController` (hidden run `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\claudeRun_W047_controllers.m`, 2026-12-05). How the gains were chosen:
+**(Claude to user)** The same runs as section 4.2: dt7dof, 50 m lane change, brakes on at X = 50 m. They were run with each controller in `fcn_VD_controllerDriverPath` (hidden run `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\claudeRun_W047_controllers.m`, 2026-12-05). How the gains were chosen:
 - **Same gains:** every controller uses look-ahead 5 m and Kp 0.05 rad/m, like `stateFeedback`.
 - **PD:** Kd = 0.02 rad/(m/s). The look-ahead point's sideways speed is about U × heading error, so at the starting speed Kd·U ≈ 0.02 × 24.6 ≈ 0.5, which is `stateFeedback`'s heading gain.
 - **PID:** adds Ki = 0.01.

@@ -28,9 +28,27 @@ function wheel_torque = fcn_VD_dt7dofVelocityController(longitudinal_velocity,..
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_dt7dofVelocityController
 %   % * Renamed from fcn_VD_velocityController so the name points to its folder (W043, D066)
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofVelocityController
+%   % * Input checks use fcn_DebugTools_checkInputsToFunctions instead of
+%   %   the deprecated fcn_VD_checkInputsToFunctions: same sizes and
+%   %   signs; NaN inputs are now refused (W007)
+%   % * Input checks can be switched off with the environment
+%   %   flags MATLABFLAG_VD_FLAG_CHECK_INPUTS and ..._DO_DEBUG, as in
+%   %   the IVSG template (Q121)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
+% Input checks and debugging can be switched off from outside, for
+% long runs: setenv('MATLABFLAG_VD_FLAG_CHECK_INPUTS','0') and
+% setenv('MATLABFLAG_VD_FLAG_DO_DEBUG','0') (IVSG template; Q121)
+MATLABFLAG_VD_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_VD_FLAG_CHECK_INPUTS");
+MATLABFLAG_VD_FLAG_DO_DEBUG = getenv("MATLABFLAG_VD_FLAG_DO_DEBUG");
+if ~isempty(MATLABFLAG_VD_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_VD_FLAG_DO_DEBUG)
+    flag_do_debug = str2double(MATLABFLAG_VD_FLAG_DO_DEBUG);
+    flag_check_inputs  = str2double(MATLABFLAG_VD_FLAG_CHECK_INPUTS);
+end
 
 if flag_do_debug
     st = dbstack; %#ok<*UNRCH>
@@ -56,8 +74,8 @@ if flag_check_inputs
     end
     
     % Check the inputs
-    fcn_VD_checkInputsToFunctions(longitudinal_velocity,'non negative');
-    fcn_VD_checkInputsToFunctions(target_longitudinal_velocity,'non negative');
+    fcn_DebugTools_checkInputsToFunctions(longitudinal_velocity, 'positive_1column_of_numbers', 1);
+    fcn_DebugTools_checkInputsToFunctions(target_longitudinal_velocity, 'positive_1column_of_numbers', 1);
 end
 
 %% Calculate Wheel Torque

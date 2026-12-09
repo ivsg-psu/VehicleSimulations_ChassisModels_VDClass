@@ -71,6 +71,10 @@
 %   %   against the untuned one on the hardest scenario. Same settings
 %   %   (the saved tuning file still matches), calculations and printed
 %   %   tables as before.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_steeringControllers
+%   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
 
 % TO-DO:
 %
@@ -124,14 +128,14 @@ storyLines = {sprintf('1. Maneuvers: %s.', strjoin(scenarioTexts, '; '))};
 fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
 %% 2. Driver: which controllers are there, and what knobs does each have?
-allControllers = fcn_VD_steeringController('list');
+allControllers = fcn_VD_controllerDriverPath('list');
 fprintf(1, '\nStep 2: the steering controllers\n');
 for ith_controller = 1:numel(allControllers)
-	controllerInfo = fcn_VD_steeringController(allControllers{ith_controller});
+	controllerInfo = fcn_VD_controllerDriverPath(allControllers{ith_controller});
 	fprintf(1, '   %-14s %d state(s); parameters: %s\n', controllerInfo.Type, controllerInfo.NumStates, ...
 		strjoin(controllerInfo.ParameterNames, ', '));
 end
-storyLines{end+1} = sprintf('2. Drivers: %d steering controllers, from fcn_VD_steeringController(''list'').', ...
+storyLines{end+1} = sprintf('2. Drivers: %d steering controllers, from fcn_VD_controllerDriverPath(''list'').', ...
 	numel(allControllers));
 fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
@@ -159,7 +163,7 @@ steeringTests = struct( ...
 	'AssessmentThreshold', {30*pi/180, 30*pi/180}, ...
 	'AssessmentSignal',    {'steeringAngle', 'steeringRate'});
 
-[flagPassUntuned, worstErrorUntuned, untunedResults] = fcn_VD_evaluateSteeringController(untunedType, untunedParameters, ...
+[flagPassUntuned, worstErrorUntuned, untunedResults] = fcn_VD_controllerDriverPathEvaluate(untunedType, untunedParameters, ...
 	vehicleParameters, structScenarios, AdditionalTests=steeringTests, FigNum=-1);
 fprintf(1, '\nSteps 3-4: untuned %s (look-ahead %g m, Kp %g): %s, worst-case error %.3f m\n', untunedType, ...
 	untunedParameters.LookAheadDistance, untunedParameters.ProportionalGain, fcn_INTERNAL_passText(flagPassUntuned), worstErrorUntuned);
@@ -183,7 +187,7 @@ storyLines{end+1} = sprintf('3-4. Untuned %s on st2dof (look-ahead %g m, gain %g
 	fcn_INTERNAL_passText(flagPassUntuned), worstErrorUntuned, ...
 	fcn_INTERNAL_failedText(scenarioTexts(failedScenarios)));
 fcn_INTERNAL_tellStory(storyText, storyLines, 0);
-% The 1 m and 1 cm are fcn_VD_evaluateSteeringController's defaults; the
+% The 1 m and 1 cm are fcn_VD_controllerDriverPathEvaluate's defaults; the
 % steering limits come from steeringTests above
 storyLines{end+1} = sprintf('   Graded: within 1 m, settled to 1 cm, steering at most %g deg and %g deg/s.', ...
 	steeringTests(1).AssessmentThreshold*180/pi, ...
@@ -193,7 +197,7 @@ fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 %% 5. Tuning: search each controller's knobs
 % Each controller type gets at most two knobs, each tried on a short list
 % of values; every combination is graded as in step 4, and the passing one
-% with the smallest worst-case error is kept (fcn_VD_tuneSteeringController).
+% with the smallest worst-case error is kept (fcn_VD_controllerDriverPathTune).
 % A look-ahead given as a TIME (s) becomes a distance of speed x time.
 % The corner is the EASED one (D037): on the plain corner the bend starts
 % all at once, and every controller that tracks well has to turn the
@@ -265,13 +269,13 @@ if ~flag_haveSaved
 	tuningResultsNoLimits = tuningResults;
 	for ith_type = 1:size(tuningPlan, 1)
 		% With the steering tests (the real search)
-		[bestParameters, bestWorstError, structSearch] = fcn_VD_tuneSteeringController(tuningPlan{ith_type,1}, ...
+		[bestParameters, bestWorstError, structSearch] = fcn_VD_controllerDriverPathTune(tuningPlan{ith_type,1}, ...
 			tuningPlan{ith_type,2}, tuningPlan{ith_type,3}, tuningPlan{ith_type,4}, vehicleParameters, structScenarios, ...
 			AdditionalTests=steeringTests, FigNum=-1);
 		tuningResults(ith_type) = struct('ControllerType', tuningPlan{ith_type,1}, 'BestParameters', bestParameters, ...
 			'BestWorstError', bestWorstError, 'Search', structSearch);
 		% Without them (tracking error and settling only), for step 6b
-		[bestParameters, bestWorstError, structSearch] = fcn_VD_tuneSteeringController(tuningPlan{ith_type,1}, ...
+		[bestParameters, bestWorstError, structSearch] = fcn_VD_controllerDriverPathTune(tuningPlan{ith_type,1}, ...
 			tuningPlan{ith_type,2}, tuningPlan{ith_type,3}, tuningPlan{ith_type,4}, vehicleParameters, structScenarios, ...
 			FigNum=-1);
 		tuningResultsNoLimits(ith_type) = struct('ControllerType', tuningPlan{ith_type,1}, 'BestParameters', bestParameters, ...
@@ -289,7 +293,7 @@ if flag_haveSaved
 else
 	searchText = 'Searched just now';
 end
-storyLines{end+1} = sprintf('5. Tuning (fcn_VD_tuneSteeringController): %d knob settings over %d controllers, graded as in step 4.', ...
+storyLines{end+1} = sprintf('5. Tuning (fcn_VD_controllerDriverPathTune): %d knob settings over %d controllers, graded as in step 4.', ...
 	numCombinationsPlan, size(tuningPlan, 1));
 fcn_INTERNAL_tellStory(storyText, storyLines, 0);
 storyLines{end+1} = sprintf('   %s.', searchText);
@@ -315,7 +319,7 @@ for ith_type = 1:numel(tuningResults)
 		fprintf(1, '   %-14s none of the settings tried passed\n', thisType);
 		continue
 	end
-	[flagPassTuned, worstErrorTuned, tunedRuns{ith_type}] = fcn_VD_evaluateSteeringController(thisType, thisBest, ...
+	[flagPassTuned, worstErrorTuned, tunedRuns{ith_type}] = fcn_VD_controllerDriverPathEvaluate(thisType, thisBest, ...
 		vehicleParameters, structScenarios, AdditionalTests=steeringTests, FigNum=-1);
 	flagPassTunedAll(ith_type) = flagPassTuned;
 	[peakSteering, peakRate] = fcn_INTERNAL_peakSteering(tunedRuns{ith_type});
@@ -379,7 +383,7 @@ for ith_type = 1:numel(tuningResultsNoLimits)
 		fprintf(1, '   %-14s none of the settings tried passed\n', thisType);
 		continue
 	end
-	[flagPassWithLimits, worstErrorNoLimits, runsNoLimits] = fcn_VD_evaluateSteeringController(thisType, thisBest, ...
+	[flagPassWithLimits, worstErrorNoLimits, runsNoLimits] = fcn_VD_controllerDriverPathEvaluate(thisType, thisBest, ...
 		vehicleParameters, structScenarios, AdditionalTests=steeringTests, FigNum=-1);
 	[peakSteering, peakRate] = fcn_INTERNAL_peakSteering(runsNoLimits);
 	knobNames = tuningResultsNoLimits(ith_type).Search.GainNames;
@@ -401,10 +405,10 @@ fcn_INTERNAL_tellStory(storyText, storyLines, 0);
 %   searches again.
 % - Other maneuvers or speeds: edit structScenarios in step 1.
 % - Stricter or looser grading: edit steeringTests in step 4, or the
-%   options of fcn_VD_evaluateSteeringController (MaxLateralError,
+%   options of fcn_VD_controllerDriverPathEvaluate (MaxLateralError,
 %   SettleTolerance, ...).
 % - A wider search: add values in tuningPlan, step 5.
-% - Your own controller: open fcn_VD_steeringController, add one row to its
+% - Your own controller: open fcn_VD_controllerDriverPath, add one row to its
 %   EDIT HERE list (name, state names, initial states, parameter names) and
 %   one "case" with its steering law; then add a row for it to tuningPlan.
 

@@ -19,7 +19,7 @@ W008 (from VDCore's W029): one page that shows where the dt7dof driver controlle
 | | Old MATLAB (Satya Prasad, 2021) | Simulink (same laws, 2021; files saved 2026-01-05) | Current MATLAB (2026, D016, D063, D082) |
 |---|---|---|---|
 | Vehicle | `fcn_VD_dt7dofModelForController` (global `flag_update`, `global_acceleration`; persistent `delayed_acceleration`) | `mdl_VD_dt7dofModelPathFollowing`, `...WithSteeringControl`, `...WithFullControl` (subsystem "Vehicle Model": Brush, Normal Force, Slips, Body dynamics) | `fcn_VD_dt7dofRK4` (no globals; the previous step's acceleration is passed in) |
-| Steering | `fcn_VD_dt7dofLookAheadLatController` (persistent `delta_f`) | "Vehicle Controller/Driver Model/Steering Control" (plain blocks) | option `SteeringController`, filled by `fcn_VD_steeringController` (types `lookAheadP`, `lookAheadPID`, `lookAheadPD`, `stateFeedback`; states passed in and out) |
+| Steering | `fcn_VD_dt7dofLookAheadLatController` (persistent `delta_f`) | "Vehicle Controller/Driver Model/Steering Control" (plain blocks) | option `SteeringController`, filled by `fcn_VD_controllerDriverPath` (types `lookAheadP`, `lookAheadPID`, `lookAheadPD`, `stateFeedback`; states passed in and out) |
 | Speed | `fcn_VD_dt7dofVelocityController` | "Driver Model/Velocity Control" (Discrete PID block), only in `...WithFullControl` | option `TorqueController`, filled by `fcn_VD_controllerDriverSpeed{PlannedTorque, Proportional, ProportionalIntegral}` |
 | Path query | in the test scripts | "ST Trajectory Query": `sfcn_VD_snapPointOntoNearestTrajectory` on `inputTrajectory` | `fcn_VD_pathLateralOffset` inside the steering controller |
 | Run by | `script_test_dt7dofModelWithSteeringControl.m`, `...WithVelocityControl.m` (`Functions/dt7dof_MATLAB/`) | `script_test_mdl_VD_dt7dofModel{PathFollowing, WithSteeringControl, WithFullControl}.m`: placeholders (only check the model is found; W038) | the demos (`script_demo_VD_trackOneSetting`, `_tuneLookAhead`, `_plotting`, ...) and the RK4 tests |
@@ -72,7 +72,7 @@ Nothing to judge: this page describes existing code. Its facts come from the rea
 
 ## Sources
 
-- Code: `Functions/dt7dof_MATLAB/fcn_VD_dt7dofLookAheadLatController.m`, `fcn_VD_dt7dofVelocityController.m`, `fcn_VD_dt7dofModelForController.m`, `fcn_VD_dt7dofRK4.m`; `Functions/Controllers/fcn_VD_steeringController.m`; `Functions/ControllersDriver/`; `Functions/dt7dof_Simulink/sfcn_VD_snapPointOntoNearestTrajectory.m`.
+- Code: `Functions/dt7dof_MATLAB/fcn_VD_dt7dofLookAheadLatController.m`, `fcn_VD_dt7dofVelocityController.m`, `fcn_VD_dt7dofModelForController.m`, `fcn_VD_dt7dofRK4.m`; `Functions/ControllersDriver/fcn_VD_controllerDriverPath.m`; `Functions/ControllersDriver/`; `Functions/dt7dof_Simulink/sfcn_VD_snapPointOntoNearestTrajectory.m`.
 - Models (scanned with `load_system`/`find_system`, closed without saving): `Functions/dt7dof_Simulink/mdl_VD_dt7dofModel.slx`, `mdl_VD_dt7dofModelPathFollowing.slx`, `mdl_VD_dt7dofModelWithSteeringControl.slx`, `mdl_VD_dt7dofModelWithFullControl.slx`.
 - Scan scripts (Claude's work folder, not in the repo): `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\claudeRun_W008_mapModels.m`, `claudeRun_W008_mapControllers.m`, `claudeRun_W008_mapGains.m`.
 - Decisions: D016, D063, D082, D083 (`Documents/Claude/decisions.md`).

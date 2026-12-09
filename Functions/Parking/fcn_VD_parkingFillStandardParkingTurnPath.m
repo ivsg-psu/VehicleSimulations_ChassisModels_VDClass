@@ -63,6 +63,11 @@ function [standardParkingTurnPath, tDistancesEachAngle, uDistancesEachAngle] = .
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_parkingFillStandardParkingTurnPath
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_parkingFillStandardParkingTurnPath
+%   % * Type texts in the commented-out input checks corrected to match
+%   %   the other parking functions (W068, REQ_DebugTools_W045)
 
 % TO-DO:
 % - 2026_10_30 by Sean Brennan, sbrennan@psu.edu
@@ -120,10 +125,10 @@ if 0==flag_max_speed
 		narginchk(MAX_NARGIN-1,MAX_NARGIN);
 
         % % Validate the inputs
-        % fcn_DebugTools_checkInputsToFunctions(standardParkingTurnPath, '3columns_of_numbers',[2 3]);
+        % fcn_DebugTools_checkInputsToFunctions(standardParkingTurnPath, '3column_of_numbers',[2 3]);
         % Npoints = length(standardParkingTurnPath(:,1));
-        % fcn_DebugTools_checkInputsToFunctions(tDistancesEachAngle, '1columns_of_numbers',[Npoints Npoints]);
-        % fcn_DebugTools_checkInputsToFunctions(uDistancesEachAngle, '1columns_of_numbers',[Npoints Npoints]);
+        % fcn_DebugTools_checkInputsToFunctions(tDistancesEachAngle, '1column_of_mixed',[Npoints Npoints]);
+        % fcn_DebugTools_checkInputsToFunctions(uDistancesEachAngle, '1column_of_mixed',[Npoints Npoints]);
 		% fcn_DebugTools_checkInputsToFunctions(startingPointInXYphi, '3column_of_numbers',[1 1]);
 		% fcn_DebugTools_checkInputsToFunctions(goalPointInXYphi, '3column_of_numbers',[1 1]);
 

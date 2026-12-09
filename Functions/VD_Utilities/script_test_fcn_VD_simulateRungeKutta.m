@@ -14,6 +14,13 @@
 % - In script_test_fcn_VD_simulateRungeKutta
 %   % * TEST 20004, 20005 and three fail conditions for MultipleRuns
 %   %   (K runs at once, D044)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_simulateRungeKutta
+%   % * TEST 20006: one step per call inside a for loop (closed loop, as
+%   %   the old dt7dof/st5dof test scripts now use it, W005): same numbers
+%   %   as fcn_VD_RungeKutta, and exactly 4 derivative calls per step in
+%   %   fast mode
 
 % TO-DO:
 %
@@ -202,6 +209,40 @@ stateHistoryK1 = fcn_VD_simulateRungeKutta(oscillator, [1; 0], simulationTimes, 
 stateHistoryOld = fcn_VD_simulateRungeKutta(oscillator, [1; 0], simulationTimes, Inputs=sharedInputs);
 assert(isequal(stateHistoryK1, stateHistoryOld));
 
+%% TEST case: one step per call inside a for loop (closed loop, W005)
+figNum = 20006;
+titleString = sprintf('TEST case: one step per call inside a for loop (closed loop)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% A closed loop: the input is recomputed from the states before every step,
+% so the time stepping is a for loop and the solver takes one step per call
+% (as the old dt7dof/st5dof test scripts and fcn_VD_st2dofClosedLoopRK4
+% do). This must give the same numbers as fcn_VD_RungeKutta in the same
+% loop, and in fast mode (FigNum=-1) call the derivative exactly 4 times per
+% step: the old models keep a memory in global variables that is reset
+% before each step and set at the first call, so one extra call (the input
+% check's) would change their results.
+callCounter = containers.Map({'calls'}, {0});
+plantWithCounter = @(t,y,u) fcn_INTERNAL_countedPlant(t, y, u, callCounter);
+simulationTimes = (0:0.02:4)';
+Nsteps = numel(simulationTimes) - 1;
+statesNew = [1; 0]; statesOld = [1; 0];
+worstDifference = 0;
+for ith_time = 1:Nsteps
+	thisTime = simulationTimes(ith_time);
+	deltaT = simulationTimes(ith_time+1) - thisTime;
+	controlNew = -0.8*statesNew(1) - 0.4*statesNew(2);   % feedback, held over the step
+	controlOld = -0.8*statesOld(1) - 0.4*statesOld(2);
+	stepStates = fcn_VD_simulateRungeKutta(plantWithCounter, statesNew, [thisTime; thisTime+deltaT], ...
+		Inputs=[controlNew; controlNew], FigNum=-1);
+	statesNew = stepStates(end,:)';
+	[~, statesOld] = fcn_VD_RungeKutta(@(t,y) [y(2); -y(1) - 0.3*y(2) + controlOld], statesOld, thisTime, deltaT, -1);
+	worstDifference = max(worstDifference, max(abs(statesNew - statesOld)));
+end
+fprintf(1,'   largest difference, one step per call vs fcn_VD_RungeKutta: %.2g\n', worstDifference);
+assert(worstDifference < 1E-12);
+assert(callCounter('calls') == 4*Nsteps);
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______        _     __  __           _        _______        _
@@ -363,3 +404,11 @@ catch ME
 end
 assert(flagErrored, 'Expected error %s, but no error was raised.', expectedID);
 end % Ends fcn_INTERNAL_assertErrorID
+
+%% fcn_INTERNAL_countedPlant
+function dStatesDt = fcn_INTERNAL_countedPlant(~, states, controlInput, callCounter)
+% A damped oscillator driven by controlInput; counts its own calls in
+% callCounter (a containers.Map, which is a handle, so the count is kept).
+callCounter('calls') = callCounter('calls') + 1; %#ok<NASGU>
+dStatesDt = [states(2); -states(1) - 0.3*states(2) + controlInput];
+end % Ends fcn_INTERNAL_countedPlant

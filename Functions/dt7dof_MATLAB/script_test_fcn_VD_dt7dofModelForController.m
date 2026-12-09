@@ -19,6 +19,10 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofModelForController
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofModelForController
+%   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
 
 % TO-DO:
 %
@@ -27,7 +31,7 @@
 %   GLOBAL variables, flag_update and global_acceleration, and one
 %   PERSISTENT variable. Each case below resets them first
 %   (fcn_INTERNAL_resetModel) and clears the globals at its end. Passing
-%   this memory in and out, as fcn_VD_steeringController does (VDClass
+%   this memory in and out, as fcn_VD_controllerDriverPath does (VDClass
 %   D016), would remove the globals.
 % - OLD-style vehicle and road structures, built by hand here (W006,
 %   W017). No FigNum: FAST cases wait for W007.

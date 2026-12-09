@@ -17,6 +17,10 @@
 % - In script_compare_st2dofClosedLoop_MATvsSIM
 %   % * First write (W028), using script_compare_dt2dof_MATvsSIM as the
 %   %   pattern
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_st2dofClosedLoop_MATvsSIM
+%   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
 
 % TO-DO:
 % - 2026_12_02 by Sean Brennan, sbrennan@psu.edu
@@ -107,9 +111,9 @@ for ith_maneuver = 1:size(maneuvers,1)
 			'MaxSteeringAngle', 25*pi/180);
 
 		[statesMAT, tMAT, steerMAT] = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], deltaT, timeInterval, ...
-			@fcn_VD_steeringLookAheadController, referencePath, controllerParameters, vehicleParameters, U, FigNum=-1);
+			@fcn_VD_controllerDriverPathLookAhead, referencePath, controllerParameters, vehicleParameters, U, FigNum=-1);
 		[statesSIM, tSIM, steerSIM] = fcn_VD_st2dofClosedLoopSimulink([0 0 0 0 0], deltaT, timeInterval, ...
-			'fcn_VD_steeringLookAheadController', referencePath, controllerParameters, vehicleParameters, U, FigNum=-1);
+			'fcn_VD_controllerDriverPathLookAhead', referencePath, controllerParameters, vehicleParameters, U, FigNum=-1);
 
 		% Same times, same number of samples
 		assert(isequal(size(statesMAT), size(statesSIM)));

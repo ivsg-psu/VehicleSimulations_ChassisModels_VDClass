@@ -1,5 +1,5 @@
-% script_test_fcn_VD_steeringController.m
-% tests fcn_VD_steeringController.m
+% script_test_fcn_VD_controllerDriverPath.m
+% tests fcn_VD_controllerDriverPath.m
 
 % REVISION HISTORY:
 %
@@ -9,6 +9,10 @@
 % - In script_test_fcn_VD_steeringController
 %   % * First write (W019, D015). Each section makes its own inputs, so it
 %   %   passes when run alone.
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_controllerDriverPath
+%   % * Renamed from script_test_fcn_VD_steeringController and moved from Functions/Controllers to Functions/ControllersDriver (W064, D087, D102)
 
 % TO-DO:
 %
@@ -46,7 +50,7 @@ figure(figNum); clf;
 referencePath = [0 0; 100 0];
 vehicleState = struct('X', 10, 'Y', 0.5, 'Phi', 0);
 controllerParameters = struct('LookAheadDistance', 5, 'ProportionalGain', 0.1, 'MaxSteeringAngle', 30*pi/180);
-[steeringAngle, controllerStateDerivatives, controllerOutputs] = fcn_VD_steeringController('lookAheadP', ...
+[steeringAngle, controllerStateDerivatives, controllerOutputs] = fcn_VD_controllerDriverPath('lookAheadP', ...
 	vehicleState, [], referencePath, controllerParameters, FigNum=figNum);
 
 % Check variable types
@@ -73,7 +77,7 @@ titleString = sprintf('DEMO case: lookAheadPID on the standard lane change');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
 
-controllerInfo = fcn_VD_steeringController('lookAheadPID');
+controllerInfo = fcn_VD_controllerDriverPath('lookAheadPID');
 fprintf(1,'   %s has %d states (%s) and needs: %s\n', controllerInfo.Type, controllerInfo.NumStates, ...
 	strjoin(controllerInfo.StateNames, ', '), strjoin(controllerInfo.ParameterNames, ', '));
 
@@ -82,7 +86,7 @@ vehicleState = struct('X', 70, 'Y', 0.2, 'Phi', 2*pi/180);
 controllerParameters = struct('LookAheadDistance', 10, 'ProportionalGain', 0.1, 'IntegralGain', 0.01, ...
 	'DerivativeGain', 0.02, 'MaxSteeringAngle', 30*pi/180);
 deltaT = 0.01;
-[steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_steeringController('lookAheadPID', ...
+[steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_controllerDriverPath('lookAheadPID', ...
 	vehicleState, [0.1 NaN NaN], referencePath, controllerParameters, deltaT, FigNum=figNum);
 
 % Check variable sizes
@@ -123,12 +127,12 @@ figNum = 20001;
 titleString = sprintf('TEST case: list of controller names');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-allNames = fcn_VD_steeringController('list');
+allNames = fcn_VD_controllerDriverPath('list');
 assert(iscell(allNames));
 assert(all(ismember({'lookAheadP','lookAheadPID','stateFeedback'}, allNames)));
 % Every listed controller answers with its info
 for ith_name = 1:numel(allNames)
-	controllerInfo = fcn_VD_steeringController(allNames{ith_name});
+	controllerInfo = fcn_VD_controllerDriverPath(allNames{ith_name});
 	assert(strcmp(controllerInfo.Type, allNames{ith_name}));
 	assert(numel(controllerInfo.InitialStates)==controllerInfo.NumStates);
 end
@@ -138,21 +142,21 @@ figNum = 20002;
 titleString = sprintf('TEST case: controller info');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-controllerInfo = fcn_VD_steeringController('lookAheadP');
+controllerInfo = fcn_VD_controllerDriverPath('lookAheadP');
 assert(controllerInfo.NumStates==0);
 assert(isequal(size(controllerInfo.InitialStates), [1 0]));
 assert(isequal(controllerInfo.ParameterNames, {'LookAheadDistance','ProportionalGain','MaxSteeringAngle'}));
 
-controllerInfo = fcn_VD_steeringController("lookAheadPID");   % a string works too
+controllerInfo = fcn_VD_controllerDriverPath("lookAheadPID");   % a string works too
 assert(strcmp(controllerInfo.Type, 'lookAheadPID'));
 assert(controllerInfo.NumStates==3);
 assert(isequal(controllerInfo.StateNames, {'integralOfError','previousLookAheadX','previousLookAheadY'}));
 assert(isequaln(controllerInfo.InitialStates, [0 NaN NaN]));
 assert(all(ismember({'IntegralGain','DerivativeGain'}, controllerInfo.ParameterNames)));
 
-%% TEST case: lookAheadP steers exactly as fcn_VD_steeringLookAheadController
+%% TEST case: lookAheadP steers exactly as fcn_VD_controllerDriverPathLookAhead
 figNum = 20003;
-titleString = sprintf('TEST case: lookAheadP equals fcn_VD_steeringLookAheadController');
+titleString = sprintf('TEST case: lookAheadP equals fcn_VD_controllerDriverPathLookAhead');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 referencePath = fcn_VD_fillStandardReferencePath('laneChange', FigNum=-1);
@@ -161,8 +165,8 @@ newParameters = struct('LookAheadDistance', 10, 'ProportionalGain', 0.0979, 'Max
 testPoses = [20 0.4 0; 60 1.0 0.05; 75 2.5 -0.03; 120 3.0 0.1; 30 -1 0.2];
 for ith_pose = 1:size(testPoses,1)
 	vehicleState = struct('X', testPoses(ith_pose,1), 'Y', testPoses(ith_pose,2), 'Phi', testPoses(ith_pose,3));
-	oldSteering = fcn_VD_steeringLookAheadController(vehicleState, referencePath, oldParameters);
-	newSteering = fcn_VD_steeringController('lookAheadP', vehicleState, [], referencePath, newParameters);
+	oldSteering = fcn_VD_controllerDriverPathLookAhead(vehicleState, referencePath, oldParameters);
+	newSteering = fcn_VD_controllerDriverPath('lookAheadP', vehicleState, [], referencePath, newParameters);
 	assert(abs(oldSteering - newSteering) < 1E-12);
 end
 
@@ -177,7 +181,7 @@ controllerParameters = struct('LookAheadDistance', 5, 'ProportionalGain', 0.2, '
 	'DerivativeGain', 0.03, 'MaxSteeringAngle', 30*pi/180);
 deltaT = 0.1;
 controllerStates = [0.4, 14.8, 0.25];   % integral of error, last look-ahead point
-[steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_steeringController('lookAheadPID', ...
+[steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_controllerDriverPath('lookAheadPID', ...
 	vehicleState, controllerStates, referencePath, controllerParameters, deltaT);
 lateralRate = (0.3 - 0.25)/deltaT;   % backward difference, 0.5 m/s to the left
 assert(abs(controllerOutputs.LateralRate - lateralRate) < 1E-12);
@@ -196,9 +200,9 @@ vehicleState = struct('X', 10, 'Y', 0.3, 'Phi', 0);
 controllerParameters = struct('LookAheadDistance', 5, 'ProportionalGain', 0.2, 'IntegralGain', 0, ...
 	'DerivativeGain', 0.03, 'MaxSteeringAngle', 30*pi/180);
 deltaT = 0.1;
-[~, ~, outputsBefore] = fcn_VD_steeringController('lookAheadPID', vehicleState, [0 14.8 0.25], ...
+[~, ~, outputsBefore] = fcn_VD_controllerDriverPath('lookAheadPID', vehicleState, [0 14.8 0.25], ...
 	[0 0; 100 0], controllerParameters, deltaT);
-[~, ~, outputsJumped] = fcn_VD_steeringController('lookAheadPID', vehicleState, [0 14.8 0.25], ...
+[~, ~, outputsJumped] = fcn_VD_controllerDriverPath('lookAheadPID', vehicleState, [0 14.8 0.25], ...
 	[0 1; 100 1], controllerParameters, deltaT);
 assert(abs((outputsBefore.LateralOffset - outputsJumped.LateralOffset) - 1) < 1E-12);
 assert(abs(outputsBefore.LateralRate - outputsJumped.LateralRate) < 1E-12);
@@ -211,13 +215,13 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 controllerParameters = struct('LookAheadDistance', 0, 'ProportionalGain', 0.2, 'HeadingGain', 0.5, 'MaxSteeringAngle', 30*pi/180);
 heading = 5*pi/180;
-steeringAngle = fcn_VD_steeringController('stateFeedback', struct('X', 10, 'Y', 0.3, 'Phi', heading), [], ...
+steeringAngle = fcn_VD_controllerDriverPath('stateFeedback', struct('X', 10, 'Y', 0.3, 'Phi', heading), [], ...
 	[0 0; 100 0], controllerParameters);
 assert(abs(steeringAngle - (-(0.2*0.3 + 0.5*heading))) < 1E-12);
 
 % Driving along -X (path heading pi), vehicle heading -pi + 0.1: the
 % heading error is 0.1 rad, not 0.1 - 2*pi
-steeringAngle = fcn_VD_steeringController('stateFeedback', struct('X', 50, 'Y', 0, 'Phi', -pi + 0.1), [], ...
+steeringAngle = fcn_VD_controllerDriverPath('stateFeedback', struct('X', 50, 'Y', 0, 'Phi', -pi + 0.1), [], ...
 	[100 0; 0 0], controllerParameters);
 assert(abs(steeringAngle - (-0.5*0.1)) < 1E-12);
 
@@ -229,7 +233,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 % Heading along the path: the look-ahead point moves sideways at V + L*r
 controllerParameters = struct('LookAheadDistance', 10, 'ProportionalGain', 0.1, 'DerivativeGain', 0.05, 'MaxSteeringAngle', 30*pi/180);
 vehicleState = struct('X', 10, 'Y', 0.2, 'Phi', 0, 'U', 20, 'V', 0.1, 'r', 0.05);
-[steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_steeringController('lookAheadPD', vehicleState, [], ...
+[steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_controllerDriverPath('lookAheadPD', vehicleState, [], ...
 	[0 0; 100 0], controllerParameters);
 assert(isequal(size(nextControllerStates), [1 0]));
 assert(abs(controllerOutputs.LateralRate - (0.1 + 10*0.05)) < 1E-12);
@@ -238,17 +242,17 @@ assert(abs(steeringAngle - (-(0.1*0.2 + 0.05*0.6))) < 1E-12);
 % Heading 0.1 rad off the path, no sideways slip or yaw: the point moves
 % sideways at U*sin(0.1)
 vehicleState = struct('X', 10, 'Y', 0, 'Phi', 0.1, 'U', 20, 'V', 0, 'r', 0);
-[~, ~, controllerOutputs] = fcn_VD_steeringController('lookAheadPD', vehicleState, [], [0 0; 100 0], controllerParameters);
+[~, ~, controllerOutputs] = fcn_VD_controllerDriverPath('lookAheadPD', vehicleState, [], [0 0; 100 0], controllerParameters);
 assert(abs(controllerOutputs.LateralRate - 20*sin(0.1)) < 1E-12);
 
 % It needs U, V and r
 errorID = '';
 try
-	fcn_VD_steeringController('lookAheadPD', struct('X', 10, 'Y', 0, 'Phi', 0), [], [0 0; 100 0], controllerParameters);
+	fcn_VD_controllerDriverPath('lookAheadPD', struct('X', 10, 'Y', 0, 'Phi', 0), [], [0 0; 100 0], controllerParameters);
 catch thisError
 	errorID = thisError.identifier;
 end
-assert(strcmp(errorID, 'fcn_VD_steeringController:missingField'));
+assert(strcmp(errorID, 'fcn_VD_controllerDriverPath:missingField'));
 
 %% TEST case: PID with Ki = Kd = 0 steers exactly as the P controller
 figNum = 20005;
@@ -261,8 +265,8 @@ pParameters = struct('LookAheadDistance', 3, 'ProportionalGain', 0.5, 'MaxSteeri
 pidParameters = pParameters;
 pidParameters.IntegralGain = 0;
 pidParameters.DerivativeGain = 0;
-pSteering = fcn_VD_steeringController('lookAheadP', vehicleState, [], referencePath, pParameters);
-pidSteering = fcn_VD_steeringController('lookAheadPID', vehicleState, [1.7 50 -3], referencePath, pidParameters, 0.01);
+pSteering = fcn_VD_controllerDriverPath('lookAheadP', vehicleState, [], referencePath, pParameters);
+pidSteering = fcn_VD_controllerDriverPath('lookAheadPID', vehicleState, [1.7 50 -3], referencePath, pidParameters, 0.01);
 assert(abs(pSteering - pidSteering) < 1E-12);
 
 %% TEST case: steering is limited, and Saturated says so
@@ -273,11 +277,11 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 referencePath = [0 0; 100 0];
 maxSteering = 30*pi/180;
 controllerParameters = struct('LookAheadDistance', 0, 'ProportionalGain', 10, 'MaxSteeringAngle', maxSteering);
-[steeringAngle, ~, controllerOutputs] = fcn_VD_steeringController('lookAheadP', ...
+[steeringAngle, ~, controllerOutputs] = fcn_VD_controllerDriverPath('lookAheadP', ...
 	struct('X', 10, 'Y', 2, 'Phi', 0), [], referencePath, controllerParameters);
 assert(steeringAngle==-maxSteering);
 assert(controllerOutputs.Saturated);
-[steeringAngle, ~, controllerOutputs] = fcn_VD_steeringController('lookAheadP', ...
+[steeringAngle, ~, controllerOutputs] = fcn_VD_controllerDriverPath('lookAheadP', ...
 	struct('X', 10, 'Y', -2, 'Phi', 0), [], referencePath, controllerParameters);
 assert(steeringAngle==maxSteering);
 assert(controllerOutputs.Saturated);
@@ -295,7 +299,7 @@ deltaT = 0.1;
 
 % Steering is at the RIGHT limit and the error pushes it further right:
 % the integral stops
-[steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_steeringController('lookAheadPID', ...
+[steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_controllerDriverPath('lookAheadPID', ...
 	vehicleState, [0 NaN NaN], referencePath, controllerParameters, deltaT);
 assert(steeringAngle==-30*pi/180);
 assert(controllerOutputs.Saturated);
@@ -303,7 +307,7 @@ assert(nextControllerStates(1)==0);
 
 % Steering is at the LEFT limit (a large negative integral) and the error
 % pulls it back: the integral keeps adding e*deltaT
-[steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_steeringController('lookAheadPID', ...
+[steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_controllerDriverPath('lookAheadPID', ...
 	vehicleState, [-100 NaN NaN], referencePath, controllerParameters, deltaT);
 assert(steeringAngle==30*pi/180);
 assert(controllerOutputs.Saturated);
@@ -317,14 +321,14 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 referencePath = [0 0; 100 0];
 controllerParameters = struct('LookAheadDistance', 10, 'ProportionalGain', 0.1, 'MaxSteeringAngle', 30*pi/180);
 heading = 10*pi/180;
-[~, ~, controllerOutputs] = fcn_VD_steeringController('lookAheadP', ...
+[~, ~, controllerOutputs] = fcn_VD_controllerDriverPath('lookAheadP', ...
 	struct('X', 20, 'Y', 0, 'Phi', heading), [], referencePath, controllerParameters);
 assert(max(abs(controllerOutputs.LookAheadPoint - [20+10*cos(heading), 10*sin(heading)])) < 1E-12);
 assert(abs(controllerOutputs.LateralOffset - 10*sin(heading)) < 1E-12);
 
 % Look-ahead 0: the error is at the CG
 controllerParameters.LookAheadDistance = 0;
-[~, ~, controllerOutputs] = fcn_VD_steeringController('lookAheadP', ...
+[~, ~, controllerOutputs] = fcn_VD_controllerDriverPath('lookAheadP', ...
 	struct('X', 20, 'Y', -0.7, 'Phi', heading), [], referencePath, controllerParameters);
 assert(abs(controllerOutputs.LateralOffset - (-0.7)) < 1E-12);
 
@@ -337,13 +341,13 @@ referencePath = [0 0; 100 0];
 vehicleState = struct('X', 10, 'Y', 0, 'Phi', 0);
 pParameters = struct('LookAheadDistance', 5, 'ProportionalGain', 0.1, 'MaxSteeringAngle', 0.5);
 badCalls = { ...
-	'fcn_VD_steeringController:unknownType',  @() fcn_VD_steeringController('noSuchController'); ...
-	'fcn_VD_steeringController:badStates',    @() fcn_VD_steeringController('lookAheadP', vehicleState, [1 2], referencePath, pParameters); ...
-	'fcn_VD_steeringController:missingField', @() fcn_VD_steeringController('lookAheadPID', vehicleState, [0 NaN NaN], referencePath, pParameters, 0.01); ...
-	'fcn_VD_steeringController:badDeltaT',    @() fcn_VD_steeringController('lookAheadPID', vehicleState, [0 NaN NaN], referencePath, ...
+	'fcn_VD_controllerDriverPath:unknownType',  @() fcn_VD_controllerDriverPath('noSuchController'); ...
+	'fcn_VD_controllerDriverPath:badStates',    @() fcn_VD_controllerDriverPath('lookAheadP', vehicleState, [1 2], referencePath, pParameters); ...
+	'fcn_VD_controllerDriverPath:missingField', @() fcn_VD_controllerDriverPath('lookAheadPID', vehicleState, [0 NaN NaN], referencePath, pParameters, 0.01); ...
+	'fcn_VD_controllerDriverPath:badDeltaT',    @() fcn_VD_controllerDriverPath('lookAheadPID', vehicleState, [0 NaN NaN], referencePath, ...
 		struct('LookAheadDistance', 5, 'ProportionalGain', 0.1, 'IntegralGain', 0, 'DerivativeGain', 0, 'MaxSteeringAngle', 0.5)); ...
-	'fcn_VD_steeringController:missingField', @() fcn_VD_steeringController('lookAheadP', struct('X', 1, 'Y', 2), [], referencePath, pParameters); ...
-	'fcn_VD_steeringController:badPath',      @() fcn_VD_steeringController('lookAheadP', vehicleState, [], [0 0], pParameters)};
+	'fcn_VD_controllerDriverPath:missingField', @() fcn_VD_controllerDriverPath('lookAheadP', struct('X', 1, 'Y', 2), [], referencePath, pParameters); ...
+	'fcn_VD_controllerDriverPath:badPath',      @() fcn_VD_controllerDriverPath('lookAheadP', vehicleState, [], [0 0], pParameters)};
 for ith_call = 1:size(badCalls,1)
 	errorID = '';
 	try
@@ -378,7 +382,7 @@ figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode, empty FigNum\n',figNum);
 figure(figNum); close(figNum);
 
-steeringAngle = fcn_VD_steeringController('lookAheadP', struct('X', 10, 'Y', 0.5, 'Phi', 0), [], [0 0; 100 0], ...
+steeringAngle = fcn_VD_controllerDriverPath('lookAheadP', struct('X', 10, 'Y', 0.5, 'Phi', 0), [], [0 0; 100 0], ...
 	struct('LookAheadDistance', 5, 'ProportionalGain', 0.1, 'MaxSteeringAngle', 0.5), FigNum=[]);
 assert(abs(steeringAngle + 0.05) < 1E-12);
 
@@ -391,7 +395,7 @@ figNum = 80002;
 fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
 figure(figNum); close(figNum);
 
-steeringAngle = fcn_VD_steeringController('lookAheadP', struct('X', 10, 'Y', 0.5, 'Phi', 0), [], [0 0; 100 0], ...
+steeringAngle = fcn_VD_controllerDriverPath('lookAheadP', struct('X', 10, 'Y', 0.5, 'Phi', 0), [], [0 0; 100 0], ...
 	struct('LookAheadDistance', 5, 'ProportionalGain', 0.1, 'MaxSteeringAngle', 0.5), FigNum=-1);
 assert(abs(steeringAngle + 0.05) < 1E-12);
 
@@ -413,13 +417,13 @@ Niterations = 200;
 
 tic;
 for ith_test = 1:Niterations
-	steeringAngle = fcn_VD_steeringController('lookAheadPID', vehicleState, [0 69.9 0.19], referencePath, controllerParameters, 0.01, FigNum=[]);
+	steeringAngle = fcn_VD_controllerDriverPath('lookAheadPID', vehicleState, [0 69.9 0.19], referencePath, controllerParameters, 0.01, FigNum=[]);
 end
 slowMethod = toc;
 
 tic;
 for ith_test = 1:Niterations
-	steeringAngle = fcn_VD_steeringController('lookAheadPID', vehicleState, [0 69.9 0.19], referencePath, controllerParameters, 0.01, FigNum=-1);
+	steeringAngle = fcn_VD_controllerDriverPath('lookAheadPID', vehicleState, [0 69.9 0.19], referencePath, controllerParameters, 0.01, FigNum=-1);
 end
 fastMethod = toc;
 
@@ -451,7 +455,7 @@ fprintf(1,'Fast mode comparison (%d calls): normal %.4f s, fast %.4f s\n', Niter
 %% Fail conditions
 if 1==0
 	% An unknown controller name errors
-	fcn_VD_steeringController('noSuchController');
+	fcn_VD_controllerDriverPath('noSuchController');
 end
 
 

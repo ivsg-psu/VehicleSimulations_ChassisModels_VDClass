@@ -22,6 +22,10 @@
 % - In script_demo_VD_workflowClosedLoop
 %   % * First write (W033 round 2): menu item "Workflow 2 of 3", one
 %   %   narrative figure (Sean, 2026-12-05 23:45)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_workflowClosedLoop
+%   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
 
 % TO-DO:
 %
@@ -33,7 +37,7 @@
 % and a constant speed
 pathName = 'laneChange';
 speed = 20;                                  % m/s (about 45 mph)
-% The driver: a controller by name (list: fcn_VD_steeringController('list'))
+% The driver: a controller by name (list: fcn_VD_controllerDriverPath('list'))
 % and its knobs. These are a first guess, not tuned.
 controllerType = 'lookAheadP';
 controllerParameters = struct('LookAheadDistance', 10, ...   % m ahead of the CG
@@ -85,7 +89,7 @@ fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 % Each time step, the controller finds the point LookAheadDistance ahead of
 % the vehicle, measures how far that point is from the path, and steers
 % ProportionalGain times that offset back toward it.
-controllerInfo = fcn_VD_steeringController(controllerType);
+controllerInfo = fcn_VD_controllerDriverPath(controllerType);
 fprintf(1, '\nThe driver: %s, knobs: %s\n', controllerInfo.Type, strjoin(controllerInfo.ParameterNames, ', '));
 storyLines{end+1} = sprintf('2. Driver: %s, looks %g m ahead, steers %g rad per m of offset there.', ...
 	controllerType, controllerParameters.LookAheadDistance, controllerParameters.ProportionalGain);

@@ -61,6 +61,11 @@ function [tDistancesEachAngle, uDistancesEachAngle] = fcn_VD_parkingSolveUTFromS
 % 2026_10_28 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_VD_parkingSolveUTFromStandardTurn
 %   % * Used fcn_VD_parking+PlotSolution as starter
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_parkingSolveUTFromStandardTurn
+%   % * Input-check type text corrected (W068, REQ_DebugTools_W045):
+%   %   '3columns_' -> '3column_', so the column count is checked
 
 % TO-DO:
 % - 2026_10_22 by Sean Brennan, sbrennan@psu.edu
@@ -118,7 +123,7 @@ if 0==flag_max_speed
 		narginchk(MAX_NARGIN-1,MAX_NARGIN);
 
 		% Validate the reference path and maneuver parameters
-		fcn_DebugTools_checkInputsToFunctions(standardParkingTurnPath, '3columns_of_numbers',[2 3]);
+		fcn_DebugTools_checkInputsToFunctions(standardParkingTurnPath, '3column_of_numbers',[2 3]);
 
 	end
 end

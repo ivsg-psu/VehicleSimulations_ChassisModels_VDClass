@@ -21,6 +21,10 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st2dofClosedLoopRK4
 %   % * Moved from Functions/Controllers to Functions/st2dof_MATLAB, name unchanged (W043, D065)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofClosedLoopRK4
+%   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
 
 % TO-DO:
 %
@@ -65,7 +69,7 @@ initialStates = [0 0 0 -1 0]; % [V r X Y Phi]
 referencePath = [0 0; 500 0];
 
 [stateTrajectory, t, steeringUsed, lateralOffsets] = fcn_VD_st2dofClosedLoopRK4( ...
-	initialStates, deltaT, [0 15], @fcn_VD_steeringLookAheadController, ...
+	initialStates, deltaT, [0 15], @fcn_VD_controllerDriverPathLookAhead, ...
 	referencePath, controllerParameters, vehicleParameters, U, FigNum=figNum);
 
 sgtitle(titleString, 'Interpreter','none');
@@ -119,7 +123,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 [vehicleParameters, U, deltaT, controllerParameters] = fcn_INTERNAL_sharedSettings();
 stateTrajectory = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], deltaT, [0 5], ...
-	@fcn_VD_steeringLookAheadController, [0 0; 500 0], controllerParameters, vehicleParameters, U);
+	@fcn_VD_controllerDriverPathLookAhead, [0 0; 500 0], controllerParameters, vehicleParameters, U);
 assert(all(stateTrajectory(:,[1 2 4 5])==0, 'all'));
 assert(abs(stateTrajectory(end,3) - U*5) < 1E-9);    % X = U*t
 
@@ -130,9 +134,9 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 [vehicleParameters, U, deltaT, controllerParameters] = fcn_INTERNAL_sharedSettings();
 statesRight =fcn_VD_st2dofClosedLoopRK4([0 0 0 -1 0], deltaT, [0 5], ...
-	@fcn_VD_steeringLookAheadController, [0 0; 500 0], controllerParameters, vehicleParameters, U);
+	@fcn_VD_controllerDriverPathLookAhead, [0 0; 500 0], controllerParameters, vehicleParameters, U);
 statesLeft = fcn_VD_st2dofClosedLoopRK4([0 0 0 1 0], deltaT, [0 5], ...
-	@fcn_VD_steeringLookAheadController, [0 0; 500 0], controllerParameters, vehicleParameters, U);
+	@fcn_VD_controllerDriverPathLookAhead, [0 0; 500 0], controllerParameters, vehicleParameters, U);
 % V, r, Y and Phi change sign; X does not
 assert(max(abs(statesRight(:,[1 2 4 5]) + statesLeft(:,[1 2 4 5])), [], 'all') < 1E-12);
 assert(max(abs(statesRight(:,3) - statesLeft(:,3))) < 1E-12);
@@ -146,7 +150,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 angles = linspace(0, 2*pi, 400)';
 referencePath = [50*sin(angles) 50-50*cos(angles)];
 [stateTrajectory, ~, steeringUsed] = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], deltaT, [0 10], ...
-	@fcn_VD_steeringLookAheadController, referencePath, controllerParameters, vehicleParameters, U);
+	@fcn_VD_controllerDriverPathLookAhead, referencePath, controllerParameters, vehicleParameters, U);
 % A proportional-only look-ahead controller settles OUTSIDE a curve: it
 % needs a steady offset to make the steady steering (here about 2.9 m and
 % 4.2 deg, measured 2026-12-02). That is the controller's real behavior,
@@ -186,9 +190,9 @@ assert(abs(stateTrajectory(end,4)) > 1);                       % stopped past 1 
 assert(all(abs(stateTrajectory(1:end-1,4)) <= 1));             % ... and not before
 % A run that stays within the limit is the same as one without it
 statesWithLimit = fcn_VD_st2dofClosedLoopRK4([0 0 0 -0.5 0], deltaT, [0 5], ...
-	@fcn_VD_steeringLookAheadController, [0 0; 500 0], controllerParameters, vehicleParameters, U, MaxLateralError=1);
+	@fcn_VD_controllerDriverPathLookAhead, [0 0; 500 0], controllerParameters, vehicleParameters, U, MaxLateralError=1);
 statesWithoutLimit = fcn_VD_st2dofClosedLoopRK4([0 0 0 -0.5 0], deltaT, [0 5], ...
-	@fcn_VD_steeringLookAheadController, [0 0; 500 0], controllerParameters, vehicleParameters, U);
+	@fcn_VD_controllerDriverPathLookAhead, [0 0; 500 0], controllerParameters, vehicleParameters, U);
 assert(isequal(statesWithLimit, statesWithoutLimit));
 
 
@@ -217,7 +221,7 @@ figure(figNum); close(figNum);
 
 [vehicleParameters, U, deltaT, controllerParameters] = fcn_INTERNAL_sharedSettings();
 stateTrajectory = fcn_VD_st2dofClosedLoopRK4([0 0 0 -1 0], deltaT, [0 1], ...
-	@fcn_VD_steeringLookAheadController, [0 0; 500 0], controllerParameters, vehicleParameters, U, FigNum=[]);
+	@fcn_VD_controllerDriverPathLookAhead, [0 0; 500 0], controllerParameters, vehicleParameters, U, FigNum=[]);
 assert(size(stateTrajectory,2)==5);
 
 % Make sure plot did NOT open up
@@ -231,9 +235,9 @@ figure(figNum); close(figNum);
 
 [vehicleParameters, U, deltaT, controllerParameters] = fcn_INTERNAL_sharedSettings();
 stateTrajectory = fcn_VD_st2dofClosedLoopRK4([0 0 0 -1 0], deltaT, [0 1], ...
-	@fcn_VD_steeringLookAheadController, [0 0; 500 0], controllerParameters, vehicleParameters, U, FigNum=[]);
+	@fcn_VD_controllerDriverPathLookAhead, [0 0; 500 0], controllerParameters, vehicleParameters, U, FigNum=[]);
 stateTrajectoryFast = fcn_VD_st2dofClosedLoopRK4([0 0 0 -1 0], deltaT, [0 1], ...
-	@fcn_VD_steeringLookAheadController, [0 0; 500 0], controllerParameters, vehicleParameters, U, FigNum=-1);
+	@fcn_VD_controllerDriverPathLookAhead, [0 0; 500 0], controllerParameters, vehicleParameters, U, FigNum=-1);
 assert(isequal(stateTrajectoryFast, stateTrajectory));   % fast mode gives the same answer
 
 % Make sure plot did NOT open up
@@ -264,7 +268,7 @@ if 1==0
 	% An end time before the start time
 	[vehicleParameters, ~, ~, controllerParameters] = fcn_INTERNAL_sharedSettings();
 	fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], 0.01, [5 0], ...
-		@fcn_VD_steeringLookAheadController, [0 0; 500 0], controllerParameters, vehicleParameters, 20);
+		@fcn_VD_controllerDriverPathLookAhead, [0 0; 500 0], controllerParameters, vehicleParameters, 20);
 end
 
 

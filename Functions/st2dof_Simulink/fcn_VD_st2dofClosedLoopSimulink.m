@@ -19,7 +19,7 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofClosedLoopSimulink(in
 %      Same as fcn_VD_st2dofClosedLoopRK4, except:
 %
 %      controllerName: the controller's function NAME as text (for example
-%      'fcn_VD_steeringLookAheadController'), not a function handle,
+%      'fcn_VD_controllerDriverPathLookAhead'), not a function handle,
 %      because a Simulink block parameter cannot hold a handle.
 %
 %      (OPTIONAL INPUTS, as Name=Value)
@@ -67,6 +67,10 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofClosedLoopSimulink(in
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_st2dofClosedLoopSimulink
 %   % * Moved from Functions/Controllers to Functions/st2dof_Simulink, name unchanged (W043, D065)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofClosedLoopSimulink
+%   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
 
 % TO-DO:
 %

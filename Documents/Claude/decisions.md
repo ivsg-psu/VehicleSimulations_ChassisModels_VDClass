@@ -553,3 +553,60 @@ Affects: W061 demo (design file sections 3 and 7.14).
 "This looks great! Let's push this into the demos now as a release. When done, I want to push changes into GitHub to share with the students immediately, so please don't jump into next tasking after you have the script_demo updated. Also, we can look at the visibility bug later. It's a known issue with the kit agent."
 Meaning: storyboard round 5 is approved; the work-zone gravel demo goes into the menu and out in a release now. Claude stops after the release text; the figure-visibility issue (L014) waits.
 Affects: W061, L014.
+
+## D102 · 2026-12-08 6:02 PM ET · Sean Brennan  (changes D087)
+"Go W064. Homework is not posted, but we'll post very soon. So no need to worry about the wrappers. After that, go W005. And W006. The goal is to have renaming items appear in the same release."
+Meaning: the path-following controllers move to `Functions/ControllersDriver/` under the D087 names with no DEPRECATED wrappers; the old names stop working. The VDCore homework, not yet posted, uses the new names. W064, W005 and W006 go out together in one release.
+Affects: W064, W005, W006, W056, D087.
+
+## D103 · 2026-12-08 6:28 PM ET · Sean Brennan  ← Q110
+"See the implementation of the 2DOF models wherein the simulink version is compared to the Runga-Kutta implementation *after* the Runga-Kutta method is wrapped in a for-loop to implement time stepping."
+Meaning (Claude's reading, applied): the three old dt7dof/st5dof test scripts keep their for loop over time, as `fcn_VD_st2dofClosedLoopRK4` does, and each step calls `fcn_VD_simulateRungeKutta` over one step (t to t+deltaT, `FigNum=-1`) instead of `fcn_VD_RungeKutta`. The controller and the old models' global memory are still updated before every step. Same results to rounding (largest difference 7E-12 m); kept as TEST 20006 of `script_test_fcn_VD_simulateRungeKutta`.
+Affects: W005.
+
+## D104 · 2026-12-08 6:28 PM ET · Sean Brennan  ← Q111
+"Not in this release, but mark it as an offline task that can be done when Sean is away."
+Meaning: W006 (state names instead of numbered indexing, about 300 places in about 60 files) is not in the rename release; Claude does it while Sean is away, model by model, each with its tests.
+Affects: W006.
+
+## D105 · 2026-12-08 8:34 PM ET · Sean Brennan  ← Q113 (C), Claude's 8:25 PM stiffness check (replaces Sean's 8:12 PM description)
+"Okay then all of it is consistent with ISO standard. Negative slip angles are caused for a positive steering input and negative slip angles result in positive Force. That also implies that negative slip angles should yield negative aligning moments and positive slip angles should yield positive aligning moments at least around the origin. The overall shape of the aligning moment is like a stretched end amplitude distorted sine wave that is cut off at approximately positive and negative 110°. Previously, Sean said that it was the negative of this ... Of relevance to this discussion, the main use of the aligning moment in the models is for estimating road friction. And the equation to estimate road friction may have been derived in SAE which would fully explain a highly localized sign convention change within the model. This change is this area may be necessary to use the friction estimator."
+Meaning: VDClass follows ISO for tires. Slip angle = atan(vy/vx) - steer; cornering stiffness positive; Fy = -Calpha*slip near the origin; Mz has the sign of the slip angle near the origin (positive slip, positive Mz), shaped like a stretched, distorted sine cut off near +/-110 degrees. The fixed MATLAB brush Mz (B001, D055) already follows this. A local sign change may be kept where a friction estimator derived in SAE needs it, if it is documented there.
+Affects: W067, B007.
+
+## D106 · 2026-12-08 9:30 PM ET · Sean Brennan  ← Q114 (A)
+"Q114 (A)": Claude, by script, edits both sets of blocks in the four Simulink models (st5dof, dt7dof aligning moment, both friction models), saves each in its own release, and reruns the comparisons and the friction tests.
+Meaning: the Mz blocks take |slip| and multiply the result by sign(slip) (ISO, D105); the friction estimator's Xi blocks take |slip| and the estimator gets sign(slip)*Mz, as the MATLAB estimators do.
+Affects: W067, B007.
+Applied 9:41 PM to 8 models, not 4: the scan found the same aligning-moment block in the dt7dof path-following, full-control and steering-control models, and Claude fixed them the same way, so the library has one sign rule (reported to Sean 9:46 PM).
+
+## D107 · 2026-12-08 9:45 PM ET · Sean Brennan  ← Q115 (A)
+Q115 (A) "New branch after merge": Claude waits until Sean merges `claude/2026-12-08-renames`, then commits the W066/W067 work (8 fixed Simulink models, 2 wrappers with tests, 2 comparison scripts, the review doc, 2 images) on a new `claude/` branch from `main`. The rename release stays on its own.
+Affects: W066, W067.
+
+## D108 · 2026-12-08 11:57 PM ET · Sean Brennan  ← Q116 (C)
+Q116 (C) "All in Medium": the seven items of the two demo threads (W069 MATLAB = Simulink demo for every model; W074 THINK on the ladder's course and look; W071 runner, W072 drawings, W073 animation engine; W070 animated ladder demo; W075 side-by-side model doc) go to Medium, after W066, W010, W056, W045, W031; the current order is kept.
+Affects: W069–W075.
+
+## D109 · 2026-12-08 11:57 PM ET · Sean Brennan  ← Q117 (other)
+Q117 (when to hold the W074 THINK on the ladder's course and how each model is drawn): "After developing a comparison of tire models (another script_demo item we need to discuss tonight)".
+Meaning: the W074 THINK waits for a new menu demo comparing tire models; that demo is discussed with Sean tonight and gets its W-ID then.
+Affects: W074, W070.
+
+## D110 · 2026-12-09 12:57 AM ET · Sean Brennan  ← Q121 A
+Q121 (the DebugTools input checks made the old ode-style st5dof/dt7dof model functions 2–2.5× slower): "A Env flag (Recommended)": the 26 functions read MATLABFLAG_VD_FLAG_CHECK_INPUTS and MATLABFLAG_VD_FLAG_DO_DEBUG, as the IVSG template does; checks stay on by default, and a long run can switch them off.
+Measured after: dt7dof open-loop comparison 15.9 s with checks, 3.0 s with both flags '0' (5.9 s before W007); st5dof 8.2 s and 1.8 s (3.9 s before).
+Affects: W007 (done), the files in `Functions/st5dof_MATLAB` and `Functions/dt7dof_MATLAB`.
+
+## D111 · 2026-12-09 1:32 AM ET · Sean Brennan  ← Q122 C
+Q122 (which Magic Formula version the load stage follows): "C Both (Recommended)": two load stages, first the Pacejka '94 form (racer.nl), then the MF-Tyre 5.2/6.x form (TNO presentation).
+Affects: W077.
+Correction (Claude, 1:37 AM, after reading Sean's saved copy): the racer.nl page calls its coefficient set (a0–a17, b0–b13, c0–c17) the 1989 version, "Pacejka89", not '94. The question had labelled option A '94 from memory. The page also gives MF 5.2 source code. The decision stands as meant: first the racer.nl coefficient form, then MF 5.2/6.x.
+
+## D112 · 2026-12-09 1:32 AM ET · Sean Brennan  ← Q123 B
+Q123 (how the aligning-moment panel is scaled): "B Mz/(Fz x patch)": the panel shows Mz/(Fz × contact-patch length), unit-free like the force panels.
+Affects: W076 (`fcn_VD_plotTireCurves` and its test).
+
+## D113 · 2026-12-09 1:32 AM ET · Sean Brennan  ← Q124 A
+Q124 (how Claude reads Sean's two Magic Formula references): "A Sean saves them": Sean saves the TNO PDF and the racer.nl page into `Project_VDClass\scratch\W077_refs\`, and Claude reads them there.
+Affects: W077 (its load stages wait for the files).

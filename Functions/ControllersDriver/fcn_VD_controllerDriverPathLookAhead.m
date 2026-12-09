@@ -1,5 +1,5 @@
-function [steeringAngle, lateralOffset, lookAheadPoint, headingError] = fcn_VD_steeringLookAheadController(vehicleState, referencePath, controllerParameters, options)
-%% fcn_VD_steeringLookAheadController
+function [steeringAngle, lateralOffset, lookAheadPoint, headingError] = fcn_VD_controllerDriverPathLookAhead(vehicleState, referencePath, controllerParameters, options)
+%% fcn_VD_controllerDriverPathLookAhead
 % A driver steering controller: it looks a fixed distance ahead of the
 % vehicle's CG along its heading, measures how far that look-ahead point is
 % to the side of the reference path, and steers back toward the path in
@@ -30,7 +30,7 @@ function [steeringAngle, lateralOffset, lookAheadPoint, headingError] = fcn_VD_s
 % FORMAT:
 %
 %      [steeringAngle, lateralOffset, lookAheadPoint, headingError] = ...
-%          fcn_VD_steeringLookAheadController(vehicleState, referencePath, ...
+%          fcn_VD_controllerDriverPathLookAhead(vehicleState, referencePath, ...
 %          controllerParameters, (FigNum=...))
 %
 % INPUTS:
@@ -78,7 +78,7 @@ function [steeringAngle, lateralOffset, lookAheadPoint, headingError] = fcn_VD_s
 %
 % EXAMPLES:
 %
-%     See the script: script_test_fcn_VD_steeringLookAheadController
+%     See the script: script_test_fcn_VD_controllerDriverPathLookAhead
 %     for a full test suite.
 %
 % This function was written on 2026_12_02 by S. Brennan, drafted with Claude
@@ -107,6 +107,10 @@ function [steeringAngle, lateralOffset, lookAheadPoint, headingError] = fcn_VD_s
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_steeringLookAheadController
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerDriverPathLookAhead
+%   % * Renamed from fcn_VD_steeringLookAheadController and moved from Functions/Controllers to Functions/ControllersDriver (W064, D087, D102)
 
 % TO-DO:
 %
@@ -144,10 +148,10 @@ if flag_check_inputs
 	fcn_INTERNAL_requireFields(vehicleState, {'X','Y','Phi'}, 'vehicleState');
 	fcn_INTERNAL_requireFields(controllerParameters, {'LookAheadDistance','SteeringGain','MaxSteeringAngle'}, 'controllerParameters');
 	if controllerParameters.LookAheadDistance < 0
-		error('fcn_VD_steeringLookAheadController:badLookAhead', 'LookAheadDistance must be >= 0.');
+		error('fcn_VD_controllerDriverPathLookAhead:badLookAhead', 'LookAheadDistance must be >= 0.');
 	end
 	if controllerParameters.MaxSteeringAngle <= 0
-		error('fcn_VD_steeringLookAheadController:badLimit', 'MaxSteeringAngle must be > 0.');
+		error('fcn_VD_controllerDriverPathLookAhead:badLimit', 'MaxSteeringAngle must be > 0.');
 	end
 end
 
@@ -214,7 +218,7 @@ function fcn_INTERNAL_requireFields(inputStruct, fieldList, inputName)
 % Stops with a clear message if a required field is missing.
 isMissing = ~isfield(inputStruct, fieldList);
 if any(isMissing)
-	error('fcn_VD_steeringLookAheadController:missingField', ...
+	error('fcn_VD_controllerDriverPathLookAhead:missingField', ...
 		'%s is missing field(s): %s', inputName, strjoin(fieldList(isMissing), ', '));
 end
 end % Ends fcn_INTERNAL_requireFields

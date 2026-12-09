@@ -1,0 +1,212 @@
+% script_test_fcn_VD_st5dofSimulink.m
+% tests fcn_VD_st5dofSimulink.m
+
+% REVISION HISTORY:
+%
+% As: script_test_fcn_VD_st5dofSimulink
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofSimulink
+%   % * First write (W066). The model's settings are those of
+%   %   script_test_mdl_VD_st5dofModel.
+
+% TO-DO:
+%
+% 2026_12_08 by Sean Brennan, sbrennan@psu.edu
+% - (fill in items here)
+
+
+%% Set up the workspace
+close all
+
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1
+
+close all;
+fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
+
+%% DEMO case: one sine steer at 25 m/s, plotted
+figNum = 10001;
+titleString = sprintf('DEMO case: one sine steer at 25 m/s');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+modelVariables = fcn_INTERNAL_sineSteerVariables();
+totalTime = 1.5*modelVariables.Period;
+simulinkResults = fcn_VD_st5dofSimulink(modelVariables, totalTime, FigNum=figNum);
+
+% One row per time step, 0 to totalTime
+N_timeSteps = round(totalTime/modelVariables.deltaT) + 1;
+assert(isequal(size(simulinkResults.Time), [N_timeSteps 1]));
+assert(isequal(size(simulinkResults.States), [N_timeSteps 7]));
+assert(isequal(size(simulinkResults.Pose), [N_timeSteps 3]));
+assert(abs(simulinkResults.Time(end) - totalTime) < 1E-9);
+
+% The car starts at the given speed and moves forward and to the left
+assert(abs(simulinkResults.States(1,1) - modelVariables.initial.longitudinalSpeed) < 1E-12);
+assert(simulinkResults.Pose(end,1) > 100);
+assert(simulinkResults.Pose(end,2) > 0);
+
+% Make sure plot opened up
+assert(isequal(get(gcf,'Number'),figNum));
+
+
+%% Test cases start here. These are very simple, usually trivial
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  _______ ______  _____ _______ _____
+% |__   __|  ____|/ ____|__   __/ ____|
+%    | |  | |__  | (___    | | | (___
+%    | |  |  __|  \___ \   | |  \___ \
+%    | |  | |____ ____) |  | |  ____) |
+%    |_|  |______|_____/   |_| |_____/
+%
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
+
+%% TEST case: no steering, no torque: the car rolls straight on
+figNum = 20001;
+titleString = sprintf('TEST case: no steering, no torque: straight line');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+modelVariables = fcn_INTERNAL_sineSteerVariables();
+modelVariables.steering_amplitude = 0;
+modelVariables.wheel_torque = [0, 0];
+simulinkResults = fcn_VD_st5dofSimulink(modelVariables, 2, FigNum=[]);
+assert(max(abs(simulinkResults.Pose(:,2))) < 1E-9);  % no sideways motion
+assert(max(abs(simulinkResults.States(:,2))) < 1E-9); % no lateral velocity
+
+%% TEST case: the model uses the solver and time step of the comparisons
+figNum = 20002;
+titleString = sprintf('TEST case: ode4 at the given time step');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+modelVariables = fcn_INTERNAL_sineSteerVariables();
+modelVariables.deltaT = 0.02;
+simulinkResults = fcn_VD_st5dofSimulink(modelVariables, 1, FigNum=[]);
+assert(max(abs(diff(simulinkResults.Time) - 0.02)) < 1E-12);
+load_system('mdl_VD_st5dofModel');
+solverUsed = get_param('mdl_VD_st5dofModel','Solver');
+close_system('mdl_VD_st5dofModel', 0);
+assert(strcmp(solverUsed, fcn_VD_getTestTolerances('SimulinkSolver')));
+
+
+%% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8
+
+close all;
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+
+%% Basic fast mode - FigNum=-1, same answer as normal mode
+figNum = 80002;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+modelVariables = fcn_INTERNAL_sineSteerVariables();
+resultsNormal = fcn_VD_st5dofSimulink(modelVariables, 1, FigNum=[]);
+resultsFast   = fcn_VD_st5dofSimulink(modelVariables, 1, FigNum=-1);
+assert(isequal(resultsNormal.States, resultsFast.States));
+assert(isempty(findobj('Number',figNum)));
+
+
+%% BUG cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ____  _    _  _____
+% |  _ \| |  | |/ ____|
+% | |_) | |  | | |  __    ___ __ _ ___  ___  ___
+% |  _ <| |  | | | |_ |  / __/ _` / __|/ _ \/ __|
+% | |_) | |__| | |__| | | (_| (_| \__ \  __/\__ \
+% |____/ \____/ \_____|  \___\__,_|___/\___||___/
+%
+% See: http://patorjk.com/software/taag/#p=display&v=0&f=Big&t=BUG%20cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% All bug case figures start with the number 9
+
+% close all;
+
+%% BUG
+
+%% Fail conditions
+if 1==0
+	% A missing variable errors (instead of being read from the base
+	% workspace)
+	modelVariables = fcn_INTERNAL_sineSteerVariables();
+	modelVariables = rmfield(modelVariables, 'vehicle');
+	fcn_VD_st5dofSimulink(modelVariables, 1);
+end
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_sineSteerVariables
+function modelVariables = fcn_INTERNAL_sineSteerVariables()
+% The settings of script_test_mdl_VD_st5dofModel: a 1600 kg car at 25 m/s,
+% one period (3 s) of 2-degree sine steering
+vehicle.m   = 1600; % mass (kg)
+vehicle.Izz = 2500; % mass moment of inertia (kg m^2)
+vehicle.Iw  = 1.2;  % mass moment of inertia of a wheel (kg m^2)
+vehicle.Re  = 0.32; % effective radius of a wheel (m)
+vehicle.a   = 1.3;  % length from front axle to CG (m)
+vehicle.L   = 2.6;  % wheelbase (m)
+vehicle.b   = 1.3;  % length from rear axle to CG (m)
+vehicle.d   = 1.5;  % track width (m)
+vehicle.h_cg = 0.42; % height of the cg (m)
+vehicle.Ca  = 2*[95000; 110000]; % wheel cornering stiffnesses
+vehicle.Cx  = 2*[65000; 65000];  % longitudinal stiffnesses
+vehicle.contact_patch_length = 0.15; % m
+
+initial.longitudinalSpeed = 25; % m/s
+initial.wheelSpeeds = initial.longitudinalSpeed*ones(1,2)/vehicle.Re; % rad/s
+initial.east    = 0;
+initial.north   = 0;
+initial.heading = 0; % rad
+
+modelVariables = struct;
+modelVariables.vehicle = vehicle;
+modelVariables.initial = initial;
+modelVariables.road_properties = struct('grade', 0, 'bank_angle', 0);
+modelVariables.friction_coefficient = [0.9, 0.9];
+modelVariables.vdParam = struct('longitudinalTransfer', 1);
+modelVariables.steering_amplitude = 2*pi/180; % rad
+modelVariables.Period = 3; % s
+modelVariables.wheel_torque = [0, 3]; % N-m
+modelVariables.deltaT = 0.01; % s
+end % Ends fcn_INTERNAL_sineSteerVariables
