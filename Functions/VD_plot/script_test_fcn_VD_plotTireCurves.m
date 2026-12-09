@@ -14,8 +14,8 @@
 %   % * First write (W076)
 %   % * Moment panel as Mz/(Fz x patch length); field MzOverFzPatch
 %   %   (D112); a check that it is free of units
-%   % * contact_patch_length is now the half length a (B008, Q125 A);
-%   %   checks of the brush trail (L/6) and peak (0.1055 mu Fz a)
+%   % * Checks of the brush trail (L/6) and peak (0.1055 mu Fz a), with
+%   %   a half the patch length, after the B008 fix (D119)
 %   % * The saturated linear tire added as a third curve (W083)
 
 % TO-DO:
@@ -79,7 +79,7 @@ assert(max(abs(brushCurve.FyOverFz(smallSlip)./linearCurve.FyOverFz(smallSlip) -
 assert(max(abs(brushCurve.MzOverFzPatch(smallSlip)./linearCurve.MzOverFzPatch(smallSlip) - 1)) < 0.03);
 % 3a. The moment panel is free of units (D112): near zero slip its slope
 % is the cornering coefficient times trail/(patch length). Brush theory's
-% trail is a/3 with a the half length (B008, Q125 A), so trail/(patch
+% trail is a/3 with a the half length (B008, D119), so trail/(patch
 % length) = 1/6, whatever the tire size
 momentSlope = brushCurve.MzOverFzPatch(smallSlip)./tan(brushCurve.SlipAngle(smallSlip));
 assert(max(abs(momentSlope/(curveInfo.CorneringCoefficient/6) - 1)) < 0.03);
@@ -308,14 +308,15 @@ end
 
 % Linear: the st2dof function for Fy; Fx = Cx*kappa; Mz = -trail*Fy, with
 % the brush model's trail at zero slip (its moment over its force as the
-% slip angle goes to zero): a/3, with a = contact_patch_length, half the
-% patch's full length (Xi1 in fcn_VD_st5dofAligningMomentsBrush; B008)
+% slip angle goes to zero): a/3, with a half the patch's full length
+% contact_patch_length (Xi1 in fcn_VD_st5dofAligningMomentsBrush; B008)
 linearFy = zeros(numberOfAngles,1);
 for ith_angle = 1:numberOfAngles
 	axleForces = fcn_VD_st2dofTireForcesLinear(slipAngles(ith_angle)*[1 1], vehicleParameters, -1);
 	linearFy(ith_angle) = axleForces(1);
 end
-halfPatchLength = vehicleBrush.contact_patch_length(1);
+patchLength = vehicleBrush.contact_patch_length(1);   % the full length
+halfPatchLength = patchLength/2;                       % brush theory's a
 trailAtZeroSlip = halfPatchLength/3;
 linearMz = -trailAtZeroSlip*linearFy;
 linearFx = vehicleBrush.Cx(1)*kappa;
@@ -331,7 +332,6 @@ linearMz(abs(linearFy) > 1.6*frictionCoefficient*frontLoad) = NaN;
 saturatedFx = fcn_VD_tireSaturatedLinear(kappa, vehicleBrush.Cx(1), frictionCoefficient*frontLoad);
 
 % The moment is divided by the load and by the patch's full length (D112)
-patchLength = 2*halfPatchLength;
 tireCurves = struct('Name', {}, 'SlipAngle', {}, 'FyOverFz', {}, 'MzOverFzPatch', {}, 'SlipPercent', {}, 'FxOverFz', {}, 'LineStyle', {});
 tireCurves(1).Name = 'Linear (st2dof; Fx and trail from the brush stiffnesses)';
 tireCurves(1).SlipAngle = slipAngles;

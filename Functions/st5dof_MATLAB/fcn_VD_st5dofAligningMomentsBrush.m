@@ -17,7 +17,10 @@ function aligning_moment = fcn_VD_st5dofAligningMomentsBrush(slip_angle,...
 %   normal_force: A 2x1 vector of normal forces.
 %   [Front; Rear]
 %   friction_coefficient: A 2x1 vector of friction coefficients.
-%   vehicle: MATLAB structure containing vehicle properties.
+%   vehicle: MATLAB structure containing vehicle properties. Fields used:
+%   Ca (cornering stiffness, N/rad), friction_ratio, and
+%   contact_patch_length: the contact patch's FULL length, m (one value,
+%   or one per axle).
 %
 % OUTPUTS:
 %
@@ -56,6 +59,9 @@ function aligning_moment = fcn_VD_st5dofAligningMomentsBrush(slip_angle,...
 %   % * Input checks can be switched off with the environment
 %   %   flags MATLABFLAG_VD_FLAG_CHECK_INPUTS and ..._DO_DEBUG, as in
 %   %   the IVSG template (Q121)
+%   % * Fixed B008 (D119): vehicle.contact_patch_length is the patch's
+%   %   FULL length; the brush formula's a is half of it. The moment
+%   %   halves for every vehicle (it was twice brush theory's).
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -114,11 +120,16 @@ end
 % given the slip angle's sign (B001: the squared and 4th-power terms
 % dropped the sign, so negative slip gave a moment about 3x too large).
 tanAbsSlip = tan(abs(slip_angle));
+% The brush formula is written with a, HALF the contact patch's length
+% (the patch runs from -a to +a about its center). The vehicle structure
+% holds the patch's full length, as its name says, so it is halved here
+% (B008, D119). The trail at zero slip is then a/3, a sixth of the patch.
+halfPatchLength = vehicle.contact_patch_length(:)/2;
 % equation 13a, 13b on pg 9
-Xi1 = (vehicle.contact_patch_length(:).*vehicle.Ca.*tanAbsSlip)/3;
-Xi2 = ((2-vehicle.friction_ratio)*vehicle.contact_patch_length(:).*(vehicle.Ca.^2).*(tanAbsSlip.^2))/3;
-Xi3 = ((1-2*vehicle.friction_ratio/3)*vehicle.contact_patch_length(:).*(vehicle.Ca.^3).*(tanAbsSlip.^3))/3;
-Xi4 = ((4/27-vehicle.friction_ratio/9)*vehicle.contact_patch_length(:).*(vehicle.Ca.^4).*(tanAbsSlip.^4))/3;
+Xi1 = (halfPatchLength.*vehicle.Ca.*tanAbsSlip)/3;
+Xi2 = ((2-vehicle.friction_ratio)*halfPatchLength.*(vehicle.Ca.^2).*(tanAbsSlip.^2))/3;
+Xi3 = ((1-2*vehicle.friction_ratio/3)*halfPatchLength.*(vehicle.Ca.^3).*(tanAbsSlip.^3))/3;
+Xi4 = ((4/27-vehicle.friction_ratio/9)*halfPatchLength.*(vehicle.Ca.^4).*(tanAbsSlip.^4))/3;
 % equation 12 on pg 9
 aligning_moment = sign(slip_angle).*(Xi1-...
                   Xi2./(friction_coefficient.*normal_force)+...

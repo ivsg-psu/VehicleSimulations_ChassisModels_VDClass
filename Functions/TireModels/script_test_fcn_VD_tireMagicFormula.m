@@ -13,8 +13,8 @@
 % 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_tireMagicFormula
 %   % * First write (W077)
-%   % * contact_patch_length is now the half length a (B008, Q125 A):
-%   %   the moment panel divides by twice it
+%   % * The brush moment's trail is a/3 with a half the patch length
+%   %   (B008 fix, D119)
 
 % TO-DO:
 %
@@ -310,8 +310,8 @@ load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParam
 vehicleBrush = fcn_VD_brushModelParameters(vehicleParameters, FigNum=-1);
 axleLoads = vehicleBrush.m*9.81*[vehicleBrush.b; vehicleBrush.a]/vehicleBrush.L;   % [front; rear], N
 frontLoad = axleLoads(1);
-halfPatchLength = vehicleBrush.contact_patch_length(1);   % the field is the half length a (B008)
-patchLength = 2*halfPatchLength;                          % the full length, for the moment panel (D112)
+patchLength = vehicleBrush.contact_patch_length(1);   % the full length, for the moment panel (D112)
+halfPatchLength = patchLength/2;                       % brush theory's a (B008)
 mu = frictionCoefficient*[1; 1];
 
 % The sweeps (as in script_test_fcn_VD_plotTireCurves)

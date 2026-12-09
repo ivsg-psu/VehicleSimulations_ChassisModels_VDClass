@@ -5,8 +5,8 @@
 ## Review now
 - **(Claude to user, 2026-12-09 10:10 AM)** New since your read:
   - section 2.1, the saturated linear tire (W083), now the third curve on the template plot;
-  - B008 fixed as you chose (Q125 A), so the brush moment and its trail halved (section 3 item 2);
-  - section 6.1 says in words where the trail a/3 comes from. The diagram, and the patch-length estimate compared with published data, are W085.
+  - B008 fixed the way you meant it (D119, 10:26 AM, replacing D115): `contact_patch_length` is the patch's full length everywhere, and the brush moment code (4 MATLAB functions, 13 Simulink blocks) halves it itself (section 3 item 2);
+  - section 6.1: the diagram of where the trail a/3 comes from, and why it shrinks as the patch slides. The patch-length estimate compared with published data is still W085.
 
   The demo-facing summary is now its own file, `Documents/Documentation_VDClass_DemoExplanation_TireCurves.md` (D114).
 
@@ -17,7 +17,7 @@ Purpose (Sean, 2026-12-09 12:06 AM): "we really haven't compared the different t
 | Tire model | Code | On the template plot | Notes |
 |---|---|---|---|
 | Linear | `fcn_VD_st2dofTireForcesLinear` (lateral only) | yes | Fx and trail taken from the brush stiffnesses. Not yet in `Functions/TireModels/` (W084) |
-| Brush (Svendenius) | `fcn_VD_st5dofTireForcesBrush`, `fcn_VD_st5dofAligningMomentsBrush` (and the dt7dof copies) | yes | Mz sign fixed (B001, B007); moment halved for builder-made vehicles (B008, D115). Not yet in `Functions/TireModels/` (W084) |
+| Brush (Svendenius) | `fcn_VD_st5dofTireForcesBrush`, `fcn_VD_st5dofAligningMomentsBrush` (and the dt7dof copies) | yes | Mz sign fixed (B001, B007); moment halved, the code now uses a = L/2 (B008, D119). Not yet in `Functions/TireModels/` (W084) |
 | Saturated linear | `Functions/TireModels/fcn_VD_tireSaturatedLinear.m` | yes (section 2.1) | linear up to the full-skid force; Mz = trail × force (D116) |
 | Magic Formula, stages 0–3 | `Functions/TireModels/fcn_VD_tireMagicFormula.m` (`Stage=0..3`) | yes (its own figure, section 4.1) | matched to the brush slope and peak |
 | Magic Formula, load stages | `fcn_VD_tireMagicFormulaCoefficients1989`, `fcn_VD_tireMagicFormulaCoefficientsMF52` | yes (section 5.1) | Fx and Fy; MF 5.2 Mz not yet; a full published set needed |
@@ -44,7 +44,7 @@ Purpose (Sean, 2026-12-09 12:06 AM): "we really haven't compared the different t
 
 ![The template plot with three tire models, Prius front axle, friction 1.0: lateral force over load against slip angle (left), longitudinal force over load against percent slip, braking left and traction right (middle), aligning moment over load times patch length against slip angle (right). The dashed linear model, the solid brush model and the dotted saturated linear model share their slopes at zero slip; the brush model bends over to the friction line, the saturated linear model meets it in a corner, and its moment stays at its largest value while the brush moment falls back to zero.](../Images/W076_tireCurves.png)
 
-The curves are the Prius front axle at its static load (8173 N), friction 1.0, from the models' own functions (DEMO case 10001 of the test script; regenerate with `script_test_fcn_VD_plotTireCurves`). The parameters come from `fcn_VD_brushModelParameters`: cornering coefficient 10.20 per rad (the Prius file's `TireFrontCorneringCoefficient`), and contact patch length from the sidewall markings (full length 0.0868 m; the field `contact_patch_length` holds half of it, a = 0.0434 m, D115).
+The curves are the Prius front axle at its static load (8173 N), friction 1.0, from the models' own functions (DEMO case 10001 of the test script; regenerate with `script_test_fcn_VD_plotTireCurves`). The parameters come from `fcn_VD_brushModelParameters`: cornering coefficient 10.20 per rad (the Prius file's `TireFrontCorneringCoefficient`), and contact patch length from the sidewall markings (`contact_patch_length`, the full length L = 0.0868 m; the brush formula uses half of it, a = 0.0434 m, D119).
 
 ### 2.1 The saturated linear tire (W083, D116)
 
@@ -64,7 +64,7 @@ What the plot shows:
 ## 3. What the plot already shows about the current models (to check)
 
 1. **The brush longitudinal stiffness is high:** Fx saturates by about 10 % slip. It comes from Cx = Cα × (patch width / patch length) (D051, D054), an estimate. A Magic Formula fit to a published tire (section 5) would give a measured value to compare with.
-2. **Fixed 2026-12-09 10:10 AM (B008, D115 ← Q125 A): the builder now puts the half length a into `contact_patch_length`**, so builder-made vehicles get brush theory's trail, L/6 = 0.0145 m, and peak, 0.053 on this panel (plot test cases 3a and 3b check both). Simulink and the hand-built test vehicles (0.15 m) are unchanged. As found, before the fix: **the brush moment was twice brush theory's for builder-made vehicles.** The trail at zero slip is patch length / 3 (0.0289 m here, with a full patch length of 0.0868 m), and the moment panel peaks at 0.105. Brush theory with a the **half** length gives a trail of a/3 and a peak Mz of 0.1055·μ·Fz·a (Mz = μ Fz a z(1 − z)³, largest at z = 1/4). The code's numbers match that theory exactly, with the field `contact_patch_length` used as a. So the moment code reads the field as the half length, while `fcn_VD_tireGeometryFromSidewall` puts the full length in it. With the full length, theory gives a trail of 0.0145 m and a peak of 0.053 on this panel. Fy and Fx do not use the length. The friction estimators invert the same formula, so their estimate is unaffected, and Mz does not feed back into the motion. The linear and saturated linear curves use the same trail, so all three agree at zero slip.
+2. **Fixed 2026-12-09 10:35 AM (B008, D119): `contact_patch_length` means the patch's full length L everywhere, as its name says, and the brush moment code halves it itself** (a = L/2, in `fcn_VD_st5dofAligningMomentsBrush`, `fcn_VD_dt7dofAligningMomentsBrush`, both `...EstimateFrictionCoefficient` functions, and the 13 `tp0` blocks of the 8 Simulink models). Every vehicle now gets brush theory's trail, L/6 = 0.0145 m here, and peak, 0.053 on this panel (plot test cases 3a and 3b check both); the hand-built test vehicles' 0.15 m now means a full length, so their moment halved too. (A first fix at 10:10 AM, D115, made the builder store the half length instead; Sean, 10:26 AM: "In normal English, the word length means total length, not half length [...] It's the functions expectations and wording that are weird and seemingly wrong", so it was replaced.) As found, before the fix: **the brush moment was twice brush theory's for builder-made vehicles.** The trail at zero slip is patch length / 3 (0.0289 m here, with a full patch length of 0.0868 m), and the moment panel peaks at 0.105. Brush theory with a the **half** length gives a trail of a/3 and a peak Mz of 0.1055·μ·Fz·a (Mz = μ Fz a z(1 − z)³, largest at z = 1/4). The code's numbers match that theory exactly, with the field `contact_patch_length` used as a. So the moment code reads the field as the half length, while `fcn_VD_tireGeometryFromSidewall` puts the full length in it. With the full length, theory gives a trail of 0.0145 m and a peak of 0.053 on this panel. Fy and Fx do not use the length. The friction estimators invert the same formula, so their estimate is unaffected, and Mz does not feed back into the motion. The linear and saturated linear curves use the same trail, so all three agree at zero slip.
 3. **The vehicle models clip κ at ±1** (`fcn_VD_st5dofWheelSlips`, lines 114–115). In traction that is 50 % on this plot's scale, so the models never reach the right half of the longitudinal panel. That is fine for braking; whether traction needs more is a question for later.
 
 ## 4. The Magic Formula, in stages (from Lesson 26)
@@ -161,16 +161,20 @@ Both functions return B, C, D, E, Sh, Sv for a given normal force, to pass to `f
 
 - Everything uses the Prius (`Data/vehicleParameters_2013ToyotaPriusFour.mat`), as the rest of the repo does (Sean 12:19 AM).
 - **Not in the parameter file yet:** pneumatic trail and the kingpin geometry (kingpin inclination, caster, scrub radius). Sean: "I don't think these specific parameters are even contained in the parameter definitions. which suggests that we want to eventually add these and put that in [...] the parameter entry code elsewhere in this same repo. But we can use some reasonable approximations to start." For now:
-  - the trail comes from the brush model: a/3, with a half the patch length, so L/6 (section 6.1; B008, D115);
+  - the trail comes from the brush model: a/3, with a half the patch length, so L/6 (section 6.1; B008, D119);
   - the kingpin geometry is not needed for the tire's own Mz. It matters for the steering moment, later.
 
   Adding them is W078.
 
-### 6.1 Where the trail a/3 comes from (W085 will add a diagram)
+### 6.1 Where the trail a/3 comes from
 
-Sean (10:06 AM): "the assumption about the trail used to calculate the aligning moment [...] it comes from the brush model as patch length divided by 3 [...] a diagram of that meaning would be very helpful."
+Sean (10:06 AM): "the assumption about the trail used to calculate the aligning moment [...] it comes from the brush model as patch length divided by 3 [...] a diagram of that meaning would be very helpful." And (10:28 AM): "codes are often shared and developed without clear documentation or diagrams. And unless we add diagrams and explanation to our own work, we're just continuing the same problem forward."
 
-In words, until the diagram is drawn:
+![The contact patch seen from the side of the force distribution, leading edge on the right. Left: at a slip angle near zero, the sideways force along the patch is a triangle, zero at the leading edge and largest at the trailing edge; its resultant acts a/3 behind the patch center, so the trail is a/3 = L/6, with L the full patch length and a = L/2. Right: at half of full sliding, the rear half of the patch slides and its force is capped by friction times the local pressure (a parabola); the resultant moves forward, and the trail shrinks to 0.07 a.](../Images/W085_brushTrailDiagram.png)
+
+The diagram is computed, not sketched: the brush model's force per unit length, with a parabolic pressure, in units where a = 1 and μFz = 1 (Claude's scratch script `claudeRun_W085_diagram.m`; to move into a repo plot function if the figure is kept, W085). Its right panel agrees with the moment formula the code uses: at half of full sliding, Mz/(Fy·a) = θ(1 − θ)³/(3θ − 3θ² + θ³) = 0.0625/0.875 = 0.071.
+
+In words:
 1. **The patch.** Call the patch's full length L, and a = L/2 its half length, measured from the patch's center. The leading edge is at +a, the trailing edge at −a.
 2. **The deflection.** In the brush model, each bristle (a bit of tread) touches the road at the leading edge with no sideways deflection. With the wheel at slip angle α, the wheel carries the bristle's base sideways while its tip stays put on the road. So the deflection grows in a straight line along the patch, from zero at the leading edge to its largest value, 2a·tan α, at the trailing edge.
 3. **The force.** Each bristle pushes with a force in proportion to its deflection. So at small slip, before any bristle slides, the sideways force along the patch is a triangle: zero at the front, largest at the back.
@@ -178,7 +182,7 @@ In words, until the diagram is drawn:
 5. **The moment.** The force acting behind the center turns the wheel back toward straight ahead: Mz = t × Fy, the self-aligning moment.
 6. **Sliding.** As the slip grows, the bristles at the back reach the friction limit and slide first. The triangle's tall end is cut off, the centroid moves forward, and the trail shrinks. That is why the brush moment peaks (at 0.1055 μ Fz a) and falls to zero at full sliding.
 
-**Why the confusion arose (B008):** the code's formula is written with a, the half length, as brush theory papers write it. But the field holding it was named `contact_patch_length`, and the builder filled it with the full length L. That doubled the trail and the moment. The field still has that name (renaming it is a change to every caller; it could join W084).
+**Why the confusion arose (B008):** the code's formula is written with a, the half length, as brush theory papers write it, but it read a straight from a field named `contact_patch_length`, which the builder filled, rightly, with the full length L. That doubled the trail and the moment. Now the field means what its name says, the full length, everywhere, and the four brush functions and the Simulink blocks halve it themselves, each with a comment saying why (D119).
 
 **The patch-length estimate (W085, to check):** `fcn_VD_tireGeometryFromSidewall` estimates the patch area as load / inflation pressure, and the length as area / tread width. Sean expects this rough estimate to overpredict the length slightly, which would make the trail, and so the aligning moment, slightly too high. Claude's reading, to be checked against published patch measurements in W085:
 - the direction agrees: trail and moment both scale with a, so a long estimate gives a large moment;
@@ -192,8 +196,9 @@ In words, until the diagram is drawn:
 - (none open)
 
 ## Change log
+- 2026-12-09 10:35 AM (Claude): **B008 fixed again, the intended way (D119, replacing D115).** Sean, 10:26 AM: "The intended correction was to allow the user to actually enter the patch length as the total length of the contact patch. As the name implies. And have the brush moment code divided by 2. Not change the definition of length throughout the entire code set to meet the expectations of one minor function." That is option B of Q125 as written below; the 10:10 AM fix had applied option A. Now: the builder stores the full length again; 4 MATLAB functions and 13 Simulink `tp0` blocks (8 models, each saved back in its own release; originals backed up) use half of it. Tests: 21 MATLAB and MATLAB-vs-Simulink scripts PASS, and the 5 Simulink model tests PASS when run in the base workspace. Section 6.1 has its diagram.
 - 2026-12-09 10:10 AM (Claude):
-  - **Q125 → A (D115), answered by Sean 10:07 AM:** "Q125 (A) - the writeup on this, as just requested by Sean, is to clarify this question further and document the results. For now, let's use (A)." The question as written here: "The brush moment reads `contact_patch_length` as the half length, while the parameter builder fills it with the full length (section 3 item 2, B008). Which fix? A: the builder passes half the length (the field is documented as the half length a). One line in `fcn_VD_brushModelParameters`; Mz halves for builder-made vehicles; Simulink unchanged. B: the moment formula and the estimators use length/2: 4 MATLAB functions and 4 Simulink subsystems change, and the hand-built test vehicles' Mz halves. C: keep both as they are and document the factor." Applied; 14 affected test scripts PASS.
+  - **Q125 → A (D115), answered by Sean 10:07 AM:** "Q125 (A) - the writeup on this, as just requested by Sean, is to clarify this question further and document the results. For now, let's use (A)." The question as written here: "The brush moment reads `contact_patch_length` as the half length, while the parameter builder fills it with the full length (section 3 item 2, B008). Which fix? A: the builder passes half the length (the field is documented as the half length a). One line in `fcn_VD_brushModelParameters`; Mz halves for builder-made vehicles; Simulink unchanged. B: the moment formula and the estimators use length/2: 4 MATLAB functions and 4 Simulink subsystems change, and the hand-built test vehicles' Mz halves. C: keep both as they are and document the factor." Applied as option A; replaced at 10:35 AM by D119 (above).
   - section 2.1, the saturated linear tire (W083); the template plot redrawn with three models (image renamed `W076_tireCurves.png`); section 6.1, the trail in words; the Magic Formula stages figure redrawn (its moment panel halved with B008).
 - 2026-12-09, between 1:42 and 2:02 AM (Claude; the clock was read only at 2:02):
   - the two load stages coded (section 5.1); tests PASS;

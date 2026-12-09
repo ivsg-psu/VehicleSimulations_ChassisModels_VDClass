@@ -28,6 +28,11 @@
 % - In script_test_fcn_VD_dt7dofAligningMomentsBrush
 %   % * TEST case 20006: a vehicle made by fcn_VD_brushModelParameters,
 %   %   one patch length per wheel (B006)
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofAligningMomentsBrush
+%   % * B008 (D119): contact_patch_length is the full length and the
+%   %   formula uses half of it; expected values by hand halved
 
 % TO-DO:
 %
@@ -72,7 +77,8 @@ assert(isequal(size(aligningMoment), [4 1]));
 
 % Check variable values: positive slip angle, positive moment (it turns
 % the wheel back toward its direction of travel), below the linear value
-linearMoment = vehicle.contact_patch_length*vehicle.Ca*tan(slipAngles)/3;
+% (the trail at zero slip is a/3, a = contact_patch_length/2: B008, D119)
+linearMoment = (vehicle.contact_patch_length/2)*vehicle.Ca*tan(slipAngles)/3;
 assert(all(aligningMoment > 0));
 assert(all(aligningMoment < linearMoment));
 
@@ -96,7 +102,7 @@ assert(all(aligningMoment < linearMoment));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-%% TEST case: no slip, no moment; tiny slip: the linear value l*Ca*alpha/3
+%% TEST case: no slip, no moment; tiny slip: the linear value (l/2)*Ca*alpha/3
 figNum = 20001;
 titleString = sprintf('TEST case: no slip and linear range');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
@@ -105,7 +111,7 @@ vehicle = struct('Ca', 60000, 'contact_patch_length', 0.15, 'friction_ratio', 1)
 assert(isequal(fcn_VD_dt7dofAligningMomentsBrush(zeros(4,1), 4000*ones(4,1), 0.9*ones(4,1), vehicle), zeros(4,1)));
 smallSlip = 1E-5;
 aligningMoment = fcn_VD_dt7dofAligningMomentsBrush(smallSlip*ones(4,1), 4000*ones(4,1), 0.9*ones(4,1), vehicle);
-linearMoment = vehicle.contact_patch_length*vehicle.Ca*tan(smallSlip)/3;
+linearMoment = (vehicle.contact_patch_length/2)*vehicle.Ca*tan(smallSlip)/3;
 assert(max(abs(aligningMoment - linearMoment)) < 1E-3*linearMoment);
 
 %% TEST case: a value by hand, positive slip angle
@@ -115,7 +121,8 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 vehicle = struct('Ca', 60000, 'contact_patch_length', 0.15, 'friction_ratio', 1);
 t = tan(2*pi/180); F = 0.9*4000;
-Xi1 = 0.15*60000*t/3; Xi2 = 0.15*60000^2*t^2/3; Xi3 = (1/3)*0.15*60000^3*t^3/3; Xi4 = (1/27)*0.15*60000^4*t^4/3;
+a = 0.15/2;   % half the patch length (B008, D119)
+Xi1 = a*60000*t/3; Xi2 = a*60000^2*t^2/3; Xi3 = (1/3)*a*60000^3*t^3/3; Xi4 = (1/27)*a*60000^4*t^4/3;
 aligningMoment = fcn_VD_dt7dofAligningMomentsBrush(2*pi/180*ones(4,1), 4000*ones(4,1), 0.9*ones(4,1), vehicle);
 assert(max(abs(aligningMoment - (Xi1 - Xi2/F + Xi3/F^2 - Xi4/F^3))) < 1E-9);
 
@@ -152,7 +159,7 @@ for slipDeg = [0.5 2 5 15]
 	assert(max(abs(positiveMoment + negativeMoment)) < 1E-9);
 end
 positiveMoment = fcn_VD_dt7dofAligningMomentsBrush(2*pi/180*ones(4,1), 4000*ones(4,1), 0.9*ones(4,1), vehicle);
-assert(abs(positiveMoment(1) - 54.9) < 0.05);
+assert(abs(positiveMoment(1) - 54.9/2) < 0.05);   % 54.9 N-m before B008's fix halved a
 
 %% TEST case: bad inputs stop with an error
 figNum = 20004;

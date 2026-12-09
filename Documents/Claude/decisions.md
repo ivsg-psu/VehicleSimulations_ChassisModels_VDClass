@@ -615,7 +615,7 @@ Affects: W077 (its load stages wait for the files).
 Demo documentation in two kinds: "to separate and organize the documentation let's keep deep details and specifics within a technical document just like you did here with tire curves. We'll have a separate set of documents that are clearly labeled as demonstration explanations. For example, with this tire work, the file would be called: Documentation_VDClass_DemoExplanation_TireCurves.md." The explanation "is just a paragraph summary of what the user is expected to notice panel by panel", points to the technical doc for details, and "goes through the questions and design thoughts that guide the creation of a menu item within the script_demo_VD main menu", including "choice of parameters, intentional omission of certain results, etc." It is also for students "who want to understand more deeply what the demonstrations are trying to show."
 Affects: W076 (its explanation doc first, used as the template to finish the demo), W082 (one per existing demo).
 
-## D115 · 2026-12-09 10:07 AM ET · Sean Brennan  ← Q125 (A)
+## D115 · 2026-12-09 10:07 AM ET · Sean Brennan  ← Q125 (A)   REPLACED by D119
 "Q125 (A) - the writeup on this, as just requested by Sean, is to clarify this question further and document the results. For now, let's use (A)." The parameter builder puts half the contact patch length (brush theory's a) into `contact_patch_length`, as the brush moment code reads it.
 Affects: B008 (fixed), W085 (the write-up and diagram).
 
@@ -627,3 +627,13 @@ Affects: W083, W076, W078, W079.
 ## D117 · 2026-12-09 10:15 AM ET · Sean Brennan  ← Q126 (A)
 Q126 (where the tire-model comparison demo goes in the menu): "A: new item (Recommended)": a new menu item, "Tire models compared", right after "Tires"; "Tires" stays as it is.
 Affects: W076.
+
+## D118 · 2026-12-09 10:20 AM ET · Sean Brennan  ← Q127 (A)
+Q127 (when W086 runs: the load-stage figures fixed to one tire, B010, B011, and the load stages given an aligning moment): "A: W076 first (Recommended)": finish the W076 menu demo with linear, brush, saturated linear and the stage-3 Magic Formula, then W086, then W078 and W079. TireCurves section 5.1 carries a warning until W086 is done.
+Affects: W076, W086.
+
+## D119 · 2026-12-09 10:26 AM ET · Sean Brennan  (replaces D115)
+The B008 fix, as Sean meant it: "In normal English, the word length means total length, not half length. It's fine to change the parameter file to ask for a patch length that is half the total length. But that needs to be very clear in the request to the user. [...] The intended correction was to allow the user to actually enter the patch length as the total length of the contact patch. As the name implies. And have the brush moment code divided by 2. Not change the definition of length throughout the entire code set to meet the expectations of one minor function. It's the functions expectations and wording that are weird and seemingly wrong. not the rest of the code in the VD library, or the query to the user."
+So: `contact_patch_length` is the full length everywhere; the brush moment and friction-estimator functions and the Simulink `tp0` blocks use half of it (this was Q125's option B as written; D115 had applied option A).
+And (10:28 AM): "codes are often shared and developed without clear documentation or diagrams. And unless we add diagrams and explanation to our own work, we're just continuing the same problem forward." (L017)
+Affects: B008, W085.

@@ -69,9 +69,8 @@ function [vehicle, tireGeometry] = fcn_VD_brushModelParameters(vehicleParameters
 % OUTPUTS:
 %
 %      vehicle: the brush-model structure, with fields m, Izz, a, b, L, d
-%      (mean track), h_cg, Iw, Re, Ca, Cx, contact_patch_length (despite
-%      its name, HALF the patch's full length: brush theory's a, as the
-%      brush moment code reads it; B008), friction_ratio (1), AeroDragFactor (N per (m/s)^2),
+%      (mean track), h_cg, Iw, Re, Ca, Cx, contact_patch_length (the
+%      patch's full length, front to back, m), friction_ratio (1), AeroDragFactor (N per (m/s)^2),
 %      RollingResistanceCoefficient, and Model.
 %
 %      tireGeometry: the output of fcn_VD_tireGeometryFromSidewall for the
@@ -100,10 +99,8 @@ function [vehicle, tireGeometry] = fcn_VD_brushModelParameters(vehicleParameters
 %
 % 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_brushModelParameters
-%   % * Fixed B008 (Q125 A): contact_patch_length is now half the
-%   %   patch's full length (brush theory's a), as the brush moment and
-%   %   friction estimators read it. Builder-made vehicles' aligning
-%   %   moment halves; their forces do not change.
+%   % * contact_patch_length documented as the patch's full length.
+%   %   (B008: the brush moment code now halves it itself, D119.)
 
 % TO-DO:
 %
@@ -190,10 +187,9 @@ wheelInertia = tireGeometry.WheelSpinInertia*[1; 1];
 rollingRadius = tireGeometry.EffectiveRollingRadius;
 corneringStiffness = [vehicleParameters.TireFrontCorneringCoefficient; vehicleParameters.TireRearCorneringCoefficient].*wheelLoads;
 longitudinalStiffness = corneringStiffness.*(tireGeometry.ContactPatchWidth./tireGeometry.ContactPatchLength);
-% The brush moment and friction estimators read contact_patch_length as
-% brush theory's a, HALF the patch's full length: their trail at zero slip
-% is a/3 (B008, Q125 A, Sean 2026-12-09 10:07 AM)
-halfPatchLength = tireGeometry.ContactPatchLength/2;
+% The contact patch's FULL length, front to back (the brush moment and
+% friction estimators halve it themselves: B008, D119)
+patchLength = tireGeometry.ContactPatchLength;
 
 vehicle = struct();
 vehicle.Model = char(modelName);
@@ -210,7 +206,7 @@ if modelName == "st5dof"
 	vehicle.Re = rollingRadius;
 	vehicle.Ca = 2*corneringStiffness;
 	vehicle.Cx = 2*longitudinalStiffness;
-	vehicle.contact_patch_length = halfPatchLength;
+	vehicle.contact_patch_length = patchLength;
 else
 	% Double track: [front left; front right; rear left; rear right]
 	perWheel = [1; 1; 2; 2];
@@ -218,7 +214,7 @@ else
 	vehicle.Re = rollingRadius(perWheel);
 	vehicle.Ca = corneringStiffness(perWheel);
 	vehicle.Cx = longitudinalStiffness(perWheel);
-	vehicle.contact_patch_length = halfPatchLength(perWheel);
+	vehicle.contact_patch_length = patchLength(perWheel);
 end
 vehicle.friction_ratio = 1;   % sliding / static friction in the brush model
 vehicle.AeroDragFactor = 0.5*options.AirDensity*options.DragCoefficient*options.FrontalArea;
