@@ -13,7 +13,7 @@ Purpose (Sean, 2026-12-09 12:06 AM): "we really haven't compared the different t
 |---|---|---|---|
 | Linear | `fcn_VD_st2dofTireForcesLinear` (lateral only) | yes | Fx and trail taken from the brush stiffnesses |
 | Brush (Svendenius) | `fcn_VD_st5dofTireForcesBrush`, `fcn_VD_st5dofAligningMomentsBrush` (and the dt7dof copies) | yes | Mz sign fixed (B001, B007) |
-| Magic Formula, in stages | not yet | | section 4 |
+| Magic Formula, stages 0–3 | `Functions/TireModels/fcn_VD_tireMagicFormula.m` (`Stage=0..3`) | yes (its own figure, section 4.1) | matched to the brush slope and peak; load stages still to come |
 | Saturated linear, Dugoff, LuGre | not yet | | later; LuGre has internal states |
 
 ## 2. The template plot
@@ -63,6 +63,24 @@ Plan for the code (to be agreed):
 - **Matching the other models** (Sean: "how to approximate the magic tire formula coefficients such that they exactly match the linear tire model"): D = μ·Fz and B·C·D = Cα give the same slope at zero slip and the same peak as the brush model. Then only C and E are free to shape the curve, and they can be tuned on the plot.
 - **ISO signs:** the slides write Y against X without a convention. In VDClass, Fy = −Y(α) (the force opposes the slip angle) and Mz = +Y(α). That sign is set once, in the code, and checked by the plot's sign tests.
 - Stage 4's coefficients a1–a8 (Fz in kN in the 1987 paper) are the dated part Sean does not trust ("I don't actually trust these slides because they're quite dated"). So the load-dependent stage follows a published version instead (section 5).
+
+### 4.1 Stages 0–3, coded (W077, 2026-12-09)
+
+`Functions/TireModels/fcn_VD_tireMagicFormula.m` gives the formula's Y at each slip, for `Stage=0`, 1, 2 or 3. It uses no sign convention; the caller sets ISO signs (Fy = −Y(α), Mz = +Y(α), Fx = +Y(κ)). It is the first file in a new `Functions/TireModels/` folder (W016 plans tire models there; a `git mv` if Sean prefers another place). Its test, `script_test_fcn_VD_tireMagicFormula.m`, PASS. The checks are code, not things to judge by eye:
+- each stage gives the one before when its new terms are zero;
+- the slope at zero is B·D (stage 0) or B·C·D (stages 1–3);
+- the peak is D and the large-slip value D sin(Cπ/2);
+- E keeps the slope and the peak and moves only where the peak falls (E < 0: earlier);
+- the curve is odd without shifts, and the shifts move it by exactly Sh and Sv;
+- fast mode gives the same values.
+
+![Magic Formula stages 0 to 3 for the Prius front axle, each matched to the brush tire (green): lateral force over load (left), longitudinal force over load against percent slip (middle), aligning moment over load times patch length (right). Stage 0, the plain sine (dotted blue), rises with the right slope but turns back down; stages 1 to 3 level off at the sliding value D sin(C pi/2).](../Images/W077_magicFormulaStages.png)
+
+Matched as in section 4 (D = μ, B·C·D = the brush stiffness over the load, C from Lesson 26: 1.30 Fy, 1.65 Fx, 2.40 Mz; for Mz, D is the brush curve's peak). Stage 2 adds E = −1 (−0.5 for Mz), stage 3 small shifts: these are illustrations, not fitted values. What the figure shows:
+1. **Stage 0** has the right slope and peak but falls back to zero at B·X = π (drawn only that far).
+2. **Stage 1's lateral peak comes later than the brush tire's:** at 0.336 rad, while the brush tire is fully sliding by 0.286 rad (atan(3μFz/Cα)). With the slope and the peak fixed, C and E are what move it, which is the tuning Sean described.
+3. **Past the peak, the Magic Formula falls to D sin(Cπ/2)** (0.89 lateral, 0.52 longitudinal), a sliding friction below the peak. The brush tire as coded has sliding friction equal to the peak (`friction_ratio` 1).
+4. **The Mz curves change sign past their peak and go negative**, as Sean described (W067), while the brush moment falls to zero and stays there.
 
 ## 5. Published Magic Formula versions with load sensitivity
 
