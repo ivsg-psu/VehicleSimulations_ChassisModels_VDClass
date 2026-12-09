@@ -32,7 +32,7 @@ VDClass is the lowest level of vehicle simulation, and its signals run both ways
 - <any rebuild / batch command>
 
 ## Layout (only what differs from the profile's standard)
-- <folder>: <what's in it>
+- `DemoScripts/`: every demo script except the main `script_demo_VD.m`, which stays at the root (Sean, 2026-12-09 4:06 PM). On the path through `ProjectFolders`; the menu (`fcn_VD_demoRunExample`) runs them by name, from the root folder.
 
 ## Single sources ("one list in one place")
 - <what list>: <the one function or file that holds it, and its EDIT HERE block>   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->

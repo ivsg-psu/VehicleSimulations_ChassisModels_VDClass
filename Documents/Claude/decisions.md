@@ -637,3 +637,14 @@ The B008 fix, as Sean meant it: "In normal English, the word length means total 
 So: `contact_patch_length` is the full length everywhere; the brush moment and friction-estimator functions and the Simulink `tp0` blocks use half of it (this was Q125's option B as written; D115 had applied option A).
 And (10:28 AM): "codes are often shared and developed without clear documentation or diagrams. And unless we add diagrams and explanation to our own work, we're just continuing the same problem forward." (L017)
 Affects: B008, W085.
+
+## D120 · 2026-12-09 4:06 PM ET · Sean Brennan
+"Sean added a DemoScripts folder on root to put all demo scripts that are not the main script. Claude will have to update script_demo_VD folders included in the path accordingly, and please move the scripts into that location."
+Done: the 17 menu demos are in `DemoScripts/`, which is in `ProjectFolders`; `script_demo_VD.m` stays at the root.
+
+## D121 · 2026-12-09 4:17 PM ET · Sean Brennan  ← Q129 (A)
+Copyrighted references copied from VDCore live only in `LargeData/` (git-ignored, never committed). The docs cite them (authors, year, title, DOI or publisher link). Sean (4:09 PM): "Preference is simply not to put them into commits if not necessary." Not chosen: a password-protected zip committed to git.
+
+## D122 · 2026-12-09 4:17 PM ET · Sean Brennan  ← Q130
+"Sean has gone through the folders to delete solution sets and student submissions. Of note, in the LuGre folder, there's notes about Alex, Bobby, and Sean versions. These are names of engineers on my team. Technically they are students but their codes are legally required to be public domain as they were paid by public supported funding."
+So the LuGre reference code and its version notes by team members are not student personal information and may be used and cited like other public research code.
