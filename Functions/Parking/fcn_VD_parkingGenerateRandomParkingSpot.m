@@ -104,6 +104,18 @@ function [goalParkingPointInXYphi, approachXYPsi, curveXYPsi, exitXYPsi , approa
 % - In fcn_VD_parkingGenerateRandomParkingSpot
 %   % * First write of function
 %   % * Used fcn_VD_parkingCalcEntryArcExitPaths as starter
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_parkingGenerateRandomParkingSpot
+%   % * Input-check type texts corrected (W068, REQ_DebugTools_W045):
+%   %   '3columns_', '6columns_' -> '3column_', '6column_'; the t and u
+%   %   distance tables use '1column_of_mixed' (they hold NaN);
+%   %   flagDifficulty and roundingLevel use 'positive_1column_of_integers'
+%   %   (0 is allowed; 'nonzero_' was not a check)
+%   % * Fixed B009: roundingLevel was read from the 5th input
+%   %   (flagDifficulty's) for any number of inputs, so a call with 4
+%   %   inputs stopped with "Index exceeds array bounds". It is now the
+%   %   7th input, as documented.
 
 % TO-DO:
 % - 2026_11_08 by Sean Brennan, sbrennan@psu.edu
@@ -161,10 +173,12 @@ if 0==flag_max_speed
 		narginchk(MAX_NARGIN-4,MAX_NARGIN);
 
         % Validate the inputs
-        fcn_DebugTools_checkInputsToFunctions(standardParkingTurnPath, '3columns_of_numbers',[2 3]);
+        fcn_DebugTools_checkInputsToFunctions(standardParkingTurnPath, '3column_of_numbers',[2 3]);
         Npoints = length(standardParkingTurnPath(:,1));
-        fcn_DebugTools_checkInputsToFunctions(tDistancesEachAngle, '1columns_of_numbers',[Npoints Npoints]);
-        fcn_DebugTools_checkInputsToFunctions(uDistancesEachAngle, '1columns_of_numbers',[Npoints Npoints]);
+        % The t and u tables hold NaN where a turn angle has no solution:
+        % '_of_mixed' allows NaN
+        fcn_DebugTools_checkInputsToFunctions(tDistancesEachAngle, '1column_of_mixed',[Npoints Npoints]);
+        fcn_DebugTools_checkInputsToFunctions(uDistancesEachAngle, '1column_of_mixed',[Npoints Npoints]);
 		fcn_DebugTools_checkInputsToFunctions(startingPointInXYphi, '3column_of_numbers',[1 1]);
 
 	end
@@ -179,9 +193,9 @@ if 5 <= nargin
 		flagDifficulty = temp;
 		if 0 == flag_max_speed
 			if flag_check_inputs == 1
-				% Check the flagDifficulty input, make sure it is a
-				% positive integer, 1 row and 1 column
-				fcn_DebugTools_checkInputsToFunctions(flagDifficulty,'nonzero_1columns_of_integers',[1 1]);
+				% Check the flagDifficulty input, make sure it is an
+				% integer, zero or more, 1 row and 1 column
+				fcn_DebugTools_checkInputsToFunctions(flagDifficulty,'positive_1column_of_integers',[1 1]);
 			end
 		end
 	end
@@ -196,8 +210,9 @@ if 6 <= nargin
 		inputRange = temp;
 		if 0 == flag_max_speed
 			if flag_check_inputs == 1
-				% Check the inputRange input, make sure it is characters
-				fcn_DebugTools_checkInputsToFunctions(inputRange,'6columns_of_numbers', [1 1]);
+				% Check the inputRange input, make sure it is 1 row of 6
+				% numbers
+				fcn_DebugTools_checkInputsToFunctions(inputRange,'6column_of_numbers', [1 1]);
 			end
 		end
 	end
@@ -206,15 +221,15 @@ end
 
 % Does user want to specify the roundingLevel input?
 roundingLevel = 2; % Default
-if 1 <= nargin
-	temp = varargin{1};
+if 7 <= nargin
+	temp = varargin{3};
 	if ~isempty(temp)
 		roundingLevel = temp;
 		if 0 == flag_max_speed
 			if flag_check_inputs == 1
-				% Check the roundingLevel input, make sure it is a
-				% positive integer, 1 row and 1 column
-				fcn_DebugTools_checkInputsToFunctions(roundingLevel,'nonzero_1columns_of_integers',[1 1]);
+				% Check the roundingLevel input, make sure it is an
+				% integer, zero or more, 1 row and 1 column
+				fcn_DebugTools_checkInputsToFunctions(roundingLevel,'positive_1column_of_integers',[1 1]);
 			end
 		end
 	end
