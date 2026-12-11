@@ -609,6 +609,15 @@
 % - The old dt7dof and st5dof test scripts step with
 %   % fcn_VD_simulateRungeKutta, one step per call inside their for loop
 %   % (W005, D103); same results
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Every demo but this one moved from the root to DemoScripts/, which is
+%   % now on the path (ProjectFolders); the menu still runs them by name
+% - New tire model fcn_VD_tireSaturatedLinear (Functions/TireModels): the
+%   % linear tire, capped at full skid; its moment is force times trail
+% - Brush tire aligning moment halved (B008): contact_patch_length is the
+%   % patch's full length, and the brush code now uses half of it, as
+%   % brush theory's formula expects (MATLAB and Simulink)
 % 2026_11_12 by Sean Brennan, sbrennan@psu.edu
 % - Need to rename the kinematic bicycle functions and folder 
 %   % * Should be st2kinematic, not KinematicBicycle
@@ -674,8 +683,9 @@ repoSettings.RepoShortName = 'VD';
 % warned at install.
 repoSettings.ExpectedRelease = '2025b';
 
-% Folders of this repo to add to the MATLAB path
-repoSettings.ProjectFolders = {'Functions','Data'};
+% Folders of this repo to add to the MATLAB path. DemoScripts holds every
+% demo except this one (the menu runs them by name)
+repoSettings.ProjectFolders = {'Functions','Data','DemoScripts'};
 
 % Class repos only: set to true to create the Submissions and StudentWork
 % folders. Folders go on the path only if listed in ProjectFolders above

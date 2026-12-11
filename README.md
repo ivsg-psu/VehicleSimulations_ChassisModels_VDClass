@@ -357,7 +357,7 @@ To get a local copy up and running follow these simple steps.
    ```
 
 3. Run the main demo in the root of the folder (script_demo_VD.m). The first time, it downloads the libraries this code needs (see Dependencies) from GitHub into a Utilities folder (.\Utilities), and adds them and this repo's folders to the MATLAB path. Later runs only set the path. Note: to force the install to occur again, delete the Utilities directory and clear all global variables in MATLAB (type: "clear global *").
-4. Confirm it works! Run script_demo_VD. If the code works, the script runs without errors and opens the menu of demos (see [How a simulation works](#how-a-simulation-works)); choose a NEW USERS option not marked "(coming)", and it makes example plots.
+4. Confirm it works! Run script_demo_VD. If the code works, the script runs without errors and opens the menu of demos (see [How a simulation works](#how-a-simulation-works)); choose a NEW USERS option not marked "(coming)", and it makes example plots. Each menu option runs one demo script from the `DemoScripts` folder (`script_demo_VD_<topic>.m`); those scripts can also be run on their own, from the repo's root folder, once script_demo_VD has been run once to set up the path.
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
@@ -433,7 +433,7 @@ Vehicle parameters come from `Functions/Parameters/` (for example `fcn_VD_getStu
 * A run ends when the forward speed falls below `StopSpeed`, as "stopped" or, if the car is still sliding sideways, "spun out" (`results.EndReason`).
 * Steering can be open loop (given over time in the inputs) or closed loop: with the option `SteeringController` (a controller name from `fcn_VD_controllerDriverPath`, its parameters, and a reference path), a driver controller steers toward the path once per time step, seeing the vehicle's present speed, while the inputs still give the wheel torques (W045, D063).
 
-The script `script_demo_VD_brakeAndSwerve.m` (repo root) shows stopping distance against brake torque, where the linear st2dof model stops agreeing with the brush-tire models (one sine of steering, open loop: the same input to every model), a closed-loop lane change while braking (locked wheels cannot steer), and braking on split friction. What each step shows and why it is built that way: `Documents/Documentation_VDClass_DemoBrakeAndSwerve.md`.
+The script `DemoScripts/script_demo_VD_brakeAndSwerve.m` shows stopping distance against brake torque, where the linear st2dof model stops agreeing with the brush-tire models (one sine of steering, open loop: the same input to every model), a closed-loop lane change while braking (locked wheels cannot steer), and braking on split friction. What each step shows and why it is built that way: `Documents/Documentation_VDClass_DemoBrakeAndSwerve.md`.
 
 **Roads whose friction changes from place to place** (*new*, W048). In `Functions/RoadSurfaces/`:
 * `fcn_VD_roadSurface(roadSurface, tirePositionsXY)` gives the ground under each point: height, surface normal and friction μ. For now the ground is flat; friction is one value everywhere (`constant`) or boxes along the road (`stRegions`, one row `[sStart sEnd tLow tHigh mu]` per box, in station-transverse coordinates along the road's reference centerline, guideline C9, so a box follows a curved road). Where boxes overlap, the lowest μ wins.
@@ -466,7 +466,7 @@ Renamed on 2026-12-08 (W064). The old names no longer run, so change any code th
 | `fcn_VD_tuneSteeringController` | `fcn_VD_controllerDriverPathTune` |
 | `fcn_VD_pathLateralOffset` | `fcn_VD_pathLateralOffset` (moved, name unchanged) |
 
-The script `script_demo_VD_steeringControllers.m` (repo root) runs each controller type on a lane change and plots the paths and the errors. It is no longer on the demo menu; the two demos below replace it there.
+The script `DemoScripts/script_demo_VD_steeringControllers.m` runs each controller type on a lane change and plots the paths and the errors. It is no longer on the demo menu; the two demos below replace it there.
 
 #### Tuning a controller: the trade-off plane
 

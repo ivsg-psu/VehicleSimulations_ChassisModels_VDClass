@@ -69,8 +69,8 @@ function [vehicle, tireGeometry] = fcn_VD_brushModelParameters(vehicleParameters
 % OUTPUTS:
 %
 %      vehicle: the brush-model structure, with fields m, Izz, a, b, L, d
-%      (mean track), h_cg, Iw, Re, Ca, Cx, contact_patch_length,
-%      friction_ratio (1), AeroDragFactor (N per (m/s)^2),
+%      (mean track), h_cg, Iw, Re, Ca, Cx, contact_patch_length (the
+%      patch's full length, front to back, m), friction_ratio (1), AeroDragFactor (N per (m/s)^2),
 %      RollingResistanceCoefficient, and Model.
 %
 %      tireGeometry: the output of fcn_VD_tireGeometryFromSidewall for the
@@ -96,6 +96,11 @@ function [vehicle, tireGeometry] = fcn_VD_brushModelParameters(vehicleParameters
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_brushModelParameters
 %   % * First write (W036; D048 to D054)
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_brushModelParameters
+%   % * contact_patch_length documented as the patch's full length.
+%   %   (B008: the brush moment code now halves it itself, D119.)
 
 % TO-DO:
 %
@@ -182,6 +187,8 @@ wheelInertia = tireGeometry.WheelSpinInertia*[1; 1];
 rollingRadius = tireGeometry.EffectiveRollingRadius;
 corneringStiffness = [vehicleParameters.TireFrontCorneringCoefficient; vehicleParameters.TireRearCorneringCoefficient].*wheelLoads;
 longitudinalStiffness = corneringStiffness.*(tireGeometry.ContactPatchWidth./tireGeometry.ContactPatchLength);
+% The contact patch's FULL length, front to back (the brush moment and
+% friction estimators halve it themselves: B008, D119)
 patchLength = tireGeometry.ContactPatchLength;
 
 vehicle = struct();

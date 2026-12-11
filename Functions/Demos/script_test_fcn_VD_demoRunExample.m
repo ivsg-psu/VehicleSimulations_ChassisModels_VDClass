@@ -31,6 +31,11 @@
 %   % * 20004 allows every demo to be built (plotting was the last one)
 %   % * The work-zone gravel demo (20017, W061): its runs agree with the
 %   %   study's results (2026-12-08) and its claims follow them
+%
+% 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * The demo scripts now live in DemoScripts/: 20001 checks each one
+%   %   is there, and 20002 reads them there
 
 % TO-DO:
 %
@@ -98,7 +103,7 @@ for ith_example = 1:numel(examples)
 		% Every demo is one script, which exists; at most two setup lines,
 		% so what users copy stays short (Sean, 2026-12-05 23:45)
 		assert(startsWith(thisExample.Script, 'script_demo_VD_'));
-		assert(isfile([thisExample.Script '.m']), 'Missing script: %s', thisExample.Script);
+		assert(isfile(fullfile('DemoScripts', [thisExample.Script '.m'])), 'Missing script in DemoScripts: %s', thisExample.Script);
 		assert(numel(thisExample.Commands) <= 3);
 		assert(strcmp(thisExample.Commands{end}, [thisExample.Script ';']));
 	end
@@ -120,14 +125,14 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 % The vehicle-parameter demo opens its menu on a copy in tempdir, and the
 % copy is what it hands to fcn_VD_getStudentVehicle (which saves its file)
 thisExample = examples(strcmp(names, 'vehicleParameters'));
-allCommands = fileread([thisExample.Script '.m']);
+allCommands = fileread(fullfile('DemoScripts', [thisExample.Script '.m']));
 assert(thisExample.IsInteractive);
 assert(contains(allCommands, 'tempdir') && contains(allCommands, 'copyfile'));
 assert(contains(allCommands, 'fcn_VD_getStudentVehicle(demoVehicleFile'));
 % No demo script saves anything, except the controller demo's save switch,
 % which is off unless someone turns it on (for the repo owner)
 for ith_example = find([examples.IsBuilt])
-	scriptText = fileread([examples(ith_example).Script '.m']);
+	scriptText = fileread(fullfile('DemoScripts', [examples(ith_example).Script '.m']));
 	assert(~contains(scriptText, 'save(') || contains(scriptText, 'if flag_saveThisRun'), ...
 		'Demo %s saves a file', examples(ith_example).Name);
 	assert(~any(contains(examples(ith_example).Setup, 'flag_saveTuning')));

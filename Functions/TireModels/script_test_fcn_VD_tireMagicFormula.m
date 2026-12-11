@@ -13,6 +13,8 @@
 % 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_tireMagicFormula
 %   % * First write (W077)
+%   % * The brush moment's trail is a/3 with a half the patch length
+%   %   (B008 fix, D119)
 
 % TO-DO:
 %
@@ -308,7 +310,8 @@ load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParam
 vehicleBrush = fcn_VD_brushModelParameters(vehicleParameters, FigNum=-1);
 axleLoads = vehicleBrush.m*9.81*[vehicleBrush.b; vehicleBrush.a]/vehicleBrush.L;   % [front; rear], N
 frontLoad = axleLoads(1);
-patchLength = vehicleBrush.contact_patch_length(1);
+patchLength = vehicleBrush.contact_patch_length(1);   % the full length, for the moment panel (D112)
+halfPatchLength = patchLength/2;                       % brush theory's a (B008)
 mu = frictionCoefficient*[1; 1];
 
 % The sweeps (as in script_test_fcn_VD_plotTireCurves)
@@ -337,14 +340,14 @@ end
 brushMzOverFzPatch = brushMz/(frontLoad*patchLength);
 
 % The matched coefficients. The moment's peak and slope come from the
-% brush curve itself (its trail at zero slip, as coded: see B008).
+% brush curve itself (its trail at zero slip, a/3 with a the half length).
 lateralC = 1.30;
 lateral = struct('C', lateralC, 'D', frictionCoefficient, 'B', (vehicleBrush.Ca(1)/frontLoad)/(lateralC*frictionCoefficient));
 longitudinalC = 1.65;
 longitudinal = struct('C', longitudinalC, 'D', frictionCoefficient, 'B', (vehicleBrush.Cx(1)/frontLoad)/(longitudinalC*frictionCoefficient));
 momentC = 2.40;
 momentPeak = max(brushMzOverFzPatch);
-momentSlope = (vehicleBrush.Ca(1)/frontLoad)*(patchLength/3)/patchLength;
+momentSlope = (vehicleBrush.Ca(1)/frontLoad)*(halfPatchLength/3)/patchLength;
 moment = struct('C', momentC, 'D', momentPeak, 'B', momentSlope/(momentC*momentPeak));
 
 % Stage 0 uses B*D for its slope: same slope, so its B is C times larger

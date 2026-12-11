@@ -4,7 +4,7 @@
 
 *Words: **paved shoulder** and **gravel shoulder** name the two roads. Both are dry. The word "dry" is not used for either (it made the study's figure read as if every car drove on gravel; Sean, 2026-12-08 09:44).*
 
-**Status:** BUILT, 2026-12-08 4:49 PM: `script_demo_VD_workZoneGravel.m` at the repo root, menu key `workZoneGravel`, tested by `script_test_fcn_VD_demoRunExample` (TEST 20017). Designed 2026-12-08 10:07, drafted by Claude from Sean's outline (09:44); storyboard round 5 approved by Sean at 4:34 PM ("This looks great! Let's push this into the demos now as a release").
+**Status:** BUILT, 2026-12-08 4:49 PM: `script_demo_VD_workZoneGravel.m` (in `DemoScripts/` since 2026-12-09), menu key `workZoneGravel`, tested by `script_test_fcn_VD_demoRunExample` (TEST 20017). Designed 2026-12-08 10:07, drafted by Claude from Sean's outline (09:44); storyboard round 5 approved by Sean at 4:34 PM ("This looks great! Let's push this into the demos now as a release").
 
 ## Review now
 

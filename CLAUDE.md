@@ -1,4 +1,4 @@
-# VDClass   (project code KT)
+# VDClass   (project code VDCLS)
 <!-- Kit v0.9 (DRAFT), roles per KIT-D029. Made from Claude_BrennanStarterKit profiles: core, matlab on 2026-12-03. Fill in every <...>; delete sections that don't apply. Keep under ~100 lines: this file loads in every session in this repo. -->
 
 **Owner: Sean Brennan (sbrennan@psu.edu)**   <!-- The repo owner (KIT-D029): creates branches, merges into main, approves exceptions, deletions and copies between repos. Skills say "the repo owner" and mean this person. -->
@@ -23,6 +23,7 @@ VDClass is the lowest level of vehicle simulation, and its signals run both ways
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (handoff and queue are printed at session start by the hook in `.claude/settings.json`).
 - Paths on this computer (where this repo is, Claude's work folder `Project_VDClass`, GitHub Desktop's git, MATLAB version): `CLAUDE.local.md`, one per computer, not committed. If it is missing, ask the user and create it from the kit's template.
 - Design and reference docs: `Documents/Documentation_VDClass_<topic>.md`.
+- Demo explanations (D114): `Documents/Documentation_VDClass_DemoExplanation_<topic>.md`, one per menu demo: what to notice panel by panel, the design questions and choices, what is left out on purpose; it points to the technical doc for details (W082).
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
@@ -31,7 +32,7 @@ VDClass is the lowest level of vehicle simulation, and its signals run both ways
 - <any rebuild / batch command>
 
 ## Layout (only what differs from the profile's standard)
-- <folder>: <what's in it>
+- `DemoScripts/`: every demo script except the main `script_demo_VD.m`, which stays at the root (Sean, 2026-12-09 4:06 PM). On the path through `ProjectFolders`; the menu (`fcn_VD_demoRunExample`) runs them by name, from the root folder.
 
 ## Single sources ("one list in one place")
 - <what list>: <the one function or file that holds it, and its EDIT HERE block>   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->

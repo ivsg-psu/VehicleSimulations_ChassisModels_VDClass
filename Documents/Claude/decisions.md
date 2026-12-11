@@ -610,3 +610,59 @@ Affects: W076 (`fcn_VD_plotTireCurves` and its test).
 ## D113 · 2026-12-09 1:32 AM ET · Sean Brennan  ← Q124 A
 Q124 (how Claude reads Sean's two Magic Formula references): "A Sean saves them": Sean saves the TNO PDF and the racer.nl page into `Project_VDClass\scratch\W077_refs\`, and Claude reads them there.
 Affects: W077 (its load stages wait for the files).
+
+## D114 · 2026-12-09 10:06 AM ET · Sean Brennan
+Demo documentation in two kinds: "to separate and organize the documentation let's keep deep details and specifics within a technical document just like you did here with tire curves. We'll have a separate set of documents that are clearly labeled as demonstration explanations. For example, with this tire work, the file would be called: Documentation_VDClass_DemoExplanation_TireCurves.md." The explanation "is just a paragraph summary of what the user is expected to notice panel by panel", points to the technical doc for details, and "goes through the questions and design thoughts that guide the creation of a menu item within the script_demo_VD main menu", including "choice of parameters, intentional omission of certain results, etc." It is also for students "who want to understand more deeply what the demonstrations are trying to show."
+Affects: W076 (its explanation doc first, used as the template to finish the demo), W082 (one per existing demo).
+
+## D115 · 2026-12-09 10:07 AM ET · Sean Brennan  ← Q125 (A)   REPLACED by D119
+"Q125 (A) - the writeup on this, as just requested by Sean, is to clarify this question further and document the results. For now, let's use (A)." The parameter builder puts half the contact patch length (brush theory's a) into `contact_patch_length`, as the brush moment code reads it.
+Affects: B008 (fixed), W085 (the write-up and diagram).
+
+## D116 · 2026-12-09 10:06–10:08 AM ET · Sean Brennan
+Order: the saturated linear tire now (W083), then W076 with the models already built ("I'd like to get W076 out of the way with the models we already have"), then W078 and W079. Dugoff, LuGre and the load-dependent Magic Formula are added later as panels of the demo.
+Saturated linear tire, as Sean defined it: "It's simply the linear tire up to the force value that is equivalent to full skid. The moment diagram would come simply from the multiplication of the lateral force times the pneumatic trail value. This method is a very poor approximation, but is commonly used for control systems design because the model is very easy to represent in an optimization framework."
+Affects: W083, W076, W078, W079.
+
+## D117 · 2026-12-09 10:15 AM ET · Sean Brennan  ← Q126 (A)
+Q126 (where the tire-model comparison demo goes in the menu): "A: new item (Recommended)": a new menu item, "Tire models compared", right after "Tires"; "Tires" stays as it is.
+Affects: W076.
+
+## D118 · 2026-12-09 10:20 AM ET · Sean Brennan  ← Q127 (A)
+Q127 (when W086 runs: the load-stage figures fixed to one tire, B010, B011, and the load stages given an aligning moment): "A: W076 first (Recommended)": finish the W076 menu demo with linear, brush, saturated linear and the stage-3 Magic Formula, then W086, then W078 and W079. TireCurves section 5.1 carries a warning until W086 is done.
+Affects: W076, W086.
+
+## D119 · 2026-12-09 10:26 AM ET · Sean Brennan  (replaces D115)
+The B008 fix, as Sean meant it: "In normal English, the word length means total length, not half length. It's fine to change the parameter file to ask for a patch length that is half the total length. But that needs to be very clear in the request to the user. [...] The intended correction was to allow the user to actually enter the patch length as the total length of the contact patch. As the name implies. And have the brush moment code divided by 2. Not change the definition of length throughout the entire code set to meet the expectations of one minor function. It's the functions expectations and wording that are weird and seemingly wrong. not the rest of the code in the VD library, or the query to the user."
+So: `contact_patch_length` is the full length everywhere; the brush moment and friction-estimator functions and the Simulink `tp0` blocks use half of it (this was Q125's option B as written; D115 had applied option A).
+And (10:28 AM): "codes are often shared and developed without clear documentation or diagrams. And unless we add diagrams and explanation to our own work, we're just continuing the same problem forward." (L017)
+Affects: B008, W085.
+
+## D120 · 2026-12-09 4:06 PM ET · Sean Brennan
+"Sean added a DemoScripts folder on root to put all demo scripts that are not the main script. Claude will have to update script_demo_VD folders included in the path accordingly, and please move the scripts into that location."
+Done: the 17 menu demos are in `DemoScripts/`, which is in `ProjectFolders`; `script_demo_VD.m` stays at the root.
+
+## D121 · 2026-12-09 4:17 PM ET · Sean Brennan  ← Q129 (A)
+Copyrighted references copied from VDCore live only in `LargeData/` (git-ignored, never committed). The docs cite them (authors, year, title, DOI or publisher link). Sean (4:09 PM): "Preference is simply not to put them into commits if not necessary." Not chosen: a password-protected zip committed to git.
+
+## D122 · 2026-12-09 4:17 PM ET · Sean Brennan  ← Q130
+"Sean has gone through the folders to delete solution sets and student submissions. Of note, in the LuGre folder, there's notes about Alex, Bobby, and Sean versions. These are names of engineers on my team. Technically they are students but their codes are legally required to be public domain as they were paid by public supported funding."
+So the LuGre reference code and its version notes by team members are not student personal information and may be used and cited like other public research code.
+
+## D123 · 2026-12-09 4:26 PM ET · Sean Brennan  ← Q131, Q132
+What stays in VDClass's `LargeData/` (git-ignored, never committed):
+- Homework, solutions, homework zips and per-problem scripts stay, and Claude may open them: "item 1.1 was saved for Claude. These are the solutions that Sean wrote. for the class. Same is true for the zip files. [...] All the solutions and models found in here were written by Brennan or Brennan with a student with the intent for distribution. Students sometimes want to submit their names so that they have credit, and that's perfectly acceptable use."
+- Removed: the Bridgestone/Firestone slides ("need to be deleted. And Sean will do that right now"), the ADAMS manuals ("were public release when given to Sean. But let's delete those as well, just to be safe, if we don't need them"), and the ToAdd / torque-vectoring items (Sean deletes them).
+- Names in research-group files: "There's roughly 250 students that have helped out in my research group. So it's nearly impossible to list all of them, and even listing them is not helpful because there's so much name overlap." Claude points Sean to the specific file; Sean opens it and checks.
+Replaces the earlier caution not to open the lecture folder's `Homework Questions.zip` (2026-12-09 12:26 AM, folder-access log), for the copy in this repo's LargeData.
+
+## D124 · 2026-12-09 4:30 PM ET · Sean Brennan  ← Q132
+The two 1-D pure-sideslip LuGre Simulink models in LargeData (Lesson 29 `References\1-D Pure Sideslip LuGre\`): "the student, Hang Yang, was a member of my research team and this is his past contribution to efforts in tire modeling. It's public domain." Kept; W079 (LuGre) may use them and credits the author.
+
+## D125 · 2026-12-09 4:37 PM ET · Sean Brennan
+LargeData is kept storage, not a sorting ground; no backup until it is sorted: "For the backup request, I'd rather not do that until we clean out all the items we don't need. And that means assessing the items there against the tire models that we have to see if there's really anything new to add, whether the material backs up and supports some of the assumptions of the models we have,, whether the material provides parameters that are useful for the models,, etc. In other words, the purpose of large data in terms of archival cold storage is not meant to be a sorting ground, but rather a long-term, intentionally kept and organized data storage location. We're using that right now as a holding spot until we organize the data here. And that's okay, because it is backed up in cold storage through VD Core."
+So: no LargeData backup reminders until W089 has sorted it; the copies are safe meanwhile because VDCore's originals are backed up.
+
+## D126 · 2026-12-09 4:41 PM ET · Sean Brennan
+Why the tire models are being built: "For reference, the next big task requires a [tire] model that is suited for use in variations with normal force. And the purpose of populating the [tire] models portion of the code set was to make sure that this was available and at least somewhat validated." (Voice to text wrote "tighter" and "higher"; Sean corrected both to "tire".)
+So the tire work's goal is a load-sensitive tire model (force and aligning moment that change correctly with Fz), checked against published data. Affects the order of W086 (Magic Formula load stage, B010, B011, Mz), W076, W078, W079, W089.

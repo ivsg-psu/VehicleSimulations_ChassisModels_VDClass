@@ -2,8 +2,8 @@
 % tests fcn_VD_plotTireCurves.m
 %
 % Its DEMO case is also the first content of the tire-model comparison
-% (Documents/Documentation_VDClass_TireCurves.md): the repo's two tire
-% models today, linear and brush, for the Prius's front axle.
+% (Documents/Documentation_VDClass_TireCurves.md): the linear, brush and
+% saturated linear tires, for the Prius's front axle.
 
 % REVISION HISTORY:
 %
@@ -14,6 +14,9 @@
 %   % * First write (W076)
 %   % * Moment panel as Mz/(Fz x patch length); field MzOverFzPatch
 %   %   (D112); a check that it is free of units
+%   % * Checks of the brush trail (L/6) and peak (0.1055 mu Fz a), with
+%   %   a half the patch length, after the B008 fix (D119)
+%   % * The saturated linear tire added as a third curve (W083)
 
 % TO-DO:
 %
@@ -43,9 +46,9 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: the linear and brush tires, Prius front axle, dry road
+%% DEMO case: the linear, brush and saturated linear tires, Prius front axle, dry road
 figNum = 10001;
-titleString = sprintf('DEMO case: linear and brush tires, Prius front axle, friction 1.0');
+titleString = sprintf('DEMO case: linear, brush and saturated linear tires, Prius front axle, friction 1.0');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 frictionCoefficient = 1.0;
@@ -56,7 +59,7 @@ plotHandles = fcn_VD_plotTireCurves(tireCurves, FrictionPeak=frictionCoefficient
 % Make sure the plot opened up, with three panels and both curves on each
 assert(isequal(get(gcf,'Number'),figNum));
 assert(all(isgraphics([plotHandles.AxesLateral plotHandles.AxesLongitudinal plotHandles.AxesMoment])));
-assert(numel(plotHandles.Lines) == 2);
+assert(numel(plotHandles.Lines) == 3);
 assert(all(isgraphics([plotHandles.Lines.Lateral plotHandles.Lines.Longitudinal plotHandles.Lines.Moment])));
 
 % The physics the plot must show (ISO, D105):
@@ -75,10 +78,27 @@ assert(max(abs(brushCurve.MzOverFzPatch + flipud(brushCurve.MzOverFzPatch))) < 1
 assert(max(abs(brushCurve.FyOverFz(smallSlip)./linearCurve.FyOverFz(smallSlip) - 1)) < 0.01);
 assert(max(abs(brushCurve.MzOverFzPatch(smallSlip)./linearCurve.MzOverFzPatch(smallSlip) - 1)) < 0.03);
 % 3a. The moment panel is free of units (D112): near zero slip its slope
-% is the cornering coefficient times trail/(patch length), with the
-% repo's brush trail of patch length/3 (see B008), whatever the tire size
+% is the cornering coefficient times trail/(patch length). Brush theory's
+% trail is a/3 with a the half length (B008, D119), so trail/(patch
+% length) = 1/6, whatever the tire size
 momentSlope = brushCurve.MzOverFzPatch(smallSlip)./tan(brushCurve.SlipAngle(smallSlip));
-assert(max(abs(momentSlope/(curveInfo.CorneringCoefficient/3) - 1)) < 0.03);
+assert(max(abs(momentSlope/(curveInfo.CorneringCoefficient/6) - 1)) < 0.03);
+assert(abs(curveInfo.TrailAtZeroSlip/curveInfo.ContactPatchLength - 1/6) < 1E-12);
+% 3b. Brush theory's peak moment: 0.1055*mu*Fz*a (at a quarter of full
+% sliding), so 0.1055*mu/2 on this panel
+assert(abs(max(brushCurve.MzOverFzPatch) - 0.1055*frictionCoefficient/2) < 0.002);
+% 3c. The saturated linear tire (W083) is the linear tire below the
+% friction limit, and exactly the limit beyond it; its moment is the
+% fixed trail times its force, so it levels off at mu/6 and never falls
+saturatedCurve = tireCurves(3);
+linearLateral = -curveInfo.CorneringCoefficient*saturatedCurve.SlipAngle;
+belowLimit = abs(linearLateral) < frictionCoefficient;
+assert(max(abs(saturatedCurve.FyOverFz(belowLimit) - linearLateral(belowLimit))) < 1E-12);
+assert(max(abs(saturatedCurve.FyOverFz(belowLimit) - linearCurve.FyOverFz(belowLimit))) < 0.01);   % the st2dof linear tire too
+assert(all(abs(abs(saturatedCurve.FyOverFz(~belowLimit)) - frictionCoefficient) < 1E-12));
+assert(abs(max(saturatedCurve.MzOverFzPatch) - frictionCoefficient/6) < 1E-12);
+assert(abs(saturatedCurve.MzOverFzPatch(end) - frictionCoefficient/6) < 1E-12);
+assert(max(abs(saturatedCurve.FxOverFz)) <= frictionCoefficient + 1E-12);
 % 4. The brush force never passes the friction limit, and reaches it
 assert(max(abs(brushCurve.FyOverFz)) <= frictionCoefficient + 1E-9);
 assert(max(abs(brushCurve.FxOverFz)) <= frictionCoefficient + 1E-9);
@@ -288,15 +308,16 @@ end
 
 % Linear: the st2dof function for Fy; Fx = Cx*kappa; Mz = -trail*Fy, with
 % the brush model's trail at zero slip (its moment over its force as the
-% slip angle goes to zero: contact_patch_length/3, from Xi1 in
-% fcn_VD_st5dofAligningMomentsBrush; brush theory with the half length
-% gives patch length/6, B008)
+% slip angle goes to zero): a/3, with a half the patch's full length
+% contact_patch_length (Xi1 in fcn_VD_st5dofAligningMomentsBrush; B008)
 linearFy = zeros(numberOfAngles,1);
 for ith_angle = 1:numberOfAngles
 	axleForces = fcn_VD_st2dofTireForcesLinear(slipAngles(ith_angle)*[1 1], vehicleParameters, -1);
 	linearFy(ith_angle) = axleForces(1);
 end
-trailAtZeroSlip = vehicleBrush.contact_patch_length(1)/3;
+patchLength = vehicleBrush.contact_patch_length(1);   % the full length
+halfPatchLength = patchLength/2;                       % brush theory's a
+trailAtZeroSlip = halfPatchLength/3;
 linearMz = -trailAtZeroSlip*linearFy;
 linearFx = vehicleBrush.Cx(1)*kappa;
 % The linear model has no limit: its moment is drawn only while its force
@@ -304,8 +325,13 @@ linearFx = vehicleBrush.Cx(1)*kappa;
 % moment panel's scale
 linearMz(abs(linearFy) > 1.6*frictionCoefficient*frontLoad) = NaN;
 
+% Saturated linear (W083): the same stiffnesses and trail, cut off at the
+% full-skid force mu*Fz. ISO signs: Fy = -Y, Mz = +M, Fx = +Y
+[saturatedY, saturatedM] = fcn_VD_tireSaturatedLinear(slipAngles, vehicleBrush.Ca(1), frictionCoefficient*frontLoad, ...
+	PneumaticTrail=trailAtZeroSlip);
+saturatedFx = fcn_VD_tireSaturatedLinear(kappa, vehicleBrush.Cx(1), frictionCoefficient*frontLoad);
+
 % The moment is divided by the load and by the patch's full length (D112)
-patchLength = vehicleBrush.contact_patch_length(1);
 tireCurves = struct('Name', {}, 'SlipAngle', {}, 'FyOverFz', {}, 'MzOverFzPatch', {}, 'SlipPercent', {}, 'FxOverFz', {}, 'LineStyle', {});
 tireCurves(1).Name = 'Linear (st2dof; Fx and trail from the brush stiffnesses)';
 tireCurves(1).SlipAngle = slipAngles;
@@ -321,10 +347,17 @@ tireCurves(2).MzOverFzPatch = brushMz/(frontLoad*patchLength);
 tireCurves(2).SlipPercent = slipPercent;
 tireCurves(2).FxOverFz = brushFx/frontLoad;
 tireCurves(2).LineStyle = '-';
+tireCurves(3).Name = 'Saturated linear (same slopes and trail, cut off at the friction limit)';
+tireCurves(3).SlipAngle = slipAngles;
+tireCurves(3).FyOverFz = -saturatedY/frontLoad;
+tireCurves(3).MzOverFzPatch = saturatedM/(frontLoad*patchLength);
+tireCurves(3).SlipPercent = slipPercent;
+tireCurves(3).FxOverFz = saturatedFx/frontLoad;
+tireCurves(3).LineStyle = ':';
 
 curveInfo.AxleLoad = frontLoad;
 curveInfo.CorneringCoefficient = vehicleBrush.Ca(1)/frontLoad;
 curveInfo.LongitudinalCoefficient = vehicleBrush.Cx(1)/frontLoad;
 curveInfo.TrailAtZeroSlip = trailAtZeroSlip;
-curveInfo.ContactPatchLength = vehicleBrush.contact_patch_length(1);
+curveInfo.ContactPatchLength = patchLength;   % the full length
 end % Ends fcn_INTERNAL_linearAndBrushCurves
