@@ -9,6 +9,9 @@
 % - In script_test_fcn_VD_plotTimeYaw
 %   % * Wrote the code originally, 
 %   % * Used script_test_fcn_VD_plotTimeLateralTireForce as starter
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+%   % * FAST case 80002 expects no plot handle: fast mode draws nothing (B002)
 
 % TO-DO:
 %
@@ -144,11 +147,8 @@ figure(figNum); close(figNum);
 % Call the function
 hPlots = fcn_VD_plotTimeYaw(time, yaw, (-1));
 
-% Check variable types
-assert(ishandle(hPlots));
-
-% Check variable sizes
-assert(isequal(size(hPlots),[1 1]));
+% Check variable types and sizes: nothing is drawn in fast mode (B002)
+assert(isempty(hPlots));
 
 % Check variable values
 % Too many to test

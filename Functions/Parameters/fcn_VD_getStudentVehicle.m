@@ -59,6 +59,11 @@ function vehicleParameters = fcn_VD_getStudentVehicle(varargin)
 %   %   (copy-paste leftover; W062)
 %
 % (new release)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_getStudentVehicle
+%   % * BUG fix (B004): the front overhang is measured from the front
+%   %   axle, not the rear axle, in DistancesFrontOverhang_Text
 
 % TO-DO:
 % 
@@ -501,7 +506,7 @@ vehicleParameters.DistancesLength_AllowableRange = [0.01 90];
 vehicleParameters.DistancesLength_Units = 'm';
 
 vehicleParameters.DistancesFrontOverhang = [];
-vehicleParameters.DistancesFrontOverhang_Text = 'the front overhang distance - the distance from the center of the rear axle to the front-most location of the front bumper, in m';
+vehicleParameters.DistancesFrontOverhang_Text = 'the front overhang distance - the distance from the center of the front axle to the front-most location of the front bumper, in m';
 vehicleParameters.DistancesFrontOverhang_PrintFormat = '%.3f';
 vehicleParameters.DistancesFrontOverhang_AllowableRange = [0.01 90];
 vehicleParameters.DistancesFrontOverhang_Units = 'm';

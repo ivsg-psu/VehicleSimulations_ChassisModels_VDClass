@@ -14,12 +14,14 @@
 %   % * Real cases (VDClass W001): four tires and two tires (one line
 %   %   each, labeled), constant forces, bad inputs. BUG case 90001: B002,
 %   %   FAST mode (FigNum -1) still plots.
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotTimeLongitudinalTireForce
+%   % * B002 fixed: BUG case 90001 became FAST case 80001 (no figure)
 
 % TO-DO:
 %
 % 2026_12_03 by Sean Brennan, sbrennan@psu.edu
-% - B002 (BUG case 90001): when fixed, move 90001 to a FAST case that
-%   checks no figure is made.
 % - The function styles its axes with set(gca, ...); the style rules ask
 %   for the axes handle instead. Header says the forces are [unitless];
 %   they are in N.
@@ -145,7 +147,15 @@ end
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% (none yet: FAST mode still plots, B002; see BUG case 90001)
+%% FAST case: FigNum -1 makes no figure (B002, fixed 2026_12_11)
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, figNum=-1 makes no figure\n',figNum);
+
+time = (0.01:0.01:2)';
+figuresBefore = numel(findall(groot, 'Type', 'figure'));
+fcn_VD_plotTimeLongitudinalTireForce(time, ones(numel(time), 4), -1);
+figuresAfter = numel(findall(groot, 'Type', 'figure'));
+assert(figuresAfter==figuresBefore);
 
 
 %% BUG cases
@@ -164,23 +174,7 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
 % close all;
 
-%% BUG case: B002, FAST mode (FigNum -1) still makes a figure
-figNum = 90001;
-titleString = sprintf('BUG case: B002 FAST mode still plots');
-fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-
-% FigNum -1 should skip input checks AND plotting. The function sets
-% flag_do_plots = 1 by default and, with no figure number, opens a new
-% figure, so a figure appears. This case shows the bug as it is today;
-% when B002 is fixed it will fail, and should become a FAST case that
-% checks no figure was made.
-time = (0.01:0.01:2)';
-figuresBefore = numel(findall(groot, 'Type', 'figure'));
-fcn_VD_plotTimeLongitudinalTireForce(time, ones(numel(time), 4), -1);
-figuresAfter = numel(findall(groot, 'Type', 'figure'));
-fprintf(1,'   B002: figures before %d, after %d\n', figuresBefore, figuresAfter);
-assert(figuresAfter==figuresBefore + 1);   % B002 still there
-close(findall(groot, 'Type', 'figure', 'Name', 'fcn_VD_plotTimeLongitudinalTireForce'));
+% (none: B002, FAST mode still plotting, is fixed; its check is FAST case 80001)
 
 %% Fail conditions
 if 1==0

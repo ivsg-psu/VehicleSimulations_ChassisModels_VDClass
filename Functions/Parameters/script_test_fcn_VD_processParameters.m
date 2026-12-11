@@ -11,6 +11,11 @@
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_processParameters
 %   % * DEMO 10001 now checks given fields come back unchanged (W062)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_processParameters
+%   % * TEST 20001: overhangs plus wheelbase equal the length, and the
+%   %   front overhang's help text names the front axle (B004)
 
 % TO-DO:
 % 
@@ -144,10 +149,34 @@ assert(isfield(vehicleParametersProcessed,'AccelerationZeroToSixtyTime'));
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Figures start with 2
-% 
-% close all;
-% fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
-% 
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
+
+%% TEST case: overhangs and wheelbase add up to the length (B004)
+figNum = 20001;
+titleString = sprintf('TEST case: overhangs and wheelbase add up to the length (B004)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicleParametersFile = fullfile(pwd,'Data','vehicleParameters_2013ToyotaPriusFour.mat');
+vehicleParameters = fcn_VD_getStudentVehicle((vehicleParametersFile), (-1));
+vehicleParametersProcessed = fcn_VD_processParameters(vehicleParameters, (-1));
+
+% The front overhang runs from the front axle, the rear overhang from the
+% rear axle, so the three distances add up to the vehicle's length
+lengthFromParts = vehicleParametersProcessed.DistancesWheelbase + ...
+    vehicleParametersProcessed.DistancesFrontOverhang + ...
+    vehicleParametersProcessed.DistancesRearOverhang;
+assert(abs(lengthFromParts - vehicleParametersProcessed.DistancesLength) < 0.005);
+
+% The template's help text says so. (The saved Prius file still carries
+% the old text, "rear axle", in its own _Text field, which the function
+% keeps as given; so the template's text is checked on a struct without
+% that field.)
+parametersNoText = rmfield(vehicleParameters, 'DistancesFrontOverhang_Text');
+parametersFromTemplate = fcn_VD_processParameters(parametersNoText, (-1));
+assert(contains(parametersFromTemplate.DistancesFrontOverhang_Text, 'front axle'));
+assert(contains(parametersFromTemplate.DistancesRearOverhang_Text, 'rear axle'));
 
 
 %% Fast Mode Tests
