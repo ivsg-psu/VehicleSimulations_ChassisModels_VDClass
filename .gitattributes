@@ -3,3 +3,7 @@
 /CLAUDE.md          export-ignore
 /.claude            export-ignore
 /Documents/Claude   export-ignore
+
+# OpenStreetMap files are raw data: git keeps their bytes exactly as
+# downloaded (no line-ending changes), so every copy matches (W096).
+*.osm               -text

@@ -676,3 +676,9 @@ The animated model ladder keeps W073's style ("This is exactly the right style t
 2. Then a stick figure on each point, "illustrative of the model being used" (W072).
 
 Priority: "a medium to low priority item. And there's some high priority items ahead right now." The design file was renamed to a demo doc, `Documents/Documentation_VDClass_DemoModelLadderAnimated.md` (section 4 holds his full words).
+
+## D129 · 2026-12-11 1:37–1:39 PM ET · Sean Brennan  ← Q142 (in his words), Q143 (A)
+OpenStreetMap routing (W096) is built in VDClass and exported later: "The other repo literally ONLY downloads OSM files - it can do nothing with them yet. ... development of the routing tool is needed here, so it may make sense to work on that here and then export it when done. Also, the other repo isn't set up with an agent yet, and getting that working is quite a bit of delay." Claude downloads the campus OSM extract itself, into the repo's `Data` folder (Q143 A): "Please do (A) and save to the Data folder. Students in the class will want to reuse exactly this same data."
+
+## D130 · 2026-12-11 1:44 PM ET · Sean Brennan  ← Q144 (A)
+OpenStreetMap data under the ODbL may be downloaded and kept in the repo, although the kit's download rule allows only CC0 and "Free Standard": "Yes, ODbL OK for OSM". Conditions: a LICENSE note beside the file (source, ODbL, date), "© OpenStreetMap contributors" on every figure and GIF made from it, and L022 so the kit's license list adds ODbL for map data.

@@ -1,0 +1,11 @@
+Name: OpenStreetMap extract, Penn State University Park campus (central and east)
+File: OSM_PennStateUniversityPark_2026_12_11.osm (raw, as downloaded; never edited)
+Contents: every road and path (highway=*), every named building, amenity and place, and the nodes they use, inside the box
+          south 40.7895, west -77.8730, north 40.8070, east -77.8480 (degrees, WGS84)
+Source: https://www.openstreetmap.org (downloaded through the Overpass API, https://overpass-api.de/api/interpreter; OSM data stamp 2026-12-11T18:45:06Z)
+Author: OpenStreetMap contributors
+License: Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/ ; see https://www.openstreetmap.org/copyright
+          Use and share freely. Credit "(c) OpenStreetMap contributors" on any figure, GIF or product made from it.
+          A changed copy of this data, shared, must stay under the ODbL.
+Downloaded: 2026-12-11 by Claude, for Sean Brennan (VDClass decisions D129, D130; work item W096)
+Why it is here: students in the class reuse exactly this same data for routes on campus (D129).
