@@ -13,6 +13,7 @@ Next IDs: Q145 · S001 · W097 · D131 · T001 · B012 · L023 · R001
   - results: 57.7 s against the plan's 53.2 s and 219 s at 15 mph; top speed 91 mph; path error peak 0.90 m, RMS 0.26 m (look-ahead 15 m, gain 0.08, best of 12);
   - the softest setting (10 m, 0.02) spun out;
   - `Images/W096_dt7dofFastestRoute.gif`.
+  - Sean 2:19–2:22 PM asked for the drive colored by speed, red (slow) to green (fast), keeping the one-hue version too, and for a camera that follows the car. Done 2:30 PM with `claudeRun_osm_driveViews.m`: `Images/W096_dt7dofSpeedColored_redgreen.gif`, `_blue.gif` (on the dark street map), and `W096_dt7dofFollowCamera_satellite.gif` (car to scale with steered wheels on PlotRoad's satellite map, 44 m window, 5x real time, 8.2 MB).
 
   Left: library functions with tests (read the file, find a place, road graph, route, reference path), a design doc, then a car driving it · E 3–4 h
 - [ ] W092 (Sean heavy) THINK: the load-sensitive tire for Sean's next task (D126, Q136 C): load-proportional Cα, relaxation length, error budget about 10 %, what "friction" means in the docs; paused 2026-12-09 5:06 PM · E 30–60 min with Sean
