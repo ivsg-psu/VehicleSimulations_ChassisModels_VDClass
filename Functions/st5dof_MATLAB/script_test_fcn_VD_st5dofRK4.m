@@ -27,6 +27,8 @@
 %   % * Test 20007 also runs dt7dof on the braking lane change and
 %   %   checks both end in the same place (W045: the 0.24 m gap of
 %   %   2026-12-04 is now 0.02 m)
+%   % * States read by name (st5dofRun.Y, st2dofRun.Y), not by column
+%   %   number (W006): Y is column 4, 7 or 9 depending on the model
 
 % TO-DO:
 %
@@ -80,11 +82,12 @@ assert(isequal(size(inputsUsed), [Nrows 3]));
 assert(isequal(size(results.Acceleration), [Nrows 2]));
 
 % Check variable values: it stops, moved left, and never ran backward
-fprintf(1,'   stopped %d at %.2f s after %.1f m; ended %.2f m to the left\n', results.FlagStopped, results.StopTime, results.StopDistance, stateTrajectory(end,7));
+vehicleRun = fcn_VD_statesToStruct(stateTrajectory, 'st5dof', FigNum=-1);   % the states by name
+fprintf(1,'   stopped %d at %.2f s after %.1f m; ended %.2f m to the left\n', results.FlagStopped, results.StopTime, results.StopDistance, vehicleRun.Y(end));
 assert(results.FlagStopped && results.EndReason=="stopped");
-assert(stateTrajectory(end,7) > 0);
-assert(all(stateTrajectory(:,1) > 0));
-assert(all(stateTrajectory(:,4:5) >= 0, 'all'));
+assert(vehicleRun.Y(end) > 0);
+assert(all(vehicleRun.U > 0));
+assert(all([vehicleRun.omegaFront vehicleRun.omegaRear] >= 0, 'all'));
 
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
@@ -125,11 +128,15 @@ steering = fcn_VD_steeringFillTestCase(1, {0.05, 3, 1}, (0:0.01:6)', -1);   % 0.
 st2dofStates = fcn_VD_st2dofRK4([0 0 0 0 0], 0.01, [0 6], steering, vehicleParameters, U0, -1);
 st5dofStates = fcn_VD_st5dofRK4([U0 0 0 0 0 0], 0.01, [0 6], [steering zeros(size(steering,1),1)], vehicle, ...
 	FrictionCoefficient=1.0, FigNum=-1);
-peakYawRate = max(abs(st2dofStates(:,2)));
-yawRateMiss = max(abs(st2dofStates(:,2) - st5dofStates(:,3)));
+% Each model keeps its states in its own order (Y is column 4 in st2dof,
+% 7 in st5dof): name them, so the right ones are compared
+st2dofRun = fcn_VD_statesToStruct(st2dofStates, 'st2dof', FigNum=-1);
+st5dofRun = fcn_VD_statesToStruct(st5dofStates, 'st5dof', FigNum=-1);
+peakYawRate = max(abs(st2dofRun.r));
+yawRateMiss = max(abs(st2dofRun.r - st5dofRun.r));
 fprintf(1,'   yaw rate: peak %.5f rad/s, largest difference %.2g rad/s (%.2f%%)\n', peakYawRate, yawRateMiss, 100*yawRateMiss/peakYawRate);
 assert(yawRateMiss < 0.01*peakYawRate);
-assert(abs(st2dofStates(end,4) - st5dofStates(end,7)) < 0.01*abs(st2dofStates(end,4)));
+assert(abs(st2dofRun.Y(end) - st5dofRun.Y(end)) < 0.01*abs(st2dofRun.Y(end)));
 
 %% TEST case: locked wheels stop in U^2/(2 mu g)
 figNum = 20002;
@@ -159,9 +166,11 @@ load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParame
 inputs = [0 0 -2500; 2 0.02 -2500];
 [autoStates, ~, ~, autoResults] = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 2], inputs, vehicleParameters, FigNum=-1);
 fineStates = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 2], inputs, vehicleParameters, Substeps=400, FigNum=-1);
-fprintf(1,'   auto (up to %d substeps) vs 400 substeps: largest speed difference %.2g m/s\n', autoResults.MaxSubsteps, max(abs(autoStates(:,1) - fineStates(:,1))));
-assert(max(abs(autoStates(:,1) - fineStates(:,1))) < 1E-3);
-assert(max(abs(autoStates(:,6:7) - fineStates(:,6:7)), [], 'all') < 1E-3);
+autoRun = fcn_VD_statesToStruct(autoStates, 'st5dof', FigNum=-1);
+fineRun = fcn_VD_statesToStruct(fineStates, 'st5dof', FigNum=-1);
+fprintf(1,'   auto (up to %d substeps) vs 400 substeps: largest speed difference %.2g m/s\n', autoResults.MaxSubsteps, max(abs(autoRun.U - fineRun.U)));
+assert(max(abs(autoRun.U - fineRun.U)) < 1E-3);
+assert(max(abs([autoRun.X autoRun.Y] - [fineRun.X fineRun.Y]), [], 'all') < 1E-3);
 
 %% TEST case: one total torque is split by the ideal (load-proportional) rule
 figNum = 20004;
@@ -190,8 +199,9 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
 vehicle = fcn_VD_brushModelParameters(vehicleParameters);
 stateTrajectory = fcn_VD_st5dofRK4([20 0 0 1 2 0.3], 0.01, [0 0.1], [0 0 0; 1 0 0], vehicle, FigNum=-1);
-assert(max(abs(stateTrajectory(1,4:5) - 20./vehicle.Re')) < 1E-12);
-assert(isequal(stateTrajectory(1,6:8), [1 2 0.3]));
+vehicleRun = fcn_VD_statesToStruct(stateTrajectory, 'st5dof', FigNum=-1);
+assert(max(abs([vehicleRun.omegaFront(1) vehicleRun.omegaRear(1)] - 20./vehicle.Re')) < 1E-12);
+assert(isequal([vehicleRun.X(1) vehicleRun.Y(1) vehicleRun.Phi(1)], [1 2 0.3]));
 
 %% TEST case: bad inputs stop with an error
 figNum = 20006;
@@ -240,11 +250,13 @@ st2dofStates = fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], 0.01, [0 7], 's
 	lanePath, controllerParameters, vehicleParameters, U0, FigNum=-1);
 [st5dofStates, t, ~, results] = fcn_VD_st5dofRK4([U0 0 0 0 0 0], 0.01, [0 7], [0 0 0; 7 0 0], vehicle, ...
 	FrictionCoefficient=1.0, SteeringController=laneController, FigNum=-1);
-pathMiss = max(abs(st2dofStates(:,4) - st5dofStates(:,7)));
+st2dofRun = fcn_VD_statesToStruct(st2dofStates, 'st2dof', FigNum=-1);
+st5dofRun = fcn_VD_statesToStruct(st5dofStates, 'st5dof', FigNum=-1);
+pathMiss = max(abs(st2dofRun.Y - st5dofRun.Y));
 fprintf(1,'   no braking: ends %.3f m left (st2dof %.3f m); largest Y difference %.3f m; speed %.2f -> %.2f m/s\n', ...
-	st5dofStates(end,7), st2dofStates(end,4), pathMiss, U0, st5dofStates(end,1));
+	st5dofRun.Y(end), st2dofRun.Y(end), pathMiss, U0, st5dofRun.U(end));
 assert(isequal(size(results.LateralOffset), [numel(t) 1]));
-assert(abs(st5dofStates(end,7) - 12*0.3048) < 0.05);
+assert(abs(st5dofRun.Y(end) - 12*0.3048) < 0.05);
 % Measured 2026-12-04: 0.069 m. Not zero: the brush tires are not quite
 % linear at 1 to 2 deg of steering, and in st5dof the speed is a state
 % (st2dof holds it fixed). Limit: 3% of a lane.
@@ -254,13 +266,14 @@ times = (0:0.01:8)';
 brakeOn = -2500*(times >= 50/U0);
 [brakingStates, ~, ~, brakingResults] = fcn_VD_st5dofRK4([U0 0 0 0 0 0], 0.01, times([1 end])', [times zeros(size(times)) brakeOn], ...
 	vehicleParameters, FrictionCoefficient=0.75, SteeringController=laneController, FigNum=-1);
-fprintf(1,'   braking 2500 N-m: ends %.3f m left, %s after %.1f m\n', brakingStates(end,7), brakingResults.EndReason, brakingResults.StopDistance);
+brakingRun = fcn_VD_statesToStruct(brakingStates, 'st5dof', FigNum=-1);
+fprintf(1,'   braking 2500 N-m: ends %.3f m left, %s after %.1f m\n', brakingRun.Y(end), brakingResults.EndReason, brakingResults.StopDistance);
 assert(brakingResults.FlagStopped);
 % Measured 2026-12-11: 3.416 m. The car stops at X = 99.6 m, where the
 % reference path itself has reached only 3.54 m of its 3.66 m, so it is
 % still finishing the lane change. The test asks only that it gets most of
 % the way over.
-assert(brakingStates(end,7) > 0.9*12*0.3048);
+assert(brakingRun.Y(end) > 0.9*12*0.3048);
 % dt7dof in the same case ends at the same place (W045). On 2026-12-04 it
 % ended 3.66 m against st5dof's 3.42 m; measured again 2026-12-11 after
 % the tire fixes since (D119, B007): 3.438 m against 3.416 m, both stopped
@@ -268,8 +281,9 @@ assert(brakingStates(end,7) > 0.9*12*0.3048);
 % Limit: 0.1 m (3 percent of a lane).
 [dt7dofBrakingStates, ~, ~, dt7dofBrakingResults] = fcn_VD_dt7dofRK4([U0 0 0 0 0 0], 0.01, times([1 end])', ...
 	[times zeros(size(times)) brakeOn], vehicleParameters, FrictionCoefficient=0.75, SteeringController=laneController, FigNum=-1);
-fprintf(1,'   dt7dof, same case: ends %.3f m left after %.1f m\n', dt7dofBrakingStates(end,9), dt7dofBrakingResults.StopDistance);
-assert(abs(dt7dofBrakingStates(end,9) - brakingStates(end,7)) < 0.1);
+dt7dofBrakingRun = fcn_VD_statesToStruct(dt7dofBrakingStates, 'dt7dof', FigNum=-1);
+fprintf(1,'   dt7dof, same case: ends %.3f m left after %.1f m\n', dt7dofBrakingRun.Y(end), dt7dofBrakingResults.StopDistance);
+assert(abs(dt7dofBrakingRun.Y(end) - brakingRun.Y(end)) < 0.1);
 assert(abs(dt7dofBrakingResults.StopDistance - brakingResults.StopDistance) < 0.5);
 
 %% TEST case: RoadSurface with one friction everywhere matches FrictionCoefficient
@@ -309,7 +323,8 @@ firstFrontRowOnIce = find(resultsIce.FrictionAtWheels(:,1) < 0.5, 1);
 firstRearRowOnIce = find(resultsIce.FrictionAtWheels(:,2) < 0.5, 1);
 assert(firstFrontRowOnIce < firstRearRowOnIce);
 vehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="st5dof");
-assert(abs(statesIce(firstFrontRowOnIce,6) - (15 - vehicle.a)) < 0.01*20 + 1E-9);
+iceRun = fcn_VD_statesToStruct(statesIce, 'st5dof', FigNum=-1);
+assert(abs(iceRun.X(firstFrontRowOnIce) - (15 - vehicle.a)) < 0.01*20 + 1E-9);
 
 %% TEST case: TorqueController: the same speed controller works on st5dof
 figNum = 20010;
@@ -328,15 +343,16 @@ speedController = struct('Function', @fcn_VD_controllerDriverSpeedProportional, 
 	TorqueController=speedController, FigNum=-1);
 ignoredStates = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 15], [0 0 3000; 15 0 3000], vehicleParameters, ...
 	TorqueController=speedController, FigNum=-1);
-fprintf(1,'   speed %.3f m/s at 15 s; first torque %.0f N-m\n', states(end,1), sum(inputsUsed(1,2:3)));
+speedRun = fcn_VD_statesToStruct(states, 'st5dof', FigNum=-1);
+fprintf(1,'   speed %.3f m/s at 15 s; first torque %.0f N-m\n', speedRun.U(end), sum(inputsUsed(1,2:3)));
 assert(isequal(states, ignoredStates));
 assert(abs(sum(inputsUsed(1,2:3)) - speedParameters.ProportionalGain*5) < 1E-6);
 % A P controller settles below the target by (steady torque) / gain, as in
 % dt7dof (measured 2026-12-08: 24.48 m/s, the same as dt7dof's)
-steadyError = 25 - states(end,1);
+steadyError = 25 - speedRun.U(end);
 assert(abs(steadyError - sum(inputsUsed(end,2:3))/speedParameters.ProportionalGain) < 1E-9);
 assert(steadyError > 0 && steadyError < 1);
-assert(max(states(:,1)) < 25);
+assert(max(speedRun.U) < 25);
 
 
 %% Fast Mode Tests
