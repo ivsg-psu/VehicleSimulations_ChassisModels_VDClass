@@ -1,9 +1,10 @@
 % script_test_mdl_VD_st2dofClosedLoop.m
-% tests the Simulink model mdl_VD_st2dofClosedLoop
-%
-% PLACEHOLDER (W038): this script only checks that the code can be
-% found. Real DEMO, TEST and FAST cases are still to be written; see
-% the TO-DO list. Use fcn_VD_fillStandardTestCase for the inputs.
+% tests the Simulink model mdl_VD_st2dofClosedLoop (this release's copy,
+% mdl_VD_st2dofClosedLoop_R<release>_SLX), run through its wrapper
+% fcn_VD_st2dofClosedLoopSimulink. The wrapper's own test checks its
+% inputs and outputs; this script checks the model: it agrees with its
+% MATLAB twin (fcn_VD_st2dofClosedLoopRK4), and the look-ahead driver
+% brings a car that starts 1 m off a straight path onto it.
 
 % REVISION HISTORY:
 %
@@ -13,15 +14,15 @@
 % - In script_test_mdl_VD_st2dofClosedLoop
 %   % * First write, as a placeholder (W038)
 %
-% 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_mdl_VD_st2dofClosedLoop
-%   % * Moved from Functions/Controllers to Functions/st2dof_Simulink, name unchanged (W043, D065)
+%   % * Real cases (W001): a DEMO run, MATLAB twin agreement, the car
+%   %   settles onto the path, and FAST mode
 
 % TO-DO:
 %
-% 2026_12_02 by Sean Brennan, sbrennan@psu.edu
-% - Write real test cases: a basic call, the standard test cases
-%   (fcn_VD_fillStandardTestCase), FAST mode, and the fail conditions.
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu
+% - (add items here)
 
 
 %% Set up the workspace
@@ -45,15 +46,27 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: the code can be found (placeholder)
+%% DEMO case: start 1 m right of a straight path and drive onto it
 figNum = 10001;
-titleString = sprintf('DEMO case: the code can be found (placeholder)');
+titleString = sprintf('DEMO case: start 1 m right of a straight path');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
 
 % This release's copy of the model must exist on the path
 modelName = ['mdl_VD_st2dofClosedLoop_R' version('-release') '_SLX'];
-modelFile = which([modelName '.slx']);
-assert(~isempty(modelFile), 'No copy of mdl_VD_st2dofClosedLoop for MATLAB release %s', version('-release'));
+assert(~isempty(which([modelName '.slx'])), 'No copy of mdl_VD_st2dofClosedLoop for MATLAB release %s', version('-release'));
+
+[vehicleParameters, U, deltaT, controllerParameters, referencePath, initialStates] = fcn_INTERNAL_sharedSettings();
+[stateTrajectory, t, steeringUsed] = fcn_VD_st2dofClosedLoopSimulink(initialStates, deltaT, [0 15], ...
+	'fcn_VD_controllerDriverPathLookAhead', referencePath, controllerParameters, vehicleParameters, U, FigNum=figNum);
+sgtitle(titleString, 'Interpreter','none');
+
+% Sizes: one row per time step, [V r X Y Phi]
+assert(size(stateTrajectory,2)==5);
+assert(isequal(size(t,1), size(stateTrajectory,1), size(steeringUsed,1)));
+
+% Make sure plot opened up
+assert(isequal(get(gcf,'Number'),figNum));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -75,7 +88,31 @@ assert(~isempty(modelFile), 'No copy of mdl_VD_st2dofClosedLoop for MATLAB relea
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-% (none yet: placeholder, W038)
+%% TEST case: the model agrees with its MATLAB twin
+figNum = 20001;
+titleString = sprintf('TEST case: the model agrees with fcn_VD_st2dofClosedLoopRK4');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+[vehicleParameters, U, deltaT, controllerParameters, referencePath, initialStates] = fcn_INTERNAL_sharedSettings();
+statesSIM = fcn_VD_st2dofClosedLoopSimulink(initialStates, deltaT, [0 10], ...
+	'fcn_VD_controllerDriverPathLookAhead', referencePath, controllerParameters, vehicleParameters, U, FigNum=-1);
+statesMAT = fcn_VD_st2dofClosedLoopRK4(initialStates, deltaT, [0 10], ...
+	@fcn_VD_controllerDriverPathLookAhead, referencePath, controllerParameters, vehicleParameters, U, FigNum=-1);
+assert(isequal(size(statesSIM), size(statesMAT)));
+assert(max(abs(statesSIM - statesMAT), [], 'all') < fcn_VD_getTestTolerances('MATLABvsSimulink'));
+
+%% TEST case: the driver brings the car onto the path
+figNum = 20002;
+titleString = sprintf('TEST case: the driver brings the car onto the path');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+[vehicleParameters, U, deltaT, controllerParameters, referencePath, initialStates] = fcn_INTERNAL_sharedSettings();
+statesSIM = fcn_VD_st2dofClosedLoopSimulink(initialStates, deltaT, [0 15], ...
+	'fcn_VD_controllerDriverPathLookAhead', referencePath, controllerParameters, vehicleParameters, U, FigNum=-1);
+% It starts 1 m right of the path, and moves left toward it
+assert(statesSIM(1,4) == -1);
+assert(abs(statesSIM(end,4)) < 0.1); % within 10 cm of the path after 15 s
+assert(abs(statesSIM(end,5)) < 0.01); % and pointing along it
 
 
 %% Fast Mode Tests
@@ -96,7 +133,19 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% (none yet: placeholder, W038)
+%% Basic fast mode - NO FIGURE, FAST MODE
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+[vehicleParameters, U, deltaT, controllerParameters, referencePath, initialStates] = fcn_INTERNAL_sharedSettings();
+stateTrajectory = fcn_VD_st2dofClosedLoopSimulink(initialStates, deltaT, [0 1], ...
+	'fcn_VD_controllerDriverPathLookAhead', referencePath, controllerParameters, vehicleParameters, U, FigNum=-1);
+assert(size(stateTrajectory,2)==5);
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
 
 
 %% BUG cases
@@ -134,3 +183,17 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_sharedSettings
+function [vehicleParameters, U, deltaT, controllerParameters, referencePath, initialStates] = fcn_INTERNAL_sharedSettings()
+% The settings the cases share: the standard Prius at its standard speed
+% and time step (fcn_VD_fillStandardTestCase), the look-ahead driver, a
+% straight path along X, and a start 1 m to its right
+standardCase = fcn_VD_fillStandardTestCase('zero', FigNum=-1);
+vehicleParameters = standardCase.VehicleParameters;
+U = standardCase.U;
+deltaT = standardCase.DeltaT;
+controllerParameters = struct('LookAheadDistance',10,'SteeringGain',0.02,'MaxSteeringAngle',pi/6);
+referencePath = [0 0; 500 0];
+initialStates = [0 0 0 -1 0]; % [V r X Y Phi]
+end % Ends fcn_INTERNAL_sharedSettings

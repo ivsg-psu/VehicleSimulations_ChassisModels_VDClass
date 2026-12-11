@@ -35,7 +35,7 @@ Next IDs: Q140 · S001 · W095 · D128 · T001 · B012 · L021 · R001
 - [ ] W075 (Sean light) Doc: the models side by side · E about 2 h
 ### Low
 - [ ] W002 (Unattended) Check GitHub for newer library releases · E 15 min
-- [ ] W001 (Unattended) 10 Simulink placeholder tests · E 3–4 h
+- [ ] W001 (Blocked: the 4 left wait on W002, on W066's route for the friction-estimation models, and on a lab UDP address Claude does not open) Placeholder tests: 28 of 33 real (8 Simulink model tests made real 2026-12-11 3:18 AM, all PASS)
 - [ ] W004 (Unattended) Caller-finder change request to DebugTools · E 30 min
 - [ ] W013 (Unattended) Script that rebuilds the per-release `.slx` copies · E about 1 h
 - [ ] W016 (Sean light) Component families in subfolders (with W084) · E 3–5 h
@@ -98,7 +98,7 @@ Next IDs: Q140 · S001 · W095 · D128 · T001 · B012 · L021 · R001
 - W079 [Active] (Off) **Saturated linear, Dugoff and LuGre on the template plot**, each matched to the brush model at small slip and at the peak. LuGre carries internal states, so it also needs the interface decision in `Documentation_VDClass_TireModels.md` (Q023/Q024, W016). Done when: each is coded with tests and on the plot.
 - W045 [Medium] (Off) Leftover of the brake-and-swerve work: why st5dof ends 3.42 m and dt7dof 3.66 m with firm braking. Write-up in scratch.
 - W031 [Medium] (Off) ← D024: target X = max(2 x tuned best worst-case error, 0.10 m) over the vehicles in the repo: reachable, not trivial, similar across vehicles? Done when: a table, and Sean's call.
-- W001 [Low] (Off) ← VDC-W038: 20 of 33 placeholder tests real. Left: snapLookAheadPoseOnToTraversal (needs W002), fcn_udpDB2V_receiveFriction (opens a UDP socket on a lab address; not run by Claude), 10 Simulink mdl.
+- W001 [Low] (Off) ← VDC-W038: 28 of 33 placeholder tests real. 2026-12-11: the 8 runnable Simulink model tests (`script_test_mdl_VD_*`: KinematicPointMass, KinematicBicycle, FirstOrderEngine, st2dof, st2dofClosedLoop, st2dofSlipAngles, st2dofTireForcesLinear, dt7dofModelPathFollowing) now check MATLAB-twin agreement and a hand-worked value each, all PASS. Left: snapLookAheadPoseOnToTraversal (needs W002), fcn_udpDB2V_receiveFriction (opens a UDP socket on a lab address; not run by Claude), the dt7dof WithSteeringControl and WithFullControl models (cannot run: missing S-function, W066; their scripts now say so).
 - W002 [Low] (On: network) ← VDC-W039: check GitHub for newer releases of the 8 libraries in `Utilities\`; install the new DebugTools and rerun the release check.
 - W003 [Low] ← VDC-W063: release check looks for literal `MATLABFLAG_VD_FLAG_CHECK_INPUTS` text; check whether the new DebugTools fixed it.
 - W004 [Low] (Off, then On) ← VDC-W056: caller finder (reverse of `requiredFilesAndProducts`), as a change request to DebugTools.

@@ -3,7 +3,16 @@
 %
 % PLACEHOLDER (W038): this script only checks that the code can be
 % found. Real DEMO, TEST and FAST cases are still to be written; see
-% the TO-DO list. Use fcn_VD_fillStandardTestCase for the inputs.
+% the TO-DO list.
+%
+% WHY IT IS STILL A PLACEHOLDER (2026-12-11, W001, W066): the model cannot
+% run. Its friction estimator calls a Level-2 MATLAB S-function,
+% sfcn_estimateFrictionForce, that has never been in this repository (only
+% the st5dof version, sfcn_estimateFrictionForce_Bicycle, is). With the
+% path-following inputs, sim stops with "Level-2 MATLAB S-function
+% 'sfcn_estimateFrictionForce' does not exist". The route (find the
+% S-function, remove the estimator, or move the model to old code) is
+% Sean's call (W066).
 
 % REVISION HISTORY:
 %
@@ -12,12 +21,18 @@
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_mdl_VD_dt7dofModelWithFullControl
 %   % * First write, as a placeholder (W038)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModelWithFullControl
+%   % * Says why it stays a placeholder: the model calls a missing
+%   %   S-function (W001, W066)
 
 % TO-DO:
 %
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu
-% - Write real test cases: a basic call, the standard test cases
-%   (fcn_VD_fillStandardTestCase), FAST mode, and the fail conditions.
+% - Write real test cases once the model runs (W066): a basic call, the
+%   path-following inputs of script_test_mdl_VD_dt7dofModelPathFollowing,
+%   and the friction estimate checked against the true friction.
 
 
 %% Set up the workspace
