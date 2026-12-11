@@ -669,3 +669,10 @@ So the tire work's goal is a load-sensitive tire model (force and aligning momen
 
 ## D127 · 2026-12-11 ~1:20 AM ET · Sean Brennan  ← Q137 (B), Q138 (A)
 AnimateCar3D's body pitch/roll-from-acceleration helper (REQ_AnimateCar3D_W013) comes into VDClass now, before the tire discussion resumes (Q137 B: "Yes, now"). Claude may read the offered copy in AnimateCar3D's scratch folder, read only (Q138 A); that folder was added to `CLAUDE.local.md`'s approved list. Work item W091.
+
+## D128 · 2026-12-11 1:25 PM ET · Sean Brennan  ← his look at `Images/W073_modelLadderLanes.gif` (no Q)
+The animated model ladder keeps W073's style ("This is exactly the right style that Sean was thinking"). Changes, in Sean's order ("get the maneuvers set up with the timing and then next overlay the vehicle simplified representations according to each model"):
+1. A maneuver that is not just a lane change: "more of right and left motion but with a general steady climb upwards so that the model's that are of low order slowly disappear"; "the point mass model is only seen and tested against the others for straight line driving, which is a bit trivial". Keep "some more focus on the kinematic model before it disappears" (W095).
+2. Then a stick figure on each point, "illustrative of the model being used" (W072).
+
+Priority: "a medium to low priority item. And there's some high priority items ahead right now." The design file was renamed to a demo doc, `Documents/Documentation_VDClass_DemoModelLadderAnimated.md` (section 4 holds his full words).
