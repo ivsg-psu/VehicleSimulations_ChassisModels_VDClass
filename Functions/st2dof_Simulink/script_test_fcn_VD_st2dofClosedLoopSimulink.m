@@ -22,6 +22,10 @@
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st2dofClosedLoopSimulink
 %   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofClosedLoopSimulink
+%   % * States read by name (vehicle.Y), not by column number (W006)
 
 % TO-DO:
 %
@@ -82,7 +86,8 @@ assert(isequal(size(t),[size(stateTrajectory,1) 1]));
 assert(isequal(size(steeringUsed),[size(stateTrajectory,1) 1]));
 
 % Check variable values
-assert(abs(stateTrajectory(end,4)) < 0.05);   % ends near the path
+vehicle = fcn_VD_statesToStruct(stateTrajectory, 'st2dof', FigNum=-1);   % the states by name
+assert(abs(vehicle.Y(end)) < 0.05);   % ends near the path
 
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));

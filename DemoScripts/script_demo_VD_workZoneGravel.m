@@ -40,6 +40,10 @@
 % - In script_demo_VD_workZoneGravel
 %   % * First write (W061; design D089 to D100): from Claude's study of
 %   %   2026-12-08 and the storyboard Sean reviewed in five rounds
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_workZoneGravel
+%   % * States read by name (vehicle.X), not by column number (W006)
 
 % TO-DO:
 %
@@ -356,19 +360,20 @@ endTime = (pathInfo.Corners(4,1) + 100)/zone.Speed + 0.5;
 	RoadSurface=roadSurface, StiffnessReferenceFriction=stiffnessReference, FigNum=-1);
 numPoints = min([size(states,1), numel(timeHistory), size(results.FrictionAtWheels,1), size(results.Acceleration,1)]);
 states = states(1:numPoints,:);
+vehicle = fcn_VD_statesToStruct(states, 'dt7dof', FigNum=-1);   % the states by name
 % Signed distance from the path: + to the left (toward the cones)
-cgErrors = fcn_VD_pathTrackingError(states(:,8:9), referencePath, FigNum=-1);
+cgErrors = fcn_VD_pathTrackingError([vehicle.X vehicle.Y], referencePath, FigNum=-1);
 cgErrors = cgErrors(1:numPoints);
 % Friction use: how much of the grip under the car its acceleration needs (1 = all of it)
 utilization = sqrt(sum(results.Acceleration(1:numPoints,:).^2, 2))./(9.81*mean(results.FrictionAtWheels(1:numPoints,:), 2));
 [maxLeft, leftRow] = max(cgErrors);
 run.PeakError = max(abs(cgErrors));
 run.MaxLeft = maxLeft;
-run.MaxLeftX = states(leftRow, 8);
+run.MaxLeftX = vehicle.X(leftRow);
 run.MaxRight = min(cgErrors);
 run.PeakUtilization = max(utilization);
 keep = 1:5:numPoints;
-run.X = states(keep,8); run.Y = states(keep,9); run.Yaw = states(keep,10); run.T = timeHistory(keep);
+run.X = vehicle.X(keep); run.Y = vehicle.Y(keep); run.Yaw = vehicle.Phi(keep); run.T = timeHistory(keep);
 run.Error = cgErrors(keep); run.Utilization = utilization(keep);
 end % Ends fcn_INTERNAL_simulate
 

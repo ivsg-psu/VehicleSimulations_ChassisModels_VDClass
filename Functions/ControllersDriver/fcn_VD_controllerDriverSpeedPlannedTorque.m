@@ -73,7 +73,8 @@ function torqueSchedule = fcn_VD_controllerDriverSpeedPlannedTorque(pilotTimes, 
 %      [states, t, ~, results] = fcn_VD_dt7dofRK4([25 0 0 0 0 0], 0.01, [0 8], ...
 %          [times zeros(size(times)) zeros(size(times))], vehicleParameters, ...
 %          SteeringController=laneController, FigNum=-1);
-%      plan = fcn_VD_controllerDriverSpeedPlannedTorque(t, states(:,1), results.Vehicle, OutputTimes=times);
+%      pilot = fcn_VD_statesToStruct(states, 'dt7dof');   % the states by name
+%      plan = fcn_VD_controllerDriverSpeedPlannedTorque(t, pilot.U, results.Vehicle, OutputTimes=times);
 %      states2 = fcn_VD_dt7dofRK4([25 0 0 0 0 0], 0.01, [0 8], ...
 %          [plan(:,1) zeros(size(times)) plan(:,2)], vehicleParameters, ...
 %          SteeringController=laneController, FigNum=-1);
@@ -91,6 +92,11 @@ function torqueSchedule = fcn_VD_controllerDriverSpeedPlannedTorque(pilotTimes, 
 %   % * First write (W058, D082, D083), from fcn_INTERNAL_holdSpeed of
 %   %   script_demo_VD_trackOneSetting and script_demo_VD_tuneLookAhead;
 %   %   the same arithmetic, so the demos give the same numbers.
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerDriverSpeedPlannedTorque
+%   % * The header example reads the speed by name (pilot.U), not by
+%   %   column number (W006)
 
 % TO-DO:
 %

@@ -47,6 +47,10 @@ function h_plot = fcn_VD_plotTrajectory(trajectory, varargin)
 %   fcn_VD_plotTargetAxes). Calls with a figure number work as before.
 % - The set call names its axes instead of gca (style MUST 11)
 
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - BUG fix (B002): fast mode (figNum -1) no longer opens a figure or
+%   plots; with no figNum, a new figure is still made, as before
+
 % TO-DO:
 %
 % 2026_01_07 by Sean Brennan, sbrennan@psu.edu
@@ -144,7 +148,7 @@ end
 
 
 % Does user want to show the plots?
-flag_do_plots = 1; % Default is to NOT show plots
+flag_do_plots = ~flag_max_speed; % A plot function: it plots unless in fast mode (B002)
 figNum = [];
 if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
     temp = varargin{end};
@@ -154,7 +158,7 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
     end
 end
 
-if isempty(figNum)
+if flag_do_plots && isempty(figNum)
     fig = figure;
     figNum = fig.Number;
 end
@@ -182,6 +186,7 @@ end
 %                            __/ |
 %                           |___/
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+h_plot = []; % Empty in fast mode, when nothing is drawn (B002)
 if flag_do_plots
 
     % A given axes, or figure figNum (not cleared: plots overlay), or a new figure (W051)

@@ -25,6 +25,10 @@
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st2dofClosedLoopRK4
 %   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofClosedLoopRK4
+%   % * States read by name (vehicle.Y), not by column number (W006)
 
 % TO-DO:
 %
@@ -90,7 +94,8 @@ assert(isequal(size(lateralOffsets),[numTimes 1]));
 % Check variable values
 assert(isequal(stateTrajectory(1,:), initialStates));
 assert(steeringUsed(1) > 0);                         % right of the path: steer left
-assert(abs(stateTrajectory(end,4)) < 0.05);          % ends near the path
+vehicle = fcn_VD_statesToStruct(stateTrajectory, 'st2dof', FigNum=-1);   % the states by name
+assert(abs(vehicle.Y(end)) < 0.05);                  % ends near the path
 assert(all(isfinite(stateTrajectory(:))));
 
 % Make sure plot opened up
@@ -124,8 +129,9 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 [vehicleParameters, U, deltaT, controllerParameters] = fcn_INTERNAL_sharedSettings();
 stateTrajectory = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], deltaT, [0 5], ...
 	@fcn_VD_controllerDriverPathLookAhead, [0 0; 500 0], controllerParameters, vehicleParameters, U);
-assert(all(stateTrajectory(:,[1 2 4 5])==0, 'all'));
-assert(abs(stateTrajectory(end,3) - U*5) < 1E-9);    % X = U*t
+vehicle = fcn_VD_statesToStruct(stateTrajectory, 'st2dof', FigNum=-1);
+assert(all([vehicle.V vehicle.r vehicle.Y vehicle.Phi]==0, 'all'));
+assert(abs(vehicle.X(end) - U*5) < 1E-9);    % X = U*t
 
 %% TEST case: mirror image, left start gives the mirrored trajectory
 figNum = 20002;
@@ -138,8 +144,10 @@ statesRight =fcn_VD_st2dofClosedLoopRK4([0 0 0 -1 0], deltaT, [0 5], ...
 statesLeft = fcn_VD_st2dofClosedLoopRK4([0 0 0 1 0], deltaT, [0 5], ...
 	@fcn_VD_controllerDriverPathLookAhead, [0 0; 500 0], controllerParameters, vehicleParameters, U);
 % V, r, Y and Phi change sign; X does not
-assert(max(abs(statesRight(:,[1 2 4 5]) + statesLeft(:,[1 2 4 5])), [], 'all') < 1E-12);
-assert(max(abs(statesRight(:,3) - statesLeft(:,3))) < 1E-12);
+right = fcn_VD_statesToStruct(statesRight, 'st2dof', FigNum=-1);
+left = fcn_VD_statesToStruct(statesLeft, 'st2dof', FigNum=-1);
+assert(max(abs([right.V right.r right.Y right.Phi] + [left.V left.r left.Y left.Phi]), [], 'all') < 1E-12);
+assert(max(abs(right.X - left.X)) < 1E-12);
 
 %% TEST case: follows a left-turning circle of radius 50 m
 figNum = 20003;
@@ -155,7 +163,8 @@ referencePath = [50*sin(angles) 50-50*cos(angles)];
 % needs a steady offset to make the steady steering (here about 2.9 m and
 % 4.2 deg, measured 2026-12-02). That is the controller's real behavior,
 % not a simulation error; integral action (W050's PID variants) removes it.
-radiusErrors = sqrt(stateTrajectory(:,3).^2 + (stateTrajectory(:,4)-50).^2) - 50;
+vehicle = fcn_VD_statesToStruct(stateTrajectory, 'st2dof', FigNum=-1);
+radiusErrors = sqrt(vehicle.X.^2 + (vehicle.Y-50).^2) - 50;
 assert(all(radiusErrors(end-100:end) > 2.5 & radiusErrors(end-100:end) < 3.3));  % settled, outside
 assert(max(radiusErrors(end-100:end)) - min(radiusErrors(end-100:end)) < 0.2);   % steady
 assert(mean(steeringUsed(end-100:end)) > 0);                                      % a left turn steers left
@@ -171,7 +180,8 @@ zeroController =@(vehicleState, referencePath, controllerParameters) 0;
 	zeroController, [0 0; 500 0], controllerParameters, vehicleParameters, U);
 assert(all(isnan(lateralOffsets)));
 assert(all(steeringUsed==0));
-assert(all(stateTrajectory(:,4)==2));
+vehicle = fcn_VD_statesToStruct(stateTrajectory, 'st2dof', FigNum=-1);
+assert(all(vehicle.Y==2));
 
 %% TEST case: MaxLateralError stops a failed run early, and only then
 figNum = 20005;
@@ -186,8 +196,9 @@ zeroController =@(vehicleState, referencePath, controllerParameters) 0;
 assert(numel(t) < numel(0:deltaT:5));                          % stopped early
 assert(isequal(size(stateTrajectory), [numel(t) 5]));
 assert(numel(steeringUsed)==numel(t) && numel(lateralOffsets)==numel(t));
-assert(abs(stateTrajectory(end,4)) > 1);                       % stopped past 1 m ...
-assert(all(abs(stateTrajectory(1:end-1,4)) <= 1));             % ... and not before
+vehicle = fcn_VD_statesToStruct(stateTrajectory, 'st2dof', FigNum=-1);
+assert(abs(vehicle.Y(end)) > 1);                               % stopped past 1 m ...
+assert(all(abs(vehicle.Y(1:end-1)) <= 1));                     % ... and not before
 % A run that stays within the limit is the same as one without it
 statesWithLimit = fcn_VD_st2dofClosedLoopRK4([0 0 0 -0.5 0], deltaT, [0 5], ...
 	@fcn_VD_controllerDriverPathLookAhead, [0 0; 500 0], controllerParameters, vehicleParameters, U, MaxLateralError=1);

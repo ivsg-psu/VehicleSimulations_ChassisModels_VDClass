@@ -20,6 +20,10 @@
 % - In script_demo_VD_rk4VsSimulink
 %   % * First write (W033): menu item "RK4 and Simulink", one narrative
 %   %   figure (L010)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_rk4VsSimulink
+%   % * States read by name (rk4.Y), not by column number (W006)
 
 % TO-DO:
 %
@@ -66,7 +70,8 @@ fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 rk4Timer = tic;
 [statesRK4, timeRK4] = fcn_VD_st2dofRK4([0 0 0 0 0], deltaT, timeInterval, steeringInputsVsTime, vehicleParameters, speed, -1);
 secondsRK4 = toc(rk4Timer);
-plot(pathAxes, statesRK4(:,3), statesRK4(:,4), '-', 'Color', [0 0.45 0.74], 'LineWidth', 5, ...
+rk4 = fcn_VD_statesToStruct(statesRK4, 'st2dof', FigNum=-1);   % the states by name: rk4.X, rk4.Y, ...
+plot(pathAxes, rk4.X, rk4.Y, '-', 'Color', [0 0.45 0.74], 'LineWidth', 5, ...
 	'DisplayName', sprintf('RK4 in MATLAB, step %g s', deltaT));
 legend(pathAxes, 'Location', 'southeast');
 storyLines{end+1} = sprintf('2. RK4 in MATLAB (thick blue), step %g s: %.2f s of computer time.', deltaT, secondsRK4);
@@ -77,7 +82,8 @@ simulinkTimer = tic;
 [statesSimulink, timeSimulink] = fcn_VD_st2dofSimulink([0 0 0 0 0], deltaT, timeInterval, steeringInputsVsTime, ...
 	vehicleParameters, speed, -1);
 secondsSimulink = toc(simulinkTimer);
-plot(pathAxes, statesSimulink(:,3), statesSimulink(:,4), '--', 'Color', [0.85 0.33 0.10], 'LineWidth', 2, ...
+simulink = fcn_VD_statesToStruct(statesSimulink, 'st2dof', FigNum=-1);
+plot(pathAxes, simulink.X, simulink.Y, '--', 'Color', [0.85 0.33 0.10], 'LineWidth', 2, ...
 	'DisplayName', sprintf('Simulink, step %g s', deltaT));
 storyLines{end+1} = sprintf(['3. Simulink (dashed): lies on top of RK4. %.2f s of computer time, counting ' ...
 	'the time to load the model.'], secondsSimulink);
@@ -85,11 +91,12 @@ fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
 %% 4. The differences: the tool, and the time step
 % Compared at RK4's times. A tiny floor keeps exact zeros on the log scale.
-differenceSimulink = abs(interp1(timeSimulink, statesSimulink(:,4), timeRK4) - statesRK4(:,4));
+differenceSimulink = abs(interp1(timeSimulink, simulink.Y, timeRK4) - rk4.Y);
 [statesCoarse, timeCoarse] = fcn_VD_st2dofRK4([0 0 0 0 0], coarseDeltaT, timeInterval, steeringInputsVsTime, ...
 	vehicleParameters, speed, -1);
-differenceCoarse = abs(statesCoarse(:,4) - interp1(timeRK4, statesRK4(:,4), timeCoarse));
-plot(pathAxes, statesCoarse(:,3), statesCoarse(:,4), 'k:', 'LineWidth', 1.5, ...
+coarse = fcn_VD_statesToStruct(statesCoarse, 'st2dof', FigNum=-1);
+differenceCoarse = abs(coarse.Y - interp1(timeRK4, rk4.Y, timeCoarse));
+plot(pathAxes, coarse.X, coarse.Y, 'k:', 'LineWidth', 1.5, ...
 	'DisplayName', sprintf('RK4, coarse step %g s', coarseDeltaT));
 plot(differenceAxes, timeRK4, max(differenceSimulink, 1E-16), '-', 'Color', [0.85 0.33 0.10], 'LineWidth', 2, ...
 	'DisplayName', 'Simulink minus RK4 (same step)');

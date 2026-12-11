@@ -29,6 +29,11 @@
 %   %   used a variable made in an earlier section, so the section
 %   %   failed when run alone (as fcn_DebugTools_testRepoForRelease
 %   %   runs it), and it opened a stray figure. VDCore W065.
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofRK4
+%   % * States read by name (vehicle.V, vehicle.r), not by column number
+%   %   (W006)
 
 % TO-DO:
 %
@@ -234,9 +239,9 @@ noiseOptions{2} = 0.01;
 noiseOptions{3} = [0.95 0.005];
 
 % Call the function
-noisyStateTrajectory = stateTrajectory;
-noisyStateTrajectory(:,1) = fcn_VD_signalAddNoise(stateTrajectory(:,1), (noiseTypes), (noiseOptions), (figNum));
-noisyStateTrajectory(:,2) = fcn_VD_signalAddNoise(stateTrajectory(:,2), (noiseTypes), (noiseOptions), (figNum));
+vehicle = fcn_VD_statesToStruct(stateTrajectory, 'st2dof', FigNum=-1);   % the states by name
+noisyLateralVelocity = fcn_VD_signalAddNoise(vehicle.V, (noiseTypes), (noiseOptions), (figNum));
+noisyYawRate = fcn_VD_signalAddNoise(vehicle.r, (noiseTypes), (noiseOptions), (figNum));
 
 sgtitle(titleString, 'Interpreter','none');
 
@@ -269,7 +274,7 @@ subplot(2,1,2);
 hold on;
 
 randomNumbering = randperm(4, 4);
-dataToPlot = [noisyStateTrajectory(:,1:2) stateTrajectory(:,1:2)];
+dataToPlot = [noisyLateralVelocity noisyYawRate vehicle.V vehicle.r];
 noisyData = [1 1 0 0];
 
 for ith_handle = 1:4

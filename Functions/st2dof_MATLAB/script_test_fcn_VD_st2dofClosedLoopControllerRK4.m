@@ -18,6 +18,11 @@
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st2dofClosedLoopControllerRK4
 %   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofClosedLoopControllerRK4
+%   % * Vehicle states read by name (vehicle.Y), not by column number
+%   %   (W006); the controller's own states keep their columns
 
 % TO-DO:
 %
@@ -76,7 +81,8 @@ assert(isequal(size(steeringUsed), [numTimes 1]));
 assert(isequal(size(lateralOffsets), [numTimes 1]));
 
 % Check variable values: the vehicle ends in the new lane, within 0.3 m
-[~, ~, errorSummary] = fcn_VD_pathTrackingError(stateHistory(:,3:4), referencePath);
+vehicle = fcn_VD_statesToStruct(stateHistory, 'st2dof', FigNum=-1);   % the states by name
+[~, ~, errorSummary] = fcn_VD_pathTrackingError([vehicle.X vehicle.Y], referencePath);
 fprintf(1,'   worst-case tracking error %.3f m\n', errorSummary.MaxAbs);
 assert(errorSummary.MaxAbs < 0.3);
 
@@ -158,7 +164,9 @@ pdStates = fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], 0.01, [0 7], 'lookA
 	referencePath, pdParameters, testCase.VehicleParameters, 20);
 pidStates = fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], 0.01, [0 7], 'lookAheadPID', ...
 	referencePath, pidParameters, testCase.VehicleParameters, 20);
-largestDifference = max(abs(pdStates(:,4) - pidStates(:,4)));
+pdRun = fcn_VD_statesToStruct(pdStates, 'st2dof', FigNum=-1);
+pidRun = fcn_VD_statesToStruct(pidStates, 'st2dof', FigNum=-1);
+largestDifference = max(abs(pdRun.Y - pidRun.Y));
 fprintf(1,'   largest difference in Y: %.2g m\n', largestDifference);
 assert(largestDifference < 0.01);
 
@@ -179,7 +187,8 @@ assert(controllerStateHistory(1,1)==0);
 assert(max(abs(controllerStateHistory(2:end,1) - cumsum(lateralOffsets(1:end-1))*deltaT)) < 1E-12);
 % Previous look-ahead point: none at the start, then last step's point
 assert(all(isnan(controllerStateHistory(1,2:3))));
-lookAheadPoints = stateHistory(:,3:4) + controllerParameters.LookAheadDistance*[cos(stateHistory(:,5)) sin(stateHistory(:,5))];
+vehicle = fcn_VD_statesToStruct(stateHistory, 'st2dof', FigNum=-1);
+lookAheadPoints = [vehicle.X vehicle.Y] + controllerParameters.LookAheadDistance*[cos(vehicle.Phi) sin(vehicle.Phi)];
 assert(max(abs(controllerStateHistory(2:end,2:3) - lookAheadPoints(1:end-1,:)), [], 'all') < 1E-12);
 assert(length(t)==401);
 
@@ -213,8 +222,9 @@ controllerParameters = struct('LookAheadDistance', 5, 'ProportionalGain', 0.1, '
 	struct('LookAheadDistance', 5, 'ProportionalGain', -0.01, 'IntegralGain', 0, 'DerivativeGain', 0, 'MaxSteeringAngle', 30*pi/180), ...
 	testCase.VehicleParameters, 20, MaxLateralError=1);
 assert(t(end) < 5);
-assert(abs(stateHistory(end,4)) > 1);
-assert(abs(stateHistory(end-1,4)) <= 1);
+vehicle = fcn_VD_statesToStruct(stateHistory, 'st2dof', FigNum=-1);
+assert(abs(vehicle.Y(end)) > 1);
+assert(abs(vehicle.Y(end-1)) <= 1);
 assert(isequal(size(controllerStateHistory,1), length(t), length(steeringUsed), length(lateralOffsets)));
 
 % The same run with no limit goes to the end
@@ -274,7 +284,8 @@ testCase = fcn_VD_fillStandardTestCase('zero', FigNum=-1);
 pParameters = struct('LookAheadDistance', 5, 'ProportionalGain', 0.1, 'MaxSteeringAngle', 0.5);
 stateHistory = fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], 0.01, [0 1], 'lookAheadP', [0 0; 100 0], ...
 	pParameters, testCase.VehicleParameters, 20, FigNum=[]);
-assert(max(abs(stateHistory(:,4))) < 1E-12);   % on a straight path, it stays on it
+vehicle = fcn_VD_statesToStruct(stateHistory, 'st2dof', FigNum=-1);
+assert(max(abs(vehicle.Y)) < 1E-12);   % on a straight path, it stays on it
 
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');
@@ -289,7 +300,8 @@ testCase = fcn_VD_fillStandardTestCase('zero', FigNum=-1);
 pParameters = struct('LookAheadDistance', 5, 'ProportionalGain', 0.1, 'MaxSteeringAngle', 0.5);
 stateHistory = fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], 0.01, [0 1], 'lookAheadP', [0 0; 100 0], ...
 	pParameters, testCase.VehicleParameters, 20, FigNum=-1);
-assert(max(abs(stateHistory(:,4))) < 1E-12);
+vehicle = fcn_VD_statesToStruct(stateHistory, 'st2dof', FigNum=-1);
+assert(max(abs(vehicle.Y)) < 1E-12);
 
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');

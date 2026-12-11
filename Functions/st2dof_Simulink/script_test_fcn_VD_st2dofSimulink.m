@@ -28,6 +28,10 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st2dofSimulink
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofSimulink
+%   % * States read by name (vehicleMATLAB.Y), not by column number (W006)
 
 % TO-DO:
 %
@@ -217,7 +221,8 @@ for ith_case = 1:numel(allCaseNames)
 		% The trajectories must move, except with zero steering (a test
 		% that compares two zeros proves nothing)
 		if ~strcmp(testCase.CaseName,'zero')
-			assert(max(abs(stateTrajectoryMATLAB(:,4)))>0);
+			vehicleMATLAB = fcn_VD_statesToStruct(stateTrajectoryMATLAB, 'st2dof', FigNum=-1);   % the states by name
+			assert(max(abs(vehicleMATLAB.Y))>0);
 		end
 
 		numCompare = min(size(stateTrajectoryMATLAB,1), size(stateTrajectorySimulink,1));

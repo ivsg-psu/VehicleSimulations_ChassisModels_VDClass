@@ -22,6 +22,10 @@
 % - In script_demo_VD_assessment
 %   % * First write (W033): menu item "Assessment", one narrative figure
 %   %   (L010)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_assessment
+%   % * States read by name (vehicle.X), not by column number (W006)
 
 % TO-DO:
 %
@@ -62,7 +66,8 @@ pathStations = [0; cumsum(sqrt(sum(diff(referencePath).^2, 2)))];
 endTime = floor((pathStations(end) - controllerParameters.LookAheadDistance - 2)/speed/deltaT)*deltaT;
 [stateHistory, ~, timeHistory, steeringUsed] = fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], deltaT, [0 endTime], ...
 	controllerType, referencePath, controllerParameters, vehicleParameters, speed, FigNum=-1);
-measuredTrajectory = [timeHistory stateHistory(:,3:4)];   % [t X Y] of the CG (README C8)
+vehicle = fcn_VD_statesToStruct(stateHistory, 'st2dof', FigNum=-1);   % the states by name
+measuredTrajectory = [timeHistory vehicle.X vehicle.Y];   % [t X Y] of the CG (README C8)
 steeringHistory = [timeHistory steeringUsed];             % [t steering angle]
 % When the vehicle SHOULD be at each point: the path driven at the speed
 referenceTrajectory = [pathStations/speed referencePath];

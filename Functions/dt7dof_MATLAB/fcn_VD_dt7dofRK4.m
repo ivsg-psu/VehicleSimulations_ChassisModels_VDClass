@@ -231,6 +231,11 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_dt7dofRK4
 %   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofRK4
+%   % * The stop distance and the plot read the states by name, not by
+%   %   column number (W006)
 
 % TO-DO:
 %
@@ -530,7 +535,8 @@ if flagScaleStiffness
 end
 
 % Distance driven, along the path
-pathSteps = sqrt(sum(diff(stateTrajectory(:,8:9)).^2, 2));
+namedStates = fcn_VD_statesToStruct(stateTrajectory, 'dt7dof', FigNum=-1);   % the states by name
+pathSteps = sqrt(sum(diff([namedStates.X namedStates.Y]).^2, 2));
 if flagStopped
 	stopDistance = sum(pathSteps);
 else
@@ -563,13 +569,13 @@ if flag_do_plots
 	tiles = tiledlayout(figHandle, 2, 2, 'TileSpacing','compact');
 	title(tiles, 'fcn\_VD\_dt7dofRK4: 7-DOF double-track model with brush tires');
 	axesPath = nexttile(tiles, 1, [1 2]);
-	plot(axesPath, stateTrajectory(:,8), stateTrajectory(:,9), 'b-', 'LineWidth', 2);
+	plot(axesPath, namedStates.X, namedStates.Y, 'b-', 'LineWidth', 2);
 	grid(axesPath,'on'); axis(axesPath,'equal');
 	xlabel(axesPath,'Global X position (m)'); ylabel(axesPath,'Global Y position (m)');
 	title(axesPath,'Path of the CG');
 	axesSpeed = nexttile(tiles, 3);
-	wheelSpeeds = stateTrajectory(:,4:7).*rollingRadius';
-	plot(axesSpeed, t, stateTrajectory(:,1), 'k-', 'LineWidth', 2);
+	wheelSpeeds = [namedStates.omegaFL namedStates.omegaFR namedStates.omegaRL namedStates.omegaRR].*rollingRadius';
+	plot(axesSpeed, t, namedStates.U, 'k-', 'LineWidth', 2);
 	hold(axesSpeed,'on');
 	plot(axesSpeed, t, wheelSpeeds, 'LineWidth', 1);
 	grid(axesSpeed,'on'); xlabel(axesSpeed,'Time (s)'); ylabel(axesSpeed,'Speed (m/s)');

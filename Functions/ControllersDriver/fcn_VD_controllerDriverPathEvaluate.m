@@ -107,6 +107,10 @@ function [flagPass, worstError, structScenarioResults] = fcn_VD_controllerDriver
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_controllerDriverPathEvaluate
 %   % * Renamed from fcn_VD_evaluateSteeringController and moved from Functions/Controllers to Functions/ControllersDriver (W064, D087, D102)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerDriverPathEvaluate
+%   % * Reads X and Y by name, not by column number (W006)
 
 % TO-DO:
 %
@@ -214,7 +218,8 @@ for ith_scenario = 1:numScenarios
 		controllerType, referencePath, thisParameters, vehicleParameters, speed, ...
 		MaxLateralError=options.MaxLateralError, FigNum=subFigNum);
 	flagFinished = abs(runTime(end) - endTime) < deltaT/2;
-	[lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError(states(:,3:4), referencePath, FigNum=-1);
+	vehicle = fcn_VD_statesToStruct(states, 'st2dof', FigNum=-1);   % the states by name
+	[lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError([vehicle.X vehicle.Y], referencePath, FigNum=-1);
 
 	% Grade it
 	if isempty(options.AssessmentTests)
@@ -230,7 +235,7 @@ for ith_scenario = 1:numScenarios
 		assessmentTests = [assessmentTests(:); fcn_INTERNAL_standardizeTests(options.AdditionalTests)];
 	end
 	if flagFinished
-		testResults = fcn_VD_driverAssessment(referencePath, [runTime states(:,3:4)], assessmentTests, ...
+		testResults = fcn_VD_driverAssessment(referencePath, [runTime vehicle.X vehicle.Y], assessmentTests, ...
 			SteeringHistory=[runTime steeringAngle], FigNum=subFigNum);
 		flagPassScenario = all([testResults.FlagPass]);
 	else

@@ -9,6 +9,10 @@
 % - In script_test_fcn_VD_plotTimeYawRate
 %   % * Wrote the code originally, 
 %   % * Used script_test_fcn_VD_plotTimeLateralVelocity as starter
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+%   % * FAST case 80002 expects no plot handle: fast mode draws nothing (B002)
+%   % * The example data reads the yaw rate by name (W006)
 
 % TO-DO:
 %
@@ -144,11 +148,8 @@ figure(figNum); close(figNum);
 % Call the function
 hPlots = fcn_VD_plotTimeYawRate(time, yawRate, (-1));
 
-% Check variable types
-assert(ishandle(hPlots));
-
-% Check variable sizes
-assert(isequal(size(hPlots),[1 1]));
+% Check variable types and sizes: nothing is drawn in fast mode (B002)
+assert(isempty(hPlots));
 
 % Check variable values
 % Too many to test
@@ -272,5 +273,6 @@ U = 20; % Forward velocity, in m/s
 	fcn_VD_st2dofRK4(initialStates, deltaT, timeInterval, inputsVsTime, vehicleParameters, U, (-1)); %#ok<ASGLU>
 
 time = t;
-yawRate = stateTrajectory(:,2);
+vehicle = fcn_VD_statesToStruct(stateTrajectory, 'st2dof', FigNum=-1);   % the states by name
+yawRate = vehicle.r;
 end % Ends fcn_INTERNAL_loadExampleData

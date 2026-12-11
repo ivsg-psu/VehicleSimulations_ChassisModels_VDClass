@@ -333,9 +333,9 @@ Rules:
 | Driver controllers: what a driver does, sampled once per time step | `Functions/ControllersDriver/` | `fcn_VD_controllerDriver...` | |
 | Speed keeping (longitudinal) | | `fcn_VD_controllerDriverSpeed...` | built: `...SpeedPlannedTorque` (open loop, from a coasting pilot run), `...SpeedProportional` (feedback) |
 | Path following (lateral) | | `fcn_VD_controllerDriverPath...` | built: `fcn_VD_controllerDriverPath` (the controller types, chosen by name), `...PathLookAhead`, `...PathEvaluate`, `...PathTune` (moved from `Functions/Controllers/` and renamed, 2026-12-08, W064; old names below) |
-| Subsystem controllers: vehicle parts that have their own fast dynamics | `Functions/ControllersSubsystem/` | `fcn_VD_controllerSubsystem...` | planned |
+| Subsystem controllers: vehicle parts that have their own fast dynamics | `Functions/ControllersSubsystem/` | `fcn_VD_controllerSubsystem...` | started |
 | Anti-lock brakes | | `fcn_VD_controllerSubsystemABS...` | planned |
-| Steering actuator | | `fcn_VD_controllerSubsystemSteering...` | planned: the fine-scale actuator loop (`...Steering`) and its coarse approximations side by side (`...SteeringLag`, `...SteeringFirstOrder`, `...SteeringSecondOrder`) |
+| Steering actuator | | `fcn_VD_controllerSubsystemSteering...` | built: `...SteeringFirstOrder` (a first-order lag with optional rate and angle limits, its own state; not yet an option of the chassis models). Planned: the fine-scale actuator loop (`...Steering`) and the other coarse approximations (`...SteeringLag`, `...SteeringSecondOrder`) |
 
 A subsystem's fine-scale simulation (a very small time step, without the chassis) is the reference its coarse approximations are fitted to and tested against; the approximations are what a chassis model uses at its normal time step. Every name, test scripts included, stays within MATLAB's 63 characters.
 

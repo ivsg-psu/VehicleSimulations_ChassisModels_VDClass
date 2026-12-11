@@ -102,6 +102,10 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_kinematicBicycleRK4(initial
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_kinematicBicycleRK4
 %   % * Renamed from fcn_VD_kinematicBicycleModelRK4 so the name points to its folder (W043, D066)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_kinematicBicycleRK4
+%   % * The plot reads X and Y by name, not by column number (W006)
 
 % TO-DO:
 % - 2026_01_26 by Sean Brennan, sbrennan@psu.edu
@@ -230,7 +234,8 @@ steeringUsed = interp1(inputsVsTime(:,1), inputsVsTime(:,2), simulationTimes,'li
 if flag_do_plots
     
     % plot the outputs
-    h_plot = fcn_VD_plotTrajectory(stateTrajectory(:,1:2),(figNum));
+    namedStates = fcn_VD_statesToStruct(stateTrajectory, 'kinematicBicycle', FigNum=-1);   % the states by name
+    h_plot = fcn_VD_plotTrajectory([namedStates.X namedStates.Y],(figNum));
 	set(h_plot,'DisplayName','XY Trajectory stKinematic (MATLAB RK4)')
 end
 

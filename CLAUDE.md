@@ -53,5 +53,7 @@ VDClass is the lowest level of vehicle simulation, and its signals run both ways
 
 ## Gotchas
 - <one line each, with its L- or D-ID>
+- Commits always `git commit -F <commit-message file>`, records too; never `git commit -m`, which is not pre-approved and stopped the 2026-12-11 overnight batch for 9 hours on a permission prompt (L021).
 - `Installer/fcn_DebugTools_autoInstallRepos.m` changes whenever Sean runs the DebugTools install; that is normal, and it is committed with everything else (L011, Sean 2026-12-06 00:05).
+- Test scripts load data as `fullfile(pwd,'Data',...)` (103 uses in 41 files, 2026-12-11), so they run from the repo root, as `script_demo_VD.m` and the release test do; `run('<path to a test>')` changes folder and fails to find the data. Closed B003 this way rather than changing 41 files.
 - Time slips (L008, Sean 2026-12-05 09:32): a time written less than 5 minutes off the clock is fixed without reporting it. A slip of 5 minutes or more, or one that puts messages or entries out of order, is still reported. Why: the times let Sean see when messages were posted after a long absence and point back to a message; for that, being exact to the minute does not matter, as long as the order is right. The clock is still read before writing any time (L001).

@@ -102,6 +102,10 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_kinematicPointMassRK4(...
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_kinematicPointMassRK4
 %   % * Renamed from fcn_VD_kinematicPointMassModelRK4 so the name points to its folder (W043, D066)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_kinematicPointMassRK4
+%   % * The plot reads X and Y by name, not by column number (W006)
 
 % TO-DO:
 % - 2026_01_26 by Sean Brennan, sbrennan@psu.edu
@@ -225,7 +229,8 @@ U = parameters.U;
 if flag_do_plots
     
     % plot the outputs
-    h_plot = fcn_VD_plotTrajectory(stateTrajectory(:,1:2),(figNum));
+    namedStates = fcn_VD_statesToStruct(stateTrajectory, 'kinematicPointMass', FigNum=-1);   % the states by name
+    h_plot = fcn_VD_plotTrajectory([namedStates.X namedStates.Y],(figNum));
 	set(h_plot,'DisplayName','XY Trajectory (MATLAB RK4)')
 end
 

@@ -190,6 +190,11 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_st5dofRK4
 %   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofRK4
+%   % * The stop distance and the plot read the states by name, not by
+%   %   column number (W006)
 
 % TO-DO:
 %
@@ -458,7 +463,8 @@ accelerationHistory = accelerationHistory(1:lastRow,:);
 t = simulationTimes(1:lastRow);
 
 % Distance driven, along the path
-pathSteps = sqrt(sum(diff(stateTrajectory(:,6:7)).^2, 2));
+namedStates = fcn_VD_statesToStruct(stateTrajectory, 'st5dof', FigNum=-1);   % the states by name
+pathSteps = sqrt(sum(diff([namedStates.X namedStates.Y]).^2, 2));
 if flagStopped
 	stopDistance = sum(pathSteps);
 else
@@ -488,12 +494,12 @@ if flag_do_plots
 	tiles = tiledlayout(figHandle, 2, 2, 'TileSpacing','compact');
 	title(tiles, 'fcn\_VD\_st5dofRK4: 5-DOF single-track model with brush tires');
 	axesPath = nexttile(tiles, 1, [1 2]);
-	plot(axesPath, stateTrajectory(:,6), stateTrajectory(:,7), 'b-', 'LineWidth', 2);
+	plot(axesPath, namedStates.X, namedStates.Y, 'b-', 'LineWidth', 2);
 	grid(axesPath,'on'); axis(axesPath,'equal');
 	xlabel(axesPath,'Global X position (m)'); ylabel(axesPath,'Global Y position (m)');
 	title(axesPath,'Path of the CG');
 	axesSpeed = nexttile(tiles, 3);
-	plot(axesSpeed, t, stateTrajectory(:,1), 'b-', t, stateTrajectory(:,4).*rollingRadius(1), 'r--', t, stateTrajectory(:,5).*rollingRadius(2), 'm:', 'LineWidth', 1.5);
+	plot(axesSpeed, t, namedStates.U, 'b-', t, namedStates.omegaFront.*rollingRadius(1), 'r--', t, namedStates.omegaRear.*rollingRadius(2), 'm:', 'LineWidth', 1.5);
 	grid(axesSpeed,'on'); xlabel(axesSpeed,'Time (s)'); ylabel(axesSpeed,'Speed (m/s)');
 	legend(axesSpeed, {'Vehicle U','Front wheel R\omega','Rear wheel R\omega'}, 'Location','best');
 	title(axesSpeed,'Vehicle and wheel speeds');

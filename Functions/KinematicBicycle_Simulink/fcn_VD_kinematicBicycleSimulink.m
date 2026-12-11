@@ -112,6 +112,10 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_kinematicBicycleSimulink(in
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_kinematicBicycleSimulink
 %   % * Renamed from fcn_VD_kinematicBicycleModelSimulink so the name points to its folder (W043, D066)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_kinematicBicycleSimulink
+%   % * The plot reads X and Y by name, not by column number (W006)
 
 % TO-DO:
 % - 2026_01_26 by Sean Brennan, sbrennan@psu.edu
@@ -323,7 +327,8 @@ stateTrajectory(:,3)   = simout.phi(1:shorter_index,1);
 if flag_do_plots
     
     % plot the outputs
-    h_plot = fcn_VD_plotTrajectory(stateTrajectory(:,1:2),(figNum));
+    namedStates = fcn_VD_statesToStruct(stateTrajectory, 'kinematicBicycle', FigNum=-1);   % the states by name
+    h_plot = fcn_VD_plotTrajectory([namedStates.X namedStates.Y],(figNum));
 	set(h_plot,'DisplayName','XY Trajectory (Simulink RK4)')
 
 end

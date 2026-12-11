@@ -103,6 +103,10 @@ function [stateHistory, controllerStateHistory, t, steeringUsed, lateralOffsets]
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_st2dofClosedLoopControllerRK4
 %   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofClosedLoopControllerRK4
+%   % * The plot reads X and Y by name, not by column number (W006)
 
 % TO-DO:
 %
@@ -222,7 +226,8 @@ if flag_do_plots
 	axesHandle = gca(figHandle);
 	hold(axesHandle, 'on');
 	plot(axesHandle, referencePath(:,1), referencePath(:,2), 'k--', 'LineWidth', 1, 'DisplayName', 'Reference path');
-	hPlot = fcn_VD_plotTrajectory(stateHistory(:,3:4), (options.FigNum));
+	namedStates = fcn_VD_statesToStruct(stateHistory, 'st2dof', FigNum=-1);   % the states by name
+	hPlot = fcn_VD_plotTrajectory([namedStates.X namedStates.Y], (options.FigNum));
 	set(hPlot, 'DisplayName', sprintf('st2dof closed loop, %s (MATLAB RK4)', controllerType));
 	legend(axesHandle, 'Location', 'best', 'Interpreter', 'none');
 end

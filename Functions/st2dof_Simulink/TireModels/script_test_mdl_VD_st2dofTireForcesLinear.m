@@ -1,9 +1,11 @@
 % script_test_mdl_VD_st2dofTireForcesLinear.m
-% tests the Simulink model mdl_VD_st2dofTireForcesLinear
-%
-% PLACEHOLDER (W038): this script only checks that the code can be
-% found. Real DEMO, TEST and FAST cases are still to be written; see
-% the TO-DO list. Use fcn_VD_fillStandardTestCase for the inputs.
+% tests the Simulink model mdl_VD_st2dofTireForcesLinear (this release's
+% copy, mdl_VD_st2dofTireForcesLinear_R<release>_SLX): the front and rear
+% lateral forces of linear tires, Fy = -C*alpha, for a sweep of slip
+% angles. Checks that it agrees with its MATLAB twin
+% (fcn_VD_st2dofTireForcesLinear) and with the formula worked by hand.
+% The model has no wrapper function, so it is staged here with
+% Simulink.SimulationInput (nothing read from the base workspace).
 
 % REVISION HISTORY:
 %
@@ -12,12 +14,16 @@
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_mdl_VD_st2dofTireForcesLinear
 %   % * First write, as a placeholder (W038)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_st2dofTireForcesLinear
+%   % * Real cases (W001): a DEMO run, MATLAB twin agreement, and the
+%   %   forces checked by hand
 
 % TO-DO:
 %
-% 2026_12_02 by Sean Brennan, sbrennan@psu.edu
-% - Write real test cases: a basic call, the standard test cases
-%   (fcn_VD_fillStandardTestCase), FAST mode, and the fail conditions.
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu
+% - (add items here)
 
 
 %% Set up the workspace
@@ -41,15 +47,31 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: the code can be found (placeholder)
+%% DEMO case: lateral forces for slip angles from -10 to 10 degrees
 figNum = 10001;
-titleString = sprintf('DEMO case: the code can be found (placeholder)');
+titleString = sprintf('DEMO case: lateral forces for slip angles from -10 to 10 degrees');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 % This release's copy of the model must exist on the path
 modelName = ['mdl_VD_st2dofTireForcesLinear_R' version('-release') '_SLX'];
-modelFile = which([modelName '.slx']);
-assert(~isempty(modelFile), 'No copy of mdl_VD_st2dofTireForcesLinear for MATLAB release %s', version('-release'));
+assert(~isempty(which([modelName '.slx'])), 'No copy of mdl_VD_st2dofTireForcesLinear for MATLAB release %s', version('-release'));
+
+settings = fcn_INTERNAL_sharedSettings();
+lateralForcesSIM = fcn_INTERNAL_runModel(settings);
+
+% Sizes: one row per slip angle, [front rear]
+assert(isequal(size(lateralForcesSIM), [numel(settings.slipAngles) 2]));
+
+figHandle = figure(figNum); clf;
+axesHandle = axes(figHandle);
+plot(axesHandle, settings.slipAngles*180/pi, lateralForcesSIM, 'LineWidth', 1.5);
+grid(axesHandle, 'on');
+legend(axesHandle, 'front axle', 'rear axle', 'Location', 'best');
+xlabel(axesHandle, 'Slip angle [deg]'); ylabel(axesHandle, 'Lateral force [N]');
+title(axesHandle, titleString, 'Interpreter','none');
+
+% Make sure plot opened up
+assert(isequal(get(gcf,'Number'),figNum));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -71,7 +93,30 @@ assert(~isempty(modelFile), 'No copy of mdl_VD_st2dofTireForcesLinear for MATLAB
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-% (none yet: placeholder, W038)
+%% TEST case: the model agrees with its MATLAB twin
+figNum = 20001;
+titleString = sprintf('TEST case: the model agrees with fcn_VD_st2dofTireForcesLinear');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+settings = fcn_INTERNAL_sharedSettings();
+lateralForcesSIM = fcn_INTERNAL_runModel(settings);
+lateralForcesMAT = zeros(numel(settings.slipAngles),2);
+for ith_angle = 1:numel(settings.slipAngles)
+	lateralForcesMAT(ith_angle,:) = fcn_VD_st2dofTireForcesLinear(settings.slipAngles(ith_angle)*[1 1], settings.vehicleParameters, (-1));
+end
+assert(max(abs(lateralForcesSIM - lateralForcesMAT), [], 'all') < fcn_VD_getTestTolerances('MATLABvsSimulink'));
+
+%% TEST case: the forces, by hand
+figNum = 20002;
+titleString = sprintf('TEST case: the forces, by hand');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Fy = -C*alpha on each axle (a positive slip angle pushes the tire right,
+% README C2), with C the axle's cornering stiffness
+settings = fcn_INTERNAL_sharedSettings();
+lateralForcesSIM = fcn_INTERNAL_runModel(settings);
+forcesByHand = -settings.slipAngles(:)*[settings.Caf settings.Car];
+assert(max(abs(lateralForcesSIM - forcesByHand), [], 'all') < 1E-6);
 
 
 %% Fast Mode Tests
@@ -92,7 +137,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% (none yet: placeholder, W038)
+% (none: the model has no wrapper function, so there is no fast mode)
 
 
 %% BUG cases
@@ -130,3 +175,41 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_sharedSettings
+function settings = fcn_INTERNAL_sharedSettings()
+% The settings the cases share: the Prius, its axle cornering stiffnesses
+% (coefficient times the axle's static load, as fcn_VD_st2dofTireForcesLinear
+% does), and slip angles from -10 to 10 degrees, one per 0.01 s step
+vehicleParametersFile = fullfile(pwd,'Data','vehicleParameters_2013ToyotaPriusFour.mat');
+vehicleParameters = fcn_VD_getStudentVehicle(vehicleParametersFile, (-1));
+L = vehicleParameters.DistancesWheelbase;
+b = vehicleParameters.DistancesCGFromRearAxle;
+a = L - b;
+downForce = vehicleParameters.Mass*9.81; % N
+settings.vehicleParameters = vehicleParameters;
+settings.Caf = vehicleParameters.TireFrontCorneringCoefficient*(b/L)*downForce; % N/rad
+settings.Car = vehicleParameters.TireRearCorneringCoefficient*(a/L)*downForce;  % N/rad
+settings.slipAngles = (-10:10)'*pi/180; % rad
+settings.deltaT = 0.01; % s
+end % Ends fcn_INTERNAL_sharedSettings
+
+%% fcn_INTERNAL_runModel
+function lateralForces = fcn_INTERNAL_runModel(settings)
+% Runs this release's copy of the model, one slip angle per time step,
+% with every variable it reads staged by setVariable (its gain blocks read
+% Caf and Car by name, W080), and returns [front rear] forces
+modelName = ['mdl_VD_st2dofTireForcesLinear_R' version('-release') '_SLX'];
+simulationTimes = settings.deltaT*(0:numel(settings.slipAngles)-1)';
+simulationInput = Simulink.SimulationInput(modelName);
+simulationInput = simulationInput.setVariable('startTime', 0);
+simulationInput = simulationInput.setVariable('endTime', simulationTimes(end));
+simulationInput = simulationInput.setVariable('deltaT', settings.deltaT);
+simulationInput = simulationInput.setVariable('inputsVsTime', [simulationTimes settings.slipAngles]);
+simulationInput = simulationInput.setVariable('parameters', struct('Caf', settings.Caf, 'Car', settings.Car));
+simulationInput = simulationInput.setVariable('Caf', settings.Caf);
+simulationInput = simulationInput.setVariable('Car', settings.Car);
+fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
+simulationOutput = sim(simulationInput);
+lateralForces = [simulationOutput.Fyf simulationOutput.Fyr];
+end % Ends fcn_INTERNAL_runModel

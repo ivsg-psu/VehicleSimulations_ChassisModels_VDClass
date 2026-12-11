@@ -8,6 +8,10 @@
 % - In script_test_fcn_VD_controllerDriverSpeedProportional
 %   % * First write (W058). Each section makes its own inputs, so it
 %   %   passes when run alone.
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_controllerDriverSpeedProportional
+%   % * States read by name (speedRun.U), not by column number (W006)
 
 % TO-DO:
 %
@@ -118,8 +122,9 @@ speedController = struct('Function', @fcn_VD_controllerDriverSpeedProportional, 
 [states, t, inputsUsed] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 15], [0 0 0; 15 0 0], vehicleParameters, ...
 	TorqueController=speedController, FigNum=-1);
 totalTorque = sum(inputsUsed(:,2:5), 2);
+speedRun = fcn_VD_statesToStruct(states, 'dt7dof', FigNum=-1);   % the states by name
 fprintf(1,'   speed %.2f m/s at 5 s, %.3f m/s at 15 s (overshoot %.3f m/s); torque %.0f N-m at the start, %.0f N-m at the end\n', ...
-	interp1(t, states(:,1), 5), states(end,1), max(states(:,1)) - 25, totalTorque(1), totalTorque(end));
+	interp1(t, speedRun.U, 5), speedRun.U(end), max(speedRun.U) - 25, totalTorque(1), totalTorque(end));
 assert(abs(totalTorque(1) - parameters.ProportionalGain*5) < 1E-6);   % first step: gain x 5 m/s
 % A P controller settles BELOW the target: it needs a speed error to make
 % the steady torque that holds off drag and rolling resistance, and that
@@ -127,12 +132,12 @@ assert(abs(totalTorque(1) - parameters.ProportionalGain*5) < 1E-6);   % first st
 % 24.48 m/s, 113 N-m, gain 218 N-m per m/s: 0.52 m/s short. (A PI
 % controller would remove it; TO-DO in the function.)
 lastTwoSeconds = t >= t(end) - 2;
-steadyError = 25 - states(end,1);
-assert(max(states(lastTwoSeconds,1)) - min(states(lastTwoSeconds,1)) < 0.01);   % settled
+steadyError = 25 - speedRun.U(end);
+assert(max(speedRun.U(lastTwoSeconds)) - min(speedRun.U(lastTwoSeconds)) < 0.01);   % settled
 assert(abs(steadyError - totalTorque(end)/parameters.ProportionalGain) < 1E-9);  % error = steady torque / gain
 assert(steadyError > 0 && steadyError < 1);                                       % short of the target, by under 1 m/s
-assert(max(states(:,1)) < 25);                                                    % no overshoot
-assert(all(diff(states(:,1)) > -1E-3));                                % never slows on the way up
+assert(max(speedRun.U) < 25);                                                     % no overshoot
+assert(all(diff(speedRun.U) > -1E-3));                                 % never slows on the way up
 
 %% TEST case: the target must be set; bad parameters stop with an error
 figNum = 20005;

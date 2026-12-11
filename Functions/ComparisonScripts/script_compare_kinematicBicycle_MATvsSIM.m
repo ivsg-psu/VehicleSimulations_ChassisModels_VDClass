@@ -25,6 +25,10 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_compare_kinematicBicycle_MATvsSIM
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_kinematicBicycle_MATvsSIM
+%   % * States read by name (vehicleMATLAB.X), not by column number (W006)
 
 
 % TO-DO:
@@ -87,21 +91,25 @@ fcn_VD_kinematicBicycleSimulink(initialStates, deltaT, ...
 timeInterval, steeringAndTimeInputs, parameters, (-1));
 sgtitle(titleString, 'Interpreter','none');
 
+% The states by name: X, Y, Phi
+vehicleMATLAB = fcn_VD_statesToStruct(stateTrajectoryMATLAB, 'kinematicBicycle', FigNum=-1);
+vehicleSimulink = fcn_VD_statesToStruct(stateTrajectorySimulink, 'kinematicBicycle', FigNum=-1);
+
 % The XY Plots
 subplot(4,1,1);
-h_plot = fcn_VD_plotTrajectory(stateTrajectoryMATLAB(:,1:2),(figNum));
+h_plot = fcn_VD_plotTrajectory([vehicleMATLAB.X vehicleMATLAB.Y],(figNum));
 set(h_plot,'LineWidth',5);
-h_plot = fcn_VD_plotTrajectory(stateTrajectorySimulink(:,1:2),(figNum));
+h_plot = fcn_VD_plotTrajectory([vehicleSimulink.X vehicleSimulink.Y],(figNum));
 set(h_plot,'LineWidth',3);
 
 subplot(4,1,2);
-plot(tMATLAB, abs(stateTrajectoryMATLAB(:,1) - stateTrajectorySimulink(:,1)));
+plot(tMATLAB, abs(vehicleMATLAB.X - vehicleSimulink.X));
 xlabel('Time [s]','Interpreter','Latex','Fontsize',18)
 ylabel('X-error [m]','Interpreter','Latex','Fontsize',18)
 grid on
 
 subplot(4,1,3);
-plot(tMATLAB, abs(stateTrajectoryMATLAB(:,2) - (stateTrajectorySimulink(:,2)+eps*10)));
+plot(tMATLAB, abs(vehicleMATLAB.Y - (vehicleSimulink.Y+eps*10)));
 xlabel('Time [s]','Interpreter','Latex','Fontsize',18)
 ylabel('Y-error [m]','Interpreter','Latex','Fontsize',18)
 grid on

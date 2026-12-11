@@ -143,9 +143,8 @@ T-steps: none yet. Whether the figures teach the point is Sean's call (Review no
 
 (none)
 
-Not a question for Sean, but open: with firm braking, st5dof ends 3.42 m over where dt7dof ends 3.66 m (`script_test_fcn_VD_st5dofRK4`, test 20007). Both stop at about X = 100 m, where the lane change ends; why they differ is not yet worked out (W045).
-
 ## Change log
+- 2026-12-11 2:57 AM, Claude (W045 closed): the open note "with firm braking, st5dof ends 3.42 m over where dt7dof ends 3.66 m (test 20007); why they differ is not yet worked out" no longer holds. Measured again: st5dof 3.416 m, dt7dof 3.438 m, both stopped after 99.7 m at 0.588 g, paths within 0.055 m at the same X. The gap of 2026-12-04 went away with the tire fixes since (D119, B007). Both stop short of 3.66 m because they stop at X = 99.6 m, where the reference path itself has reached only 3.54 m. Test 20007 now checks that the two agree within 0.1 m.
 
 - 2026-12-05 09:37, Claude: section 4.4 added (W047, Sean 09:34): the lane change while braking with the other three controller types.
 - 2026-12-04 21:55, Claude: file written (D063 ← Q063 A, Sean 21:47: "Can you copy your reasoning (and mine) someplace archival, where we will explain each of the demos?"). Step 3 relabeled open loop; step 4 made closed loop.

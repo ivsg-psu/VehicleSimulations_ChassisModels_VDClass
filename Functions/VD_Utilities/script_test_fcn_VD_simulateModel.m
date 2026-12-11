@@ -1,0 +1,293 @@
+% script_test_fcn_VD_simulateModel.m
+% tests fcn_VD_simulateModel
+
+% REVISION HISTORY:
+%
+% As: script_test_fcn_VD_simulateModel
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_simulateModel
+%   % * First write (W071). Each section makes its own inputs, so it
+%   %   passes when run alone.
+
+% TO-DO:
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu
+% - (add items here)
+
+
+%% Set up the workspace
+close all
+
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1
+
+close all;
+fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
+
+%% DEMO case: all five rungs on one sine steer at 20 m/s
+figNum = 10001;
+titleString = sprintf('DEMO case: all five rungs on one sine steer at 20 m/s');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+testCase = fcn_VD_fillStandardTestCase('singleSine', FigNum=-1);
+modelNames = ["kinematicPointMass" "kinematicBicycle" "st2dof" "st5dof" "dt7dof"];
+for ith_model = 1:numel(modelNames)
+	thisFigNum = [];
+	if modelNames(ith_model)=="dt7dof"
+		thisFigNum = figNum;   % the function's own plot, for the last rung
+	end
+	thisRun = fcn_VD_simulateModel(modelNames(ith_model), testCase.SteeringInputsVsTime, ...
+		testCase.VehicleParameters, 20, DeltaT=testCase.DeltaT, TimeInterval=testCase.TimeInterval, FigNum=thisFigNum);
+	fprintf(1,'   %-18s ends at Y = %7.3f m, heading %6.2f deg, speed %.2f m/s\n', ...
+		modelNames(ith_model), thisRun.Y(end), thisRun.Phi(end)*180/pi, thisRun.U(end));
+	assert(thisRun.Model==modelNames(ith_model));
+	assert(abs(thisRun.Y(end)) > 0.1);   % every rung moves sideways
+end
+
+% Make sure plot opened up
+assert(isequal(get(gcf,'Number'),figNum));
+
+
+%% Test cases start here. These are very simple, usually trivial
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  _______ ______  _____ _______ _____
+% |__   __|  ____|/ ____|__   __/ ____|
+%    | |  | |__  | (___    | | | (___
+%    | |  |  __|  \___ \   | |  \___ \
+%    | |  | |____ ____) |  | |  ____) |
+%    |_|  |______|_____/   |_| |_____/
+%
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
+
+%% TEST case: every rung gives the same fields, the same sizes
+figNum = 20001;
+titleString = sprintf('TEST case: the same structure from every rung');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+testCase = fcn_VD_fillStandardTestCase('singleSine', FigNum=-1);
+modelNames = ["kinematicPointMass" "kinematicBicycle" "st2dof" "st5dof" "dt7dof"];
+firstFields = [];
+for ith_model = 1:numel(modelNames)
+	thisRun = fcn_VD_simulateModel(modelNames(ith_model), testCase.SteeringInputsVsTime, ...
+		testCase.VehicleParameters, 20, DeltaT=testCase.DeltaT, TimeInterval=testCase.TimeInterval, FigNum=-1);
+	if isempty(firstFields)
+		firstFields = fieldnames(thisRun);
+	end
+	assert(isequal(fieldnames(thisRun), firstFields));
+	numberOfRows = numel(thisRun.Time);
+	for fieldName = ["X" "Y" "Phi" "U" "V" "r"]
+		assert(isequal(size(thisRun.(fieldName)), [numberOfRows 1]));
+	end
+	assert(isequal(size(thisRun.SteeringAngles), [numberOfRows 2]) && all(thisRun.SteeringAngles(:,2)==0));
+	assert(isequal(size(thisRun.WheelTorques), [numberOfRows 4]));
+	assert(isequal(size(thisRun.SlipAngles), [numberOfRows 4]));
+	assert(size(thisRun.States,1)==numberOfRows);
+	assert(all(isfield(thisRun.Parameters, {'Uses','Ignores','Derives'})));
+	assert(abs(thisRun.Time(end) - testCase.TimeInterval(2)) < testCase.DeltaT);   % none stopped early
+end
+
+%% TEST case: each rung gives exactly what its own solver gives
+figNum = 20002;
+titleString = sprintf('TEST case: the same states as the solvers called directly');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+testCase = fcn_VD_fillStandardTestCase('singleSine', FigNum=-1);
+vehicleParameters = testCase.VehicleParameters;
+deltaT = testCase.DeltaT;
+timeInterval = testCase.TimeInterval;
+steering = testCase.SteeringInputsVsTime;
+speed = 20;
+
+bicycleRun = fcn_VD_simulateModel("kinematicBicycle", steering, vehicleParameters, speed, DeltaT=deltaT, TimeInterval=timeInterval, FigNum=-1);
+bicycleStates = fcn_VD_kinematicBicycleRK4([0 0 0], deltaT, timeInterval, steering, ...
+	struct('U', speed, 'L', vehicleParameters.DistancesWheelbase), -1);
+assert(isequal(bicycleRun.States, bicycleStates));
+
+st2dofRun = fcn_VD_simulateModel("st2dof", steering, vehicleParameters, speed, DeltaT=deltaT, TimeInterval=timeInterval, FigNum=-1);
+st2dofStates = fcn_VD_st2dofRK4([0 0 0 0 0], deltaT, timeInterval, steering, vehicleParameters, speed, -1);
+assert(isequal(st2dofRun.States, st2dofStates));
+
+dt7dofRun = fcn_VD_simulateModel("dt7dof", steering, vehicleParameters, speed, DeltaT=deltaT, TimeInterval=timeInterval, FigNum=-1);
+dt7dofStates = fcn_VD_dt7dofRK4([speed 0 0 0 0 0], deltaT, timeInterval, [steering zeros(size(steering,1),1)], ...
+	vehicleParameters, FigNum=-1);
+assert(isequal(dt7dofRun.States, dt7dofStates));
+dt7dofNamed = fcn_VD_statesToStruct(dt7dofStates, 'dt7dof', FigNum=-1);
+assert(isequal(dt7dofRun.Y, dt7dofNamed.Y) && isequal(dt7dofRun.U, dt7dofNamed.U));
+
+%% TEST case: the point mass lies on the kinematic bicycle
+figNum = 20003;
+titleString = sprintf('TEST case: point mass = kinematic bicycle');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+testCase = fcn_VD_fillStandardTestCase('singleSine', FigNum=-1);
+pointMassRun = fcn_VD_simulateModel("kinematicPointMass", testCase.SteeringInputsVsTime, testCase.VehicleParameters, 20, ...
+	DeltaT=testCase.DeltaT, TimeInterval=testCase.TimeInterval, FigNum=-1);
+bicycleRun = fcn_VD_simulateModel("kinematicBicycle", testCase.SteeringInputsVsTime, testCase.VehicleParameters, 20, ...
+	DeltaT=testCase.DeltaT, TimeInterval=testCase.TimeInterval, FigNum=-1);
+largestGap = max(abs([pointMassRun.X - bicycleRun.X; pointMassRun.Y - bicycleRun.Y]));
+fprintf(1,'   largest gap between the point mass and the kinematic bicycle: %.2g m\n', largestGap);
+assert(largestGap < 0.01);
+assert(max(abs(pointMassRun.r - bicycleRun.r)) < 1E-3);
+% The point mass reports the steering its yaw rate was made from
+assert(max(abs(pointMassRun.SteeringAngles(:,1) - bicycleRun.SteeringAngles(:,1))) < 1E-12);
+assert(any(contains(pointMassRun.Parameters.Derives, 'yaw rate')));
+
+%% TEST case: the constant-speed rungs ignore torque and friction, and say so
+figNum = 20004;
+titleString = sprintf('TEST case: constant speed; what is ignored is listed');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+inputs = [0 2*pi/180 -500; 3 2*pi/180 -500];   % steady left steer, light braking
+for modelName = ["kinematicPointMass" "kinematicBicycle" "st2dof"]
+	thisRun = fcn_VD_simulateModel(modelName, inputs, vehicleParameters, 15, FigNum=-1);
+	assert(thisRun.FlagConstantSpeed);
+	assert(all(thisRun.U == 15));
+	assert(all(thisRun.WheelTorques == 0, 'all'));
+	assert(any(contains(thisRun.Parameters.Ignores, 'wheel torque given')));
+	assert(any(contains(thisRun.Parameters.Ignores, 'FrictionCoefficient')));
+	assert(isempty(thisRun.Parameters.Derives) || modelName=="kinematicPointMass");
+end
+% The kinematic rungs have no tires: no slip angles, no sideways speed
+bicycleRun = fcn_VD_simulateModel("kinematicBicycle", inputs, vehicleParameters, 15, FigNum=-1);
+assert(all(isnan(bicycleRun.SlipAngles), 'all') && all(bicycleRun.V == 0));
+% st2dof: left steer gives negative front slip (ISO, D105), the same on
+% both wheels of an axle
+st2dofRun = fcn_VD_simulateModel("st2dof", inputs, vehicleParameters, 15, FigNum=-1);
+assert(st2dofRun.SlipAngles(end,1) < 0);
+assert(isequal(st2dofRun.SlipAngles(:,1), st2dofRun.SlipAngles(:,2)) && isequal(st2dofRun.SlipAngles(:,3), st2dofRun.SlipAngles(:,4)));
+
+%% TEST case: the upper rungs use the torque and friction
+figNum = 20005;
+titleString = sprintf('TEST case: st5dof and dt7dof slow under braking');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+inputs = [0 0 -2000; 3 0 -2000];   % straight, braking
+for modelName = ["st5dof" "dt7dof"]
+	thisRun = fcn_VD_simulateModel(modelName, inputs, vehicleParameters, 20, FigNum=-1);
+	fprintf(1,'   %s: 20 m/s to %.2f m/s in %.1f s\n', modelName, thisRun.U(end), thisRun.Time(end));
+	assert(~thisRun.FlagConstantSpeed);
+	assert(thisRun.U(end) < 20 - 1);
+	assert(abs(sum(thisRun.WheelTorques(1,:)) - (-2000)) < 1E-6);   % all of the torque reaches the wheels
+	assert(~isempty(thisRun.Parameters.Derives));
+	assert(all(abs(thisRun.Y) < 1E-9));                            % straight: no sideways motion
+end
+% On ice the same braking slows it less (the wheels lock and slide)
+dryRun = fcn_VD_simulateModel("dt7dof", [0 0 -6000; 2 0 -6000], vehicleParameters, 20, FigNum=-1);
+iceRun = fcn_VD_simulateModel("dt7dof", [0 0 -6000; 2 0 -6000], vehicleParameters, 20, FrictionCoefficient=0.1, FigNum=-1);
+assert(iceRun.U(end) > dryRun.U(end));
+
+
+%% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8
+
+close all;
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+
+%% Basic example - NO FIGURE
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, empty FigNum\n',figNum);
+figure(figNum); close(figNum);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+slowRun = fcn_VD_simulateModel("st2dof", [0 0.02; 2 0.02], vehicleParameters, 20, FigNum=[]);
+assert(slowRun.Y(end) > 0);
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% Basic fast mode - NO FIGURE, FAST MODE
+figNum = 80002;
+fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+fastRun = fcn_VD_simulateModel("st2dof", [0 0.02; 2 0.02], vehicleParameters, 20, FigNum=-1);
+assert(isequal(fastRun.States, slowRun.States));
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+
+%% BUG cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ____  _    _  _____
+% |  _ \| |  | |/ ____|
+% | |_) | |  | | |  __    ___ __ _ ___  ___  ___
+% |  _ <| |  | | | |_ |  / __/ _` / __|/ _ \/ __|
+% | |_) | |__| | |__| | | (_| (_| \__ \  __/\__ \
+% |____/ \____/ \_____|  \___\__,_|___/\___||___/
+%
+% See: http://patorjk.com/software/taag/#p=display&v=0&f=Big&t=BUG%20cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% All bug case figures start with the number 9
+
+% close all;
+
+%% BUG
+
+%% Fail conditions
+if 1==0
+	load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+
+	%% A model that is not a rung
+	fcn_VD_simulateModel("st3dof", [0 0; 1 0], vehicleParameters, 20);
+
+	%% Inputs with four columns
+	fcn_VD_simulateModel("st2dof", [0 0 0 0; 1 0 0 0], vehicleParameters, 20);
+
+	%% A speed of zero
+	fcn_VD_simulateModel("st2dof", [0 0; 1 0], vehicleParameters, 0);
+
+	%% An end time before the start
+	fcn_VD_simulateModel("st2dof", [0 0; 1 0], vehicleParameters, 20, TimeInterval=[2 1]);
+end
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

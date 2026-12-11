@@ -30,6 +30,13 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_compare_st2dofTireForcesLinear_MATvsSIM
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_st2dofTireForcesLinear_MATvsSIM
+%   % * BUG FIX (W080): the model's gain blocks read Caf and Car by name,
+%   %   but they were passed only inside "parameters", so sim stopped
+%   %   with "Invalid setting ... for parameter 'Gain'". Both are now
+%   %   passed on their own too.
 
 % TO-DO:
 % - 2026_11_11 by Sean Brennan, sbrennan@psu.edu
@@ -127,6 +134,10 @@ modelWithParameters = modelWithParameters.setVariable('endTime', endTime);      
 modelWithParameters = modelWithParameters.setVariable('deltaT', deltaT);                    % makes deltaT available to model
 modelWithParameters = modelWithParameters.setVariable('inputsVsTime', inputsVsTime);        % makes inputsVsTime available to model
 modelWithParameters = modelWithParameters.setVariable('parameters', parameters);            % makes parameters available to model
+% The model's gain blocks read Caf and Car by name ("-Caf", "-Car"), not
+% parameters.Caf, so both are passed on their own as well (W080)
+modelWithParameters = modelWithParameters.setVariable('Caf', Caf);
+modelWithParameters = modelWithParameters.setVariable('Car', Car);
 
 % Run the simulation in SIMULINK
 fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)

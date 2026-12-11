@@ -18,6 +18,11 @@
 %   % * Model="st2dof" cases 20005-20007 (hand calculation; the Prius
 %   %   against the st2dof steady state and an RK4 run; oversteer);
 %   %   bad calls for Model (W041)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_maneuverEnvelopesCapability
+%   % * The RK4 run's yaw rate read by name (heldRun.r), not by column
+%   %   number (W006)
 
 % TO-DO:
 %
@@ -219,7 +224,8 @@ assert(abs(steadyStates(2)/U - capabilityPrius.MaxCurvature)/capabilityPrius.Max
 % 2. A simulated run, steering held at that angle: the lateral acceleration settles at mu g
 deltaT = 0.01;
 [stateTrajectory, timeVector] = fcn_VD_st2dofRK4([0 0 0 0 0], deltaT, [0 8], [0 steeringAngle; 8 steeringAngle], vehicleParameters, U, -1);
-lateralAccelerationEnd = U*stateTrajectory(end,2);   % in a steady turn dV/dt = 0, so ay = U r
+heldRun = fcn_VD_statesToStruct(stateTrajectory, 'st2dof', FigNum=-1);   % the states by name
+lateralAccelerationEnd = U*heldRun.r(end);   % in a steady turn dV/dt = 0, so ay = U r
 assert(abs(timeVector(end) - 8) < deltaT);
 assert(abs(lateralAccelerationEnd - 0.75*9.81)/(0.75*9.81) < 0.01);
 

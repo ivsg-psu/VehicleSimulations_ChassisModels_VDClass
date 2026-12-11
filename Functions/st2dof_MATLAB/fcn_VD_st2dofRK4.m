@@ -112,6 +112,10 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofRK4(initialStates, de
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_st2dofRK4
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofRK4
+%   % * The plot reads X and Y by name, not by column number (W006)
 
 % TO-DO:
 % - 2026_10_20 by Sean Brennan, sbrennan@psu.edu
@@ -241,7 +245,8 @@ st2dofColumnDerivative = @(thisTime, columnStates, inputFrontRoadWheelAngleRadia
 if flag_do_plots
     
     % plot the outputs
-    h_plot = fcn_VD_plotTrajectory(stateTrajectory(:,3:4),(figNum));
+    namedStates = fcn_VD_statesToStruct(stateTrajectory, 'st2dof', FigNum=-1);   % the states by name
+    h_plot = fcn_VD_plotTrajectory([namedStates.X namedStates.Y],(figNum));
 	set(h_plot,'DisplayName','XY Trajectory st2dof (MATLAB RK4)')
 end
 
