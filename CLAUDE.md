@@ -1,4 +1,4 @@
-# VDClass   (project code KT)
+# VDClass   (project code VDCLS)
 <!-- Kit v0.9 (DRAFT), roles per KIT-D029. Made from Claude_BrennanStarterKit profiles: core, matlab on 2026-12-03. Fill in every <...>; delete sections that don't apply. Keep under ~100 lines: this file loads in every session in this repo. -->
 
 **Owner: Sean Brennan (sbrennan@psu.edu)**   <!-- The repo owner (KIT-D029): creates branches, merges into main, approves exceptions, deletions and copies between repos. Skills say "the repo owner" and mean this person. -->

@@ -5,7 +5,7 @@
 
 Session marker: 🚙 VDClass. Start every message with it, then the time the message goes out, read from the clock as the last step before writing (KIT-D022, KIT-D033). The user's send time is on each of their messages; use it to refer to the user's messages, never as the time of Claude's reply.
 
-This project is the repository `VDClass` (project code KT) at:
+This project is the repository `VDClass` (project code VDCLS) at:
 `<REPO PATH>`
 
 The rules and record for this project live **in that repository**, not here. At the start of every conversation, and again after the conversation is summarized:

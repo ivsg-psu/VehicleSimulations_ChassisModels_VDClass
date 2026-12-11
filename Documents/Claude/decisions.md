@@ -648,3 +648,21 @@ Copyrighted references copied from VDCore live only in `LargeData/` (git-ignored
 ## D122 · 2026-12-09 4:17 PM ET · Sean Brennan  ← Q130
 "Sean has gone through the folders to delete solution sets and student submissions. Of note, in the LuGre folder, there's notes about Alex, Bobby, and Sean versions. These are names of engineers on my team. Technically they are students but their codes are legally required to be public domain as they were paid by public supported funding."
 So the LuGre reference code and its version notes by team members are not student personal information and may be used and cited like other public research code.
+
+## D123 · 2026-12-09 4:26 PM ET · Sean Brennan  ← Q131, Q132
+What stays in VDClass's `LargeData/` (git-ignored, never committed):
+- Homework, solutions, homework zips and per-problem scripts stay, and Claude may open them: "item 1.1 was saved for Claude. These are the solutions that Sean wrote. for the class. Same is true for the zip files. [...] All the solutions and models found in here were written by Brennan or Brennan with a student with the intent for distribution. Students sometimes want to submit their names so that they have credit, and that's perfectly acceptable use."
+- Removed: the Bridgestone/Firestone slides ("need to be deleted. And Sean will do that right now"), the ADAMS manuals ("were public release when given to Sean. But let's delete those as well, just to be safe, if we don't need them"), and the ToAdd / torque-vectoring items (Sean deletes them).
+- Names in research-group files: "There's roughly 250 students that have helped out in my research group. So it's nearly impossible to list all of them, and even listing them is not helpful because there's so much name overlap." Claude points Sean to the specific file; Sean opens it and checks.
+Replaces the earlier caution not to open the lecture folder's `Homework Questions.zip` (2026-12-09 12:26 AM, folder-access log), for the copy in this repo's LargeData.
+
+## D124 · 2026-12-09 4:30 PM ET · Sean Brennan  ← Q132
+The two 1-D pure-sideslip LuGre Simulink models in LargeData (Lesson 29 `References\1-D Pure Sideslip LuGre\`): "the student, Hang Yang, was a member of my research team and this is his past contribution to efforts in tire modeling. It's public domain." Kept; W079 (LuGre) may use them and credits the author.
+
+## D125 · 2026-12-09 4:37 PM ET · Sean Brennan
+LargeData is kept storage, not a sorting ground; no backup until it is sorted: "For the backup request, I'd rather not do that until we clean out all the items we don't need. And that means assessing the items there against the tire models that we have to see if there's really anything new to add, whether the material backs up and supports some of the assumptions of the models we have,, whether the material provides parameters that are useful for the models,, etc. In other words, the purpose of large data in terms of archival cold storage is not meant to be a sorting ground, but rather a long-term, intentionally kept and organized data storage location. We're using that right now as a holding spot until we organize the data here. And that's okay, because it is backed up in cold storage through VD Core."
+So: no LargeData backup reminders until W089 has sorted it; the copies are safe meanwhile because VDCore's originals are backed up.
+
+## D126 · 2026-12-09 4:41 PM ET · Sean Brennan
+Why the tire models are being built: "For reference, the next big task requires a [tire] model that is suited for use in variations with normal force. And the purpose of populating the [tire] models portion of the code set was to make sure that this was available and at least somewhat validated." (Voice to text wrote "tighter" and "higher"; Sean corrected both to "tire".)
+So the tire work's goal is a load-sensitive tire model (force and aligning moment that change correctly with Fz), checked against published data. Affects the order of W086 (Magic Formula load stage, B010, B011, Mz), W076, W078, W079, W089.
