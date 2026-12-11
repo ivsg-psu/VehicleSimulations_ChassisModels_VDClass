@@ -1,11 +1,12 @@
 # Work queue: VDClass   (updated 2026-12-11 01:38)
-Next IDs: Q140 · S001 · W094 · D128 · T001 · B012 · L021 · R001
+Next IDs: Q140 · S001 · W095 · D128 · T001 · B012 · L021 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
 ## Priorities
 *Open W- and T-items only, highest first in each group; redrawn after each finished item, and a finished item moves to "Finished" (bottom of this file) at once. The tag after each ID says who the item needs: **Blocked** (cannot start; why and on whom at the end), **Sean heavy**, **Sean light**, **Unattended** (Claude alone, Sean away). Tags never reorder the list. E = Claude's rough working time (Sean's own time marked as his). Details of each item: "Next" below. Branch: `claude/2026-12-11-tire-load` (from `main` 3e894dd, release VDClass_2026_12_11).*
 ### High (the tire work, D116, D126; then the D086 batch)
+- [ ] W094 (Sean light) ← REQ_AnimateCar3D_W017: a root `.gitattributes` keeps Claude's working files (`CLAUDE.md`, `.claude`, `Documents/Claude`) out of release zips; added on the branch 2026-12-11 3:15 AM. Left: Sean's merge (MRG003) and a release, then the receipt gets Done with the release name (AnimateCar3D's W015 waits on it) · Sean's time: the merge and release
 - [ ] W092 (Sean heavy) THINK: the load-sensitive tire for Sean's next task (D126, Q136 C): load-proportional Cα, relaxation length, error budget about 10 %, what "friction" means in the docs; paused 2026-12-09 5:06 PM · E 30–60 min with Sean
 - [ ] W076 (Sean light) Tire-model comparison menu demo, after "Tires" (D117); plan in `Documentation_VDClass_DemoExplanation_TireCurves.md`; the saturated linear tire (W083) joins it · E 1–2 h
 - [ ] W086 (Sean light) Magic Formula load stages made physically right (B010, B011): one tire both directions, Mz from Fy × trail · E 3–4 h; after W076 (D118)

@@ -1,0 +1,5 @@
+# Claude's working files stay in the repo but are left out of release
+# zips (git archive, which GitHub uses for its source-code downloads).
+/CLAUDE.md          export-ignore
+/.claude            export-ignore
+/Documents/Claude   export-ignore
