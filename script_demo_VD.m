@@ -618,6 +618,12 @@
 % - Brush tire aligning moment halved (B008): contact_patch_length is the
 %   % patch's full length, and the brush code now uses half of it, as
 %   % brush theory's formula expects (MATLAB and Simulink)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - New folder Functions/BodyMotion with fcn_VD_calcBodyPitchRollFromAccel:
+%   % body pitch and roll from the forward and sideways accelerations, in
+%   % degrees per g (quasi-static), taken from AnimateCar3D so other repos
+%   % use VDClass for it
 % 2026_11_12 by Sean Brennan, sbrennan@psu.edu
 % - Need to rename the kinematic bicycle functions and folder 
 %   % * Should be st2kinematic, not KinematicBicycle

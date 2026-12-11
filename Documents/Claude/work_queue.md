@@ -1,5 +1,5 @@
 # Work queue: VDClass   (updated 2026-12-08 21:41)
-Next IDs: Q137 · S001 · W091 · D127 · T001 · B012 · L019 · R001
+Next IDs: Q139 · S001 · W092 · D127 · T001 · B012 · L019 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -18,6 +18,7 @@ Next IDs: Q137 · S001 · W091 · D127 · T001 · B012 · L019 · R001
 - [ ] W084 `Functions/TireModels/` holds every tire model in the repo: the linear and brush tires live elsewhere today (st2dof, st5dof, dt7dof folders) · E 2–4 h; plan first (callers, Simulink, W016, W017)
 - [ ] W082 A demo explanation doc for each existing menu demo, `Documentation_VDClass_DemoExplanation_<topic>.md` (D114): what to notice panel by panel, the design questions and choices (parameters, results left out on purpose), pointing to the technical doc. Claude fills what it knows; the rest is left as headed places to come back to · E 30 min per demo
 - [ ] W081 (Blocked: on DebugTools, then a DebugTools release) Waiting on DebugTools: REQ_VDClass_W081 (NaN in `_of_numbers` input checks: a clearer message, or a decision on NaN; sent 2026-12-09 10:10 AM). Taken as DebugTools W048 (2026-12-10 10:44 PM): clearer message and header text under way; whether NaN is allowed goes to DebugTools' owner
+- [ ] W091 (Blocked: on Sean's merge and a VDClass release) Body pitch and roll from accelerations (REQ_AnimateCar3D_W013, taken 2026-12-11 12:47 AM; D127 ← Q137 B, Q138 A): built 2026-12-11 1:40 AM as `Functions/BodyMotion/fcn_VD_calcBodyPitchRollFromAccel.m` with its test (PASS; same numbers as AnimateCar3D's copy in 4 cases, `scratch\claudeRun_W091_tests.m`). Changes from the offered copy: DebugTools input checks (D107), so inputs must be K x 1 columns; ISO signs and the steady-turning form of the sideways acceleration stated; TESTs 20005-20006. Left: the receipt's Done line with the release name. Later, its TO-DO (each wheel's load from the same accelerations) ties to D126's load-sensitive tire
 ### High (Sean's offline batch, D086)
 - [ ] W052 Friction-utilization Simulink script: fix it (D088 ← Q095 B, 04:58) · E 30–60 min
 ### Also active (2026-12-09 12:06 AM)

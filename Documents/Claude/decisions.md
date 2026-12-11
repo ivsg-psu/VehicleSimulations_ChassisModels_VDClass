@@ -666,3 +666,6 @@ So: no LargeData backup reminders until W089 has sorted it; the copies are safe 
 ## D126 · 2026-12-09 4:41 PM ET · Sean Brennan
 Why the tire models are being built: "For reference, the next big task requires a [tire] model that is suited for use in variations with normal force. And the purpose of populating the [tire] models portion of the code set was to make sure that this was available and at least somewhat validated." (Voice to text wrote "tighter" and "higher"; Sean corrected both to "tire".)
 So the tire work's goal is a load-sensitive tire model (force and aligning moment that change correctly with Fz), checked against published data. Affects the order of W086 (Magic Formula load stage, B010, B011, Mz), W076, W078, W079, W089.
+
+## D127 · 2026-12-11 ~1:20 AM ET · Sean Brennan  ← Q137 (B), Q138 (A)
+AnimateCar3D's body pitch/roll-from-acceleration helper (REQ_AnimateCar3D_W013) comes into VDClass now, before the tire discussion resumes (Q137 B: "Yes, now"). Claude may read the offered copy in AnimateCar3D's scratch folder, read only (Q138 A); that folder was added to `CLAUDE.local.md`'s approved list. Work item W091.
