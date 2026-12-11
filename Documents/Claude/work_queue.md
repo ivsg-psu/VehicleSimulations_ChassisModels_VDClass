@@ -19,7 +19,7 @@ Next IDs: Q139 · S001 · W093 · D128 · T001 · B012 · L021 · R001
 - [ ] W077 (Blocked: on Sean, for the paywalled Pacejka Appendix 3 parameter set) Magic Formula MF 5.2 aligning moment and a figure reproduced from a full published set (stages 0–3 and load stages done) · E 2 h
 - [ ] W081 (Blocked: on DebugTools W048, then a DebugTools release) NaN in `_of_numbers` input checks
 - [ ] W088 (Blocked: on RepoCensus; no receipt yet) Cross-repo check that `LargeData/` stays git-ignored and untracked
-- [ ] W091 (Blocked: on Sean's merge, with the next large update, and a release) Body pitch/roll helper for AnimateCar3D, built and tested; then the receipt's Done
+- [ ] W091 (Blocked: on Sean's merge (MRG002) and release VDClass_2026_12_11; Q139 B, Sean 2026-12-11 2:10 AM: merge now, for AnimateCar3D) Body pitch/roll helper for AnimateCar3D, built and tested; then the receipt's Done
 ### Medium
 - [ ] W066 (Unattended) RK4 vs Simulink: closed loops (3 models) and the current RK4 solvers; step 4 may need Sean for a driver subsystem · E 2–4 h
 - [ ] W006 (Unattended) State names in about 300 places, 60 files; only while Sean is away (D104) · E 6–10 h
