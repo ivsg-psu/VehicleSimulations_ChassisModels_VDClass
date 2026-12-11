@@ -14,8 +14,8 @@ Next IDs: Q139 · S001 · W093 · D128 · T001 · B012 · L021 · R001
 - [ ] W078 (Sean light) Pneumatic trail and kingpin geometry into the vehicle parameters · E 2–3 h
 - [ ] W079 (Unattended) Dugoff and LuGre on the template plot · E 2 h; LuGre 4–6 h
 - [ ] W084 (Sean light) Every tire model into `Functions/TireModels/`; plan first (callers, Simulink) · E 2–4 h
-- [ ] W082 (Unattended) A demo explanation doc for each menu demo (D114) · E 30 min each
-- [ ] W052 (Unattended) Friction-utilization Simulink script: fix it (D088) · E 30–60 min
+- [ ] W082 (Unattended) A demo explanation doc for each menu demo (D114): 12 of 16 drafted 2026-12-11 2:54 AM (`Documents/Documentation_VDClass_DemoExplanation_*.md`, figures `Images/W082_*.png`, from hidden runs, `scratch\claudeRun_W082_demos.m`). Left: vehicleParameters (interactive), brakeAndSwerve, lowFrictionPatch, workZoneGravel (these three have older `Documentation_VDClass_Demo<Name>.md` files to fold in). Small fixes seen while writing: the story lines run past the figure's right edge in 6 demos (workflow 1 and 2, rk4VsSimulink, maneuvers, tires, assessment); legends cover data in the plotting demo; the lastChance figure has no name · E 2 h left
+- [ ] W052 (Blocked: on Sean, which route; found 2026-12-11 2:50 AM) Friction-utilization Simulink script: D088's "fix it" cannot be done as it stands: the script runs a model that is not in the repo (`mdl_VD_simulateFrictionUtilization.slx`), loads data files that are not in it (`sc2pm`, `pm2sc`, a vehicle trajectory), queries a road database, and adds another person's folders to the path. Routes: (a) rewrite it on `mdl_VD_dt7dofModelFriction.slx` and `reference_traversal.mat`, keeping only the friction-utilization plot (E 2–3 h, may need the model's inputs explained); (b) move it to old code. · E see routes
 - [ ] W077 (Blocked: on Sean, for the paywalled Pacejka Appendix 3 parameter set) Magic Formula MF 5.2 aligning moment and a figure reproduced from a full published set (stages 0–3 and load stages done) · E 2 h
 - [ ] W081 (Blocked: on DebugTools W048, then a DebugTools release) NaN in `_of_numbers` input checks
 - [ ] W088 (Blocked: on RepoCensus; no receipt yet) Cross-repo check that `LargeData/` stays git-ignored and untracked
@@ -35,10 +35,7 @@ Next IDs: Q139 · S001 · W093 · D128 · T001 · B012 · L021 · R001
 - [ ] W070 (Sean light) Demo: animated model ladder, once W071–W073 exist · E 2–3 h
 - [ ] W075 (Sean light) Doc: the models side by side · E about 2 h
 ### Low
-- [ ] W003 (Unattended) Did the new DebugTools fix the literal-flag check? · E 10–15 min
-- [ ] W020 (Unattended) W020/W022: check whether the closed loops are covered, then close · E 15–20 min
 - [ ] W002 (Unattended) Check GitHub for newer library releases · E 15 min
-- [ ] W080 (Unattended) Two old test failures (`reference_traversal.mat`; the 'Stiffness-Front' Gain) · E 30–60 min
 - [ ] W001 (Unattended) 10 Simulink placeholder tests · E 3–4 h
 - [ ] W004 (Unattended) Caller-finder change request to DebugTools · E 30 min
 - [ ] W013 (Unattended) Script that rebuilds the per-release `.slx` copies · E about 1 h
@@ -186,6 +183,10 @@ Next IDs: Q139 · S001 · W093 · D128 · T001 · B012 · L021 · R001
 
 ## Finished
 *Newest first, one line each; full entries before 2026-12-08 04:07: `git show be7f241:Documents/Claude/work_queue.md`. Merged into `main` up to PR #9 (`3e894dd`, release VDClass_2026_12_11) unless noted.*
+- W080 FINISHED 2026-12-11 2:47 AM (on `claude/2026-12-11-tire-load`, not merged): `script_compare_st2dofTireForcesLinear_MATvsSIM` failed because the model's gain blocks read `Caf`, `Car` by name but they were passed only inside `parameters`; now passed on their own too, and the script PASSES. `script_test_dt7dofModelPathFollowing` (`reference_traversal.mat`) PASSES when run in the base workspace, as its `sim('<model>')` call needs (a runner matter, not a code bug).
+- W020/W022 FINISHED 2026-12-11 2:47 AM ← VDC-W032, W034: the dt7dof and st5dof closed loops are covered by the `SteeringController` option (W045), with closed-loop TEST cases in `script_test_fcn_VD_dt7dofRK4` (20006, 20007) and `script_test_fcn_VD_st5dofRK4` (20007); both PASS, as do `script_test_dt7dofModelWithSteeringControl` and `...WithVelocityControl`.
+- W003 FINISHED 2026-12-11 2:47 AM ← VDC-W063: DebugTools_2026_12_09's release check still looks for the literal text `MATLABFLAG<SHORTNAME>FLAG_CHECK_INPUTS` in the main demo (`fcn_DebugTools_testRepoForRelease`, lines 313–318); VDClass already passes it (fixed on our side 2026-12-02), so nothing to do here.
+- B002, B003, B004 fixed or closed 2026-12-11 2:43 AM (commit 761b229; see Bugs).
 - W091 FINISHED 2026-12-11 2:21 AM ← REQ_AnimateCar3D_W013: `fcn_VD_calcBodyPitchRollFromAccel` (Functions/BodyMotion) released in VDClass_2026_12_11 (PR #9, Q139 B); receipt to AnimateCar3D has Done and a Check line. Its TO-DO (each wheel's load from the same accelerations) is for W092's tire work.
 - W087 FINISHED 2026-12-11 (closed at the redraw) ← REQ_VDCore_W107, W108: the tire references are in `LargeData/` (git-ignored, never committed, D121); solutions and student work removed by Sean (D122); their use continues under W085, W086, W079, W089.
 - W083 FINISHED 2026-12-09 10:13 AM, merged in PR #8: saturated linear tire `fcn_VD_tireSaturatedLinear` with test, plot and TireCurves doc section 2.1; it joins the W076 demo.
