@@ -37,7 +37,6 @@ Next IDs: Q140 · S001 · W095 · D128 · T001 · B012 · L021 · R001
 - [ ] W002 (Unattended) Check GitHub for newer library releases · E 15 min
 - [ ] W001 (Blocked: the 4 left wait on W002, on W066's route for the friction-estimation models, and on a lab UDP address Claude does not open) Placeholder tests: 28 of 33 real (8 Simulink model tests made real 2026-12-11 3:18 AM, all PASS)
 - [ ] W004 (Unattended) Caller-finder change request to DebugTools · E 30 min
-- [ ] W013 (Unattended) Script that rebuilds the per-release `.slx` copies · E about 1 h
 - [ ] W016 (Sean light) Component families in subfolders (with W084) · E 3–5 h
 - [ ] W017 (Sean light) Merge st/dt duplicates; W018 reorder dt7dof wheels; both plan first · E 6 h and 4 h or more
 - [ ] W012 (Sean light) Moves and deletes from the old-code survey: Sean decides, Claude applies · E 30 min (+15–30 min of Sean's)
@@ -103,7 +102,6 @@ Next IDs: Q140 · S001 · W095 · D128 · T001 · B012 · L021 · R001
 - W003 [Low] ← VDC-W063: release check looks for literal `MATLABFLAG_VD_FLAG_CHECK_INPUTS` text; check whether the new DebugTools fixed it.
 - W004 [Low] (Off, then On) ← VDC-W056: caller finder (reverse of `requiredFilesAndProducts`), as a change request to DebugTools.
 - W012 [Low] (On) ← VDC-W049: Sean approves the moves and deletes from W011's survey (`C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W011_oldCodeSurvey_summary.md`).
-- W013 [Low] (Off) ← VDC-W041: script that rebuilds the per-release `.slx` copies from the R2025b model.
 - W014 [Low] (On) ← VDC-W054: README "About" rewritten 2026-12-03 (Claude's guesses listed in the old entry); waiting for Sean's read.
 - W015 [Low] (Off) ← VDC-W044: folder layout and naming rule (partly settled by D061, D064, D065, D083); Sean reviews.
 - W016 [Low] (Off) ← VDC-W060: component families in subfolders with one interface each (`TireModels/`, path-tracking controllers, `RoadSurfaces/` done). TireModels first (HW2).
@@ -182,6 +180,9 @@ Next IDs: Q140 · S001 · W095 · D128 · T001 · B012 · L021 · R001
 
 ## Finished
 *Newest first, one line each; full entries before 2026-12-08 04:07: `git show be7f241:Documents/Claude/work_queue.md`. Merged into `main` up to PR #9 (`3e894dd`, release VDClass_2026_12_11) unless noted.*
+- W013 FINISHED 2026-12-11 3:21 AM (on `claude/2026-12-11-tire-load`) ← VDC-W041: `Functions/VD_Utilities/fcn_VD_exportSimulinkReleaseCopies.m` saves the newest copy of a per-release model (`..._R2025b_SLX`) again in each older release's format (default R2018b up to the one before), under the matching names; its test writes only into the temporary folder and checks each file's saved release (PASS). Not run on the repo's own copies: regenerating them changes many committed binary files, so that is Sean's call when he next edits a model. The st2dof slip-angle, tire-force and closed-loop models have only their R2025b copy so far.
+- W001 PARTLY DONE 2026-12-11 3:18 AM: 8 Simulink model tests real, all PASS (details in "Next"; 4 left, blocked).
+- W066 step 3 DONE 2026-12-11 3:09 AM: the dt7dof closed loop (path following) matches Simulink to 1E-10 (`script_compare_dt7dofPathFollowing_MATvsSIM`); the two friction-estimation models cannot run (missing S-function). W066 stays open for Sean's routes.
 - W082 FINISHED 2026-12-11 3:01 AM (on `claude/2026-12-11-tire-load`): a demo explanation doc for every menu demo (D114), 15 new `Documents/Documentation_VDClass_DemoExplanation_<Demo>.md` plus the earlier TireCurves one; each says what to notice panel by panel, the design choices and what is left out, and points to the technical doc where one exists (BrakeAndSwerve, LowFrictionPatch, WorkZoneGravel keep their design docs). Figures: `Images/W082_<demo>.png`, each demo's last frame from a hidden run (14 images, 925 kB; `scratch\claudeRun_W082_demos.m`, `claudeRun_W082_images.m`, which also checks every image link resolves). All 14 runnable demos PASS hidden. Look fixes seen on the way: W093.
 - W045 FINISHED 2026-12-11 2:57 AM: the st5dof/dt7dof gap in the braking lane change (3.42 vs 3.66 m, measured 2026-12-04) is gone: today 3.416 vs 3.438 m, both stopped after 99.7 m at 0.588 g, paths within 0.055 m at the same X (`scratch\claudeRun_W045_gap.m`); it went away with the tire fixes since (D119, B007). Guard: TEST 20007 in `script_test_fcn_VD_st5dofRK4` now runs dt7dof too and checks they agree within 0.1 m (PASS). `Documentation_VDClass_DemoBrakeAndSwerve.md` open note moved to its Change log.
 - W081 FINISHED 2026-12-11 2:56 AM ← receipt Done from DebugTools (its W048): release DebugTools_2026_12_11 gives a clearer NaN message pointing to the `'_of_mixed'` form; its owner decided `'_of_numbers'` keeps refusing NaN (DebugTools D089). Nothing to change in VDClass: the bootstrap installs the newest release at Sean's next online run; check then that `Utilities/DebugTools_2026_12_11/` exists. Also answered the kit's W064 survey and W078 (no rule to retire) in its mailbox.
