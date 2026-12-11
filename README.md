@@ -124,6 +124,8 @@ Every simulation in this library passes signals through the same five stages, le
 
 Two loops close the flow. In **closed loop**, the vehicle's states go back to the driver at every time step, so it can correct its steering. In **tuning** (dashed), the assessment tries many driver settings and keeps the best one. An **open-loop** run has no driver: the maneuver's open-loop commands go straight into the chassis model (the lower arrow).
 
+Quick estimates from a motion that is already known (for example a trajectory drawn for an animation) sit beside these stages, in `Functions/BodyMotion/`. `fcn_VD_calcBodyPitchRollFromAccel` estimates how the body pitches and rolls on its suspension from the forward and sideways accelerations, at a fixed number of degrees per g (quasi-static: no suspension dynamics). Other repos use it instead of keeping their own copy.
+
 ### Inside a chassis model: one time step
 
 Each chassis model is solved one time step at a time by a Runge-Kutta (RK4) solver. The picture shows the single-track model st2dof; the other models have the same shape, with more parts in the middle (for example dt7dof adds load transfer and wheel spin).

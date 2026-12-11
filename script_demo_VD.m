@@ -618,6 +618,23 @@
 % - Brush tire aligning moment halved (B008): contact_patch_length is the
 %   % patch's full length, and the brush code now uses half of it, as
 %   % brush theory's formula expects (MATLAB and Simulink)
+% - Tire models: fcn_VD_plotTireCurves (lateral, longitudinal and aligning
+%   % moment, divided by the normal force, for any tire model);
+%   % fcn_VD_tireMagicFormula in its stages, with load-dependent
+%   % coefficients (fcn_VD_tireMagicFormulaCoefficients1989, ...MF52);
+%   % Documents/Documentation_VDClass_TireCurves.md
+% - MATLAB and Simulink: fcn_VD_st5dofSimulink and fcn_VD_dt7dofSimulink
+%   % run the models inside a function; open-loop comparison scripts
+%   % agree to about 1E-10 (W066). Aligning-moment sign fixed in 8
+%   % Simulink brush models (B007, W067)
+% - st5dof and dt7dof functions check inputs with DebugTools; NaN inputs
+%   % are now refused (W007)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - New folder Functions/BodyMotion with fcn_VD_calcBodyPitchRollFromAccel:
+%   % body pitch and roll from the forward and sideways accelerations, in
+%   % degrees per g (quasi-static), taken from AnimateCar3D so other repos
+%   % use VDClass for it
 % 2026_11_12 by Sean Brennan, sbrennan@psu.edu
 % - Need to rename the kinematic bicycle functions and folder 
 %   % * Should be st2kinematic, not KinematicBicycle
