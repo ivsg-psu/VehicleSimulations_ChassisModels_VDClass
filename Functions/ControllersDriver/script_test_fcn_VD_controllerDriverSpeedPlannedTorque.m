@@ -8,6 +8,10 @@
 % - In script_test_fcn_VD_controllerDriverSpeedPlannedTorque
 %   % * First write (W058). Each section makes its own inputs, so it
 %   %   passes when run alone.
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_controllerDriverSpeedPlannedTorque
+%   % * States read by name (pilotRun.U), not by column number (W006)
 
 % TO-DO:
 %
@@ -44,15 +48,17 @@ laneController = struct('Type', 'lookAheadP', 'ReferencePath', referencePath, 'P
 	struct('LookAheadDistance', speed*0.75, 'ProportionalGain', 10^-1.25, 'MaxSteeringAngle', 30*pi/180));
 [pilotStates, pilotTimes, ~, pilotResults] = fcn_VD_dt7dofRK4([speed 0 0 0 0 0], 0.01, [0 8], ...
 	[times zeros(size(times)) zeros(size(times))], vehicleParameters, SteeringController=laneController, FigNum=-1);
-torqueSchedule = fcn_VD_controllerDriverSpeedPlannedTorque(pilotTimes, pilotStates(:,1), pilotResults.Vehicle, ...
+pilotRun = fcn_VD_statesToStruct(pilotStates, 'dt7dof', FigNum=-1);   % the states by name
+torqueSchedule = fcn_VD_controllerDriverSpeedPlannedTorque(pilotTimes, pilotRun.U, pilotResults.Vehicle, ...
 	OutputTimes=times, FigNum=figNum);
 heldStates = fcn_VD_dt7dofRK4([speed 0 0 0 0 0], 0.01, [0 8], ...
 	[torqueSchedule(:,1) zeros(size(times)) torqueSchedule(:,2)], vehicleParameters, SteeringController=laneController, FigNum=-1);
+heldRun = fcn_VD_statesToStruct(heldStates, 'dt7dof', FigNum=-1);
 fprintf(1,'   coasting: %.2f to %.2f m/s; with the planned torque: %.2f to %.2f m/s (peak torque %.0f N-m)\n', ...
-	min(pilotStates(:,1)), max(pilotStates(:,1)), min(heldStates(:,1)), max(heldStates(:,1)), max(torqueSchedule(:,2)));
+	min(pilotRun.U), max(pilotRun.U), min(heldRun.U), max(heldRun.U), max(torqueSchedule(:,2)));
 assert(isequal(size(torqueSchedule), [numel(times) 2]));
-assert(min(pilotStates(:,1)) < speed - 1);          % coasting loses more than 1 m/s
-assert(max(abs(heldStates(:,1) - speed)) < 0.2);    % the plan holds within 0.2 m/s
+assert(min(pilotRun.U) < speed - 1);          % coasting loses more than 1 m/s
+assert(max(abs(heldRun.U - speed)) < 0.2);    % the plan holds within 0.2 m/s
 
 %% Code tests start here
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

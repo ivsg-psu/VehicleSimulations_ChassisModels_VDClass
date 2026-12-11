@@ -11,6 +11,10 @@
 % - In script_test_fcn_VD_controllerDriverSpeedProportionalIntegral
 %   % * First write (W063). Each section makes its own inputs, so it
 %   %   passes when run alone.
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_controllerDriverSpeedProportionalIntegral
+%   % * States read by name (speedRun.U), not by column number (W006)
 
 % TO-DO:
 %
@@ -47,18 +51,20 @@ controllerPI = struct('Function', @fcn_VD_controllerDriverSpeedProportionalInteg
 	TorqueController=controllerP, FigNum=-1);
 [statesPI, tPI, inputsPI] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 endTime], [0 0 0; endTime 0 0], vehicleParameters, ...
 	TorqueController=controllerPI, FigNum=-1);
+runP = fcn_VD_statesToStruct(statesP, 'dt7dof', FigNum=-1);    % the states by name
+runPI = fcn_VD_statesToStruct(statesPI, 'dt7dof', FigNum=-1);
 
 figHandle = figure(figNum); clf(figHandle);
 axesHandle = axes(figHandle); hold(axesHandle, 'on'); grid(axesHandle, 'on');
-plot(axesHandle, tP, statesP(:,1), 'b-', 'LineWidth', 1.5, 'DisplayName', 'P: settles short');
-plot(axesHandle, tPI, statesPI(:,1), 'r-', 'LineWidth', 1.5, 'DisplayName', 'PI: reaches the target');
+plot(axesHandle, tP, runP.U, 'b-', 'LineWidth', 1.5, 'DisplayName', 'P: settles short');
+plot(axesHandle, tPI, runPI.U, 'r-', 'LineWidth', 1.5, 'DisplayName', 'PI: reaches the target');
 yline(axesHandle, 25, 'k--', 'DisplayName', 'target');
 xlabel(axesHandle, 'Time (s)'); ylabel(axesHandle, 'Forward speed U (m/s)');
 title(axesHandle, 'Speed control in dt7dof: P and PI, the same gain and limits');
 legend(axesHandle, 'Location', 'southeast');
 fprintf(1,'   at %g s: P %.3f m/s, PI %.4f m/s; PI overshoot %.3f m/s; PI torque at the end %.0f N-m\n', ...
-	endTime, statesP(end,1), statesPI(end,1), max(statesPI(:,1)) - 25, sum(inputsPI(end,2:5)));
-assert(abs(25 - statesPI(end,1)) < 0.1*abs(25 - statesP(end,1)));   % at least 10 times closer than P
+	endTime, runP.U(end), runPI.U(end), max(runPI.U) - 25, sum(inputsPI(end,2:5)));
+assert(abs(25 - runPI.U(end)) < 0.1*abs(25 - runP.U(end)));   % at least 10 times closer than P
 
 %% Code tests start here
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -141,21 +147,22 @@ speedController = struct('Function', @fcn_VD_controllerDriverSpeedProportionalIn
 [states, t, inputsUsed, runResults] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 endTime], [0 0 0; endTime 0 0], ...
 	vehicleParameters, TorqueController=speedController, FigNum=-1);
 totalTorque = sum(inputsUsed(:,2:5), 2);
+speedRun = fcn_VD_statesToStruct(states, 'dt7dof', FigNum=-1);
 fprintf(1,'   speed %.3f m/s at 10 s, %.4f m/s at %g s; overshoot %.3f m/s; steady torque %.0f N-m\n', ...
-	interp1(t, states(:,1), 10), states(end,1), endTime, max(states(:,1)) - 25, totalTorque(end));
+	interp1(t, speedRun.U, 10), speedRun.U(end), endTime, max(speedRun.U) - 25, totalTorque(end));
 assert(runResults.EndReason == "end of time");
 assert(abs(totalTorque(1) - parameters.ProportionalGain*5) < 1E-6);   % first step: P term only
 % The steady torque that holds off drag is still there, but now it comes
 % from the integral, with (almost) no speed error left
-assert(abs(25 - states(end,1)) < 0.02);
+assert(abs(25 - speedRun.U(end)) < 0.02);
 assert(totalTorque(end) > 50);
 % Two equal poles by default (damping ratio 1), but the PI law's zero
 % makes a target step overshoot: the textbook loop, y = 1 + exp(-w t)(w t - 1),
 % peaks at w t = 2, exp(-2) = 13.5% of the step. Drag helps here: measured
 % 2026-12-08, 0.40 m/s of the 5 m/s step (8%).
 targetStep = 25 - 20;
-assert(max(states(:,1)) - 25 > 0);                    % it does overshoot (the integral is paid back)...
-assert(max(states(:,1)) - 25 < exp(-2)*targetStep);   % ...by no more than the textbook bound
+assert(max(speedRun.U) - 25 > 0);                    % it does overshoot (the integral is paid back)...
+assert(max(speedRun.U) - 25 < exp(-2)*targetStep);   % ...by no more than the textbook bound
 
 %% TEST case: bad calls stop with an error
 figNum = 20005;

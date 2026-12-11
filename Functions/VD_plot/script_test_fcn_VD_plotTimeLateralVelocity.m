@@ -12,6 +12,7 @@
 %
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 %   % * FAST case 80002 expects no plot handle: fast mode draws nothing (B002)
+%   % * The example data reads the lateral velocity by name (W006)
 
 % TO-DO:
 %
@@ -272,5 +273,6 @@ U = 20; % Forward velocity, in m/s
 	fcn_VD_st2dofRK4(initialStates, deltaT, timeInterval, inputsVsTime, vehicleParameters, U, (-1)); %#ok<ASGLU>
 
 time = t;
-lateralVelocity = stateTrajectory(:,1);
+vehicle = fcn_VD_statesToStruct(stateTrajectory, 'st2dof', FigNum=-1);   % the states by name
+lateralVelocity = vehicle.V;
 end % Ends fcn_INTERNAL_loadExampleData
