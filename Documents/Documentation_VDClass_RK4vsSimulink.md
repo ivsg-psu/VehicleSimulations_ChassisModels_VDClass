@@ -13,8 +13,10 @@ Each Simulink model runs from inside a function, through a wrapper `fcn_VD_<mode
 |---|---|---|
 | st5dof, open loop (sine steer) | `Functions/ComparisonScripts/script_compare_st5dofOpenLoop_MATvsSIM.m` | PASS, 2026-12-08, 2 load-transfer cases: largest difference 1.3E-10 (states 1.5E-13, pose 1.2E-12 m, forces 1.3E-10 N). Mz 4.3E-12 N-m for both slip signs since the B007 fix (9:40 PM) |
 | dt7dof, open loop (sine steer) | `Functions/ComparisonScripts/script_compare_dt7dofOpenLoop_MATvsSIM.m` | PASS, 2026-12-08, 3 load-transfer cases: largest difference 3.8E-11 (states 7.2E-14, pose 1.3E-12 m, forces 3.8E-11 N). This model records no Mz |
-| dt7dof / st5dof, closed loop (steering, speed) | | not yet |
-| `fcn_VD_dt7dofRK4`, `fcn_VD_st5dofRK4` | | not yet (may need the driver controller as a Simulink subsystem) |
+| dt7dof, closed loop (path following, look-ahead steering) | `Functions/ComparisonScripts/script_compare_dt7dofPathFollowing_MATvsSIM.m` | PASS, 2026-12-11: largest difference 1.0E-10 (pose 1.9E-12 m, states 2.2E-13, forces 1.0E-10 N); section 5 |
+| dt7dof, closed loop with friction estimation (steering control; steering and speed control) | | cannot run: both models call an S-function, `sfcn_estimateFrictionForce`, that has never been in this repo (section 5) |
+| st5dof, closed loop | | no closed-loop st5dof Simulink model in the repo |
+| `fcn_VD_dt7dofRK4`, `fcn_VD_st5dofRK4` | | not yet: these current solvers add drag, rolling resistance and the brake split, which the Simulink models lack, so a comparison needs a decision on what to match (may need the driver controller as a Simulink subsystem) |
 
 Wrappers, each with its test script beside it (both PASS): `Functions/st5dof_Simulink/fcn_VD_st5dofSimulink.m`, `Functions/dt7dof_Simulink/fcn_VD_dt7dofSimulink.m`.
 
@@ -89,7 +91,20 @@ The last three were not among the four Sean approved. Each has the same aligning
 - All 8 old test scripts pass. For the three closed-loop models these scripts are placeholders that run no simulation, so for them the check is the wiring: `scratch\claudeRun_W067_ports.m` finds the 3 or 6 W067 blocks in each model and no unconnected port in any edited subsystem. These three models run for real in W066 step 3.
 - `script_compare_st5dofOpenLoop_MATvsSIM` asserts Mz again (section 2); `script_compare_dt7dofOpenLoop_MATvsSIM` still passes (`mdl_VD_dt7dofModel` records no Mz).
 
+## 5. dt7dof, closed loop (W066 step 3)
+
+A look-ahead steering controller (20 m ahead, gain 0.1) drives the 1600 kg four-wheel car along a saved reference path (`Data/reference_traversal.mat`, an 11 m sideways move) at 25 m/s, with 5 N-m on each rear wheel and both kinds of load transfer, for 6 s. These are the 2021 settings of `script_test_dt7dofModelPathFollowing` (Simulink) and `script_test_dt7dofModelWithSteeringControl` (MATLAB), without the friction estimation, which adds random noise.
+- **MATLAB:** a for loop over time; at each step the controller (`fcn_VD_dt7dofSnapLookAheadPoseOnToTraversal`, `fcn_VD_dt7dofLookAheadLatController`) sets the steering, then `fcn_VD_simulateRungeKutta` takes one step of `fcn_VD_dt7dofModelForController`.
+- **Simulink:** `mdl_VD_dt7dofModelPathFollowing`, ode4 at the same 0.01 s step, staged with `Simulink.SimulationInput` so nothing is read from the base workspace (the script passes when run inside a function).
+
+![dt7dof closed loop: the reference path and the two driven paths, which overlap (left); the largest difference of any signal stays between 1E-12 and 1E-10, far below the 1E-6 tolerance (right)](../Images/W066_dt7dofPathFollowing_MATvsSIM.png)
+
+Largest differences over the run: pose 1.9E-12 m, states 2.2E-13, slip angles 1.2E-15 rad, wheel slips 5.7E-16, normal forces 5.3E-11 N, longitudinal forces 3.7E-11 N, lateral forces 1.0E-10 N. The controller closes the loop the same way in both, so the closed loop matches as well as the open loop does.
+
+**The two friction-estimation models do not run.** `mdl_VD_dt7dofModelWithSteeringControl` and `mdl_VD_dt7dofModelWithFullControl` stop with "Level-2 MATLAB S-function 'sfcn_estimateFrictionForce' does not exist" (2026-12-11, `scratch\claudeRun_W066_probe2.m`). `git log --all` finds no file of that name ever in this repo; only the st5dof version, `sfcn_estimateFrictionForce_Bicycle`, exists. Their 2021 test scripts are placeholders that run no simulation, which is why this was not seen before. Routes for Sean (W066): find the missing S-function (from the 2021 friction-estimation project), or remove the estimation from these two models, or move them to old code.
+
 ## Change log
+- 2026-12-11 3:08 AM: section 5, the dt7dof closed loop (path following) matches to 1E-10; the two friction-estimation models found unable to run (missing S-function) (Claude).
 - 2026-12-08 7:57 PM: first write, with the st5dof open-loop result and B007 (Claude).
 - 2026-12-08 8:00 PM: Q112 (who fixes B007) withdrawn; Sean: "Let's leave this as a B item choice. But let's assign it a different W number because it's a no longer a question of model agreement. It's now a question of sign convention." Now W067.
 - 2026-12-08 8:34 PM: convention settled as ISO (D105).

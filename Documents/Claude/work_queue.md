@@ -19,7 +19,7 @@ Next IDs: Q140 · S001 · W094 · D128 · T001 · B012 · L021 · R001
 - [ ] W077 (Blocked: on Sean, for the paywalled Pacejka Appendix 3 parameter set) Magic Formula MF 5.2 aligning moment and a figure reproduced from a full published set (stages 0–3 and load stages done) · E 2 h
 - [ ] W088 (Blocked: on RepoCensus, taken as its W016 on 2026-12-11 2:06 AM; its build waits on its own tests) Cross-repo check that `LargeData/` stays git-ignored and untracked
 ### Medium
-- [ ] W066 (Unattended) RK4 vs Simulink: closed loops (3 models) and the current RK4 solvers; step 4 may need Sean for a driver subsystem · E 2–4 h
+- [ ] W066 (Sean light) RK4 vs Simulink: the dt7dof closed loop (path following) matches to 1E-10 (2026-12-11, `script_compare_dt7dofPathFollowing_MATvsSIM`, PASS; `Documentation_VDClass_RK4vsSimulink.md` section 5). Left, each needing Sean's route: (a) the two friction-estimation models (steering control, full control) cannot run: they call `sfcn_estimateFrictionForce`, never in this repo (find it, strip the estimation, or move to old code); (b) step 4, the current `fcn_VD_dt7dofRK4`/`st5dofRK4` against Simulink: those add drag, rolling resistance and the brake split the Simulink models lack, so what to match is a decision · E 1–3 h after the routes
 - [ ] W006 (Unattended) State names in about 300 places, 60 files; only while Sean is away (D104) · E 6–10 h
 - [ ] W010 (Unattended) Steering lag as an opt-in model state · E 2–3 h
 - [ ] W056 (Sean light) VDCore homework request, draft, then Sean's OK · E 30–45 min
