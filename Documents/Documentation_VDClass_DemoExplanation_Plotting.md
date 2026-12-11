@@ -22,7 +22,7 @@ The run: a look-ahead driver takes dt7dof through the 60 m lane change at 20 m/s
 3. **What the body felt, and the wheels.** Longitudinal acceleration down to −2.4 m/s² while braking; lateral acceleration up to 1.3 m/s²; wheel speeds; wheel slip down to −0.015 while braking. Four-wheel signals have four lines, FL FR RL RR.
 4. **The tires.** Slip angles up to 0.83°; loads from about 2.1 to 4.8 kN (the fronts load up under braking, the outside wheels in the turn); the longitudinal and lateral forces and aligning moments they make; and the friction under each wheel, 0.75, dropping to 0.50 on the wet patch, front wheels first, then rear.
 
-**What to take away:** every `fcn_VD_plot*` function takes, as its last input, either a figure number (its own figure, as before) or an axes handle (a tile, as here): `fcn_VD_plotTimeYawRate(timeHistory, states(:,3), yawRateAxes)`. So any set of them can be combined into one figure.
+**What to take away:** every `fcn_VD_plot*` function takes, as its last input, either a figure number (its own figure, as before) or an axes handle (a tile, as here): `fcn_VD_plotTimeYawRate(timeHistory, vehicle.r, yawRateAxes)`, where `vehicle = fcn_VD_statesToStruct(states, 'dt7dof')` names each state, so no column number has to be remembered. So any set of them can be combined into one figure.
 
 ## 3. Design questions and choices
 

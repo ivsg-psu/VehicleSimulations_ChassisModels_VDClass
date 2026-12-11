@@ -19,6 +19,11 @@
 % - In script_demo_VD_modelLadder
 %   % * First write (W033, D030): menu item "Models from simple to
 %   %   detailed", one narrative figure (L010)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_modelLadder
+%   % * States read by name (st2dof.Y, st2dof.r), not by column number
+%   %   (W006)
 
 % TO-DO:
 %
@@ -70,7 +75,8 @@ fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 yawRateInputsVsTime = [steeringInputsVsTime(:,1), speed*tan(steeringInputsVsTime(:,2))/wheelbase];
 [pointMassStates, timePointMass] = fcn_VD_kinematicPointMassRK4([0 0 0], deltaT, timeInterval, ...
 	yawRateInputsVsTime, struct('U', speed), -1);
-plot(pathAxes, pointMassStates(:,1), pointMassStates(:,2), '-', 'Color', modelColors{1}, 'LineWidth', 5, ...
+pointMass = fcn_VD_statesToStruct(pointMassStates, 'kinematicPointMass', FigNum=-1);   % states by name: [X Y Phi]
+plot(pathAxes, pointMass.X, pointMass.Y, '-', 'Color', modelColors{1}, 'LineWidth', 5, ...
 	'DisplayName', '1. point mass');
 plot(yawAxes, yawRateInputsVsTime(:,1), yawRateInputsVsTime(:,2)*180/pi, '-', 'Color', modelColors{1}, ...
 	'LineWidth', 5, 'DisplayName', '1. point mass (yaw rate given)');
@@ -82,11 +88,12 @@ fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 kinematicParameters = struct('U', speed, 'L', wheelbase);
 [bicycleStates, timeBicycle, steeringBicycle] = fcn_VD_kinematicBicycleRK4([0 0 0], deltaT, timeInterval, ...
 	steeringInputsVsTime, kinematicParameters, -1);
-plot(pathAxes, bicycleStates(:,1), bicycleStates(:,2), '--', 'Color', modelColors{2}, 'LineWidth', 2, ...
+bicycle = fcn_VD_statesToStruct(bicycleStates, 'kinematicBicycle', FigNum=-1);
+plot(pathAxes, bicycle.X, bicycle.Y, '--', 'Color', modelColors{2}, 'LineWidth', 2, ...
 	'DisplayName', '2. kinematic bicycle');
 plot(yawAxes, timeBicycle, speed*tan(steeringBicycle)/wheelbase*180/pi, '--', 'Color', modelColors{2}, ...
 	'LineWidth', 2, 'DisplayName', '2. kinematic bicycle');
-gapKinematic = max(abs(bicycleStates(:,2) - interp1(timePointMass, pointMassStates(:,2), timeBicycle)));
+gapKinematic = max(abs(bicycle.Y - interp1(timePointMass, pointMass.Y, timeBicycle)));
 storyLines{end+1} = sprintf(['2. Kinematic bicycle (dashed): lies ON the point mass (largest gap %.1g m). ' ...
 	'It is the point mass plus one rule: steering sets the yaw rate.'], gapKinematic);
 fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
@@ -95,20 +102,22 @@ fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 % States [V r X Y Phi]: lateral velocity, yaw rate, position, yaw angle
 [st2dofStates, timeSt2dof] = fcn_VD_st2dofRK4([0 0 0 0 0], deltaT, timeInterval, steeringInputsVsTime, ...
 	vehicleParameters, speed, -1);
-plot(pathAxes, st2dofStates(:,3), st2dofStates(:,4), '-', 'Color', modelColors{3}, 'LineWidth', 2, ...
+st2dof = fcn_VD_statesToStruct(st2dofStates, 'st2dof', FigNum=-1);
+plot(pathAxes, st2dof.X, st2dof.Y, '-', 'Color', modelColors{3}, 'LineWidth', 2, ...
 	'DisplayName', '3. st2dof');
-plot(yawAxes, timeSt2dof, st2dofStates(:,2)*180/pi, '-', 'Color', modelColors{3}, 'LineWidth', 2, ...
+plot(yawAxes, timeSt2dof, st2dof.r*180/pi, '-', 'Color', modelColors{3}, 'LineWidth', 2, ...
 	'DisplayName', '3. st2dof');
 
 % How far apart do the kinematic and st2dof models end, here and at a low speed?
-endGap = bicycleStates(end,2) - st2dofStates(end,4);
+endGap = bicycle.Y(end) - st2dof.Y(end);
 % (the first, positive, peak of each: the sine's two lobes have equal size)
 [peakKinematic, peakIndexKinematic] = max(speed*tan(steeringBicycle)/wheelbase);
-[peakSt2dof, peakIndexSt2dof] = max(st2dofStates(:,2));
-bicycleLow = fcn_VD_kinematicBicycleRK4([0 0 0], deltaT, timeInterval, steeringInputsVsTime, ...
-	struct('U', speedLow, 'L', wheelbase), -1);
-st2dofLow = fcn_VD_st2dofRK4([0 0 0 0 0], deltaT, timeInterval, steeringInputsVsTime, vehicleParameters, speedLow, -1);
-endGapLow = bicycleLow(end,2) - st2dofLow(end,4);
+[peakSt2dof, peakIndexSt2dof] = max(st2dof.r);
+bicycleLow = fcn_VD_statesToStruct(fcn_VD_kinematicBicycleRK4([0 0 0], deltaT, timeInterval, steeringInputsVsTime, ...
+	struct('U', speedLow, 'L', wheelbase), -1), 'kinematicBicycle', FigNum=-1);
+st2dofLow = fcn_VD_statesToStruct(fcn_VD_st2dofRK4([0 0 0 0 0], deltaT, timeInterval, steeringInputsVsTime, ...
+	vehicleParameters, speedLow, -1), 'st2dof', FigNum=-1);
+endGapLow = bicycleLow.Y(end) - st2dofLow.Y(end);
 storyLines{end+1} = sprintf(['3. st2dof (blue): its tires make sideways force only when they slip, so its yaw ' ...
 	'rate peaks %.2f s later and at %.0f%% of the kinematic one.'], timeSt2dof(peakIndexSt2dof) - ...
 	timeBicycle(peakIndexKinematic), 100*peakSt2dof/peakKinematic);

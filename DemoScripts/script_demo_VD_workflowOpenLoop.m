@@ -23,6 +23,10 @@
 % - In script_demo_VD_workflowOpenLoop
 %   % * First write (W033): menu item "Workflow 1 of 3", one narrative
 %   %   figure (L010)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_workflowOpenLoop
+%   % * States read by name (st2dof.Y), not by column number (W006)
 
 % TO-DO:
 %
@@ -83,24 +87,27 @@ storyLines = {sprintf(['1. Maneuver: a one-lane change (%.2f m) at %g m/s. The s
 fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
 %% 2. Chassis: st2dof gets the same steering, open loop
-% States [V r X Y Phi]: lateral velocity, yaw rate, position, yaw angle
+% States [V r X Y Phi]: lateral velocity, yaw rate, position, yaw angle.
+% fcn_VD_statesToStruct names them, so the code below reads st2dof.Y
+% instead of column 4.
 testCase = fcn_VD_fillStandardTestCase('zero', FigNum=-1);   % (for the standard vehicle)
 vehicleParameters = testCase.VehicleParameters;
 [st2dofStates, timeSt2dof] = fcn_VD_st2dofRK4([0 0 0 0 0], deltaT, [0 endTime], plannedSteering, ...
 	vehicleParameters, speed, -1);
-plot(pathAxes, st2dofStates(:,3), st2dofStates(:,4), 'b-', 'LineWidth', 2, 'DisplayName', 'st2dof, open loop');
+st2dof = fcn_VD_statesToStruct(st2dofStates, 'st2dof', FigNum=-1);
+plot(pathAxes, st2dof.X, st2dof.Y, 'b-', 'LineWidth', 2, 'DisplayName', 'st2dof, open loop');
 storyLines{end+1} = '2. Chassis: st2dof gets exactly that steering. Nothing watches where it goes (open loop). Blue: where it went.';
 fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
 %% 3. Assessment: where did it end up?
 % At the end of the lane change, and after the extra straight road
 endOfChangeIndex = find(timeSt2dof >= (50 + pathInfo.LaneChangeLength)/speed, 1, 'first');
-offsetAtEndOfChange = st2dofStates(endOfChangeIndex, 4) - laneWidth;
-offsetAtEnd = st2dofStates(end, 4) - laneWidth;
-headingAtEndDegrees = st2dofStates(end, 5)*180/pi;
-plot(pathAxes, st2dofStates(endOfChangeIndex,3), st2dofStates(endOfChangeIndex,4), 'ro', 'MarkerSize', 8, ...
+offsetAtEndOfChange = st2dof.Y(endOfChangeIndex) - laneWidth;
+offsetAtEnd = st2dof.Y(end) - laneWidth;
+headingAtEndDegrees = st2dof.Phi(end)*180/pi;
+plot(pathAxes, st2dof.X(endOfChangeIndex), st2dof.Y(endOfChangeIndex), 'ro', 'MarkerSize', 8, ...
 	'LineWidth', 2, 'DisplayName', 'where the plan ends');
-plot(pathAxes, st2dofStates(end,3), st2dofStates(end,4), 'rs', 'MarkerSize', 8, 'LineWidth', 2, ...
+plot(pathAxes, st2dof.X(end), st2dof.Y(end), 'rs', 'MarkerSize', 8, 'LineWidth', 2, ...
 	'DisplayName', sprintf('%g s later', extraTime));
 if offsetAtEndOfChange < 0
 	sideText = 'short of';

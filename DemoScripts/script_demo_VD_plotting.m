@@ -33,6 +33,11 @@
 % - In script_demo_VD_plotting
 %   % * First write (W051, W033 menu item "Plotting"): one narrative figure
 %   %   (L010), every plotting function drawing into a tile
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_plotting
+%   % * States read by name (vehicle.r, vehicle.X), not by column number
+%   %   (W006); the closing story line shows the named form
 
 % TO-DO:
 %
@@ -81,6 +86,9 @@ timeHistory = timeHistory(1:numPoints);
 inputsUsed = inputsUsed(1:numPoints,:);
 bodyAcceleration = runResults.Acceleration(1:numPoints,:);     % [ax ay], m/s^2
 frictionAtWheels = runResults.FrictionAtWheels(1:numPoints,:);  % [FL FR RL RR]
+% The states by name (vehicle.U, vehicle.X, ...), instead of by column
+vehicle = fcn_VD_statesToStruct(states, 'dt7dof', FigNum=-1);
+wheelSpeeds = [vehicle.omegaFL vehicle.omegaFR vehicle.omegaRL vehicle.omegaRR];   % rad/s, [FL FR RL RR]
 
 %% The tire signals, found again from the run, one step at a time
 % The same tire functions dt7dof is built from; the loads use the previous
@@ -94,8 +102,8 @@ longitudinalTireForces = zeros(numPoints, 4);
 lateralTireForces = zeros(numPoints, 4);
 aligningMoments = zeros(numPoints, 4);
 for ith_point = 1:numPoints
-	U = states(ith_point,1); V = states(ith_point,2); r = states(ith_point,3);
-	wheelOmega = states(ith_point,4:7)';
+	U = vehicle.U(ith_point); V = vehicle.V(ith_point); r = vehicle.r(ith_point);
+	wheelOmega = wheelSpeeds(ith_point,:)';
 	steeringAngles = inputsUsed(ith_point,1)*[1; 1; 0; 0];   % front wheels steer
 	frictionHere = frictionAtWheels(ith_point,:)';
 	thisSlipAngle = fcn_VD_dt7dofSlipAngles(U, V, r, steeringAngles, brushVehicle);
@@ -125,28 +133,28 @@ fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
 %% 1. Where it went and how fast
 trajectoryAxes = nexttile(tilesPlotting, [1 2]);
-fcn_VD_plotTrajectory(states(:,8:9), trajectoryAxes);
+fcn_VD_plotTrajectory([vehicle.X vehicle.Y], trajectoryAxes);
 plot(trajectoryAxes, referencePath(:,1), referencePath(:,2), 'k--', 'LineWidth', 1, 'DisplayName', 'reference path');
 axis(trajectoryAxes, 'normal');   % the lane change is long and narrow: stretch it to see it
-xlim(trajectoryAxes, [0 max(states(:,8))]);
-ylim(trajectoryAxes, [min(states(:,9)) - 1, max(states(:,9)) + 1]);
+xlim(trajectoryAxes, [0 max(vehicle.X)]);
+ylim(trajectoryAxes, [min(vehicle.Y) - 1, max(vehicle.Y) + 1]);
 fcn_INTERNAL_tidyTile(trajectoryAxes, 'fcn_VD_plotTrajectory');
 longitudinalVelocityAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeLongitudinalVelocity(timeHistory, states(:,1), longitudinalVelocityAxes);
+fcn_VD_plotTimeLongitudinalVelocity(timeHistory, vehicle.U, longitudinalVelocityAxes);
 fcn_INTERNAL_tidyTile(longitudinalVelocityAxes, 'fcn_VD_plotTimeLongitudinalVelocity');
 lateralVelocityAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeLateralVelocity(timeHistory, states(:,2), lateralVelocityAxes);
+fcn_VD_plotTimeLateralVelocity(timeHistory, vehicle.V, lateralVelocityAxes);
 fcn_INTERNAL_tidyTile(lateralVelocityAxes, 'fcn_VD_plotTimeLateralVelocity');
 storyLines{end+1} = sprintf(['1. Where and how fast: fcn_VD_plotTrajectory([X Y], axes) and the dashed reference ' ...
-	'path added to the same axes; U falls from %.1f to %.1f m/s while braking.'], states(1,1), min(states(:,1)));
+	'path added to the same axes; U falls from %.1f to %.1f m/s while braking.'], vehicle.U(1), min(vehicle.U));
 fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
 %% 2. How it turned
 yawRateAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeYawRate(timeHistory, states(:,3), yawRateAxes);
+fcn_VD_plotTimeYawRate(timeHistory, vehicle.r, yawRateAxes);
 fcn_INTERNAL_tidyTile(yawRateAxes, 'fcn_VD_plotTimeYawRate');
 yawAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeYaw(timeHistory, states(:,10), yawAxes);
+fcn_VD_plotTimeYaw(timeHistory, vehicle.Phi, yawAxes);
 fcn_INTERNAL_tidyTile(yawAxes, 'fcn_VD_plotTimeYaw');
 
 %% 3. What the driver did
@@ -157,7 +165,7 @@ wheelTorqueAxes = nexttile(tilesPlotting);
 fcn_VD_plotTimeWheelTorque(timeHistory, inputsUsed(:,2:5), wheelTorqueAxes);
 fcn_INTERNAL_tidyTile(wheelTorqueAxes, 'fcn_VD_plotTimeWheelTorque');
 storyLines{end+1} = sprintf(['2-3. How it turned, and what the driver did: yaw rate up to %.1f deg/s; steering ' ...
-	'up to %.1f deg; the brake torque, split over the four wheels.'], max(abs(states(:,3)))*180/pi, ...
+	'up to %.1f deg; the brake torque, split over the four wheels.'], max(abs(vehicle.r))*180/pi, ...
 	max(abs(inputsUsed(:,1)))*180/pi);
 fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
@@ -171,7 +179,7 @@ fcn_INTERNAL_tidyTile(lateralAccelerationAxes, 'fcn_VD_plotTimeLateralAccelerati
 
 %% 5. The wheels
 wheelSpeedAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeWheelSpeed(timeHistory, states(:,4:7), wheelSpeedAxes);
+fcn_VD_plotTimeWheelSpeed(timeHistory, wheelSpeeds, wheelSpeedAxes);
 fcn_INTERNAL_tidyTile(wheelSpeedAxes, 'fcn_VD_plotTimeWheelSpeed');
 wheelSlipAxes = nexttile(tilesPlotting);
 fcn_VD_plotTimeWheelSlip(timeHistory, wheelSlips, wheelSlipAxes);
@@ -206,7 +214,7 @@ storyLines{end+1} = sprintf(['6. The tires: slip angles up to %.2f deg, loads fr
 	max(normalForces(:)), max(frictionAtWheels(:)), min(frictionAtWheels(:)));
 fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 storyLines{end+1} = ['To use: the last input is a figure number (its own figure, as before) or an axes handle ' ...
-	'(a tile, as here): fcn_VD_plotTimeYawRate(timeHistory, states(:,3), yawRateAxes).'];
+	'(a tile, as here): fcn_VD_plotTimeYawRate(timeHistory, vehicle.r, yawRateAxes).'];
 fcn_INTERNAL_tellStory(storyText, storyLines, 0);
 
 %% Functions follow

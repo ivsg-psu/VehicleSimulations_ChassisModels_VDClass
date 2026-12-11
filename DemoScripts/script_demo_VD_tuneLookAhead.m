@@ -24,6 +24,11 @@
 % - In script_demo_VD_tuneLookAhead
 %   % * The planned drive torque now comes from the library,
 %   %   fcn_VD_controllerDriverSpeedPlannedTorque (W058); same numbers
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_tuneLookAhead
+%   % * States read by name (vehicle.X, vehicle.U), not by column number
+%   %   (W006)
 
 % TO-DO:
 %
@@ -116,7 +121,8 @@ for ith_setting = 1:numSettings
 		'MaxSteeringAngle', 30*pi/180));
 	[states, timeHistory, steering, runResults] = fcn_INTERNAL_holdSpeed(speed, deltaT, endTime, controller, vehicleParameters);
 	flagFinished(ith_setting) = runResults.EndReason == "end of time";
-	lateralErrors = fcn_VD_pathTrackingError(states(:,8:9), referencePath, FigNum=-1);
+	vehicle = fcn_VD_statesToStruct(states, 'dt7dof', FigNum=-1);   % the states by name
+	lateralErrors = fcn_VD_pathTrackingError([vehicle.X vehicle.Y], referencePath, FigNum=-1);
 	numPoints = min([numel(timeHistory), numel(steering), numel(lateralErrors)]);
 	peakErrors(ith_setting) = max(abs(lateralErrors(1:numPoints)));
 	peakRates(ith_setting) = max(abs(diff(steering(1:numPoints))./diff(timeHistory(1:numPoints))))*180/pi;
@@ -215,7 +221,8 @@ for ith_pass = 1:2
 	[states, timeHistory, inputsUsed, runResults] = fcn_VD_dt7dofRK4([speed 0 0 0 0 0], deltaT, [0 endTime], ...
 		[timeGrid zeros(size(timeGrid)) torqueSchedule], vehicleParameters, 'SteeringController', controller, 'FigNum', -1);
 	if ith_pass == 1 && runResults.EndReason == "end of time"
-		plannedTorque = fcn_VD_controllerDriverSpeedPlannedTorque(timeHistory, states(:,1), runResults.Vehicle, ...
+		coastingRun = fcn_VD_statesToStruct(states, 'dt7dof', FigNum=-1);
+		plannedTorque = fcn_VD_controllerDriverSpeedPlannedTorque(timeHistory, coastingRun.U, runResults.Vehicle, ...
 			OutputTimes=timeGrid, FigNum=-1);
 		torqueSchedule = plannedTorque(:,2);
 	elseif ith_pass == 1

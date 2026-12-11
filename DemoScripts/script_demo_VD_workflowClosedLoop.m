@@ -26,6 +26,10 @@
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_demo_VD_workflowClosedLoop
 %   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_workflowClosedLoop
+%   % * States read by name (vehicle.X), not by column number (W006)
 
 % TO-DO:
 %
@@ -104,8 +108,10 @@ pathLength = sum(sqrt(sum(diff(referencePath).^2, 2)));
 endTime = floor((pathLength - controllerParameters.LookAheadDistance - 2)/speed/deltaT)*deltaT;
 [stateHistory, ~, timeHistory, steeringUsed] = fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], deltaT, [0 endTime], ...
 	controllerType, referencePath, controllerParameters, vehicleParameters, speed, FigNum=-1);
+% The states by name (vehicle.X, vehicle.Y, ...) instead of by column
+vehicle = fcn_VD_statesToStruct(stateHistory, 'st2dof', FigNum=-1);
 
-plot(pathAxes, stateHistory(:,3), stateHistory(:,4), 'b-', 'LineWidth', 2, 'DisplayName', 'vehicle (CG), st2dof');
+plot(pathAxes, vehicle.X, vehicle.Y, 'b-', 'LineWidth', 2, 'DisplayName', 'vehicle (CG), st2dof');
 storyLines{end+1} = sprintf('3. Chassis: st2dof follows the driver''s steering for %.1f s. Blue: where it went.', endTime);
 fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
@@ -113,13 +119,13 @@ fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 % The lateral error is the sideways distance from the path at each point.
 % The tests: the error stays within maxLateralError, and the steering stays
 % within what a driver or actuator can do.
-[lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError(stateHistory(:,3:4), referencePath, FigNum=-1);
+[lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError([vehicle.X vehicle.Y], referencePath, FigNum=-1);
 assessmentTests = struct( ...
 	'AssessmentStartTime', {-inf, -inf, -inf}, ...
 	'AssessmentEndTime',   {inf, inf, inf}, ...
 	'AssessmentThreshold', {maxLateralError, maxSteeringAngle, maxSteeringRate}, ...
 	'AssessmentSignal',    {'lateralError', 'steeringAngle', 'steeringRate'});
-testResults = fcn_VD_driverAssessment(referencePath, [timeHistory stateHistory(:,3:4)], assessmentTests, ...
+testResults = fcn_VD_driverAssessment(referencePath, [timeHistory vehicle.X vehicle.Y], assessmentTests, ...
 	SteeringHistory=[timeHistory steeringUsed], FigNum=-1);
 flagPassAll = all([testResults.FlagPass]);
 
@@ -130,7 +136,7 @@ fill(errorAxes, stationRange([1 2 2 1]), maxLateralError*[-1 -1 1 1], [0.85 0.95
 plot(errorAxes, stations, lateralErrors, 'b-', 'LineWidth', 1.5, 'DisplayName', 'lateral error (+ = left)');
 [~, worstIndex] = max(abs(lateralErrors));
 plot(errorAxes, stations(worstIndex), lateralErrors(worstIndex), 'ro', 'MarkerSize', 8, 'LineWidth', 2, 'DisplayName', 'largest error');
-plot(pathAxes, stateHistory(worstIndex,3), stateHistory(worstIndex,4), 'ro', 'MarkerSize', 8, 'LineWidth', 2, 'DisplayName', 'largest error');
+plot(pathAxes, vehicle.X(worstIndex), vehicle.Y(worstIndex), 'ro', 'MarkerSize', 8, 'LineWidth', 2, 'DisplayName', 'largest error');
 legend(errorAxes, 'Location', 'southeast');
 
 fprintf(1, '\nAssessment of %s on %s at %g m/s:\n', controllerType, pathName, speed);
