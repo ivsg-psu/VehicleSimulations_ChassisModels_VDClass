@@ -16,6 +16,10 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_kinematicBicycleRK4_manyVehicles
 %   % * Renamed from script_test_fcn_VD_kinematicBicycleModel_manyVehiclesRK4 (W043, D066)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_kinematicBicycleRK4_manyVehicles
+%   % * States read by name (vehicle.X), not by column number (W006)
 
 % TO-DO:
 % - 2026_01_26 by Sean Brennan, sbrennan@psu.edu
@@ -110,10 +114,11 @@ for ith_vehicle = 1:N_vehicles
 		timeInterval, steeringAndTimeInputs, parameters, (-1));
 
 	% Fill in the results to save
+	vehicle = fcn_VD_statesToStruct(stateTrajectory, 'kinematicBicycle', FigNum=-1);   % the states by name
 	all_t(:,ith_vehicle)   = t;
-	all_X(:,ith_vehicle)   = stateTrajectory(:,1);
-	all_Y(:,ith_vehicle)   = stateTrajectory(:,2);
-	all_phi(:,ith_vehicle) = stateTrajectory(:,3);
+	all_X(:,ith_vehicle)   = vehicle.X;
+	all_Y(:,ith_vehicle)   = vehicle.Y;
+	all_phi(:,ith_vehicle) = vehicle.Phi;
 end
 
 %% Plot the results

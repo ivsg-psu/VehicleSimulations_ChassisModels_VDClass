@@ -18,6 +18,7 @@
 % - In script_test_mdl_VD_KinematicPointMassModel
 %   % * Real cases (W001): a DEMO run, MATLAB twin agreement, a straight
 %   %   line checked by hand, and FAST mode
+%   % * States read by name (vehicle.X), not by column number (W006)
 
 % TO-DO:
 %
@@ -65,7 +66,8 @@ sgtitle(titleString, 'Interpreter','none');
 assert(size(stateTrajectory,2)==3);
 assert(isequal(size(t,1), size(stateTrajectory,1), size(steeringUsed,1)));
 % The car moves forward
-assert(stateTrajectory(end,1) > 0);
+vehicle = fcn_VD_statesToStruct(stateTrajectory, 'kinematicPointMass', FigNum=-1);   % the states by name
+assert(vehicle.X(end) > 0);
 
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
@@ -111,8 +113,9 @@ timeInterval = [0 5];
 noSteering = [0 0; 5 0];
 statesSIM = fcn_VD_kinematicPointMassSimulink([0 0 0], deltaT, timeInterval, noSteering, parameters, (-1));
 % X = U*t, Y and yaw stay zero
-assert(abs(statesSIM(end,1) - parameters.U*5) < 1E-9);
-assert(max(abs(statesSIM(:,2:3)), [], 'all') < 1E-12);
+vehicle = fcn_VD_statesToStruct(statesSIM, 'kinematicPointMass', FigNum=-1);
+assert(abs(vehicle.X(end) - parameters.U*5) < 1E-9);
+assert(max(abs([vehicle.Y vehicle.Phi]), [], 'all') < 1E-12);
 
 
 %% Fast Mode Tests
