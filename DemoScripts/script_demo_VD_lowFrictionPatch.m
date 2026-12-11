@@ -43,6 +43,11 @@
 %   %   top, one panel per step, ending on split mu. Step 1 no longer draws
 %   %   each road in its own figure (the "Make it yours" notes say how).
 %   %   Same calculations and printed tables as before.
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_lowFrictionPatch
+%   % * States read by name (laneRun.Y, openRun.Phi), not by column
+%   %   number (W006)
 
 % TO-DO:
 %
@@ -114,12 +119,15 @@ for ith_model = 1:2
 		if ith_model==1
 			[states, ~, ~, results] = fcn_VD_st5dofRK4([speedStart 0 0 0 0 0], 0.01, [0 30], brakeInputs, vehicleParameters, ...
 				RoadSurface=roadCasesA{ith_road}, FigNum=-1);
-			positionX = states(:,6); wheelSpeeds = states(:,4:5);
+			brakeRun = fcn_VD_statesToStruct(states, 'st5dof', FigNum=-1);   % the states by name
+			wheelSpeeds = [brakeRun.omegaFront brakeRun.omegaRear];
 		else
 			[states, ~, ~, results] = fcn_VD_dt7dofRK4([speedStart 0 0 0 0 0], 0.01, [0 30], brakeInputs, vehicleParameters, ...
 				RoadSurface=roadCasesA{ith_road}, FigNum=-1);
-			positionX = states(:,8); wheelSpeeds = states(:,4:7);
+			brakeRun = fcn_VD_statesToStruct(states, 'dt7dof', FigNum=-1);
+			wheelSpeeds = [brakeRun.omegaFL brakeRun.omegaFR brakeRun.omegaRL brakeRun.omegaRR];
 		end
+		positionX = brakeRun.X;
 		flagLocked = any(wheelSpeeds==0, 2);
 		lockedText = 'none';
 		if any(flagLocked)
@@ -128,7 +136,7 @@ for ith_model = 1:2
 		stopDistances(ith_model, ith_road) = results.StopDistance;
 		lockedTexts{ith_model, ith_road} = lockedText;
 		fprintf(1, '   %8s %8s %16.1f %20s\n', modelNames{ith_model}, roadCasesA{ith_road}.Name, results.StopDistance, lockedText);
-		plot(speedAxes, positionX, states(:,1), lineStyles{ith_model}, 'Color', roadColors{ith_road}, 'LineWidth', 1.5, ...
+		plot(speedAxes, positionX, brakeRun.U, lineStyles{ith_model}, 'Color', roadColors{ith_road}, 'LineWidth', 1.5, ...
 			'DisplayName', sprintf('%s, %s road', modelNames{ith_model}, roadCasesA{ith_road}.Name));
 		if ith_model==2 && ith_road==2
 			plot(frictionAxes, positionX, results.FrictionAtWheels(:,1), 'r-', 'LineWidth', 1.5, 'DisplayName', '\mu under the front left wheel');
@@ -188,16 +196,17 @@ for ith_road = 1:2
 		[laneStates, ~, ~, laneResults] = fcn_VD_dt7dofRK4([speedStart 0 0 0 0 0], 0.01, laneTimes([1 end])', ...
 			[laneTimes zeros(size(laneTimes)) brakeOn], vehicleParameters, RoadSurface=roadCasesB{ith_road}, ...
 			SteeringController=laneController, FigNum=-1);
+		laneRun = fcn_VD_statesToStruct(laneStates, 'dt7dof', FigNum=-1);   % the states by name
 		cgOffsets = nan(size(laneStates,1),1);
 		for ith_row = 1:size(laneStates,1)
-			cgOffsets(ith_row) = fcn_VD_pathLateralOffset(laneStates(ith_row,8:9), lanePath, FigNum=-1);
+			cgOffsets(ith_row) = fcn_VD_pathLateralOffset([laneRun.X(ith_row) laneRun.Y(ith_row)], lanePath, FigNum=-1);
 		end
-		laneEndsB(ith_road, ith_brake) = laneStates(end,9);
+		laneEndsB(ith_road, ith_brake) = laneRun.Y(end);
 		laneFarthestB(ith_road, ith_brake) = max(abs(cgOffsets));
-		laneLockedB(ith_road, ith_brake) = any(laneStates(:,4:7)==0, 'all');
+		laneLockedB(ith_road, ith_brake) = any([laneRun.omegaFL laneRun.omegaFR laneRun.omegaRL laneRun.omegaRR]==0, 'all');
 		fprintf(1, '   %10s %12.0f %14.2f %18.2f %14s\n', roadCasesB{ith_road}.Name, laneBrakeTorques(ith_brake), ...
-			laneStates(end,9), max(abs(cgOffsets)), string(laneLockedB(ith_road, ith_brake)));
-		plot(laneAxes, laneStates(:,8), laneStates(:,9), '-', 'Color', caseColors{ith_road, ith_brake}, 'LineWidth', 1.5, ...
+			laneRun.Y(end), max(abs(cgOffsets)), string(laneLockedB(ith_road, ith_brake)));
+		plot(laneAxes, laneRun.X, laneRun.Y, '-', 'Color', caseColors{ith_road, ith_brake}, 'LineWidth', 1.5, ...
 			'DisplayName', sprintf('%s road, brake %.0f N-m', roadCasesB{ith_road}.Name, laneBrakeTorques(ith_brake)));
 	end
 end
@@ -240,22 +249,24 @@ holdLaneController.ReferencePath = straightLane;
 	RoadSurface=roadSplit, FigNum=-1);
 [heldStates, ~, heldInputs, heldResults] = fcn_VD_dt7dofRK4([splitSpeed 0 0 0 0 0], 0.01, [0 10], splitInputs, vehicleParameters, ...
 	RoadSurface=roadSplit, SteeringController=holdLaneController, FigNum=-1);
+openRun = fcn_VD_statesToStruct(openStates, 'dt7dof', FigNum=-1);   % the states by name
+heldRun = fcn_VD_statesToStruct(heldStates, 'dt7dof', FigNum=-1);
 fprintf(1, '\nStep 4: split-mu braking (%.0f N-m) from %.0f m/s, left wheels on mu %.2f\n', splitBrakeTorque, splitSpeed, splitIceFriction);
 fprintf(1, '   no steering:        heading at the end %6.1f deg (negative is right), ends Y = %5.2f m, %s\n', ...
-	openStates(end,10)*180/pi, openStates(end,9), openResults.EndReason);
+	openRun.Phi(end)*180/pi, openRun.Y(end), openResults.EndReason);
 fprintf(1, '   driver holds lane:  heading at the end %6.1f deg, farthest from the lane %.2f m, %s; most steering %.1f deg\n', ...
-	heldStates(end,10)*180/pi, max(abs(heldStates(:,9))), heldResults.EndReason, max(abs(heldInputs(:,1)))*180/pi);
+	heldRun.Phi(end)*180/pi, max(abs(heldRun.Y)), heldResults.EndReason, max(abs(heldInputs(:,1)))*180/pi);
 
 fcn_INTERNAL_drawFrictionBoxes(splitAxes, roadSplit);
-plot(splitAxes, openStates(:,8), openStates(:,9), 'r-', 'LineWidth', 2, 'DisplayName', 'no steering');
-plot(splitAxes, heldStates(:,8), heldStates(:,9), 'b-', 'LineWidth', 2, 'DisplayName', 'driver holds the lane');
+plot(splitAxes, openRun.X, openRun.Y, 'r-', 'LineWidth', 2, 'DisplayName', 'no steering');
+plot(splitAxes, heldRun.X, heldRun.Y, 'b-', 'LineWidth', 2, 'DisplayName', 'driver holds the lane');
 % The car's heading every half second, as a short line from the CG
-for ith_row = 1:50:size(openStates,1)
-	plot(splitAxes, openStates(ith_row,8) + [0 3*cos(openStates(ith_row,10))], openStates(ith_row,9) + [0 3*sin(openStates(ith_row,10))], ...
+for ith_row = 1:50:numel(openRun.X)
+	plot(splitAxes, openRun.X(ith_row) + [0 3*cos(openRun.Phi(ith_row))], openRun.Y(ith_row) + [0 3*sin(openRun.Phi(ith_row))], ...
 		'r-', 'LineWidth', 1, 'HandleVisibility', 'off');
 end
 axis(splitAxes, 'equal');
-xlim(splitAxes, [-5 max([openStates(:,8); heldStates(:,8)]) + 5]);
+xlim(splitAxes, [-5 max([openRun.X; heldRun.X]) + 5]);
 ylim(splitAxes, [-8 6]);
 xlabel(splitAxes, 'X [m]'); ylabel(splitAxes, 'Y [m]');
 title(splitAxes, sprintf('4. Braking %.0f N-m from %.0f m/s, left wheels on \\mu = %.2f (red ticks: heading)', ...
@@ -264,8 +275,8 @@ legend(splitAxes, 'Location', 'eastoutside', 'FontSize', 8);
 set(splitAxes, 'Layer', 'top');   % grid over the road
 storyLines{end+1} = sprintf(['4. Split mu, braking %.0f N-m from %.0f m/s, left wheels on mu %.2f: with no steering the car ' ...
 	'turns %.0f deg right (%s). A driver holding the lane needs at most %.1f deg of steering and stays within %.2f m.'], ...
-	splitBrakeTorque, splitSpeed, splitIceFriction, abs(openStates(end,10))*180/pi, openResults.EndReason, ...
-	max(abs(heldInputs(:,1)))*180/pi, max(abs(heldStates(:,9))));
+	splitBrakeTorque, splitSpeed, splitIceFriction, abs(openRun.Phi(end))*180/pi, openResults.EndReason, ...
+	max(abs(heldInputs(:,1)))*180/pi, max(abs(heldRun.Y)));
 fcn_INTERNAL_tellStory(storyText, storyLines, 0);
 
 %% 5. Make it yours

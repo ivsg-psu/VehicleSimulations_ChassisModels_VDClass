@@ -51,6 +51,11 @@
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_demo_VD_brakeAndSwerve
 %   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_brakeAndSwerve
+%   % * States read by name (laneRun.Y, splitRun.Phi), not by column
+%   %   number (W006): Y is column 4, 7 or 9 depending on the model
 
 % TO-DO:
 %
@@ -186,7 +191,12 @@ for ith_size = 1:numel(steeringSizesDeg)
 		vehicleParameters, FrictionCoefficient=muDry, FigNum=-1);
 	doubleStates = fcn_VD_dt7dofRK4([speedStart 0 0 0 0 0], 0.01, swerveTimes([1 end])', [steering zeros(size(swerveTimes))], ...
 		vehicleParameters, FrictionCoefficient=muDry, FigNum=-1);
-	swerveEnds(ith_size, :) = [linearStates(end,4) singleStates(end,7) doubleStates(end,9)];
+	% Each model keeps its states in its own order; naming them avoids
+	% picking the wrong column (Y is column 4, 7 and 9 here)
+	linearRun = fcn_VD_statesToStruct(linearStates, 'st2dof', FigNum=-1);
+	singleRun = fcn_VD_statesToStruct(singleStates, 'st5dof', FigNum=-1);
+	doubleRun = fcn_VD_statesToStruct(doubleStates, 'dt7dof', FigNum=-1);
+	swerveEnds(ith_size, :) = [linearRun.Y(end) singleRun.Y(end) doubleRun.Y(end)];
 	fprintf(1, '   %10.1f %12.2f %12.2f %12.2f\n', steeringSizesDeg(ith_size), swerveEnds(ith_size, :));
 end
 plot(swerveAxes, steeringSizesDeg, swerveEnds(:,1), 'ko-', 'LineWidth', 1.5, 'DisplayName', 'st2dof (linear tires)');
@@ -214,19 +224,20 @@ splitBrakeTorque = 4000;                       % N-m, all four wheels
 splitInputs = [0 0 -splitBrakeTorque; 10 0 -splitBrakeTorque];
 [splitStates, splitTimes, ~, splitResults] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 10], splitInputs, vehicleParameters, ...
 	FrictionCoefficient=splitMu, FigNum=-1);
+splitRun = fcn_VD_statesToStruct(splitStates, 'dt7dof', FigNum=-1);   % the states by name
 fprintf(1, '\nStep 4: split-mu braking from 20 m/s: after %.2f s the heading is %.0f deg (positive is left); ended: %s\n', ...
-	splitTimes(end), splitStates(end,10)*180/pi, splitResults.EndReason);
+	splitTimes(end), splitRun.Phi(end)*180/pi, splitResults.EndReason);
 
 % The CG hardly moves sideways while the car turns, so the heading tells it
-plot(splitAxes, splitTimes, splitStates(:,10)*180/pi, 'b-', 'LineWidth', 2, 'DisplayName', 'dt7dof, heading');
-plot(splitAxes, splitTimes(end), splitStates(end,10)*180/pi, 'bo', 'MarkerFaceColor', 'b', ...
+plot(splitAxes, splitTimes, splitRun.Phi*180/pi, 'b-', 'LineWidth', 2, 'DisplayName', 'dt7dof, heading');
+plot(splitAxes, splitTimes(end), splitRun.Phi(end)*180/pi, 'bo', 'MarkerFaceColor', 'b', ...
 	'DisplayName', sprintf('end: %s', splitResults.EndReason));
 xlabel(splitAxes, 'Time [s]'); ylabel(splitAxes, 'Heading [deg] (+ = left)');
 title(splitAxes, '4. Braking: left wheels dry, right on ice');
 legend(splitAxes, 'Location', 'northwest', 'FontSize', 7);
 storyLines{end+1} = sprintf(['4. Split mu (dt7dof only: one wheel per side): braking %.0f N-m from 20 m/s, left wheels dry, ' ...
 	'right on ice. No steering, yet after %.1f s the car points %.0f deg left; ended: %s.'], splitBrakeTorque, ...
-	splitTimes(end), splitStates(end,10)*180/pi, splitResults.EndReason);
+	splitTimes(end), splitRun.Phi(end)*180/pi, splitResults.EndReason);
 fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
 %% 5. Both, closed loop: a lane change while braking (the money plot)
@@ -273,23 +284,25 @@ for ith_road = 1:numel(roadCases)
 		[laneStates, ~, ~, laneResults] = fcn_VD_dt7dofRK4([speedStart 0 0 0 0 0], 0.01, laneTimes([1 end])', ...
 			[laneTimes zeros(size(laneTimes)) brakeOn], vehicleParameters, FrictionCoefficient=roadCases(ith_road).Mu, ...
 			SteeringController=laneController, FigNum=-1);
+		laneRun = fcn_VD_statesToStruct(laneStates, 'dt7dof', FigNum=-1);   % the states by name
 		% How far the CG got from the lane, and whether any wheel locked
 		cgOffsets = nan(size(laneStates,1),1);
 		for ith_row = 1:size(laneStates,1)
-			cgOffsets(ith_row) = fcn_VD_pathLateralOffset(laneStates(ith_row,8:9), lanePath, FigNum=-1);
+			cgOffsets(ith_row) = fcn_VD_pathLateralOffset([laneRun.X(ith_row) laneRun.Y(ith_row)], lanePath, FigNum=-1);
 		end
-		flagLocked = any(laneStates(:,4:7)==0, 'all');
-		laneEnds(ith_road, ith_brake) = laneStates(end,9);
+		wheelSpeeds = [laneRun.omegaFL laneRun.omegaFR laneRun.omegaRL laneRun.omegaRR];
+		flagLocked = any(wheelSpeeds==0, 'all');
+		laneEnds(ith_road, ith_brake) = laneRun.Y(end);
 		laneLocked(ith_road, ith_brake) = flagLocked;
 		if flagLocked
 			lockText = ', wheels lock';
 		else
 			lockText = '';
 		end
-		plot(bothAxes, laneStates(:,8), laneStates(:,9), '-', 'Color', brakeColors{ith_brake}, 'LineWidth', 1.5, ...
+		plot(bothAxes, laneRun.X, laneRun.Y, '-', 'Color', brakeColors{ith_brake}, 'LineWidth', 1.5, ...
 			'DisplayName', sprintf('brake %.0f N-m%s', swerveBrakeTorques(ith_brake), lockText));
 		fprintf(1, '   %6s %12.0f %14.2f %18.2f %14s %16.1f\n', roadCases(ith_road).Name, swerveBrakeTorques(ith_brake), ...
-			laneStates(end,9), max(abs(cgOffsets)), string(flagLocked), laneResults.StopDistance);
+			laneRun.Y(end), max(abs(cgOffsets)), string(flagLocked), laneResults.StopDistance);
 	end
 	xlabel(bothAxes, 'X [m]'); ylabel(bothAxes, 'Y [m]');
 	title(bothAxes, sprintf('5. Lane change while braking, closed loop: %s road, \\mu = %.2f', ...
