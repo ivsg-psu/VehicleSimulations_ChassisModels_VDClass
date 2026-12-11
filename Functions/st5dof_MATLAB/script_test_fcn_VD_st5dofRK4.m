@@ -21,6 +21,12 @@
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st5dofRK4
 %   % * Test 20010 and two bad calls for TorqueController (W058).
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofRK4
+%   % * Test 20007 also runs dt7dof on the braking lane change and
+%   %   checks both end in the same place (W045: the 0.24 m gap of
+%   %   2026-12-04 is now 0.02 m)
 
 % TO-DO:
 %
@@ -250,11 +256,21 @@ brakeOn = -2500*(times >= 50/U0);
 	vehicleParameters, FrictionCoefficient=0.75, SteeringController=laneController, FigNum=-1);
 fprintf(1,'   braking 2500 N-m: ends %.3f m left, %s after %.1f m\n', brakingStates(end,7), brakingResults.EndReason, brakingResults.StopDistance);
 assert(brakingResults.FlagStopped);
-% Measured 2026-12-04: 3.42 m (dt7dof, same case: 3.66 m). The car stops
-% right where the lane change ends (X near 100 m), still finishing it; why
-% st5dof ends 0.24 m short of dt7dof is not yet worked out (W045). The
-% test asks only that it gets most of the way over.
+% Measured 2026-12-11: 3.416 m. The car stops at X = 99.6 m, where the
+% reference path itself has reached only 3.54 m of its 3.66 m, so it is
+% still finishing the lane change. The test asks only that it gets most of
+% the way over.
 assert(brakingStates(end,7) > 0.9*12*0.3048);
+% dt7dof in the same case ends at the same place (W045). On 2026-12-04 it
+% ended 3.66 m against st5dof's 3.42 m; measured again 2026-12-11 after
+% the tire fixes since (D119, B007): 3.438 m against 3.416 m, both stopped
+% after 99.7 m at 0.588 g, their paths within 0.055 m at the same X.
+% Limit: 0.1 m (3 percent of a lane).
+[dt7dofBrakingStates, ~, ~, dt7dofBrakingResults] = fcn_VD_dt7dofRK4([U0 0 0 0 0 0], 0.01, times([1 end])', ...
+	[times zeros(size(times)) brakeOn], vehicleParameters, FrictionCoefficient=0.75, SteeringController=laneController, FigNum=-1);
+fprintf(1,'   dt7dof, same case: ends %.3f m left after %.1f m\n', dt7dofBrakingStates(end,9), dt7dofBrakingResults.StopDistance);
+assert(abs(dt7dofBrakingStates(end,9) - brakingStates(end,7)) < 0.1);
+assert(abs(dt7dofBrakingResults.StopDistance - brakingResults.StopDistance) < 0.5);
 
 %% TEST case: RoadSurface with one friction everywhere matches FrictionCoefficient
 figNum = 20008;
