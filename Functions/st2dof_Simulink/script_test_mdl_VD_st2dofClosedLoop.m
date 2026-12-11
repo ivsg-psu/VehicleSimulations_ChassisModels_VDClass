@@ -18,6 +18,7 @@
 % - In script_test_mdl_VD_st2dofClosedLoop
 %   % * Real cases (W001): a DEMO run, MATLAB twin agreement, the car
 %   %   settles onto the path, and FAST mode
+%   % * States read by name (vehicle.Y), not by column number (W006)
 
 % TO-DO:
 %
@@ -110,9 +111,10 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 statesSIM = fcn_VD_st2dofClosedLoopSimulink(initialStates, deltaT, [0 15], ...
 	'fcn_VD_controllerDriverPathLookAhead', referencePath, controllerParameters, vehicleParameters, U, FigNum=-1);
 % It starts 1 m right of the path, and moves left toward it
-assert(statesSIM(1,4) == -1);
-assert(abs(statesSIM(end,4)) < 0.1); % within 10 cm of the path after 15 s
-assert(abs(statesSIM(end,5)) < 0.01); % and pointing along it
+vehicle = fcn_VD_statesToStruct(statesSIM, 'st2dof', FigNum=-1);   % the states by name
+assert(vehicle.Y(1) == -1);
+assert(abs(vehicle.Y(end)) < 0.1); % within 10 cm of the path after 15 s
+assert(abs(vehicle.Phi(end)) < 0.01); % and pointing along it
 
 
 %% Fast Mode Tests

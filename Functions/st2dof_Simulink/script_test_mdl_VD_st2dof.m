@@ -18,6 +18,7 @@
 % - In script_test_mdl_VD_st2dof
 %   % * Real cases (W001): a DEMO run, MATLAB twin agreement, a straight
 %   %   line checked by hand, the sign of a turn, and FAST mode
+%   % * States read by name (vehicle.Y), not by column number (W006)
 
 % TO-DO:
 %
@@ -65,7 +66,8 @@ sgtitle(titleString, 'Interpreter','none');
 assert(size(stateTrajectory,2)==5);
 assert(isequal(size(t,1), size(stateTrajectory,1), size(steeringUsed,1)));
 % The car moves forward
-assert(stateTrajectory(end,3) > 0);
+vehicle = fcn_VD_statesToStruct(stateTrajectory, 'st2dof', FigNum=-1);   % the states by name
+assert(vehicle.X(end) > 0);
 
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
@@ -110,8 +112,9 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 noSteering = [0 0; 5 0];
 statesSIM = fcn_VD_st2dofSimulink([0 0 0 0 0], deltaT, [0 5], noSteering, vehicleParameters, U, (-1));
 % X = U*t; lateral velocity, yaw rate, Y and yaw stay zero
-assert(abs(statesSIM(end,3) - U*5) < 1E-9);
-assert(max(abs(statesSIM(:,[1 2 4 5])), [], 'all') < 1E-12);
+vehicle = fcn_VD_statesToStruct(statesSIM, 'st2dof', FigNum=-1);
+assert(abs(vehicle.X(end) - U*5) < 1E-9);
+assert(max(abs([vehicle.V vehicle.r vehicle.Y vehicle.Phi]), [], 'all') < 1E-12);
 
 %% TEST case: positive steering turns left (C2 signs)
 figNum = 20003;
@@ -121,8 +124,9 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 [vehicleParameters, U, deltaT] = fcn_INTERNAL_sineSteerSettings();
 constantLeftSteering = [0 1*pi/180; 3 1*pi/180];
 statesSIM = fcn_VD_st2dofSimulink([0 0 0 0 0], deltaT, [0 3], constantLeftSteering, vehicleParameters, U, (-1));
-assert(statesSIM(end,2) > 0); % yaw rate counterclockwise
-assert(statesSIM(end,4) > 0); % moved left (+Y)
+vehicle = fcn_VD_statesToStruct(statesSIM, 'st2dof', FigNum=-1);
+assert(vehicle.r(end) > 0); % yaw rate counterclockwise
+assert(vehicle.Y(end) > 0); % moved left (+Y)
 
 
 %% Fast Mode Tests
