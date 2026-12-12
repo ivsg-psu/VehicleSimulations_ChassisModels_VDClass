@@ -1,0 +1,720 @@
+# VDClass release notes
+
+The full notes of every release, newest first. The history at the top of `script_demo_VD.m` has one line per release. The notes of the release in progress are written there in full, and cut into this file when the release is made (D135).
+
+The shorter notes written for users, from VDClass_2026_12_12 on, are on GitHub's [Releases page](https://github.com/ivsg-psu/VehicleSimulations_ChassisModels_VDClass/releases).
+
+Each dated entry is kept word for word from the history in `script_demo_VD.m`. Some functions have been renamed since: an entry uses the names of its own time. In older entries, "(new release)" under a date means that a release was made just after that entry.
+
+## VDClass_2026_12_12: from a map to a drive
+
+### 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+
+- In this script: IVSG BOOTSTRAP v1.2 replaced by v1.3 (W098), copied
+  from Errata_MATLAB_Templates:
+  - Each run now takes every other repository, and any other folder that
+    could hide this repo's functions, off the MATLAB path, for this
+    session only (fcn_DebugTools_cleanPath; needs DebugTools_2026_12_12
+    or newer, which the setup installs; B013, D133, W099)
+  - The menu shows the result above its table (B013)
+  - The list of libraries moved from this script to dependencies.json
+  - GetUserInputPath and PrepareSubmission: only their Functions folders
+    are put on the path, not the whole library
+- Demo script_demo_VD_osmRouteDrive: the drive is played live in one
+  window, three ways at once (W105). fcn_VD_plotDriveOnMap has the new
+  view "all" and Animate, and an open figure keeps its place (B014)
+- fcn_VD_demoFigure: the named window a demo draws in; running a demo
+  again does not move it. Used by trackOneSetting, tuneLookAhead,
+  workZoneGravel and lastChance (W106, D137)
+
+### 2026_12_11c by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+
+- Routes from OpenStreetMap (W096, D129, D130), new folder Functions/Maps:
+  - fcn_VD_osmRead, fcn_VD_osmFindPlace, fcn_VD_osmRoadGraph,
+    fcn_VD_osmRoute, fcn_VD_osmRouteToPath: from a map file and two
+    place names to a reference path [X Y] with speed limits
+  - fcn_VD_plotDriveOnMap: a drive on a map, colored by speed, or with
+    a camera that follows the car
+- In Functions/ControllersDriver:
+  - fcn_VD_planSpeedFrictionLimited: the fastest speed along a path that
+    the tires and the engine allow
+  - fcn_VD_controllerDriverSpeedPlan: follows that plan (TorqueController)
+- New demo script_demo_VD_osmRouteDrive, menu option 7, and data,
+  Data/OSM_PennStateUniversityPark (ODbL)
+
+## VDClass_2026_12_11b
+
+This release had no entry in the history. These lines are a summary of its merge message, written 2026-12-12.
+
+- `fcn_VD_simulateModel`: one call runs any of the five models (kinematic point mass to dt7dof) on the same inputs, and returns the same structure for each
+- `fcn_VD_plotAnimateLanes`: animates several runs in stacked lanes
+- `fcn_VD_controllerSubsystemSteeringFirstOrder`: a steering actuator with a lag
+- `fcn_VD_exportSimulinkReleaseCopies`: saves a Simulink model again for older MATLAB releases
+- Demos, solvers and tests read the states by name (`vehicle.X`), not by column number (W006)
+- An explanation document for every menu demo (W082)
+- The dt7dof path-following run matches Simulink to 1E-10 (W066); real tests for 8 Simulink models (W001)
+- The plot functions draw nothing in fast mode (B002); the front overhang's help text names the front axle (B004)
+- Claude's working files stay out of the release zips (`.gitattributes`, W094)
+
+## VDClass_2026_12_11
+
+The first release since VDClass_2026_11_13d, according to this repo's records. The release marked under 2026_12_03 was prepared, but not made.
+
+### 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+
+- New folder Functions/BodyMotion with fcn_VD_calcBodyPitchRollFromAccel:
+  body pitch and roll from the forward and sideways accelerations, in
+  degrees per g (quasi-static), taken from AnimateCar3D so other repos
+  use VDClass for it
+
+### 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+
+- Every demo but this one moved from the root to DemoScripts/, which is
+  now on the path (ProjectFolders); the menu still runs them by name
+- New tire model fcn_VD_tireSaturatedLinear (Functions/TireModels): the
+  linear tire, capped at full skid; its moment is force times trail
+- Brush tire aligning moment halved (B008): contact_patch_length is the
+  patch's full length, and the brush code now uses half of it, as
+  brush theory's formula expects (MATLAB and Simulink)
+- Tire models: fcn_VD_plotTireCurves (lateral, longitudinal and aligning
+  moment, divided by the normal force, for any tire model);
+  fcn_VD_tireMagicFormula in its stages, with load-dependent
+  coefficients (fcn_VD_tireMagicFormulaCoefficients1989, ...MF52);
+  Documents/Documentation_VDClass_TireCurves.md
+- MATLAB and Simulink: fcn_VD_st5dofSimulink and fcn_VD_dt7dofSimulink
+  run the models inside a function; open-loop comparison scripts
+  agree to about 1E-10 (W066). Aligning-moment sign fixed in 8
+  Simulink brush models (B007, W067)
+- st5dof and dt7dof functions check inputs with DebugTools; NaN inputs
+  are now refused (W007)
+
+### 2026_12_08b by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+
+- Path-following controllers renamed and moved from Functions/Controllers
+  to Functions/ControllersDriver, beside the speed controllers (W064,
+  D083, D087, D102). The old names no longer run (no wrappers); the
+  README lists old and new names:
+  - fcn_VD_steeringController -> fcn_VD_controllerDriverPath
+  - fcn_VD_steeringLookAheadController -> fcn_VD_controllerDriverPathLookAhead
+  - fcn_VD_evaluateSteeringController -> fcn_VD_controllerDriverPathEvaluate
+  - fcn_VD_tuneSteeringController -> fcn_VD_controllerDriverPathTune
+  - fcn_VD_pathLateralOffset moved, name unchanged
+- The old dt7dof and st5dof test scripts step with
+  fcn_VD_simulateRungeKutta, one step per call inside their for loop
+  (W005, D103); same results
+
+### 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+
+- In script_demo_VD (the menu, Functions/Demos/fcn_VD_demoRunExample)
+  - New menu demo workZoneGravel (script_demo_VD_workZoneGravel, about
+    5 min, W061, D089 to D101): a 45 mph work zone shifts traffic
+    onto a gravel shoulder; a tightly tuned and a gentle look-ahead
+    driver are simulated live over shorter tapers, a moving gravel
+    patch and softer tires; the error is signed, so each claim says
+    which side a car leaves on (cones or shoulder)
+  - New menu demo plotting (script_demo_VD_plotting, W051); every
+    menu item is now built
+- New functions
+  - fcn_VD_controllerDriverSpeedProportionalIntegral: PI speed keeping
+    with anti-windup (W063)
+  - fcn_VD_maneuverEnvelopesNoManeuverZone: start positions from which
+    no maneuver misses an obstacle (W049)
+- Changed functions (calls without the new options are unchanged)
+  - fcn_VD_fillStandardReferencePath: new path 'workZoneShift' (MUTCD
+    shifting taper, cone positions in pathInfo)
+  - fcn_VD_dt7dofRK4: option StiffnessReferenceFriction, cornering
+    stiffness that follows the road friction under each wheel
+  - fcn_VD_maneuverEnvelopesCapability: option Model="st2dof" (W041)
+  - The plot functions take an axes handle (AxesHandle, W051)
+  - fcn_VD_plotStickFigure2DOFBicycleModel: isfield bug fixed (W057)
+  - Brush tire aligning moment uses each wheel's patch length (B006)
+- Images/tuneLookAheadController.gif redrawn from the demo's own run
+  (W062); Documents/Documentation_VDClass_dt7dofControllerMap.md (W008)
+
+### 2026_12_07 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+
+- In script_demo_VD
+  - Menu items 4 and 5 are now Workflow 3a (script_demo_VD_trackOneSetting:
+    one setting on a sharp lane change, dt7dof at a held 25 m/s,
+    animated and scored) and 3b (script_demo_VD_tuneLookAhead: the
+    trade-off plane and its Pareto front, the search run live), told
+    in assertion-evidence style (D073 to D081). The old controller
+    demo, script_demo_VD_steeringControllers, is off the menu
+  - Images/tuneLookAheadController.gif, for the README
+
+### 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+
+- In script_demo_VD
+  - Calls functions by their new names (W043, D066)
+  - Opens with a menu of demos (W033 round 1, D029, D071, D072; the
+    CarMesh3D pattern): new-user demos first, then one per group for
+    programmers. The list lives in Functions/Demos/
+    fcn_VD_demoRunExample (EDIT HERE block), which prints each demo's
+    commands and then runs them. Demos not built yet say "coming".
+  - The vehicle-parameter demo (fcn_VD_getStudentVehicle) now works on a
+    temporary copy: before, it saved over
+    Data/vehicleParameters_2013ToyotaPriusFour.mat
+  - New menu entry: the last chance to avoid an obstacle (W042, D059)
+  - Menu, after Sean's try (2026-12-05 23:45): every option calls one
+    script and prints only the line or two that run it (again after
+    the demo, so it is not scrolled away); each option says about
+    how long it takes; options that run come before "coming" ones;
+    new: the closed-loop workflow, and the controller search as its
+    own (slow) option
+
+### 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+
+- Simulink's working files (.slxc cache files, slprj build folders) now
+  go to a scratch folder outside the repository (W035, D034):
+  - fcn_VD_setSimulinkFileFolders (Functions/VD_Utilities), with its
+    test script, points Simulink's cache and code generation folders
+    to VDClass_SimulinkCache in the computer's temporary folder.
+  - Called right after the installer below, and before every run in
+    the Simulink wrappers (st2dof, kinematic point mass, kinematic
+    bicycle, first-order engine, st2dof closed loop), the Simulink
+    test scripts that call sim directly, and the two MATLAB vs
+    Simulink comparison scripts.
+- README: "How a simulation works", with the two signal-flow diagrams
+  (Images/), and a design note for the demo menu
+  (Documents/Documentation_VDClass_DemoFlow.md).
+
+### 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+
+*(new release)*
+
+- Steering controllers and their assessment, for the driver-controller
+  homework (HW1), all in Functions/Controllers:
+  - fcn_VD_steeringController: one function, controller chosen by
+    name (lookAheadP, lookAheadPD, lookAheadPID, stateFeedback);
+    controller states passed in and out step to step
+  - fcn_VD_st2dofClosedLoopControllerRK4: st2dof closed loop with any
+    of those controllers, sampled once per step
+  - fcn_VD_pathTrackingError: lateral error and station of every
+    driven point; worst-case and RMS summaries
+  - fcn_VD_assessSignal, fcn_VD_errorAssessment (lateral error, or
+    arrival-time error against a reference trajectory),
+    fcn_VD_inputAssessment (steering angle and rate),
+    fcn_VD_driverAssessment (a struct array of tests: pass/fail and
+    time of first failure)
+  - fcn_VD_evaluateSteeringController (grades a setting over several
+    maneuvers, warns above 0.7 g) and fcn_VD_tuneSteeringController
+    (grid search of any controller parameters)
+- Functions/VD_Utilities/fcn_VD_fillStandardReferencePath: the standard
+  lane change and intersection corner paths
+- script_demo_VD_steeringControllers.m (root): controllers by name, then
+  grading and tuning
+- Real tests for 21 placeholder test scripts (st5dof, dt7dof, one plot
+  function); two bugs found and kept as BUG cases (B001 aligning
+  moment at negative slip, B002 fast mode still plots)
+- README: purpose (research first, first use for classwork in 2026),
+  guideline C8 (paths vs trajectories), and a section on assessing
+  path and trajectory tracking
+- Claude starter kit added (CLAUDE.md, .claude/, Documents/Claude/)
+
+### 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+
+*As script_demo_VD.m*
+
+- Renamed script_demo_VDClass.m -> script_demo_VD.m with git mv, so the
+  name matches the short name VD, which fcn_DebugTools_testRepoForRelease
+  uses to find the demo (W064, D103). The old
+  ToAddFromOld/script_demo_VD.m became ToAddFromOld/script_demo_VD_OLD.m
+  so the two do not share a name.
+- The RepoShortName comment names the two debug flags in full, which the
+  release check looks for as text (the bootstrap builds them with
+  sprintf).
+- Data/reference_traversal.mat is now the only copy (the identical one
+  in ToAddFromOld/Datafiles was removed with git rm)
+
+### 2026_11_29 by Sean Brennan, sbrennan@psu.edu
+
+- In script_demo_VDClass
+  - Moved to IVSG template v1.1: settings this repo changes are in
+    the "EDIT HERE" sections near the top; the install code is the
+    verbatim "IVSG BOOTSTRAP" block at the end of this file, which
+    also lists the dependencies before installing
+  - Removed VDClass from its own dependency list. The demo installed
+    a released copy of this repo into Utilities, so every fcn_VD_
+    function was on the path twice
+  - One short name, VD, for the function prefix, the environment
+    flags and the folders flag. The demo used to set
+    MATLABFLAG_VD2026_..., which no function reads (they read
+    MATLABFLAG_VD_...), and its folders flag was
+    flag_VDCLass_Folders_Initialized
+  - Class repo: Submissions, StudentWork and Assignments are handled
+    by the FlagClassRepo setting
+  - Bootstrap v1.2: in a class repo, Submissions and StudentWork are
+    created before the path is set, and only the folders listed in
+    ProjectFolders go on the path (v1.1 also added Assignments and
+    Submissions, and stopped with an error since this repo has no
+    Assignments folder)
+- .gitignore: added Submissions/ and StudentWork/ (student work is
+  never committed), LargeData/, and Office lock files
+- Removed leftover copies: the Laps images in Images, speedTest.m in
+  the root folder, the older copy of
+  script_VD_reproduceGaoChapter5Figs in PennDOTNIRA, and two of the
+  three copies of the trajectory-replanning paper (one is kept in
+  Documents)
+
+### 2026_11_14 by Sean Brennan, sbrennan@psu.edu
+
+- In script_demo_VDClass
+  - Fixed flag_VDCLass_Folders_Initialized bug
+  - Major changes to installer code so that it will work offline
+    - Copied from script_demo_2026Spring
+
+## VDClass_2026_11_13d and earlier
+
+### 2026_11_13 by Sean Brennan, sbrennan@psu.edu
+
+*(new release)*
+
+- In script_test_fcn_VD_plotTimeSteeringInputs
+  - Wrote the code originally,
+  - Used script_test_fcn_VD_plotTimeLateralTireForce as starter
+- In fcn_VD_plotTimeSteeringInputs
+  - Wrote the code originally
+  - Used fcn_VD_plotTimeLateralVelocity as template
+
+### 2026_11_13 by Sean Brennan, sbrennan@psu.edu
+
+*(new release)*
+
+- In script_demo_VDClass
+  - Did major directory reorganization and renaming
+  - Goal is to clearly separate and isolate the different dof models
+- In fcn_VD_plotTimeLateralVelocity
+  - Updated the format to repo standards
+- In script_test_fcn_VD_plotTimeLateralVelocity
+  - Wrote the code originally,
+  - Used script_test_fcn_VD_plotTimeLateralTireForce as starter
+- In fcn_VD_plotTimeYawRate
+  - Updated the format to repo standards
+  - Used fcn_VD_plotTimeLateralVelocity as a template
+- In script_test_fcn_VD_plotTimeYawRate
+  - Wrote the code originally,
+  - Used script_test_fcn_VD_plotTimeLateralVelocity as starter
+- In fcn_VD_plotTimeYaw
+  - Updated the format to repo standards
+  - Used fcn_VD_plotTimeLateralVelocity as a template
+- In script_test_fcn_VD_plotTimeYaw
+  - Wrote the code originally,
+  - Used script_test_fcn_VD_plotTimeLateralTireForce as starter
+
+### 2026_11_13 by Sean Brennan, sbrennan@psu.edu
+
+*(new release)*
+
+- In fcn_VD_signalAddNoise
+  - First write of function,
+  - Using fcn_VD_derivatives2DOFBicycleModel as starter
+- In script_test_fcn_VD_signalAddNoise
+  - Wrote the code originally,
+  - Used script_test_fcn_VD_st2dofDerivatives as starter
+
+### 2026_11_12 by Sean Brennan, sbrennan@psu.edu
+
+- In fcn_VD_body2GlobalCoordinatesDerivatives
+  - Fixed bugs in header comment
+- In script_test_fcn_VD_st2dofDerivatives
+  - Updated test cases to finish testing
+- In fcn_VD_st2dofDerivatives
+  - Updated plotting outputs
+- In script_test_fcn_VD_steeringFillTestCase
+  - Wrote the code originally,
+  - Used script_test_fcn_VD_st2dofDerivatives as starter
+- In fcn_VD_steeringFillTestCase
+  - First write of function,
+  - Using fcn_VD_derivatives2DOFBicycleModel as starter
+- In script_test_fcn_VD_steeringApplyRateLimit
+  - Wrote the code originally,
+  - Used script_test_fcn_VD_st2dofDerivatives as starter
+- In fcn_VD_steeringApplyRateLimit
+  - First write of function,
+  - Using fcn_VD_derivatives2DOFBicycleModel as starter
+- In script_test_fcn_VD_st2dofSimulink
+  - First write of function
+  - Used script_test_fcn_VD_kinematicBicycleModelSimulink as starter
+- In fcn_VD_st2dofSimulink
+  - First write of function
+  - Used fcn_VD_kinematicBicycleModelSimulink as starter
+- In script_compare_dt2dof_MATvsSIM
+  - First write of function
+  - Used script_compare_st2dofSlipAngles_MATvsSIM.m as template
+- In script_test_fcn_VD_steeringFillTestCase
+  - Wrote the code originally,
+  - Used script_test_fcn_VD_st2dofDerivatives as starter
+- In fcn_VD_steeringFillTestCase
+  - First write of function,
+  - Using fcn_VD_derivatives2DOFBicycleModel as starter
+
+### 2026_11_11 by Sean Brennan, sbrennan@psu.edu
+
+- In fcn_VD_st2dofSlipAngles
+  - Updated header to match correct vehicleParameters structure
+  - Changed inputs and outputs to 1x2 format, not 2x1
+  - Added intermediate variable for debugging, velocityAnglesInRadians
+  - Added flagUseLinear optional input to allow linear or nonlinear calculations
+- In script_test_fcn_VD_st2dofDerivatives
+  - Updated test cases to match change in formatting for inputs/outputs
+  - Updated test cases to check new flag input
+- In fcn_VD_plotTimeSlipAngle
+  - Added plot handles as output
+  - Removed plot clearing
+  - Updated figure naming
+- In script_test_fcn_VD_plotTimeSlipAngle
+  - Added test cases to check plot handles
+- In script_compare_dtSlipAngles_MATvsSIM
+  - Renamed script to be consistent with 2DOF testing
+  - Updated fcn_VD_dtSlipAngle to new name, fcn_VD_st2dofSlipAngles
+  - Updated vehicle variable name to vehicleParameters, for consistency
+- In script_test_fcn_VD_st2dofTireForcesLinear
+  - Added test case to sweep through tire slips
+- In fcn_VD_st2dofStateSpace
+  - Updated header to reflect parameter dependency
+  - Fixed -1 error on cornering stiffnesses in matrix
+- In script_test_fcn_VD_plotTimeLateralTireForce
+  - Renamed script
+  - Previously named script_test_fcn_VD_plotLateralTireForce
+- In fcn_VD_plotTimeLateralTireForce
+  - Added plot handles as output
+  - Removed plot clearing
+  - Updated figure naming
+- In script_test_fcn_VD_plotTimeLateralTireForce
+  - Renamed script
+  - Previously named script_test_fcn_VD_plotLateralTireForce
+  - Added tests for handle outputs
+- In fcn_VD_st2dofTireForcesLinear
+  - Fixed -1 sign error in cornering stiffness
+  - Negative because direction of rotation is negative from tire
+    to slip velocity vector)
+- In script_compare_dtTireForcesLinear_MATvsSIM
+  - First write of script
+  - Used script_compare_st2dofSlipAngles_MATvsSIM as starter
+
+### 2026_11_10 by Sean Brennan, sbrennan@psu.edu
+
+- In script_test_fcn_VD_st2dofStateSpace
+  - Renamed the function
+  - Used to be script_test_fcn_VD_fill2DOFBicycleModelStateSpace
+- In fcn_VD_st2dofStateSpace
+  - Renamed function
+  - Used to be fcn_VD_fill2DOFBicycleModelStateSpace
+- In script_test_fcn_VD_st2dofDerivatives
+  - Renamed function
+  - Used to be called script_test_fcn_VD_derivatives2DOFBicycleModel
+- In fcn_VD_st2dofDerivatives
+  - Renamed function
+  - Used to be called fcn_VD_derivatives2DOFBicycleModel
+- In script_test_fcn_VD_st2dofDerivatives
+  - Renamed function
+  - Used to be called script_test_fcn_VD_slipAnglesBicycleModel
+- In fcn_VD_st2dofSlipAngles
+  - Renamed function
+  - Used to be called fcn_VD_slipAnglesBicycleModel
+- In script_test_fcn_VD_st2dofTireForcesLinear
+  - First write of script
+  - Used script_test_fcn_VD_slipAnglesBicycleModel as starter
+- In fcn_VD_st2dofTireForcesLinear
+  - Renamed function
+  - Used to be called fcn_VD_stTireForceLinear
+  - Changed inputs and outputs to be column vectors, not row vectors
+- In script_test_fcn_VD_st2dofTireForcesLinear
+  - First write of script
+  - Used script_test_fcn_VD_slipAnglesBicycleModel as starter
+- In fcn_VD_st2dofLateralDynamics
+  - Renamed function
+  - Used to be called fcn_VD_stLateralDynamics
+  - Changed inputs and outputs to be column vectors, not row vectors
+- In fcn_VD_st2dofWheelVelocities
+  - Renamed script for consistency
+  - Copied material over from script_test_fcn_VD_wheelVelocitiesBicycleModel
+- In fcn_VD_st2dofWheelVelocities
+  - Renamed function for consistency
+  - Copied material over from fcn_VD_wheelVelocitiesBicycleModel
+
+### 2026_11_08 by Sean Brennan, sbrennan@psu.edu
+
+*(new release)*
+
+- In script_test_fcn_VD_parkingGenerateRandomParkingSpot
+  - First write of script
+  - Used script_test_fcn_VD_parking+CalcEntryArcExitPaths as starter
+- In fcn_VD_parkingGenerateRandomParkingSpot
+  - First write of function
+  - Used fcn_VD_parkingCalcEntryArcExitPaths as starter
+
+### 2026_11_07 by Sean Brennan, sbrennan@psu.edu
+
+*(new release)*
+
+- In script_test_fcn_VD_fill2DOFBicycleModelStateSpace
+  - Wrote the code originally,
+  - Used script_test_fcn_VD_derivativesKinematicBicycleModel as starter
+- In fcn_VD_fill2DOFBicycleModelStateSpace
+  - First write of function,
+  - Using fcn_VD_derivatives2DOFBicycleModel as starter
+- In script_test_fcn_VD_derivatives2DOFBicycleModelStateSpace
+  - Wrote the code originally,
+  - Used script_test_fcn_VD_derivativesKinematicBicycleModel as starter
+- In fcn_VD_derivatives2DOFBicycleModelStateSpace
+  - First write of function,
+  - Using fcn_VD_derivatives2DOFBicycleModel as starter
+  - NOT complete yet
+- In script_test_fcn_VD_processParameters
+  - First write of the script
+  - Used script_test_fcn_VD_getStudentVehicle as starter
+  - NOT complete yet
+- In fcn_VD_processParameters
+  - First write of the function
+  - Used fcn_VD_getStudentVehicle as starter
+
+### 2026_11_04b by Sean Brennan, sbrennan@psu.edu
+
+*(new release)*
+
+- In fcn_VD_getStudentVehicle
+  - Added cornering coefficient values
+  - Added 0-60 times
+
+### 2026_11_04 by Sean Brennan, sbrennan@psu.edu
+
+*(new release)*
+
+- In script_test_fcn_VD_getStudentVehicle
+  - First write of the script
+  - Used script_test_fcn_fcn_VDCore_get+StudentID as starter
+- In fcn_VD_getStudentVehicle
+  - First write of the function
+  - Used fcn_VDCore_getStudent+ID as starter
+
+### 2026_10_30 by Sean Brennan, sbrennan@psu.edu
+
+*(new release)*
+
+- In script_test_fcn_VD_parkingFillStandardParkingTurnPath
+  - First write of script
+  - Used script_test_fcn_VD_parkingCalcEntryArcExitPaths as starter
+- In fcn_VD_parkingFillStandardParkingTurnPath
+  - Used fcn_VD_parkingCalcEntry+ArcExitPaths as starter
+- In script_test_fcn_VD_parkingPlotParkingSpot
+  - First write of script
+  - Used script_test_fcn_VD_plotStick+Figure2DOFBicycleModel as starter
+- In fcn_VD_parkingPlotParkingSpot
+  - Used fcn_VD_plotSt+ickFigure2DOFBicycleModel as starter
+- In script_test_fcn_VD_parkingPlotSolution
+  - Created test cases for negative parking angles, entry, and exits
+- In fcn_VD_parkingPlotSolution
+  - Modified to allow negative input angles
+- In fcn_VD_plotStickFigure2DOFBicycleModel
+  - Added xyPlottingPoints as an output
+
+### 2026_10_29 by Sean Brennan, sbrennan@psu.edu
+
+- In script_test_fcn_VD_parkingCalcEntryArcExitPaths
+  - First write of script
+  - Used script_test_fcn_VD_parking+XYPhiToTU as starter
+- In fcn_VD_parkingCalcEntryArcExitPaths
+  - Used fcn_VD_parking+XYPhiToTU as starter
+
+### 2026_10_28 by Sean Brennan, sbrennan@psu.edu
+
+- In script_test_fcn_VD_parkingPlotSolution
+  - First write of script
+  - Used script_test_fcn_VD_plotStickFigure2DOFBicycleModel as starter
+- In fcn_VD_parkingPlotSolution
+  - Used fcn_VD_plotStickFigure2DOFBicycleModel as starter
+
+### 2026_10_22 by Sean Brennan, sbrennan@psu.edu
+
+- In script_test_fcn_VD_wheelVelocitiesBicycleModel
+  - First write of script
+  - Used script_test_fcn_VD_2DOFBicycleModelRK4 as starter
+- In fcn_VD_2DOFBicycleModelRK4
+  - Used script_test_fcn_VD_2DOFBicycleModelRK4 as starter
+  - Copied material over from fcn_VD_stWheelVelocity
+
+### 2026_10_21 by Sean Brennan, sbrennan@psu.edu
+
+- In script_test_fcn_VD_derivatives2DOFBicycleModel
+  - Wrote the code originally,
+  - Used script_test_fcn_VD_derivativesKinematicBicycleModel as starter
+- In fcn_VD_derivatives2DOFBicycleModel
+  - First write of function,
+  - Using fcn_VD_kinematicBicycleModel as starter
+- In script_test_fcn_VD_2DOFBicycleModelRK4
+  - Used script_test_fcn_VD_kinematicBicycleModelRK4 as starter
+  - Copied material over from script_test_fcn_VD_bicycle2dofModel
+- In fcn_VD_2DOFBicycleModelRK4
+  - Used fcn_VD_kinematicBicycleModelRK4 as starter
+  - Copied material over from fcn_VD_bicycle2dofModel
+
+### 2026_09_16 by Sean Brennan, sbrennan@psu.edu
+
+*(new release)*
+
+- In fcn_VD_kinematicPointMassModelRK4
+  - Typo fixes in header
+- In script_test_fcn_VD_forwardReachabilityTreeRK4
+  - Wrote the code originally,
+  - Using script_test_fcn_VD_kinematicPointMassModelRK4 as starter
+- In fcn_VD_forwardReachabilityTreeRK4
+  - First write of function
+  - Used fcn_VD_kinematicPointMassModelRK4 as starter
+- In fcn_VD_derivativesKinematicBicycleModel
+  - Typo fix where variable X used twice in different contexts
+- In script_test_fcn_VD_convertTrajectoryToRelativeTransform
+  - Wrote the code originally,
+  - Using script_test_fcn_VD_kinematicBicycleModelRK4 as starter
+- In fcn_VD_convertTrajectoryToRelativeTransform
+  - First write of function
+  - Used fcn_VD_forwardReachabilityTreeRK4 as starter
+
+### 2026_09_15 by Sean Brennan, sbrennan@psu.edu
+
+- In script_test_fcn_VD_fitTransformationSVD
+  - Wrote the code originally,
+  - Using fcn_VD_createTransformMatrix as starter
+- In fcn_VD_fitTransformationSVD
+  - First write of function,
+  - using fcn_LiDARPoseEstimation_FitTransformationSVD as starter
+  - See https://github.com/ivsg-psu/Publications_Journals_2025_JAVS_Cao_ExtrinsicCalibration
+
+### 2026_09_14 by Sean Brennan, sbrennan@psu.edu
+
+- In script_test_fcn_VD_createTransformMatrix
+  - Wrote the code originally,
+  - Using breakDataIntoLaps as starter
+- In fcn_VD_createTransformMatrix
+  - First write of function,
+  - using fcn_VD_derivativesKinematicPointMassModel as starter
+
+### 2026_09_10 by Sean Brennan, sbrennan@psu.edu
+
+- In fcn_VD_body2GlobalCoordinatesDerivatives
+  - Renamed function to more "standard" form
+  - Created function from fcn_VD_Body2GlobalCoordinates in "old" folder
+  - Changed number of input arguments
+- In script_test_fcn_VD_body2GlobalCoordinatesDerivatives
+  - Wrote the code originally,
+- In fcn_VD_body2GlobalCoordinateRK4
+  - First write of fcn_VD_body2GlobalCoordinateRK4 function, using
+    fcn_VD_kinematicPointMassModel as starter
+- In script_test_fcn_VD_body2GlobalCoordinateRK4
+  - Wrote the code originally, using breakDataIntoLaps as starter
+
+### 2026_09_03 by Sean Brennan, sbrennan@psu.edu
+
+- In script_test_fcn_VD_kinematicPointMassModelSimulink
+  - Updated the function inputs for consistency between functions
+  - Change input naming to match general form (parameters, inputs)
+    given by fcn_VD_FirstOrderEngineModelRK4
+- In fcn_VD_kinematicPointMassModelSimulink
+  - Changed input arguments for consistency
+  - Change input naming to match general form (parameters, inputs)
+    given by fcn_VD_FirstOrderEngineModelRK4
+- In fcn_VD_kinematicPointMassModelRK4
+  - Changed input arguments for consistency
+  - Change input naming to match general form (parameters, inputs)
+    given by fcn_VD_FirstOrderEngineModelRK4
+- In script_test_fcn_VD_kinematicPointMassModelRK4
+  - Updated the function inputs for consistency between functions
+- In script_compare_kinematicPointMass_MATvsSIM
+  - Changed input naming to match general form (parameters, inputs)
+- In fcn_VD_kinematicBicycleModelSimulink
+  - Added explicit variable inport into model to prevent scope errors
+- In script_test_fcn_VD_kinematicBicycleModelSimulink
+  - Updated the function inputs for consistency between functions
+- In fcn_VD_kinematicBicycleModelRK4
+  - Changed input arguments for consistency
+- In script_test_fcn_VD_kinematicBicycleModelRK4
+  - Updated the function inputs for consistency between functions
+- In script_test_fcn_VD_kinematicBicycleModel_manyVehiclesRK4
+  - Updated the function inputs for consistency between functions
+  - Changed input naming to match general form (parameters, inputs)
+
+### 2026_09_02 by Sean Brennan, sbrennan@psu.edu
+
+*As script_demo_VDClass.m*
+
+- In script_demo_VDClass
+  - Renamed main function to match the class name
+- In fcn_VD_kinematicPointMassModelSimulink
+  - Added explicit variable inport into model to prevent scope errors
+- In fcn_VD_kinematicBicycleModelSimulink
+  - Added explicit variable inport into model to prevent scope errors
+- In fcn_VD_FirstOrderEngineModelSimulink
+  First write of function,
+  Using fcn_VD_FirstOrderEngineModelSimulink as starter
+- In script_test_fcn_VD_FirstOrderEngineModelSimulink
+  - Wrote the code originally,
+  - Using breakDataIntoLaps as starter
+- In fcn_VD_derivativesFirstOrderEngineModel
+  - First write of function,
+  - Using fcn_VD_derivativesKinematicBicycleModel as starter
+- In script_test_fcn_VD_derivativesFirstOrderEngineModel
+  - Wrote the code originally,
+  - Using breakDataIntoLaps as starter
+- In fcn_VD_FirstOrderEngineModelRK4
+  - First write of fcn_VD_FirstOrderEngineModelRK4 function
+  - Used fcn_VD_kinematicBicycleModelRK4 as a starter
+- In script_test_fcn_VD_FirstOrderEngineModelRK4
+  - Wrote the code originally,
+  - Using breakDataIntoLaps as starter
+
+### 2026_02_20 by Sean Brennan, sbrennan@psu.edu
+
+*(As script_demo_2026VDLibrary)*
+
+- In script_demo_2026VDLibrary
+  - Ported code over from VDClass library
+
+### 2026_02_10 by Sean Brennan, sbrennan@psu.edu
+
+- In script_demo_VD
+  - Added check if repo is ready for release
+
+### 2026_02_01 by Sean Brennan, sbrennan@psu.edu
+
+- In fcn_VD_kinematicPointMassModelSimulink
+  - Added a Simulink-based interface and multiple release-specific
+    model files, plus a test script, and a small MATLAB plot fix.
+  - Added fcn_VD_kinematicPointMassModelSimulink.m: Simulink-based
+    simulation wrapper that runs the appropriate release SLX, extracts
+    outputs, and plots results.
+  - Added many versioned SLX files (R2018b through R2025b) under
+    KinematicPointMass_Simulink and a top-level
+    mdl_VD_KinematicPointMassModel_2024b.slx.
+- Moved comparison scripts out of main codes and into subfolder
+  - Added this to path
+
+### 2026_01_31 by Sean Brennan, sbrennan@psu.edu
+
+- In fcn_VD_kinematicPointMassModelRK4
+  - Renamed function to indicate that it is for derivatives only
+  - Improved header comments
+  - Fixed input checking to use DebugTools
+  - Set plot handle DisplayName for RK4 MATLAB plot.
+- In fcn_VD_kinematicPointMassModelSimulink
+  - Renamed function to indicate that it is for derivatives only
+  - Improved header comments
+  - Fixed input checking to use DebugTools
+- In script_test_fcn_VD_kinematicPointMassModelSimulink
+  - Wrote the code originally, using breakDataIntoLaps as starter
+- In script_test_fcn_VD_kinematicPointMassModelRK4
+  - Wrote the code originally, using breakDataIntoLaps as starter
+
+### 2025_12_30 by Sean Brennan, sbrennan@psu.edu
+
+- Updated formatting of Bicycle_MATLAB subdirectory functions
+  - Edited these to standard form
+
+### 2024_09_26 by Sean Brennan, sbrennan@psu.edu
+
+- Updated function fcn_INTERNAL_clearUtilitiesFromPathAndFolders
+
+### 2024_03_21 by Sean Brennan, sbrennan@psu.edu
+
+*(As script_demo_2026VDLibrary.m)*
+
+- Created master demo script by copy/pasting from ParseXODR

@@ -74,6 +74,7 @@ Search for this, and you will find!
      <li><a href="#examples">Examples</li>
      </ul>
     <li><a href="#license">License</a></li>
+    <li><a href="#release-notes">Release Notes</a></li>
     <li><a href="#contact">Contact</a></li>
   </ol>
 </details>
@@ -707,6 +708,17 @@ Distributed under the MIT License. See `LICENSE` for more information.
 ## Major release versions
 
 This code is still in development (alpha testing)
+
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
+
+***
+
+<!-- RELEASE NOTES -->
+## Release notes
+
+What changed in each release, newest first: [Documents/Documentation_VDClass_ReleaseNotes.md](Documents/Documentation_VDClass_ReleaseNotes.md).
+
+The rule for the revision history in script_demo_VD.m: full notes until the release, one line after it. At release time, its entry is cut from the script and pasted into the release notes.
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
