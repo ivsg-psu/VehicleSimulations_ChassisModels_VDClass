@@ -653,19 +653,20 @@
 % 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In this script: IVSG BOOTSTRAP v1.2 replaced by v1.3 (W098), copied
 %   % from Errata_MATLAB_Templates:
-%   % * Each run now takes off the MATLAB path, for this session only, the
-%   %   % folders of other projects that could hide this repo's functions
-%   %   % (fcn_DebugTools_cleanPath), and prints each one
-%   % * Every folder of another git repository is taken off too, even with no
-%   %   % function name in common (B013, D133), until DebugTools does it
-%   % * The menu shows the result above its table, since it clears the
-%   %   % Command Window as it opens (B013)
+%   % * Each run now takes every other repository, and any other folder that
+%   %   % could hide this repo's functions, off the MATLAB path, for this
+%   %   % session only (fcn_DebugTools_cleanPath; needs DebugTools_2026_12_12
+%   %   % or newer, which the setup installs; B013, D133, W099)
+%   % * The menu shows the result above its table (B013)
 %   % * The list of libraries moved from this script to dependencies.json
 %   % * GetUserInputPath and PrepareSubmission: only their Functions folders
 %   %   % are put on the path, not the whole library
 % - Demo script_demo_VD_osmRouteDrive: the drive is played live in one
 %   % window, three ways at once (W105). fcn_VD_plotDriveOnMap has the new
 %   % view "all" and Animate, and an open figure keeps its place (B014)
+% - fcn_VD_demoFigure: the named window a demo draws in; running a demo
+%   % again does not move it. Used by trackOneSetting, tuneLookAhead,
+%   % workZoneGravel and lastChance (W106, D137)
 %
 % TO-DO:
 %
@@ -765,10 +766,11 @@ setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LON','0.0000054');
 
 
 %% Remember the MATLAB path as it was
-% The setup below takes off the path the folders of other projects that
-% could hide this repo's functions, and prints them. The menu then clears
-% the Command Window, so the menu shows the result again, above its table
-% (see "The demo menu").
+% The setup below takes every other repository, and any folder that could
+% hide this repo's functions, off the path, for this session only
+% (fcn_DebugTools_cleanPath). It prints nothing about it, so the menu shows
+% what came off, above its table (see "The demo menu"), until the setup
+% itself asks for that report (W100).
 pathBeforeSetup = strsplit(path, pathsep);
 
 
@@ -799,22 +801,6 @@ else
 end
 
 %%%% END OF STANDARD INSTALLER CODE %%%%%%%%%
-
-%% Take every other repository off the MATLAB path
-% The setup's clean-up (fcn_DebugTools_cleanPath) keeps a folder of another
-% project when none of its function names match this repo's, so VDCore's
-% folders, for example, stayed. This takes off every folder that belongs
-% to another git repository, for this session only; personal folders and
-% MATLAB add-ons stay (D133). Temporary: DebugTools was asked to do this
-% (W099); then this section and fcn_INTERNAL_findRepoRoot can go.
-for thisFolder = setdiff(strsplit(path, pathsep), {''})
-	if ~startsWith(thisFolder{1}, matlabroot)
-		repoRoot = fcn_INTERNAL_findRepoRoot(thisFolder{1});
-		if ~isempty(repoRoot) && ~strcmpi(repoRoot, pwd)
-			rmpath(thisFolder{1});
-		end
-	end
-end
 
 %% Where Simulink writes its working files (EDIT HERE)
 % Running a Simulink model makes cache files (<model>.slxc) and build

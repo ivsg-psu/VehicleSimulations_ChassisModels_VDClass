@@ -44,6 +44,11 @@
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_demo_VD_workZoneGravel
 %   % * States read by name (vehicle.X), not by column number (W006)
+%
+% 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_workZoneGravel
+%   % * The window stays where the user put it when the demo is run again
+%   %   (fcn_VD_demoFigure, W106, D137)
 
 % TO-DO:
 %
@@ -117,10 +122,7 @@ zone.SafeIndex = numTapers;
 zone.TunedPeakRow = [];
 m = zone.LaneMargin;
 
-figWorkZone = figure(1); clf(figWorkZone);
-screenSize = get(groot, 'ScreenSize');
-set(figWorkZone, 'Name', 'Work zone onto a gravel shoulder', 'NumberTitle', 'off', 'Color', 'w', ...
-	'Position', [40 40 min(1500, max(900, screenSize(3) - 80)) min(1000, max(600, screenSize(4) - 140))]);
+figWorkZone = fcn_VD_demoFigure("Work zone onto a gravel shoulder", WindowSize=[1500 1000]);   % smaller on a small screen
 fprintf(1, '\n%s\n', zone.Goal);
 
 %% 1. The work zone: cones shift the right lane onto the shoulder

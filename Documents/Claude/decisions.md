@@ -712,3 +712,7 @@ Affects: W102, W103, W104.
 Running a demo again never moves, resizes or undocks a window that is already open, and every window has a name that says what it shows. Sean: "the user can decide this and do this. But we don't want to rearrange the windows each time it's called"; plain figure names "1, 2, 3, 4" are "confusing because they are too plain". For the map-to-drive demo: the whole-route map, the camera view and the speed panel live in one window and are played live together, in red to green and in blue to white, with very light distance labels on the route.
 Chosen by Claude, open to change: one window plays both color schemes, one after the other (blue stays at the end); 3 times real time; a new window follows MATLAB's docking default.
 Affects: W105, B014, W106, `script_demo_VD_osmRouteDrive.m`, `fcn_VD_plotDriveOnMap.m`.
+
+## D138 · 2026-12-12, answered between 4:14 and 4:29 AM ET · Sean Brennan  ← Q150 (A), Q151 (A)
+The release after MRG004 also carries W106 (demo windows stay put) and W099 (the temporary path clean-up comes out). The 11 W096 pictures that no document shows (about 27 MB) are removed before the merge, which is then a "Squash and merge", so they never enter main's history. The history clean-up (W101) comes after this release.
+Affects: MRG004, W106, W099, W101, `Images/`.

@@ -327,6 +327,18 @@ function fcn_DebugTools_autoInstallRepos(...
 %   % * thisInstallerRelease set to DebugTools_2026_12_11 for the release
 %   %   % of W048 (first set to 2026_12_10; the release was made after
 %   %   % midnight, so it carries the next day's date, Q124). No other change
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos (W039, Q128)
+%   % * Three line-level %#ok<NASGU> pragmas taken out of the INTERNAL copy
+%   %   % of isThisComputerOnline: the file-wide %#ok<*NASGU> already
+%   %   % covers them, and Code Analyzer reported them as no longer needed.
+%   %   % No change to the code
+%
+% 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos (W051)
+%   % * thisInstallerRelease set to DebugTools_2026_12_12, the release of
+%   %   % W051, W045 and W039. No other change
 
 % TO-DO:
 % - (Done in W012, 2026_12_04: the libraries each dependency needs are
@@ -496,7 +508,7 @@ flag_runningInsideDebugTools = 2==exist(fullfile(root_directory_name,'Functions'
 % copy of this installer (for example, a repo's Installer folder) see that
 % a NEWER DebugTools has been installed, and hand the rest of the work to
 % that newer installer in the same run (see "Hand off" below).
-thisInstallerRelease = 'DebugTools_2026_12_11';
+thisInstallerRelease = 'DebugTools_2026_12_12';
 
 % EDIT HERE: when GitHub says fewer than this many API requests are left
 % this hour (for this network address, shared by everyone on it), the
@@ -2094,9 +2106,9 @@ end
 if flag_do_debug
     st = dbstack; %#ok<*UNRCH>
     fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
-    debug_figNum = 999978; %#ok<NASGU>
+    debug_figNum = 999978;
 else
-    debug_figNum = []; %#ok<NASGU>
+    debug_figNum = [];
 end
 
 %% check input arguments
@@ -2152,7 +2164,7 @@ flag_do_plots = 0; % Default is to NOT show plots
 if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
     temp = varargin{end};
     if ~isempty(temp)
-        figNum = temp; %#ok<NASGU>
+        figNum = temp;
         flag_do_plots = 1;
     end
 end

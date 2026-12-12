@@ -34,6 +34,11 @@
 % - In script_demo_VD_trackOneSetting
 %   % * States read by name (vehicle.X, vehicle.U), not by column number
 %   %   (W006)
+%
+% 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_trackOneSetting
+%   % * The window stays where the user put it when the demo is run again
+%   %   (fcn_VD_demoFigure, W106, D137)
 
 % TO-DO:
 %
@@ -101,9 +106,7 @@ setupText = sprintf(['Lane change at %g m/s, %.1f second period, dt7dof with no 
 stationLimits = [0 200];
 
 %% The one figure: road view on top; error, rate and the plane below
-figDemo = figure(1); clf(figDemo);
-set(figDemo, 'Name', 'Workflow 3a: one controller setting', 'NumberTitle', 'off', 'Color', 'w', ...
-	'Position', [40 40 1400 900]);   % the titles are sized for this
+figDemo = fcn_VD_demoFigure("Workflow 3a: one controller setting", WindowSize=[1400 900]);   % the titles are sized for this
 tilesDemo = tiledlayout(figDemo, 5, 3, 'TileSpacing', 'compact', 'Padding', 'compact');
 roadAxes = nexttile(tilesDemo, 1, [3 3]);
 errorAxes = nexttile(tilesDemo, 10, [2 1]);

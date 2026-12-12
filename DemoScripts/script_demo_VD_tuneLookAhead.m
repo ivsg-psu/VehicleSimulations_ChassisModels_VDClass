@@ -29,6 +29,11 @@
 % - In script_demo_VD_tuneLookAhead
 %   % * States read by name (vehicle.X, vehicle.U), not by column number
 %   %   (W006)
+%
+% 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_tuneLookAhead
+%   % * The window stays where the user put it when the demo is run again
+%   %   (fcn_VD_demoFigure, W106, D137)
 
 % TO-DO:
 %
@@ -66,9 +71,7 @@ setupText = sprintf(['Lane change at %g m/s, %.1f second period, dt7dof with no 
 introSubtitle = 'We assess each setting by peak lateral error and peak steering usage';
 
 %% The one figure: the trade-off plane, every object made now, hidden
-figDemo = figure(1); clf(figDemo);
-set(figDemo, 'Name', 'Workflow 3b: tune a look-ahead controller', 'NumberTitle', 'off', 'Color', 'w', ...
-	'Position', [40 40 1400 900]);   % the titles are sized for this
+figDemo = fcn_VD_demoFigure("Workflow 3b: tune a look-ahead controller", WindowSize=[1400 900]);   % the titles are sized for this
 planeAxes = axes(figDemo, 'Position', [0.07 0.08 0.9 0.77]);   % fixed, so the title never moves the plane
 hold(planeAxes, 'on'); grid(planeAxes, 'on'); box(planeAxes, 'on');
 set(planeAxes, 'XScale', 'log', 'YScale', 'log', 'XLim', planeXLimits, 'YLim', planeYLimits, 'FontSize', 12, ...
