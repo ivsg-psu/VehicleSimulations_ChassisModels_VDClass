@@ -694,3 +694,7 @@ Affects: W096, `Documentation_VDClass_DemoExplanation_OSMRouteDrive.md`.
 ## D133 · 2026-12-12 about 2:53 AM ET · Sean Brennan  ← Q147 (A)
 The main demo script takes every folder that belongs to another git repository off the MATLAB path, for that session only, even when no function name matches VDClass's; personal folders and MATLAB add-ons stay. Sean, 2:52 AM: "Specifically, the VD core path items are still there." Q147 A: in VDClass now, and DebugTools is asked to build it into `fcn_DebugTools_cleanPath`; VDClass's own version goes after that release.
 Affects: B013, W099, `script_demo_VD.m`.
+
+## D134 · 2026-12-12 2:57 AM ET · Sean Brennan
+The path clean-up's messages are the same in every repo and come from the DebugTools call itself. Sean: "I'm trying to make all the repos give similar behavior, and so would prefer if the path cleanup messages were consistent across all the repos. And the best way to do this is to have those messages delivered from the debug tool call itself with some type of verbose flag turned on." VDClass's own menu lines are a stopgap until that release.
+Affects: W100, B013, `script_demo_VD.m`.

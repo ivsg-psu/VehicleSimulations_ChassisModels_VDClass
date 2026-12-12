@@ -1,5 +1,5 @@
 # Work queue: VDClass   (updated 2026-12-12 02:42)
-Next IDs: Q148 · S001 · W100 · D134 · T001 · B014 · L023 · R001
+Next IDs: Q148 · S001 · W101 · D135 · T001 · B014 · L023 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -20,6 +20,7 @@ Next IDs: Q148 · S001 · W100 · D134 · T001 · B014 · L023 · R001
   - Sean 2026-12-12 2:22 AM, before merging: should `fcn_VD_plotDriveOnMap` live in PlotRoad (Q145), and should the doc be a `_DemoExplanation_` one, with the demo on the menu (Q146)? Answered: merge now, move after (D131, W097); on the menu for new users, doc renamed and reworked (D132). Done 2:30 AM: menu item 7, test 20018 (the demo takes 9 s hidden).
   - Left: merge MRG004 (Sean); the export to the OSM repo (D129). Possible later: the demo's four figures told on one, as L010 asks of menu demos.
 - [ ] W099 (Blocked: on DebugTools, REQ_VDClass_W099, sent 2026-12-12 2:54 AM) `fcn_DebugTools_cleanPath` takes off every other git repo's folders, and its result can be seen in a menu (D133, B013). After that release: remove the stopgap from `script_demo_VD.m` (the section "Take every other repository off the MATLAB path" and `fcn_INTERNAL_findRepoRoot`) · E 20 min
+- [ ] W100 (Blocked: on DebugTools, REQ_VDClass_W100, sent 2026-12-12 2:57 AM) Every path clean-up message comes from `fcn_DebugTools_cleanPath`'s verbose mode, the same in all repos, and is not wiped by the menu (D134; replaces W099's items on the display). After that release, with W099: remove the menu-header lines and `pathBeforeSetup` from `script_demo_VD.m` · E 10 min
 - [ ] W097 (Blocked: on PlotRoad, REQ_VDClass_W097, sent 2026-12-12 2:30 AM) Move the general map drawing of `fcn_VD_plotDriveOnMap` to PlotRoad (D131). After PlotRoad's release: take that release here, and make the VDClass function a short one that looks up the vehicle's numbers and calls PlotRoad's; same name and inputs, same tests (BUG case 90001 too) · E 1–2 h
 - [ ] W092 (Sean heavy) THINK: the load-sensitive tire for Sean's next task (D126, Q136 C): load-proportional Cα, relaxation length, error budget about 10 %, what "friction" means in the docs; paused 2026-12-09 5:06 PM · E 30–60 min with Sean
 - [ ] W076 (Sean light) Tire-model comparison menu demo, after "Tires" (D117); plan in `Documentation_VDClass_DemoExplanation_TireCurves.md`; the saturated linear tire (W083) joins it · E 1–2 h
