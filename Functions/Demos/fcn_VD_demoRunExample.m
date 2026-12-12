@@ -101,6 +101,11 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 % - In fcn_VD_demoRunExample
 %   % * plotting built (script_demo_VD_plotting, W051): every menu item
 %   %   is now built
+%
+% 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * osmRouteDrive added, the last of the new users' demos
+%   %   (script_demo_VD_osmRouteDrive, W096, D132)
 
 % TO-DO:
 %
@@ -260,6 +265,15 @@ examples(end).Description = ['One maneuver, the same st2dof model run by RK4 in 
 	'Needs Simulink.'];
 examples(end).RunTime = 'about 20 s';
 examples(end).Script = 'script_demo_VD_rk4VsSimulink';
+
+examples(end+1).Name = 'osmRouteDrive';
+examples(end).Group = "newUsers";
+examples(end).Title = 'From a map to a drive: across the Penn State campus as fast as the tires allow';
+examples(end).Description = ['OpenStreetMap data gives the road route from the Reber Building to the Berkey ' ...
+	'Creamery and its speed limits; a speed plan keeps within the tires'' grip; dt7dof drives it, shown on a street ' ...
+	'map colored by speed and on a satellite picture (W096). Four figures. The map pictures need the internet.'];
+examples(end).RunTime = 'about 15 s';
+examples(end).Script = 'script_demo_VD_osmRouteDrive';
 
 % ---- For programmers: one per group ----
 examples(end+1).Name = 'vehicleParameters';

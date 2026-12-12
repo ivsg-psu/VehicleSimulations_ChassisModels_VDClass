@@ -502,7 +502,7 @@ In `Functions/ControllersDriver/` (D082, D083). Ways for a driver to keep a spee
 
 ### Routes from a Map (OpenStreetMap)
 
-*New; the inputs may still change.* The functions in `Functions/Maps/` read an OpenStreetMap file, find the shortest road route between two named places, and turn it into a reference path with its speed limits. A drive along it can then be shown on a street or satellite map. `DemoScripts/script_demo_VD_osmRouteDrive.m` does all of this for the Penn State campus, from the Reber Building to the Berkey Creamery. How it works: `Documents/Documentation_VDClass_OSMRouteDrive.md`.
+*New; the inputs may still change.* The functions in `Functions/Maps/` read an OpenStreetMap file, find the shortest road route between two named places, and turn it into a reference path with its speed limits. A drive along it can then be shown on a street or satellite map. `DemoScripts/script_demo_VD_osmRouteDrive.m` does all of this for the Penn State campus, from the Reber Building to the Berkey Creamery (menu option 7). What it shows and how it works: `Documents/Documentation_VDClass_DemoExplanation_OSMRouteDrive.md`.
 
 Map data © OpenStreetMap contributors, under the Open Database License (`Data/OSM_PennStateUniversityPark/LICENSE.txt`).
 

@@ -647,7 +647,7 @@
 %   % * fcn_VD_planSpeedFrictionLimited: the fastest speed along a path that
 %   %   % the tires and the engine allow
 %   % * fcn_VD_controllerDriverSpeedPlan: follows that plan (TorqueController)
-% - New demo script_demo_VD_osmRouteDrive (not on the menu yet) and data,
+% - New demo script_demo_VD_osmRouteDrive, menu option 7, and data,
 %   % Data/OSM_PennStateUniversityPark (ODbL)
 %
 % TO-DO:

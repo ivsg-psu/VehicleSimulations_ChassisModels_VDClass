@@ -16,9 +16,9 @@
 % libraries this repo needs (GPSClass, PlotRoad, PlotTire) and puts the
 % functions on the path. The map pictures need the internet.
 %
-% Explained in Documents/Documentation_VDClass_OSMRouteDrive.md. Map data
-% (c) OpenStreetMap contributors, Open Database License (ODbL): see
-% Data/OSM_PennStateUniversityPark/LICENSE.txt.
+% Explained in Documents/Documentation_VDClass_DemoExplanation_OSMRouteDrive.md.
+% Map data (c) OpenStreetMap contributors, Open Database License (ODbL):
+% see Data/OSM_PennStateUniversityPark/LICENSE.txt.
 
 % REVISION HISTORY:
 %

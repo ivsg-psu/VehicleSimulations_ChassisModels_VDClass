@@ -682,3 +682,11 @@ OpenStreetMap routing (W096) is built in VDClass and exported later: "The other 
 
 ## D130 · 2026-12-11 1:44 PM ET · Sean Brennan  ← Q144 (A)
 OpenStreetMap data under the ODbL may be downloaded and kept in the repo, although the kit's download rule allows only CC0 and "Free Standard": "Yes, ODbL OK for OSM". Conditions: a LICENSE note beside the file (source, ODbL, date), "© OpenStreetMap contributors" on every figure and GIF made from it, and L022 so the kit's license list adds ODbL for map data.
+
+## D131 · 2026-12-12 about 2:25 AM ET · Sean Brennan  ← Q145 (A)
+The general map drawing of `fcn_VD_plotDriveOnMap` moves to the PlotRoad library, after MRG004 is merged. Sean, 2:22 AM: "Seems like fcn_VD_plotDriveOnMap should live in PlotRoad." Q145 A: "Merge now, then move". VDClass keeps a short function of the same name that looks up the vehicle's numbers and calls PlotRoad's.
+Affects: W097.
+
+## D132 · 2026-12-12 about 2:25 AM ET · Sean Brennan  ← Q146 (B)
+The map-to-drive demo (`script_demo_VD_osmRouteDrive`) is a main-menu demo, listed for new users, and its document is a demo explanation under D114. Sean, 2:22 AM: "this is for a demo item in the main menu, right? If so, shouldn't it have a _DemoExplanation_ in the name?" Q146 B: the menu and the rename before the merge, under "For new users". Claude put it last in that group (item 7), so items 1 to 6 keep their numbers.
+Affects: W096, `Documentation_VDClass_DemoExplanation_OSMRouteDrive.md`.

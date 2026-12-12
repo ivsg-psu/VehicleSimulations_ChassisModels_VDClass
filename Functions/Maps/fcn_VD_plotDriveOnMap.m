@@ -159,6 +159,11 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu
 % - The body overhangs (front 0.9 m, rear 1.0 m past the axles) are
 %   estimates; take them from the vehicle parameters when they are there.
+%
+% 2026_12_12 by Sean Brennan, sbrennan@psu.edu
+% - The general map drawing moves to the PlotRoad library (D131, W097).
+%   Then this function only looks up the vehicle's numbers and calls it;
+%   its name and inputs stay the same.
 
 arguments
 	drive

@@ -1,5 +1,5 @@
-# Work queue: VDClass   (updated 2026-12-11 19:48)
-Next IDs: Q145 · S001 · W097 · D131 · T001 · B013 · L023 · R001
+# Work queue: VDClass   (updated 2026-12-12 02:30)
+Next IDs: Q147 · S001 · W098 · D133 · T001 · B013 · L023 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -14,12 +14,12 @@ Next IDs: Q145 · S001 · W097 · D131 · T001 · B013 · L023 · R001
   - the softest setting (10 m, 0.02) spun out;
   - `Images/W096_dt7dofFastestRoute.gif`.
   - Sean 2:19–2:22 PM asked for the drive colored by speed, red (slow) to green (fast), keeping the one-hue version too, and for a camera that follows the car. Done 2:30 PM with `claudeRun_osm_driveViews.m`: `Images/W096_dt7dofSpeedColored_redgreen.gif`, `_blue.gif` (on the dark street map), and `W096_dt7dofFollowCamera_satellite.gif` (car to scale with steered wheels on PlotRoad's satellite map, 44 m window, 5x real time, 8.2 MB).
-  - Sean 7:24 PM: "Yes, build them". Built by 7:48 PM: 8 functions with test scripts (all pass), in `Functions/Maps/` and `Functions/ControllersDriver/`; demo `DemoScripts/script_demo_VD_osmRouteDrive.m`; doc `Documents/Documentation_VDClass_OSMRouteDrive.md`. The images were redrawn with the library functions. The library run takes 59.2 s to a full stop (the prototype's 57.7 s was to within 3 m of the end). Found by the tests: the prototype's smoothing pulled each end of the path in by 1.7 m; fixed.
+  - Sean 7:24 PM: "Yes, build them". Built by 7:48 PM: 8 functions with test scripts (all pass), in `Functions/Maps/` and `Functions/ControllersDriver/`; demo `DemoScripts/script_demo_VD_osmRouteDrive.m`; doc `Documents/Documentation_VDClass_DemoExplanation_OSMRouteDrive.md` (its name since 2026-12-12). The images were redrawn with the library functions. The library run takes 59.2 s to a full stop (the prototype's 57.7 s was to within 3 m of the end). Found by the tests: the prototype's smoothing pulled each end of the path in by 1.7 m; fixed.
   - `fcn_VD_planSpeedFrictionLimited` overlaps the older `fcn_VD_computeSpeedProfile` (A. Batchu, after Gao). A test shows they agree within 0.3 m/s. Keep both, or merge them: Sean's choice.
   - Sean 2026-12-12 1:57 AM, before merging: the camera view jumps around. Fixed (B012), animation redrawn.
-  - Left: Sean's look; a place on the demo menu; the export to the OSM repo (D129).
-
-  Left: library functions with tests (read the file, find a place, road graph, route, reference path), a design doc, then a car driving it · E 3–4 h
+  - Sean 2026-12-12 2:22 AM, before merging: should `fcn_VD_plotDriveOnMap` live in PlotRoad (Q145), and should the doc be a `_DemoExplanation_` one, with the demo on the menu (Q146)? Answered: merge now, move after (D131, W097); on the menu for new users, doc renamed and reworked (D132). Done 2:30 AM: menu item 7, test 20018 (the demo takes 9 s hidden).
+  - Left: merge MRG004 (Sean); the export to the OSM repo (D129). Possible later: the demo's four figures told on one, as L010 asks of menu demos.
+- [ ] W097 (Blocked: on PlotRoad, REQ_VDClass_W097, sent 2026-12-12 2:30 AM) Move the general map drawing of `fcn_VD_plotDriveOnMap` to PlotRoad (D131). After PlotRoad's release: take that release here, and make the VDClass function a short one that looks up the vehicle's numbers and calls PlotRoad's; same name and inputs, same tests (BUG case 90001 too) · E 1–2 h
 - [ ] W092 (Sean heavy) THINK: the load-sensitive tire for Sean's next task (D126, Q136 C): load-proportional Cα, relaxation length, error budget about 10 %, what "friction" means in the docs; paused 2026-12-09 5:06 PM · E 30–60 min with Sean
 - [ ] W076 (Sean light) Tire-model comparison menu demo, after "Tires" (D117); plan in `Documentation_VDClass_DemoExplanation_TireCurves.md`; the saturated linear tire (W083) joins it · E 1–2 h
 - [ ] W086 (Sean light) Magic Formula load stages made physically right (B010, B011): one tire both directions, Mz from Fy × trail · E 3–4 h; after W076 (D118)
