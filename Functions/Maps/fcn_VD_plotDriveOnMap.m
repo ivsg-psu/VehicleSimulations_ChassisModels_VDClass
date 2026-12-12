@@ -75,7 +75,9 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 %      VehicleParameters: the standard parameter structure, needed by the
 %      follow view (a, b, track width and tire radius set the drawing).
 %
-%      WindowSize: the follow view's window, m on each side. Default 44.
+%      WindowSize: the follow view's window, m from west to east. Default
+%      44. The picture is taller than wide, so it shows more from south to
+%      north (about 61 m for 44).
 %
 %      FrameStep: s between frames. Default: 50 frames over the drive for
 %      the speed view, 0.5 s for the follow view.
@@ -144,6 +146,13 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 %   %   (Sean, 2026-12-11 2:19 PM: color by speed, and a camera that
 %   %   follows the vehicle on the map; 2:21 PM red to green; 2:22 PM keep
 %   %   the blue hue too).
+%
+% 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotDriveOnMap
+%   % * Bug fix (B012): in the follow view the map's width and the colorbar
+%   %   jumped from frame to frame, because MATLAB fitted them again each
+%   %   time the longitude labels changed. Their places, the tick spacing
+%   %   and the number of decimals are now fixed.
 
 % TO-DO:
 %
@@ -470,11 +479,10 @@ end % Ends fcn_INTERNAL_speedScene
 function scene = fcn_INTERNAL_followScene(figHandle, options, basemapName, speedColormap, speedRange, creditText, speedMph, driveLatLon)
 % The follow view: the camera window, the vehicle, its trail
 set(figHandle, 'Position', [0 0 520 560]);
-geoAxes = geoaxes(figHandle, 'Position', [0.2 0.1 0.62 0.8]);
+mapPosition = [0.2 0.1 0.62 0.8];
+geoAxes = geoaxes(figHandle, 'Position', mapPosition);
 geobasemap(geoAxes, basemapName);
 hold(geoAxes, 'on');
-geoAxes.LatitudeAxis.TickLabelFormat = 'dd';
-geoAxes.LongitudeAxis.TickLabelFormat = 'dd';
 if ~isempty(options.RouteLatLon)
 	geoplot(geoAxes, options.RouteLatLon(:,1), options.RouteLatLon(:,2), ':', 'Color', 'w', 'LineWidth', 1);
 end
@@ -483,11 +491,18 @@ colormap(geoAxes, speedColormap);
 clim(geoAxes, speedRange);
 colorBar = colorbar(geoAxes);
 colorBar.Label.String = 'Vehicle speed (mph)';
-scene.Body = geoplot(geoAxes, NaN, NaN, '-', 'Color', '#191919', 'LineWidth', 5);
+% The colorbar's place is set here, not left to MATLAB. Left to itself,
+% MATLAB fits the map and the colorbar together again each time the labels
+% under the map change, which is almost every frame when the camera moves:
+% the map changed width and the colorbar jumped (Sean, 2026-12-12).
+colorBar.Position = [mapPosition(1)+mapPosition(3)+0.02 mapPosition(2) 0.035 mapPosition(4)];
+geoAxes.InnerPosition = mapPosition;
+scene.Body =geoplot(geoAxes, NaN, NaN, '-', 'Color', '#191919', 'LineWidth', 5);
 scene.BodyFill = geoplot(geoAxes, NaN, NaN, '-', 'Color', '#f2a600', 'LineWidth', 3);
 scene.Wheels = geoplot(geoAxes, NaN, NaN, '-', 'Color', '#191919', 'LineWidth', 6);
-scene.Info = annotation(figHandle, 'textbox', [0.1 0.93 0.8 0.05], 'String', string(options.TitleString), 'EdgeColor', 'none', ...
-	'FontSize', 11, 'FontWeight', 'bold', 'HorizontalAlignment', 'center');
+% Lined up on the left, so the title does not slide as its numbers change
+scene.Info = annotation(figHandle, 'textbox', [mapPosition(1)-0.02 0.93 0.8 0.05], 'String', string(options.TitleString), 'EdgeColor', 'none', ...
+	'FontSize', 11, 'FontWeight', 'bold', 'HorizontalAlignment', 'left');
 annotation(figHandle, 'textbox', [0.01 0.0 0.98 0.03], 'String', creditText, 'EdgeColor', 'none', 'FontSize', 8, 'HorizontalAlignment', 'left');
 scene.TrailRows = (1:3:numel(speedMph))';
 scene.GeoAxes = geoAxes;
@@ -538,11 +553,40 @@ metersPerDegreeLongitude = 111320*cosd(referenceLLA(1));
 halfWindow = windowSize/2;
 geolimits(scene.GeoAxes, driveLatLon(row,1) + halfWindow/metersPerDegreeLatitude*[-1 1], ...
 	driveLatLon(row,2) + halfWindow/metersPerDegreeLongitude*[-1 1]);
+[latitudeLimits, longitudeLimits] = geolimits(scene.GeoAxes);
+fcn_INTERNAL_steadyTicks(scene.GeoAxes.LatitudeAxis, latitudeLimits, 5, 'SN');
+fcn_INTERNAL_steadyTicks(scene.GeoAxes.LongitudeAxis, longitudeLimits, 2.5, 'WE');
 if ~scene.FlagOwnTitle
-	set(scene.Info, 'String', sprintf('t = %.2f s    %.0f mph    steering %.1f deg', ...
-		timeHistory(row) - timeHistory(1), speedMph(row), steering(row)*180/pi));
+	% Short numbers are padded with a space as wide as a digit (character
+	% 8199), and the sign is always shown, so the words stay in place
+	padded = @(numberFormat, value) strrep(sprintf(numberFormat, value), ' ', char(8199));
+	steeringDegrees = round(steering(row)*180/pi, 1) + 0;   % + 0 turns "-0.0" into "+0.0"
+	steeringText = strrep(padded('%+5.1f', steeringDegrees), '-', char(8722));   % a minus as wide as a plus
+	set(scene.Info, 'String', ['t = ' padded('%5.2f', timeHistory(row) - timeHistory(1)) ' s    ' ...
+		padded('%3.0f', speedMph(row)) ' mph    steering ' steeringText ' deg']);
 end
 end % Ends fcn_INTERNAL_drawRow
+
+%% fcn_INTERNAL_steadyTicks
+function fcn_INTERNAL_steadyTicks(mapRuler, limits, aboutHowMany, hemispheres)
+% Tick marks at a round spacing that depends only on the size of the
+% window, every label with the same number of decimals ("77.8680" and
+% "77.8682", never "77.868"), so labels slide with the map and the axis
+% names beside them stay in place
+roughStep = diff(limits)/aboutHowMany;
+decade = 10^floor(log10(roughStep));
+roundSteps = [1 2 5 10]*decade;
+[~, nearest] = min(abs(log(roundSteps/roughStep)));
+tickStep = roundSteps(nearest);
+decimals = max(0, -floor(log10(tickStep) + 1E-6));
+tickValues = tickStep*(ceil(limits(1)/tickStep):floor(limits(2)/tickStep));
+mapRuler.TickValues = tickValues;
+tickLabels = cell(numel(tickValues),1);
+for ith_tick = 1:numel(tickValues)
+	tickLabels{ith_tick} = [num2str(abs(tickValues(ith_tick)), sprintf('%%.%df', decimals)) char(176) hemispheres(1 + (tickValues(ith_tick) >= 0))];
+end
+mapRuler.TickLabels = tickLabels;
+end % Ends fcn_INTERNAL_steadyTicks
 
 %% fcn_INTERNAL_writeFrame
 function colorMap = fcn_INTERNAL_writeFrame(figHandle, gifFile, frameNumber, frameCount, delay, lastDelay, tileWait, colorMap)
@@ -557,10 +601,14 @@ elseif tileWait > 0
 end
 frameImage = print(figHandle, '-RGBImage', '-r0');
 if frameNumber == 1
-	[indexed, colorMap] = rgb2ind(frameImage, 192, 'nodither');
+	[~, colorMap] = rgb2ind(frameImage, 192, 'nodither');
+end
+% Every frame, the first too, is matched to those colors the same way
+% (using rgb2ind's own first image made the colors shift after frame 1)
+indexed = rgb2ind(frameImage, colorMap, 'nodither');
+if frameNumber == 1
 	imwrite(indexed, colorMap, gifFile, 'gif', 'LoopCount', inf, 'DelayTime', 0.8);
 else
-	indexed = rgb2ind(frameImage, colorMap, 'nodither');
 	if frameNumber == frameCount
 		delay = lastDelay;
 	end

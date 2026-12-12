@@ -9,6 +9,11 @@
 % - In script_test_fcn_VD_plotDriveOnMap
 %   % * First write (W096). Each section makes its own inputs, so it
 %   %   passes when run alone. Run from the repo root.
+%
+% 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotDriveOnMap
+%   % * Added BUG case 90001 (B012): the follow view's map and colorbar stay
+%   %   still from frame to frame. It fails on the code before the fix.
 
 % TO-DO:
 %
@@ -142,6 +147,53 @@ assert(~any(figHandles==figNum));
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % All bug case figures start with the number 9
+
+%% BUG case: the follow view's map and colorbar jumped from frame to frame
+% Sean, 2026-12-12 1:57 AM: the colorbar and the x-axis width changed with
+% almost every redraw. MATLAB re-fitted the map beside the colorbar each
+% time the tick labels changed.
+figNum = 90001;
+titleString = sprintf('BUG case: the map and colorbar stay still in the follow view');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+times = (0:0.1:12)';
+drive = struct('Time', times, 'X', -9*times, 'Y', 11*times, 'Phi', atan2(11,-9)*ones(121,1), 'U', hypot(9,11)*ones(121,1));
+gifFile = fullfile(tempdir, 'script_test_fcn_VD_plotDriveOnMap_steady.gif');
+fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="follow", VehicleParameters=vehicleParameters, ...
+	Basemap="none", FrameStep=0.5, TileWait=0, GifFile=gifFile);
+% The frames themselves: everything right of the map (the colorbar, its
+% numbers and its label) is the same picture in every frame. Colors may
+% differ by 0.05 (of 1): a GIF has few colors, and the first frame's shades
+% come out up to 0.04 off. A colorbar that moves changes pixels by far more.
+[frames, gifColors] = imread(gifFile, 'Frames', 'all');
+barColumns = round(0.83*size(frames,2)):size(frames,2);
+barRows = round(0.08*size(frames,1)):round(0.895*size(frames,1));
+firstBar = ind2rgb(frames(barRows,barColumns,1,1), gifColors);
+pixelsChanged = zeros(size(frames,4),1);
+for ith_frame = 1:size(frames,4)
+	thisBar = ind2rgb(frames(barRows,barColumns,1,ith_frame), gifColors);
+	pixelsChanged(ith_frame) = nnz(max(abs(thisBar - firstBar), [], 3) > 0.05);
+end
+fprintf(1,'   colorbar pixels that differ from the first frame: at most %d\n', max(pixelsChanged));
+assert(size(frames,4) == 25);
+assert(all(pixelsChanged == 0));
+% The axes: the same place, and the same number of meters, at each time
+mapPositions = zeros(6,4);
+metersAcross = zeros(6,2);
+for ith_time = 1:6
+	fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="follow", VehicleParameters=vehicleParameters, ...
+		Basemap="none", TileWait=0, ShowTime=2*(ith_time-1), FigNum=figNum);
+	geoAxes = findall(findall(groot,'Type','figure','Number',figNum), 'Type', 'geoaxes');
+	mapPositions(ith_time,:) = geoAxes.InnerPosition;
+	[latitudeLimits, longitudeLimits] = geolimits(geoAxes);
+	metersAcross(ith_time,:) = [diff(latitudeLimits) diff(longitudeLimits)*cosd(40.793427)]*111320;
+end
+fprintf(1,'   map width on the page: %.4f to %.4f; meters across: %.2f to %.2f\n', ...
+	min(mapPositions(:,3)), max(mapPositions(:,3)), min(metersAcross(:,2)), max(metersAcross(:,2)));
+assert(max(max(mapPositions) - min(mapPositions)) < 1E-6);
+assert(max(max(metersAcross) - min(metersAcross)) < 0.05);
+assert(abs(metersAcross(1,2) - 44) < 0.1);   % WindowSize, east to west
 
 %% Fail conditions
 if 1==0

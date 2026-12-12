@@ -57,7 +57,7 @@ Red against green is hard to tell apart for some viewers, so the panel and the c
 
 ![The camera follows the car over the satellite map](../Images/W096_dt7dofFollowCamera_satellite.gif)
 
-The car is drawn to scale, with its front wheels turned by the steering, in a 44 m window, at 5 times real speed. The distances the body extends past the axles (0.9 m in front, 1.0 m behind) are estimates.
+The car is drawn to scale, with its front wheels turned by the steering, in a window 44 m wide and 61 m tall, at 5 times real speed. Only the map moves: the frame, the colorbar and the axis names stay in place (until 2026-12-12 they jumped from frame to frame, because MATLAB fitted the map and the colorbar together again each time the longitude labels changed; B012). The distances the body extends past the axles (0.9 m in front, 1.0 m behind) are estimates.
 
 The car can look off the road's center, because the map's line and the satellite picture do not line up exactly.
 
