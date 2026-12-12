@@ -690,3 +690,7 @@ Affects: W097.
 ## D132 · 2026-12-12 about 2:25 AM ET · Sean Brennan  ← Q146 (B)
 The map-to-drive demo (`script_demo_VD_osmRouteDrive`) is a main-menu demo, listed for new users, and its document is a demo explanation under D114. Sean, 2:22 AM: "this is for a demo item in the main menu, right? If so, shouldn't it have a _DemoExplanation_ in the name?" Q146 B: the menu and the rename before the merge, under "For new users". Claude put it last in that group (item 7), so items 1 to 6 keep their numbers.
 Affects: W096, `Documentation_VDClass_DemoExplanation_OSMRouteDrive.md`.
+
+## D133 · 2026-12-12 about 2:53 AM ET · Sean Brennan  ← Q147 (A)
+The main demo script takes every folder that belongs to another git repository off the MATLAB path, for that session only, even when no function name matches VDClass's; personal folders and MATLAB add-ons stay. Sean, 2:52 AM: "Specifically, the VD core path items are still there." Q147 A: in VDClass now, and DebugTools is asked to build it into `fcn_DebugTools_cleanPath`; VDClass's own version goes after that release.
+Affects: B013, W099, `script_demo_VD.m`.

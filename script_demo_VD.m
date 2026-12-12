@@ -656,6 +656,10 @@
 %   % * Each run now takes off the MATLAB path, for this session only, the
 %   %   % folders of other projects that could hide this repo's functions
 %   %   % (fcn_DebugTools_cleanPath), and prints each one
+%   % * Every folder of another git repository is taken off too, even with no
+%   %   % function name in common (B013, D133), until DebugTools does it
+%   % * The menu shows the result above its table, since it clears the
+%   %   % Command Window as it opens (B013)
 %   % * The list of libraries moved from this script to dependencies.json
 %   % * GetUserInputPath and PrepareSubmission: only their Functions folders
 %   %   % are put on the path, not the whole library
@@ -757,6 +761,14 @@ setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LAT','-0.0000008');
 setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LON','0.0000054');
 
 
+%% Remember the MATLAB path as it was
+% The setup below takes off the path the folders of other projects that
+% could hide this repo's functions, and prints them. The menu then clears
+% the Command Window, so the menu shows the result again, above its table
+% (see "The demo menu").
+pathBeforeSetup = strsplit(path, pathsep);
+
+
 %% START OF STANDARD INSTALLER CODE %%%%%%%%%
 % Only the two flag names below carry the repo's short name.
 
@@ -784,6 +796,22 @@ else
 end
 
 %%%% END OF STANDARD INSTALLER CODE %%%%%%%%%
+
+%% Take every other repository off the MATLAB path
+% The setup's clean-up (fcn_DebugTools_cleanPath) keeps a folder of another
+% project when none of its function names match this repo's, so VDCore's
+% folders, for example, stayed. This takes off every folder that belongs
+% to another git repository, for this session only; personal folders and
+% MATLAB add-ons stay (D133). Temporary: DebugTools was asked to do this
+% (W099); then this section and fcn_INTERNAL_findRepoRoot can go.
+for thisFolder = setdiff(strsplit(path, pathsep), {''})
+	if ~startsWith(thisFolder{1}, matlabroot)
+		repoRoot = fcn_INTERNAL_findRepoRoot(thisFolder{1});
+		if ~isempty(repoRoot) && ~strcmpi(repoRoot, pwd)
+			rmpath(thisFolder{1});
+		end
+	end
+end
 
 %% Where Simulink writes its working files (EDIT HERE)
 % Running a Simulink model makes cache files (<model>.slxc) and build
@@ -876,6 +904,34 @@ if flagShowDemoMenu
 	[demoMenu.isAllowableMenuOption] = deal(true);
 	[demoMenu.AssignmentString] = deal('VD_demo');
 
+	% Above the table: what the path clean-up did. Another repo's folders
+	% are shown as one line, by the last three parts of the repo's name. At
+	% most 8 lines are shown; every folder is in foldersTakenOff
+	pathNow = strsplit(path, pathsep);
+	foldersTakenOff = setdiff(pathBeforeSetup, [pathNow, {''}]);
+	foldersKept = pathNow(~startsWith(pathNow, {matlabroot, pwd}));
+	pathCleanUpLines = {sprintf('Path clean-up: %d folder(s) of other projects taken off the MATLAB path for this session.', numel(foldersTakenOff))};
+	if ~isempty(foldersTakenOff)
+		projectNames = foldersTakenOff;
+		for ith_folder = 1:numel(foldersTakenOff)
+			repoRoot = fcn_INTERNAL_findRepoRoot(foldersTakenOff{ith_folder});
+			if ~isempty(repoRoot) && ~strcmpi(repoRoot, pwd)
+				projectNames{ith_folder} = repoRoot;
+			end
+		end
+		[projectNames, ~, projectIndex] = unique(projectNames);
+		numFolders = accumarray(projectIndex(:), 1);
+		for ith_project = 1:min(numel(projectNames), 8)
+			shortName = regexprep(projectNames{ith_project}, '^.*[\\/]([^\\/]+[\\/][^\\/]+[\\/][^\\/]+)$', '...\\$1');
+			pathCleanUpLines{end+1} = sprintf('  - %s: %d', shortName, numFolders(ith_project)); %#ok<SAGROW>
+		end
+		if numel(projectNames) > 8
+			pathCleanUpLines{end+1} = sprintf('  - and %d more projects (see foldersTakenOff)', numel(projectNames)-8);
+		end
+	end
+	pathCleanUpLines{end+1} = sprintf('%d folder(s) outside this repo stay: in no other repo, no function names in common (see foldersKept).', numel(foldersKept));
+	demoMenu(1).MenuHeader = [pathCleanUpLines, {''}];
+
 	fcn_DebugTools_menuManageSelections(demoMenu);
 
 	% Leaving the menu: the last demo's commands again, to copy
@@ -894,6 +950,25 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_findRepoRoot
+function repoRoot = fcn_INTERNAL_findRepoRoot(folderName)
+% The root of the git repository a folder belongs to: the folder itself,
+% or the nearest one above it, that holds .git. '' if there is none.
+repoRoot = '';
+thisFolder = folderName;
+while isempty(repoRoot)
+	% (.git is a folder in a clone, and a file in a git worktree)
+	if exist(fullfile(thisFolder, '.git'), 'dir') || exist(fullfile(thisFolder, '.git'), 'file')
+		repoRoot = thisFolder;
+	end
+	parentFolder = fileparts(thisFolder);
+	if isempty(parentFolder) || strcmp(parentFolder, thisFolder)
+		return
+	end
+	thisFolder = parentFolder;
+end
+end % Ends fcn_INTERNAL_findRepoRoot
 
 %% IVSG BOOTSTRAP v1.3 (2026-12-06) BEGIN %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Copy this block verbatim from Errata_MATLAB_Templates. Do not edit it:
