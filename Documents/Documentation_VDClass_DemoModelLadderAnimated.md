@@ -1,6 +1,6 @@
 # Design: the animated model ladder demo (W070)
 
-**Status:** DESIGN, partly BUILT (the run helper and the animation engine), 2026-12-11, Claude (W071, W073). Sean reviewed the first GIF on 2026-12-11 at 1:25 PM (section 4). Next comes the maneuver and its timing (W095), then the stick figures (W072). These are medium-to-low priority, behind the high-priority items.
+**Status:** DESIGN, partly BUILT (the run helper and the animation engine), 2026-12-11, Claude (W071, W073). Sean reviewed the first GIF on 2026-12-11 at 1:25 PM (section 4). Next comes the maneuver and its timing (W095), then the stick figures (W072). Since 2026-12-12 these come first in the work queue (D139).
 
 ## Review now
 
@@ -87,7 +87,7 @@ The style of section 3 stays: stacked lanes, a uniform pan, lanes sliding up and
   - st5dof: speed changes, with wheels colored by torque;
   - dt7dof: four wheels.
 - They plug into the engine's `DrawFunctions` option, which the test already covers with a box (section 3).
-- Medium-to-low priority, behind the high-priority items.
+- First in the work queue since 2026-12-12, right after W095 (D139); the drawings are meant for all the demos, not only this one.
 
 ### 4.4 The other look settings (defaults stand)
 

@@ -716,3 +716,15 @@ Affects: W105, B014, W106, `script_demo_VD_osmRouteDrive.m`, `fcn_VD_plotDriveOn
 ## D138 · 2026-12-12, answered between 4:14 and 4:29 AM ET · Sean Brennan  ← Q150 (A), Q151 (A)
 The release after MRG004 also carries W106 (demo windows stay put) and W099 (the temporary path clean-up comes out). The 11 W096 pictures that no document shows (about 27 MB) are removed before the merge, which is then a "Squash and merge", so they never enter main's history. The history clean-up (W101) comes after this release.
 Affects: MRG004, W106, W099, W101, `Images/`.
+
+## D139 · 2026-12-12 5:09 AM ET · Sean Brennan  (the priorities list, item by item; changes the order set by D086, D116, D126 and D128)
+1. The map export (W096): "medium to low priority. The OSM repo has not been stood up yet, but it's probably going to come soon. Maybe in 2 weeks."
+2. The tire discussion (W092) "really concerns coming up with more of a truth model. That all the other models are held up against. The tire models we have now are adequate for teaching, but for good research work, we want to follow up and do this well." "For now, 1.2 should be a low-medium priority also because it's something that Sean plans to do over the Next several weeks."
+3. W076, W086, W085, W089, W078, W079 and W084 depend on W092 and move with it. Claude moved W077 and W088 too, since they belong to the same tire work.
+4. The demo polish (W093) is "more of a high medium than really high priority". The animated ladder and its stick figures (W095, W072, W070) are "higher priority than item 1.10 [W093], just because it feeds into item 1.10 very well."
+5. W066, W069 and W010 stay medium: "not urgent, but not unimportant either."
+6. W056 is closed, "because that's now done in VD Core."
+7. W031, W074 and W075 "require more context for Sean to assess".
+
+Not discussed, placed by Claude: W052 and the short follow-ups that wait on other repos (W100, W102, W103, W104, W097) went from High to Medium.
+Affects: the Priorities list in `work_queue.md`.
