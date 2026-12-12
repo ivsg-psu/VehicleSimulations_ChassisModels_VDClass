@@ -1,4 +1,4 @@
-# Work queue: VDClass   (updated 2026-12-11 03:49)
+# Work queue: VDClass   (updated 2026-12-11 19:48)
 Next IDs: Q145 · S001 · W097 · D131 · T001 · B012 · L023 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
@@ -14,6 +14,9 @@ Next IDs: Q145 · S001 · W097 · D131 · T001 · B012 · L023 · R001
   - the softest setting (10 m, 0.02) spun out;
   - `Images/W096_dt7dofFastestRoute.gif`.
   - Sean 2:19–2:22 PM asked for the drive colored by speed, red (slow) to green (fast), keeping the one-hue version too, and for a camera that follows the car. Done 2:30 PM with `claudeRun_osm_driveViews.m`: `Images/W096_dt7dofSpeedColored_redgreen.gif`, `_blue.gif` (on the dark street map), and `W096_dt7dofFollowCamera_satellite.gif` (car to scale with steered wheels on PlotRoad's satellite map, 44 m window, 5x real time, 8.2 MB).
+  - Sean 7:24 PM: "Yes, build them". Built by 7:48 PM: 8 functions with test scripts (all pass), in `Functions/Maps/` and `Functions/ControllersDriver/`; demo `DemoScripts/script_demo_VD_osmRouteDrive.m`; doc `Documents/Documentation_VDClass_OSMRouteDrive.md`. The images were redrawn with the library functions. The library run takes 59.2 s to a full stop (the prototype's 57.7 s was to within 3 m of the end). Found by the tests: the prototype's smoothing pulled each end of the path in by 1.7 m; fixed.
+  - `fcn_VD_planSpeedFrictionLimited` overlaps the older `fcn_VD_computeSpeedProfile` (A. Batchu, after Gao). A test shows they agree within 0.3 m/s. Keep both, or merge them: Sean's choice.
+  - Left: Sean's look; a place on the demo menu; the export to the OSM repo (D129).
 
   Left: library functions with tests (read the file, find a place, road graph, route, reference path), a design doc, then a car driving it · E 3–4 h
 - [ ] W092 (Sean heavy) THINK: the load-sensitive tire for Sean's next task (D126, Q136 C): load-proportional Cα, relaxation length, error budget about 10 %, what "friction" means in the docs; paused 2026-12-09 5:06 PM · E 30–60 min with Sean

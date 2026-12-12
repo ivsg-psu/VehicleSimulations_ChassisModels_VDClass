@@ -635,6 +635,23 @@
 %   % body pitch and roll from the forward and sideways accelerations, in
 %   % degrees per g (quasi-static), taken from AnimateCar3D so other repos
 %   % use VDClass for it
+%
+% 2026_12_11c by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Routes from OpenStreetMap (W096, D129, D130), new folder Functions/Maps:
+%   % * fcn_VD_osmRead, fcn_VD_osmFindPlace, fcn_VD_osmRoadGraph,
+%   %   % fcn_VD_osmRoute, fcn_VD_osmRouteToPath: from a map file and two
+%   %   % place names to a reference path [X Y] with speed limits
+%   % * fcn_VD_plotDriveOnMap: a drive on a map, colored by speed, or with
+%   %   % a camera that follows the car
+% - In Functions/ControllersDriver:
+%   % * fcn_VD_planSpeedFrictionLimited: the fastest speed along a path that
+%   %   % the tires and the engine allow
+%   % * fcn_VD_controllerDriverSpeedPlan: follows that plan (TorqueController)
+% - New demo script_demo_VD_osmRouteDrive (not on the menu yet) and data,
+%   % Data/OSM_PennStateUniversityPark (ODbL)
+%
+% TO-DO:
+%
 % 2026_11_12 by Sean Brennan, sbrennan@psu.edu
 % - Need to rename the kinematic bicycle functions and folder 
 %   % * Should be st2kinematic, not KinematicBicycle
