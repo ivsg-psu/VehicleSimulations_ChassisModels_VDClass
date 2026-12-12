@@ -1,0 +1,295 @@
+% script_test_fcn_VD_plotDriveOnMap.m
+% tests fcn_VD_plotDriveOnMap: a drive on a map, colored by speed, or with
+% a camera that follows the vehicle (W096). The map tiles come over the
+% internet; without it the drawing still works, on a blank background.
+
+% REVISION HISTORY:
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotDriveOnMap
+%   % * First write (W096). Each section makes its own inputs, so it
+%   %   passes when run alone. Run from the repo root.
+%
+% 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotDriveOnMap
+%   % * Added BUG case 90001 (B012): the follow view's map and colorbar stay
+%   %   still from frame to frame. It fails on the code before the fix.
+%   % * Added DEMO case 10003 (View "all", played live), TEST case 20002
+%   %   (distance labels, names, color schemes) (W105), and BUG case 90002:
+%   %   an open figure keeps its place when drawn again (B014). 90002 fails
+%   %   on the code before the fix.
+
+% TO-DO:
+%
+% 2026_12_11 by Sean Brennan, sbrennan@psu.edu
+% - (none)
+
+%% Set up the workspace
+close all
+
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+close all;
+fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
+
+%% DEMO case: the speed view of a short drive
+figNum = 10001;
+titleString = sprintf('DEMO case: a 10 s drive north from the Reber Building, colored by speed');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+times = (0:0.05:10)';
+drive = struct('Time', times, 'X', 2*times, 'Y', 3*times.^2/2 + 5*times, 'Phi', atan2(3*times+5, 2), 'U', hypot(2, 3*times+5));
+plotInfo = fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="speed", ...
+	Places=struct('Name', "Reber Building", 'LatLon', [40.793427 -77.864420]), FigNum=figNum);
+assert(isequal(size(plotInfo.DriveLatLon), [numel(times) 2]));
+assert(max(abs(plotInfo.DriveLatLon(1,:) - [40.793427 -77.864420])) < 1E-9);
+assert(plotInfo.DriveLatLon(end,1) > plotInfo.DriveLatLon(1,1));   % it drove north
+assert(isempty(plotInfo.DriveStation) && plotInfo.FrameCount == 0);
+
+% Make sure plot opened up
+assert(isequal(get(gcf,'Number'),figNum));
+
+%% DEMO case: the follow view, the car drawn to scale
+figNum = 10002;
+titleString = sprintf('DEMO case: the follow view of the same drive');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+times = (0:0.05:10)';
+drive = struct('Time', times, 'X', 2*times, 'Y', 3*times.^2/2 + 5*times, 'Phi', atan2(3*times+5, 2), 'U', hypot(2, 3*times+5), ...
+	'SteeringAngles', 0.1*sin(times));
+fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420], View="follow", VehicleParameters=vehicleParameters, ShowTime=5, FigNum=figNum);
+assert(isequal(get(gcf,'Number'),figNum));
+
+%% DEMO case: both maps and the speed panel in one figure, played live
+figNum = 10003;
+titleString = sprintf('DEMO case: the same drive played live, three ways at once');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+times = (0:0.05:10)';
+drive = struct('Time', times, 'X', 2*times, 'Y', 3*times.^2/2 + 5*times, 'Phi', atan2(3*times+5, 2), 'U', hypot(2, 3*times+5), ...
+	'SteeringAngles', 0.1*sin(times));
+fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420], View="all", VehicleParameters=vehicleParameters, Animate=true, ...
+	WindowName="A short drive", FigNum=figNum);
+assert(isequal(get(gcf,'Number'),figNum));
+assert(strcmp(get(gcf,'Name'), 'A short drive'));
+assert(numel(findall(gcf, 'Type', 'geoaxes')) == 2 && isscalar(findall(gcf, 'Type', 'axes')));
+assert(isscalar(findall(gcf, 'Type', 'colorbar')));   % the two maps share it
+
+%% Test cases start here. These are very simple, usually trivial
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  _______ ______  _____ _______ _____
+% |__   __|  ____|/ ____|__   __/ ____|
+%    | |  | |__  | (___    | | | (___
+%    | |  |  __|  \___ \   | |  \___ \
+%    | |  | |____ ____) |  | |  ____) |
+%    |_|  |______|_____/   |_| |_____/
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
+
+%% TEST case: a GIF and a PNG of each view, drawn in hidden figures
+figNum = 20001;
+titleString = sprintf('TEST case: GIF and PNG files, no figure on the screen');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+times = (0:0.1:4)';
+station = (0:1:60)';
+speedPlan = struct('Path', [zeros(61,1) station], 'Station', station, 'Speed', 15*ones(61,1));
+drive = struct('Time', times, 'X', zeros(41,1), 'Y', 14*times, 'Phi', pi/2*ones(41,1), 'U', 14*ones(41,1), 'SteeringAngles', zeros(41,1));
+figuresBefore = findall(groot, 'Type', 'figure');
+gifFile = fullfile(tempdir, 'script_test_fcn_VD_plotDriveOnMap_speed.gif');
+pngFile = fullfile(tempdir, 'script_test_fcn_VD_plotDriveOnMap_speed.png');
+speedInfo = fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="speed", ColorScheme="blue", SpeedPlan=speedPlan, ...
+	SpeedLimits=15*0.44704, FrameStep=1, GifFile=gifFile, PngFile=pngFile);
+assert(isequal(speedInfo.FrameTimes, [0;1;2;3;4]));
+gifInfo = imfinfo(gifFile);
+assert(numel(gifInfo) == 5);
+assert(isfile(pngFile));
+assert(max(abs(speedInfo.DriveStation - 14*times)) <= 0.5 + 1E-9);   % distance along the plan, to its 1 m points
+assert(all(diff(speedInfo.DriveStation) >= 0));
+gifFile = fullfile(tempdir, 'script_test_fcn_VD_plotDriveOnMap_follow.gif');
+followInfo = fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="follow", VehicleParameters=vehicleParameters, ...
+	FrameStep=2, TileWait=0, GifFile=gifFile);
+assert(followInfo.FrameCount == 3 && numel(imfinfo(gifFile)) == 3);
+assert(isequal(numel(findall(groot, 'Type', 'figure')), numel(figuresBefore)));   % its own figures are closed again
+
+%% TEST case: distance labels on the route match the panel's marks; two color schemes
+figNum = 20002;
+titleString = sprintf('TEST case: distance labels, and the last color scheme stays');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+times = (0:0.1:40)';
+station = (0:1:600)';
+speedPlan = struct('Path', [zeros(601,1) station], 'Station', station, 'Speed', 15*ones(601,1));
+drive = struct('Time', times, 'X', zeros(401,1), 'Y', 14*times, 'Phi', pi/2*ones(401,1), 'U', 14*ones(401,1), 'SteeringAngles', zeros(401,1));
+fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="all", VehicleParameters=vehicleParameters, SpeedPlan=speedPlan, ...
+	Basemap="none", Animate=true, ColorScheme=["redgreen" "blue"], FigNum=figNum);
+fig = findall(groot, 'Type', 'figure', 'Number', figNum);
+labelHandles = findall(fig, 'Tag', 'stationLabel');
+labels = strtrim(string(get(labelHandles, 'String')));
+assert(isequal(sort(double(erase(labels, " m"))), (0:100:600)'));   % 600 m gives a label every 100 m
+speedAxes = findall(fig, 'Type', 'axes');
+assert(isequal(speedAxes.XTick, 0:100:600));
+% The label of 300 m is 300 m north of the start
+label300 = labelHandles(labels == "300 m");
+assert(abs((label300.Position(1) - 40.793427)*111050 - 300) < 1.5);
+% Blue was played last, in every map and panel
+allAxes = [findall(fig, 'Type', 'geoaxes'); speedAxes];
+for ith_axes = 1:numel(allAxes)
+	colorsHere = colormap(allAxes(ith_axes));
+	assert(all(colorsHere(:,3) >= colorsHere(:,1)));
+end
+% The still left at the end shows the end of the drive
+assert(abs(max(get(findall(speedAxes, 'Type', 'scatter'), 'XData')) - 560) <= 1);
+% No labels when none are asked for
+fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="speed", SpeedPlan=speedPlan, StationStep=0, Basemap="none", FigNum=figNum);
+assert(isempty(findall(fig, 'Tag', 'stationLabel')));
+
+%% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+close all;
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+
+%% Basic fast mode - NO FIGURE
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, empty FigNum and FigNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+times = (0:0.1:1)';
+drive = struct('Time', times, 'X', times, 'Y', times, 'Phi', pi/4*ones(11,1), 'U', sqrt(2)*ones(11,1));
+slowInfo = fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], FigNum=[]);
+fastInfo = fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], FigNum=-1);
+assert(isequal(slowInfo.DriveLatLon, fastInfo.DriveLatLon));
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% BUG cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ____  _    _  _____
+% |  _ \| |  | |/ ____|
+% | |_) | |  | | |  __    ___ __ _ ___  ___  ___
+% |  _ <| |  | | | |_ |  / __/ _` / __|/ _ \/ __|
+% | |_) | |__| | |__| | | (_| (_| \__ \  __/\__ \
+% |____/ \____/ \_____|  \___\__,_|___/\___||___/
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% All bug case figures start with the number 9
+
+%% BUG case: the follow view's map and colorbar jumped from frame to frame
+% Sean, 2026-12-12 1:57 AM: the colorbar and the x-axis width changed with
+% almost every redraw. MATLAB re-fitted the map beside the colorbar each
+% time the tick labels changed.
+figNum = 90001;
+titleString = sprintf('BUG case: the map and colorbar stay still in the follow view');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+times = (0:0.1:12)';
+drive = struct('Time', times, 'X', -9*times, 'Y', 11*times, 'Phi', atan2(11,-9)*ones(121,1), 'U', hypot(9,11)*ones(121,1));
+gifFile = fullfile(tempdir, 'script_test_fcn_VD_plotDriveOnMap_steady.gif');
+fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="follow", VehicleParameters=vehicleParameters, ...
+	Basemap="none", FrameStep=0.5, TileWait=0, GifFile=gifFile);
+% The frames themselves: everything right of the map (the colorbar, its
+% numbers and its label) is the same picture in every frame. Colors may
+% differ by 0.05 (of 1): a GIF has few colors, and the first frame's shades
+% come out up to 0.04 off. A colorbar that moves changes pixels by far more.
+[frames, gifColors] = imread(gifFile, 'Frames', 'all');
+barColumns = round(0.83*size(frames,2)):size(frames,2);
+barRows = round(0.08*size(frames,1)):round(0.895*size(frames,1));
+firstBar = ind2rgb(frames(barRows,barColumns,1,1), gifColors);
+pixelsChanged = zeros(size(frames,4),1);
+for ith_frame = 1:size(frames,4)
+	thisBar = ind2rgb(frames(barRows,barColumns,1,ith_frame), gifColors);
+	pixelsChanged(ith_frame) = nnz(max(abs(thisBar - firstBar), [], 3) > 0.05);
+end
+fprintf(1,'   colorbar pixels that differ from the first frame: at most %d\n', max(pixelsChanged));
+assert(size(frames,4) == 25);
+assert(all(pixelsChanged == 0));
+% The axes: the same place, and the same number of meters, at each time
+mapPositions = zeros(6,4);
+metersAcross = zeros(6,2);
+for ith_time = 1:6
+	fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="follow", VehicleParameters=vehicleParameters, ...
+		Basemap="none", TileWait=0, ShowTime=2*(ith_time-1), FigNum=figNum);
+	geoAxes = findall(findall(groot,'Type','figure','Number',figNum), 'Type', 'geoaxes');
+	mapPositions(ith_time,:) = geoAxes.InnerPosition;
+	[latitudeLimits, longitudeLimits] = geolimits(geoAxes);
+	metersAcross(ith_time,:) = [diff(latitudeLimits) diff(longitudeLimits)*cosd(40.793427)]*111320;
+end
+fprintf(1,'   map width on the page: %.4f to %.4f; meters across: %.2f to %.2f\n', ...
+	min(mapPositions(:,3)), max(mapPositions(:,3)), min(metersAcross(:,2)), max(metersAcross(:,2)));
+assert(max(max(mapPositions) - min(mapPositions)) < 1E-6);
+assert(max(max(metersAcross) - min(metersAcross)) < 0.05);
+assert(abs(metersAcross(1,2) - 44) < 0.1);   % WindowSize, east to west
+
+%% BUG case: a figure that was already open moved when drawn again
+% Sean, 2026-12-12 3:38 AM: "if the demo is rerun and the figures are
+% already open, they move around all over the place". The size and place
+% were set at every call, not only for a new figure.
+figNum = 90002;
+titleString = sprintf('BUG case: an open figure keeps its place and size');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+times = (0:0.1:2)';
+drive = struct('Time', times, 'X', -9*times, 'Y', 11*times, 'Phi', atan2(11,-9)*ones(21,1), 'U', hypot(9,11)*ones(21,1));
+for thisView = ["speed" "follow" "all"]
+	fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View=thisView, VehicleParameters=vehicleParameters, Basemap="none", FigNum=figNum);
+	fig = findall(groot, 'Type', 'figure', 'Number', figNum);
+	set(fig, 'Position', [140 160 700 500]);   % the user arranges the window
+	drawnow;
+	placeBefore = get(fig, 'Position');
+	fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View=thisView, VehicleParameters=vehicleParameters, Basemap="none", FigNum=figNum);
+	drawnow;
+	assert(isequal(get(fig, 'Position'), placeBefore));
+end
+
+%% Fail conditions
+if 1==0
+	times = (0:0.1:1)';
+	drive = struct('Time', times, 'X', times, 'Y', times, 'Phi', times, 'U', times);
+
+	%% The follow view without the vehicle
+	fcn_VD_plotDriveOnMap(drive, [40.79 -77.86 0], View="follow");
+
+	%% A view that does not exist
+	fcn_VD_plotDriveOnMap(drive, [40.79 -77.86 0], View="side");
+end
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

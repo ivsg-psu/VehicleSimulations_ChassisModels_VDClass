@@ -36,6 +36,11 @@
 % - In script_test_fcn_VD_demoRunExample
 %   % * The demo scripts now live in DemoScripts/: 20001 checks each one
 %   %   is there, and 20002 reads them there
+%
+% 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * The map-to-drive demo (20018, W096); its three windows have names
+%   %   and stay where they are when it runs again (W105, B014)
 
 % TO-DO:
 %
@@ -113,7 +118,7 @@ groupOrder = double([examples.Group] == "programmers");
 assert(issorted(groupOrder));
 % The demos that exist are on the list and built
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
-		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel"]
+		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -442,6 +447,45 @@ assert(all(gentlePeaks < zoneHere.LaneMargin));
 headlineHere = evalin('base', 'headline');
 assert(startsWith(headlineHere{1}, '10. On standard tapers both drivers handle gravel; very short tapers push them out toward the shoulder edge'));
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+
+%% TEST case: from a map to a drive: the route, the plan and the drive agree
+figNum = 20018;
+titleString = sprintf('TEST case: the map-to-drive demo runs; the drive keeps to the plan and to the tires'' grip (W096)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'clear gifFolder');   % no animation files
+startTime = tic;
+fcn_VD_demoRunExample('osmRouteDrive');
+fprintf(1, '   osmRouteDrive took %.0f s\n', toc(startTime));
+routeHere = evalin('base', 'route');
+planHere = evalin('base', 'speedPlan');
+driveHere = evalin('base', 'drive');
+assert(abs(routeHere.Length - 1476) < 1);                        % Reber to the Creamery, in the saved map
+assert(strcmp(evalin('base', 'results.EndReason'), 'stopped'));  % it arrives, and stops
+assert(hypot(driveHere.X(end) - planHere.Path(end,1), driveHere.Y(end) - planHere.Path(end,2)) < 3);
+% No faster than the plan's top speed, and later than the plan, which has no controller to lag
+assert(max(driveHere.U) < max(planHere.Speed));
+assert(driveHere.Time(end) > planHere.PlanTime && driveHere.Time(end) < 1.3*planHere.PlanTime);
+% Within 1.5 m of the path everywhere (its points are 1 m apart)
+gapToPath = arrayfun(@(x, y) min(hypot(planHere.Path(:,1) - x, planHere.Path(:,2) - y)), driveHere.X, driveHere.Y);
+assert(max(gapToPath) < 1.5);
+% Three windows, each with a name; run again, they stay where the user put
+% them (B014)
+windowNumbers = [1 2 3];
+assert(isequal(sort([findall(groot, 'Type', 'figure').Number]), windowNumbers));
+placesBefore = zeros(3,4);
+for ith_window = 1:3
+	thisWindow = findall(groot, 'Type', 'figure', 'Number', windowNumbers(ith_window));
+	assert(~isempty(get(thisWindow, 'Name')) && strcmp(get(thisWindow, 'NumberTitle'), 'off'));
+	set(thisWindow, 'Position', [50*ith_window 100+20*ith_window 600+30*ith_window 400+10*ith_window]);
+	drawnow;
+	placesBefore(ith_window,:) = get(thisWindow, 'Position');
+end
+fcn_VD_demoRunExample('osmRouteDrive');
+for ith_window = 1:3
+	assert(isequal(get(findall(groot, 'Type', 'figure', 'Number', windowNumbers(ith_window)), 'Position'), placesBefore(ith_window,:)));
+end
 close all
 
 % (The other demo scripts are not run here; each is run as a whole in the

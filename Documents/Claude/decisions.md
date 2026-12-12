@@ -676,3 +676,43 @@ The animated model ladder keeps W073's style ("This is exactly the right style t
 2. Then a stick figure on each point, "illustrative of the model being used" (W072).
 
 Priority: "a medium to low priority item. And there's some high priority items ahead right now." The design file was renamed to a demo doc, `Documents/Documentation_VDClass_DemoModelLadderAnimated.md` (section 4 holds his full words).
+
+## D129 · 2026-12-11 1:37–1:39 PM ET · Sean Brennan  ← Q142 (in his words), Q143 (A)
+OpenStreetMap routing (W096) is built in VDClass and exported later: "The other repo literally ONLY downloads OSM files - it can do nothing with them yet. ... development of the routing tool is needed here, so it may make sense to work on that here and then export it when done. Also, the other repo isn't set up with an agent yet, and getting that working is quite a bit of delay." Claude downloads the campus OSM extract itself, into the repo's `Data` folder (Q143 A): "Please do (A) and save to the Data folder. Students in the class will want to reuse exactly this same data."
+
+## D130 · 2026-12-11 1:44 PM ET · Sean Brennan  ← Q144 (A)
+OpenStreetMap data under the ODbL may be downloaded and kept in the repo, although the kit's download rule allows only CC0 and "Free Standard": "Yes, ODbL OK for OSM". Conditions: a LICENSE note beside the file (source, ODbL, date), "© OpenStreetMap contributors" on every figure and GIF made from it, and L022 so the kit's license list adds ODbL for map data.
+
+## D131 · 2026-12-12 about 2:25 AM ET · Sean Brennan  ← Q145 (A)
+The general map drawing of `fcn_VD_plotDriveOnMap` moves to the PlotRoad library, after MRG004 is merged. Sean, 2:22 AM: "Seems like fcn_VD_plotDriveOnMap should live in PlotRoad." Q145 A: "Merge now, then move". VDClass keeps a short function of the same name that looks up the vehicle's numbers and calls PlotRoad's.
+Affects: W097.
+
+## D132 · 2026-12-12 about 2:25 AM ET · Sean Brennan  ← Q146 (B)
+The map-to-drive demo (`script_demo_VD_osmRouteDrive`) is a main-menu demo, listed for new users, and its document is a demo explanation under D114. Sean, 2:22 AM: "this is for a demo item in the main menu, right? If so, shouldn't it have a _DemoExplanation_ in the name?" Q146 B: the menu and the rename before the merge, under "For new users". Claude put it last in that group (item 7), so items 1 to 6 keep their numbers.
+Affects: W096, `Documentation_VDClass_DemoExplanation_OSMRouteDrive.md`.
+
+## D133 · 2026-12-12 about 2:53 AM ET · Sean Brennan  ← Q147 (A)
+The main demo script takes every folder that belongs to another git repository off the MATLAB path, for that session only, even when no function name matches VDClass's; personal folders and MATLAB add-ons stay. Sean, 2:52 AM: "Specifically, the VD core path items are still there." Q147 A: in VDClass now, and DebugTools is asked to build it into `fcn_DebugTools_cleanPath`; VDClass's own version goes after that release.
+Affects: B013, W099, `script_demo_VD.m`.
+
+## D134 · 2026-12-12 2:57 AM ET · Sean Brennan
+The path clean-up's messages are the same in every repo and come from the DebugTools call itself. Sean: "I'm trying to make all the repos give similar behavior, and so would prefer if the path cleanup messages were consistent across all the repos. And the best way to do this is to have those messages delivered from the debug tool call itself with some type of verbose flag turned on." VDClass's own menu lines are a stopgap until that release.
+Affects: W100, B013, `script_demo_VD.m`.
+
+## D135 · 2026-12-12 3:32 AM ET · Sean Brennan  ← Q148 (A)
+The main demo's history is written in full only for the release in progress. Sean, 3:28 AM: "verbose comments until release, one line summaries after, with verbose comments moved into the release notes." The full notes live in their own file, `Documents/Documentation_VDClass_ReleaseNotes.md`, newest first; the README's "Release notes" section links to it (Q148 A). Templates keeps them in the README today, so it is asked to allow this.
+Why: "one fact, one place", and the demo page is easier to read and edit.
+Affects: W101, `script_demo_VD.m`, `README.md`.
+
+## D136 · 2026-12-12 3:32 AM ET · Sean Brennan  ← Q149 (A)
+The same rule is asked of every repo, in three places: DebugTools (the release check warns), Templates (a release checklist and a step for older repos), and the kit (Claude's release steps, as a must).
+Affects: W102, W103, W104.
+
+## D137 · 2026-12-12 3:38 AM ET · Sean Brennan
+Running a demo again never moves, resizes or undocks a window that is already open, and every window has a name that says what it shows. Sean: "the user can decide this and do this. But we don't want to rearrange the windows each time it's called"; plain figure names "1, 2, 3, 4" are "confusing because they are too plain". For the map-to-drive demo: the whole-route map, the camera view and the speed panel live in one window and are played live together, in red to green and in blue to white, with very light distance labels on the route.
+Chosen by Claude, open to change: one window plays both color schemes, one after the other (blue stays at the end); 3 times real time; a new window follows MATLAB's docking default.
+Affects: W105, B014, W106, `script_demo_VD_osmRouteDrive.m`, `fcn_VD_plotDriveOnMap.m`.
+
+## D138 · 2026-12-12, answered between 4:14 and 4:29 AM ET · Sean Brennan  ← Q150 (A), Q151 (A)
+The release after MRG004 also carries W106 (demo windows stay put) and W099 (the temporary path clean-up comes out). The 11 W096 pictures that no document shows (about 27 MB) are removed before the merge, which is then a "Squash and merge", so they never enter main's history. The history clean-up (W101) comes after this release.
+Affects: MRG004, W106, W099, W101, `Images/`.

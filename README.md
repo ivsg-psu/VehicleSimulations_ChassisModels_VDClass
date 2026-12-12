@@ -402,7 +402,9 @@ The following are the top level directories within the repository:
 
 * [VehicleSimulations_VehiclePlotting_PlotTire](https://github.com/ivsg-psu/VehicleSimulations_VehiclePlotting_PlotTire) - plotting of tires and tire forces.
 
-    The demo script_demo_VD installs each of these into the "Utilities" folder under the root folder. The list itself is in the demo's "Settings for this repo (EDIT HERE)" section; that section is the one list of dependencies.
+    The demo script_demo_VD installs each of these into the "Utilities" folder under the root folder. The list itself is in the file dependencies.json at the repo root; that file is the one list of dependencies. (DebugTools is always installed and is not listed there.)
+
+    Each time script_demo_VD runs, it also takes off the MATLAB path every folder that belongs to another git repository, and any other folder that holds functions with the same names as this repo's or its libraries', so that this repo runs its own code. The menu shows what was taken off, above its table. Only the current MATLAB session is affected: restarting MATLAB gives back the usual path.
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
@@ -487,12 +489,24 @@ What the demo shows, step by step: each look-ahead time traces a curve as its ga
 
 ### Speed Keeping (driver controllers)
 
-In `Functions/ControllersDriver/` (D082, D083). Two ways for a driver to keep a speed, for any chassis model that has the speed as a state (st5dof, dt7dof):
+In `Functions/ControllersDriver/` (D082, D083). Ways for a driver to keep a speed, or follow a speed plan, for any chassis model that has the speed as a state (st5dof, dt7dof):
 
 * `fcn_VD_controllerDriverSpeedPlannedTorque` - open loop. From a pilot run made with no drive torque (coasting), it gives the torque that cancels the pilot run's slowing, `-m Re dU/dt`, as a schedule `[time totalTorque]` for the next run's inputs. Workflow 3a and 3b hold 25 m/s this way, to within 0.2 m/s.
 * `fcn_VD_controllerDriverSpeedProportional` - feedback, once per time step: torque = gain x (target speed - U), limited by what the vehicle can do. `fcn_VD_controllerDriverSpeedProportional("defaults", vehicleParameters)` takes everything from the vehicle: the gain from a time constant (default 2 s), the drive limit from the engine's peak power at the present speed, the brake limit from a deceleration (default 1 g, an estimate). A P controller alone leaves a small steady error wherever a steady torque is needed (against drag, for example).
+* `fcn_VD_planSpeedFrictionLimited` - the fastest speed along a path that the tires' friction circle and the engine's power allow, with optional speed limits (*new*; the inputs may still change).
+* `fcn_VD_controllerDriverSpeedPlan` - feedback that follows such a plan: it looks a second ahead, and brakes before a curve (*new*).
 
 `fcn_VD_dt7dofRK4` and `fcn_VD_st5dofRK4` call a feedback speed controller through their `TorqueController` option; the model splits its total torque between the wheels as it does any total torque. The older `fcn_VD_dt7dofVelocityController` (fixed 200/400 N-m limits per rear wheel, set low on purpose for an earlier icy-highway project) is kept for its own test.
+
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
+
+***
+
+### Routes from a Map (OpenStreetMap)
+
+*New; the inputs may still change.* The functions in `Functions/Maps/` read an OpenStreetMap file, find the shortest road route between two named places, and turn it into a reference path with its speed limits. A drive along it can then be shown on a street or satellite map. `DemoScripts/script_demo_VD_osmRouteDrive.m` does all of this for the Penn State campus, from the Reber Building to the Berkey Creamery (menu option 7). What it shows and how it works: `Documents/Documentation_VDClass_DemoExplanation_OSMRouteDrive.md`.
+
+Map data © OpenStreetMap contributors, under the Open Database License (`Data/OSM_PennStateUniversityPark/LICENSE.txt`).
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 

@@ -16,6 +16,10 @@
 % - In script_demo_VD_lastChance
 %   % * First write: moved out of the demo list in fcn_VD_demoRunExample,
 %   %   so every menu option calls a script (Sean, 2026-12-05 23:45)
+%
+% 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_lastChance
+%   % * The window has a name (fcn_VD_demoFigure, W106, D137)
 
 % TO-DO:
 %
@@ -57,7 +61,7 @@ for ith_surface = 1:numel(surfaces)
 end
 
 %% The plot: dashed braking only, dotted steering only, thick either
-figLastChance = figure(1); clf(figLastChance);
+figLastChance = fcn_VD_demoFigure("The last chance to avoid an obstacle");
 axesLastChance = axes(figLastChance);
 hold(axesLastChance, 'on'); grid(axesLastChance, 'on');
 surfaceColors = {[0 0.45 0.74], [0.85 0.33 0.10]};

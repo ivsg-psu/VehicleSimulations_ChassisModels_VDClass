@@ -65,18 +65,19 @@ Keys are numbers, not the letters above: the menu function matches keys without 
 | 4 | new users | `trackOneSetting` (Workflow 3a): `script_demo_VD_trackOneSetting` | about 30 s |
 | 5 | new users | `tuneLookAhead` (Workflow 3b): `script_demo_VD_tuneLookAhead` | about 1 min |
 | 6 | new users | `rk4VsSimulink` (A): `script_demo_VD_rk4VsSimulink` (needs Simulink) | about 20 s |
-| 7 | programmers | `vehicleParameters`: `script_demo_VD_vehicleParameters` (menu on a temporary copy) | waits for your answers |
-| 8 | programmers | `maneuvers`: `script_demo_VD_maneuvers` | about 10 s |
-| 9 | programmers | `tires`: `script_demo_VD_tires` | about 5 s |
-| 10 | programmers | `brakeAndSwerve` (chassis variants): `script_demo_VD_brakeAndSwerve` | about 15 s |
-| 11 | programmers | `assessment`: `script_demo_VD_assessment` | about 5 s |
-| 12 | programmers | `plotting` (W051): `script_demo_VD_plotting` | about 15 s |
-| 13 | programmers | `lowFrictionPatch` (environment): `script_demo_VD_lowFrictionPatch` | about 15 s |
-| 14 | programmers | `workZoneGravel` (environment, W061): `script_demo_VD_workZoneGravel` (design: `Documentation_VDClass_DemoWorkZoneGravel.md`) | about 5 min |
-| 15 | programmers | `maneuverEnvelopes` (real-time tools): `script_demo_VD_maneuverEnvelopes` | about 10 s |
-| 16 | programmers | `lastChance` (W042, D059): `script_demo_VD_lastChance` | about 5 s |
+| 7 | new users | `osmRouteDrive` (W096, D132): `script_demo_VD_osmRouteDrive` (maps need the internet; the drive is played live, W105) | about 1 min |
+| 8 | programmers | `vehicleParameters`: `script_demo_VD_vehicleParameters` (menu on a temporary copy) | waits for your answers |
+| 9 | programmers | `maneuvers`: `script_demo_VD_maneuvers` | about 10 s |
+| 10 | programmers | `tires`: `script_demo_VD_tires` | about 5 s |
+| 11 | programmers | `brakeAndSwerve` (chassis variants): `script_demo_VD_brakeAndSwerve` | about 15 s |
+| 12 | programmers | `assessment`: `script_demo_VD_assessment` | about 5 s |
+| 13 | programmers | `plotting` (W051): `script_demo_VD_plotting` | about 15 s |
+| 14 | programmers | `lowFrictionPatch` (environment): `script_demo_VD_lowFrictionPatch` | about 15 s |
+| 15 | programmers | `workZoneGravel` (environment, W061): `script_demo_VD_workZoneGravel` (design: `Documentation_VDClass_DemoWorkZoneGravel.md`) | about 5 min |
+| 16 | programmers | `maneuverEnvelopes` (real-time tools): `script_demo_VD_maneuverEnvelopes` | about 10 s |
+| 17 | programmers | `lastChance` (W042, D059): `script_demo_VD_lastChance` | about 5 s |
 
-Every option is built (2026-12-08). The order above is the code's (`Functions/Demos/fcn_VD_demoRunExample.m`, EDIT HERE block), checked 2026-12-08 4:55 PM.
+Every option is built (2026-12-08). The order above is the code's (`Functions/Demos/fcn_VD_demoRunExample.m`, EDIT HERE block), checked 2026-12-12 2:30 AM (item 7 added, so the programmers' items moved down by one).
 | s | | start over: clear the "shown" marks | |
 | q | | quit; the last demo's lines are printed again | |
 
@@ -88,11 +89,11 @@ The "controllers c1–c4" row of section 3.2 is covered for now by option 4, whi
 
 **The model ladder (option 1), as built:** a point mass has no steering; its input is a yaw rate. So "the same steering" reaches it as the yaw rate a kinematic bicycle would have, speed x tan(steering)/wheelbase. With that, rungs 1 and 2 are the same model (their paths differ by 6E-17 m), which the demo says out loud: the kinematic bicycle is the point mass plus one rule. The third rung, st2dof, differs: on the 3 deg single sine at 20 m/s its yaw rate peaks 0.08 s later and at 71 % of the kinematic one, and it ends 3.17 m to the side; at 5 m/s the gap is 0.02 m.
 
-**Maneuvers (option 8), as built:** one figure, two halves. Top: the three standard reference paths (`laneChange`, `intersectionCorner`, `intersectionCornerEased`), for a driver to follow (closed loop). Bottom: the five standard steering test cases (`zero`, `constant`, `singleSine`, `repeatedSine`, `PRBS`, at 3 deg), given in advance (open loop). Each line's legend is the call that makes it; the story strip says where each kind goes (Workflow 2 and Workflow 1) and that each function's last output lists its names, so code can loop over all of them.
+**Maneuvers (option 9), as built:** one figure, two halves. Top: the three standard reference paths (`laneChange`, `intersectionCorner`, `intersectionCornerEased`), for a driver to follow (closed loop). Bottom: the five standard steering test cases (`zero`, `constant`, `singleSine`, `repeatedSine`, `PRBS`, at 3 deg), given in advance (open loop). Each line's legend is the call that makes it; the story strip says where each kind goes (Workflow 2 and Workflow 1) and that each function's last output lists its names, so code can loop over all of them.
 
-**Tires (option 9), as built 2026-12-06:** the Prius front axle (8.2 kN per wheel), linear and brush tire on the same slip angles (±20 deg) at friction 1.0 and 0.5. The linear tire is the brush tire's slope at zero (83 kN/rad per axle); the brush tire flattens at mu x load (8.2 kN dry from 16.4 deg, 4.1 kN wet from 8.4 deg); the linear model stays within 10 % below 1.8 deg. Money plot: braking at 4 deg of slip angle, the tire keeps 41 % of its lateral force (the friction circle). The library prints a deprecation warning from `fcn_VD_checkInputsToFunctions` (W007), not from the demo.
+**Tires (option 10), as built 2026-12-06:** the Prius front axle (8.2 kN per wheel), linear and brush tire on the same slip angles (±20 deg) at friction 1.0 and 0.5. The linear tire is the brush tire's slope at zero (83 kN/rad per axle); the brush tire flattens at mu x load (8.2 kN dry from 16.4 deg, 4.1 kN wet from 8.4 deg); the linear model stays within 10 % below 1.8 deg. Money plot: braking at 4 deg of slip angle, the tire keeps 41 % of its lateral force (the friction circle). The library prints a deprecation warning from `fcn_VD_checkInputsToFunctions` (W007), not from the demo.
 
-**Assessment (option 11), as built 2026-12-06:** the Workflow-2 run (lookAheadP on the lane change at 20 m/s) graded by six tests: within 1 m; a strict 0.25 m (fails at 3.9 s); settled to 5 cm in the last 2 s; arrival time within 0.1 s; steering at most 30 deg and 30 deg/s. Each test is first run alone (`fcn_VD_errorAssessment`, `fcn_VD_inputAssessment`), then all at once (`fcn_VD_driverAssessment`). Money plot: each test's worst value as a fraction of its limit, green pass, red fail; overall FAIL (the strict test is at 124 % of its limit), on purpose, so the failure display is seen.
+**Assessment (option 12), as built 2026-12-06:** the Workflow-2 run (lookAheadP on the lane change at 20 m/s) graded by six tests: within 1 m; a strict 0.25 m (fails at 3.9 s); settled to 5 cm in the last 2 s; arrival time within 0.1 s; steering at most 30 deg and 30 deg/s. Each test is first run alone (`fcn_VD_errorAssessment`, `fcn_VD_inputAssessment`), then all at once (`fcn_VD_driverAssessment`). Money plot: each test's worst value as a fraction of its limit, green pass, red fail; overall FAIL (the strict test is at 124 % of its limit), on purpose, so the failure display is seen.
 
 **Plotting (option 15), not built:** the older `fcn_VD_plot*` functions draw into whatever axes are current, and the newer ones clear the whole figure, so neither can fill one tile of a story figure. Each needs an `AxesHandle` option (a both-form change, KIT-D031) first: W051.
 
