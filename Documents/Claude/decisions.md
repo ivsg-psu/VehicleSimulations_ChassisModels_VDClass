@@ -728,3 +728,10 @@ Affects: MRG004, W106, W099, W101, `Images/`.
 
 Not discussed, placed by Claude: W052 and the short follow-ups that wait on other repos (W100, W102, W103, W104, W097) went from High to Medium.
 Affects: the Priorities list in `work_queue.md`.
+
+## D140 · 2026-12-12, answered between 5:11 and 5:14 AM ET · Sean Brennan  ← Q152 (A), Q153 (A), Q154 (A)
+1. Q152 A: W031 is closed; any check of the homework's error limit (D024) belongs in VDCore.
+2. Q153 A: W074's THINK is folded into W095 and W072: Sean reviews the maneuver, then the stick figures, as each is made. W070 no longer waits for W076 (replaces D109).
+3. Q154 A: the document comparing the models side by side (W075) is written right after the animated demo (W070), with its pictures.
+
+Affects: W031, W070, W072, W074, W075, W095.
