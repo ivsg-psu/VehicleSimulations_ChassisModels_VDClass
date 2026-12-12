@@ -105,7 +105,8 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 % 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_demoRunExample
 %   % * osmRouteDrive added, the last of the new users' demos
-%   %   (script_demo_VD_osmRouteDrive, W096, D132)
+%   %   (script_demo_VD_osmRouteDrive, W096, D132); later the same day its
+%   %   text and run time changed, as the drive is now played live (W105)
 
 % TO-DO:
 %
@@ -270,9 +271,10 @@ examples(end+1).Name = 'osmRouteDrive';
 examples(end).Group = "newUsers";
 examples(end).Title = 'From a map to a drive: across the Penn State campus as fast as the tires allow';
 examples(end).Description = ['OpenStreetMap data gives the road route from the Reber Building to the Berkey ' ...
-	'Creamery and its speed limits; a speed plan keeps within the tires'' grip; dt7dof drives it, shown on a street ' ...
-	'map colored by speed and on a satellite picture (W096). Four figures. The map pictures need the internet.'];
-examples(end).RunTime = 'about 15 s';
+	'Creamery and its speed limits; a speed plan keeps within the tires'' grip; dt7dof drives it. The drive is played live in ' ...
+	'one window, three ways at once: along the route, from above the car, and as speed against distance (W096, W105). ' ...
+	'The map pictures need the internet.'];
+examples(end).RunTime = 'about 1 min';
 examples(end).Script = 'script_demo_VD_osmRouteDrive';
 
 % ---- For programmers: one per group ----

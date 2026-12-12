@@ -11,11 +11,13 @@
 
 **The question the demo answers** (Sean, 2026-12-11): can a map give a vehicle a path to follow, from the Reber Building to the Berkey Creamery, and how fast could the 7-degree-of-freedom model (dt7dof) drive it?
 
-It takes about 15 s. The map pictures need the internet; without it, the route and the drive are drawn on a blank background. This is a simulation only: the posted limit is 15 mph all the way, and the speed panel shows it.
+It takes about 1 minute; most of that is the drive, played live twice at 3 times real time. The map pictures need the internet; without it, the route and the drive are drawn on a blank background. This is a simulation only: the posted limit is 15 mph all the way, and the speed panel shows it.
 
-## 2. What to notice, figure by figure
+## 2. What to notice, window by window
 
-### 2.1 Figure 1: the route
+The demo opens three windows. Put them where you like: running the demo again draws in the same windows and does not move them.
+
+### 2.1 Window "OSM route"
 
 ![The route from Reber to the Creamery over the campus roads, colored by speed limit](../Images/W096_routeSpeedLimits.png)
 
@@ -23,7 +25,7 @@ It takes about 15 s. The map pictures need the internet; without it, the route a
 2. A building's middle is not on a road, so each end moves to the nearest road point: 30 m from Reber, 31 m from the Creamery.
 3. The colors are the speed limits written in the map itself.
 
-### 2.2 Figure 2: the speed plan
+### 2.2 Window "Speed plan, limited by the tires"
 
 ![Planned speed along the route, with the cornering limit](../Images/W096_speedPlan.png)
 
@@ -34,22 +36,25 @@ It takes about 15 s. The map pictures need the internet; without it, the route a
 3. **The climbs flatten out at high speed.** There the engine's power is the limit, not the tires.
 4. The plan takes 53 s, with a top speed of 100 mph.
 
-### 2.3 Figure 3: the drive
+### 2.3 Window "Path following": the drive, three ways at once
 
-![The drive on the campus map, colored by speed](../Images/W096_dt7dofSpeedColored_redgreen.gif)
+![The drive on the whole route, under a camera that follows the car, and as speed against distance](../Images/W105_osmRouteDrive_redgreen.gif)
+
+The car moves through all three views together, first in red (slow) to green (fast), then again in blue to white. Closing the window stops it.
+
+- **Top left:** the whole route. The light labels (200 m, 400 m, ...) are distances along it, the same marks as on the bottom panel's axis.
+- **Top right:** the camera follows the car, over a satellite picture.
+- **Bottom:** the car's speed (colored) against the plan (grey), the cornering limit (dotted) and the posted limit (dashed).
+
+What to notice:
 
 1. dt7dof drives the route in 59 s, to a full stop. At the posted limit it would take 220 s.
 2. The car (colored) stays a little under the plan (grey), with a top speed of 91 mph. The speed controller looks 1 s ahead and takes the lowest planned speed it sees, so it eases off early.
 3. It stays within about 1 m of the path. Its total acceleration peaks at 7.2 m/s², just under the grip (7.4 m/s²).
+4. Under the camera, the car is drawn to scale in a view 44 m wide, with its front wheels turned by the steering. The most steering is 5.6°, 35 s into the drive.
+5. The car can look off the road's center there: the map's line and the satellite picture do not line up exactly.
 
-### 2.4 Figure 4: the camera on the car
-
-![The camera follows the car over the satellite map](../Images/W096_dt7dofFollowCamera_satellite.gif)
-
-1. The car is drawn to scale, with its front wheels turned by the steering, in a window 44 m wide. The demo shows the moment of most steering (5.6°).
-2. The car can look off the road's center: the map's line and the satellite picture do not line up exactly.
-
-The demo shows Figures 3 and 4 as still pictures. To make the two animations (about 2 minutes), name a folder before running it:
+To play it slower or faster, or in one color scheme only, change `playSpeed` and `colorSchemes` in the demo's settings. To save the two animations as GIF files too (about 2 minutes more), name a folder before running it:
 
 ```matlab
 gifFolder = tempdir;
@@ -65,12 +70,12 @@ script_demo_VD_osmRouteDrive
 3. **Why are the corners rounded?** A map route is straight pieces joined at corners, and no car can turn a corner of zero radius. Smoothing over 25 m turns them into curves; the path moves by at most 0.5 m.
 4. **Why 85 % of the grip?** A plan that uses all of it leaves nothing for the controllers' errors. Friction is 0.75, a dry road.
 5. **Why look 15 m ahead, with a gain of 0.08 rad per m?** The best of 12 settings tried. The softest one tried (10 m, 0.02) spun the car out.
-6. **Why red to green?** Sean's choice: red is slow, green is fast. Red against green is hard to tell apart for some viewers, so the speed panel and the colorbar give the numbers too, and `ColorScheme="blue"` uses one blue hue, dark to light:
+6. **Why red to green?** Sean's choice: red is slow, green is fast. Red against green is hard to tell apart for some viewers, so the speed panel and the colorbar give the numbers too, and the drive is played again in one blue hue, dark (slow) to light (fast):
 
-   ![The same drive in one blue hue](../Images/W096_dt7dofSpeedColored_blue.png)
+   ![The same drive in blue to white](../Images/W105_osmRouteDrive_blue.gif)
 
-7. **Why a second view?** On the whole route the car is a dot. The camera that follows it shows the car, its steering and the road.
-8. **Why four figures, when the other demos tell their story on one?** Two of them are maps at very different scales. Putting the story on one figure is possible later.
+7. **Why three views in one window?** On the whole route the car is a dot; the camera that follows it shows the car, its steering and the road, but not where that road is; the speed panel shows why it speeds up and slows down. Side by side, and moving together, each explains the others (Sean, 2026-12-12).
+8. **Why are the route and the speed plan in windows of their own?** They are the steps before the drive, with details that would not fit beside it: the roads and limits read from the map, and the plan's smoothed path.
 
 **Left out on purpose:** lanes (the path follows the map's line for the road); hills (the path is flat); turn restrictions, traffic lights and stop signs; load transfer in the speed plan, which uses one friction circle for the whole car (dt7dof itself has each wheel's load).
 
@@ -85,7 +90,7 @@ script_demo_VD_osmRouteDrive
 | 3. The route in meters | `fcn_VD_osmRouteToPath` | a reference path `[X Y]` (east, north), the speed limit at each point, and the origin |
 | 4. The speed plan | `fcn_VD_planSpeedFrictionLimited` | a smoothed path and the fastest speed the tires allow along it |
 | 5. Follow the plan | `fcn_VD_controllerDriverSpeedPlan` | wheel torque, once per time step, through the `TorqueController` option of `fcn_VD_dt7dofRK4` |
-| 6, 7. Show the drive | `fcn_VD_plotDriveOnMap` | the drive on a map, colored by speed, or with a camera that follows the car |
+| 6. Play the drive | `fcn_VD_plotDriveOnMap` | the drive on a map, colored by speed, with a camera that follows the car, or both in one figure; live, as a picture or as a GIF |
 
 The steps are numbered as in the demo script. The speed functions are in `Functions/ControllersDriver/`, the others in `Functions/Maps/`. Each has a test script beside it. The general part of `fcn_VD_plotDriveOnMap` is planned to move to the PlotRoad library (D131, W097); its name and use here stay the same.
 
@@ -107,6 +112,7 @@ The steps are numbered as in the demo script. The speed functions are in `Functi
 - (none open)
 
 ## Change log
+- 2026-12-12, Claude: the drive is played live, in one window with three linked views and both color schemes; windows have names and stay where they are put; distance labels on the route (W105, B014; Sean, 3:38 AM). Sections 2 and 3 rewritten to match.
 - 2026-12-12, Claude: renamed from `Documentation_VDClass_OSMRouteDrive.md` and reworked into a demo explanation (Sean, 2:22 AM: "shouldn't it have a _DemoExplanation_ in the name?"; D132).
 - 2026-12-12, Claude: the camera view no longer jumps from frame to frame (B012); animation redrawn.
 - 2026-12-11, Claude: first write (W096).

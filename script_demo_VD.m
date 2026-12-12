@@ -663,6 +663,9 @@
 %   % * The list of libraries moved from this script to dependencies.json
 %   % * GetUserInputPath and PrepareSubmission: only their Functions folders
 %   %   % are put on the path, not the whole library
+% - Demo script_demo_VD_osmRouteDrive: the drive is played live in one
+%   % window, three ways at once (W105). fcn_VD_plotDriveOnMap has the new
+%   % view "all" and Animate, and an open figure keeps its place (B014)
 %
 % TO-DO:
 %

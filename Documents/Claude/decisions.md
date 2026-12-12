@@ -707,3 +707,8 @@ Affects: W101, `script_demo_VD.m`, `README.md`.
 ## D136 · 2026-12-12 3:32 AM ET · Sean Brennan  ← Q149 (A)
 The same rule is asked of every repo, in three places: DebugTools (the release check warns), Templates (a release checklist and a step for older repos), and the kit (Claude's release steps, as a must).
 Affects: W102, W103, W104.
+
+## D137 · 2026-12-12 3:38 AM ET · Sean Brennan
+Running a demo again never moves, resizes or undocks a window that is already open, and every window has a name that says what it shows. Sean: "the user can decide this and do this. But we don't want to rearrange the windows each time it's called"; plain figure names "1, 2, 3, 4" are "confusing because they are too plain". For the map-to-drive demo: the whole-route map, the camera view and the speed panel live in one window and are played live together, in red to green and in blue to white, with very light distance labels on the route.
+Chosen by Claude, open to change: one window plays both color schemes, one after the other (blue stays at the end); 3 times real time; a new window follows MATLAB's docking default.
+Affects: W105, B014, W106, `script_demo_VD_osmRouteDrive.m`, `fcn_VD_plotDriveOnMap.m`.

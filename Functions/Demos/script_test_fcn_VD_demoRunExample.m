@@ -39,7 +39,8 @@
 %
 % 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_demoRunExample
-%   % * The map-to-drive demo (20018, W096)
+%   % * The map-to-drive demo (20018, W096); its three windows have names
+%   %   and stay where they are when it runs again (W105, B014)
 
 % TO-DO:
 %
@@ -469,7 +470,22 @@ assert(driveHere.Time(end) > planHere.PlanTime && driveHere.Time(end) < 1.3*plan
 % Within 1.5 m of the path everywhere (its points are 1 m apart)
 gapToPath = arrayfun(@(x, y) min(hypot(planHere.Path(:,1) - x, planHere.Path(:,2) - y)), driveHere.X, driveHere.Y);
 assert(max(gapToPath) < 1.5);
-assert(numel(findall(groot, 'Type', 'figure')) == 4);
+% Three windows, each with a name; run again, they stay where the user put
+% them (B014)
+windowNumbers = [1 2 3];
+assert(isequal(sort([findall(groot, 'Type', 'figure').Number]), windowNumbers));
+placesBefore = zeros(3,4);
+for ith_window = 1:3
+	thisWindow = findall(groot, 'Type', 'figure', 'Number', windowNumbers(ith_window));
+	assert(~isempty(get(thisWindow, 'Name')) && strcmp(get(thisWindow, 'NumberTitle'), 'off'));
+	set(thisWindow, 'Position', [50*ith_window 100+20*ith_window 600+30*ith_window 400+10*ith_window]);
+	drawnow;
+	placesBefore(ith_window,:) = get(thisWindow, 'Position');
+end
+fcn_VD_demoRunExample('osmRouteDrive');
+for ith_window = 1:3
+	assert(isequal(get(findall(groot, 'Type', 'figure', 'Number', windowNumbers(ith_window)), 'Position'), placesBefore(ith_window,:)));
+end
 close all
 
 % (The other demo scripts are not run here; each is run as a whole in the

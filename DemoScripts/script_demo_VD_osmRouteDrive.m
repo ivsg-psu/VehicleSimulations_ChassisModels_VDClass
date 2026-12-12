@@ -9,8 +9,13 @@
 %   3. Turn the route into a reference path in meters
 %   4. Plan the speed: the tires' friction circle and the engine's power
 %   5. Drive it: steering by look-ahead, speed by following the plan
-%   6. Show the drive on the map, colored by speed
-%   7. Show it again with a camera that follows the car
+%   6. Play the drive live, three ways at once in one window: along the
+%      whole route, under a camera that follows the car, and as speed
+%      against distance; first red (slow) to green (fast), then blue to
+%      white
+%
+% It opens three windows. Put them where you like: running the demo again
+% draws in the same windows and does not move them.
 %
 % Run script_demo_VD first (once per MATLAB session): it installs the
 % libraries this repo needs (GPSClass, PlotRoad, PlotTire) and puts the
@@ -26,6 +31,12 @@
 % - In script_demo_VD_osmRouteDrive
 %   % * First write (W096), from the scratch prototypes claudeRun_osm_route,
 %   %   claudeRun_osm_drive and claudeRun_osm_driveViews
+%
+% 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_osmRouteDrive
+%   % * The drive is now played live, in one window with three linked views,
+%   %   in both color schemes; every window has a name and stays where the
+%   %   user put it when the demo is run again (W105, B014)
 
 % TO-DO:
 %
@@ -41,9 +52,11 @@ frictionUse = 0.85;             % share of the grip the plan may use
 lookAheadDistance = 15;         % m, the best of a 12-run sweep of look-ahead and gain (W096)
 steeringGain = 0.08;            % rad of steering per m of look-ahead error
 deltaT = 0.01;                  % s
-% A folder to write the two animations to, or '' for none (the follow
-% camera waits for map pictures at each of its frames: about 2 minutes).
-% Set it before running this script to change it.
+playSpeed = 3;                  % times faster than real time (the drive takes about a minute)
+colorSchemes = ["redgreen" "blue"];   % played in this order; the last one stays on the screen
+% A folder to write the animations to as GIF files, one per color scheme,
+% or '' for none (about 2 minutes more). Set it before running this script
+% to change it.
 if ~exist('gifFolder', 'var')
 	gifFolder = '';
 end
@@ -56,6 +69,7 @@ osmData = fcn_VD_osmRead(osmFile);
 
 %% 2. The shortest drivable route, on a street map colored by speed limit
 roadNetwork = fcn_VD_osmRoadGraph(osmData);
+set(figure(1), 'Name', 'OSM route', 'NumberTitle', 'off');
 route = fcn_VD_osmRoute(osmData, roadNetwork, startLatLon, endLatLon, FigNum=1);
 fprintf(1, 'Route: %.0f m, %s\n', route.Length, route.RoadSummary);
 
@@ -64,6 +78,7 @@ fprintf(1, 'Route: %.0f m, %s\n', route.Length, route.RoadSummary);
 
 %% 4. The fastest speed plan the tires allow
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
+set(figure(2), 'Name', 'Speed plan, limited by the tires', 'NumberTitle', 'off');
 speedPlan = fcn_VD_planSpeedFrictionLimited(referencePath, vehicleParameters, ...
 	FrictionCoefficient=frictionCoefficient, FrictionUse=frictionUse, FigNum=2);
 fprintf(1, 'Plan: %.1f s, top %.0f mph\n', speedPlan.PlanTime, max(speedPlan.Speed)/metersPerSecondPerMph);
@@ -84,16 +99,16 @@ drive.SteeringAngles = inputsUsed(:,1);
 fprintf(1, 'Drive: %.1f s (%.0f s at the posted limits), top %.0f mph; the run ended: %s\n', timeHistory(end), ...
 	sum(diff(speedPlan.Station)./speedLimits(1:end-1), 'omitnan'), max(drive.U)/metersPerSecondPerMph, results.EndReason);
 
-%% 6. The drive on the map, colored by speed
-speedGif = '';
-followGif = '';
-if ~isempty(gifFolder)
-	speedGif = fullfile(gifFolder, 'osmRouteDrive_speed.gif');
-	followGif = fullfile(gifFolder, 'osmRouteDrive_follow.gif');
-end
-fcn_VD_plotDriveOnMap(drive, referenceLLA, View="speed", SpeedPlan=speedPlan, SpeedLimits=speedLimits, ...
-	RouteLatLon=route.LatLon, Places=osmData.Places([startPlace endPlace]), GifFile=speedGif, FigNum=3);
+%% 6. The drive, played live: on the route, from above the car, and against distance
+fcn_VD_plotDriveOnMap(drive, referenceLLA, View="all", Animate=true, PlaySpeed=playSpeed, ColorScheme=colorSchemes, ...
+	SpeedPlan=speedPlan, SpeedLimits=speedLimits, VehicleParameters=vehicleParameters, RouteLatLon=route.LatLon, ...
+	Places=osmData.Places([startPlace endPlace]), WindowName="Path following: dt7dof drives the route", FigNum=3);
 
-%% 7. The camera follows the car (the still: the moment of most steering)
-fcn_VD_plotDriveOnMap(drive, referenceLLA, View="follow", VehicleParameters=vehicleParameters, ...
-	RouteLatLon=route.LatLon, GifFile=followGif, FigNum=4);
+% The same animations as files, if a folder was named
+if ~isempty(gifFolder)
+	for thisScheme = colorSchemes
+		fcn_VD_plotDriveOnMap(drive, referenceLLA, View="all", ColorScheme=thisScheme, FrameStep=1, TileWait=0.2, ...
+			SpeedPlan=speedPlan, SpeedLimits=speedLimits, VehicleParameters=vehicleParameters, RouteLatLon=route.LatLon, ...
+			Places=osmData.Places([startPlace endPlace]), GifFile=fullfile(gifFolder, "osmRouteDrive_" + thisScheme + ".gif"));
+	end
+end

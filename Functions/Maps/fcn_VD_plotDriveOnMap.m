@@ -1,8 +1,8 @@
 function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 %% fcn_VD_plotDriveOnMap
 % Draws a simulated drive on a map (MATLAB geographic axes, a street or
-% satellite map behind), in one of two views, as a still picture, an
-% animated GIF, or both:
+% satellite map behind), in one of three views, as a still picture, an
+% animated GIF, or played live in the figure:
 %
 %   View = "speed"  : the whole route seen from above, the vehicle's trace
 %                     colored by its speed (red slow to green fast, or one
@@ -13,6 +13,9 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 %                     scale (body outline and four wheels, the front ones
 %                     turned by the steering) over a satellite map, with a
 %                     speed-colored trail behind it.
+%   View = "all"    : both maps side by side, and the speed panel under
+%                     them, in one figure; the vehicle moves through all
+%                     three together.
 %
 % The vehicle's X and Y (m, east and north) are turned into latitude and
 % longitude about referenceLLA, the same origin used to make its
@@ -31,7 +34,9 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 %          (SpeedLimits=...), (VehicleParameters=...), (WindowSize=...), ...
 %          (FrameStep=...), (FrameDelay=...), (TileWait=...), ...
 %          (ShowTime=...), (TitleString=...), (GifFile=...), ...
-%          (PngFile=...), (Visible=...), (FigNum=...))
+%          (PngFile=...), (Animate=...), (PlaySpeed=...), ...
+%          (StationStep=...), (WindowName=...), (Visible=...), ...
+%          (FigNum=...))
 %
 % INPUTS:
 %
@@ -46,12 +51,14 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 %
 %      (OPTIONAL INPUTS, Name=Value)
 %
-%      View: "speed" (default) or "follow" (see above).
+%      View: "speed" (default), "follow" or "all" (see above).
 %
 %      ColorScheme: "redgreen" (default; red slow, green fast) or "blue"
 %      (one hue, dark slow to light fast). Red against green is hard to
 %      tell apart for red-green colorblind viewers: the colorbar and the
-%      speed panel give the numbers too.
+%      speed panel give the numbers too. Several, such as ["redgreen"
+%      "blue"]: Animate plays the drive once in each, and the last one
+%      stays; a GIF or PNG uses the first.
 %
 %      Basemap: the map behind (geobasemap name). Default "" gives
 %      "streets-dark" for the speed view and "satellite" for the follow
@@ -64,10 +71,16 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 %      example osmData.Places([i j]) from fcn_VD_osmRead), labelled on the
 %      speed view.
 %
+%      StationStep: meters between the light distance labels along the
+%      plan's path, on the map of the whole route, and the same marks on
+%      the speed panel. Default []: a round number giving 5 to 10 labels.
+%      0: none. Needs SpeedPlan.
+%
 %      SpeedPlan: [] (default) or the structure from
 %      fcn_VD_planSpeedFrictionLimited (Path, Station, Speed): the speed
 %      panel's distance is then distance along that path, and the plan is
-%      drawn grey under the vehicle's speed.
+%      drawn grey under the vehicle's speed (and the cornering limit,
+%      dotted, if the structure has CorneringSpeed).
 %
 %      SpeedLimits: [] (default), one speed limit in m/s, or one per point
 %      of SpeedPlan; drawn dashed on the speed panel.
@@ -80,24 +93,35 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 %      north (about 61 m for 44).
 %
 %      FrameStep: s between frames. Default: 50 frames over the drive for
-%      the speed view, 0.5 s for the follow view.
+%      the speed view, 0.5 s for the follow view and "all". (Animate draws
+%      as many frames as the computer manages.)
 %
 %      FrameDelay: s each GIF frame is shown. Default 0.1 (the last frame
 %      is held 3 s).
 %
 %      TileWait: s to wait after each frame for the map tiles to arrive.
 %      Default 0 for the speed view (the map does not move), 1 for the
-%      follow view. The first frame always waits 3 s.
+%      follow view and "all". The first frame always waits 3 s.
 %
 %      ShowTime: the time of the still picture (PngFile, or the figure
 %      left open). Default: the end for the speed view; the moment of the
-%      largest steering angle for the follow view.
+%      largest steering angle for the follow view. After Animate: the end.
 %
 %      TitleString: the title. Default: made from the drive.
 %
 %      GifFile: "" (default: no GIF) or the GIF file to write.
 %
 %      PngFile: "" (default: no PNG) or a PNG file for the still picture.
+%
+%      Animate: true plays the drive in the figure FigNum, then leaves the
+%      still picture there. Closing the figure stops it. Default false.
+%
+%      PlaySpeed: how many times faster than real time Animate plays.
+%      Default 4. It is slower if the computer cannot keep up; a hidden
+%      figure plays without waiting.
+%
+%      WindowName: the name on the figure's window, in place of "Figure 3".
+%      Default "": not changed.
 %
 %      Visible: true to show the figure while drawing. Default: true when
 %      FigNum is given, unless figures are hidden by default
@@ -106,7 +130,8 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 %      FigNum: the figure to draw in; it is left open, showing the still
 %      picture. If [] (default) or -1, a hidden figure of its own is used
 %      and closed at the end (use with GifFile or PngFile). -1 also skips
-%      input checks.
+%      input checks. A figure already open keeps its place, size and
+%      docking, so windows stay where the user put them.
 %
 % OUTPUTS:
 %
@@ -153,6 +178,11 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 %   %   jumped from frame to frame, because MATLAB fitted them again each
 %   %   time the longitude labels changed. Their places, the tick spacing
 %   %   and the number of decimals are now fixed.
+%   % * View "all": the route, the camera on the car and the speed against
+%   %   distance in one figure; Animate plays it live; light distance
+%   %   labels on the route match the speed panel's marks (W105, Sean,
+%   %   2026-12-12 3:38 AM)
+%   % * An open figure keeps its place and size when drawn again (B014)
 
 % TO-DO:
 %
@@ -184,6 +214,10 @@ arguments
 	options.TitleString = ""
 	options.GifFile = ""
 	options.PngFile = ""
+	options.Animate = false
+	options.PlaySpeed = 4
+	options.StationStep = []
+	options.WindowName = ""
 	options.Visible = []
 	options.FigNum = []
 end
@@ -222,14 +256,14 @@ if flag_check_inputs
 	if ~isnumeric(referenceLLA) || ~any(numel(referenceLLA) == [2 3])
 		error('fcn_VD_plotDriveOnMap:reference', 'referenceLLA must be [latitude longitude altitude] or [latitude longitude].');
 	end
-	if ~any(view == ["speed" "follow"])
-		error('fcn_VD_plotDriveOnMap:view', 'View must be "speed" or "follow".');
+	if ~any(view == ["speed" "follow" "all"])
+		error('fcn_VD_plotDriveOnMap:view', 'View must be "speed", "follow" or "all".');
 	end
-	if ~any(lower(string(options.ColorScheme)) == ["redgreen" "blue"])
+	if ~all(ismember(lower(string(options.ColorScheme)), ["redgreen" "blue"]))
 		error('fcn_VD_plotDriveOnMap:colorScheme', 'ColorScheme must be "redgreen" or "blue".');
 	end
-	if view == "follow" && (~isstruct(options.VehicleParameters) || ~isfield(options.VehicleParameters, 'DistancesWheelbase'))
-		error('fcn_VD_plotDriveOnMap:vehicleParameters', 'The follow view needs VehicleParameters (the standard structure).');
+	if view ~= "speed" && (~isstruct(options.VehicleParameters) || ~isfield(options.VehicleParameters, 'DistancesWheelbase'))
+		error('fcn_VD_plotDriveOnMap:vehicleParameters', 'The "follow" and "all" views need VehicleParameters (the standard structure).');
 	end
 	if ~isempty(options.SpeedPlan) && (~isstruct(options.SpeedPlan) || ~all(isfield(options.SpeedPlan, {'Path','Station','Speed'})))
 		error('fcn_VD_plotDriveOnMap:speedPlan', 'SpeedPlan must be the structure from fcn_VD_planSpeedFrictionLimited (Path, Station, Speed), or [].');
@@ -256,21 +290,16 @@ if ~isempty(options.SpeedPlan)
 	driveStation = fcn_INTERNAL_stationAlong(options.SpeedPlan.Path, options.SpeedPlan.Station, [drive.X(:) drive.Y(:)]);
 end
 
-% EDIT HERE: the speed colors, slowest first (red-yellow-green after
-% ColorBrewer RdYlGn; the blue steps from the dataviz reference palette)
-if lower(string(options.ColorScheme)) == "blue"
-	rampHex = {'#1757ac','#2370cd','#338ced','#6aabf1','#9dc8f7','#cce3fd'};
-else
-	rampHex = {'#d73027','#f46d43','#fdae61','#e6c229','#a6d96a','#66bd63','#1a9850'};
-end
-rampRGB = cell2mat(cellfun(@(hex) sscanf(hex(2:end), '%2x%2x%2x')'/255, rampHex, 'UniformOutput', false)');
-speedColormap = interp1(linspace(0,1,size(rampRGB,1)), rampRGB, linspace(0,1,256));
+colorSchemes = lower(string(options.ColorScheme));
+speedColormap = fcn_INTERNAL_speedColormap(colorSchemes(1));
 speedRange = [0 max(10*ceil(max(speedMph)/10), 10)];
 creditText = 'Map data (c) OpenStreetMap contributors (ODbL). Vehicle: VDClass.';
 
-basemapName = string(options.Basemap);
-if strlength(basemapName) == 0
-	if view == "speed", basemapName = "streets-dark"; else, basemapName = "satellite"; end
+routeBasemap = string(options.Basemap);    % behind the whole route
+followBasemap = routeBasemap;               % behind the camera that follows
+if strlength(routeBasemap) == 0
+	routeBasemap = "streets-dark";
+	followBasemap = "satellite";
 end
 frameStep = options.FrameStep;
 if isempty(frameStep)
@@ -278,11 +307,11 @@ if isempty(frameStep)
 end
 tileWait = options.TileWait;
 if isempty(tileWait)
-	tileWait = double(view == "follow");
+	tileWait = double(view ~= "speed");
 end
 showTime = options.ShowTime;
 if isempty(showTime)
-	if view == "speed"
+	if view ~= "follow" || options.Animate
 		showTime = timeHistory(end);
 	else
 		[~, mostSteering] = max(abs(steering));
@@ -299,25 +328,57 @@ if isempty(flagVisible)
 	% As any new figure would be: shown, unless figures are hidden by default
 	flagVisible = ~flagOwnFigure && strcmp(get(groot, 'DefaultFigureVisible'), 'on');
 end
-figHandle = fcn_INTERNAL_figure(flagOwnFigure, options.FigNum, flagVisible);
+windowSizes = struct('speed', [660 720], 'follow', [520 560], 'all', [1240 800]);   % pixels, for a new figure
+figHandle = fcn_INTERNAL_figure(flagOwnFigure, options.FigNum, flagVisible, windowSizes.(view));
+if strlength(string(options.WindowName)) > 0
+	set(figHandle, 'Name', char(options.WindowName), 'NumberTitle', 'off');
+end
+if options.Animate && flagVisible
+	figure(figHandle);   % in front, so it can be watched; its place does not change
+end
 
 % Draw the view once, then move it to each time
-if view == "speed"
-	scene = fcn_INTERNAL_speedScene(figHandle, driveLatLon, speedMph, driveStation, options, basemapName, ...
-		speedColormap, speedRange, creditText, timeHistory);
-else
-	scene = fcn_INTERNAL_followScene(figHandle, options, basemapName, speedColormap, speedRange, creditText, speedMph, driveLatLon);
+% (layout: where the axes go, as shares of the figure; with "all" the two
+% maps share one colorbar, one time and one credit line)
+layout = struct('Route', [0.09 0.36 0.78 0.58], 'Panel', [0.09 0.08 0.78 0.2], 'Follow', [0.2 0.1 0.62 0.8], 'Shared', false);
+if view == "all"
+	layout = struct('Route', [0.075 0.43 0.39 0.5], 'Panel', [0.075 0.035 0.845 0.31], 'Follow', [0.55 0.43 0.37 0.5], 'Shared', true);
+end
+if view ~= "follow"
+	scene.Speed = fcn_INTERNAL_speedScene(figHandle, driveLatLon, speedMph, driveStation, options, routeBasemap, ...
+		speedColormap, speedRange, creditText, timeHistory, layout, referenceLLA);
 end
 vehicle = [];
-if view == "follow"
+if view ~= "speed"
+	scene.Follow = fcn_INTERNAL_followScene(figHandle, options, followBasemap, speedColormap, speedRange, creditText, speedMph, driveLatLon, layout);
 	vehicle = fcn_VD_brushModelParameters(options.VehicleParameters, Model="dt7dof", FigNum=-1);
 end
 drawRow = @(row) fcn_INTERNAL_drawRow(scene, view, row, drive, driveLatLon, speedMph, driveStation, steering, ...
 	timeHistory, vehicle, referenceLLA, options.WindowSize);
 
+% Played live: each frame is the moment the clock has reached, so a slow
+% computer drops frames instead of playing in slow motion
+if options.Animate
+	drawRow(1);
+	if flagVisible
+		drawnow; pause(2);   % the first map pictures arrive
+	end
+	for ith_scheme = 1:numel(colorSchemes)
+		fcn_INTERNAL_recolor(figHandle, fcn_INTERNAL_speedColormap(colorSchemes(ith_scheme)));
+		fcn_INTERNAL_play(figHandle, drawRow, timeHistory, options.PlaySpeed, flagVisible);
+		if ~isgraphics(figHandle)
+			break;   % the figure was closed
+		end
+		if flagVisible && ith_scheme < numel(colorSchemes)
+			pause(1.5);   % time to see the finished drive before the next colors
+		end
+	end
+end
+
 % The GIF
 frameTimes = [];
-if strlength(gifFile) > 0
+if strlength(gifFile) > 0 && isgraphics(figHandle)
+	fcn_INTERNAL_recolor(figHandle, speedColormap);
 	frameTimes = (timeHistory(1):frameStep:timeHistory(end))';
 	if frameTimes(end) < timeHistory(end)
 		frameTimes(end+1) = timeHistory(end);
@@ -332,9 +393,12 @@ end
 
 % The still picture
 showRow = interp1(timeHistory, (1:numberOfRows)', min(max(showTime, timeHistory(1)), timeHistory(end)), 'nearest');
-drawRow(showRow);
-drawnow;
-if strlength(pngFile) > 0
+if isgraphics(figHandle)
+	drawRow(showRow);
+	drawnow;
+end
+if strlength(pngFile) > 0 && isgraphics(figHandle)
+	fcn_INTERNAL_recolor(figHandle, speedColormap);
 	pause(max(tileWait, 1)); drawnow;
 	exportgraphics(figHandle, pngFile, 'Resolution', 96);
 end
@@ -367,12 +431,20 @@ end % Ends main function
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% fcn_INTERNAL_figure
-function figHandle = fcn_INTERNAL_figure(flagOwnFigure, figNum, flagVisible)
+function figHandle = fcn_INTERNAL_figure(flagOwnFigure, figNum, flagVisible, windowSize)
 % A hidden figure of its own, or the one asked for (figure(FigNum) would
-% show a hidden figure, so it is found first)
+% show a hidden figure, so it is found first). Only a new figure is given a
+% size and place, in the middle of the screen: one that is open stays where
+% the user put it, docked or not (Sean, 2026-12-12: the windows "move around
+% all over the place" when the demo is run again).
 onOff = {'off','on'};
+screenSize = get(groot, 'ScreenSize');
+if ~flagOwnFigure   % a hidden figure of its own may be any size
+	windowSize = min(windowSize, max(screenSize(3:4) - [40 120], [400 300]));
+end
+newPosition = [max(screenSize(1:2) + (screenSize(3:4) - windowSize)/2, 1) windowSize];
 if flagOwnFigure
-	figHandle = figure('Visible', 'off', 'Name', 'fcn_VD_plotDriveOnMap');
+	figHandle = figure('Visible', 'off', 'Name', 'fcn_VD_plotDriveOnMap', 'WindowStyle', 'normal', 'Position', newPosition);
 else
 	figHandle = findall(groot, 'Type', 'figure', 'Number', figNum);
 	if isempty(figHandle)
@@ -380,6 +452,9 @@ else
 		set(groot, 'DefaultFigureVisible', onOff{1+logical(flagVisible)});
 		figHandle = figure(figNum);
 		set(groot, 'DefaultFigureVisible', oldDefault);
+		if ~strcmp(get(figHandle, 'WindowStyle'), 'docked')   % docked by default: left so
+			set(figHandle, 'Position', newPosition);
+		end
 	else
 		figHandle = figHandle(1);
 		set(figHandle, 'Visible', onOff{1+logical(flagVisible)});
@@ -406,11 +481,10 @@ end % Ends fcn_INTERNAL_stationAlong
 
 %% fcn_INTERNAL_speedScene
 function scene = fcn_INTERNAL_speedScene(figHandle, driveLatLon, speedMph, driveStation, options, basemapName, ...
-	speedColormap, speedRange, creditText, timeHistory)
-% The speed view: the map above, the speed panel below
+	speedColormap, speedRange, creditText, timeHistory, layout, referenceLLA)
+% The whole route on a map, and the speed panel
 metersPerSecondPerMph = 0.44704;
-set(figHandle, 'Position', [0 0 660 720]);
-geoAxes = geoaxes(figHandle, 'Position', [0.09 0.36 0.78 0.58]);
+geoAxes = geoaxes(figHandle, 'Position', layout.Route);
 geobasemap(geoAxes, basemapName);
 hold(geoAxes, 'on');
 allLatLon = [driveLatLon; options.RouteLatLon];
@@ -425,12 +499,26 @@ end
 scene.Trace = geoscatter(geoAxes, driveLatLon(1,1), driveLatLon(1,2), 40, speedMph(1), 'filled');
 colormap(geoAxes, speedColormap);
 clim(geoAxes, speedRange);
-colorBar = colorbar(geoAxes);
-colorBar.Label.String = 'Vehicle speed (mph)';
+if ~layout.Shared
+	colorBar = colorbar(geoAxes);
+	colorBar.Label.String = 'Vehicle speed (mph)';
+end
 scene.Car = geoplot(geoAxes, driveLatLon(1,1), driveLatLon(1,2), 'o', 'MarkerSize', 13, 'MarkerFaceColor', '#f2a600', 'MarkerEdgeColor', '#191919', 'LineWidth', 2);
 labelColor = 'k';
 if contains(basemapName, ["dark" "satellite"])
 	labelColor = 'w';
+end
+% Light distance labels along the route, matched by the panel's marks
+stationMarks = fcn_INTERNAL_stationMarks(options);
+if ~isempty(stationMarks)
+	markXY = interp1(options.SpeedPlan.Station, options.SpeedPlan.Path, stationMarks(:));
+	markLLA = fcn_GPS_enu2lla([markXY zeros(size(markXY,1),1)], referenceLLA);
+	markColor = [0.45 0.45 0.45];
+	if labelColor == 'w', markColor = [0.78 0.78 0.78]; end
+	geoplot(geoAxes, markLLA(:,1), markLLA(:,2), 'o', 'MarkerSize', 4, 'MarkerFaceColor', markColor, 'MarkerEdgeColor', 'none');
+	labelled = stationMarks(:) > 0 | isempty(options.Places);   % at 0 m the start's name is the label
+	text(geoAxes, markLLA(labelled,1), markLLA(labelled,2), compose("    %g m", stationMarks(labelled)'), ...
+		'FontSize', 8, 'Color', markColor, 'VerticalAlignment', 'middle', 'Tag', 'stationLabel');
 end
 for ith_place = 1:numel(options.Places)
 	text(geoAxes, options.Places(ith_place).LatLon(1), options.Places(ith_place).LatLon(2), "     " + options.Places(ith_place).Name, ...
@@ -444,7 +532,7 @@ if strlength(titleString) == 0
 end
 title(geoAxes, titleString, 'FontSize', 10);
 
-speedAxes = axes(figHandle, 'Position', [0.09 0.08 0.78 0.2]);
+speedAxes = axes(figHandle, 'Position', layout.Panel);
 hold(speedAxes, 'on'); grid(speedAxes, 'on'); box(speedAxes, 'on');
 legendNames = {};
 if isempty(driveStation)
@@ -454,6 +542,10 @@ else
 	panelX = driveStation;
 	plot(speedAxes, options.SpeedPlan.Station, options.SpeedPlan.Speed/metersPerSecondPerMph, '-', 'Color', '#9c9c9c', 'LineWidth', 2);
 	legendNames{end+1} = 'speed plan';
+	if isfield(options.SpeedPlan, 'CorneringSpeed')
+		plot(speedAxes, options.SpeedPlan.Station, options.SpeedPlan.CorneringSpeed/metersPerSecondPerMph, ':', 'Color', '#7a7a7a', 'LineWidth', 1.5);
+		legendNames{end+1} = 'cornering limit';
+	end
 	xlabel(speedAxes, 'Distance along the route (m)');
 end
 if ~isempty(options.SpeedLimits)
@@ -466,14 +558,21 @@ if ~isempty(options.SpeedLimits)
 end
 scene.SpeedDots = scatter(speedAxes, panelX(1), speedMph(1), 12, speedMph(1), 'filled');
 legendNames{end+1} = 'vehicle speed';
+scene.PanelCar = plot(speedAxes, panelX(1), speedMph(1), 'o', 'MarkerSize', 10, 'MarkerFaceColor', '#f2a600', 'MarkerEdgeColor', '#191919', 'LineWidth', 1.5);
 scene.PanelX = panelX;
 colormap(speedAxes, speedColormap);
 clim(speedAxes, speedRange);
 xlim(speedAxes, [min(panelX) max(max(panelX), min(panelX)+1)]);
 ylim(speedAxes, [0 1.3*speedRange(2)]);   % room above the curve for the time
 ylabel(speedAxes, 'Speed (mph)');
+if ~isempty(stationMarks)
+	xticks(speedAxes, stationMarks);
+end
 legend(speedAxes, legendNames, 'Location', 'southoutside', 'Orientation', 'horizontal', 'AutoUpdate', 'off');
 scene.TimeText = text(speedAxes, 0.01, 0.9, '', 'Units', 'normalized', 'FontSize', 10, 'FontWeight', 'bold', 'Color', '#191919');
+if layout.Shared
+	set(scene.TimeText, 'Visible', 'off');   % the camera view's line shows the time
+end
 annotation(figHandle, 'textbox', [0.01 0.0 0.98 0.025], 'String', creditText, 'EdgeColor', 'none', 'FontSize', 8, 'HorizontalAlignment', 'left');
 % Every 5th row is close enough to read as a line
 scene.TraceRows = (1:5:numel(speedMph))';
@@ -481,10 +580,9 @@ scene.GeoAxes = geoAxes;
 end % Ends fcn_INTERNAL_speedScene
 
 %% fcn_INTERNAL_followScene
-function scene = fcn_INTERNAL_followScene(figHandle, options, basemapName, speedColormap, speedRange, creditText, speedMph, driveLatLon)
+function scene = fcn_INTERNAL_followScene(figHandle, options, basemapName, speedColormap, speedRange, creditText, speedMph, driveLatLon, layout)
 % The follow view: the camera window, the vehicle, its trail
-set(figHandle, 'Position', [0 0 520 560]);
-mapPosition = [0.2 0.1 0.62 0.8];
+mapPosition = layout.Follow;
 geoAxes = geoaxes(figHandle, 'Position', mapPosition);
 geobasemap(geoAxes, basemapName);
 hold(geoAxes, 'on');
@@ -500,31 +598,46 @@ colorBar.Label.String = 'Vehicle speed (mph)';
 % MATLAB fits the map and the colorbar together again each time the labels
 % under the map change, which is almost every frame when the camera moves:
 % the map changed width and the colorbar jumped (Sean, 2026-12-12).
-colorBar.Position = [mapPosition(1)+mapPosition(3)+0.02 mapPosition(2) 0.035 mapPosition(4)];
+colorBar.Position = [mapPosition(1)+mapPosition(3)+0.02 mapPosition(2) min(0.035, 0.05*mapPosition(3)) mapPosition(4)];
 geoAxes.InnerPosition = mapPosition;
 scene.Body =geoplot(geoAxes, NaN, NaN, '-', 'Color', '#191919', 'LineWidth', 5);
 scene.BodyFill = geoplot(geoAxes, NaN, NaN, '-', 'Color', '#f2a600', 'LineWidth', 3);
 scene.Wheels = geoplot(geoAxes, NaN, NaN, '-', 'Color', '#191919', 'LineWidth', 6);
 % Lined up on the left, so the title does not slide as its numbers change
-scene.Info = annotation(figHandle, 'textbox', [mapPosition(1)-0.02 0.93 0.8 0.05], 'String', string(options.TitleString), 'EdgeColor', 'none', ...
-	'FontSize', 11, 'FontWeight', 'bold', 'HorizontalAlignment', 'left');
-annotation(figHandle, 'textbox', [0.01 0.0 0.98 0.03], 'String', creditText, 'EdgeColor', 'none', 'FontSize', 8, 'HorizontalAlignment', 'left');
+scene.Info = annotation(figHandle, 'textbox', [mapPosition(1)-0.02 mapPosition(2)+mapPosition(4)+0.005 min(0.8, 1-mapPosition(1)) 0.05], 'String', string(options.TitleString), 'EdgeColor', 'none', ...
+	'FontSize', 11, 'FontWeight', 'bold', 'HorizontalAlignment', 'left', 'VerticalAlignment', 'bottom');
+if ~layout.Shared   % with "all", the route map has written the credit
+	annotation(figHandle, 'textbox', [0.01 0.0 0.98 0.03], 'String', creditText, 'EdgeColor', 'none', 'FontSize', 8, 'HorizontalAlignment', 'left');
+end
 scene.TrailRows = (1:3:numel(speedMph))';
 scene.GeoAxes = geoAxes;
-scene.FlagOwnTitle = strlength(string(options.TitleString)) > 0;
+scene.FlagOwnTitle = ~layout.Shared && strlength(string(options.TitleString)) > 0;   % with "all", it is the route map's title
 end % Ends fcn_INTERNAL_followScene
 
 %% fcn_INTERNAL_drawRow
 function fcn_INTERNAL_drawRow(scene, view, row, drive, driveLatLon, speedMph, driveStation, steering, timeHistory, vehicle, referenceLLA, windowSize) %#ok<INUSD>
 % Moves the drawing to one row of the drive
-if view == "speed"
-	shown = scene.TraceRows(scene.TraceRows <= row);
-	set(scene.Trace, 'LatitudeData', driveLatLon(shown,1), 'LongitudeData', driveLatLon(shown,2), 'CData', speedMph(shown));
-	set(scene.Car, 'LatitudeData', driveLatLon(row,1), 'LongitudeData', driveLatLon(row,2));
-	set(scene.SpeedDots, 'XData', scene.PanelX(shown), 'YData', speedMph(shown), 'CData', speedMph(shown));
-	set(scene.TimeText, 'String', sprintf('t = %.1f s, %.0f mph', timeHistory(row) - timeHistory(1), speedMph(row)));
-	return;
+if view ~= "follow"
+	fcn_INTERNAL_drawSpeedRow(scene.Speed, row, driveLatLon, speedMph, timeHistory);
 end
+if view ~= "speed"
+	fcn_INTERNAL_drawFollowRow(scene.Follow, row, drive, driveLatLon, speedMph, steering, timeHistory, vehicle, referenceLLA, windowSize);
+end
+end % Ends fcn_INTERNAL_drawRow
+
+%% fcn_INTERNAL_drawSpeedRow
+function fcn_INTERNAL_drawSpeedRow(scene, row, driveLatLon, speedMph, timeHistory)
+% The whole route and the speed panel, up to one row of the drive
+shown = scene.TraceRows(scene.TraceRows <= row);
+set(scene.Trace, 'LatitudeData', driveLatLon(shown,1), 'LongitudeData', driveLatLon(shown,2), 'CData', speedMph(shown));
+set(scene.Car, 'LatitudeData', driveLatLon(row,1), 'LongitudeData', driveLatLon(row,2));
+set(scene.SpeedDots, 'XData', scene.PanelX(shown), 'YData', speedMph(shown), 'CData', speedMph(shown));
+set(scene.PanelCar, 'XData', scene.PanelX(row), 'YData', speedMph(row));
+set(scene.TimeText, 'String', sprintf('t = %.1f s, %.0f mph', timeHistory(row) - timeHistory(1), speedMph(row)));
+end % Ends fcn_INTERNAL_drawSpeedRow
+
+%% fcn_INTERNAL_drawFollowRow
+function fcn_INTERNAL_drawFollowRow(scene, row, drive, driveLatLon, speedMph, steering, timeHistory, vehicle, referenceLLA, windowSize)
 % The follow view: body corners and wheel ends in the vehicle's frame,
 % turned by the heading, moved to the vehicle, then to latitude and
 % longitude
@@ -570,7 +683,66 @@ if ~scene.FlagOwnTitle
 	set(scene.Info, 'String', ['t = ' padded('%5.2f', timeHistory(row) - timeHistory(1)) ' s    ' ...
 		padded('%3.0f', speedMph(row)) ' mph    steering ' steeringText ' deg']);
 end
-end % Ends fcn_INTERNAL_drawRow
+end % Ends fcn_INTERNAL_drawFollowRow
+
+%% fcn_INTERNAL_play
+function fcn_INTERNAL_play(figHandle, drawRow, timeHistory, playSpeed, flagVisible)
+% Plays the drive in the open figure. Shown: each frame is the moment the
+% clock has reached, and the pause lets the map pictures arrive. Hidden (a
+% test): 20 frames, no waiting.
+if flagVisible
+	startClock = tic;
+	timeNow = timeHistory(1);
+	while timeNow < timeHistory(end) && isgraphics(figHandle)
+		timeNow = min(timeHistory(1) + playSpeed*toc(startClock), timeHistory(end));
+		drawRow(find(timeHistory <= timeNow, 1, 'last'));
+		drawnow; pause(0.03);
+	end
+	return;
+end
+for thisRow = round(linspace(1, numel(timeHistory), 20))
+	drawRow(thisRow);
+end
+end % Ends fcn_INTERNAL_play
+
+%% fcn_INTERNAL_speedColormap
+function speedColormap = fcn_INTERNAL_speedColormap(colorScheme)
+% EDIT HERE: the speed colors, slowest first (red-yellow-green after
+% ColorBrewer RdYlGn; the blue steps from the dataviz reference palette)
+if colorScheme == "blue"
+	rampHex = {'#1757ac','#2370cd','#338ced','#6aabf1','#9dc8f7','#cce3fd'};
+else
+	rampHex = {'#d73027','#f46d43','#fdae61','#e6c229','#a6d96a','#66bd63','#1a9850'};
+end
+rampRGB = cell2mat(cellfun(@(hex) sscanf(hex(2:end), '%2x%2x%2x')'/255, rampHex, 'UniformOutput', false)');
+speedColormap = interp1(linspace(0,1,size(rampRGB,1)), rampRGB, linspace(0,1,256));
+end % Ends fcn_INTERNAL_speedColormap
+
+%% fcn_INTERNAL_recolor
+function fcn_INTERNAL_recolor(figHandle, speedColormap)
+% The same speeds in other colors, in every map and panel of the figure
+allAxes = [findall(figHandle, 'Type', 'geoaxes'); findall(figHandle, 'Type', 'axes')];
+for ith_axes = 1:numel(allAxes)
+	colormap(allAxes(ith_axes), speedColormap);
+end
+end % Ends fcn_INTERNAL_recolor
+
+%% fcn_INTERNAL_stationMarks
+function stationMarks = fcn_INTERNAL_stationMarks(options)
+% The distances along the plan's path to label: every StationStep meters,
+% or a round step that gives 5 to 10 labels
+stationMarks = [];
+if isempty(options.SpeedPlan) || isequal(options.StationStep, 0)
+	return;
+end
+pathLength = options.SpeedPlan.Station(end);
+stationStep = options.StationStep;
+if isempty(stationStep)
+	roundSteps = [1 2 5 10]*10^floor(log10(pathLength/10));
+	stationStep = roundSteps(find(roundSteps >= pathLength/10, 1));
+end
+stationMarks = 0:stationStep:pathLength;
+end % Ends fcn_INTERNAL_stationMarks
 
 %% fcn_INTERNAL_steadyTicks
 function fcn_INTERNAL_steadyTicks(mapRuler, limits, aboutHowMany, hemispheres)

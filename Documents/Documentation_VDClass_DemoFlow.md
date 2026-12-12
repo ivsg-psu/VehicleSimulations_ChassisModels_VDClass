@@ -65,7 +65,7 @@ Keys are numbers, not the letters above: the menu function matches keys without 
 | 4 | new users | `trackOneSetting` (Workflow 3a): `script_demo_VD_trackOneSetting` | about 30 s |
 | 5 | new users | `tuneLookAhead` (Workflow 3b): `script_demo_VD_tuneLookAhead` | about 1 min |
 | 6 | new users | `rk4VsSimulink` (A): `script_demo_VD_rk4VsSimulink` (needs Simulink) | about 20 s |
-| 7 | new users | `osmRouteDrive` (W096, D132): `script_demo_VD_osmRouteDrive` (maps need the internet) | about 15 s |
+| 7 | new users | `osmRouteDrive` (W096, D132): `script_demo_VD_osmRouteDrive` (maps need the internet; the drive is played live, W105) | about 1 min |
 | 8 | programmers | `vehicleParameters`: `script_demo_VD_vehicleParameters` (menu on a temporary copy) | waits for your answers |
 | 9 | programmers | `maneuvers`: `script_demo_VD_maneuvers` | about 10 s |
 | 10 | programmers | `tires`: `script_demo_VD_tires` | about 5 s |
