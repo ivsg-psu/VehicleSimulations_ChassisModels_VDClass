@@ -698,3 +698,12 @@ Affects: B013, W099, `script_demo_VD.m`.
 ## D134 · 2026-12-12 2:57 AM ET · Sean Brennan
 The path clean-up's messages are the same in every repo and come from the DebugTools call itself. Sean: "I'm trying to make all the repos give similar behavior, and so would prefer if the path cleanup messages were consistent across all the repos. And the best way to do this is to have those messages delivered from the debug tool call itself with some type of verbose flag turned on." VDClass's own menu lines are a stopgap until that release.
 Affects: W100, B013, `script_demo_VD.m`.
+
+## D135 · 2026-12-12 3:32 AM ET · Sean Brennan  ← Q148 (A)
+The main demo's history is written in full only for the release in progress. Sean, 3:28 AM: "verbose comments until release, one line summaries after, with verbose comments moved into the release notes." The full notes live in their own file, `Documents/Documentation_VDClass_ReleaseNotes.md`, newest first; the README's "Release notes" section links to it (Q148 A). Templates keeps them in the README today, so it is asked to allow this.
+Why: "one fact, one place", and the demo page is easier to read and edit.
+Affects: W101, `script_demo_VD.m`, `README.md`.
+
+## D136 · 2026-12-12 3:32 AM ET · Sean Brennan  ← Q149 (A)
+The same rule is asked of every repo, in three places: DebugTools (the release check warns), Templates (a release checklist and a step for older repos), and the kit (Claude's release steps, as a must).
+Affects: W102, W103, W104.
