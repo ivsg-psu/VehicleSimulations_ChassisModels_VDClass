@@ -402,7 +402,9 @@ The following are the top level directories within the repository:
 
 * [VehicleSimulations_VehiclePlotting_PlotTire](https://github.com/ivsg-psu/VehicleSimulations_VehiclePlotting_PlotTire) - plotting of tires and tire forces.
 
-    The demo script_demo_VD installs each of these into the "Utilities" folder under the root folder. The list itself is in the demo's "Settings for this repo (EDIT HERE)" section; that section is the one list of dependencies.
+    The demo script_demo_VD installs each of these into the "Utilities" folder under the root folder. The list itself is in the file dependencies.json at the repo root; that file is the one list of dependencies. (DebugTools is always installed and is not listed there.)
+
+    Each time script_demo_VD runs, it also takes off the MATLAB path any folder from another project that holds functions with the same names as this repo's or its libraries', so that this repo runs its own code. Each folder taken off is printed with the reason. Only the current MATLAB session is affected: restarting MATLAB gives back the usual path.
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
