@@ -11,12 +11,14 @@ function [plotHandles, drawnPoints] = fcn_VD_plotVehicleStickFigure(vehicleDescr
 %                 "bicycle"), each turned by its steering angle
 %   doubleTrack : the same, with four wheels, one at each corner
 %
-% Optional states add more: the slip of each wheel (a line along the
-% wheel's direction of travel), the tire force on each wheel (an arrow
-% from the wheel's center), and the drive or brake torque on each wheel
-% (the wheel's color: red full brake, blue none, green full drive).
-% Kinematic models have no slip and no forces, so they draw neither;
-% dynamic models can draw both.
+% Optional states add more: each wheel's direction of travel (a line
+% through the wheel; the gap between the wheel and its line is the slip),
+% the tire force on each wheel (two arrows from the wheel's center, one
+% along the wheel and one across it), and the drive or brake torque on
+% each wheel (the wheel's color: red full brake, blue none, green full
+% drive). A kinematic model's wheels roll without slipping, so its travel
+% lines lie exactly along its wheels, and it has no tire forces to draw;
+% a dynamic model shows its slip and its forces.
 %
 % The inputs come in three groups, so the list stays short however many
 % details are added later (D143):
@@ -80,11 +82,13 @@ function [plotHandles, drawnPoints] = fcn_VD_plotVehicleStickFigure(vehicleDescr
 %                           wheel's heading to its direction of travel,
 %                           rad (VDClass's convention: atan(vy/vx) minus
 %                           the steering angle). Needed for
-%                           SlipDisplay "travelLine" or "both"
+%                           SlipDisplay "travelLine" or "both". A
+%                           kinematic model's are all 0 (no slip)
 %          TireForces     : optional; one row per wheel, [Fx Fy] in N, in
 %                           the wheel's own frame (Fx along the wheel,
 %                           forward; Fy to its left). Needed for
-%                           SlipDisplay "forceArrow" or "both"
+%                           SlipDisplay "forceArrow" or "both". st2dof
+%                           has lateral forces only: give Fx = 0
 %          WheelTorques   : optional; drive (+) or brake (-) torque on
 %                           each wheel, N-m. Colors the wheels
 %      Other fields are allowed and ignored.
@@ -104,12 +108,20 @@ function [plotHandles, drawnPoints] = fcn_VD_plotVehicleStickFigure(vehicleDescr
 %          SlipDisplay      : "none" (default), "travelLine" (a line
 %                             through each wheel along its direction of
 %                             travel: the gap between the wheel and the
-%                             line is the slip), "forceArrow" (an arrow
+%                             line is the slip), "forceArrow" (arrows
 %                             from each wheel's center: the tire force),
 %                             or "both"
+%          ForceArrowStyle  : "components" (default): two arrows per
+%                             wheel, the force along the wheel and the
+%                             force across it, so the longitudinal and
+%                             lateral forces can be told apart; or
+%                             "total": one arrow, their sum. A component
+%                             that is 0 draws no arrow
 %          ForceScale       : meters of arrow per newton of force.
-%                             Default 1/4000 (4000 N, about one wheel's
-%                             share of a car's weight, is 1 m)
+%                             Default 1/2000 (2000 N, about half of one
+%                             wheel's share of a car's weight, is 1 m),
+%                             so a drive or brake force of 1000 N still
+%                             reaches past the tire's edge
 %          TravelLineLength : length of each travel line, m. Default 2
 %          MaxTorque        : the torque, N-m, drawn as full red or full
 %                             green. Default: the largest torque given,
@@ -145,7 +157,9 @@ function [plotHandles, drawnPoints] = fcn_VD_plotVehicleStickFigure(vehicleDescr
 %          WheelColors : number of wheels x 3, [R G B] of each wheel
 %          Dot         : 1 x 2, the point mass's position ([] otherwise)
 %          TravelLines : the travel lines, rows of NaN between them
-%          ForceArrows : number of wheels x 4, [X Y U V] of each arrow
+%          ForceArrows : one row [X Y U V] per arrow: base and length.
+%                        "components": two rows per wheel, along the
+%                        wheel then across it; "total": one per wheel
 %          WheelOrder  : the wheels' names, in order
 %      Parts not drawn are empty.
 %
@@ -174,6 +188,9 @@ function [plotHandles, drawnPoints] = fcn_VD_plotVehicleStickFigure(vehicleDescr
 % - In fcn_VD_plotVehicleStickFigure
 %   % * First write (W072; the call agreed in D142, D143, D144): one
 %   %   drawing for every model, in three input groups, both calling forms
+%   % * After Sean's look (D148): tire forces as two arrows per wheel,
+%   %   along and across it (ForceArrowStyle, default "components"); a
+%   %   kinematic model's travel lines (zero slip) lie along its wheels
 
 % TO-DO:
 %
@@ -336,7 +353,8 @@ details = struct( ...
 	'BodyType', "singleTrack", ...
 	'AngleDrawGain', 1, ...
 	'SlipDisplay', "none", ...
-	'ForceScale', 1/4000, ...
+	'ForceArrowStyle', "components", ...
+	'ForceScale', 1/2000, ...
 	'TravelLineLength', 2, ...
 	'MaxTorque', [], ...
 	'BodyHeading', 0, ...
@@ -363,6 +381,7 @@ for ith_name = 1:numel(givenNames)
 end
 details.BodyType = string(details.BodyType);
 details.SlipDisplay = string(details.SlipDisplay);
+details.ForceArrowStyle = string(details.ForceArrowStyle);
 end % Ends fcn_INTERNAL_fillPlotDetails
 
 %% fcn_INTERNAL_checkInputs
@@ -438,6 +457,9 @@ if ismember(details.SlipDisplay, ["travelLine" "both"]) && (~isfield(vehicleStat
 end
 if ismember(details.SlipDisplay, ["forceArrow" "both"]) && (~isfield(vehicleStates, 'TireForces') || isempty(vehicleStates.TireForces))
 	error('fcn_VD_plotVehicleStickFigure:slipDisplay', 'SlipDisplay "%s" needs vehicleStates.TireForces (a kinematic model has none).', details.SlipDisplay);
+end
+if ~ismember(details.ForceArrowStyle, ["components" "total"])
+	error('fcn_VD_plotVehicleStickFigure:plotDetailsValue', 'PlotDetails.ForceArrowStyle must be "components" or "total".');
 end
 for positiveDetail = {'AngleDrawGain', 'ForceScale', 'TravelLineLength'}
 	if ~isPositive(details.(positiveDetail{1}))
@@ -578,9 +600,17 @@ if ismember(details.SlipDisplay, ["forceArrow" "both"])
 		tireForces = tireForces([1 2 2 1],:);   % [front; rear] to [FL; RL; RR; FR]
 	end
 	wheelHeadings = heading + drawnWheelAngles(:);
-	arrows = details.ForceScale*[tireForces(:,1).*cos(wheelHeadings) - tireForces(:,2).*sin(wheelHeadings), ...
-		tireForces(:,1).*sin(wheelHeadings) + tireForces(:,2).*cos(wheelHeadings)];
-	drawnPoints.ForceArrows = [wheelCentersWorld arrows];
+	alongWheel = details.ForceScale*tireForces(:,1).*[cos(wheelHeadings) sin(wheelHeadings)];     % the longitudinal force
+	acrossWheel = details.ForceScale*tireForces(:,2).*[-sin(wheelHeadings) cos(wheelHeadings)];   % the lateral force, to the wheel's left
+	if details.ForceArrowStyle == "total"
+		drawnPoints.ForceArrows = [wheelCentersWorld alongWheel + acrossWheel];
+	else
+		% Two rows per wheel, along then across
+		arrows = zeros(2*numberOfWheels, 4);
+		arrows(1:2:end,:) = [wheelCentersWorld alongWheel];
+		arrows(2:2:end,:) = [wheelCentersWorld acrossWheel];
+		drawnPoints.ForceArrows = arrows;
+	end
 end
 end % Ends fcn_INTERNAL_computePoints
 

@@ -78,9 +78,10 @@ assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% DEMO case: the five models, from point mass to dt7dof
 % Each model draws only what it has: a point mass has no heading of its
-% own; a kinematic bicycle has wheel angles but no slip; st2dof adds slip;
-% st5dof adds wheel torque (colors) and tire forces; dt7dof has four
-% wheels. All five are at the same moment of a left turn.
+% own; a kinematic bicycle's wheels roll without slip, so their travel
+% lines lie along them; st2dof's wheels slip, and lateral tire forces turn
+% it; st5dof adds longitudinal forces and wheel torque (colors); dt7dof
+% has four wheels. All five are at the same moment of a left turn.
 figNum = 10002;
 titleString = sprintf('DEMO case: the five models, from point mass to dt7dof');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
@@ -95,27 +96,30 @@ pointMassStates = struct('X', 0, 'Y', 24, 'Phi', 0.2);
 pointMassDetails = commonDetails; pointMassDetails.BodyType = "pointMass";
 fcn_VD_plotVehicleStickFigure(vehicleParameters, pointMassStates, PlotDetails=pointMassDetails, FigNum=figNum);
 
-% kinematicBicycle: steering only
-bicycleStates = struct('X', 0, 'Y', 18, 'Phi', 0.2, 'SteeringAngles', [0.05 0]);
-bicycleDetails = commonDetails; bicycleDetails.BodyType = "singleTrack";
+% kinematicBicycle: steering, and no slip: each wheel travels exactly
+% where it points
+bicycleStates = struct('X', 0, 'Y', 18, 'Phi', 0.2, 'SteeringAngles', [0.05 0], 'SlipAngles', [0 0]);
+bicycleDetails = commonDetails; bicycleDetails.BodyType = "singleTrack"; bicycleDetails.SlipDisplay = "travelLine";
 fcn_VD_plotVehicleStickFigure(vehicleParameters, bicycleStates, PlotDetails=bicycleDetails, FigNum=figNum);
 
-% st2dof: steering and slip; each wheel's direction of travel is drawn
-st2dofStates = struct('X', 0, 'Y', 12, 'Phi', 0.2, 'SteeringAngles', [0.05 0], 'SlipAngles', [-0.02 -0.015]);
-st2dofDetails = bicycleDetails; st2dofDetails.SlipDisplay = "travelLine";
+% st2dof: steering, slip, and the lateral tire forces [Fx Fy] per axle,
+% in N (st2dof has no longitudinal force: Fx = 0)
+st2dofStates = struct('X', 0, 'Y', 12, 'Phi', 0.2, 'SteeringAngles', [0.05 0], 'SlipAngles', [-0.02 -0.015], ...
+	'TireForces', [0 3000; 0 2500]);
+st2dofDetails = bicycleDetails; st2dofDetails.SlipDisplay = "both";
 fcn_VD_plotVehicleStickFigure(vehicleParameters, st2dofStates, PlotDetails=st2dofDetails, FigNum=figNum);
 
-% st5dof: also wheel torque (front-wheel drive here) and tire forces
-% [Fx Fy] per axle, in N
+% st5dof: also longitudinal forces and wheel torque (front-wheel drive
+% here)
 st5dofStates = st2dofStates; st5dofStates.Y = 6;
 st5dofStates.WheelTorques = [300 0];
-st5dofStates.TireForces = [600 3000; 0 2500];
-st5dofDetails = bicycleDetails; st5dofDetails.SlipDisplay = "both";
+st5dofStates.TireForces = [1000 3000; 0 2500];   % 300 N-m on a 0.3 m tire: 1000 N
+st5dofDetails = st2dofDetails;
 fcn_VD_plotVehicleStickFigure(vehicleParameters, st5dofStates, PlotDetails=st5dofDetails, FigNum=figNum);
 
 % dt7dof: four wheels [FL RL RR FR], each its own torque and force
 dt7dofStates = struct('X', 0, 'Y', 0, 'Phi', 0.2, 'SteeringAngles', [0.05 0], 'SlipAngles', [-0.022 -0.016 -0.014 -0.018], ...
-	'WheelTorques', [250 -100 -400 150], 'TireForces', [300 1300; -200 1100; -800 1400; 300 1700]);
+	'WheelTorques', [250 -100 -400 150], 'TireForces', [833 1300; -333 1100; -1333 1400; 500 1700]);   % Fx = torque / 0.3 m
 dt7dofDetails = commonDetails; dt7dofDetails.BodyType = "doubleTrack"; dt7dofDetails.SlipDisplay = "both";
 [plotHandles, drawnPoints] = fcn_VD_plotVehicleStickFigure(vehicleParameters, dt7dofStates, PlotDetails=dt7dofDetails, FigNum=figNum);
 
@@ -129,7 +133,7 @@ sgtitle(figHandle, titleString, 'Interpreter','none');
 % For automatic testing only: check the results
 assert(isequal(size(drawnPoints.Wheels), [16 2]));
 assert(isequal(drawnPoints.WheelOrder, {'FL', 'RL', 'RR', 'FR'}));
-assert(isequal(size(drawnPoints.ForceArrows), [4 4]));
+assert(isequal(size(drawnPoints.ForceArrows), [8 4]));   % two arrows per wheel: along it and across it
 assert(~isempty(findobj(figHandle,'Type','axes')));
 
 %% Check assertions for basic path operations and function testing
@@ -231,13 +235,34 @@ titleString = sprintf('TEST case: force arrows turn with the wheel as drawn, at 
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
-statesHere = struct('X', 0, 'Y', 0, 'Phi', 0, 'SteeringAngles', [0.1 0], 'TireForces', [0 2000; 1000 0]);
+statesHere = struct('X', 0, 'Y', 0, 'Phi', 0, 'SteeringAngles', [0.1 0], 'TireForces', [500 2000; 1000 0]);
+% Components (the default): two rows per wheel, along the wheel then across it
 [~, points] = fcn_VD_plotVehicleStickFigure(testVehicle, statesHere, ...
 	PlotDetails=struct('SlipDisplay', "forceArrow", 'AngleDrawGain', 2, 'ForceScale', 1/1000), FigNum=-1);
-% Front: 2000 N straight out of the wheel's left side; the wheel is drawn at 0.2 rad
-assert(max(abs(points.ForceArrows(1,:) - [2 0 2*[-sin(0.2) cos(0.2)]])) < tolerance);
-% Rear: 1000 N forward, the wheel straight
-assert(max(abs(points.ForceArrows(2,:) - [-1 0 1 0])) < tolerance);
+assert(isequal(size(points.ForceArrows), [4 4]));
+% Front, drawn at 0.2 rad: 500 N along the wheel, 2000 N out of its left side
+assert(max(abs(points.ForceArrows(1,:) - [2 0 0.5*[cos(0.2) sin(0.2)]])) < tolerance);
+assert(max(abs(points.ForceArrows(2,:) - [2 0 2*[-sin(0.2) cos(0.2)]])) < tolerance);
+% Rear, straight: 1000 N forward, nothing across
+assert(max(abs(points.ForceArrows(3,:) - [-1 0 1 0])) < tolerance);
+assert(max(abs(points.ForceArrows(4,:) - [-1 0 0 0])) < tolerance);
+% Total: one arrow per wheel, the sum of the two
+[~, totals] = fcn_VD_plotVehicleStickFigure(testVehicle, statesHere, ...
+	PlotDetails=struct('SlipDisplay', "forceArrow", 'AngleDrawGain', 2, 'ForceScale', 1/1000, 'ForceArrowStyle', "total"), FigNum=-1);
+assert(isequal(size(totals.ForceArrows), [2 4]));
+assert(max(abs(totals.ForceArrows(1,3:4) - (points.ForceArrows(1,3:4) + points.ForceArrows(2,3:4)))) < tolerance);
+
+%% TEST case: a kinematic model's travel lines (zero slip) lie exactly along its wheels
+figNum = 20012;
+titleString = sprintf('TEST case: a kinematic model''s travel lines (zero slip) lie exactly along its wheels');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+statesHere = struct('X', 0, 'Y', 0, 'Phi', 0.3, 'SteeringAngles', [0.05 0], 'SlipAngles', [0 0]);
+[~, points] = fcn_VD_plotVehicleStickFigure(testVehicle, statesHere, ...
+	PlotDetails=struct('SlipDisplay', "travelLine", 'AngleDrawGain', 5), FigNum=-1);
+assert(abs(lineAngle(points.TravelLines(1:2,:)) - wheelAngle(points.Wheels(1:4,:))) < tolerance);   % front
+assert(abs(lineAngle(points.TravelLines(4:5,:)) - wheelAngle(points.Wheels(5:8,:))) < tolerance);   % rear
 
 %% TEST case: wheel colors blend red (brake), blue (none), green (drive)
 figNum = 20006;

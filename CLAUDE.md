@@ -40,6 +40,7 @@ VDClass is the lowest level of vehicle simulation, and its signals run both ways
 
 ## Conventions for this repo
 - Units and coordinates: `README.md` guidelines C1 (ISO body axes, ENU map, SI units), C2 (signs), C9 (station-transverse: t positive left of the reference centerline, D070).
+- `Images/` is for keeps (L024, Sean 2026-12-14): only images that a README or document uses, each named after that use (for example `DemoExplanation_Tires_lastFrame.png`), never after a W-item, since W numbers may be reset. Images for review go in `Project_VDClass\scratch\` and are posted in the chat; one moves to `Images/`, under its use's name, only when a document keeps it.
 - Docs are GitHub-ready previews (L013, Sean 2026-12-08 12:09): a design or review `.md` embeds each figure where its text discusses it, `![what it shows](../Images/<name>.png)`, with the image committed in `Images/`. Results for review, above all image-heavy ones, are gathered in one such file and linked from the chat, instead of describing charts in words. Shown by both VS Code's preview and the Claude app's file pane (tested 2026-12-08).
 - Paths vs trajectories (D018, full text in `README.md` guideline C8): a variable named `...Path` is `[X Y(Z)]` with no time; a variable named `...Trajectory` always has time as its first column, `[t X Y(Z)]`, strictly increasing. Never call a time-free series a trajectory.
 
