@@ -762,3 +762,12 @@ Affects: W072, and the pattern for later drawing functions and the 2D drawing re
 2. Q161 A: the plot details come only as one structure (`PlotDetails=` or positional), not field by field.
 3. Q162 A: draft 2 of the call (posted 10:04 AM) is approved: build `fcn_VD_plotVehicleStickFigure(vehicleDescriptor, vehicleStates, PlotDetails=..., FigNum=...)`, positional form also accepted, returning `[plotHandles, drawnPoints]`; then its test and a comparison sheet of the five models. No demo changes.
 Affects: W072, W107.
+
+## D145 · 2026-12-14, answered between 10:31 AM and 12:04 PM ET · Sean Brennan  ← Q163 (A)
+At the animated ladder's 50 m view the stick figures' details cannot be seen. Q163 A: W095 narrows the ladder's view to about 15 m wide, so the vehicles are drawn true to size and their details show; each lane shows less of the maneuver at a time. No larger-than-life drawing option.
+Affects: W095, W070.
+
+## D146 · 2026-12-14, answered between 12:04 and 2:16 PM ET · Sean Brennan  ← Q164 (B), Q165 (other)
+1. Q164 B: the stick-figure look needs changes before W072 closes; Sean's changes to come in the chat.
+2. Q165 (what "a steady climb" means for the ladder's maneuver): "Let's review patterns in discussion, none of the above seem correct." So none of Claude's three readings (drift, harder weaving, both); the maneuver is settled in a discussion before W095 builds anything.
+Affects: W072, W095.
