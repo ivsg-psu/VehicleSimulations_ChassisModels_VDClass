@@ -735,3 +735,30 @@ Affects: the Priorities list in `work_queue.md`.
 3. Q154 A: the document comparing the models side by side (W075) is written right after the animated demo (W070), with its pictures.
 
 Affects: W031, W070, W072, W074, W075, W095.
+
+## D141 · 2026-12-14 9:46 AM ET · Sean Brennan  (changes the order of D128)
+"Let's jump back in, starting with item 1.2 and then item 1.1. For context, this is W072 first, then W095. The idea is that W095 may be improved by the results of W072."
+Affects: W072, W095.
+
+## D142 · 2026-12-14, answered between 9:48 and 9:52 AM ET · Sean Brennan  ← Q155 (A), Q156 (other), Q157 (A)
+1. Q155 A: the stick figures exaggerate small wheel angles by a stated factor, written on the figure.
+2. Q156: "Let's refine the function call now that ONLY does the stick-figure plotting, before modifying ANY demos. The reason: this function is likely going to be exported to another repo that will soon become a utility here, a repo focused only on drawing a vehicle in 2D." So W072 first settles the call of one stand-alone drawing function, which calls nothing else of VDClass's; no demo (and not the animation engine) changes until then.
+3. Q157 A: wheel colors blend smoothly from red (full brake) through blue (no torque) to green (full drive).
+4. Sean, 9:56 AM, on Q156: "we want to functionalize the plotting call very explicitly here so that we set up the input and output arguments very clearly. For the other repo to use as a template." So the call itself (its inputs, outputs and their documentation) is the main product of W072, to be copied as the pattern by the 2D vehicle-drawing repo.
+5. Q158 (how slip shows): "Let's try out a flag option that has (A) as one option, and shows the force vector (as a quiver arrow out the middle of the wheel) as another option, and perhaps even a 3rd option for both. The difference between kinematic and dynamic models then becomes explicit: kinematic models do not have forces, dynamic models do." So a flag chooses: a travel-direction line at each wheel, a tire-force arrow from each wheel's center, or both; the arrows need the tire forces as an input.
+6. Q159 (the draft call of 9:52 AM): Sean will add comments in the chat; no code until then.
+Affects: W072, W070, W093.
+
+## D143 · 2026-12-14 10:04 AM ET · Sean Brennan  ← Q159 (comments)
+How the drawing function's arguments are grouped: "we want to keep the arguments clean enough that they can be templated clearly across different usages. This suggests that we may need a general structure to follow, where each item is likely to become a structure type". The structures need not match across repos ("we can have functions that reshape data as needed"), but the argument list must be clear. Three inputs, in order:
+1. A descriptor of the vehicle, the constants: "For now, this is the parameters. Later, it may include the vehicle name, e.g. "2009 Honda Fit", and other details."
+2. The states, the time-varying items: "the vehicle pose, slip angles, wheel angles, and any other variables that relate to the outputs of this repo including inputs to the system (steering angles, torque inputs, etc) that may be required for drawing or representing vehicle motion."
+3. The plotting details: "coloring, handles, etc. This is where one would store all the details that would be needed or could be entered by the user to specify specifics about the plot."
+Why: "to avoid input argument lists that become very difficult to specify, particularly in a position-based argument style." And: "we want the function to absorb either position style arguments or name value style arguments. [...] in this repo, especially with new functions, we should try to support both." (The both-form pattern, KIT-D031.)
+Affects: W072, and the pattern for later drawing functions and the 2D drawing repo.
+
+## D144 · 2026-12-14, answered between 10:04 and 10:20 AM ET · Sean Brennan  ← Q160 (A), Q161 (A), Q162 (A)
+1. Q160 A: the drawing function's states use README C5's wheel order, FL RL RR FR; `fcn_VD_simulateModel` is changed to C5 as its own small item (W107).
+2. Q161 A: the plot details come only as one structure (`PlotDetails=` or positional), not field by field.
+3. Q162 A: draft 2 of the call (posted 10:04 AM) is approved: build `fcn_VD_plotVehicleStickFigure(vehicleDescriptor, vehicleStates, PlotDetails=..., FigNum=...)`, positional form also accepted, returning `[plotHandles, drawnPoints]`; then its test and a comparison sheet of the five models. No demo changes.
+Affects: W072, W107.

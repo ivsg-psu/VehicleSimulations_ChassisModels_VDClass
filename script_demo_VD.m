@@ -42,6 +42,11 @@
 % - In this script: the history of past releases is one line each; the
 %   % full notes moved, word for word, to
 %   % Documents/Documentation_VDClass_ReleaseNotes.md (W101, D135)
+% - New fcn_VD_plotVehicleStickFigure (Functions/VD_plot): draws a vehicle
+%   % from above as a stick figure that shows only what its model has
+%   % (point mass, single or double track; steering, slip, tire forces,
+%   % wheel torque colors). Inputs in three groups: the vehicle's
+%   % constants, its states, the plot details (W072, D142 to D144)
 %
 % TO-DO:
 %

@@ -1,14 +1,15 @@
-# Work queue: VDClass   (updated 2026-12-12 05:14)
-Next IDs: Q155 · S001 · W107 · D141 · T001 · B015 · L024 · R001
+# Work queue: VDClass   (updated 2026-12-14 10:30)
+Next IDs: Q164 · S001 · W108 · D145 · T001 · B015 · L024 · R001
 <!-- Kit v0.9. Read at session start by the startup hook (first ~120 lines), so keep the important parts near the top and the file under ~150 lines. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
 ## Priorities
 *Open W- and T-items only, highest first in each group; redrawn after each finished item, and a finished item moves to "Finished" (bottom of this file) at once. The tag after each ID says who the item needs: **Blocked** (cannot start; why and on whom at the end), **Sean heavy**, **Sean light**, **Unattended** (Claude alone, Sean away). Tags never reorder the list. E = Claude's rough working time (Sean's own time marked as his). Details of each item: "Next" below. Branch: `claude/2026-12-12-release-notes` (from `main` a356697, release VDClass_2026_12_12).*
 ### High (D139: demo drawings first; nothing here is urgent)
-- [ ] W095 (Sean light) Animated ladder maneuver and timing (D128): right and left motion on a steady climb so the low-order rungs slowly drop away; slides timed to keep the kinematic rungs in view longer. Check Claude's reading first (`Documentation_VDClass_DemoModelLadderAnimated.md` section 4.2) · E 2–3 h
-- [ ] W072 (Sean light) One stick figure per rung, drawn on its point (D128), after W095; plan in `Documentation_VDClass_DemoModelLadderAnimated.md` section 4.3 · E 2–3 h
+- [ ] W072 (Sean light) One stick figure per rung, drawn on its point (D128); first, before W095 (D141). Built 2026-12-14 10:30 AM: `Functions/VD_plot/fcn_VD_plotVehicleStickFigure.m` + test (PASS), sheet `Images/W072_stickFigures.png`, design doc section 4.3.1. Left: Sean's look, and Q163 (at the ladder's 50 m view the details cannot be seen) · E 2–3 h
   - Wider use (Sean 2026-12-12 4:13 AM): "one of the things that is clearly needed is improved stick figure-like representations of the vehicle that are appropriate to their respective models. That would help a lot of the demos, and it looks like we're already starting to converge on particular representations." So the drawings are for all demos, not only the ladder. The general demo polish stays in W093.
+- [ ] W107 (Unattended) `fcn_VD_simulateModel`: `WheelTorques` and `SlipAngles` in README C5's wheel order, FL RL RR FR, not FL FR RL RR (D144 ← Q160 A); callers: its test, and the ladder work · E 20 min
+- [ ] W095 (Sean light) Animated ladder maneuver and timing (D128), after W072, whose drawings may change it (D141): right and left motion on a steady climb so the low-order rungs slowly drop away; slides timed to keep the kinematic rungs in view longer. Check Claude's reading first (`Documentation_VDClass_DemoModelLadderAnimated.md` section 4.2) · E 2–3 h
 - [ ] W070 (Sean light) Demo: animated model ladder, after W095 and W072 (W071, W073 done) · E 2–3 h
 - [ ] W075 (Sean light) Doc: the models side by side, with W072's stick figures and W070's pictures (D140) · E about 2 h
 - [ ] W093 (Sean light) Demo look fixes seen while writing W082 (2026-12-11): the story lines run past the figure's right edge in 6 demos (workflow 1 and 2, rk4VsSimulink, maneuvers, tires, assessment; wrapping them adds lines to the story strip, so Sean judges the look); legends cover data in the plotting demo · E 1 h
@@ -18,10 +19,9 @@ Next IDs: Q155 · S001 · W107 · D141 · T001 · B015 · L024 · R001
 - [ ] W010 (Sean light) Steering lag as an opt-in model state: the actuator `fcn_VD_controllerSubsystemSteeringFirstOrder` is built and tested (2026-12-11 3:30 AM, PASS). Left: Sean's OK on how it plugs into the closed-loop solvers (a new option such as `SteeringSubsystem=` beside `SteeringController=`, D082), then the wiring and a test that a lag changes the path · E 1–2 h after the OK
 - [ ] W052 (Blocked: on Sean, which route; found 2026-12-11 2:50 AM) Friction-utilization Simulink script: D088's "fix it" cannot be done as it stands: the script runs a model that is not in the repo (`mdl_VD_simulateFrictionUtilization.slx`), loads data files that are not in it (`sc2pm`, `pm2sc`, a vehicle trajectory), queries a road database, and adds another person's folders to the path. Routes: (a) rewrite it on `mdl_VD_dt7dofModelFriction.slx` and `reference_traversal.mat`, keeping only the friction-utilization plot (E 2–3 h, may need the model's inputs explained); (b) move it to old code. · E see routes
 - [ ] W049 (Blocked: on Sean's DONE EDITING of `Documentation_VDClass_ManeuverEnvelopes.md`) No-maneuver zone: the design-file section (function done) · E 20 min
-- [ ] W100 (Blocked: on Templates, whose bootstrap must ask for the report: REQ_DebugTools_W052; DebugTools' part was released 2026-12-12 3:50 AM; request REQ_VDClass_W100) Every path clean-up message comes from `fcn_DebugTools_cleanPath`'s verbose mode, the same in all repos, and is not wiped by the menu (D134; replaces W099's items on the display). After that bootstrap: remove the menu-header lines, `pathBeforeSetup` and `fcn_INTERNAL_findRepoRoot` from `script_demo_VD.m` · E 10 min
+- [ ] W100 (Unattended: unblocked, release Templates_2026_12_12 is out with bootstrap v1.4, seen in its W103 receipt 2026-12-14; request REQ_VDClass_W100) Every path clean-up message comes from `fcn_DebugTools_cleanPath`'s verbose mode, the same in all repos, and is not wiped by the menu (D134; replaces W099's items on the display). After that bootstrap: remove the menu-header lines, `pathBeforeSetup` and `fcn_INTERNAL_findRepoRoot` from `script_demo_VD.m` · E 10 min
   - W099 and W100 taken as DebugTools W051 (2026-12-12 3:11 AM), one release; it also found that libraries with a digit in the name (CarMesh3D) stayed on the path. Done in DebugTools_2026_12_12 (receipts and Sean, 3:52 AM): the clean-up takes off every other repo by itself; its report is off by default (`Report="none"`, `"oneLine"`, `"summary"`, `"everyFolder"`), so that other repos' silent code stays silent; the menu no longer clears the screen before its first page. The clean-up stopgap is gone (W099, finished); the menu-header lines stay until W100. Seen 2026-12-12 4:53 AM in Templates' README: its bootstrap v1.4 asks for the one-line report; take it once Templates says it is released.
 - [ ] W102 (Blocked: on DebugTools, REQ_VDClass_W102, sent 2026-12-12 3:32 AM) The release check warns when a released entry is still in full (D136) · E 5 min here
-- [ ] W103 (Blocked: on Templates, REQ_VDClass_W103, sent 2026-12-12 3:32 AM, taken as Templates W028) README: a "Making a release" checklist, a step for older repos, and whether the notes may live in their own file (D136) · E 5 min here
 - [ ] W104 (Blocked: on _Kit, REQ_VDClass_W104, sent 2026-12-12 3:32 AM) Claude's release steps include the cut, as a must (D136) · E 5 min here
 - [ ] W097 (Blocked: on PlotRoad, REQ_VDClass_W097, sent 2026-12-12 2:30 AM) Move the general map drawing of `fcn_VD_plotDriveOnMap` to PlotRoad (D131). After PlotRoad's release: take that release here, and make the VDClass function a short one that looks up the vehicle's numbers and calls PlotRoad's; same name and inputs, same tests (BUG case 90001 too) · E 1–2 h
 ### Medium to low (D139: the map export, then the tire truth model and what depends on it)
@@ -47,7 +47,6 @@ Next IDs: Q155 · S001 · W107 · D141 · T001 · B015 · L024 · R001
 - [ ] W079 (Unattended) Dugoff and LuGre on the template plot · E 2 h; LuGre 4–6 h
 - [ ] W084 (Sean light) Every tire model into `Functions/TireModels/`; plan first (callers, Simulink) · E 2–4 h
 - [ ] W077 (Blocked: on Sean, for the paywalled Pacejka Appendix 3 parameter set) Magic Formula MF 5.2 aligning moment and a figure reproduced from a full published set (stages 0–3 and load stages done) · E 2 h
-- [ ] W088 (Blocked: on RepoCensus, taken as its W016 on 2026-12-11 2:06 AM; its build waits on its own tests) Cross-repo check that `LargeData/` stays git-ignored and untracked
 ### Low
 - [ ] W002 (Unattended) Check GitHub for newer library releases · E 15 min
 - [ ] W001 (Blocked: the 4 left wait on W002, on W066's route for the friction-estimation models, and on a lab UDP address Claude does not open) Placeholder tests: 28 of 33 real (8 Simulink model tests made real 2026-12-11 3:18 AM, all PASS)
@@ -69,7 +68,7 @@ Next IDs: Q155 · S001 · W107 · D141 · T001 · B015 · L024 · R001
 
 ## Now
 *At most two items, each with what "done" looks like.*
-- W095, first in the list since D139; not started, waits on Sean's GO. Done when: the five rungs drive a right-and-left maneuver on a steady climb, with the slides timed to it, and Sean has judged the GIF.
+- W072, first since D141 (Sean 2026-12-14 9:46 AM). Done when: one library function draws each of the five rungs from a `fcn_VD_simulateModel` row, with its test, and Sean has judged a comparison sheet of the five.
 
 ## Next
 *Details for the Priorities lines (moved here from the list at the 2026-12-11 redraw, unchanged). Format: `W### [level] (Off|On) Title — done when: … — links`*
@@ -202,6 +201,8 @@ Next IDs: Q155 · S001 · W107 · D141 · T001 · B015 · L024 · R001
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- W103 FINISHED 2026-12-14 ← Templates' receipt Done (release Templates_2026_12_12): its README has "Making a release" and the step for older repos; Sean's Templates D019 allows the full notes in their own file, as VDClass does. Check: section "Making a release" in Templates' README (read 2026-12-12 4:53 AM).
+- W088 FINISHED 2026-12-14 ← RepoCensus's receipt Done (commit 7ab8fbf, `fcn_RepoCensus_checkLargeData`): every census checks LargeData in every repo; VDClass passes (its report of 2026-12-13, row "VehicleSimulations_ChassisModels_VDClass ... pass", checked by Claude).
 - W074 CLOSED 2026-12-12 (Q153 A, D140): no separate THINK; Sean reviews the maneuver (W095) and the stick figures (W072) as each is made.
 - W031 CLOSED 2026-12-12 (Q152 A, D140): the homework's error limit is VDCore's to check.
 - W056 CLOSED 2026-12-12 5:09 AM by Sean: the homework variations are "now done in VD Core". No request was sent.

@@ -121,7 +121,7 @@ Every simulation in this library passes signals through the same five stages, le
 | Driver | A driver-like controller: turns the reference path and the vehicle's current states into a steering command, and a target speed into a drive or brake torque | `Functions/ControllersDriver/` (`fcn_VD_controllerDriverPath`, `fcn_VD_controllerDriverSpeedProportional`, `fcn_VD_controllerDriverSpeedPlannedTorque`) |
 | Chassis model | The vehicle itself: from its inputs and parameters, its states over time | `Functions/<model>_MATLAB/` and `Functions/<model>_Simulink/` (point mass, kinematic bicycle, st2dof, st5dof, dt7dof) |
 | Assessment | Turns the outputs into numbers and pass/fail: tracking error, steering limits, and tuning a controller's settings | `Functions/Assessment/` (`fcn_VD_pathTrackingError`, `fcn_VD_driverAssessment`); `Functions/ControllersDriver/` (`fcn_VD_controllerDriverPathEvaluate`, `fcn_VD_controllerDriverPathTune`) |
-| Plotting | Shows the signals over time and the path driven | `Functions/VD_plot/` (`fcn_VD_plotTime...`, `fcn_VD_plotTrajectory`) |
+| Plotting | Shows the signals over time, the path driven, and the vehicle itself as a stick figure that shows what each model has | `Functions/VD_plot/` (`fcn_VD_plotTime...`, `fcn_VD_plotTrajectory`, `fcn_VD_plotVehicleStickFigure`) |
 
 Two loops close the flow. In **closed loop**, the vehicle's states go back to the driver at every time step, so it can correct its steering. In **tuning** (dashed), the assessment tries many driver settings and keeps the best one. An **open-loop** run has no driver: the maneuver's open-loop commands go straight into the chassis model (the lower arrow).
 
