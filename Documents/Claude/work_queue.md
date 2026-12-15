@@ -1,13 +1,15 @@
 # Work queue: VDClass
-**ID ledger: next Q174 · S001 · W109 · D154 · T001 · B015 · L025 · R001**
+**ID ledger: next Q177 · S001 · W109 · D155 · T001 · B015 · L025 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
 ## Goals
 - **G1 (draft) Students and new users see, in the menu demos, how each vehicle model behaves and how it differs from the simpler one below it.** Done when: the animated model ladder plays from the menu with each model's stick figure, its GIF is in the README, the models are documented side by side, and Sean has judged the look.
 - **G2 (draft) Every model, solver and tool in the library runs, is checked and is explained, and MATLAB and Simulink give the same answers.** Done when: every model has an asserted MATLAB = Simulink comparison, no placeholder tests are left, and the pieces that cannot run either work or are retired.
-- **G3 (draft) The tire models are physically right, compared on one plot, and documented with their sources.** Done when: every built tire model is on the template plot in the tire demo, each figure uses one tire in both directions, and Sean has judged it.
-- **G4 (draft) The repo stays tidy and works well with the other IVSG repos: clear layout and names, shared release rules, and general code moved to the repo where it belongs.** Done when: the folder layout rule is agreed, the old-code moves are applied, and every request sent to another repo has a Done receipt.
+- **G3 Each tire model is cross-model consistent, physically justified, compared on one plot, and documented with its sources.** (Sean, 2026-12-15 3:31 AM, D154.) Done when (Claude's draft, carried over): every built tire model is on the template plot in the tire demo, each figure uses one tire in both directions, and Sean has judged it.
+- **G4 The repo installs well as a core utility for use within other IVSG repos: clear layout and names, code organized clearly within the repo, unrelated code moved out of this repo to the other repos where it belongs.** Done when: the Template v1.4 rules are met, the old-code moves are applied, and all functions and scripts reside in clearly designated folders with supporting demonstration scripts, comparison scripts, and documentation. (Sean, 2026-12-15 3:31 AM, D154.)
+- **G5 The repo has processes to stay tidy and responsive: shared release rules, internal mechanisms to rapidly respond to requests received, and an internal list of other repos that have or are likely to require coordination activities, documented in the README.** (Sean, 2026-12-15 3:31 AM, D154.) Done when: not set yet.
+- **G6 (draft) The backward direction, the repo's core: maneuver envelopes, transforms and the plainly exposed Runge-Kutta solver take motion back to inputs, capability and points of no return, and are shown and explained.** (Sean chose to add this goal, Q174 A, 2026-12-15; wording Claude's.) Done when: not set yet.
 
 ## Names
 - **The model ladder (rungs)**: VDClass's five vehicle models, simplest first: point mass, kinematic bicycle, st2dof, st5dof, dt7dof.
@@ -21,7 +23,7 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-15 01:58*
+*As of: 2026-12-15 03:31 (goals rewritten, D154; cards still name G1 to G4 as set at 01:58, except W049 now G6)*
 *Ranks keep the old list's order (High, Medium, Medium to low, Low), for Sean to re-rank. Someday items stay in "Parked / Someday" below. The old text of every item is under "Item notes". Branch: `claude/2026-12-12-release-notes`.*
 
 ### #1 Templates' image rule matches VDClass's: `Images/` holds only images a document uses, named after that use
@@ -189,7 +191,7 @@
 ### #11 The no-maneuver zone is explained in the maneuver-envelopes design doc
 *The function `fcn_VD_maneuverEnvelopesNoManeuverZone` and its test are done (2026-12-08).*
 - **Status:** Blocked
-- **Goal:** G2
+- **Goal:** G6
 - **What:** the zone's section in `Documents/Documentation_VDClass_ManeuverEnvelopes.md`.
 - **Why:** the zone (start positions from which every maneuver is blocked) is part of the repo's core, maneuver envelopes, and needs its explanation.
 - **How:** Claude writes the section once Sean has closed the file.
@@ -254,7 +256,7 @@
 - **ID:** W104
 
 ### #15 The general map drawing lives in PlotRoad, and VDClass calls it
-*Agreed 2026-12-12 (D131): merge first, move after.*
+*Agreed 2026-12-12 (D131): merge first, move after. PlotRoad's receipt says Taken (seen 2026-12-15).*
 - **Status:** Blocked
 - **Goal:** G4
 - **What:** move the map drawing of `fcn_VD_plotDriveOnMap` to PlotRoad; the VDClass function becomes a short one that looks up the vehicle's numbers and calls PlotRoad's.
@@ -699,7 +701,8 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- Q173 (2026-12-15, the cards conversion): are the four draft goals G1–G4 at the top of this file right? A: yes, take the "(draft)" marks off; B: change them (Sean says how); C: discuss first.
+- Q176 (2026-12-15 3:20 AM): the kit's start-up text for VDClass is cut after 12 of 41 cards, which the session-handoff skill says must never happen; moving sections below "Item notes" cannot fix it, since the cards alone are too long. A: Claude sends a request to the kit (_Kit mailbox) to show fewer fields per card, or only Now cards; B: Claude moves the lowest cards (about #13 to #41) to "Parked / Someday" until it fits; C: accept the cut.
+- Goals G1, G2 and G6 still carry "(draft)", and G5 and G6 have no done-when (D154): to settle at the next session.
 - The THINK round on the load-sensitive tire (Q136 C) is W092, now medium to low (D139).
 - Q089 (2026-12-08, W059): the old `script_demo_VD_steeringControllers.m` and `Data/steeringControllerTuning_st2dof.mat`, off the menu? A: move to `Archive/` (git mv); B: keep as is; C: remove (git rm in a commit Sean reviews).
 - Q023, Q024 (tire stiffness vs load; where tire parameters live): `Documents/Documentation_VDClass_TireModels.md`, "Open questions". Q025 (friction layer in the road structure): `Documents/Documentation_VDClass_RoadSurface.md`. Not urgent.

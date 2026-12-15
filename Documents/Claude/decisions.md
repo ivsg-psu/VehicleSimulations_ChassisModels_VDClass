@@ -805,3 +805,11 @@ Affects: W072.
 ## D153 · 2026-12-14, answered between 10:05 and 11:27 PM ET · Sean Brennan  ← Q172 (D)
 Q172 D: pure green drive arrows and pure red brake arrows, and plain gray wheels; these are now the function's defaults (`WheelColors="plain"`; the torque colors stay as the option `"torque"`). Sean, 11:27 PM: "That was really helpful to show all the options together, made it clear that the issue was combining tire colors with force colors, which made understanding worse, not better." W072 closed with this sheet.
 Affects: W072, and every demo that will use the stick figures (W070, W093).
+
+## D154 · 2026-12-15 3:31 AM ET · Sean Brennan  ← Q173 (C, discuss first), Q174 (A)
+The work queue's goals, after Claude's drafts G1 to G4 (made in the cards conversion, 2026-12-15 01:58). Sean rewrote three, in his words:
+- G3: "Each tire models is cross-model consistent, physically justified, compared on one plot, and documented with their sources."
+- G4: "The repo installs well as a core utility for use within other IVSG repos: clear layout and names, code organized clearly within the repo, non-related codes moved of this repo to other repos where it belongs. Done when: the Template v1.4 rules are met, the old-code moves are applied, and all functions and scripts reside in clearly designated folders with supporting demonstration scripts, comparison scripts, and documentation."
+- G5: "The repo has processes to stay tidy and responsive: shared release rules, internal mechanisms to rapidly respond to requests received, and an internal list of other repos that have or are likely to require coordination activities, documented in the README."
+Q174 A (on the question card, 3:20 to 3:31 AM): add a goal for the repo's core, the backward direction (maneuver envelopes, transforms, the Runge-Kutta solver; `CLAUDE.md` "Purpose"). Sean's G5 took the number, so it is G6, in Claude's draft wording. Q175 (G4's done-when) went unanswered; Sean's G4 text replaces it. G1 and G2 were not changed and keep "(draft)"; G5 and G6 have no done-when yet.
+Affects: the work queue's Goals; card #11 (W049) now under G6. Cards' Goal fields are otherwise still as set at 01:58: those about release rules and requests (W108, W102, W104, W060 and others) may move from G4 to G5 at the next session.
