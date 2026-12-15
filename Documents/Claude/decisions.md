@@ -791,3 +791,8 @@ Affects: `Images/`, the documents that link to it, W095.
 "For stick figures with X-axis arrows, can we make the x-axis arrows a different color than y-axis, for clarity? The small/dark arrows get lost in the tire. Perhaps a light green (but a shade that won't match the tire color)? [...] the current dark color is hard to see". And: "it's not clear why st5dof rear tire have no forces, but 7dof does - guess is because it is FWD and not braking, which is OK, but hard to eval visualization if 5dof and 7dof situations are different. Perhaps do 2 rows: top in moderate braking, bottom in moderate acceleration, same turns though?"
 So: longitudinal arrows get their own light green (`LongitudinalForceColor`), lateral stay purple (`LateralForceColor`); the review sheet has two rows, braking and accelerating, with the same turn, and dt7dof's wheels carry exactly st5dof's axle values split in two.
 Affects: W072.
+
+## D151 · 2026-12-14, answered between 9:46 and 9:59 PM ET · Sean Brennan  ← Q170 (B), Q171 (B)
+1. Q170 B: one scale for every force arrow, made larger: 1 m = 1000 N (was 2000 N), so lengths stay comparable; the lateral arrows reach past the body.
+2. Q171 B: round 3 is not yet approved; more changes to come from Sean. W072 stays open.
+Affects: W072.

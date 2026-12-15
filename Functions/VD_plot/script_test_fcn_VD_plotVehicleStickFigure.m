@@ -275,7 +275,7 @@ plotHandles = fcn_VD_plotVehicleStickFigure(testVehicle, statesHere, ...
 	PlotDetails=struct('SlipDisplay', "forceArrow", 'LongitudinalForceColor', [0 1 0], 'LateralForceColor', [1 0 1]), FigNum=figNum);
 assert(numel(plotHandles.ForceArrows) == 2);
 assert(isequal(get(plotHandles.ForceArrows(1), 'Color'), [0 1 0]) && isequal(get(plotHandles.ForceArrows(2), 'Color'), [1 0 1]));
-assert(isequal(get(plotHandles.ForceArrows(1), 'UData'), [0.25; -0.15]));   % along the wheels, 1 m = 2000 N
+assert(isequal(get(plotHandles.ForceArrows(1), 'UData'), [0.5; -0.3]));   % along the wheels, default 1 m = 1000 N
 assert(contains(get(plotHandles.ForceArrows(1), 'DisplayName'), 'longitudinal'));
 % "total": one arrow per wheel, in the lateral color
 plotHandles = fcn_VD_plotVehicleStickFigure(testVehicle, statesHere, ...

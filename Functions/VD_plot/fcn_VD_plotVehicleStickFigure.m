@@ -126,10 +126,11 @@ function [plotHandles, drawnPoints] = fcn_VD_plotVehicleStickFigure(vehicleDescr
 %                             (cornering forces), and of the "total"
 %                             arrow. Default purple [0.55 0 0.55]
 %          ForceScale       : meters of arrow per newton of force.
-%                             Default 1/2000 (2000 N, about half of one
-%                             wheel's share of a car's weight, is 1 m),
-%                             so a drive or brake force of 1000 N still
-%                             reaches past the tire's edge
+%                             Default 1/1000 (1000 N is 1 m), one scale
+%                             for every arrow, so a double-track wheel's
+%                             drive or brake force of a few hundred
+%                             newtons still reaches past the tire's edge
+%                             (D151)
 %          TravelLineLength : length of each travel line, m. Default 2
 %          MaxTorque        : the torque, N-m, drawn as full red or full
 %                             green. Default: the largest torque given,
@@ -204,7 +205,8 @@ function [plotHandles, drawnPoints] = fcn_VD_plotVehicleStickFigure(vehicleDescr
 %   % * After Sean's second look (D150): the arrows along the wheels
 %   %   (longitudinal) have their own light color, apart from the
 %   %   lateral ones, so they show on top of the dark wheels
-%   %   (LongitudinalForceColor, LateralForceColor)
+%   %   (LongitudinalForceColor, LateralForceColor); every arrow at
+%   %   1 m = 1000 N, so the forces on one wheel of four show (D151)
 
 % TO-DO:
 %
@@ -370,7 +372,7 @@ details = struct( ...
 	'ForceArrowStyle', "components", ...
 	'LongitudinalForceColor', [0.45 0.90 0.15], ...
 	'LateralForceColor', [0.55 0 0.55], ...
-	'ForceScale', 1/2000, ...
+	'ForceScale', 1/1000, ...
 	'TravelLineLength', 2, ...
 	'MaxTorque', [], ...
 	'BodyHeading', 0, ...
