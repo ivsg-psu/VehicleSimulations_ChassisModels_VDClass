@@ -796,3 +796,8 @@ Affects: W072.
 1. Q170 B: one scale for every force arrow, made larger: 1 m = 1000 N (was 2000 N), so lengths stay comparable; the lateral arrows reach past the body.
 2. Q171 B: round 3 is not yet approved; more changes to come from Sean. W072 stays open.
 Affects: W072.
+
+## D152 · 2026-12-14 10:02 PM ET · Sean Brennan  (stick figures, round 4 review)
+"The green doesn't work for deceleration - conceptually, it is too confusing. The challenge seems to be to define colors for the longitudinal direction that are logical (green = acceleration, e.g. "go" , red = deceleration, e.g. "stop"). Can Claude try perhaps 4 different panels (each with 2x5 plotting) with different hues or depths of green and red, so Sean can ID colors that seem to stand out well from both the front and rear tires?"
+So: arrows along the wheels are colored by direction, forward = drive ("go", a green), backward = brake ("stop", a red): `DriveForceColor`, `BrakeForceColor` replace `LongitudinalForceColor`. Four color options drawn for Sean to choose from (Q172).
+Affects: W072.

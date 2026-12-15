@@ -264,19 +264,30 @@ statesHere = struct('X', 0, 'Y', 0, 'Phi', 0.3, 'SteeringAngles', [0.05 0], 'Sli
 assert(abs(lineAngle(points.TravelLines(1:2,:)) - wheelAngle(points.Wheels(1:4,:))) < tolerance);   % front
 assert(abs(lineAngle(points.TravelLines(4:5,:)) - wheelAngle(points.Wheels(5:8,:))) < tolerance);   % rear
 
-%% TEST case: longitudinal and lateral arrows are drawn in their own colors
+%% TEST case: drive, brake and lateral arrows are drawn in their own colors
 figNum = 20013;
-titleString = sprintf('TEST case: longitudinal and lateral arrows are drawn in their own colors');
+titleString = sprintf('TEST case: drive, brake and lateral arrows are drawn in their own colors');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figHandle = figure(figNum); clf(figHandle);
 
+% Front wheel drives (+500 N), rear wheel brakes (-300 N)
 statesHere = struct('X', 0, 'Y', 0, 'Phi', 0, 'TireForces', [500 2000; -300 1500]);
-plotHandles = fcn_VD_plotVehicleStickFigure(testVehicle, statesHere, ...
-	PlotDetails=struct('SlipDisplay', "forceArrow", 'LongitudinalForceColor', [0 1 0], 'LateralForceColor', [1 0 1]), FigNum=figNum);
-assert(numel(plotHandles.ForceArrows) == 2);
-assert(isequal(get(plotHandles.ForceArrows(1), 'Color'), [0 1 0]) && isequal(get(plotHandles.ForceArrows(2), 'Color'), [1 0 1]));
-assert(isequal(get(plotHandles.ForceArrows(1), 'UData'), [0.5; -0.3]));   % along the wheels, default 1 m = 1000 N
-assert(contains(get(plotHandles.ForceArrows(1), 'DisplayName'), 'longitudinal'));
+[plotHandles, points] = fcn_VD_plotVehicleStickFigure(testVehicle, statesHere, ...
+	PlotDetails=struct('SlipDisplay', "forceArrow", 'DriveForceColor', [0 1 0], 'BrakeForceColor', [1 0 0], 'LateralForceColor', [1 0 1]), FigNum=figNum);
+assert(numel(plotHandles.ForceArrows) == 3);
+assert(isequal(points.ForceArrowKinds, ["drive"; "lateral"; "brake"; "lateral"]));
+assert(isequal(get(plotHandles.ForceArrows(1), 'Color'), [0 1 0]) && isequal(get(plotHandles.ForceArrows(2), 'Color'), [1 0 0]) ...
+	&& isequal(get(plotHandles.ForceArrows(3), 'Color'), [1 0 1]));
+% Default 1 m = 1000 N; each quiver has one arrow per wheel, zero where the wheel's force is of the other kind
+assert(isequal(get(plotHandles.ForceArrows(1), 'UData'), [0.5; 0]));    % drive: front only
+assert(isequal(get(plotHandles.ForceArrows(2), 'UData'), [0; -0.3]));   % brake: rear only
+assert(contains(get(plotHandles.ForceArrows(1), 'DisplayName'), 'drive') && contains(get(plotHandles.ForceArrows(2), 'DisplayName'), 'brake'));
+% Animating: the front wheel switches to braking; the same objects follow
+detailsHere = struct('SlipDisplay', "forceArrow", 'Handles', plotHandles);
+statesHere.TireForces = [-400 2000; -300 1500];
+laterHandles = fcn_VD_plotVehicleStickFigure(testVehicle, statesHere, PlotDetails=detailsHere);
+assert(isequal(laterHandles.ForceArrows, plotHandles.ForceArrows));
+assert(isequal(get(laterHandles.ForceArrows(1), 'UData'), [0; 0]) && isequal(get(laterHandles.ForceArrows(2), 'UData'), [-0.4; -0.3]));
 % "total": one arrow per wheel, in the lateral color
 plotHandles = fcn_VD_plotVehicleStickFigure(testVehicle, statesHere, ...
 	PlotDetails=struct('SlipDisplay', "forceArrow", 'ForceArrowStyle', "total", 'LateralForceColor', [1 0 1]), FigNum=figNum);
