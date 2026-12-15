@@ -13,7 +13,7 @@
 
 ## 2. What to notice, panel by panel
 
-![Workflow 1's last frame: the planned lane change (dashed), where st2dof went (blue), the new lane's center, and the steering below.](../Images/W082_workflowOpenLoop.png)
+![Workflow 1's last frame: the planned lane change (dashed), where st2dof went (blue), the new lane's center, and the steering below.](../Images/DemoExplanation_WorkflowOpenLoop_lastFrame.png)
 
 1. **Maneuver.** A one-lane change (3.66 m) at 20 m/s. The steering is planned on the kinematic bicycle: one sine period, about 1° at the road wheels (bottom panel). On the kinematic bicycle it gives exactly the dashed path, which ends on the new lane's center.
 2. **Chassis.** st2dof gets exactly that steering, open loop. The blue line is where it went.

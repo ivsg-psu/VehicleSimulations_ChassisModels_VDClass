@@ -13,7 +13,7 @@
 
 ## 2. What to notice, panel by panel
 
-![The assessment demo's last frame: lateral error, arrival-time error, steering angle and steering rate against time, each with its allowed window in green (top four panels); and each of the six tests' largest value as a share of its limit, one bar each, with 1 marking failure (bottom).](../Images/W082_assessment.png)
+![The assessment demo's last frame: lateral error, arrival-time error, steering angle and steering rate against time, each with its allowed window in green (top four panels); and each of the six tests' largest value as a share of its limit, one bar each, with 1 marking failure (bottom).](../Images/DemoExplanation_Assessment_lastFrame.png)
 
 The run: the look-ahead driver drives st2dof on the 60 m lane change at 20 m/s for 12.4 s (Workflow 2). Green areas are what each test allows.
 

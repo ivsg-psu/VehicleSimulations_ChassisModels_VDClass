@@ -13,7 +13,7 @@
 
 ## 2. What to notice
 
-![Workflow 3b's last frame: 65 runs on the trade-off plane (peak lateral error against peak steering rate), one line per look-ahead time, the failure zones shaded, and the Pareto front in green.](../Images/W082_tuneLookAhead.png)
+![Workflow 3b's last frame: 65 runs on the trade-off plane (peak lateral error against peak steering rate), one line per look-ahead time, the failure zones shaded, and the Pareto front in green.](../Images/DemoExplanation_TuneLookAhead_lastFrame.png)
 
 The case is Workflow 3a's: a 45 m lane change at 25 m/s, dt7dof, no ABS, friction 0.75, speed held. The search runs live: 5 look-ahead times (0.25 to 1.5 s) × 13 gains (0.01 to 10 rad/m, evenly on a log scale), 65 settings in about 40 s.
 

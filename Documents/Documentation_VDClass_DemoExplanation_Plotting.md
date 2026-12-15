@@ -13,7 +13,7 @@
 
 ## 2. What to notice, tile by tile
 
-![The plotting demo: one dt7dof lane change with braking over a wet patch, drawn by 17 plotting functions, one per tile: path, speeds, yaw, steering and torque, accelerations, wheel speeds and slips, slip angles, loads, tire forces, aligning moments and friction.](../Images/W082_plotting.png)
+![The plotting demo: one dt7dof lane change with braking over a wet patch, drawn by 17 plotting functions, one per tile: path, speeds, yaw, steering and torque, accelerations, wheel speeds and slips, slip angles, loads, tire forces, aligning moments and friction.](../Images/DemoExplanation_Plotting_lastFrame.png)
 
 The run: a look-ahead driver takes dt7dof through the 60 m lane change at 20 m/s, braking (−1000 N·m) from 2 to 3.5 s over a wet patch; 601 steps.
 

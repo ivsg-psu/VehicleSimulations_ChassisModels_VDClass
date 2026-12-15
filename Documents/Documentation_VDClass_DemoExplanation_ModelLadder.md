@@ -13,7 +13,7 @@
 
 ## 2. What to notice, panel by panel
 
-![The model ladder's last frame: the paths of the point mass, kinematic bicycle and st2dof (top) and their yaw rates (bottom), for a 3 degree single-sine steer at 20 m/s.](../Images/W082_modelLadder.png)
+![The model ladder's last frame: the paths of the point mass, kinematic bicycle and st2dof (top) and their yaw rates (bottom), for a 3 degree single-sine steer at 20 m/s.](../Images/DemoExplanation_ModelLadder_lastFrame.png)
 
 The steering is one sine period ("singleSine"), 3° at the road wheels, at 20 m/s (45 mph): roughly a lane change.
 

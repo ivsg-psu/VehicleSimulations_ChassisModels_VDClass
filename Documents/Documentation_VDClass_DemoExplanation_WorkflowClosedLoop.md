@@ -13,7 +13,7 @@
 
 ## 2. What to notice, panel by panel
 
-![Workflow 2's last frame: the reference lane change (dashed), the st2dof path driven by a look-ahead driver (blue), the largest error (circle), and the lateral error along the path inside its allowed band (bottom).](../Images/W082_workflowClosedLoop.png)
+![Workflow 2's last frame: the reference lane change (dashed), the st2dof path driven by a look-ahead driver (blue), the largest error (circle), and the lateral error along the path inside its allowed band (bottom).](../Images/DemoExplanation_WorkflowClosedLoop_lastFrame.png)
 
 1. **Maneuver.** The standard 60 m lane change at 20 m/s (45 mph). This time it is a *path to follow*, not steering planned in advance.
 2. **Driver.** A look-ahead proportional driver ("lookAheadP"): it looks 10 m ahead, finds how far that point is off the path, and steers 0.05 rad per meter of that offset. The console lists its three knobs: `LookAheadDistance`, `ProportionalGain`, `MaxSteeringAngle`.

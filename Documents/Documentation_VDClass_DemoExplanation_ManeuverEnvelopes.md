@@ -13,7 +13,7 @@
 
 ## 2. What to notice, panel by panel
 
-![The maneuver-envelope demo's last frame: tightest turn against speed (panel 1); 21 steering primitives (2); where the car can be in 2 s for three models (4); one envelope placed along a bend, with a parked car blocking some maneuvers (5-6); and the last chance to avoid a cube in the lane, against speed, dry and wet (8).](../Images/W082_maneuverEnvelopes.png)
+![The maneuver-envelope demo's last frame: tightest turn against speed (panel 1); 21 steering primitives (2); where the car can be in 2 s for three models (4); one envelope placed along a bend, with a parked car blocking some maneuvers (5-6); and the last chance to avoid a cube in the lane, against speed, dry and wet (8).](../Images/DemoExplanation_ManeuverEnvelopes_lastFrame.png)
 
 The vehicle is the Prius, friction 0.75 unless the panel says wet; "55 mph" is 24.6 m/s.
 

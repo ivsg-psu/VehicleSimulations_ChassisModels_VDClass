@@ -24,7 +24,7 @@ Wrappers, each with its test script beside it (both PASS): `Functions/st5dof_Sim
 
 A 1600 kg car at 25 m/s gets one period (3 s) of 2-degree sine steering, then 1.5 s straight. The case runs once without and once with longitudinal load transfer. MATLAB steps `fcn_VD_st5dofModel` with `fcn_VD_simulateRungeKutta`, one step per call in a for loop (D103). Simulink runs `mdl_VD_st5dofModel` with ode4 at the same 0.01 s step.
 
-![st5dof open loop: the two paths lie on top of each other (left); the largest difference of any state, slip or force stays near 1E-10, far below the 1E-6 tolerance line (right)](../Images/W066_st5dofOpenLoop_MATvsSIM.png)
+![st5dof open loop: the two paths lie on top of each other (left); the largest difference of any state, slip or force stays near 1E-10, far below the 1E-6 tolerance line (right)](../Images/RK4vsSimulink_st5dofOpenLoop.png)
 
 **B007, the aligning moment Mz (fixed 9:38 PM, section 4.1):**
 - Before the fix, Simulink's Mz matched MATLAB's to 4E-12 where the slip angle was 0 or more. For negative slip it was too large: for example -1231 N-m against -88.7 N-m at t = 0.99 s. Mz does not feed back into the motion, so every state matched even then.
@@ -34,7 +34,7 @@ A 1600 kg car at 25 m/s gets one period (3 s) of 2-degree sine steering, then 1.
 
 This is the same maneuver on the four-wheel model, with 3 N-m on each rear wheel. It runs three times: without load transfer, with longitudinal load transfer only, and with both longitudinal and lateral.
 
-![dt7dof open loop, three load-transfer cases: the paths overlap (left); the largest difference of any signal stays between 1E-12 and 1E-10, below the 1E-6 tolerance (right)](../Images/W066_dt7dofOpenLoop_MATvsSIM.png)
+![dt7dof open loop, three load-transfer cases: the paths overlap (left); the largest difference of any signal stays between 1E-12 and 1E-10, below the 1E-6 tolerance (right)](../Images/RK4vsSimulink_dt7dofOpenLoop.png)
 
 ## 4. W067: the aligning-moment sign in Simulink
 
@@ -97,7 +97,7 @@ A look-ahead steering controller (20 m ahead, gain 0.1) drives the 1600 kg four-
 - **MATLAB:** a for loop over time; at each step the controller (`fcn_VD_dt7dofSnapLookAheadPoseOnToTraversal`, `fcn_VD_dt7dofLookAheadLatController`) sets the steering, then `fcn_VD_simulateRungeKutta` takes one step of `fcn_VD_dt7dofModelForController`.
 - **Simulink:** `mdl_VD_dt7dofModelPathFollowing`, ode4 at the same 0.01 s step, staged with `Simulink.SimulationInput` so nothing is read from the base workspace (the script passes when run inside a function).
 
-![dt7dof closed loop: the reference path and the two driven paths, which overlap (left); the largest difference of any signal stays between 1E-12 and 1E-10, far below the 1E-6 tolerance (right)](../Images/W066_dt7dofPathFollowing_MATvsSIM.png)
+![dt7dof closed loop: the reference path and the two driven paths, which overlap (left); the largest difference of any signal stays between 1E-12 and 1E-10, far below the 1E-6 tolerance (right)](../Images/RK4vsSimulink_dt7dofPathFollowing.png)
 
 Largest differences over the run: pose 1.9E-12 m, states 2.2E-13, slip angles 1.2E-15 rad, wheel slips 5.7E-16, normal forces 5.3E-11 N, longitudinal forces 3.7E-11 N, lateral forces 1.0E-10 N. The controller closes the loop the same way in both, so the closed loop matches as well as the open loop does.
 

@@ -56,7 +56,7 @@ The tires' slip takes away about a third of the sideways motion, from the kinema
 
 The five rungs of section 2, three lanes at a time:
 
-![The five rungs on one sine steer at 20 m/s, three lanes at a time: the camera pans right, and the view slides up a lane twice](../Images/W073_modelLadderLanes.gif)
+![The five rungs on one sine steer at 20 m/s, three lanes at a time: the camera pans right, and the view slides up a lane twice](../Images/DemoModelLadderAnimated_lanes.gif)
 
 ## 4. Sean's review of the first GIF (2026-12-11 1:25 PM)
 
@@ -93,9 +93,11 @@ The style of section 3 stays: stacked lanes, a uniform pan, lanes sliding up and
 
 The call was agreed before any code (D142 to D144). Three inputs: the vehicle's constants (the standard vehicle parameters), its states at one moment (field names as in `fcn_VD_simulateModel`), and the plot details (one structure). Both calling forms work: `PlotDetails=..., FigNum=...` or by position. It calls nothing else of VDClass's, so it can move to the 2D vehicle-drawing repo. No demo and not the animation engine were changed (D142).
 
-Each model draws only what it has. A kinematic model has no slip and no forces, so it cannot draw travel lines or force arrows; asking for them is an error that says so.
+Each model draws only what it has. A kinematic model has no slip and no forces, so it cannot draw force arrows; asking for them is an error that says so. Its travel lines, with slip angles of 0, lie exactly along its wheels.
 
-![The five models at one moment of a left turn: close up, one per tile (top), and the same five at the animated ladder's 50 m view, 6 m apart (bottom). Wheel angles drawn 5x; wheel colors red = brake, blue = none, green = drive, 500 N-m full](../Images/W072_stickFigures.png)
+**Changed after Sean's look (D148, 2026-12-14 2:24 PM):** tire forces are now two arrows per wheel, along the wheel and across it, in every dynamic model (st2dof: across only); the kinematic bicycle shows its travel lines; arrows are twice as long (1 m = 2000 N). The picture below is the first round, from before those changes; the second round is under Sean's review in the chat, and replaces it here once approved (L024: pictures for review stay out of `Images/`).
+
+![The five models at one moment of a left turn: close up, one per tile (top), and the same five at the animated ladder's 50 m view, 6 m apart (bottom). Wheel angles drawn 5x; wheel colors red = brake, blue = none, green = drive, 500 N-m full](../Images/DemoModelLadderAnimated_stickFigures.png)
 
 What the sheet shows (Claude's reading, for Sean to judge):
 - Close up (top), every part can be seen: the point mass's fixed outline and its direction of travel; the kinematic bicycle's front wheel turned; st2dof's travel lines off the wheels (the slip); st5dof's torque colors (front 300 N-m, teal; rear 0, blue) and force arrows; dt7dof's four wheels, each its own color.
@@ -146,7 +148,7 @@ The code tests below check the details. What is left for a person is the look: t
 - 2026-12-11 4:01 AM, Claude: first write, with W071 and W073 built during the overnight batch (Sean 2:38 AM: unattended items for one morning merge).
 - 2026-12-11 1:30 PM, Claude: Sean's review of the first GIF recorded in section 4, in his words (1:25 PM: "exactly the right style"). The build order is set as D128: the maneuver and its timing (W095), then the stick figures (W072). The file was renamed from `Documentation_VDClass_ModelLadderAnimation.md` to the demo-doc name, as Sean asked ("rename the file according to the template suggestions to indicate that this is going to be associated with a demo"). The new name follows the other demo design files (`Documentation_VDClass_DemoBrakeAndSwerve.md` and others).
 
-- 2026-12-14 10:30 AM, Claude: W072's drawing function built and tested (section 4.3.1), with the comparison sheet `Images/W072_stickFigures.png`; order changed to W072 before W095 (D141).
+- 2026-12-14 10:30 AM, Claude: W072's drawing function built and tested (section 4.3.1), with the comparison sheet `Images/DemoModelLadderAnimated_stickFigures.png`; order changed to W072 before W095 (D141).
 
 ## Sources
 

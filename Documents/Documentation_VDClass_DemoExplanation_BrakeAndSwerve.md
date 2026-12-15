@@ -13,7 +13,7 @@
 
 ## 2. What to notice, panel by panel
 
-![The brake-and-swerve demo's last frame: stopping distance against brake torque (2); sideways move after one sine of steering for three models (3); heading during split-mu braking (4); and a closed-loop lane change while braking, on a dry and a wet road (5).](../Images/W082_brakeAndSwerve.png)
+![The brake-and-swerve demo's last frame: stopping distance against brake torque (2); sideways move after one sine of steering for three models (3); heading during split-mu braking (4); and a closed-loop lane change while braking, on a dry and a wet road (5).](../Images/DemoExplanation_BrakeAndSwerve_lastFrame.png)
 
 1. **Brush tires from the sidewall (story line 1).** `fcn_VD_brushModelParameters` works out the brush-tire numbers from the tire size printed on the sidewall (P195/65R15), the pressures and the axle loads: about 42 / 38 kN/rad of cornering stiffness per wheel, front / rear. The road's friction comes from its own table (dry 0.75, wet 0.45), not from the vehicle.
 2. **Braking from 55 mph (panel 2).** More brake torque stops shorter, 125 m at 1000 N·m, until about 4000 N·m; past that the wheels lock and more torque no longer helps: 40 m, close to the textbook locked-wheel distance U²/(2μg) = 41 m. st5dof and dt7dof give the same numbers in straight braking.

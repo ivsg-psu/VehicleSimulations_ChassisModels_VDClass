@@ -13,7 +13,7 @@
 
 ## 2. What to notice, panel by panel
 
-![The Tires demo's last frame: lateral force on the Prius front axle against slip angle for the linear tire and the brush tire at friction 1.0 and 0.5, with the range where the linear tire is within 10 % shaded (left); braking at 4 degrees of slip angle on the friction circle (right).](../Images/W082_tires.png)
+![The Tires demo's last frame: lateral force on the Prius front axle against slip angle for the linear tire and the brush tire at friction 1.0 and 0.5, with the range where the linear tire is within 10 % shaded (left); braking at 4 degrees of slip angle on the friction circle (right).](../Images/DemoExplanation_Tires_lastFrame.png)
 
 The tire is the Prius front axle: load 8.2 kN, cornering stiffness 83 kN/rad (1.45 kN per degree).
 

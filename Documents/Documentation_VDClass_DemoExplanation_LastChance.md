@@ -13,7 +13,7 @@
 
 ## 2. What to notice
 
-![The last chance to avoid a 10 in cube in the lane, 2013 Prius: the gap from the front bumper at the point of no return against speed, for braking only (dashed), steering only (dotted) and either (solid), on a dry (blue) and a wet (orange) road.](../Images/W082_lastChance.png)
+![The last chance to avoid a 10 in cube in the lane, 2013 Prius: the gap from the front bumper at the point of no return against speed, for braking only (dashed), steering only (dotted) and either (solid), on a dry (blue) and a wet (orange) road.](../Images/DemoExplanation_LastChance_lastFrame.png)
 
 1. **Braking only (dashed)** grows with the square of speed: the stopping distance. On the wet road it is far larger: at 80 mph about 147 m wet against 88 m dry.
 2. **Steering only (dotted)** grows about in proportion to speed: the car needs a fixed sideways distance, and covers ground faster. At low speed it is the worse choice (about 4 m even at walking pace, the room needed to swing the car's corner past the cube).

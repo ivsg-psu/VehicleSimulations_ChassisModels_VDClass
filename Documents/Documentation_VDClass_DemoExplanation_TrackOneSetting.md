@@ -13,7 +13,7 @@
 
 ## 2. What to notice, panel by panel
 
-![Workflow 3a's last frame: the lane change driven by dt7dof (top); the lateral error at the CG and at the look-ahead point (bottom left); the steering rate (bottom middle); and the run's one dot on the trade-off plane (bottom right).](../Images/W082_trackOneSetting.png)
+![Workflow 3a's last frame: the lane change driven by dt7dof (top); the lateral error at the CG and at the look-ahead point (bottom left); the steering rate (bottom middle); and the run's one dot on the trade-off plane (bottom right).](../Images/DemoExplanation_TrackOneSetting_lastFrame.png)
 
 The case: a sharp 45 m lane change at 25 m/s (one steering period of 1.8 s), on dt7dof with brush tires, friction 0.75, no ABS; a planned drive torque holds the speed (24.8 to 25.0 m/s). The driver looks 0.75 s ahead (18.8 m) and steers 0.056 rad per meter of offset there. Each step's title states what the figure shows.
 

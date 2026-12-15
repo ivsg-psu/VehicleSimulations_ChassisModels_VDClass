@@ -13,7 +13,7 @@
 
 ## 2. What to notice, panel by panel
 
-![The RK4-vs-Simulink demo's last frame: the same st2dof path from RK4 in MATLAB, from Simulink, and from RK4 with a coarse step (top); their differences in Y on a log scale (bottom).](../Images/W082_rk4VsSimulink.png)
+![The RK4-vs-Simulink demo's last frame: the same st2dof path from RK4 in MATLAB, from Simulink, and from RK4 with a coarse step (top); their differences in Y on a log scale (bottom).](../Images/DemoExplanation_RK4vsSimulink_lastFrame.png)
 
 The maneuver is the model ladder's: one sine period of steering, 3° at 20 m/s, on st2dof with the Prius.
 

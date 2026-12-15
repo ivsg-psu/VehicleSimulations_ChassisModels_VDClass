@@ -15,7 +15,7 @@
 
 ## 2. What to notice, panel by panel
 
-![The maneuvers demo: the four standard reference paths (top) and the five standard steering test cases (bottom), each labeled with the call that makes it.](../Images/W082_maneuvers.png)
+![The maneuvers demo: the four standard reference paths (top) and the five standard steering test cases (bottom), each labeled with the call that makes it.](../Images/DemoExplanation_Maneuvers_lastFrame.png)
 
 1. **Reference paths (top), 4 of them.** `[referencePath, pathInfo] = fcn_VD_fillStandardReferencePath(name)`. Each legend entry gives the call, the path's length and the speed to drive it: the lane change (160 m at 20 m/s), two intersection corners at 6 m/s (a sharp one and an eased one), and a work-zone lane shift (615 m at about 20 m/s). `pathInfo` also holds the lane width.
 2. **Steering test cases (bottom), 5 of them.** `testCase = fcn_VD_fillStandardTestCase(name, AmplitudeDegrees=3)`: zero, constant, one sine, repeated sines, and a pseudo-random binary sequence (PRBS). Each `testCase` also holds the speed (20 m/s), the time step and the Prius parameters, so one call sets up a whole run.

@@ -13,7 +13,7 @@
 
 ## 2. What to notice, panel by panel
 
-![The low-friction-patch demo's last frame: speed while braking across an ice patch (2, left) and the friction under the front and rear left wheels (2, right); a lane change over a slippery patch in the right lane (3); and split-mu braking with and without a driver steering (4).](../Images/W082_lowFrictionPatch.png)
+![The low-friction-patch demo's last frame: speed while braking across an ice patch (2, left) and the friction under the front and rear left wheels (2, right); a lane change over a slippery patch in the right lane (3); and split-mu braking with and without a driver steering (4).](../Images/DemoExplanation_LowFrictionPatch_lastFrame.png)
 
 1. **Roads by name (story line 1).** `road = fcn_VD_fillStandardRoadSurface(name)`, with the names dry, icePatch, lanePatch, splitMu and gravelShoulder. Given to a model as `RoadSurface=road`, the friction under each wheel is looked up every step.
 2. **Braking across an ice patch (panels 2).** Braking 2500 N·m from 55 mph: on a dry road the car stops in 52.4 m. With ice from 30 to 50 m ahead, the wheels lock on the ice (30.0 to 51.7 m), the car barely slows there, and the stop takes 68.2 m. st5dof and dt7dof agree. The right panel shows dt7dof's front left wheel reaching the ice first and the rear left wheel about a wheelbase later.

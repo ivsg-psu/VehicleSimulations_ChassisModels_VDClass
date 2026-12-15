@@ -19,7 +19,7 @@ The demo opens three windows. Put them where you like: running the demo again dr
 
 ### 2.1 Window "OSM route"
 
-![The route from Reber to the Creamery over the campus roads, colored by speed limit](../Images/W096_routeSpeedLimits.png)
+![The route from Reber to the Creamery over the campus roads, colored by speed limit](../Images/DemoExplanation_OSMRouteDrive_speedLimits.png)
 
 1. The route is 1,476 m: North Burrowes Road, then Curtin Road. It is the shortest route a car may drive: one-way streets and roads closed to cars are respected.
 2. A building's middle is not on a road, so each end moves to the nearest road point: 30 m from Reber, 31 m from the Creamery.
@@ -27,7 +27,7 @@ The demo opens three windows. Put them where you like: running the demo again dr
 
 ### 2.2 Window "Speed plan, limited by the tires"
 
-![Planned speed along the route, with the cornering limit](../Images/W096_speedPlan.png)
+![Planned speed along the route, with the cornering limit](../Images/DemoExplanation_OSMRouteDrive_speedPlan.png)
 
 "As fast as possible" means using the tires' grip fully, but never more than there is.
 
@@ -38,7 +38,7 @@ The demo opens three windows. Put them where you like: running the demo again dr
 
 ### 2.3 Window "Path following": the drive, three ways at once
 
-![The drive on the whole route, under a camera that follows the car, and as speed against distance](../Images/W105_osmRouteDrive_redgreen.gif)
+![The drive on the whole route, under a camera that follows the car, and as speed against distance](../Images/DemoExplanation_OSMRouteDrive_driveRedGreen.gif)
 
 The car moves through all three views together, first in red (slow) to green (fast), then again in blue to white. Closing the window stops it.
 
@@ -72,7 +72,7 @@ script_demo_VD_osmRouteDrive
 5. **Why look 15 m ahead, with a gain of 0.08 rad per m?** The best of 12 settings tried. The softest one tried (10 m, 0.02) spun the car out.
 6. **Why red to green?** Sean's choice: red is slow, green is fast. Red against green is hard to tell apart for some viewers, so the speed panel and the colorbar give the numbers too, and the drive is played again in one blue hue, dark (slow) to light (fast):
 
-   ![The same drive in blue to white](../Images/W105_osmRouteDrive_blue.gif)
+   ![The same drive in blue to white](../Images/DemoExplanation_OSMRouteDrive_driveBlue.gif)
 
 7. **Why three views in one window?** On the whole route the car is a dot; the camera that follows it shows the car, its steering and the road, but not where that road is; the speed panel shows why it speeds up and slows down. Side by side, and moving together, each explains the others (Sean, 2026-12-12).
 8. **Why are the route and the speed plan in windows of their own?** They are the steps before the drive, with details that would not fit beside it: the roads and limits read from the map, and the plan's smoothed path.
