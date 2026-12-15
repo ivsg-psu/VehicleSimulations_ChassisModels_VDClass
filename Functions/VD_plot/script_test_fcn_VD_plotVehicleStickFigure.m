@@ -80,15 +80,16 @@ assert(~isempty(findobj(figHandle,'Type','axes')));
 % Each model draws only what it has: a point mass has no heading of its
 % own; a kinematic bicycle's wheels roll without slip, so their travel
 % lines lie along them; st2dof's wheels slip, and lateral tire forces turn
-% it; st5dof adds longitudinal forces and wheel torque (colors); dt7dof
-% has four wheels. All five are at the same moment of a left turn.
+% it; st5dof adds longitudinal forces (green arrows drive, red arrows
+% brake); dt7dof has four wheels. All five are at the same moment of a
+% left turn.
 figNum = 10002;
 titleString = sprintf('DEMO case: the five models, from point mass to dt7dof');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figHandle = figure(figNum); clf(figHandle);
 
 load(fullfile(pwd,'Data','vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
-commonDetails = struct('AngleDrawGain', 5, 'MaxTorque', 500);   % angles drawn 5x; 500 N-m is full color
+commonDetails = struct('AngleDrawGain', 5);   % angles drawn 5x
 
 % kinematicPointMass: a dot, its outline at a fixed heading, and its
 % direction of travel
@@ -294,15 +295,20 @@ plotHandles = fcn_VD_plotVehicleStickFigure(testVehicle, statesHere, ...
 assert(isscalar(plotHandles.ForceArrows) && isequal(get(plotHandles.ForceArrows, 'Color'), [1 0 1]));
 close(figHandle);
 
-%% TEST case: wheel colors blend red (brake), blue (none), green (drive)
+%% TEST case: wheels are plain gray, or with WheelColors "torque" blend red (brake), blue (none), green (drive)
 figNum = 20006;
-titleString = sprintf('TEST case: wheel colors blend red (brake), blue (none), green (drive)');
+titleString = sprintf('TEST case: wheels are plain gray, or with WheelColors "torque" blend red (brake), blue (none), green (drive)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
 statesHere = struct('X', 0, 'Y', 0, 'Phi', 0, 'WheelTorques', [-500 0 250 900]);
+% The default: plain gray, whatever the torques
 [~, points] = fcn_VD_plotVehicleStickFigure(testVehicle, statesHere, ...
 	PlotDetails=struct('BodyType', "doubleTrack", 'MaxTorque', 500), FigNum=-1);
+assert(isequal(points.WheelColors, repmat([0.2 0.2 0.2], 4, 1)));
+% Colored by torque
+[~, points] = fcn_VD_plotVehicleStickFigure(testVehicle, statesHere, ...
+	PlotDetails=struct('BodyType', "doubleTrack", 'MaxTorque', 500, 'WheelColors', "torque"), FigNum=-1);
 assert(max(abs(points.WheelColors(1,:) - [0.85 0.10 0.10])) < tolerance);                    % full brake
 assert(max(abs(points.WheelColors(2,:) - [0.15 0.35 0.85])) < tolerance);                    % none
 assert(max(abs(points.WheelColors(3,:) - ([0.15 0.35 0.85] + [0.10 0.65 0.20])/2)) < tolerance);   % half drive
@@ -330,7 +336,7 @@ titleString = sprintf('TEST case: passing Handles back moves the same objects, a
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figHandle = figure(figNum); clf(figHandle);
 
-detailsHere = struct('BodyType', "doubleTrack", 'SlipDisplay', "both");
+detailsHere = struct('BodyType', "doubleTrack", 'SlipDisplay', "both", 'WheelColors', "torque");
 statesHere = struct('X', 0, 'Y', 0, 'Phi', 0, 'SlipAngles', [-0.02 -0.01], 'TireForces', [0 1000; 0 800], 'WheelTorques', [100 -100]);
 firstHandles = fcn_VD_plotVehicleStickFigure(testVehicle, statesHere, PlotDetails=detailsHere, FigNum=figNum);
 numberOfObjects = numel(findall(figHandle));

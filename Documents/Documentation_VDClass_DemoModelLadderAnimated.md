@@ -95,15 +95,19 @@ The call was agreed before any code (D142 to D144). Three inputs: the vehicle's 
 
 Each model draws only what it has. A kinematic model has no slip and no forces, so it cannot draw force arrows; asking for them is an error that says so. Its travel lines, with slip angles of 0, lie exactly along its wheels.
 
-**Changed after Sean's look (D148, 2026-12-14 2:24 PM):** tire forces are now two arrows per wheel, along the wheel and across it, in every dynamic model (st2dof: across only); the kinematic bicycle shows its travel lines; arrows are twice as long (1 m = 2000 N). The picture below is the first round, from before those changes; the second round is under Sean's review in the chat, and replaces it here once approved (L024: pictures for review stay out of `Images/`).
+What each model shows, chosen with Sean over five review rounds (D148, D150 to D153):
+- kinematicPointMass: a dot, its outline at a fixed heading (it has none of its own), and a line along its direction of travel.
+- kinematicBicycle: the front wheel turned; its travel lines lie exactly along its wheels (no slip).
+- st2dof: the travel lines sit off the wheels (the slip), and purple arrows show the lateral tire forces; it has no forward or backward force.
+- st5dof and dt7dof: also the forward and backward tire forces, green when a wheel drives ("go") and red when it brakes ("stop"). dt7dof's four wheels each carry half of st5dof's axle.
+- Every arrow on one scale, 1 m = 1000 N (D151).
+- Wheels plain gray: coloring them by torque as well as coloring the arrows made the picture harder to read, not easier (Sean, 2026-12-14 11:27 PM: "made it clear that the issue was combining tire colors with force colors, which made understanding worse, not better"). The torque colors remain as an option, `WheelColors="torque"`.
 
-![The five models at one moment of a left turn: close up, one per tile (top), and the same five at the animated ladder's 50 m view, 6 m apart (bottom). Wheel angles drawn 5x; wheel colors red = brake, blue = none, green = drive, 500 N-m full](../Images/DemoModelLadderAnimated_stickFigures.png)
+![The five models at one moment of a left turn: braking (top row) and accelerating with front-wheel drive (bottom row). Wheel angles drawn 5x. Green arrows drive, red arrows brake, purple arrows are the lateral tire forces, all at 1 m = 1000 N; wheels plain gray](../Images/DemoModelLadderAnimated_stickFigures.png)
 
-What the sheet shows (Claude's reading, for Sean to judge):
-- Close up (top), every part can be seen: the point mass's fixed outline and its direction of travel; the kinematic bicycle's front wheel turned; st2dof's travel lines off the wheels (the slip); st5dof's torque colors (front 300 N-m, teal; rear 0, blue) and force arrows; dt7dof's four wheels, each its own color.
-- At the ladder's view (bottom), only the body outline and the bicycle line can be seen; wheel colors, travel lines and arrows are too small. This was the weak point named before building. It matters for W095: the ladder's view would have to be narrower, or the vehicles drawn larger than life. Sean chose the narrower view, about 15 m wide, with the vehicles true to size (D145 ← Q163 A).
+The sample states are set by hand, not taken from a run: `fcn_VD_simulateModel` does not yet give out tire forces (W107 covers its wheel order; the forces would be a further change). At the animated ladder's view the details show only when the view is about 15 m wide (D145 ← Q163 A).
 
-Checks (`script_test_fcn_VD_plotVehicleStickFigure`, PASS, run hidden 2026-12-14): the body and wheel corners of a vehicle with round numbers, by hand; a quarter turn and a move; wheel angles drawn at the gain, per axle or per wheel; travel lines at the wheel angle plus slip; force arrows turned with the wheel as drawn; the three wheel colors and the blend; the point mass's outline that keeps its heading; handles passed back move the same objects and draw nothing new; drawing into a given axes; both calling forms equal, both at once an error; nine kinds of bad input refused with their own message. Code Analyzer: 0 messages. Speed: about 1.2 ms per frame updating a drawing, 0.1 ms in fast mode.
+Checks (`script_test_fcn_VD_plotVehicleStickFigure`, PASS, run hidden 2026-12-14 11:27 PM): the body and wheel corners of a vehicle with round numbers, by hand; a quarter turn and a move; wheel angles drawn at the gain, per axle or per wheel; travel lines at the wheel angle plus slip, and along the wheels for zero slip; force arrows turned with the wheel as drawn, as two components or one total; drive, brake and lateral arrows each in its own color, and a wheel switching from drive to brake while animating; plain wheels by default, the torque colors and their blend as an option; the point mass's outline that keeps its heading; handles passed back move the same objects and draw nothing new; drawing into a given axes; both calling forms equal, both at once an error; nine kinds of bad input refused with their own message. Code Analyzer: 0 messages. Speed: about 1.5 ms per frame updating a drawing, 0.15 ms in fast mode.
 
 ### 4.4 The other look settings (defaults stand)
 

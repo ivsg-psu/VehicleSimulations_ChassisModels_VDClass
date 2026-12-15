@@ -801,3 +801,7 @@ Affects: W072.
 "The green doesn't work for deceleration - conceptually, it is too confusing. The challenge seems to be to define colors for the longitudinal direction that are logical (green = acceleration, e.g. "go" , red = deceleration, e.g. "stop"). Can Claude try perhaps 4 different panels (each with 2x5 plotting) with different hues or depths of green and red, so Sean can ID colors that seem to stand out well from both the front and rear tires?"
 So: arrows along the wheels are colored by direction, forward = drive ("go", a green), backward = brake ("stop", a red): `DriveForceColor`, `BrakeForceColor` replace `LongitudinalForceColor`. Four color options drawn for Sean to choose from (Q172).
 Affects: W072.
+
+## D153 · 2026-12-14, answered between 10:05 and 11:27 PM ET · Sean Brennan  ← Q172 (D)
+Q172 D: pure green drive arrows and pure red brake arrows, and plain gray wheels; these are now the function's defaults (`WheelColors="plain"`; the torque colors stay as the option `"torque"`). Sean, 11:27 PM: "That was really helpful to show all the options together, made it clear that the issue was combining tire colors with force colors, which made understanding worse, not better." W072 closed with this sheet.
+Affects: W072, and every demo that will use the stick figures (W070, W093).

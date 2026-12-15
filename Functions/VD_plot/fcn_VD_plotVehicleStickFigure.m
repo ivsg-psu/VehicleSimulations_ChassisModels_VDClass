@@ -13,10 +13,11 @@ function [plotHandles, drawnPoints] = fcn_VD_plotVehicleStickFigure(vehicleDescr
 %
 % Optional states add more: each wheel's direction of travel (a line
 % through the wheel; the gap between the wheel and its line is the slip),
-% the tire force on each wheel (two arrows from the wheel's center, one
-% along the wheel and one across it), and the drive or brake torque on
-% each wheel (the wheel's color: red full brake, blue none, green full
-% drive). A kinematic model's wheels roll without slipping, so its travel
+% and the tire force on each wheel: two arrows from the wheel's center,
+% one along the wheel (green when it drives, "go"; red when it brakes,
+% "stop") and one across it (purple, the cornering force). The wheels
+% are plain gray; they can instead be colored by their drive or brake
+% torque (PlotDetails.WheelColors). A kinematic model's wheels roll without slipping, so its travel
 % lines lie exactly along its wheels, and it has no tire forces to draw;
 % a dynamic model shows its slip and its forces.
 %
@@ -90,7 +91,8 @@ function [plotHandles, drawnPoints] = fcn_VD_plotVehicleStickFigure(vehicleDescr
 %                           SlipDisplay "forceArrow" or "both". st2dof
 %                           has lateral forces only: give Fx = 0
 %          WheelTorques   : optional; drive (+) or brake (-) torque on
-%                           each wheel, N-m. Colors the wheels
+%                           each wheel, N-m. Colors the wheels when
+%                           PlotDetails.WheelColors is "torque"
 %      Other fields are allowed and ignored.
 %
 %      (OPTIONAL INPUTS, given as Name=Value pairs or by position)
@@ -119,12 +121,13 @@ function [plotHandles, drawnPoints] = fcn_VD_plotVehicleStickFigure(vehicleDescr
 %                             that is 0 draws no arrow
 %          DriveForceColor  : [R G B] of the arrows along the wheels that
 %                             point forward (drive forces: "go").
-%                             Default light green [0.60 1.00 0.30]
+%                             Default green [0 0.80 0]
 %          BrakeForceColor  : [R G B] of the arrows along the wheels that
 %                             point backward (brake forces: "stop").
-%                             Default light red [1.00 0.60 0.65]. Both
-%                             are lighter than the wheels' torque colors,
-%                             so an arrow shows on top of its wheel
+%                             Default red [0.90 0 0]. Chosen by Sean
+%                             from four options (D153), with plain gray
+%                             wheels, so an arrow never sits on a wheel
+%                             of its own color
 %          LateralForceColor : [R G B] of the arrows across the wheels
 %                             (cornering forces), and of the "total"
 %                             arrow. Default purple [0.55 0 0.55]
@@ -135,7 +138,13 @@ function [plotHandles, drawnPoints] = fcn_VD_plotVehicleStickFigure(vehicleDescr
 %                             newtons still reaches past the tire's edge
 %                             (D151)
 %          TravelLineLength : length of each travel line, m. Default 2
-%          MaxTorque        : the torque, N-m, drawn as full red or full
+%          WheelColors      : "plain" (default): every wheel dark gray; the
+%                             arrows show drive and brake. "torque": each
+%                             wheel colored by vehicleStates.WheelTorques,
+%                             blending from red (full brake) through blue
+%                             (none) to green (full drive)
+%          MaxTorque        : for WheelColors "torque", the torque, N-m,
+%                             drawn as full red or full
 %                             green. Default: the largest torque given,
 %                             so set it when animating, to keep the
 %                             colors the same from frame to frame
@@ -218,6 +227,9 @@ function [plotHandles, drawnPoints] = fcn_VD_plotVehicleStickFigure(vehicleDescr
 %   %   (DriveForceColor, BrakeForceColor, replacing
 %   %   LongitudinalForceColor); drawnPoints.ForceArrowKinds says which
 %   %   arrow is which
+%   % * Sean's pick of four color options (D153): pure green and red
+%   %   arrows, and plain gray wheels by default (WheelColors "plain");
+%   %   the torque colors stay as WheelColors "torque"
 
 % TO-DO:
 %
@@ -381,8 +393,9 @@ details = struct( ...
 	'AngleDrawGain', 1, ...
 	'SlipDisplay', "none", ...
 	'ForceArrowStyle', "components", ...
-	'DriveForceColor', [0.60 1.00 0.30], ...
-	'BrakeForceColor', [1.00 0.60 0.65], ...
+	'DriveForceColor', [0 0.80 0], ...
+	'BrakeForceColor', [0.90 0 0], ...
+	'WheelColors', "plain", ...
 	'LateralForceColor', [0.55 0 0.55], ...
 	'ForceScale', 1/1000, ...
 	'TravelLineLength', 2, ...
@@ -412,6 +425,7 @@ end
 details.BodyType = string(details.BodyType);
 details.SlipDisplay = string(details.SlipDisplay);
 details.ForceArrowStyle = string(details.ForceArrowStyle);
+details.WheelColors = string(details.WheelColors);
 end % Ends fcn_INTERNAL_fillPlotDetails
 
 %% fcn_INTERNAL_checkInputs
@@ -487,6 +501,9 @@ if ismember(details.SlipDisplay, ["travelLine" "both"]) && (~isfield(vehicleStat
 end
 if ismember(details.SlipDisplay, ["forceArrow" "both"]) && (~isfield(vehicleStates, 'TireForces') || isempty(vehicleStates.TireForces))
 	error('fcn_VD_plotVehicleStickFigure:slipDisplay', 'SlipDisplay "%s" needs vehicleStates.TireForces (a kinematic model has none).', details.SlipDisplay);
+end
+if ~ismember(details.WheelColors, ["plain" "torque"])
+	error('fcn_VD_plotVehicleStickFigure:plotDetailsValue', 'PlotDetails.WheelColors must be "plain" or "torque".');
 end
 if ~ismember(details.ForceArrowStyle, ["components" "total"])
 	error('fcn_VD_plotVehicleStickFigure:plotDetailsValue', 'PlotDetails.ForceArrowStyle must be "components" or "total".');
@@ -597,10 +614,10 @@ for ith_wheel = 1:numberOfWheels
 	drawnPoints.Wheels(4*ith_wheel-3:4*ith_wheel,:) = toWorld(turned, heading);
 end
 
-% The wheels' colors: dark gray, or red (brake) - blue (none) - green
-% (drive) by torque
+% The wheels' colors: dark gray, or (WheelColors "torque") red (brake) -
+% blue (none) - green (drive) by torque
 torques = fcn_INTERNAL_fieldOr(vehicleStates, 'WheelTorques', []);
-if isempty(torques)
+if isempty(torques) || details.WheelColors ~= "torque"
 	drawnPoints.WheelColors = repmat([0.2 0.2 0.2], numberOfWheels, 1);
 else
 	torques = fcn_INTERNAL_perWheel(torques, numberOfWheels);
