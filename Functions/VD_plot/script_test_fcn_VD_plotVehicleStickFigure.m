@@ -264,6 +264,25 @@ statesHere = struct('X', 0, 'Y', 0, 'Phi', 0.3, 'SteeringAngles', [0.05 0], 'Sli
 assert(abs(lineAngle(points.TravelLines(1:2,:)) - wheelAngle(points.Wheels(1:4,:))) < tolerance);   % front
 assert(abs(lineAngle(points.TravelLines(4:5,:)) - wheelAngle(points.Wheels(5:8,:))) < tolerance);   % rear
 
+%% TEST case: longitudinal and lateral arrows are drawn in their own colors
+figNum = 20013;
+titleString = sprintf('TEST case: longitudinal and lateral arrows are drawn in their own colors');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+
+statesHere = struct('X', 0, 'Y', 0, 'Phi', 0, 'TireForces', [500 2000; -300 1500]);
+plotHandles = fcn_VD_plotVehicleStickFigure(testVehicle, statesHere, ...
+	PlotDetails=struct('SlipDisplay', "forceArrow", 'LongitudinalForceColor', [0 1 0], 'LateralForceColor', [1 0 1]), FigNum=figNum);
+assert(numel(plotHandles.ForceArrows) == 2);
+assert(isequal(get(plotHandles.ForceArrows(1), 'Color'), [0 1 0]) && isequal(get(plotHandles.ForceArrows(2), 'Color'), [1 0 1]));
+assert(isequal(get(plotHandles.ForceArrows(1), 'UData'), [0.25; -0.15]));   % along the wheels, 1 m = 2000 N
+assert(contains(get(plotHandles.ForceArrows(1), 'DisplayName'), 'longitudinal'));
+% "total": one arrow per wheel, in the lateral color
+plotHandles = fcn_VD_plotVehicleStickFigure(testVehicle, statesHere, ...
+	PlotDetails=struct('SlipDisplay', "forceArrow", 'ForceArrowStyle', "total", 'LateralForceColor', [1 0 1]), FigNum=figNum);
+assert(isscalar(plotHandles.ForceArrows) && isequal(get(plotHandles.ForceArrows, 'Color'), [1 0 1]));
+close(figHandle);
+
 %% TEST case: wheel colors blend red (brake), blue (none), green (drive)
 figNum = 20006;
 titleString = sprintf('TEST case: wheel colors blend red (brake), blue (none), green (drive)');

@@ -786,3 +786,8 @@ Affects: W072.
 2. Q167 B: `Images/parkingXIntercepts.gif`, used by no document, is removed (git rm, in a commit Sean reviews); `fcn_VD_parkingSolveUTFromStandardTurn` can make it again.
 3. Q168 A: in the animated ladder, every model is driven by the same path-following controller (same look-ahead and gain), so all stay near the road and the differences show in steering, slip, forces and how tightly each holds the line.
 Affects: `Images/`, the documents that link to it, W095.
+
+## D150 · 2026-12-14 9:44 PM ET · Sean Brennan  (stick figures, round 2 review)
+"For stick figures with X-axis arrows, can we make the x-axis arrows a different color than y-axis, for clarity? The small/dark arrows get lost in the tire. Perhaps a light green (but a shade that won't match the tire color)? [...] the current dark color is hard to see". And: "it's not clear why st5dof rear tire have no forces, but 7dof does - guess is because it is FWD and not braking, which is OK, but hard to eval visualization if 5dof and 7dof situations are different. Perhaps do 2 rows: top in moderate braking, bottom in moderate acceleration, same turns though?"
+So: longitudinal arrows get their own light green (`LongitudinalForceColor`), lateral stay purple (`LateralForceColor`); the review sheet has two rows, braking and accelerating, with the same turn, and dt7dof's wheels carry exactly st5dof's axle values split in two.
+Affects: W072.

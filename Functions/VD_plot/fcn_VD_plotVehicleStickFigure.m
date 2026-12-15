@@ -117,6 +117,14 @@ function [plotHandles, drawnPoints] = fcn_VD_plotVehicleStickFigure(vehicleDescr
 %                             lateral forces can be told apart; or
 %                             "total": one arrow, their sum. A component
 %                             that is 0 draws no arrow
+%          LongitudinalForceColor : [R G B] of the arrows along the
+%                             wheels (drive and brake forces). Default
+%                             light green [0.45 0.90 0.15], lighter than
+%                             a driving wheel's green, so it shows on top
+%                             of the wheel
+%          LateralForceColor : [R G B] of the arrows across the wheels
+%                             (cornering forces), and of the "total"
+%                             arrow. Default purple [0.55 0 0.55]
 %          ForceScale       : meters of arrow per newton of force.
 %                             Default 1/2000 (2000 N, about half of one
 %                             wheel's share of a car's weight, is 1 m),
@@ -146,7 +154,9 @@ function [plotHandles, drawnPoints] = fcn_VD_plotVehicleStickFigure(vehicleDescr
 %
 %      plotHandles: a structure of the graphics objects, to pass back in
 %      PlotDetails.Handles. Fields: Axes, Body, Frame, Wheels, Dot,
-%      TravelLines, ForceArrows. Parts not drawn are empty (gobjects(0)).
+%      TravelLines, ForceArrows (two quivers for "components":
+%      longitudinal then lateral; one for "total"). Parts not drawn are
+%      empty (gobjects(0)).
 %      Empty fields everywhere in fast mode.
 %
 %      drawnPoints: the same drawing as numbers, so a caller can draw it
@@ -191,6 +201,10 @@ function [plotHandles, drawnPoints] = fcn_VD_plotVehicleStickFigure(vehicleDescr
 %   % * After Sean's look (D148): tire forces as two arrows per wheel,
 %   %   along and across it (ForceArrowStyle, default "components"); a
 %   %   kinematic model's travel lines (zero slip) lie along its wheels
+%   % * After Sean's second look (D150): the arrows along the wheels
+%   %   (longitudinal) have their own light color, apart from the
+%   %   lateral ones, so they show on top of the dark wheels
+%   %   (LongitudinalForceColor, LateralForceColor)
 
 % TO-DO:
 %
@@ -354,6 +368,8 @@ details = struct( ...
 	'AngleDrawGain', 1, ...
 	'SlipDisplay', "none", ...
 	'ForceArrowStyle', "components", ...
+	'LongitudinalForceColor', [0.45 0.90 0.15], ...
+	'LateralForceColor', [0.55 0 0.55], ...
 	'ForceScale', 1/2000, ...
 	'TravelLineLength', 2, ...
 	'MaxTorque', [], ...
@@ -472,8 +488,11 @@ end
 if ~isFiniteScalar(details.BodyHeading)
 	error('fcn_VD_plotVehicleStickFigure:plotDetailsValue', 'PlotDetails.BodyHeading must be one number, in rad.');
 end
-if ~isnumeric(details.Color) || numel(details.Color) ~= 3 || any(details.Color(:) < 0 | details.Color(:) > 1)
-	error('fcn_VD_plotVehicleStickFigure:plotDetailsValue', 'PlotDetails.Color must be [R G B], each from 0 to 1.');
+for colorDetail = {'Color', 'LongitudinalForceColor', 'LateralForceColor'}
+	value = details.(colorDetail{1});
+	if ~isnumeric(value) || numel(value) ~= 3 || any(value(:) < 0 | value(:) > 1)
+		error('fcn_VD_plotVehicleStickFigure:plotDetailsValue', 'PlotDetails.%s must be [R G B], each from 0 to 1.', colorDetail{1});
+	end
 end
 if ~isempty(details.AxesHandle) && ~(isscalar(details.AxesHandle) && isgraphics(details.AxesHandle, 'axes'))
 	error('fcn_VD_plotVehicleStickFigure:plotDetailsValue', 'PlotDetails.AxesHandle must be an axes that is open.');
@@ -712,15 +731,35 @@ if ~isempty(drawnPoints.TravelLines)
 end
 
 % Force arrows (quiver, with no automatic scaling: 1 m of arrow is
-% 1/ForceScale newtons)
+% 1/ForceScale newtons). "components": two quivers, the longitudinal
+% arrows (odd rows) and the lateral ones (even rows), each its own color;
+% "total": one quiver
 if ~isempty(drawnPoints.ForceArrows)
 	arrows = drawnPoints.ForceArrows;
-	if isempty(plotHandles.ForceArrows)
-		plotHandles.ForceArrows = quiver(axesHandle, arrows(:,1), arrows(:,2), arrows(:,3), arrows(:,4), 0, ...
-			'Color', [0.55 0 0.55], 'LineWidth', 1.5, 'MaxHeadSize', 0.6, ...
-			'DisplayName', sprintf('tire forces (1 m = %g N)', 1/details.ForceScale));
+	scaleNote = sprintf('(1 m = %g N)', 1/details.ForceScale);
+	if details.ForceArrowStyle == "components"
+		arrowSets = {arrows(1:2:end,:), arrows(2:2:end,:)};
+		arrowColors = {details.LongitudinalForceColor(:)', details.LateralForceColor(:)'};
+		arrowNames = {['longitudinal tire forces ' scaleNote], ['lateral tire forces ' scaleNote]};
 	else
-		set(plotHandles.ForceArrows, 'XData', arrows(:,1), 'YData', arrows(:,2), 'UData', arrows(:,3), 'VData', arrows(:,4));
+		arrowSets = {arrows};
+		arrowColors = {details.LateralForceColor(:)'};
+		arrowNames = {['tire forces ' scaleNote]};
+	end
+	if isempty(plotHandles.ForceArrows)
+		newArrows = gobjects(1, numel(arrowSets));
+		for ith_set = 1:numel(arrowSets)
+			theseArrows = arrowSets{ith_set};
+			newArrows(ith_set) = quiver(axesHandle, theseArrows(:,1), theseArrows(:,2), theseArrows(:,3), theseArrows(:,4), 0, ...
+				'Color', arrowColors{ith_set}, 'LineWidth', 2, 'MaxHeadSize', 0.6, 'DisplayName', arrowNames{ith_set});
+		end
+		plotHandles.ForceArrows = newArrows;
+	else
+		for ith_set = 1:numel(arrowSets)
+			theseArrows = arrowSets{ith_set};
+			set(plotHandles.ForceArrows(ith_set), 'XData', theseArrows(:,1), 'YData', theseArrows(:,2), ...
+				'UData', theseArrows(:,3), 'VData', theseArrows(:,4));
+		end
 	end
 end
 
