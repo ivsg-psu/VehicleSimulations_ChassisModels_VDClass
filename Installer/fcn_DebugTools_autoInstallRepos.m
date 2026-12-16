@@ -339,6 +339,18 @@ function fcn_DebugTools_autoInstallRepos(...
 % - In fcn_DebugTools_autoInstallRepos (W051)
 %   % * thisInstallerRelease set to DebugTools_2026_12_12, the release of
 %   %   % W051, W045 and W039. No other change
+%   % * thisInstallerRelease set to DebugTools_2026_12_12b for the release
+%   %   % of W054 (a document taken out of the repo). No other change
+%
+% 2026_12_14 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DebugTools_autoInstallRepos (W061, VertexSkeleton request W027)
+%   % * The global flag's name, built from the repo's folder name, is made
+%   %   % a valid MATLAB name with matlab.lang.makeValidName. A folder
+%   %   % name with hyphens (a fresh "git clone" of an IVSG repo) stopped
+%   %   % the installer with "Invalid use of operator"
+%   % * The same change in the INTERNAL copy of installDependencies
+%   % * thisInstallerRelease set to DebugTools_2026_12_14 for the release
+%   %   % of W061 and W060
 
 % TO-DO:
 % - (Done in W012, 2026_12_04: the libraries each dependency needs are
@@ -451,7 +463,11 @@ while keepGoing
 end
 dependency_name = shorterPath;
 
-flag_varname = upper(cat(2,'flag_',dependency_name,'_Folders_Initialized'));
+% The folder name may hold characters a MATLAB name cannot (a fresh "git
+% clone" of an IVSG repo gives a folder with hyphens in its name), so make
+% the flag name valid: makeValidName turns such characters into
+% underscores and shortens a name longer than namelengthmax (W061).
+flag_varname = matlab.lang.makeValidName(upper(cat(2,'flag_',dependency_name,'_Folders_Initialized')));
 
 % Make the variable global
 eval(sprintf('global %s',flag_varname));
@@ -508,7 +524,7 @@ flag_runningInsideDebugTools = 2==exist(fullfile(root_directory_name,'Functions'
 % copy of this installer (for example, a repo's Installer folder) see that
 % a NEWER DebugTools has been installed, and hand the rest of the work to
 % that newer installer in the same run (see "Hand off" below).
-thisInstallerRelease = 'DebugTools_2026_12_12';
+thisInstallerRelease = 'DebugTools_2026_12_14';
 
 % EDIT HERE: when GitHub says fewer than this many API requests are left
 % this hour (for this network address, shared by everyone on it), the
@@ -1160,8 +1176,9 @@ end
 
 %% Set the global variable - need this for input checking
 % Create a variable name for our flag. Stylistically, global variables are
-% usually all caps.
-flag_varname = upper(cat(2,'flag_',dependency_name,'_Folders_Initialized'));
+% usually all caps. makeValidName keeps the name valid whatever the
+% release is called (W061).
+flag_varname = matlab.lang.makeValidName(upper(cat(2,'flag_',dependency_name,'_Folders_Initialized')));
 
 % Make the variable global
 eval(sprintf('global %s',flag_varname));

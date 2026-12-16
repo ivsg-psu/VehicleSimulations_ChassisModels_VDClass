@@ -813,3 +813,11 @@ The work queue's goals, after Claude's drafts G1 to G4 (made in the cards conver
 - G5: "The repo has processes to stay tidy and responsive: shared release rules, internal mechanisms to rapidly respond to requests received, and an internal list of other repos that have or are likely to require coordination activities, documented in the README."
 Q174 A (on the question card, 3:20 to 3:31 AM): add a goal for the repo's core, the backward direction (maneuver envelopes, transforms, the Runge-Kutta solver; `CLAUDE.md` "Purpose"). Sean's G5 took the number, so it is G6, in Claude's draft wording. Q175 (G4's done-when) went unanswered; Sean's G4 text replaces it. G1 and G2 were not changed and keep "(draft)"; G5 and G6 have no done-when yet.
 Affects: the work queue's Goals; card #11 (W049) now under G6. Cards' Goal fields are otherwise still as set at 01:58: those about release rules and requests (W108, W102, W104, W060 and others) may move from G4 to G5 at the next session.
+
+## D155 · 2026-12-16 4:20 AM ET · Sean Brennan
+Demo work waits for Templates. Sean, 4:20 AM: "HOLD. Templates is updating the demo example to bring significantly new functionality. That functionality will greatly help us debug the demos here. So we are waiting for that to finish." Before the hold (2026-12-15 11:55 PM), Sean had set the session goal: "quickly finish up cards 1-5, and maybe 6". No work had started.
+Affects: W107, W095, W070, W075, W093 (cards #2 to #6). Resume when Templates' demo example update is released and Sean says go.
+
+## D156 · 2026-12-16 5:35 AM ET · Sean Brennan
+Claude's work on VDClass moves to Sean's organizational account. Sean, 5:35 AM: "my organizational account was just set up. And it has significantly more compute hours for tasking here, and the work in VDClass is related to my research, not my personal work. It would be good to migrate into that account space in terms of the agent's operation." This session (personal account) shut down with a handoff.
+Affects: every session after 2026-12-16 5:35 AM; the handoff's checks for the first session in the new account.

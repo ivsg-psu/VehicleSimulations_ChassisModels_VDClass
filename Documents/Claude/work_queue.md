@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q177 · S001 · W109 · D155 · T001 · B015 · L025 · R001**
+**ID ledger: next Q178 · S001 · W109 · D157 · T001 · B015 · L025 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -52,7 +52,7 @@
 - **How:** list every caller first (its test, the ladder work); change the order; take the forces from each model's solver; extend the test.
 - **Then:** the animated ladder maneuver (W095) uses it; Claude.
 - **Next by:** Claude
-- **Next:** list the callers of `fcn_VD_simulateModel`, then change the order in it and its test.
+- **Next:** on hold until Templates' new demo example is in and Sean says go (D155); then list the callers of `fcn_VD_simulateModel`, then change the order in it and its test.
 - **Sean's part:** Unattended: nothing until W095.
 - **Duration:** Claude 20 min for the order, about 1 h for the forces (estimate)
 - **Can start:** now (on Sean's go, as planned 2026-12-14)
@@ -116,7 +116,7 @@
 - **How:** wrap or shorten the lines, move the legends, swap in the stick figures.
 - **Then:** Sean judges before-and-after pictures.
 - **Next by:** Sean
-- **Next:** Sean picks wrap or shorten for the story lines (Claude can show both).
+- **Next:** Sean answers Q177 (asked 2026-12-15 11:55 PM): A shorten the lines (Claude's pick), B wrap them, C see both styles on one demo first. On hold until Templates' new demo example is in (Sean, 2026-12-16 4:20 AM).
 - **Sean's part:** Light: judge the pictures (about 10 min).
 - **Duration:** Claude 1 h, plus the stick-figure switch (not yet estimated); Sean 10 min
 - **Can start:** now
