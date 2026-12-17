@@ -821,3 +821,22 @@ Affects: W107, W095, W070, W075, W093 (cards #2 to #6). Resume when Templates' d
 ## D156 · 2026-12-16 5:35 AM ET · Sean Brennan
 Claude's work on VDClass moves to Sean's organizational account. Sean, 5:35 AM: "my organizational account was just set up. And it has significantly more compute hours for tasking here, and the work in VDClass is related to my research, not my personal work. It would be good to migrate into that account space in terms of the agent's operation." This session (personal account) shut down with a handoff.
 Affects: every session after 2026-12-16 5:35 AM; the handoff's checks for the first session in the new account.
+
+## D157 · 2026-12-17, answered between 1:11 and 1:20 AM ET · Sean Brennan  ← Q178 (in his words); ends the hold of D155
+Tonight's unattended run, in Sean's order: "Quickly decide a maneuver to use for animated latter with climbing camera. See updated Templates demo styling, and using this, convert existing demos into new form in Templates to allow play/pause/step/panel jumping and to push all demos into main menu interface. Then work down the card list in card order, skipping items that are blocked or that require permission requests."
+So: (1) the ladder maneuver (D160); (2) every demo in `DemoScripts/` moves to Templates' v1.6 form (panels through a copy of `fcn_Templates_demoPanels`, the figure menu `fcn_Templates_demoMenu` replacing the DebugTools menu in `script_demo_VD.m`, an explanation file per demo), as W109; (3) then the cards in rank order, skipping Blocked cards and any step that would raise a permission prompt.
+Why the hold ends: Templates released `Templates_2026_12_16` (template v1.6, its demo-panels work), the release D155 waited for.
+Affects: W109 (new), W107, W095, W070, W075, W093, `script_demo_VD.m`, `DemoScripts/`.
+
+## D158 · 2026-12-17 about 1:20 AM ET · Sean Brennan  ← Q177 (B)
+Demo story lines that run past the figure's edge are wrapped, keeping their words; the narration area grows to fit. In v1.6 the story lines become each panel's narration lines.
+Affects: W109, W093.
+
+## D159 · 2026-12-17 about 1:20 AM ET · Sean Brennan  ← Q179 (A)
+When the overnight run meets a look-and-feel choice with no one to ask, Claude takes the default, records it as a Q-item in the work queue and in the morning review file, and goes on. Sean judges everything in the morning from one review `.md` with pictures.
+Affects: tonight's run (W109 and the cards after it).
+
+## D160 · 2026-12-17 about 1:24 AM ET · Sean Brennan  ← Q180 (A, with changes in his words)
+The animated ladder's maneuver (W095): Claude's option A, a road whose bends tighten along it, driven at a steady 20 m/s, peak lateral acceleration rising from about 2 to about 7 m/s². Sean's changes: "don't make the bending repetitive. We want this to be visually interesting, with some randomization of rightward/leftward motions, lengths of curves, smooth transitions between straight and curved roads (e.g. a spiral connector). Also suggest each path exist on a single-lane "road" (12 ft lane width, light grey background) perhaps even with very simple semi-transparent blocky "trees" between the separate roads (each model is on it's own road) and feel free to add similar simple roadside items for visual interest."
+Claude's reading, open to change: short straights appear only as connectors between bends (D147 still rules out a straight traversal); the randomness uses a fixed seed, so the road is the same on every run; lane width 12 ft = 3.66 m.
+Affects: W095, W070.

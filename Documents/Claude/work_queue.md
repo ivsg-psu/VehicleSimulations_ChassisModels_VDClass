@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q178 · S001 · W109 · D157 · T001 · B015 · L025 · R001**
+**ID ledger: next Q181 · S001 · W110 · D161 · T001 · B015 · L025 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -23,25 +23,24 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-15 03:31 (goals rewritten, D154; cards still name G1 to G4 as set at 01:58, except W049 now G6)*
+*As of: 2026-12-17 01:25 (overnight order D157: W109, then the cards in rank order, skipping Blocked; W108 finished)*
 *Ranks keep the old list's order (High, Medium, Medium to low, Low), for Sean to re-rank. Someday items stay in "Parked / Someday" below. The old text of every item is under "Item notes". Branch: `claude/2026-12-12-release-notes`.*
 
-### #1 Templates' image rule matches VDClass's: `Images/` holds only images a document uses, named after that use
-*Done here on 2026-12-14: 28 images renamed after their documents, links checked, one unused GIF removed. Left: Templates' answer, for its README_IMAGES guide.*
-- **Status:** Blocked
-- **Goal:** G4
-- **What:** `Images/` keeps only images a README or document uses, each named after that use, never after a work-item number; review pictures stay in the scratch folder.
-- **Why:** work-item numbers get reset in some repos, so an image named after one loses its link to the document it supports (Sean's rule L024).
-- **How:** the VDClass part is done; request REQ_VDClass_W108 asks Templates to say the same in README_IMAGES.
-- **Then:** on Templates' Done receipt, Claude checks the installed guide and closes this card.
-- **Next by:** Templates
-- **Next:** Templates answers REQ_VDClass_W108 with a receipt.
-- **Sean's part:** Unattended: nothing.
-- **Duration:** Claude 5 min
-- **Can start:** on Templates' receipt
-- **Waits on:** Templates, request REQ_VDClass_W108 (sent 2026-12-14)
-- **As of:** 2026-12-15 01:58
-- **ID:** W108
+### #1 Every menu demo plays as panels (play, pause, step, jump) from one figure menu, in Templates' v1.6 form
+*Templates released v1.6 (Templates_2026_12_16): demos play as panels through a navigator and are chosen from a figure menu. Sean's order for the night of 2026-12-17 (D157): convert all of VDClass's demos to it, then the other cards.*
+- **Status:** Now
+- **Goal:** G1
+- **What:** copy `fcn_Templates_demoPanels`, `fcn_Templates_demoMenu`, `fcn_Templates_demoIcon` and their tests into `Functions/` as `fcn_VD_...`; replace the DebugTools menu at the end of `script_demo_VD.m` with the figure menu; rewrite each menu demo in `DemoScripts/` as goal, setup, steps, summary panels; story lines wrapped (D158); one `Documentation_VDClass_DemoExplanation_<topic>.md` per demo, updated or new.
+- **Why:** the reader can pause, step back and jump to any panel, and every IVSG repo's demos look and work the same (Templates, Documentation_Templates_DemoScripts.md).
+- **How:** one demo end to end first (menu, navigator, the demo, its hidden test), then the rest one by one; Claude's hidden check plays every demo through every panel, as Templates' `claudeRun_testPanelDemosTemplates` does.
+- **Then:** Sean judges the look from the morning review file; the ladder work (W095) builds its demo in this form.
+- **Next by:** Claude
+- **Next:** read the copied navigator and menu, then convert the menu and the first demo.
+- **Sean's part:** Light: judge the review file (about 20 min); choices made on defaults overnight are listed there (D159).
+- **Duration:** Claude about 6–8 h (estimate: 18 demos), Sean 20 min
+- **Can start:** now
+- **As of:** 2026-12-17 01:25
+- **ID:** W109
 
 ### #2 `fcn_VD_simulateModel` gives per-wheel values in the C5 order, and gives out tire forces
 *The one-call model runner lists wheel torques and slip angles as FL FR RL RR; the repo's rule is FL RL RR FR. The animated ladder's stick figures also need each wheel's tire forces, which it does not give out yet.*
@@ -52,27 +51,27 @@
 - **How:** list every caller first (its test, the ladder work); change the order; take the forces from each model's solver; extend the test.
 - **Then:** the animated ladder maneuver (W095) uses it; Claude.
 - **Next by:** Claude
-- **Next:** on hold until Templates' new demo example is in and Sean says go (D155); then list the callers of `fcn_VD_simulateModel`, then change the order in it and its test.
+- **Next:** after W109 (D157): list the callers of `fcn_VD_simulateModel`, then change the order in it and its test.
 - **Sean's part:** Unattended: nothing until W095.
 - **Duration:** Claude 20 min for the order, about 1 h for the forces (estimate)
-- **Can start:** now (on Sean's go, as planned 2026-12-14)
-- **As of:** 2026-12-15 01:58
+- **Can start:** after W109
+- **As of:** 2026-12-17 01:25
 - **ID:** W107
 
 ### #3 The animated ladder's maneuver and climbing camera are drawn with the stick figures
-*The stick figures are done (W072). Agreed: the camera climbs over at most three models driving in step on a road that never runs straight (D147); every model uses the same path-following controller (D149); the view is about 15 m wide (D145).*
+*The stick figures are done (W072). Agreed: the camera climbs over at most three models driving in step on a road that never runs straight (D147); every model uses the same path-following controller (D149); the view is about 15 m wide (D145). The road is settled (D160): bends that tighten along it at a steady 20 m/s, not repetitive, random left/right and lengths (fixed seed), spiral connectors; each model on its own 12 ft single-lane road, light grey, with simple semi-transparent blocky trees and roadside items between.*
 - **Status:** Now
 - **Goal:** G1
 - **What:** build the winding road, drive all five models on it with one controller, and animate them under the climbing camera with their stick figures.
 - **Why:** an animation shows students how the models differ far better than explanations (Sean, D128).
-- **How:** the lane animator `fcn_VD_plotAnimateLanes`, the one-call runner (with W107's forces) and the stick figures.
+- **How:** the lane animator `fcn_VD_plotAnimateLanes`, the one-call runner (with W107's forces) and the stick figures; played as one panel with marks (Templates' rule 10).
 - **Then:** the menu demo (W070); Claude builds, Sean judges.
-- **Next by:** Sean
-- **Next:** Sean gives the go; Claude starts with W107.
-- **Sean's part:** Light: the go, then judge the GIF (about 10 min).
+- **Next by:** Claude
+- **Next:** after W107 (D157), build the road of D160 and run the five models on it.
+- **Sean's part:** Light: judge the GIF (about 10 min).
 - **Duration:** Claude 2–3 h, Sean 10 min
 - **Can start:** after W107
-- **As of:** 2026-12-15 01:58
+- **As of:** 2026-12-17 01:25
 - **ID:** W095
 
 ### #4 The animated model ladder plays from the menu
@@ -115,12 +114,12 @@
 - **Why:** text cut off at the edge cannot be read; wrapping adds lines to the story strip, so the look is Sean's call.
 - **How:** wrap or shorten the lines, move the legends, swap in the stick figures.
 - **Then:** Sean judges before-and-after pictures.
-- **Next by:** Sean
-- **Next:** Sean answers Q177 (asked 2026-12-15 11:55 PM): A shorten the lines (Claude's pick), B wrap them, C see both styles on one demo first. On hold until Templates' new demo example is in (Sean, 2026-12-16 4:20 AM).
+- **Next by:** Claude
+- **Next:** Q177 B (D158): wrap the lines. The wrapping and the legends (the v1.6 navigator puts legends under the plot) are done inside W109; what is left here is the switch to the stick figures, after W109.
 - **Sean's part:** Light: judge the pictures (about 10 min).
 - **Duration:** Claude 1 h, plus the stick-figure switch (not yet estimated); Sean 10 min
-- **Can start:** now
-- **As of:** 2026-12-15 01:58
+- **Can start:** after W109
+- **As of:** 2026-12-17 01:25
 - **ID:** W093
 
 ### #7 Every MATLAB/Simulink model pair that can be compared is compared
@@ -900,6 +899,7 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- W108 FINISHED 2026-12-17 ← Templates' receipt Done (release Templates_2026_12_16): `Images/README_IMAGES.md` v1.2 names images after their use, never a work item (checked by Claude: its line 3 and section "Names", read 2026-12-17 1:25 AM).
 - W072 FINISHED 2026-12-14 11:28 PM: `Functions/VD_plot/fcn_VD_plotVehicleStickFigure.m` and its test (PASS), one drawing for all five models; call agreed first (D142 to D144), look settled over five rounds (D148, D150 to D153, Sean's pick Q172 D); sheet in `Documentation_VDClass_DemoModelLadderAnimated.md` section 4.3.1.
 - W103 FINISHED 2026-12-14 ← Templates' receipt Done (release Templates_2026_12_12): its README has "Making a release" and the step for older repos; Sean's Templates D019 allows the full notes in their own file, as VDClass does. Check: section "Making a release" in Templates' README (read 2026-12-12 4:53 AM).
 - W088 FINISHED 2026-12-14 ← RepoCensus's receipt Done (commit 7ab8fbf, `fcn_RepoCensus_checkLargeData`): every census checks LargeData in every repo; VDClass passes (its report of 2026-12-13, row "VehicleSimulations_ChassisModels_VDClass ... pass", checked by Claude).
