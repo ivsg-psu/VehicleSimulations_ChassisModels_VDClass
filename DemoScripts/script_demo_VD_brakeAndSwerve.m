@@ -1,8 +1,8 @@
-% script_demo_VD_brakeAndSwerve.m
-% Braking, swerving, and both at once, with the vehicle models that let
-% the speed change: st5dof (single track, brush tires) and dt7dof (double
-% track, brush tires). The st2dof model, which holds the speed constant,
-% is the reference for small steering.
+%% script_demo_VD_brakeAndSwerve
+% Demo: braking, swerving, and both at once, with the vehicle models that
+% let the speed change: st5dof (single track, brush tires) and dt7dof
+% (double track, brush tires). The st2dof model, which holds the speed
+% constant, is the reference for small steering.
 %
 %   1. Parameters   where the brush-tire numbers come from
 %   2. Braking      stopping distance vs brake torque, both models and the
@@ -15,17 +15,29 @@
 %   5. Both         a closed-loop lane change with and without hard
 %                   braking, dry and wet: braking uses up the grip that
 %                   steering needs, and locked wheels cannot steer
-%   6. Make it yours
-%
-% Everything is told on ONE figure that fills in as the demo goes, and
-% ends on step 5, the point of the demo (L010).
 %
 % What each step shows, and why it is built that way:
 % Documents/Documentation_VDClass_DemoBrakeAndSwerve.md
 %
-% Run script_demo_VD first (once per MATLAB session): it installs the
-% libraries this repo needs and puts the functions on the path. The whole
-% demo takes about 10 s (most of it the closed-loop runs of step 5).
+% How to run: first run script_demo_VD from the repo root (it installs the
+% libraries this repo needs and puts its folders on the path), then either
+% choose this demo from its menu, or type:
+%       script_demo_VD_brakeAndSwerve
+% To open it at a chosen panel (as its explanation file may ask), set
+% demoStartPanel first:
+%       demoStartPanel = 6; script_demo_VD_brakeAndSwerve
+%
+% It computes everything first (about 10 s, most of it the closed-loop
+% runs of step 5), then shows its work as panels in one figure, played by
+% fcn_VD_demoPanels: the text at the top narrates each panel, and the
+% buttons along the bottom go back and forward, pause, and change speed.
+% It ends when the reader presses Close (or q, or Escape) or closes the
+% figure.
+%
+% This script was written on 2026_12_04 by S. Brennan
+% Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: demo script v2.0 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -56,73 +68,88 @@
 % - In script_demo_VD_brakeAndSwerve
 %   % * States read by name (laneRun.Y, splitRun.Phi), not by column
 %   %   number (W006): Y is column 4, 7 or 9 depending on the model
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Demo script v2.0 (Templates v1.6, W109, D157): the results are
+%   % computed first (one line says so, about 10 s), then played as panels
+%   % by fcn_VD_demoPanels (goal, one per step, the lane change dry then
+%   % wet, summary); each panel redraws the scene from scratch, so the
+%   % reader can step back and forward; demoStartPanel opens it at a
+%   % chosen panel. The story strip and demoPauseSeconds are gone; the
+%   % narration wraps (D158). The printed tables of steps 1 to 5 are now
+%   % in the panels (a table drawn in the figure, or labels on the
+%   % plots), so the demo prints only its "computing" line; the road
+%   % friction table (fcn_VD_roadFrictionCoefficient('list')) is no longer
+%   % printed.
 
 % TO-DO:
 %
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu
 % - (add items here)
 
-%% Settings (EDIT HERE)
-% Seconds to wait between steps, so each can be read (0: no waiting).
-% Set it before running this script to change it.
-if ~exist('demoPauseSeconds', 'var')
-	demoPauseSeconds = 2;
+
+%% Settings for this demo (EDIT HERE)
+secondsPerStep = 4;                            % how long each step shows while playing
+% Step 2: the speed and the brake torques (N-m, all four wheels)
+speedStart = 55*0.44704;                       % m/s
+brakeTorques = [1000 1500 2000 2500 3000 4000 6000];
+% Step 3: the steering sizes (degrees at the road wheel) and period
+steeringSizesDeg = [0.5 1.5 3];
+steeringPeriod = 3;                            % s
+laneWidth = 12*0.3048;                         % one lane, 12 ft, in m
+% Step 4: the brake torque for split mu
+splitBrakeTorque = 4000;                       % N-m, all four wheels
+% Step 5: the lane change, the controller, the brake torques
+laneChangeLength = 50;                         % m, from X = 50 m to X = 100 m
+laneController = struct('Type', 'stateFeedback', 'Parameters', struct( ...
+	'LookAheadDistance', 5, 'ProportionalGain', 0.05, 'HeadingGain', 0.5, 'MaxSteeringAngle', 30*pi/180));
+swerveBrakeTorques = [0 2500 6000];
+
+%% Check that this repo is set up
+% Demo scripts use the repo's functions, so the path must be set first.
+if ~exist('fcn_VD_dt7dofRK4','file') || ~exist('fcn_VD_demoPanels','file')
+	error('Run script_demo_VD first, from the repo root: it puts this repo''s folders on the path.');
 end
 
-%% The one figure: a story strip, three small panels, then the money plot
-figBrakeSwerve = figure(1); clf(figBrakeSwerve);
-set(figBrakeSwerve, 'Name', 'Braking and swerving', 'NumberTitle', 'off');
-tilesBrakeSwerve = tiledlayout(figBrakeSwerve, 6, 6, 'TileSpacing', 'compact');
-storyAxes = nexttile(tilesBrakeSwerve, [1 6]);
-axis(storyAxes, 'off');
-storyText = text(storyAxes, 0, 1, '', 'VerticalAlignment', 'top', 'FontSize', 9, 'Interpreter', 'none');
-brakingAxes = nexttile(tilesBrakeSwerve, [2 2]);
-swerveAxes = nexttile(tilesBrakeSwerve, [2 2]);
-splitAxes = nexttile(tilesBrakeSwerve, [2 2]);
-dryAxes = nexttile(tilesBrakeSwerve, [3 3]);
-wetAxes = nexttile(tilesBrakeSwerve, [3 3]);
-for thisAxes = [brakingAxes swerveAxes splitAxes dryAxes wetAxes]
-	hold(thisAxes, 'on'); grid(thisAxes, 'on');
+%% The goal, and the panel to start at
+% The menu sets demoMenuChoice just before it runs this script, so the
+% figure carries the option's number. A reader (or an explanation file)
+% may set demoStartPanel to open the demo at that panel.
+if exist('demoMenuChoice','var')
+	demoLabel = sprintf('Demo %s', num2str(demoMenuChoice));
+	clear demoMenuChoice
+else
+	demoLabel = 'Demo';
+end
+goalText = sprintf('%s: braking and swerving with st5dof and dt7dof', demoLabel);
+if exist('demoStartPanel','var')
+	startPanel = demoStartPanel;
+	clear demoStartPanel
+else
+	startPanel = 1;
 end
 
-%% 1. Parameters: where the brush-tire numbers come from
-% The standard Prius file has no tire stiffnesses, wheel inertia or
-% rolling radius in the form the brush model needs, so
-% fcn_VD_brushModelParameters works them out from the tire size on the
-% sidewall, the tire pressures and the axle loads (README, "Vehicle and
-% road parameters", tables B and C).
+%% The work: every result the panels show, computed first
+fprintf(1, 'Simulating the braking, swerving and lane-change runs (about 10 s)...\n');
+
+% 1. Parameters: where the brush-tire numbers come from. The standard
+% Prius file has no tire stiffnesses, wheel inertia or rolling radius in
+% the form the brush model needs, so fcn_VD_brushModelParameters works
+% them out from the tire size on the sidewall, the tire pressures and the
+% axle loads (README, "Vehicle and road parameters", tables B and C).
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
 [vehicleSingleTrack, tireGeometry] = fcn_VD_brushModelParameters(vehicleParameters, Model="st5dof", FigNum=-1);
 vehicleDoubleTrack = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof", FigNum=-1);
-fprintf(1, '\nStep 1: brush-tire parameters for the %s (tire %s)\n', 'Prius', vehicleParameters.TireSidewallMarkings);
-fprintf(1, '   per wheel, front / rear:\n');
-fprintf(1, '   cornering stiffness Ca   %8.0f / %8.0f N/rad\n', vehicleDoubleTrack.Ca([1 3]));
-fprintf(1, '   longitudinal stiff. Cx   %8.0f / %8.0f N\n', vehicleDoubleTrack.Cx([1 3]));
-fprintf(1, '   contact patch length     %8.1f / %8.1f mm\n', 1000*tireGeometry.ContactPatchLength);
-fprintf(1, '   rolling radius Re        %8.4f / %8.4f m\n', vehicleDoubleTrack.Re([1 3]));
-fprintf(1, '   wheel spin inertia Iw    %8.3f / %8.3f kg-m^2\n', vehicleDoubleTrack.Iw([1 3]));
-fprintf(1, '   CG height %.3f m; drag factor %.3f N/(m/s)^2; rolling resistance %.4f\n', ...
-	vehicleSingleTrack.h_cg, vehicleSingleTrack.AeroDragFactor, vehicleSingleTrack.RollingResistanceCoefficient);
-
 % The road is not part of the vehicle: friction comes from its own table
-fcn_VD_roadFrictionCoefficient('list');
 muDry = fcn_VD_roadFrictionCoefficient('dry');
 muWet = fcn_VD_roadFrictionCoefficient('wet');
+muIce = fcn_VD_roadFrictionCoefficient('ice');
 
-storyLines = {sprintf(['1. Brush tires from the sidewall (%s) by fcn_VD_brushModelParameters: per wheel, cornering ' ...
-	'stiffness %.0f / %.0f kN/rad front / rear. Roads: dry friction %.2f, wet %.2f (fcn_VD_roadFrictionCoefficient).'], ...
-	vehicleParameters.TireSidewallMarkings, vehicleDoubleTrack.Ca([1 3])/1000, muDry, muWet)};
-fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
-
-%% 2. Braking: stopping distance vs brake torque
-% Straight braking from 55 mph. One total brake torque is split front and
-% rear by the load on each axle at that moment (the "ideal" split, D053).
-% More torque stops shorter, until the tires lock and slide; then the
-% distance is about U^2/(2 mu g) (plus a little from drag).
-% EDIT HERE: the speed and the brake torques (N-m, all four wheels)
-speedStart = 55*0.44704;                       % m/s
-brakeTorques = [1000 1500 2000 2500 3000 4000 6000];
-
+% 2. Braking: stopping distance vs brake torque. Straight braking from 55
+% mph. One total brake torque is split front and rear by the load on each
+% axle at that moment (the "ideal" split, D053). More torque stops
+% shorter, until the tires lock and slide; then the distance is about
+% U^2/(2 mu g) (plus a little from drag).
 stoppingSingleTrack = nan(size(brakeTorques));
 stoppingDoubleTrack = nan(size(brakeTorques));
 peakDeceleration = nan(size(brakeTorques));
@@ -137,52 +164,19 @@ for ith_torque = 1:numel(brakeTorques)
 	peakDeceleration(ith_torque) = max(-resultsST.Acceleration(:,1))/9.81;
 end
 textbookDistance = speedStart^2/(2*muDry*9.81);
-
-fprintf(1, '\nStep 2: braking from %.0f mph on a dry road (mu = %.2f)\n', speedStart/0.44704, muDry);
-fprintf(1, '   %12s %14s %14s %12s\n', 'torque (N-m)', 'st5dof (m)', 'dt7dof (m)', 'peak (g)');
-for ith_torque = 1:numel(brakeTorques)
-	fprintf(1, '   %12.0f %14.1f %14.1f %12.2f\n', brakeTorques(ith_torque), stoppingSingleTrack(ith_torque), ...
-		stoppingDoubleTrack(ith_torque), peakDeceleration(ith_torque));
-end
-fprintf(1, '   textbook locked-wheel distance U^2/(2 mu g): %.1f m\n', textbookDistance);
-
-plot(brakingAxes, brakeTorques/1000, stoppingSingleTrack, 'bo-', 'LineWidth', 1.5, 'DisplayName', 'st5dof');
-plot(brakingAxes, brakeTorques/1000, stoppingDoubleTrack, 'rx--', 'LineWidth', 1.5, 'DisplayName', 'dt7dof');
-yline(brakingAxes, textbookDistance, 'k:', 'U^2/(2 \mu g)', 'LineWidth', 1.5, 'HandleVisibility', 'off');
-xlabel(brakingAxes, 'Total brake torque [kN-m]'); ylabel(brakingAxes, 'Stopping distance [m]');
-title(brakingAxes, sprintf('2. Braking from %.0f mph, dry', speedStart/0.44704));
-legend(brakingAxes, 'Location', 'northeast', 'FontSize', 7);
 % The torque past which more braking no longer helps (within 1 percent of
 % the distance at the largest torque)
 levelIndex = find(stoppingSingleTrack <= 1.01*stoppingSingleTrack(end), 1);
-storyLines{end+1} = sprintf(['2. Braking from %.0f mph (st5dof; dt7dof the same): %.0f m at %.0f N-m; from %.0f N-m on, ' ...
-	'more torque no longer helps: %.0f m, near the textbook locked-wheel U^2/(2 mu g) = %.0f m.'], speedStart/0.44704, ...
-	stoppingSingleTrack(1), brakeTorques(1), brakeTorques(levelIndex), stoppingSingleTrack(end), textbookDistance);
-fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
-%% 3. Swerving open loop: when does the linear model stop being right?
-% One sine of steering at three sizes, no braking, given to all three
-% models. This is OPEN LOOP: the steering is fixed ahead of time and
-% nobody corrects it, which is exactly what a fair comparison of models
-% needs (the same input to each). For a small steer all three models
-% agree: the brush tire starts out with the same cornering stiffness as
-% the linear tire. For a larger steer the brush tires start to saturate
-% and the vehicle moves less than the linear model says.
-%
-% Note: these are NOT lane changes. Nothing chose the steering sizes to
-% move the car one lane (3.66 m), so the car ends wherever that steering
-% takes it: about 1.7, 5 and 10 m over. A fixed (open-loop) steering
-% command also cannot adjust when the speed, the road or the vehicle
-% changes. To change lanes, a driver must steer toward the lane: that is
-% closed loop, step 5. (Documents/Documentation_VDClass_DemoBrakeAndSwerve.md.)
-% EDIT HERE: the steering sizes (degrees at the road wheel) and period
-steeringSizesDeg = [0.5 1.5 3];
-steeringPeriod = 3;                            % s
+% 3. Swerving open loop: when does the linear model stop being right? One
+% sine of steering at three sizes, no braking, given to all three models.
+% This is OPEN LOOP: the steering is fixed ahead of time and nobody
+% corrects it, which is exactly what a fair comparison of models needs
+% (the same input to each). These are NOT lane changes: nothing chose the
+% steering sizes to move the car one lane (3.66 m), so the car ends
+% wherever that steering takes it. To change lanes, a driver must steer
+% toward the lane: that is closed loop, step 5.
 swerveTimes = (0:0.01:6)';
-laneWidth = 12*0.3048;                         % one lane, 12 ft, in m
-
-fprintf(1, '\nStep 3: sideways move after one sine of steering (open loop, no braking; one lane is %.2f m)\n', laneWidth);
-fprintf(1, '   %10s %12s %12s %12s\n', 'steer (deg)', 'st2dof (m)', 'st5dof (m)', 'dt7dof (m)');
 swerveEnds = nan(numel(steeringSizesDeg), 3);   % [st2dof st5dof dt7dof], sideways move at the end
 for ith_size = 1:numel(steeringSizesDeg)
 	steering = fcn_VD_steeringFillTestCase(1, {steeringSizesDeg(ith_size), steeringPeriod, 0.5}, swerveTimes, -1);
@@ -197,87 +191,39 @@ for ith_size = 1:numel(steeringSizesDeg)
 	singleRun = fcn_VD_statesToStruct(singleStates, 'st5dof', FigNum=-1);
 	doubleRun = fcn_VD_statesToStruct(doubleStates, 'dt7dof', FigNum=-1);
 	swerveEnds(ith_size, :) = [linearRun.Y(end) singleRun.Y(end) doubleRun.Y(end)];
-	fprintf(1, '   %10.1f %12.2f %12.2f %12.2f\n', steeringSizesDeg(ith_size), swerveEnds(ith_size, :));
 end
-plot(swerveAxes, steeringSizesDeg, swerveEnds(:,1), 'ko-', 'LineWidth', 1.5, 'DisplayName', 'st2dof (linear tires)');
-plot(swerveAxes, steeringSizesDeg, swerveEnds(:,2), 'bs--', 'LineWidth', 1.5, 'DisplayName', 'st5dof (brush)');
-plot(swerveAxes, steeringSizesDeg, swerveEnds(:,3), 'rx:', 'LineWidth', 2, 'DisplayName', 'dt7dof (brush)');
-yline(swerveAxes, laneWidth, 'k-.', 'one lane', 'HandleVisibility', 'off');
-xlabel(swerveAxes, 'Steering size [deg]'); ylabel(swerveAxes, 'Sideways move at the end [m]');
-title(swerveAxes, '3. One sine of steering, open loop');
-legend(swerveAxes, 'Location', 'northwest', 'FontSize', 7);
-storyLines{end+1} = sprintf(['3. One sine of steering, open loop (not a lane change): at %.1f deg the models end %.2f / %.2f / %.2f m ' ...
-	'over (st2dof / st5dof / dt7dof); at %.1f deg %.1f / %.1f / %.1f m. Linear and brush tires part as the steer grows.'], ...
-	steeringSizesDeg(1), swerveEnds(1,:), steeringSizesDeg(end), swerveEnds(end,:));
-fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
-%% 4. Split mu: left wheels on dry road, right wheels on ice
-% Brake hard in a straight line with no steering. The left tires can pull
-% much harder than the right, so the car turns left by itself and spins.
-% A single-track model has one wheel per axle, so it cannot show this.
-% The run ends when the car's forward speed is gone while it still slides
-% sideways (EndReason "spun out"): past that, the tire equations, which
-% divide by the forward speed, no longer hold.
-% EDIT HERE: the friction of each wheel [FL; FR; RL; RR], the brake torque
-splitMu = [muDry; fcn_VD_roadFrictionCoefficient('ice'); muDry; fcn_VD_roadFrictionCoefficient('ice')];
-splitBrakeTorque = 4000;                       % N-m, all four wheels
+% 4. Split mu: left wheels on dry road, right wheels on ice. Brake hard in
+% a straight line with no steering. The left tires can pull much harder
+% than the right, so the car turns left by itself and spins. The run ends
+% when the car's forward speed is gone while it still slides sideways
+% (EndReason "spun out"): past that, the tire equations, which divide by
+% the forward speed, no longer hold. Friction per wheel [FL; FR; RL; RR].
+splitMu = [muDry; muIce; muDry; muIce];
 splitInputs = [0 0 -splitBrakeTorque; 10 0 -splitBrakeTorque];
 [splitStates, splitTimes, ~, splitResults] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 10], splitInputs, vehicleParameters, ...
 	FrictionCoefficient=splitMu, FigNum=-1);
 splitRun = fcn_VD_statesToStruct(splitStates, 'dt7dof', FigNum=-1);   % the states by name
-fprintf(1, '\nStep 4: split-mu braking from 20 m/s: after %.2f s the heading is %.0f deg (positive is left); ended: %s\n', ...
-	splitTimes(end), splitRun.Phi(end)*180/pi, splitResults.EndReason);
 
-% The CG hardly moves sideways while the car turns, so the heading tells it
-plot(splitAxes, splitTimes, splitRun.Phi*180/pi, 'b-', 'LineWidth', 2, 'DisplayName', 'dt7dof, heading');
-plot(splitAxes, splitTimes(end), splitRun.Phi(end)*180/pi, 'bo', 'MarkerFaceColor', 'b', ...
-	'DisplayName', sprintf('end: %s', splitResults.EndReason));
-xlabel(splitAxes, 'Time [s]'); ylabel(splitAxes, 'Heading [deg] (+ = left)');
-title(splitAxes, '4. Braking: left wheels dry, right on ice');
-legend(splitAxes, 'Location', 'northwest', 'FontSize', 7);
-storyLines{end+1} = sprintf(['4. Split mu (dt7dof only: one wheel per side): braking %.0f N-m from 20 m/s, left wheels dry, ' ...
-	'right on ice. No steering, yet after %.1f s the car points %.0f deg left; ended: %s.'], splitBrakeTorque, ...
-	splitTimes(end), splitRun.Phi(end)*180/pi, splitResults.EndReason);
-fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
-
-%% 5. Both, closed loop: a lane change while braking (the money plot)
-% Now a driver STEERS TOWARD the lane: a steering controller
-% (fcn_VD_controllerDriverPath, 'stateFeedback') follows a one-lane change
-% from fcn_VD_fillStandardReferencePath, once per time step, from where
-% the car really is. This is CLOSED LOOP: when braking slows the car, the
-% controller sees it and changes the steering, so the car still ends one
-% lane over, as long as the tires have grip to spare.
-%
-% The brakes come on where the lane change starts: not at all, firmly
-% (below lock-up on a dry road), and hard enough to lock the wheels. A
-% tire has only so much grip (the friction circle): what braking uses,
-% steering cannot, and a locked wheel cannot steer at all. With locked
-% wheels the car slides straight on, whatever the driver does with the
-% steering wheel, which is why cars have ABS. On a wet road the firm brake
-% already locks the wheels.
-% EDIT HERE: the lane change, the controller, the brake torques (N-m, all
-% four wheels), the roads
-laneChangeLength = 50;                         % m, from X = 50 m to X = 100 m
-laneController = struct('Type', 'stateFeedback', 'Parameters', struct( ...
-	'LookAheadDistance', 5, 'ProportionalGain', 0.05, 'HeadingGain', 0.5, 'MaxSteeringAngle', 30*pi/180));
-swerveBrakeTorques = [0 2500 6000];
+% 5. Both, closed loop: a lane change while braking. A driver STEERS
+% TOWARD the lane: a steering controller (fcn_VD_controllerDriverPath,
+% 'stateFeedback') follows a one-lane change from
+% fcn_VD_fillStandardReferencePath, once per time step, from where the car
+% really is. The brakes come on where the lane change starts: not at all,
+% firmly (below lock-up on a dry road), and hard enough to lock the
+% wheels. A tire has only so much grip (the friction circle): what braking
+% uses, steering cannot, and a locked wheel cannot steer at all.
 roadCases = struct('Name', {'dry', 'wet'}, 'Mu', {muDry, muWet});
-
 [lanePath, lanePathInfo] = fcn_VD_fillStandardReferencePath('laneChange', LaneChangeLength=laneChangeLength, FigNum=-1);
 laneController.ReferencePath = lanePath;
 laneTimes = (0:0.01:8)';
 brakeStartTime = 50/speedStart;                % s: the lane change starts 50 m ahead
-
-fprintf(1, '\nStep 5: closed-loop lane change of %.2f m in %.0f m at %.0f mph while braking, dt7dof\n', ...
-	lanePathInfo.LaneWidth, laneChangeLength, speedStart/0.44704);
-fprintf(1, '   %6s %12s %14s %18s %14s %16s\n', 'road', 'brake (N-m)', 'ends left (m)', 'farthest off (m)', 'wheels lock?', 'stopped in (m)');
-brakeColors = {'b', [0.85 0.5 0], 'r'};
-roadAxes = [dryAxes wetAxes];
 laneEnds = nan(numel(roadCases), numel(swerveBrakeTorques));     % how far left each run ended, m
 laneLocked = false(numel(roadCases), numel(swerveBrakeTorques)); % did any wheel lock
+laneFarthest = nan(numel(roadCases), numel(swerveBrakeTorques)); % farthest the CG got from the lane, m
+laneStops = nan(numel(roadCases), numel(swerveBrakeTorques));    % stopping distance, m
+laneXY = cell(numel(roadCases), numel(swerveBrakeTorques));      % each run's [X Y]
 for ith_road = 1:numel(roadCases)
-	bothAxes = roadAxes(ith_road);
-	plot(bothAxes, lanePath(:,1), lanePath(:,2), 'k--', 'LineWidth', 1, 'DisplayName', 'lane to follow');
 	for ith_brake = 1:numel(swerveBrakeTorques)
 		brakeOn = -swerveBrakeTorques(ith_brake)*(laneTimes >= brakeStartTime);
 		% The steering column (zeros) is ignored: the controller steers
@@ -291,34 +237,86 @@ for ith_road = 1:numel(roadCases)
 			cgOffsets(ith_row) = fcn_VD_pathLateralOffset([laneRun.X(ith_row) laneRun.Y(ith_row)], lanePath, FigNum=-1);
 		end
 		wheelSpeeds = [laneRun.omegaFL laneRun.omegaFR laneRun.omegaRL laneRun.omegaRR];
-		flagLocked = any(wheelSpeeds==0, 'all');
 		laneEnds(ith_road, ith_brake) = laneRun.Y(end);
-		laneLocked(ith_road, ith_brake) = flagLocked;
-		if flagLocked
-			lockText = ', wheels lock';
-		else
-			lockText = '';
-		end
-		plot(bothAxes, laneRun.X, laneRun.Y, '-', 'Color', brakeColors{ith_brake}, 'LineWidth', 1.5, ...
-			'DisplayName', sprintf('brake %.0f N-m%s', swerveBrakeTorques(ith_brake), lockText));
-		fprintf(1, '   %6s %12.0f %14.2f %18.2f %14s %16.1f\n', roadCases(ith_road).Name, swerveBrakeTorques(ith_brake), ...
-			laneRun.Y(end), max(abs(cgOffsets)), string(flagLocked), laneResults.StopDistance);
+		laneLocked(ith_road, ith_brake) = any(wheelSpeeds==0, 'all');
+		laneFarthest(ith_road, ith_brake) = max(abs(cgOffsets));
+		laneStops(ith_road, ith_brake) = laneResults.StopDistance;
+		laneXY{ith_road, ith_brake} = [laneRun.X laneRun.Y];
 	end
-	xlabel(bothAxes, 'X [m]'); ylabel(bothAxes, 'Y [m]');
-	title(bothAxes, sprintf('5. Lane change while braking, closed loop: %s road, \\mu = %.2f', ...
-		roadCases(ith_road).Name, roadCases(ith_road).Mu));
-	legend(bothAxes, 'Location', 'southeast', 'FontSize', 8);
-	drawnow;
 end
-storyLines{end+1} = sprintf(['5. A driver steers a %.2f m lane change while braking (dt7dof, closed loop). Ends left, ' ...
-	'brake %s N-m: dry %s m; wet %s m.'], lanePathInfo.LaneWidth, ...
-	strjoin(compose('%.0f', swerveBrakeTorques), ' / '), strjoin(compose('%.2f', laneEnds(1,:)), ' / '), ...
-	strjoin(compose('%.2f', laneEnds(2,:)), ' / '));
-storyLines{end+1} = ['   ' fcn_INTERNAL_lockText(laneLocked, swerveBrakeTorques, roadCases) ...
-	' Braking uses the grip steering needs; a locked wheel cannot steer at all (why cars have ABS).'];
-fcn_INTERNAL_tellStory(storyText, storyLines, 0);
 
-%% 6. Make it yours
+% What the drawing function needs, in one structure
+sceneData.ParameterRows = {
+	'Tire (sidewall)',                 vehicleParameters.TireSidewallMarkings;
+	'Cornering stiffness Ca',          sprintf('%.0f / %.0f N/rad', vehicleDoubleTrack.Ca([1 3]));
+	'Longitudinal stiffness Cx',       sprintf('%.0f / %.0f N', vehicleDoubleTrack.Cx([1 3]));
+	'Contact patch length',            sprintf('%.1f / %.1f mm', 1000*tireGeometry.ContactPatchLength);
+	'Rolling radius Re',               sprintf('%.4f / %.4f m', vehicleDoubleTrack.Re([1 3]));
+	'Wheel spin inertia Iw',           sprintf('%.3f / %.3f kg-m^2', vehicleDoubleTrack.Iw([1 3]));
+	'CG height',                       sprintf('%.3f m', vehicleSingleTrack.h_cg);
+	'Drag factor',                     sprintf('%.3f N/(m/s)^2', vehicleSingleTrack.AeroDragFactor);
+	'Rolling resistance',              sprintf('%.4f', vehicleSingleTrack.RollingResistanceCoefficient);
+	'Road friction: dry / wet / ice',  sprintf('%.2f / %.2f / %.2f', muDry, muWet, muIce)};
+sceneData.BrakeTorques = brakeTorques;
+sceneData.StoppingSingleTrack = stoppingSingleTrack;
+sceneData.StoppingDoubleTrack = stoppingDoubleTrack;
+sceneData.PeakDeceleration = peakDeceleration;
+sceneData.TextbookDistance = textbookDistance;
+sceneData.SpeedStart = speedStart;
+sceneData.SteeringSizesDeg = steeringSizesDeg;
+sceneData.SwerveEnds = swerveEnds;
+sceneData.LaneWidth = laneWidth;
+sceneData.SplitTimes = splitTimes;
+sceneData.SplitHeadingDeg = splitRun.Phi*180/pi;
+sceneData.SplitEndReason = splitResults.EndReason;
+sceneData.LanePath = lanePath;
+sceneData.LaneXY = laneXY;
+sceneData.LaneLocked = laneLocked;
+sceneData.LaneEnds = laneEnds;
+sceneData.LaneFarthest = laneFarthest;
+sceneData.LaneStops = laneStops;
+sceneData.RoadCases = roadCases;
+sceneData.SwerveBrakeTorques = swerveBrakeTorques;
+
+%% The panels: one per step of the story
+% Each panel's drawing function draws the whole scene up to that panel
+% (its "stage"), from scratch, so any panel can be shown again.
+drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
+lockText = fcn_INTERNAL_lockText(laneLocked, swerveBrakeTorques, roadCases);
+panels = [ ...
+	fcn_INTERNAL_makePanel({'Goal: what do the brush-tire models (st5dof, dt7dof) show that the linear-tire st2dof cannot? Braking, sliding, split friction, and braking and steering competing for the same grip.'}, ...
+	1, secondsPerStep, drawStage(1)); ...
+	fcn_INTERNAL_makePanel({sprintf(['1. Brush tires from the sidewall (%s) by fcn_VD_brushModelParameters: per wheel, cornering ' ...
+	'stiffness %.0f / %.0f kN/rad front / rear. Roads: dry friction %.2f, wet %.2f (fcn_VD_roadFrictionCoefficient).'], ...
+	vehicleParameters.TireSidewallMarkings, vehicleDoubleTrack.Ca([1 3])/1000, muDry, muWet)}, ...
+	1, secondsPerStep, drawStage(2)); ...
+	fcn_INTERNAL_makePanel({sprintf(['2. Braking from %.0f mph (st5dof; dt7dof the same): %.0f m at %.0f N-m; from %.0f N-m on, ' ...
+	'more torque no longer helps: %.0f m, near the textbook locked-wheel U^2/(2 mu g) = %.0f m.'], speedStart/0.44704, ...
+	stoppingSingleTrack(1), brakeTorques(1), brakeTorques(levelIndex), stoppingSingleTrack(end), textbookDistance)}, ...
+	1, secondsPerStep, drawStage(3)); ...
+	fcn_INTERNAL_makePanel({sprintf(['3. One sine of steering, open loop (not a lane change): at %.1f deg the models end %.2f / %.2f / %.2f m ' ...
+	'over (st2dof / st5dof / dt7dof); at %.1f deg %.1f / %.1f / %.1f m. Linear and brush tires part as the steer grows.'], ...
+	steeringSizesDeg(1), swerveEnds(1,:), steeringSizesDeg(end), swerveEnds(end,:))}, ...
+	1, secondsPerStep, drawStage(4)); ...
+	fcn_INTERNAL_makePanel({sprintf(['4. Split mu (dt7dof only: one wheel per side): braking %.0f N-m from 20 m/s, left wheels dry, ' ...
+	'right on ice. No steering, yet after %.1f s the car points %.0f deg left; ended: %s.'], splitBrakeTorque, ...
+	splitTimes(end), splitRun.Phi(end)*180/pi, splitResults.EndReason)}, ...
+	1, secondsPerStep, drawStage(5)); ...
+	fcn_INTERNAL_makePanel({sprintf(['5. A driver steers a %.2f m lane change at %.0f mph while braking (dt7dof, closed loop), ' ...
+	'brakes on where the lane change starts: %s N-m.'], lanePathInfo.LaneWidth, speedStart/0.44704, ...
+	strjoin(compose('%.0f', swerveBrakeTorques), ' / '))}, ...
+	numel(roadCases), secondsPerStep, drawStage(6)); ...
+	fcn_INTERNAL_makePanel({sprintf(['Summary: the lane changes end left, brake %s N-m: dry %s m; wet %s m. %s'], ...
+	strjoin(compose('%.0f', swerveBrakeTorques), ' / '), strjoin(compose('%.2f', laneEnds(1,:)), ' / '), ...
+	strjoin(compose('%.2f', laneEnds(2,:)), ' / '), lockText); ...
+	'Notice: braking uses the grip steering needs; a locked wheel cannot steer at all (why cars have ABS). A linear-tire model cannot show any of this.'; ...
+	['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
+	1, secondsPerStep, drawStage(7))];
+
+%% Play the panels
+fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_brakeAndSwerve', StartPanel=startPanel);
+
+%% Make it yours
 % * Change the EDIT HERE values: speeds, torques, steering sizes, roads.
 % * Pass your own brush parameters: change a choice in
 %   fcn_VD_brushModelParameters (for example TirePressureFront=45*6894.76,
@@ -330,6 +328,7 @@ fcn_INTERNAL_tellStory(storyText, storyLines, 0);
 % * Step 5: try another controller ('lookAheadP' with LookAheadDistance 10
 %   and ProportionalGain 0.05), a shorter lane change (40 m), or a brake
 %   torque between 2500 and 6000 N-m: where does the lane change fail?
+
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -343,17 +342,171 @@ fcn_INTERNAL_tellStory(storyText, storyLines, 0);
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% fcn_INTERNAL_tellStory
-function fcn_INTERNAL_tellStory(storyText, storyLines, pauseSeconds)
-% Shows the story so far on the figure and prints its newest line, then
-% waits so it can be read
-set(storyText, 'String', storyLines);
-fprintf(1, '%s\n', storyLines{end});
-drawnow;
-if pauseSeconds > 0
-	pause(pauseSeconds);
+%% fcn_INTERNAL_makePanel
+function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction)
+% One panel, with the fields fcn_VD_demoPanels reads
+panel.Lines = lines;
+panel.Nsteps = numSteps;
+panel.Seconds = secondsPerStep;
+panel.DrawFcn = drawFunction;
+end % Ends fcn_INTERNAL_makePanel
+
+%% fcn_INTERNAL_drawScene
+function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex)
+% Draws one stage into cleared axes (each step of this demo has its own
+% plot, so a stage draws only its own): 1 the goal (the five steps, as a
+% list), 2 the brush-tire parameters (a table), 3 stopping distance, 4
+% the open-loop swerve, 5 split-mu heading, 6 the closed-loop lane change
+% (one road per step, as two tiles), 7 the summary (both roads).
+stepLines = {};
+% The navigator keeps its axes from step to step (it deletes only what is
+% drawn in them), so their look is reset first; and it clears the axes'
+% title after drawing, so the stages put their words in the narration and
+% the axis labels instead
+set(demoAxes, 'XLimMode', 'auto', 'YLimMode', 'auto', 'XTickMode', 'auto', 'YTickMode', 'auto', ...
+	'XColor', [0.15 0.15 0.15], 'YColor', [0.15 0.15 0.15], 'Color', 'w', 'Box', 'on');
+xlabel(demoAxes, ''); ylabel(demoAxes, '');
+grid(demoAxes, 'off');
+switch stage
+	case 1
+		fcn_INTERNAL_textOnly(demoAxes);
+		stepNames = {'1. Parameters: the brush-tire numbers, from the sidewall', ...
+			'2. Braking: stopping distance against brake torque', ...
+			'3. Swerving: one sine of steering, open loop, three models', ...
+			'4. Split mu: left wheels dry, right on ice', ...
+			'5. Both: a lane change while braking, closed loop, dry and wet'};
+		text(demoAxes, 0.08, 0.85, stepNames, 'VerticalAlignment', 'top', 'FontSize', 12);
+
+	case 2
+		% The parameters as a table drawn in the plot area: names on the
+		% left, values (front / rear where there are two) on the right
+		fcn_INTERNAL_textOnly(demoAxes);
+		parameterRows = sceneData.ParameterRows;
+		numRows = size(parameterRows, 1);
+		rowHeights = linspace(0.95, 0.05, numRows);
+		text(demoAxes, 0.05, 1.04, 'Per wheel, front / rear', 'FontWeight', 'bold', 'FontSize', 10);
+		for ith_row = 1:numRows
+			text(demoAxes, 0.05, rowHeights(ith_row), parameterRows{ith_row,1}, 'FontSize', 10, 'Interpreter', 'none');
+			text(demoAxes, 0.55, rowHeights(ith_row), parameterRows{ith_row,2}, 'FontSize', 10, 'Interpreter', 'none');
+		end
+
+	case 3
+		grid(demoAxes, 'on');
+		brakeTorquesKilo = sceneData.BrakeTorques/1000;
+		plot(demoAxes, brakeTorquesKilo, sceneData.StoppingSingleTrack, 'bo-', 'LineWidth', 1.5, 'DisplayName', 'st5dof');
+		plot(demoAxes, brakeTorquesKilo, sceneData.StoppingDoubleTrack, 'rx--', 'LineWidth', 1.5, 'DisplayName', 'dt7dof');
+		yline(demoAxes, sceneData.TextbookDistance, 'k:', 'textbook U^2/(2 \mu g)', 'LineWidth', 1.5, ...
+			'LabelHorizontalAlignment', 'left', 'LabelVerticalAlignment', 'bottom', 'HandleVisibility', 'off');
+		% Each point's peak deceleration, the old table's last column
+		for ith_torque = 1:numel(brakeTorquesKilo)
+			text(demoAxes, brakeTorquesKilo(ith_torque), sceneData.StoppingSingleTrack(ith_torque), ...
+				sprintf('  %.2f g', sceneData.PeakDeceleration(ith_torque)), 'FontSize', 8, ...
+				'VerticalAlignment', 'bottom', 'HorizontalAlignment', 'left');
+		end
+		xlabel(demoAxes, sprintf('Total brake torque [kN-m]   (from %.0f mph, dry road; labels: peak deceleration)', ...
+			sceneData.SpeedStart/0.44704));
+		ylabel(demoAxes, 'Stopping distance [m]');
+		xlim(demoAxes, [0 1.1*max(brakeTorquesKilo)]);
+		ylim(demoAxes, [0 1.15*max(sceneData.StoppingSingleTrack)]);
+		legend(demoAxes);
+
+	case 4
+		grid(demoAxes, 'on');
+		steeringSizes = sceneData.SteeringSizesDeg;
+		swerveEnds = sceneData.SwerveEnds;
+		plot(demoAxes, steeringSizes, swerveEnds(:,1), 'ko-', 'LineWidth', 1.5, 'DisplayName', 'st2dof (linear tires)');
+		plot(demoAxes, steeringSizes, swerveEnds(:,2), 'bs--', 'LineWidth', 1.5, 'DisplayName', 'st5dof (brush)');
+		plot(demoAxes, steeringSizes, swerveEnds(:,3), 'rx:', 'LineWidth', 2, 'DisplayName', 'dt7dof (brush)');
+		yline(demoAxes, sceneData.LaneWidth, 'k-.', 'one lane', 'HandleVisibility', 'off');
+		xlabel(demoAxes, 'Steering size [deg], one sine, open loop'); ylabel(demoAxes, 'Sideways move at the end [m]');
+		xlim(demoAxes, [0 1.1*max(steeringSizes)]);
+		ylim(demoAxes, [0 1.15*max(swerveEnds(:))]);
+		legend(demoAxes);
+
+	case 5
+		grid(demoAxes, 'on');
+		% The CG hardly moves sideways while the car turns, so the heading tells it
+		plot(demoAxes, sceneData.SplitTimes, sceneData.SplitHeadingDeg, 'b-', 'LineWidth', 2, 'DisplayName', 'dt7dof, heading');
+		plot(demoAxes, sceneData.SplitTimes(end), sceneData.SplitHeadingDeg(end), 'bo', 'MarkerFaceColor', 'b', ...
+			'DisplayName', sprintf('end: %s', sceneData.SplitEndReason));
+		xlabel(demoAxes, 'Time [s]   (braking: left wheels dry, right on ice)'); ylabel(demoAxes, 'Heading [deg] (+ = left)');
+		legend(demoAxes);
+
+	otherwise
+		% 6 and 7: the lane change while braking, dry on the left, wet on
+		% the right; at stage 6, step 1 shows the dry road only
+		if 6 == stage
+			numRoadsShown = stepIndex;
+		else
+			numRoadsShown = numel(sceneData.RoadCases);
+		end
+		[dryAxes, wetAxes] = fcn_INTERNAL_makeTiles(demoAxes);
+		roadAxes = [dryAxes wetAxes];
+		brakeColors = {'b', [0.85 0.5 0], 'r'};
+		lanePath = sceneData.LanePath;
+		for ith_road = 1:numel(sceneData.RoadCases)
+			bothAxes = roadAxes(ith_road);
+			xlabel(bothAxes, 'X [m]'); ylabel(bothAxes, 'Y [m]');
+			title(bothAxes, sprintf('%s road, \\mu = %.2f', sceneData.RoadCases(ith_road).Name, sceneData.RoadCases(ith_road).Mu));
+			xlim(bothAxes, [0 max(lanePath(:,1))]);
+			ylim(bothAxes, [-1 6]);
+			if ith_road > numRoadsShown
+				continue
+			end
+			plot(bothAxes, lanePath(:,1), lanePath(:,2), 'k--', 'LineWidth', 1, 'DisplayName', 'lane to follow');
+			for ith_brake = 1:numel(sceneData.SwerveBrakeTorques)
+				if sceneData.LaneLocked(ith_road, ith_brake)
+					lockWords = ', locks';
+				else
+					lockWords = '';
+				end
+				runXY = sceneData.LaneXY{ith_road, ith_brake};
+				plot(bothAxes, runXY(:,1), runXY(:,2), '-', 'Color', brakeColors{ith_brake}, 'LineWidth', 1.5, ...
+					'DisplayName', sprintf('%.0f N-m%s', sceneData.SwerveBrakeTorques(ith_brake), lockWords));
+			end
+			% Upper left is empty: the lane change starts at X = 50 m
+			legend(bothAxes, 'Location', 'northwest', 'FontSize', 8);
+		end
+		if 6 == stage
+			ith_road = stepIndex;
+			stepLines = {sprintf(['%s road: ends %s m left, farthest from the lane %s m, stopped in %s m ' ...
+				'(brake %s N-m).'], sceneData.RoadCases(ith_road).Name, ...
+				strjoin(compose('%.2f', sceneData.LaneEnds(ith_road,:)), ' / '), ...
+				strjoin(compose('%.2f', sceneData.LaneFarthest(ith_road,:)), ' / '), ...
+				strjoin(compose('%.0f', sceneData.LaneStops(ith_road,:)), ' / '), ...
+				strjoin(compose('%.0f', sceneData.SwerveBrakeTorques), ' / '))};
+		end
 end
-end % Ends fcn_INTERNAL_tellStory
+end % Ends fcn_INTERNAL_drawScene
+
+%% fcn_INTERNAL_textOnly
+function fcn_INTERNAL_textOnly(demoAxes)
+% Makes the axes a blank page for text, from 0 to 1 both ways: no ticks,
+% no box, no background. The axes stay visible (not axis off), so a
+% picture made from the figure's visible axes keeps the text.
+xlim(demoAxes, [0 1]); ylim(demoAxes, [0 1]);
+set(demoAxes, 'XTick', [], 'YTick', [], 'XColor', 'none', 'YColor', 'none', 'Color', 'none', 'Box', 'off');
+grid(demoAxes, 'off');
+end % Ends fcn_INTERNAL_textOnly
+
+%% fcn_INTERNAL_makeTiles
+function [leftAxes, rightAxes] = fcn_INTERNAL_makeTiles(demoAxes)
+% Two tiles side by side in the place of the navigator's axes. The
+% navigator deletes every axes tagged 'demoPanels_tile' before the next
+% step, and shows its own axes again (fcn_VD_demoPanels, DrawFcn).
+demoFigure = ancestor(demoAxes, 'figure');
+set(demoAxes, 'Units', 'normalized');
+plotBox = get(demoAxes, 'InnerPosition');
+set(demoAxes, 'Visible', 'off');
+gapWidth = 0.08;
+tileWidth = (plotBox(3) - gapWidth)/2;
+leftAxes = axes(demoFigure, 'Units', 'normalized', 'Tag', 'demoPanels_tile', ...
+	'InnerPosition', [plotBox(1) plotBox(2) tileWidth plotBox(4)]);
+rightAxes = axes(demoFigure, 'Units', 'normalized', 'Tag', 'demoPanels_tile', ...
+	'InnerPosition', [plotBox(1)+tileWidth+gapWidth plotBox(2) tileWidth plotBox(4)]);
+hold(leftAxes, 'on'); grid(leftAxes, 'on');
+hold(rightAxes, 'on'); grid(rightAxes, 'on');
+end % Ends fcn_INTERNAL_makeTiles
 
 %% fcn_INTERNAL_lockText
 function textOut = fcn_INTERNAL_lockText(laneLocked, brakeTorques, roadCases)
