@@ -78,6 +78,8 @@
 %   % driving before each zone (MF24); the last panel's line about the
 %   % models that drive on past the ice (MF25), and no "Press the x" line
 %   % (MF26)
+% - Its steering tile in radians, degrees on a second axis (card #44,
+%   % D187)
 
 % TO-DO:
 %
@@ -269,7 +271,7 @@ end
 peakSteering = zeros(1, numel(runs));
 for ith_model = 1:numel(runs)
 	keptRows = 1:min(numel(runs(ith_model).X), crashRows(ith_model));
-	peakSteering(ith_model) = max(abs(runs(ith_model).SteeringAngles(keptRows,1)))*180/pi;
+	peakSteering(ith_model) = max(abs(runs(ith_model).SteeringAngles(keptRows,1)));   % rad
 end
 
 % The scene: each model's road is the same road moved up by roadSpacing;
@@ -340,8 +342,9 @@ setupLines{end+1} = sprintf(['Four zones: gentle bends (%.0f m), tighter bends (
 	'could make the curve.'], ...
 	diff([roadInfo.Zones(1).StationStart roadInfo.Zones(1).StationEnd]), ...
 	diff([roadInfo.Zones(2).StationStart roadInfo.Zones(2).StationEnd]), speed, roadInfo.Zones(4).Friction);
-steeringText = [strjoin(arrayfun(@(k) sprintf('%.1f', peakSteering(k)), 1:numel(modelNames), ...
-	'UniformOutput', false), ', ') ' deg, in ladder order'];
+steeringText = [strjoin(arrayfun(@(k) sprintf('%.3f', peakSteering(k)), 1:numel(modelNames), 'UniformOutput', false), ', ') ' rad (' ...
+	strjoin(arrayfun(@(k) sprintf('%.1f', peakSteering(k)*180/pi), 1:numel(modelNames), ...
+	'UniformOutput', false), ', ') ' deg), in ladder order'];
 % Where each model's run ended (D166): the ones that stayed on their roads,
 % then each crash with its place, in one short sentence (with five models
 % a sentence per model ran the narration over the plot, 2026-12-17)
@@ -812,7 +815,7 @@ for ith_model = 1:numel(sceneData.Runs)
 	lineWidth = 1.5 + 2*(ith_model == 1);
 	plot(demandAxes, distance, abs(thisRun.U(keptRows).*thisRun.r(keptRows)), '-', 'Color', sceneData.Colors(ith_model,:), ...
 		'LineWidth', lineWidth, 'DisplayName', sceneData.Labels(ith_model));
-	plot(steeringAxes, distance, thisRun.SteeringAngles(keptRows,1)*180/pi, '-', 'Color', sceneData.Colors(ith_model,:), ...
+	plot(steeringAxes, distance, thisRun.SteeringAngles(keptRows,1), '-', 'Color', sceneData.Colors(ith_model,:), ...
 		'LineWidth', lineWidth, 'HandleVisibility', 'off');
 end
 % Where each grip-free model first asked more than the grip, in each
@@ -863,13 +866,13 @@ for ith_model = 1:numel(sceneData.Runs)
 	distance = [0; cumsum(hypot(diff(thisRun.X(keptRows)), diff(thisRun.Y(keptRows))))];
 	keptRows = keptRows(distance >= stationRange(1) & distance <= stationRange(2));
 	keptDemand = [keptDemand; abs(thisRun.U(keptRows).*thisRun.r(keptRows))]; %#ok<AGROW>
-	allSteering = [allSteering; thisRun.SteeringAngles(keptRows,1)*180/pi]; %#ok<AGROW>
+	allSteering = [allSteering; thisRun.SteeringAngles(keptRows,1)]; %#ok<AGROW>
 end
 ylim(demandAxes, [0 1.1*max([keptDemand; 9.81*0.75])]);
-ylim(steeringAxes, 1.1*max([abs(allSteering); 1])*[-1 1]);
+ylim(steeringAxes, 1.1*max([abs(allSteering); pi/180])*[-1 1]);
 % (MF6: the top tile is the lateral acceleration, against the station)
 ylabel(demandAxes, 'Lateral accel. [m/s^2]');
-ylabel(steeringAxes, 'Steering [deg]');
+ylabel(steeringAxes, 'Steering [rad]');   % degrees on the right (card #44, D187)
 xlabel(steeringAxes, 'Station along the road [m]');
 % In a zoomed zone, each crash bar inside it carries its model's name
 if focusIndex > 0
@@ -891,6 +894,7 @@ legendHandle = legend(demandAxes, 'FontSize', 8, 'Location', 'none');
 legendHandle.Units = 'normalized';
 legendHandle.Position(1:2) = [demandBox(1) + demandBox(3) + 0.01, demandBox(2) + demandBox(4) - legendHandle.Position(4)];
 set(demandAxes, 'InnerPosition', demandBox);
+fcn_VD_plotAddDegreeAxis(steeringAxes, FigNum=-1);
 end % Ends fcn_INTERNAL_drawSummary
 
 %% fcn_INTERNAL_drawFrame

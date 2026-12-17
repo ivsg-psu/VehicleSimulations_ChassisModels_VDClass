@@ -64,6 +64,11 @@ function hPlots = fcn_VD_plotTimeSlipAngle(time, slipAngles, varargin)
 % - BUG fix (B002): fast mode (figNum -1) no longer opens a figure or
 %   plots; with no figNum, a new figure is still made, as before
 
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotTimeSlipAngle
+%   % * The same values in degrees on a second axis on the right, by
+%   %   fcn_VD_plotAddDegreeAxis (card #44, W126, D187)
+
 % TO-DO:
 %
 % 2026_01_07 by Sean Brennan, sbrennan@psu.edu
@@ -247,6 +252,8 @@ if flag_do_plots
     xlabel('Time $[s]$','Interpreter','latex','Fontsize',18)
     ylim([min_value-offset max_value+offset])
     xlim([time(1) time(end)])
+    % The same values in degrees on the right (card #44, D187)
+    fcn_VD_plotAddDegreeAxis(axesHandle, FigNum=-1);
 
 
     

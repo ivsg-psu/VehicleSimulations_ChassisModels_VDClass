@@ -94,6 +94,11 @@ function [longitudinalValues, lateralValues] = fcn_VD_tireDugoff(slipAngles, sli
 %   %   to the brush tire at small slip and at the peak (its test checks
 %   %   both against fcn_VD_st5dofTireForcesBrush)
 
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireDugoff
+%   % * The plot's slip angles also in degrees, on a top axis, by
+%   %   fcn_VD_plotAddDegreeAxis (card #44, D187)
+
 % TO-DO:
 %
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu
@@ -189,6 +194,8 @@ if flag_do_plots
 	ylabel(axesHandle, 'Force [N] (no sign convention)');
 	title(axesHandle, sprintf('Dugoff tire, \\mu %.2f, F_z %.0f N (dotted: \\pm\\mu F_z)', frictionCoefficient, normalForce));
 	legend(axesHandle, 'Location', 'best');
+	% The slip angles also in degrees, on top (card #44, D187)
+	fcn_VD_plotAddDegreeAxis(axesHandle, Axis='x', FigNum=-1);
 end
 
 if flag_do_debug

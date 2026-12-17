@@ -73,6 +73,11 @@
 %   % wraps to the figure's width, D158). Steps 3 (the timing) and 7 (the
 %   % point of no return), which had only printed tables, now have plots.
 
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Angles plotted in radians, the same values in degrees on a second
+%   % axis by fcn_VD_plotAddDegreeAxis (card #44, D187, Q220 C); no "Press
+%   % the x button" closing line (Q222 A)
+
 % TO-DO:
 %
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu
@@ -334,7 +339,6 @@ sceneData.NumberOfPrimitives = numberOfPrimitives;
 % Each panel's drawing function draws its scene from scratch, so any
 % panel can be shown again.
 drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
-closingLine = ['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.'];
 panels = [ ...
 	fcn_INTERNAL_makePanel({'Goal: what can this vehicle still do from here, and what can it no longer avoid? The answer is built in eight steps, fast enough to use while driving.'}, ...
 	1, secondsPerStep, drawStage(1)); ...
@@ -378,8 +382,7 @@ panels = [ ...
 	fcn_INTERNAL_makePanel({sprintf(['Summary: "what can it still do" is a set of shapes, computed once and fast, and moved by a transform; ' ...
 	'obstacles cut maneuvers out of the set; when the set is empty, the point of no return has passed. At 55 mph that is ' ...
 	'%.0f m (dry) before a small object in the lane.'], gapsAtHighway(1)); ...
-	'Notice: braking wins at low speed, steering at high speed, and a wet road needs more room for both.'; ...
-	closingLine}, ...
+	'Notice: braking wins at low speed, steering at high speed, and a wet road needs more room for both.'}, ...
 	1, secondsPerStep, drawStage(10))];
 
 %% Play the panels
@@ -448,10 +451,12 @@ switch stage
 
 	case 4
 		% The primitives' steering, the first moments (the ramps)
-		plot(demoAxes, sceneData.Times, sceneData.SteeringHistories*180/pi, 'b-', 'LineWidth', 1, 'HandleVisibility', 'off');
+		% (in radians, degrees on the right: card #44, D187)
+		plot(demoAxes, sceneData.Times, sceneData.SteeringHistories, 'b-', 'LineWidth', 1, 'HandleVisibility', 'off');
 		plot(demoAxes, NaN, NaN, 'b-', 'LineWidth', 1, 'DisplayName', sprintf('%d primitives (each its own target)', sceneData.NumberOfPrimitives));
 		xlim(demoAxes, [0 4*sceneData.TimeToMaxCurvature]);
-		xlabel(demoAxes, 'Time [s]'); ylabel(demoAxes, 'Road-wheel steering [deg]');
+		xlabel(demoAxes, 'Time [s]'); ylabel(demoAxes, 'Road-wheel steering [rad]');
+		fcn_VD_plotAddDegreeAxis(demoAxes, FigNum=-1);
 
 	case 5
 		% Time against the number of maneuvers: one call, and the old loop

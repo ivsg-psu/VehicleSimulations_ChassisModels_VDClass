@@ -99,6 +99,11 @@ function plotHandles = fcn_VD_plotTireCurves(tireCurves, options)
 %   % * The moment panel shows Mz/(Fz x contact patch length), free of
 %   %   units; the field MzOverFz is renamed MzOverFzPatch (D112, Q123)
 
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotTireCurves
+%   % * The slip angles also in degrees, on a top axis over the lateral
+%   %   and moment panels, by fcn_VD_plotAddDegreeAxis (card #44, D187)
+
 % TO-DO:
 %
 % (none)
@@ -239,6 +244,10 @@ if flag_do_plots
 
 	% One legend, below the middle panel (the same curves are on every panel)
 	legend(axesLongitudinal, 'Location', 'southoutside', 'Interpreter', 'none');
+	% The slip angles also in degrees, on top (card #44, D187); after the
+	% legend, which changes the panels' size
+	fcn_VD_plotAddDegreeAxis(axesLateral, Axis='x', Label='Slip angle \alpha [deg]', FigNum=-1);
+	fcn_VD_plotAddDegreeAxis(axesMoment, Axis='x', Label='Slip angle \alpha [deg]', FigNum=-1);
 
 	plotHandles.Figure = figHandle;
 	plotHandles.AxesLateral = axesLateral;

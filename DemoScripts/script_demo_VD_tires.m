@@ -40,6 +40,11 @@
 %   % demoStartPanel opens it at a chosen panel. The story strip and
 %   % demoPauseSeconds are gone; the narration wraps (D158).
 
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Angles plotted in radians, the same values in degrees on a second
+%   % axis by fcn_VD_plotAddDegreeAxis (card #44, D187, Q220 C); no "Press
+%   % the x button" closing line (Q222 A)
+
 % TO-DO:
 %
 % 2026_12_06 by Sean Brennan, sbrennan@psu.edu
@@ -172,8 +177,7 @@ panels = [ ...
 	fcn_INTERNAL_makePanel({sprintf(['Summary: the linear tire is right only below about %.1f deg of slip angle (dry); it never levels off, ' ...
 	'and it knows nothing of braking. Near the limit, on a slippery road, or braking while turning, use st5dof or dt7dof.'], ...
 	tenPercentAngleDegrees); ...
-	'Notice: on the wet road (friction 0.5) the brush curve leaves the straight line much sooner.'; ...
-	['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
+	'Notice: on the wet road (friction 0.5) the brush curve leaves the straight line much sooner.'}, ...
 	1, secondsPerStep, drawStage(6))];
 
 %% Play the panels
@@ -211,15 +215,15 @@ function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepInde
 stepLines = {};
 [forceAxes, circleAxes] = fcn_INTERNAL_makeTiles(demoAxes);
 frontAxleLoad = sceneData.FrontAxleLoad;
-slipAnglesDegrees = sceneData.SlipAnglesDegrees;
+slipAngles = sceneData.SlipAnglesDegrees*pi/180;   % rad, degrees on top (card #44, D187)
 forceLimit = 1.6*frontAxleLoad/1000;
-xlabel(forceAxes, 'Slip angle [deg]'); ylabel(forceAxes, 'Lateral force, front axle [kN]');
+xlabel(forceAxes, 'Slip angle [rad]'); ylabel(forceAxes, 'Lateral force, front axle [kN]');
 title(forceAxes, 'Lateral force against slip angle', 'Interpreter', 'none');
-xlim(forceAxes, slipAnglesDegrees([1 end])');
+xlim(forceAxes, slipAngles([1 end])');
 ylim(forceAxes, forceLimit*[-1 1]);
 frictionLimit = sceneData.FrictionCoefficients(1)*frontAxleLoad/1000;
 xlabel(circleAxes, 'Longitudinal force [kN]'); ylabel(circleAxes, 'Lateral force [kN]');
-title(circleAxes, sprintf('Braking at %g deg slip angle', sceneData.CombinedSlipAngleDegrees), 'Interpreter', 'none');
+title(circleAxes, sprintf('Braking at %.3f rad (%g deg) slip angle', sceneData.CombinedSlipAngleDegrees*pi/180, sceneData.CombinedSlipAngleDegrees), 'Interpreter', 'none');
 axis(circleAxes, 'equal');
 xlim(circleAxes, 1.15*frictionLimit*[-1 1]);
 ylim(circleAxes, 1.15*frictionLimit*[-1 1]);
@@ -227,13 +231,13 @@ ylim(circleAxes, 1.15*frictionLimit*[-1 1]);
 % Stage 6: the range where the linear tire is within 10 percent (behind
 % the curves, so drawn first)
 if stage >= 6
-	tenPercentAngle = sceneData.TenPercentAngleDegrees;
+	tenPercentAngle = sceneData.TenPercentAngleDegrees*pi/180;   % rad
 	fill(forceAxes, tenPercentAngle*[-1 1 1 -1], forceLimit*[-1 -1 1 1], [0.85 0.95 0.85], 'EdgeColor', 'none', ...
-		'DisplayName', sprintf('Linear within 10%%: < %.1f deg', tenPercentAngle));
+		'DisplayName', sprintf('Linear within 10%%: < %.3f rad (%.1f deg)', tenPercentAngle, tenPercentAngle*180/pi));
 	xline(forceAxes, tenPercentAngle*[-1 1], ':', 'LineWidth', 1.5, 'HandleVisibility', 'off');
 end
 if stage >= 3
-	plot(forceAxes, slipAnglesDegrees, sceneData.LinearForces/1000, 'k--', 'LineWidth', 1.5, ...
+	plot(forceAxes, slipAngles, sceneData.LinearForces/1000, 'k--', 'LineWidth', 1.5, ...
 		'DisplayName', 'Linear (st2dof)');
 end
 if stage >= 4
@@ -244,7 +248,7 @@ if stage >= 4
 	end
 	frictionColors = {[0 0.45 0.74], [0.47 0.67 0.19]};
 	for ith_friction = 1:numFrictionsShown
-		plot(forceAxes, slipAnglesDegrees, sceneData.BrushForces(:, ith_friction)/1000, 'LineWidth', 2, ...
+		plot(forceAxes, slipAngles, sceneData.BrushForces(:, ith_friction)/1000, 'LineWidth', 2, ...
 			'Color', frictionColors{ith_friction}, ...
 			'DisplayName', sprintf('Brush, friction %.1f', sceneData.FrictionCoefficients(ith_friction)));
 	end
@@ -277,6 +281,7 @@ if stage >= 5
 		'Color', [0.85 0.33 0.10], 'MarkerFaceColor', [0.85 0.33 0.10], 'DisplayName', 'No braking');
 	legend(circleAxes, 'Location', 'southoutside', 'Interpreter', 'none', 'FontSize', 8);
 end
+fcn_VD_plotAddDegreeAxis(forceAxes, Axis='x', FigNum=-1);
 end % Ends fcn_INTERNAL_drawScene
 
 %% fcn_INTERNAL_makeTiles

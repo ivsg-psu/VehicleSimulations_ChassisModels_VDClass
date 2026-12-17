@@ -1,4 +1,16 @@
 # Handoff — 2026-12-08 01:51 ET
+Update 2026-12-17 17:17 ET (END OF THE CLOSE-OUT BATCH, D177 to D187; one merge request)
+Was doing: Sean's close-out list (1:47 PM). Branch `claude/2026-12-17-closeout` (stacked on records2; holds both). Commit 1 `3e9fe6c` pushed; commit 2 (card #44 radians, the closing lines) follows the panel checks.
+- Finished (now under Finished): model doc (W075), demo 7 (W069), no-maneuver zone 7.6 (W049), libraries current (W002), README About (W014), old steering demo and fcn_VD_demoFigure archived (W059, W111). Cards renumbered 47 to 40.
+- Card #1 (W128): MF19 to MF27 built (demo 2 per D178; demo 6 stores its search). Waits on Sean's next look.
+- Card #37 (W126, radians): `fcn_VD_plotAddDegreeAxis` + 8 functions + 11 demos (D187, Q220 C). Narration numbers in four demos still degrees only. Waits on Sean's look.
+- Every demo's "Press the x button" closing line removed (Q222 A); Claude's panel check no longer asks for it.
+- Card #25 (W015): layout rule drafted in README; Sean reviews. Card #26 (W034): C2 is Sean's; REQ_VDClass_W034 to VDCore (waiting). Card #40 (W130, new): the code follows C2's new signs (Q214 B), a session of its own.
+- Card #38 (W127, demo 9 window): layout agreed (D185, Q217): PW1 table per step, PW8 steps by parameter group, a drawing per step, Check-and-save step, clickable steps; built in a session of its own.
+- Cards #11 (tire demo) and #36 (ABS demo) wait for the tire and ABS work (D186).
+Next step: Sean merges the batch; then fresh sessions for card #3 (steering lag), #38 (demo 9 window), #40 (C2 signs).
+Open questions: Q196 C (where `sfcn_estimateFrictionForce` lives; cards #2, #19).
+Context not carried over: none known.
 Update 2026-12-17 13:23 ET (REBOOT: Sean restarts the computer; the session ends here)
 State at shutdown: nothing running (no batch MATLAB of Claude's open), nothing uncommitted. Main has PR #14 (`d162dd6`, cards #1 to #4). Checked out: `claude/2026-12-17-records2` (pushed, `bd88746`, records only: the note below that PR #14 merged; goes in with the next batch, no merge request, L028).
 Next session: start a new `claude/` branch from origin/main (stack on records2 if its note is wanted first), then card #5 (steering lag, W010; D175 Q198 A: a first-order actuator as option `SteeringSubsystem=` in the st2dof, st5dof and dt7dof closed-loop solvers, off by default). Sean's open items: run the menu (#1), read the model doc (#2), judge demo 7 (#4), Q196 C (#3 a), yes/no on card #46 (W129).

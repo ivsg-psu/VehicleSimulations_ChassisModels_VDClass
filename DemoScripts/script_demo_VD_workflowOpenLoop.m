@@ -51,6 +51,11 @@
 %   % demoPauseSeconds are gone; the narration wraps to the figure's
 %   % width (D158); the legend sits above the road, off the data (W093).
 
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Angles plotted in radians, the same values in degrees on a second
+%   % axis by fcn_VD_plotAddDegreeAxis (card #44, D187, Q220 C); no "Press
+%   % the x button" closing line (Q222 A)
+
 % TO-DO:
 %
 % 2026_12_06 by Sean Brennan, sbrennan@psu.edu
@@ -158,8 +163,7 @@ panels = [ ...
 	fcn_INTERNAL_makePanel({sprintf('Summary: steering planned on the kinematic bicycle leaves st2dof %.2f m %s the new lane''s center, and nothing corrects it.', ...
 	abs(offsetAtEndOfChange), sideText); ...
 	['Why: the plan was made on a model whose tires never slip; st2dof''s tires must slip to turn. ' ...
-	'Open loop, nothing corrects it. Next: steering controller example 2 adds a driver that watches the path.']; ...
-	['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
+	'Open loop, nothing corrects it. Next: steering controller example 2 adds a driver that watches the path.']}, ...
 	1, secondsPerStep, drawStage(4))];
 
 %% Play the panels
@@ -196,13 +200,13 @@ stepLines = {};
 laneWidth = sceneData.LaneWidth;
 [pathAxes, steeringAxes] = fcn_INTERNAL_makeTiles(demoAxes, 0.7);
 xlabel(pathAxes, 'X [m]'); ylabel(pathAxes, 'Y [m]  (stretched)');
-xlabel(steeringAxes, 'Time [s]'); ylabel(steeringAxes, 'Steering [deg]');
+xlabel(steeringAxes, 'Time [s]'); ylabel(steeringAxes, 'Steering [rad]');   % degrees on the right (card #44, D187)
 xlim(pathAxes, sceneData.RoadX);
 % Room above the top lane line for the legend, so it never covers the road
 ylim(pathAxes, [-laneWidth, 3.6*laneWidth]);
 xlim(steeringAxes, sceneData.PlannedSteering([1 end],1)');
-peakSteeringDegrees = max(abs(sceneData.PlannedSteering(:,2)))*180/pi;
-ylim(steeringAxes, 1.3*peakSteeringDegrees*[-1 1]);
+peakSteering = max(abs(sceneData.PlannedSteering(:,2)));   % rad
+ylim(steeringAxes, 1.3*peakSteering*[-1 1]);
 
 % Stage 1: the road, its lane lines and the new lane's center
 for laneLineY = [-0.5 0.5 1.5]*laneWidth
@@ -214,7 +218,7 @@ plot(pathAxes, sceneData.RoadX, [laneWidth laneWidth], ':', 'Color', [0.4 0.4 0.
 if stage >= 2
 	plot(pathAxes, sceneData.ReferencePath(:,1), sceneData.ReferencePath(:,2), 'k--', 'LineWidth', 1.5, ...
 		'DisplayName', 'the plan (kinematic bicycle)');
-	plot(steeringAxes, sceneData.PlannedSteering(:,1), sceneData.PlannedSteering(:,2)*180/pi, 'k-', 'LineWidth', 1.5);
+	plot(steeringAxes, sceneData.PlannedSteering(:,1), sceneData.PlannedSteering(:,2), 'k-', 'LineWidth', 1.5);
 end
 
 % Stage 3: where st2dof went with that steering
@@ -231,6 +235,7 @@ if stage >= 4
 		'DisplayName', sprintf('%g s later', sceneData.ExtraTime));
 end
 legend(pathAxes, 'Location', 'northwest', 'FontSize', 8, 'NumColumns', 2);
+fcn_VD_plotAddDegreeAxis(steeringAxes, FigNum=-1);
 end % Ends fcn_INTERNAL_drawScene
 
 %% fcn_INTERNAL_makeTiles

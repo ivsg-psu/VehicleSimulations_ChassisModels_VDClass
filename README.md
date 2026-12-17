@@ -344,6 +344,39 @@ Rules:
 
 A subsystem's fine-scale simulation (a very small time step, without the chassis) is the reference its coarse approximations are fitted to and tested against; the approximations are what a chassis model uses at its normal time step. Every name, test scripts included, stays within MATLAB's 63 characters.
 
+### Where files go, and how they are named
+
+*DRAFT for Sean's review (2026-12-17, card #29, W015): the decisions already made (D061, D064, D065, D066, D083, D114, L024), gathered into one rule.*
+
+**Folders.** `Functions/` has one level of subfolders, of two kinds:
+1. **Model folders**, one per model and tool: `<model>_MATLAB`, `<model>_Simulink` (and `<model>_Python` for a port). The model stems are `KinematicPointMass`, `KinematicBicycle`, `st2dof`, `st5dof`, `dt7dof`, `FirstOrderEngineModel`. Every file in a model folder carries its model's stem: `fcn_VD_dt7dofRK4`, `fcn_VD_st2dofClosedLoopRK4` (D065).
+2. **Topic folders**, one per component family or job: `TireModels`, `RoadSurfaces`, `ControllersDriver`, `ControllersSubsystem`, `ManeuverEnvelopes`, `Assessment`, `Parameters`, `VD_plot`, `VD_Utilities`, `Demos`, `ComparisonScripts`. A family's files all start with the family's stem, so a sorted listing keeps the family together and the name tells the folder: `fcn_VD_maneuverEnvelopes<Thing>` (D061), `fcn_VD_controller<Role><Topic><Variant>` (D083). A folder that is not a family (`VD_Utilities`, `Parameters`) keeps plain verb-noun names (D065).
+
+**Names.**
+- Functions are `fcn_VD_<verbNoun>`, built from the general to the specific (D083); each has its test script beside it, `script_test_fcn_VD_<same>` (guideline D).
+- Quantities given per wheel are plural in every model: `SlipAngles`, `WheelVelocities`, `TireForces`, `NormalForces` (D064).
+- A time-free series is a `...Path`; a series with time first is a `...Trajectory` (guideline C8).
+- Every name, test scripts included, stays within MATLAB's 63 characters.
+
+**Scripts.**
+- The main demo `script_demo_VD.m` stays at the repo root; every other demo is `DemoScripts/script_demo_VD_<topic>.m`, with its explanation in `Documents/Documentation_VDClass_DemoExplanation_<topic>.md` (D114).
+- MATLAB-versus-Simulink checks are `Functions/ComparisonScripts/script_compare_<what>_MATvsSIM.m`.
+
+**Data, pictures, documents.**
+- `Data/`: data the functions and demos use; a demo's stored runs are `Data/demoData_<topic>.mat` (MF16, MF27). Files over 20 MB go to `LargeData/`, which is never committed.
+- `Images/`: only pictures a README or document uses, each named after that use (L024).
+- `Documents/`: `Documentation_VDClass_<topic>.md`.
+
+**Old code.**
+- A renamed function leaves a thin wrapper under its old name in `Functions/DEPRECATED/`, which warns and points to the new name (D066); `Documents/Documentation_VDClass_Renames.md` lists every rename.
+- Older code still to be brought in waits in `ToAddFromOld/` (and `Functions/ComparisonScripts/ToAddFromOld/`).
+- Retired code, kept for reference, is in `Archive/`, off the path (D177).
+
+**Not yet following this rule** (found 2026-12-17; each needs its own decision):
+- Two scripts loose at the top of `Functions/`: `script_VD_reproduceGaoChapter5Figs.m`, `script_test_rotations.m`.
+- Topic folders that are neither a family nor a plain-name folder yet: `BodyMotion`, `Maps`, `Parking` (to the maneuver repo, card #35), `SpeedPlannerCodes`, `VD_Utilities_Bicycle`.
+- `Functions/TireModels/`: tire models still live in the model folders (card #20); single- and double-track duplicates (card #26).
+
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
 ***
@@ -375,7 +408,9 @@ To get a local copy up and running follow these simple steps.
 
 The following are the top level directories within the repository:
 <ul>
- <li>/Functions folder: all of the library's code, one subfolder per model or topic (see Functions below). Every function has its test script beside it.</li>
+ <li>/Functions folder: all of the library's code, one subfolder per model or topic (see "Where files go, and how they are named"). Every function has its test script beside it.</li>
+ <li>/DemoScripts folder: every demo except the main <code>script_demo_VD.m</code>, which stays at the root.</li>
+ <li>/Archive folder: retired code kept for reference, off the MATLAB path.</li>
  <li>/Data folder: data files the functions and demos use.</li>
  <li>/Documents folder: descriptions of the code and its design, and (in Documents/Claude) the project's work queue and decisions.</li>
  <li>/Images folder: pictures used in this README.</li>

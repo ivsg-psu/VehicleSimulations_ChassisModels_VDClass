@@ -71,6 +71,11 @@
 %   % (double track, as the dt7dof it drives), in place of the demo's own
 %   % body box and the older fcn_VD_plotStickFigure2DOFBicycleModel (W093)
 
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Angles plotted in radians, the same values in degrees on a second
+%   % axis by fcn_VD_plotAddDegreeAxis (card #44, D187, Q220 C); no "Press
+%   % the x button" closing line (Q222 A)
+
 % TO-DO:
 %
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu
@@ -209,8 +214,7 @@ panels = [ ...
 	1, secondsPerStep, drawStage(6)); ...
 	fcn_INTERNAL_makePanel({sprintf(['Summary: a whole simulation becomes one dot: peak lateral error %.2f m, peak steering ' ...
 	'rate %.1f deg/s; it is in the white corner, so it passes both limits.'], peakError, peakRate); ...
-	'Notice: grading happens at the CG, not on the controller''s own error, so a controller cannot grade itself.'; ...
-	['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
+	'Notice: grading happens at the CG, not on the controller''s own error, so a controller cannot grade itself.'}, ...
 	1, secondsPerStep, drawStage(6))];
 
 %% Play the panels
@@ -355,35 +359,42 @@ if stage ~= 3
 	legend(errorAxes, 'Location', 'southeast', 'FontSize', 6, 'AutoUpdate', 'off');
 end
 
-% Steering rate along the path, with the rate zone
-rateAxisTop = 40;
+% Steering rate along the path, with the rate zone. The rates are kept in
+% deg/s (the limit is set in deg/s, a test robot's unit); they are drawn in
+% rad/s, with deg/s on the right (card #44, D187)
+toRadians = pi/180;
+rateAxisTop = 40*toRadians;
 set(rateAxes, 'XLim', stationLimits, 'YLim', [0 rateAxisTop], 'Layer', 'top');
-patch(rateAxes, stationLimits([1 2 2 1]), [sceneData.MaxRateLimit sceneData.MaxRateLimit rateAxisTop rateAxisTop], ...
+patch(rateAxes, stationLimits([1 2 2 1]), [sceneData.MaxRateLimit*toRadians*[1 1] rateAxisTop*[1 1]], ...
 	sceneData.RateColor, 'FaceAlpha', sceneData.ZoneAlpha, 'EdgeColor', 'none');
-plot(rateAxes, sceneData.Stations(1:lastIndex), sceneData.SteeringRates(1:lastIndex), '-', 'Color', [0 0.45 0.75], 'LineWidth', 2);
+plot(rateAxes, sceneData.Stations(1:lastIndex), sceneData.SteeringRates(1:lastIndex)*toRadians, '-', 'Color', [0 0.45 0.75], 'LineWidth', 2);
 if stage >= 5
-	plot(rateAxes, sceneData.Stations(sceneData.PeakRateIndex), sceneData.PeakRate, 'p', 'Color', sceneData.RateColor, ...
+	plot(rateAxes, sceneData.Stations(sceneData.PeakRateIndex), sceneData.PeakRate*toRadians, 'p', 'Color', sceneData.RateColor, ...
 		'MarkerFaceColor', sceneData.RateColor, 'MarkerSize', 11);
 end
-xlabel(rateAxes, 'Station [m]'); ylabel(rateAxes, '|Steering rate| [deg/s]');
+xlabel(rateAxes, 'Station [m]'); ylabel(rateAxes, '|Steering rate| [rad/s]');
 title(rateAxes, 'Steering rate (road wheel)', 'FontSize', 8);
 
 % The trade-off plane (Workflow 3b's look)
-planeXLimits = [0.1 3]; planeYLimits = [1 100];
+planeXLimits = [0.1 3]; planeYLimits = [1 100]*toRadians;
 set(planeAxes, 'XScale', 'log', 'YScale', 'log', 'XLim', planeXLimits, 'YLim', planeYLimits, ...
-	'Layer', 'top', 'XTick', [0.1 0.3 1 3], 'YTick', [1 3 10 30 100]);
+	'Layer', 'top', 'XTick', [0.1 0.3 1 3], 'YTick', [0.02 0.05 0.1 0.2 0.5 1]);
 set(planeAxes, 'XTickLabel', compose('%g', get(planeAxes, 'XTick')), 'YTickLabel', compose('%g', get(planeAxes, 'YTick')));
 patch(planeAxes, [sceneData.MaxErrorLimit planeXLimits(2) planeXLimits(2) sceneData.MaxErrorLimit], planeYLimits([1 1 2 2]), ...
 	sceneData.ErrorColor, 'FaceAlpha', sceneData.ZoneAlpha, 'EdgeColor', 'none');
-patch(planeAxes, planeXLimits([1 2 2 1]), [sceneData.MaxRateLimit sceneData.MaxRateLimit planeYLimits(2) planeYLimits(2)], ...
+patch(planeAxes, planeXLimits([1 2 2 1]), [sceneData.MaxRateLimit*toRadians*[1 1] planeYLimits(2)*[1 1]], ...
 	sceneData.RateColor, 'FaceAlpha', sceneData.ZoneAlpha, 'EdgeColor', 'none');
 if stage >= 6
 	plot(planeAxes, [planeXLimits(1) sceneData.PeakError sceneData.PeakError], ...
-		[sceneData.PeakRate sceneData.PeakRate planeYLimits(1)], ':', 'Color', [0.3 0.3 0.3], 'LineWidth', 1.2);
-	plot(planeAxes, sceneData.PeakError, sceneData.PeakRate, 'ko', 'MarkerFaceColor', 'k', 'MarkerSize', 7);
+		[sceneData.PeakRate*toRadians*[1 1] planeYLimits(1)], ':', 'Color', [0.3 0.3 0.3], 'LineWidth', 1.2);
+	plot(planeAxes, sceneData.PeakError, sceneData.PeakRate*toRadians, 'ko', 'MarkerFaceColor', 'k', 'MarkerSize', 7);
 end
-xlabel(planeAxes, 'Peak |error| [m]'); ylabel(planeAxes, 'Peak |rate| [deg/s]');
-title(planeAxes, 'Trade-off plane', 'FontSize', 8);
+xlabel(planeAxes, 'Peak |error| [m]'); ylabel(planeAxes, 'Peak |rate| [rad/s]');
+title(planeAxes, 'Trade-off plane (right axis: deg/s)', 'FontSize', 8);
+% (short labels: the three tiles sit close together)
+fcn_VD_plotAddDegreeAxis(rateAxes, Label='deg/s', FigNum=-1);
+degreePlaneAxes = fcn_VD_plotAddDegreeAxis(planeAxes, Label=' ', FigNum=-1);   % its unit is in the title: the plane sits at the figure's edge
+set(degreePlaneAxes, 'YTick', [1 3 10 30 100]);   % the ticks the plane had in deg/s
 end % Ends fcn_INTERNAL_drawScene
 
 %% fcn_INTERNAL_drawCar

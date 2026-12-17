@@ -79,6 +79,11 @@ function [steeringHistories, targetSteering] = fcn_VD_maneuverEnvelopesPrimitive
 % - In fcn_VD_maneuverEnvelopesPrimitives
 %   % * Renamed from fcn_VD_maneuverPrimitives so the name points to its folder (W043, D066)
 
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_maneuverEnvelopesPrimitives
+%   % * The plot in radians, degrees on a second axis on the right, by
+%   %   fcn_VD_plotAddDegreeAxis (card #44, D187)
+
 % TO-DO:
 %
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu
@@ -163,11 +168,14 @@ if flag_do_plots
 	axesHandle = axes(figHandle);
 	hold(axesHandle,'on');
 	grid(axesHandle,'on');
-	plot(axesHandle, times, steeringHistories*180/pi, 'LineWidth', 1);
+	% In radians, degrees on the right (card #44, D187)
+	plot(axesHandle, times, steeringHistories, 'LineWidth', 1);
 	xlabel(axesHandle, 'Time (s)');
-	ylabel(axesHandle, 'Road-wheel angle (deg)');
-	title(axesHandle, sprintf('%d steering primitives (%s), up to %.2f deg at %.0f deg/s', ...
-		numel(targetSteering), options.Shape, maxAngle*180/pi, capability.MaxSteeringRate*180/pi));
+	ylabel(axesHandle, 'Road-wheel angle (rad)');
+	title(axesHandle, sprintf('%d steering primitives (%s), up to %.3f rad (%.2f deg) at %.2f rad/s (%.0f deg/s)', ...
+		numel(targetSteering), options.Shape, maxAngle, maxAngle*180/pi, capability.MaxSteeringRate, ...
+		capability.MaxSteeringRate*180/pi));
+	fcn_VD_plotAddDegreeAxis(axesHandle, FigNum=-1);
 end
 
 if flag_do_debug

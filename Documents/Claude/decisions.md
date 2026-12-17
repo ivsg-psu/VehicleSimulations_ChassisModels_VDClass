@@ -987,3 +987,7 @@ Claude's mockup 1 (shown in the chat): steps 1 Vehicle, 2 Masses, 3 Lengths and 
 ## D186 · 2026-12-17 4:13 PM ET · Sean Brennan  (cards #14, #43 wait; the rest continues here; ← Q218, Q219)
 Q218 A: "aligned with tire work" and "aligned with ABS work" mean cards #14 (W076) and #43 (W114) wait for that work (the tire THINK round W092; the ABS controller); nothing built now. Q219 B: this session goes on with card #1's demo fixes MF19 to MF27, then #22, #29, #44; one merge request at the end. (#45 and #47 are new code for sessions of their own.)
 Affects: W076, W114, W128, W002, W015, W126.
+
+## D187 · 2026-12-17 5:00 PM ET · Sean Brennan  (radians everywhere, degrees beside every angle; no closing line; ← Q220, Q221, Q222)
+Q220 C: every angle plot is in radians on its own axis, with the same values in degrees on a second axis (right for y, top for x). Q221 B: built in this session (card #44). Q222 A: the "Press the x button (or q) to end the demo..." line comes out of every demo, as from demo 2 (MF26), and Claude's panel check drops its check C3 for it.
+Affects: W126, W128.
