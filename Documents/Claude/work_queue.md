@@ -27,20 +27,19 @@
 *Ranks keep the old list's order (High, Medium, Medium to low, Low), for Sean to re-rank; this morning's new cards sit at the end. Someday items stay in "Parked / Someday" below. The old text of every item is under "Item notes". Branch: `claude/2026-12-17-records` (records only, from main).*
 
 ### #1 The menu and demos read and run as Sean's review asked
-*From Sean's review of the menu, 2026-12-17 11:06 to 11:28 AM (D171 to D173, MF1 to MF18). Q195 A: first, but not started until the unattended queue is ranked.*
-- **Status:** Waiting
+*From Sean's review of the menu, 2026-12-17 11:06 to 11:28 AM (D171 to D173, MF1 to MF18). Ranked first (Q195 A); this session's batch is cards #1 to #4 (D176). Done 11:50 AM: MF9 (menu titles and the demos' own text say "Steering controller example 1" to "4"; code analyzer clean; demos not yet re-run). Found: demo 18 (`script_demo_VD_lastChance`) is a working demo, not a placeholder (it passed its hidden check overnight; Sean saw it grey only because it had not been run yet): kept on the menu unless Sean says otherwise.*
+- **Status:** Now
 - **Goal:** G1
 - **What:** MF1 menu wide enough for full titles; MF2 each menu item ends with its play time (timed at speed 1); MF3 demo 2's panel 1 and 2 pictures swapped; MF4 demo 2's drive gets pairwise-comparison buttons that move the camera; MF5 sharp-curve and slippery-road signs at the top and bottom of demo 2's road stack; MF6 demo 2's summary: right labels (lateral acceleration, station) and four focus panels (stations 0-350 agree, 350-600 model variation, 600-800 the severe turn with crash places, the ice: not physically feasible, the models that pass are wrong); MF7/MF11 a loading message or waitbar for every slow-starting demo (2, 6, 16, 17); MF12 demo 8 no longer draws into the menu's window; MF13 demo 8's car shows its wheels turning; MF16 demo 16 loads its 168 runs from a stored data file (made only when missing); MF9 demos 3 to 6 named "Steering controller example 1" to "4"; MF18 demo 18 (a placeholder) off the menu, its plan in the README and the cards.
 - **Why:** Sean's words, D171 to D173: titles cut off, demos that look locked up while loading, a menu that loses track when a demo runs long.
 - **How:** in the demos and the menu (our copy of Templates' menu: any change there is also reported to Templates, W112).
 - **Then:** Sean runs the menu again.
-- **Next by:** Sean
-- **Next:** Sean ranks the unattended queue; then Claude starts.
+- **Next by:** Claude
+- **Next:** in the fresh session: MF1 (menu width) and MF2's display of each demo's time on its row (the list's RunTime field exists: re-time every demo at speed 1, one batch MATLAB at a time); then MF7/MF11 loading messages, MF16 demo 16's stored runs, MF12/MF13 demo 8, MF3/MF5/MF4/MF6 demo 2; re-run the panel check of every changed demo.
 - **Sean's part:** Light: run the menu after (about 15 min).
 - **Duration:** Claude about 3-4 h
-- **Can start:** after the queue is ranked
-- **Waits on:** Sean's ranking of the unattended queue
-- **As of:** 2026-12-17 11:31
+- **Can start:** now
+- **As of:** 2026-12-17 11:50
 - **ID:** W128
 
 ### #2 The five models are documented side by side, with a diagram beside every idea

@@ -239,7 +239,7 @@ examples(end).Script = 'script_demo_VD_modelLadderAnimated';
 
 examples(end+1).Name = 'workflowOpenLoop';
 examples(end).Group = "newUsers";
-examples(end).Title = 'Workflow 1 of 3: drive st2dof open loop (steering given in advance)';
+examples(end).Title = 'Steering controller example 1: drive st2dof open loop (steering given in advance)';
 examples(end).Description = ['The steering for a lane change is planned in advance (on the kinematic bicycle); ' ...
 	'st2dof gets exactly that steering, with nothing watching where it goes, and lands about a meter short of ' ...
 	'the new lane''s center. One figure fills in step by step.'];
@@ -248,7 +248,7 @@ examples(end).Script = 'script_demo_VD_workflowOpenLoop';
 
 examples(end+1).Name = 'workflowClosedLoop';
 examples(end).Group = "newUsers";
-examples(end).Title = 'Workflow 2 of 3: drive st2dof closed loop (a driver follows a path)';
+examples(end).Title = 'Steering controller example 2: drive st2dof closed loop (a driver follows a path)';
 examples(end).Description = ['A reference path goes to a driver (a look-ahead steering controller), the driver ' ...
 	'steers st2dof, and the vehicle''s position goes back to the driver each step; the lateral error and the ' ...
 	'steering are assessed. One figure fills in step by step.'];
@@ -257,7 +257,7 @@ examples(end).Script = 'script_demo_VD_workflowClosedLoop';
 
 examples(end+1).Name = 'trackOneSetting';
 examples(end).Group = "newUsers";
-examples(end).Title = 'Workflow 3a: one controller setting drives a sharp lane change, animated and scored';
+examples(end).Title = 'Steering controller example 3: one controller setting drives a sharp lane change, animated and scored';
 examples(end).Description = ['A look-ahead steering controller drives dt7dof through a 45 m lane change at 25 m/s ' ...
 	'(speed held). The run is animated, then reduced to two numbers, peak lateral error and peak steering ' ...
 	'rate: one dot on the trade-off plane (D073, W054).'];
@@ -266,8 +266,8 @@ examples(end).Script = 'script_demo_VD_trackOneSetting';
 
 examples(end+1).Name = 'tuneLookAhead';
 examples(end).Group = "newUsers";
-examples(end).Title = 'Workflow 3b: tune the look-ahead controller: the trade-off plane and its Pareto front';
-examples(end).Description = ['The run of Workflow 3a, repeated for 65 settings of look-ahead and gain (the search ' ...
+examples(end).Title = 'Steering controller example 4: tune the look-ahead controller: the trade-off plane and its Pareto front';
+examples(end).Description = ['The run of steering controller example 3, repeated for 65 settings of look-ahead and gain (the search ' ...
 	'runs live). Each run is a dot on the trade-off plane, the limits are shaded zones, and the Pareto front ' ...
 	'shows the best settings (D078, W055).'];
 examples(end).RunTime = 'about 1.5 min';
@@ -331,7 +331,7 @@ examples(end).Script = 'script_demo_VD_brakeAndSwerve';
 examples(end+1).Name = 'assessment';
 examples(end).Group = "programmers";
 examples(end).Title = 'Assessment: lateral error, arrival-time error, steering limits, pass/fail windows';
-examples(end).Description = ['One closed-loop run (the one from Workflow 2) judged by six tests: lateral error ' ...
+examples(end).Description = ['One closed-loop run (the one from steering controller example 2) judged by six tests: lateral error ' ...
 	'(whole run, a strict limit, and settled at the end), arrival-time error, steering angle and rate, each with ' ...
 	'its own call; then all of them in one call to fcn_VD_driverAssessment, and how close each came to its limit.'];
 examples(end).RunTime = 'about 30 s';
