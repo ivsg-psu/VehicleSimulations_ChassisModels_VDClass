@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q189 · S001 · W115 · D167 · T001 · B015 · L027 · R001**
+**ID ledger: next Q191 · S001 · W116 · D168 · T001 · B015 · L027 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -732,6 +732,22 @@
 - **Can start:** on Sean's go
 - **As of:** 2026-12-17 05:38
 - **ID:** W112
+
+### #44 The models feel a road grade that changes along the road
+*The ladder road's last stretch is a 12 degree icy downgrade (D167); st5dof and dt7dof take only one grade per run today.*
+- **Status:** Next
+- **Goal:** G1, G2
+- **What:** st5dof and dt7dof (MATLAB RK4s, then Simulink) read the grade at the vehicle's station from a grade profile (`pathInfo.GradeProfile`, rows [station start, station end, grade in rad]) instead of one fixed `road_properties.grade`; `fcn_VD_simulateModel` passes it. The point mass and kinematic models have no forces, so they cannot feel grade; the demo says so.
+- **Why:** Sean, 6:01 AM: "we need to add it if it isn't there now, especially for the higher-dof models".
+- **How:** the force and normal-load equations already have the grade term; only where its value comes from changes. A test: a car on a 12 degree icy slope, fully braked, gains 0.60 m/s^2.
+- **Then:** st5dof and dt7dof on the ladder road slide down the downgrade into the curve.
+- **Next by:** Claude
+- **Next:** after the ladder road's downgrade is drawn, and before st5dof joins the ladder.
+- **Sean's part:** None until the result.
+- **Duration:** Claude 2 h
+- **Can start:** now
+- **As of:** 2026-12-17 06:02
+- **ID:** W115
 
 ### #44 A nonlinear st2dof rung shows what a saturating lateral tire adds
 *Sean, 2026-12-17 5:17 AM (D164): the ladder becomes point mass, kinematic bicycle, st2dof (linear), st2dof (nonlinear tire), st5dof, dt7dof.*

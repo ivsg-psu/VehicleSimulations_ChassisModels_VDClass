@@ -121,7 +121,8 @@ speed = roadInfo.U;
 % the road (the same setting as Workflow 3a)
 driver = struct('Type', 'lookAheadP', 'ReferencePath', roadPath, 'Parameters', ...
 	struct('LookAheadDistance', 0.75*speed, 'ProportionalGain', 10^(-1.25), 'MaxSteeringAngle', 30*pi/180));
-endTime = floor((roadInfo.PathLength - 30)/speed);
+% The drive stops where the driver's look-ahead would pass the road's end
+endTime = floor((roadInfo.PathLength - driver.Parameters.LookAheadDistance)/speed);
 modelNames = modelsShown;
 % Start empty: the demo runs in the base workspace, so a runs left by an
 % earlier run (with more models) would otherwise keep its extra elements
@@ -227,7 +228,8 @@ if any(ismember(modelNames, ["st5dof" "dt7dof"]))
 	setupLines{1} = [setupLines{1} sprintf(' st5dof and dt7dof hold %g m/s with a speed controller.', speed)];
 end
 setupLines{end+1} = sprintf(['Four zones: gentle bends (%.0f m), tighter bends (%.0f m), a danger bend that asks more ' ...
-	'than dry grip at %g m/s unless the car brakes first, and a dead man''s curve on ice (friction %.2f).'], ...
+	'than dry grip at %g m/s unless the car brakes first, and an icy 12' char(176) ' downgrade (friction %.2f) into a ' ...
+	'dead man''s curve: on that slope even a fully braked car speeds up, so no driver could make the curve.'], ...
 	diff([roadInfo.Zones(1).StationStart roadInfo.Zones(1).StationEnd]), ...
 	diff([roadInfo.Zones(2).StationStart roadInfo.Zones(2).StationEnd]), speed, roadInfo.Zones(4).Friction);
 steeringText = strjoin(arrayfun(@(k) sprintf('%s %.1f deg', sceneData.Labels(k), peakSteering(k)), 1:numel(modelNames), ...
@@ -642,6 +644,28 @@ for ith_road = 1:numel(runs)
 	end
 	plot(demoAxes, leftLine(:,1), leftLine(:,2), '-', 'Color', [0.95 0.75 0.10], 'LineWidth', 1.5, 'HandleVisibility', 'off');
 	plot(demoAxes, rightLine(:,1), rightLine(:,2), '-', 'Color', [1 1 1], 'LineWidth', 1.5, 'HandleVisibility', 'off');
+	% The downgrade (D167): chevrons down the lane every 5 m, pointing
+	% downhill (the way the road runs), and its steepness beside the road.
+	% All chevrons of one road are one line object, NaN between them.
+	for ith_slope = 1:size(sceneData.GradeProfile, 1)
+		slopeStations = (sceneData.GradeProfile(ith_slope,1) + 2.5):5:(sceneData.GradeProfile(ith_slope,2) - 1);
+		slopeStations = slopeStations(abs(interp1(sceneData.Stations, sceneData.Road(:,1), slopeStations) - centerX) < viewWidth);
+		if isempty(slopeStations)
+			continue
+		end
+		tips = interp1(sceneData.Stations, sceneData.Road, slopeStations) + shift;
+		normals = interp1(sceneData.Stations, sceneData.Normals, slopeStations);
+		alongs = [normals(:,2) -normals(:,1)];   % the road's direction (normals point left)
+		chevronX = [tips(:,1) - 1.2*alongs(:,1) + 0.9*normals(:,1), tips(:,1), tips(:,1) - 1.2*alongs(:,1) - 0.9*normals(:,1), nan(size(tips,1),1)]';
+		chevronY = [tips(:,2) - 1.2*alongs(:,2) + 0.9*normals(:,2), tips(:,2), tips(:,2) - 1.2*alongs(:,2) - 0.9*normals(:,2), nan(size(tips,1),1)]';
+		plot(demoAxes, chevronX(:), chevronY(:), '-', 'Color', [0.20 0.35 0.60], 'LineWidth', 2, 'HandleVisibility', 'off');
+		middle = interp1(sceneData.Stations, sceneData.Road, mean(sceneData.GradeProfile(ith_slope,1:2))) + shift;
+		middleNormal = interp1(sceneData.Stations, sceneData.Normals, mean(sceneData.GradeProfile(ith_slope,1:2)));
+		labelAt = middle - (sceneData.LaneWidth/2 + sceneData.ShoulderWidth + 0.8)*middleNormal;
+		text(demoAxes, labelAt(1), labelAt(2), sprintf('%.0f%s downgrade', abs(sceneData.GradeProfile(ith_slope,3))*180/pi, char(176)), ...
+			'Color', [0.20 0.35 0.60], 'FontWeight', 'bold', 'FontSize', 9, 'HorizontalAlignment', 'center', ...
+			'Clipping', 'on', 'BackgroundColor', [1 1 1 0.6], 'Margin', 1, 'HandleVisibility', 'off');
+	end
 end
 % Trees and rocks: semi-transparent blocks between the roads
 % (each kind one graphics object, for speed)
@@ -771,6 +795,11 @@ for ith_strip = 0:numRoads
 end
 sceneData.Items = items;
 sceneData.Stations = stations;
+% The road's grade (D167): rows [station start, station end, grade in rad]
+sceneData.GradeProfile = zeros(0, 3);
+if isfield(roadInfo, 'GradeProfile')
+	sceneData.GradeProfile = roadInfo.GradeProfile;
+end
 % Snow on the ground beside the ice (D163): white semi-transparent blobs,
 % 1 to 4 m across, between and beside the roads along the ice zone
 snow = zeros(0, 3);   % [X Y radius]

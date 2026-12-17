@@ -545,9 +545,22 @@ assert(zoneDemand(1) < 2.7 && zoneDemand(2) > 2.9 && zoneDemand(2) < 6.2);
 assert(zoneDemand(3) > 0.75*9.81 && zoneDemand(3) < 12);    % past dry grip at cruise speed
 assert(zoneDemand(4) > 15);                                % the dead man's curve: radius 20 m
 assert(max(abs(headings)) < 36*pi/180);                    % its copies 8 m apart never cross
-% The other paths have no zones
+% The icy downgrade (D167): 12 degrees, 60 m, from the ice zone's start;
+% even fully braked from rest, a car reaches the curve too fast for the ice
+assert(isequal(size(ladderInfo.GradeProfile), [1 3]));
+assert(abs(ladderInfo.GradeProfile(3) + 12*pi/180) < 1E-12);
+assert(abs(ladderInfo.GradeProfile(1) - ladderInfo.Zones(4).StationStart) < 1E-9);
+assert(abs(diff(ladderInfo.GradeProfile(1:2)) - 60) < 1E-9);
+iceFriction = ladderInfo.Zones(4).Friction;
+slopeGain = 9.81*(sind(12) - iceFriction*cosd(12));
+leastSpeed = sqrt(2*slopeGain*60);
+fprintf(1,'   downgrade: fully braked a car gains %.2f m/s^2; at the curve at least %.1f m/s, asking %.1f m/s^2 (grip %.2f)\n', ...
+	slopeGain, leastSpeed, leastSpeed^2/20, iceFriction*9.81);
+assert(slopeGain > 0 && leastSpeed^2/20 > 2*iceFriction*9.81);
+% The other paths have no zones and are level
 [~, windingInfo] = fcn_VD_fillStandardReferencePath('windingRoad');
 assert(isempty(windingInfo.Zones));
+assert(isempty(windingInfo.GradeProfile));
 
 
 %% Fast Mode Tests
