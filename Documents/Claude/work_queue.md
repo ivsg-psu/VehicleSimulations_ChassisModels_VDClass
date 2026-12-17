@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q195 · S001 · W120 · D171 · T001 · B015 · L029 · R001**
+**ID ledger: next Q196 · S001 · W129 · D174 · T001 · B015 · L029 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -26,41 +26,24 @@
 *As of: 2026-12-17 09:55 (after the merge of PR #12, abf80c9: W070, W095, W116, W117, W118 finished; W109, W075 wait on Sean's look; W115's MATLAB part done; cards renumbered)*
 *Ranks keep the old list's order (High, Medium, Medium to low, Low), for Sean to re-rank; this morning's new cards sit at the end. Someday items stay in "Parked / Someday" below. The old text of every item is under "Item notes". Branch: `claude/2026-12-17-records` (records only, from main).*
 
-### #1 Every menu demo plays as panels (play, pause, step, jump) from one figure menu, in Templates' v1.6 form
-*Built 2026-12-17 and merged into main (abf80c9, PR #12): the figure menu and the navigator copied from Templates v1.6; 15 of the menu's 16 demos as panels, each with its explanation file and last-panel picture, each passing Claude's hidden panel check run alone (L025); the menu list's own test PASS. Left as they were: osmRouteDrive (its conversion is W110), vehicleParameters (an interactive Command Window menu). Left: Sean's look.*
+### #1 The menu and demos read and run as Sean's review asked
+*From Sean's review of the menu, 2026-12-17 11:06 to 11:28 AM (D171 to D173, MF1 to MF18). Q195 A: first, but not started until the unattended queue is ranked.*
 - **Status:** Waiting
 - **Goal:** G1
-- **What:** every menu demo in `DemoScripts/` played as goal, setup, steps, summary panels through `fcn_VD_demoPanels`, chosen from the figure menu `fcn_VD_demoMenu`; story lines wrapped (D158); one explanation file per demo.
-- **Why:** the reader can pause, step back and jump to any panel, and every IVSG repo's demos look and work the same (Templates, Documentation_Templates_DemoScripts.md).
-- **How:** done; the look choices made on defaults (D159) are in the review sheet.
-- **Then:** Sean's changes, if any; the navigator's limits go to Templates (W112).
+- **What:** MF1 menu wide enough for full titles; MF2 each menu item ends with its play time (timed at speed 1); MF3 demo 2's panel 1 and 2 pictures swapped; MF4 demo 2's drive gets pairwise-comparison buttons that move the camera; MF5 sharp-curve and slippery-road signs at the top and bottom of demo 2's road stack; MF6 demo 2's summary: right labels (lateral acceleration, station) and four focus panels (stations 0-350 agree, 350-600 model variation, 600-800 the severe turn with crash places, the ice: not physically feasible, the models that pass are wrong); MF7/MF11 a loading message or waitbar for every slow-starting demo (2, 6, 16, 17); MF12 demo 8 no longer draws into the menu's window; MF13 demo 8's car shows its wheels turning; MF16 demo 16 loads its 168 runs from a stored data file (made only when missing); MF9 demos 3 to 6 named "Steering controller example 1" to "4"; MF18 demo 18 (a placeholder) off the menu, its plan in the README and the cards.
+- **Why:** Sean's words, D171 to D173: titles cut off, demos that look locked up while loading, a menu that loses track when a demo runs long.
+- **How:** in the demos and the menu (our copy of Templates' menu: any change there is also reported to Templates, W112).
+- **Then:** Sean runs the menu again.
 - **Next by:** Sean
-- **Next:** Sean reads `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W109_overnight_review_2026-12-17.md` and runs a few demos from the menu.
-- **Sean's part:** Light: judge the review sheet and a few demos (about 20 min).
-- **Duration:** Claude done (about 1.5 h, with four forks); Sean 20 min
-- **Can start:** now
-- **Waits on:** Sean's look
-- **As of:** 2026-12-17 09:13
-- **ID:** W109
+- **Next:** Sean ranks the unattended queue; then Claude starts.
+- **Sean's part:** Light: run the menu after (about 15 min).
+- **Duration:** Claude about 3-4 h
+- **Can start:** after the queue is ranked
+- **Waits on:** Sean's ranking of the unattended queue
+- **As of:** 2026-12-17 11:31
+- **ID:** W128
 
-### #2 The five models are documented side by side
-*Drafted 2026-12-17 (unattended): `Documents/Documentation_VDClass_ModelLadder.md`, with the stick-figure sheet and the animated ladder's numbers.*
-- **Status:** Waiting
-- **Goal:** G1
-- **What:** `Documents/Documentation_VDClass_ModelLadder.md`: per model, its states, inputs, parameters and where each comes from, its assumptions, what it adds over the one below, and the mismatches a student can trip on.
-- **Why:** the models have never been documented side by side, and a student comparing them needs one place (Sean, 2026-12-08).
-- **How:** done, from the code, the stick figures and W070's run.
-- **Then:** Sean reads it; his changes.
-- **Next by:** Sean
-- **Next:** Sean reads the draft (its "Review now" asks one thing: what students trip on that is missing).
-- **Sean's part:** Light: read the doc (about 20 min).
-- **Duration:** Claude done (about 30 min); Sean 20 min
-- **Can start:** now
-- **Waits on:** Sean's reading
-- **As of:** 2026-12-17 02:57
-- **ID:** W075
-
-### #4 Every MATLAB/Simulink model pair that can be compared is compared
+### #2 Every MATLAB/Simulink model pair that can be compared is compared
 *The st5dof and dt7dof open loops and the dt7dof path-following closed loop match Simulink to 1E-10. Two pieces need Sean's route.*
 - **Status:** Now
 - **Goal:** G2
@@ -76,7 +59,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W066
 
-### #5 A menu demo shows MATLAB and Simulink give the same answers for all five models
+### #3 A menu demo shows MATLAB and Simulink give the same answers for all five models
 *Grows the st2dof-only demo `script_demo_VD_rk4VsSimulink`.*
 - **Status:** Now
 - **Goal:** G1
@@ -92,7 +75,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W069
 
-### #6 Steering lag is an opt-in state of the closed-loop solvers
+### #4 Steering lag is an opt-in state of the closed-loop solvers
 *The first-order actuator `fcn_VD_controllerSubsystemSteeringFirstOrder` is built and tested (2026-12-11).*
 - **Status:** Now
 - **Goal:** G2
@@ -108,7 +91,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W010
 
-### #7 The friction-utilization Simulink script runs, or moves to old code
+### #5 The friction-utilization Simulink script runs, or moves to old code
 *Found 2026-12-11: it runs a model that is not in the repo, loads data that is not in it, queries a road database and adds another person's folders to the path.*
 - **Status:** Blocked
 - **Goal:** G2
@@ -125,7 +108,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W052
 
-### #8 The no-maneuver zone is explained in the maneuver-envelopes design doc
+### #6 The no-maneuver zone is explained in the maneuver-envelopes design doc
 *The function `fcn_VD_maneuverEnvelopesNoManeuverZone` and its test are done (2026-12-08).*
 - **Status:** Blocked
 - **Goal:** G6
@@ -142,7 +125,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W049
 
-### #9 Path clean-up messages come only from DebugTools, and the main demo's stopgap lines are gone
+### #7 Path clean-up messages come only from DebugTools, and the main demo's stopgap lines are gone
 *Unblocked 2026-12-14: release Templates_2026_12_12 is out with bootstrap v1.4.*
 - **Status:** Now
 - **Goal:** G4
@@ -158,7 +141,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W100
 
-### #10 DebugTools' release check warns when a released entry is still written in full
+### #8 DebugTools' release check warns when a released entry is still written in full
 *Asked of DebugTools 2026-12-12 (REQ_VDClass_W102), taken there.*
 - **Status:** Blocked
 - **Goal:** G4
@@ -175,7 +158,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W102
 
-### #11 The kit's release steps include cutting the release notes, as a must
+### #9 The kit's release steps include cutting the release notes, as a must
 *Asked of the kit 2026-12-12 (REQ_VDClass_W104), taken there.*
 - **Status:** Blocked
 - **Goal:** G4
@@ -192,7 +175,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W104
 
-### #12 The general map drawing lives in PlotRoad, and VDClass calls it
+### #10 The general map drawing lives in PlotRoad, and VDClass calls it
 *Agreed 2026-12-12 (D131): merge first, move after. PlotRoad's receipt says Taken (seen 2026-12-15).*
 - **Status:** Blocked
 - **Goal:** G4
@@ -209,7 +192,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W097
 
-### #13 The OpenStreetMap route tools move to their own repo
+### #11 The OpenStreetMap route tools move to their own repo
 *Built and released here (VDClass_2026_12_12): a route from place to place on OSM, with speed limits and a friction-limited speed plan, driven by dt7dof in menu demo 7.*
 - **Status:** Blocked
 - **Goal:** G4
@@ -226,7 +209,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W096
 
-### #14 The load-sensitive tire for Sean's next task is chosen in a THINK round
+### #12 The load-sensitive tire for Sean's next task is chosen in a THINK round
 *Paused 2026-12-09 after Sean's first views (D126, Q136 C); moved to medium to low by D139.*
 - **Status:** Now
 - **Goal:** G3
@@ -242,7 +225,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W092
 
-### #15 A menu demo compares the tire models on one template plot
+### #13 A menu demo compares the tire models on one template plot
 *The template plot `fcn_VD_plotTireCurves` exists, with the linear, brush and saturated linear tires.*
 - **Status:** Now
 - **Goal:** G3
@@ -258,7 +241,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W076
 
-### #16 The Magic Formula load stages are physically right
+### #14 The Magic Formula load stages are physically right
 *Bugs B010 and B011: two figures pair different tires in the two directions.*
 - **Status:** Now
 - **Goal:** G3
@@ -274,7 +257,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W086
 
-### #17 The contact-patch length is checked against published data
+### #15 The contact-patch length is checked against published data
 *The brush-trail diagram is done (TireCurves section 6.1).*
 - **Status:** Now
 - **Goal:** G3
@@ -290,7 +273,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W085
 
-### #18 Each LargeData tire reference is kept or dropped, model by model
+### #16 Each LargeData tire reference is kept or dropped, model by model
 *LargeData is a holding spot until this is done (D125).*
 - **Status:** Now
 - **Goal:** G3
@@ -306,7 +289,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W089
 
-### #19 Pneumatic trail and kingpin geometry are vehicle parameters
+### #17 Pneumatic trail and kingpin geometry are vehicle parameters
 *Sean, 2026-12-09: these "are not even contained in the parameter definitions".*
 - **Status:** Now
 - **Goal:** G3
@@ -322,7 +305,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W078
 
-### #20 The Dugoff and LuGre tires are on the template plot
+### #18 The Dugoff and LuGre tires are on the template plot
 *Completes the list of tire models Sean named (2026-12-09). Dugoff coded 2026-12-17 (`fcn_VD_tireDugoff`, test PASS): the brush tire's slope at zero slip (0.09% apart at 0.0002 rad) and its limit mu Fz (2.7% apart at 0.6 rad), but not its shape between (the brush force leaves the line at once; Dugoff only past half the limit).*
 - **Status:** Now
 - **Goal:** G3
@@ -338,7 +321,7 @@
 - **As of:** 2026-12-17 03:23
 - **ID:** W079
 
-### #21 Every tire model lives in `Functions/TireModels/`
+### #19 Every tire model lives in `Functions/TireModels/`
 *One folder per component family (W016).*
 - **Status:** Now
 - **Goal:** G3
@@ -354,7 +337,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W084
 
-### #22 The Magic Formula MF 5.2 aligning moment reproduces a published figure
+### #20 The Magic Formula MF 5.2 aligning moment reproduces a published figure
 *Stages 0–3 and the load stages are done.*
 - **Status:** Blocked
 - **Goal:** G3
@@ -371,7 +354,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W077
 
-### #23 VDClass uses the newest releases of its libraries
+### #21 VDClass uses the newest releases of its libraries
 *Needs the network; one of the placeholder tests (W001) waits on it.*
 - **Status:** Now
 - **Goal:** G2
@@ -387,7 +370,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W002
 
-### #24 The last four placeholder tests are real
+### #22 The last four placeholder tests are real
 *28 of 33 are real; each of the last four has its own blocker.*
 - **Status:** Blocked
 - **Goal:** G2
@@ -404,7 +387,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W001
 
-### #25 RepoCensus offers a caller finder (the reverse of requiredFilesAndProducts)
+### #23 RepoCensus offers a caller finder (the reverse of requiredFilesAndProducts)
 *Declined by DebugTools 2026-12-12 (searches across repos live only in RepoCensus) and passed on as REQ_DebugTools_W053.*
 - **Status:** Blocked
 - **Goal:** G4
@@ -421,7 +404,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W004
 
-### #26 Component families live in subfolders with one interface each
+### #24 Component families live in subfolders with one interface each
 *RoadSurfaces is done; tire models are next (W084).*
 - **Status:** Now
 - **Goal:** G4
@@ -437,7 +420,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W016
 
-### #27 Single-track and double-track duplicates are merged into one N-wheel function each
+### #25 Single-track and double-track duplicates are merged into one N-wheel function each
 *Plan first.*
 - **Status:** Now
 - **Goal:** G4
@@ -453,7 +436,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W017
 
-### #28 The dt7dof model's wheels follow the C5 order
+### #26 The dt7dof model's wheels follow the C5 order
 *Plan first, with W017.*
 - **Status:** Now
 - **Goal:** G4
@@ -469,7 +452,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W018
 
-### #29 The old-code survey's moves and deletes are applied
+### #27 The old-code survey's moves and deletes are applied
 *From W011's read-only survey (2026-12-06).*
 - **Status:** Now
 - **Goal:** G4
@@ -485,7 +468,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W012
 
-### #30 The folder layout and naming rule is written and reviewed
+### #28 The folder layout and naming rule is written and reviewed
 *Partly settled by D061, D064, D065, D083.*
 - **Status:** Now
 - **Goal:** G4
@@ -501,7 +484,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W015
 
-### #31 Sean has read the README "About"
+### #29 Sean has read the README "About"
 *Rewritten 2026-12-03 with some of Claude's guesses.*
 - **Status:** Now
 - **Goal:** G4
@@ -517,7 +500,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W014
 
-### #32 README guideline C2 (signs) is reworded by Sean
+### #30 README guideline C2 (signs) is reworded by Sean
 *The wording is shared with VDCore and 2026Fall (D032).*
 - **Status:** Now
 - **Goal:** G4
@@ -533,7 +516,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W034
 
-### #33 The tire-model homework is built
+### #31 The tire-model homework is built
 *From VDCore's request (its W051).*
 - **Status:** Blocked
 - **Goal:** G3
@@ -550,7 +533,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W023
 
-### #34 Road surfaces carry a friction layer
+### #32 Road surfaces carry a friction layer
 *Design notes drafted (`Documents/Documentation_VDClass_RoadSurface.md`); the friction slice is built (W048).*
 - **Status:** Blocked
 - **Goal:** G2
@@ -567,7 +550,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W030
 
-### #35 The tire-model family has one interface
+### #33 The tire-model family has one interface
 *Design notes drafted (`Documents/Documentation_VDClass_TireModels.md`).*
 - **Status:** Blocked
 - **Goal:** G3
@@ -584,7 +567,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W032
 
-### #36 The parking code lives in the maneuver repo
+### #34 The parking code lives in the maneuver repo
 *Needs the repo first.*
 - **Status:** Blocked
 - **Goal:** G4
@@ -601,7 +584,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W039
 
-### #37 The old steering-controllers demo is off the menu
+### #35 The old steering-controllers demo is off the menu
 *Waits on one click (Q089).*
 - **Status:** Blocked
 - **Goal:** G4
@@ -618,7 +601,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W059
 
-### #38 Templates gets VDClass's change request held since D085
+### #36 Templates gets VDClass's change request held since D085
 *Held until Sean said the mailbox system was ready.*
 - **Status:** Blocked
 - **Goal:** G4
@@ -635,7 +618,7 @@
 - **As of:** 2026-12-15 01:58
 - **ID:** W060
 
-### #39 The map-to-drive demo plays as panels without running out of memory
+### #37 The map-to-drive demo plays as panels without running out of memory
 *The last menu demo not in panel form. Fork D's attempt (2026-12-17) read the drive's map GIFs into memory and its check passed 12 GB (L025); it is kept in `scratch\W109\_forkD\`, and the committed script is unchanged (D161).*
 - **Status:** Now
 - **Goal:** G1
@@ -651,7 +634,7 @@
 - **As of:** 2026-12-17 02:55
 - **ID:** W110
 
-### #40 `fcn_VD_demoFigure` is retired, now that no demo calls it
+### #38 `fcn_VD_demoFigure` is retired, now that no demo calls it
 *The navigator owns each demo's figure since 2026-12-17 (W109); only its own test calls it.*
 - **Status:** Now
 - **Goal:** G4
@@ -667,7 +650,7 @@
 - **As of:** 2026-12-17 02:55
 - **ID:** W111
 
-### #41 Templates hears the navigator's limits found while converting VDClass's demos
+### #39 Templates hears the navigator's limits found while converting VDClass's demos
 *Five limits met by the forks on 2026-12-17, each worked around inside the demos; the fix belongs in Templates' `fcn_Templates_demoPanels`.*
 - **Status:** Now
 - **Goal:** G5
@@ -683,7 +666,7 @@
 - **As of:** 2026-12-17 05:38
 - **ID:** W112
 
-### #42 The models feel a road grade that changes along the road
+### #40 The models feel a road grade that changes along the road
 *The MATLAB part is built and merged (abf80c9, PR #12): st5dof's and dt7dof's solvers take a grade that changes along a road, and the ladder's icy downgrade uses it; braked on ice, both speed up at 0.47 m/s^2 on the 12 degree slope (TEST 20011 of `script_test_fcn_VD_simulateModel`). A grade case is in each solver's own test script too (st5dof test 20011, dt7dof test 20013, PASS 2026-12-17 10:47). Left: only the Simulink models, if Sean wants them.*
 - **Status:** Waiting
 - **Goal:** G1, G2
@@ -700,7 +683,7 @@
 - **As of:** 2026-12-17 10:47
 - **ID:** W115
 
-### #43 A nonlinear st2dof rung shows what a saturating lateral tire adds
+### #41 A nonlinear st2dof rung shows what a saturating lateral tire adds
 *Sean, 2026-12-17 5:17 AM (D164): the ladder becomes point mass, kinematic bicycle, st2dof (linear), st2dof (nonlinear tire), st5dof, dt7dof.*
 - **Status:** Waiting
 - **Goal:** G1
@@ -717,7 +700,7 @@
 - **As of:** 2026-12-17 05:17
 - **ID:** W113
 
-### #44 A menu demo focuses on hard braking on a wet road, with and without ABS
+### #42 A menu demo focuses on hard braking on a wet road, with and without ABS
 *Sean, 2026-12-17 5:19 AM: "a wet road area where a vehicle has to make a hard braking maneuver and requires ABS [...] if we do this setup well, we can borrow this same stylistic choice and have another menu item that simply focuses on that particular area. Sean's preference is using particular focus for ABS just because this sequence is going to be very long otherwise." Claude agreed.*
 - **Status:** Waiting
 - **Goal:** G1
@@ -733,6 +716,38 @@
 - **Waits on:** W070's look; the ABS controller
 - **As of:** 2026-12-17 05:19
 - **ID:** W114
+
+### #43 Every plot uses one unit standard: radians, with degrees beside them where intuition needs it
+*Sean, 2026-12-17 11:28 AM (D173), from the plotting demo: its yaw and steering plots are in radians, earlier demos in degrees.*
+- **Status:** Now
+- **Goal:** G1
+- **What:** every plotting function and demo plot of an angle labels it in radians (the standard); steering angle (and others where a driver's intuition helps) gets a second y-axis on the right in degrees.
+- **Why:** Sean: "The standard is to use radians. So we might go through all of the plots and make sure that they all have a consistent standard."
+- **How:** list every angle plot (the `fcn_VD_plotTime*` family and the demos), change labels and values, a right-hand degree axis by `yyaxis` where wanted; each function's test still passes.
+- **Then:** Sean looks at a before-and-after sheet.
+- **Next by:** Claude
+- **Next:** list every angle plot and its unit now.
+- **Sean's part:** Light: judge the sheet (about 10 min).
+- **Duration:** Claude about 2 h
+- **Can start:** now
+- **As of:** 2026-12-17 11:28
+- **ID:** W126
+
+### #44 Demo 9 sets the vehicle parameters in a window, not a text menu
+*Sean, 2026-12-17 11:10 AM (D172, MF14): "For demonstration 9, we need a parameter entry menu to replace the text-based one that we're using now."*
+- **Status:** Now
+- **Goal:** G1
+- **What:** `script_demo_VD_vehicleParameters` opens a window to view and edit the vehicle parameters (fields grouped as the README's parameter section groups them, units shown, defaults restorable, saved to a file), instead of its Command Window menu.
+- **Why:** a text menu in the Command Window is out of step with the other demos and hard to use.
+- **How:** a uifigure form built from the parameter structure's fields; hidden in test mode (`'Visible','off'`, matlab-from-claude §5); a test that the form reads and writes every field.
+- **Then:** Sean tries it.
+- **Next by:** Claude
+- **Next:** a sketch of the window's layout for Sean, before building.
+- **Sean's part:** Light: judge the sketch, then the window (about 15 min).
+- **Duration:** Claude about 3 h
+- **Can start:** now
+- **As of:** 2026-12-17 11:28
+- **ID:** W127
 
 ## Waiting on the user
 *Only what is still undecided or untested.*
@@ -899,6 +914,12 @@
 
 ## Parked / Someday
 *Someday items stay here, not as cards (cards.md §4 step 3).*
+- W121 (Sean, 2026-12-17 11:28 AM, D173, someday): demo 12 (brake and swerve), panel 3 shown beside the AASHTO curve-geometry guideline, "which is essentially the same curve in the lateral direction ... both curves foundationally come from the relationship of tire behavior to road friction".
+- W122 (Sean, 2026-12-17 11:28 AM, D173, someday): demo 12, panel 4 as 3D animations of vehicles making an offset maneuver with an open-loop steering input, from the AnimateCar3D repo (in development); "hold our edits on this particular demo item until that repo is ready".
+- W123 (Sean, 2026-12-17 11:28 AM, D173, someday): demo 13 (assessment) redone from panel 3: lateral error and arrival time as complementary goals; arrival time against time (an ideal 45-degree line, its error a lower and upper bound, in green); a time-space plot (arrival-time error x, lateral error y, time z): a green square tube moving up, the measurement a blue string that should stay inside it (and leaves it, as in panel 6). "a lot of iteration": not to hold up the release.
+- W124 (Sean, 2026-12-17 11:28 AM, D173, someday): demo 15 (low-friction patches) polished once the library has a model with dynamic weight transfer from suspension travel, which would change its results.
+- W125 (Sean, 2026-12-17 11:28 AM, D173, someday): demo 17 (maneuver envelopes) opens with a splash page: a clear diagram of the vehicle situation and of what "point of no return" means, before any results plot.
+- W120 (Sean, 2026-12-17 11:06 AM, D171 MF10, someday): "a helper function that utilizes the stick figure diagrams of the vehicle to overlay the physical meaning of the look ahead point. We've done this already for a few of the animations, but having an explicit helper function that overlays on top of the stick figure plots of each of the vehicles, that would be very helpful." Where it is done now: `fcn_INTERNAL_drawAim` in `script_demo_VD_workZoneGravel`, the look-ahead lines in `fcn_INTERNAL_drawCar` of `script_demo_VD_trackOneSetting`.
 - W119 (Sean, 2026-12-17 6:20 AM, on Q193, D168, someday): "It would be good, later, to allow side-by-side comparisons (this one, essentially) that are the SAME model, but DIFFERENT drivers." A demo in the ladder's style: one model on several roads, each with its own driver (lookAheadP, lookAheadPCurvature, PID, state feedback), the mirror image of the model ladder. The driver is already one setting (W118).
 - W046 (Sean 2026-12-05 09:29, someday): "a formal method for tuning the controller gains. In that note, please mention that an easy way to do this would be to analyze the eigenvalues of the closed loop system and use pole placement. Another option is to use LQR methods." Why: the `stateFeedback` gains in `script_demo_VD_brakeAndSwerve.m` step 4 and the dt7dof/st5dof tests 20006–20007 (L 5 m, Kp 0.05, Kh 0.5) were set by hand (Claude 2026-12-05 09:26). Ways: (a) pole placement: linearize the st2dof bicycle model plus the look-ahead error at a speed, close the loop, place the eigenvalues; (b) LQR: choose state and steering weights, get the gains from the Riccati equation. Either way the gains depend on speed (a gain schedule). Related: W028 (tune on simple models, evaluate on fuller ones), `fcn_VD_tuneSteeringController` (today's grid search).
 - W038 (Sean 2026-12-04 17:29, someday): "the collection and move of all the parameter specific functions and helpers into a separate repo". Scope when started: `Functions/Parameters/` (`fcn_VD_getStudentVehicle`, `fcn_VD_processParameters`, ...), the parameter `.mat` files in `Data/`, and the W036 helpers (tire geometry from sidewall markings, friction guide); the README "Vehicle and road parameters" section moves with them. Needs the repo owner to create the repo; list every caller first; VDClass then installs it as a dependency through the bootstrap.
@@ -941,6 +962,8 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- W109 FINISHED 2026-12-17 11:29 AM (merged in abf80c9; Sean: "Sean's review is over, and I think this closes out card number 1 and card number 2"): every menu demo but osmRouteDrive and vehicleParameters plays as panels from the figure menu. The review's fixes are W128.
+- W075 FINISHED 2026-12-17 11:29 AM (merged in abf80c9; closed with W109 by Sean's words above): `Documents/Documentation_VDClass_ModelLadder.md`, the five models side by side.
 - W093 FINISHED 2026-12-17 11:01 AM (on `claude/2026-12-17-cards`): story lines wrap and legends sit under the plot (done inside W109, D158); the two demos that drew their own cars now draw the library's stick figure (`fcn_VD_plotVehicleStickFigure`, double track, as the dt7dof they drive): `script_demo_VD_trackOneSetting` (was a body box and the older `fcn_VD_plotStickFigure2DOFBicycleModel`) and `script_demo_VD_workZoneGravel` (was colored body boxes; each run now keeps its steering). Both demos' hidden panel checks PASS; one drive frame of each looked at. Pictures: `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W109\script_demo_VD_trackOneSetting\script_demo_VD_trackOneSetting_panel03.png`, `...\script_demo_VD_workZoneGravel\script_demo_VD_workZoneGravel_panel03.png`.
 - W070 FINISHED 2026-12-17 9:55 AM (merged in abf80c9, PR #12; Sean: "Keep both choices; finish the W070 card", D170): `script_demo_VD_modelLadderAnimated`, all five rungs on the four-zone ladder road, one driver and one speed plan (80% of dry grip, read by station), shoulders and crash rule, ghost marks, ice and grade for st5dof and dt7dof, a camera that climbs a road per zone. The README GIF it also named was made right after (L027, Sean 9:58 AM: "Just please finish this demo item"): `Images/README_modelLadderAnimated.gif` (58 frames, 723 x 330 px, 1.2 MB), in README "About The Project". Found while making it, and fixed: after a crash the camera followed the crashed cars' later (unshown) positions away from them.
 - W118 FINISHED 2026-12-17 (merged in abf80c9, PR #12): the driver is one setting of the ladder demo (`driverChoice`), defaulting to the new `lookAheadPCurvature` in `fcn_VD_controllerDriverPath` (look-ahead shortens in tight bends; TEST 20013: 9.11 m on a 20 m bend, 9.13 by hand). The kinematic models' largest offset on the iced curve fell from 2.36 m to 0.43 m, so only grip-limited models fail there. Known limit: steering jitter 0.08 deg rms (0.04 before). The side-by-side drivers demo is W119 (Someday). Sean's look of the result: W070's card.
