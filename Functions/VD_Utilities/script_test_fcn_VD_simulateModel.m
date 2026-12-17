@@ -17,6 +17,8 @@
 %   %   dt7dof's own FL FR RL RR) and for TireForces
 %   % * New case 20008: SteeringController and HoldSpeed, all five rungs
 %   %   on the lane change (W095)
+%   % * New case 20009: SpeedProfile, one speed plan for all five rungs
+%   %   (W116)
 
 % TO-DO:
 %
@@ -292,6 +294,52 @@ end
 pointMassRun = fcn_VD_simulateModel("kinematicPointMass", [0 0; 10 0], vehicleParameters, 20, SteeringController=controller, FigNum=-1);
 bicycleRun = fcn_VD_simulateModel("kinematicBicycle", [0 0; 10 0], vehicleParameters, 20, SteeringController=controller, FigNum=-1);
 assert(max(abs([pointMassRun.X - bicycleRun.X; pointMassRun.Y - bicycleRun.Y])) < 0.01);
+
+%% TEST case: one speed plan for every rung (SpeedProfile)
+figNum = 20009;
+titleString = sprintf('TEST case: one speed plan for all five rungs');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% A straight 400 m road; the plan: 20 m/s, slowing to 12 m/s from 100 to
+% 150 m, then 12 m/s. The first three rungs drive it exactly; st5dof and
+% dt7dof follow it with their speed controller (W116)
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+referencePath = [(0:2:400)' zeros(201,1)];
+controller = struct('Type', 'lookAheadP', 'ReferencePath', referencePath, 'Parameters', ...
+	struct('LookAheadDistance', 15, 'ProportionalGain', 10^(-1.25), 'MaxSteeringAngle', 30*pi/180));
+speedProfile = [0 20; 100 20; 150 12; 400 12];
+modelNames = ["kinematicPointMass" "kinematicBicycle" "st2dof" "st5dof" "dt7dof"];
+for ith_model = 1:numel(modelNames)
+	thisRun = fcn_VD_simulateModel(modelNames(ith_model), [0 0 0; 15 0 0], vehicleParameters, 20, ...
+		SteeringController=controller, SpeedProfile=speedProfile, FigNum=-1);
+	planned = interp1(speedProfile(:,1), speedProfile(:,2), min(max(thisRun.X, 0), 400));
+	beforeSlowing = thisRun.X < 90;
+	afterSlowing = thisRun.X > 180;
+	fprintf(1,'   %-18s speed %.2f m/s before, %.2f m/s after (plan 20, 12); largest gap from the plan %.2f m/s\n', ...
+		modelNames(ith_model), mean(thisRun.U(beforeSlowing)), mean(thisRun.U(afterSlowing)), max(abs(thisRun.U - planned)));
+	if ismember(modelNames(ith_model), ["kinematicPointMass" "kinematicBicycle" "st2dof"])
+		assert(max(abs(thisRun.U - planned)) < 0.05);        % driven exactly (one sample's travel at most)
+	else
+		assert(abs(mean(thisRun.U(afterSlowing)) - 12) < 0.5);   % followed by the speed controller
+		assert(abs(mean(thisRun.U(beforeSlowing)) - 20) < 0.5);
+	end
+	assert(any(contains(thisRun.Parameters.Uses, 'speed plan')));
+end
+% Bad plans stop with clear errors
+errorID = '';
+try
+	fcn_VD_simulateModel("kinematicBicycle", [0 0; 1 0], vehicleParameters, 20, SpeedProfile=[0 20; 0 10], SteeringController=controller);
+catch thisError
+	errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'fcn_VD_simulateModel:speedProfile'));
+errorID = '';
+try
+	fcn_VD_simulateModel("kinematicBicycle", [0 0; 1 0], vehicleParameters, 20, SpeedProfile=speedProfile);
+catch thisError
+	errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'fcn_VD_simulateModel:speedProfileNeedsPath'));
 
 
 %% Fast Mode Tests

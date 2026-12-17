@@ -73,6 +73,8 @@ shoulderWidth = 4*0.3048;    % m, the paved shoulder on each side of the lane (D
 roadSeed = 1;                % the winding road's seed (fcn_VD_fillStandardReferencePath)
 driverChoice = "lookAheadPCurvature";   % the one driver every model gets (D149, D168): "lookAheadPCurvature" shortens
                              % its look-ahead in tight bends; "lookAheadP" keeps it at 0.75 s (it cuts the iced curve)
+speedChoice = "plan";        % "plan": one friction-limited speed plan (dry grip) for every model (D168, W116);
+                             % "constant": every model holds the cruise speed
 frameStep = 0.4;             % s of driving per frame (0.1 drew too many frames to play quickly, Sean 5:27 AM; 0.3 "maybe a bit slow", Sean 5:48 AM; one frame takes about 0.1 s to draw)
 angleDrawGain = 3;           % wheel and slip angles are drawn this many times larger
 secondsPerStep = 3;          % how long each still panel shows while playing
@@ -138,8 +140,30 @@ switch driverChoice
 		error('driverChoice must be "lookAheadP" or "lookAheadPCurvature".');
 end
 driver = struct('Type', char(driverChoice), 'ReferencePath', roadPath, 'Parameters', driverParameters);
-% The drive stops where the driver's look-ahead would pass the road's end
-endTime = floor((roadInfo.PathLength - driver.Parameters.LookAheadDistance)/speed);
+% The speed (D168, W116): one plan for every model, made for DRY grip (90%
+% of mu g, mu 0.75), at most the cruise speed: it slows for the danger
+% bend, which braking makes passable, and before the iced curve, which no
+% plan can make passable (the ice and the downgrade are not in it, D167).
+% The planner rounds the path's corners slightly, so its stations are
+% within centimeters of the road's (taken as the same).
+endStation = roadInfo.PathLength - driver.Parameters.LookAheadDistance;   % where the look-ahead would pass the road's end
+switch speedChoice
+	case "plan"
+		plannedSpeed = fcn_VD_planSpeedFrictionLimited(roadPath, vehicleParameters, MaxSpeed=speed, FrictionUse=0.9, ...
+			StartSpeed=speed, EndSpeed=speed, FigNum=-1);
+		speedOptions = {'SpeedProfile', [plannedSpeed.Station plannedSpeed.Speed]};
+		endTime = floor(interp1(plannedSpeed.Station, plannedSpeed.Time, endStation));
+		zoneSpeed = @(zoneName) min(plannedSpeed.Speed(plannedSpeed.Station >= roadInfo.Zones(strcmp({roadInfo.Zones.Name}, zoneName)).StationStart - 40 ...
+			& plannedSpeed.Station <= roadInfo.Zones(strcmp({roadInfo.Zones.Name}, zoneName)).StationEnd));
+		speedText = sprintf('one speed plan for every model: %g m/s, slowing to %.1f m/s for the danger bend and %.1f m/s for the iced curve', ...
+			speed, zoneSpeed('danger'), zoneSpeed('ice'));
+	case "constant"
+		speedOptions = {'HoldSpeed', true};
+		endTime = floor(endStation/speed);
+		speedText = sprintf('every model at %g m/s throughout', speed);
+	otherwise
+		error('speedChoice must be "plan" or "constant".');
+end
 modelNames = modelsShown;
 % Start empty: the demo runs in the base workspace, so a runs left by an
 % earlier run (with more models) would otherwise keep its extra elements
@@ -147,7 +171,7 @@ modelNames = modelsShown;
 clear runs
 for ith_model = 1:numel(modelNames)
 	runs(ith_model) = fcn_VD_simulateModel(modelNames(ith_model), [0 0 0; endTime 0 0], vehicleParameters, speed, ...
-		DeltaT=0.01, SteeringController=driver, HoldSpeed=true, FigNum=-1); %#ok<SAGROW>
+		'DeltaT', 0.01, 'SteeringController', driver, speedOptions{:}, 'FigNum', -1); %#ok<SAGROW>
 end
 % How closely each follows its road
 roadErrors = zeros(numel(modelNames), 1);
@@ -260,15 +284,15 @@ if flagClimbs
 else
 	cameraText = 'The camera follows the models, every road in view.';
 end
-animationPanel = fcn_INTERNAL_makePanel({sprintf(['The drive: %.0f s at %g m/s. %s The blue ticks below mark where the ' ...
+animationPanel = fcn_INTERNAL_makePanel({sprintf(['The drive: %.0f s, %s. %s The blue ticks below mark where the ' ...
 	'tighter bends, the danger bend (shaded grey) and the ice (white-blue road, snow) begin. Wheel and slip angles are drawn %gx; ' ...
-	'1 m of arrow is 1000 N (green drives, red brakes, purple pushes sideways).'], endTime, speed, cameraText, angleDrawGain)}, ...
+	'1 m of arrow is 1000 N (green drives, red brakes, purple pushes sideways).'], endTime, speedText, cameraText, angleDrawGain)}, ...
 	numFrames, frameStep, drawStage(3));
 animationPanel.Marks = markFrames;
 setupLines = {sprintf(['Setup: one road (%s), copied %g m apart, one copy per model (%s); the same driver ' ...
 	'(%s: %s) steers each.'], roadInfo.Name, roadSpacing, strjoin(sceneData.Labels, ', '), driverChoice, driverText)};
 if any(ismember(modelNames, ["st5dof" "dt7dof"]))
-	setupLines{1} = [setupLines{1} sprintf(' st5dof and dt7dof hold %g m/s with a speed controller.', speed)];
+	setupLines{1} = [setupLines{1} ' st5dof and dt7dof reach their speed through a speed controller (wheel torque).'];
 end
 setupLines{end+1} = sprintf(['Four zones: gentle bends (%.0f m), tighter bends (%.0f m), a danger bend that asks more ' ...
 	'than dry grip at %g m/s unless the car brakes first, and an icy 12' char(176) ' downgrade (friction %.2f) into a ' ...
@@ -293,8 +317,8 @@ if any(isfinite(crashRows))
 	crashText = crashText + " (dotted bars)";
 end
 if all(ismember(modelNames, ["kinematicPointMass" "kinematicBicycle"]))
-	noticeText = ['Notice: one model said two ways, so one path. Neither knows grip: both take the shaded stretches ' ...
-		'at full speed, where a real car would slide; any crash of theirs is the driver, not the tires.'];
+	noticeText = ['Notice: one model said two ways, so one path. Neither knows grip: where they ask more than the road ' ...
+		'holds (the ghost marks), a real car would slide; any crash of theirs is the driver, not the tires.'];
 else
 	noticeText = ['Notice: the kinematic wheels roll where they point; every tire model must slip to push, so it ' ...
 		'needs more steering for the same bend.'];

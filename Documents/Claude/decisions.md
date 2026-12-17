@@ -884,3 +884,7 @@ Q191 A: one friction-limited speed plan (dry grip) for every model, so the model
 Q192 A: where a grip-free model (point mass, kinematic bicycle, linear st2dof) first asks more than the road's grip (U^2 k > mu g), a hollow ghost mark in its color, "would have slid here", stays on the road; the model drives on (W117).
 Q193, Sean: "Can we program the sim with driver choice as a variable, and default to B? It would be good, later, to allow side-by-side comparisons (this one, essentially) that are the SAME model, but DIFFERENT drivers. Make sense?" So the driver is a setting of the simulation, defaulting to B: a look-ahead that shortens in tight bends (today's is already 0.75 s x speed), so the kinematic models follow the iced curve and only grip-limited models fail there; later, a demo of one model with several drivers side by side (W118).
 Affects: W070, W095, W113, W116, W117, W118; D149 (one driver for all stays within one ladder run).
+
+## D169 · 2026-12-17 6:44 AM ET · Sean Brennan  (finish the ladder demo unattended)
+Sean: "Please finish up this demo item unattended. Sean approves W116, but please use judgment hereafter so that Sean can depart." Claude's plan: W116 (one speed plan), then W115 (grade along the road for st5dof and dt7dof), then the remaining rungs on the ladder, one at a time, each checked hidden; look choices take the default and are recorded (D159); one batch MATLAB at a time (L025); everything committed on the branch, a review file for Sean's return.
+Affects: W070, W095, W115, W116.

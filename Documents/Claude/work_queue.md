@@ -785,22 +785,22 @@
 
 ### #45 Every model on the ladder drives one speed plan
 *D168, Q191 A: the danger bend is passable only by braking first, and every model brakes alike.*
-- **Status:** Next
+- **Status:** Waiting (2026-12-17 06:52): built. `fcn_VD_simulateModel` option SpeedProfile, [station speed] along the driver's path (Claude's choice: by station, not by time, so a model that lags still brakes at the same place); TEST 20009 (the first three rungs drive the plan exactly, st5dof and dt7dof within 0.69 m/s). Ladder demo: speedChoice "plan" (default) from `fcn_VD_planSpeedFrictionLimited` (dry grip, 90%, cruise 20 m/s): 15.5 m/s for the danger bend, 11.8 for the iced curve. The kinematic models now make the danger bend under dry grip (peak 7.2 of 7.4 m/s^2: a thin margin) and get their ghost marks only on the ice.
 - **Goal:** G1
 - **What:** one friction-limited speed plan (dry grip) along the ladder road for all models; the point mass, kinematic bicycle and st2dof take a speed over time U(t) in `fcn_VD_simulateModel`; st5dof and dt7dof follow it with their speed controller.
 - **Why:** so the models differ, not their inputs.
 - **How:** `fcn_VD_planSpeedFrictionLimited` (exists) for the plan; a test per model that a given U(t) is driven.
-- **Next by:** Claude
-- **Next:** after W118 (the driver setting), since both change `fcn_VD_simulateModel`'s options.
-- **Sean's part:** None until the demo.
-- **Duration:** Claude about 2 h
+- **Next by:** Sean
+- **Next:** Sean runs demo 2 and judges it.
+- **Sean's part:** Light: judge the ladder.
+- **Duration:** Claude about 2 h (done)
 - **Can start:** now
-- **As of:** 2026-12-17 06:20
+- **As of:** 2026-12-17 06:52
 - **ID:** W116
 
 ### #46 Grip-free models show where a real car would have slid
 *D168, Q192 A.*
-- **Status:** Waiting (2026-12-17 06:40): built. Claude's reading, to confirm: one mark at the first moment of EACH stretch past grip (here the danger bend and the ice), not only the first overall, which would leave the ice unmarked. The drive shows a dashed body outline and "would have slid here"; the summary a circle on each model's line.
+- **Status:** Waiting (2026-12-17 06:40): built. Sean confirmed 6:43 AM ("One per stretch"): one mark at the first moment of EACH stretch past grip (here the danger bend and the ice), not only the first overall, which would leave the ice unmarked. The drive shows a dashed body outline and "would have slid here"; the summary a circle on each model's line.
 - **Goal:** G1
 - **What:** in the ladder demo, the first moment a grip-free model (point mass, kinematic bicycle, linear st2dof) asks more than the road's grip (U^2 k > mu g), a hollow marker in its color, "would have slid here", stays on the road; the model drives on.
 - **Why:** the physics is shown without the demo judging for the model.
