@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q196 · S001 · W129 · D174 · T001 · B015 · L029 · R001**
+**ID ledger: next Q196 · S001 · W129 · D174 · T001 · B015 · L030 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -67,12 +67,12 @@
 - **Why:** the comparisons are how the repo shows that its Simulink and Runge-Kutta versions match (Sean, 2026-12-08).
 - **How:** (a) find the S-function, strip the estimation, or move the models to old code; (b) decide what to match.
 - **Then:** the MATLAB = Simulink demo (W069) shows the agreed pair.
-- **Next by:** Sean
-- **Next:** Sean picks a route for (a) and for (b).
-- **Sean's part:** Light: two decisions (about 10 min).
-- **Duration:** Claude 1–3 h after the routes, Sean 10 min
-- **Can start:** now
-- **As of:** 2026-12-15 01:58
+- **Next by:** Claude
+- **Next:** routes chosen (D175): (b) Q197 A, compare st5dof and dt7dof with drag and rolling resistance off and the brake split matched (Claude, about 1 h, unattended); (a) Q196 C, Sean says where `sfcn_estimateFrictionForce` lives, then a change request brings it in.
+- **Sean's part:** Light: where the S-function lives (one line).
+- **Duration:** Claude about 1 h for (b); (a) after Sean's answer
+- **Can start:** now for (b)
+- **As of:** 2026-12-17 11:45
 - **ID:** W066
 
 ### #4 A menu demo shows MATLAB and Simulink give the same answers for all five models
@@ -83,12 +83,12 @@
 - **Why:** students may know only one of the two tools; showing that the choice costs no accuracy helps them (Sean, 2026-12-08).
 - **How:** for st5dof and dt7dof, the pair shown follows W066's decision (b).
 - **Then:** Sean judges.
-- **Next by:** Sean
-- **Next:** after W066's decision (b), Claude builds it.
+- **Next by:** Claude
+- **Next:** after W066 (b) (D175: compared with drag and rolling resistance off), Claude builds it.
 - **Sean's part:** Light: judge the demo (about 10 min).
 - **Duration:** Claude 1.5–2 h, Sean 10 min
-- **Can start:** after W066's decision (b)
-- **As of:** 2026-12-15 01:58
+- **Can start:** after W066 (b)
+- **As of:** 2026-12-17 11:45
 - **ID:** W069
 
 ### #5 Steering lag is an opt-in state of the closed-loop solvers
@@ -98,13 +98,13 @@
 - **What:** plug the actuator into the closed-loop solvers (st2dof, st5dof, dt7dof) as an option.
 - **Why:** real steering lags the command; controllers tuned without lag hide that.
 - **How:** a new solver option such as `SteeringSubsystem=` beside `SteeringController=` (D082), then a test that a lag changes the path.
-- **Then:** Claude wires it after Sean's OK.
-- **Next by:** Sean
-- **Next:** Sean OKs (or changes) the option and where it plugs in.
-- **Sean's part:** Light: one decision (about 5 min).
-- **Duration:** Claude 1–2 h after the OK, Sean 5 min
-- **Can start:** now
-- **As of:** 2026-12-15 01:58
+- **Then:** Claude wires it (Q198 A, D175: `SteeringSubsystem=`, off by default).
+- **Next by:** Claude
+- **Next:** in a fresh session (Sean, 11:45 AM: the first foundationally new item, "would require new context and therefore a restart").
+- **Sean's part:** Unattended: none until the result.
+- **Duration:** Claude 1–2 h
+- **Can start:** in the next session
+- **As of:** 2026-12-17 11:45
 - **ID:** W010
 
 ### #6 The friction-utilization Simulink script runs, or moves to old code
@@ -954,6 +954,7 @@
 - L023 (Sean, 2026-12-12 4:50 AM: "Can you make the release notes more human-readable, e.g. use markdown formatting?") Release notes for GitHub are written in Markdown: a one-sentence summary, then headed sections (New, Improved, To update, Please note), with the key words of each bullet in bold, and one emoji at the start of each section heading (️ New, ✨ Improved, ⬆️ To update, ⚠️ Please note). Sean, 5:01 AM: "I like the emoji's. Please keep them!. You might have started a trend that the other repos must follow, laugh." → layer: project now (`CLAUDE.md`, Git); skill git-workflow §3 step 8 at the weekly review.
 - L022 (Sean, 2026-12-11 1:44 PM, Q144 A: "Yes, ODbL OK for OSM") OpenStreetMap data under the ODbL is an allowed download, beside CC0 and "Free Standard", with its conditions: a LICENSE note with the data, "© OpenStreetMap contributors" on every figure made from it, changed copies of the data kept ODbL (D130) → layer: skill asset-downloads rule 2.
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
+- L029 (Sean, 2026-12-17 11:47 AM) "Can you please repost the question 199 to me in terms of cards and not W items? It's extremely difficult to look up W item details ... This is not how humans think. Our context is based on generalities and not specifics, which is exactly the opposite of how Claude works ... The card system seems to work very well to summarize for me general themes and main points. And so if we can cast the question in terms of cards, that would be helpful. If we cannot, then please add some more context". Rule: a question names cards by their rank and plain title ("card #2, the model doc"), never by W-ID alone, and says in a few general words what each card is for; jargon such as "MATLAB = Simulink" is explained the first time. → proposed layer: global (Questions from Claude).
 - L028 (Sean, 2026-12-17 10:46 AM) "Please avoid merge requests for minor items. Typically, PRs should occur after major cards are completed, or roughly twice a day, usually at whichever is LESS frequent. Sometimes major cards are being completed very quickly and thus more PRs are needed. But renumbering, MD updates, record keeping, these details are fine to reside in commits rather than doing PRs constantly. The work other people need us to do now is to finish items quickly, and the PR process is slow." Rule: records, renumbering and doc updates stay as commits on the open `claude/` branch; a merge request only after major cards are done, about twice a day at most, whichever is less frequent. Builds on L019. → proposed layer: skill `git-workflow` §1 ("Merge or just commit?").
 - L027 (Sean, 2026-12-17 9:58 AM) "If a task of finishing a card is as simple as making the card, then please do not make a new card. Just please finish this demo item." Context: Claude asked whether to make a card for W070's README GIF, a 30-minute task. Rule: when what is left of an item takes about as long as writing its card (a GIF, a README line, a small test), Claude does it in the same turn instead of proposing a card or asking. → proposed layer: skill session-handoff (cards.md, rules).
 - L020 (Sean, 2026-12-11 1:36 AM) "Sean's time is very valuable, and roughly 50% of it is handling merge requests, permissions, and Q's thrown at him. Trying to streamline this so that real work gets done." Claude's practice from here: (1) merges only for large code updates (L019); (2) a question only when the answer changes the work and a wrong default would be costly to undo; otherwise proceed on the default and say so in one line of the report (safety rules, such as folder approval, still ask); (3) no shell command that is not pre-approved when Claude's own tools or a pre-approved form can do the job (this session caused one prompt with `sha256sum` and one denial with `git merge-base`); (4) items already put to Sean are not repeated in every status footer: listed once, then kept in the work queue. → proposed layer: global (Questions from Claude; Stop prompts before they happen).
