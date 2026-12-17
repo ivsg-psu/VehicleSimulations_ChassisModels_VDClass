@@ -840,3 +840,7 @@ Affects: tonight's run (W109 and the cards after it).
 The animated ladder's maneuver (W095): Claude's option A, a road whose bends tighten along it, driven at a steady 20 m/s, peak lateral acceleration rising from about 2 to about 7 m/s². Sean's changes: "don't make the bending repetitive. We want this to be visually interesting, with some randomization of rightward/leftward motions, lengths of curves, smooth transitions between straight and curved roads (e.g. a spiral connector). Also suggest each path exist on a single-lane "road" (12 ft lane width, light grey background) perhaps even with very simple semi-transparent blocky "trees" between the separate roads (each model is on it's own road) and feel free to add similar simple roadside items for visual interest."
 Claude's reading, open to change: short straights appear only as connectors between bends (D147 still rules out a straight traversal); the randomness uses a fixed seed, so the road is the same on every run; lane width 12 ft = 3.66 m.
 Affects: W095, W070.
+
+## D161 · 2026-12-17 about 2:19 AM ET · Sean Brennan  ← Q182 (A), after his PAUSE at 2:17 AM
+The overnight run goes on with one batch MATLAB at a time and no MATLAB-running forks; animations are checked by sampled frames. osmRouteDrive stays in its old form for tonight (fork D's attempt kept in scratch). Why: Sean, 2:18 AM, the system warned that more than 12 GB of memory were in use (L025).
+Affects: W109, the rest of tonight's run.

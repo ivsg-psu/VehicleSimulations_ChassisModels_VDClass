@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q181 · S001 · W110 · D161 · T001 · B015 · L025 · R001**
+**ID ledger: next Q183 · S001 · W110 · D162 · T001 · B015 · L026 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -42,52 +42,37 @@
 - **As of:** 2026-12-17 01:25
 - **ID:** W109
 
-### #2 `fcn_VD_simulateModel` gives per-wheel values in the C5 order, and gives out tire forces
-*The one-call model runner lists wheel torques and slip angles as FL FR RL RR; the repo's rule is FL RL RR FR. The animated ladder's stick figures also need each wheel's tire forces, which it does not give out yet.*
-- **Status:** Now
-- **Goal:** G1
-- **What:** `WheelTorques` and `SlipAngles` in the order FL RL RR FR, and a new tire-force output (rows of [Fx Fy] per wheel).
-- **Why:** the stick-figure drawing takes the C5 order (D144), and its force arrows need real forces, not the hand-set ones its sheets used so far.
-- **How:** list every caller first (its test, the ladder work); change the order; take the forces from each model's solver; extend the test.
-- **Then:** the animated ladder maneuver (W095) uses it; Claude.
-- **Next by:** Claude
-- **Next:** after W109 (D157): list the callers of `fcn_VD_simulateModel`, then change the order in it and its test.
-- **Sean's part:** Unattended: nothing until W095.
-- **Duration:** Claude 20 min for the order, about 1 h for the forces (estimate)
-- **Can start:** after W109
-- **As of:** 2026-12-17 01:25
-- **ID:** W107
-
-### #3 The animated ladder's maneuver and climbing camera are drawn with the stick figures
-*The stick figures are done (W072). Agreed: the camera climbs over at most three models driving in step on a road that never runs straight (D147); every model uses the same path-following controller (D149); the view is about 15 m wide (D145). The road is settled (D160): bends that tighten along it at a steady 20 m/s, not repetitive, random left/right and lengths (fixed seed), spiral connectors; each model on its own 12 ft single-lane road, light grey, with simple semi-transparent blocky trees and roadside items between.*
-- **Status:** Now
+### #2 The animated ladder's maneuver and climbing camera are drawn with the stick figures
+*Built 2026-12-17 (commit ca4f7c9): the winding road of D160 (`fcn_VD_fillStandardReferencePath('windingRoad')`), one driver for every model with st5dof and dt7dof holding 20 m/s (`fcn_VD_simulateModel` SteeringController, HoldSpeed), and a preview GIF. Left: Sean's look, above all Q181 (how many roads the 15 m view shows).*
+- **Status:** Waiting
 - **Goal:** G1
 - **What:** build the winding road, drive all five models on it with one controller, and animate them under the climbing camera with their stick figures.
 - **Why:** an animation shows students how the models differ far better than explanations (Sean, D128).
-- **How:** the lane animator `fcn_VD_plotAnimateLanes`, the one-call runner (with W107's forces) and the stick figures; played as one panel with marks (Templates' rule 10).
-- **Then:** the menu demo (W070); Claude builds, Sean judges.
-- **Next by:** Claude
-- **Next:** after W107 (D157), build the road of D160 and run the five models on it.
-- **Sean's part:** Light: judge the GIF (about 10 min).
-- **Duration:** Claude 2–3 h, Sean 10 min
-- **Can start:** after W107
-- **As of:** 2026-12-17 01:25
+- **How:** done: road, closed loop for every model, the frames drawn by the demo itself (the lane animator pans only along X, and a winding road needs the view to follow in Y too).
+- **Then:** the menu demo (W070) uses the same drawing; Sean judges both together.
+- **Next by:** Sean
+- **Next:** Sean looks at `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W095\W095_ladderPreview.gif` and answers Q181.
+- **Sean's part:** Light: judge the GIF and answer Q181 (about 10 min).
+- **Duration:** Claude done (about 1 h); Sean 10 min
+- **Can start:** now
+- **Waits on:** Sean's look, Q181
+- **As of:** 2026-12-17 02:04
 - **ID:** W095
 
-### #4 The animated model ladder plays from the menu
-*Its helpers are done: one call runs any model (W071), the lane animator (W073), the stick figures (W072). It waits on the maneuver (W095).*
+### #3 The animated model ladder plays from the menu
+*Built 2026-12-17 as its own menu demo, `script_demo_VD_modelLadderAnimated`, next to the still modelLadder demo (Claude's default, D159): goal, setup with the drawing's legend, the drive as one panel of about 420 frames with a mark at each camera arrival, a steering summary.*
 - **Status:** Now
 - **Goal:** G1
-- **What:** grow `script_demo_VD_modelLadder` (three models, a still figure) into the animated five-model ladder, with a GIF for the README.
+- **What:** the animated five-model ladder as a menu demo, with a GIF for the README.
 - **Why:** a key purpose of the repo: show students that more complex models give more fidelity but more chances for parameter mismatch and wrong assumptions (Sean, 2026-12-08).
-- **How:** from W095's maneuver and the finished helpers.
-- **Then:** the side-by-side model doc (W075) uses its pictures.
-- **Next by:** Sean
-- **Next:** after W095, Claude builds the menu item; Sean judges the look.
+- **How:** from W095's road and driver, the stick figures, the v1.6 navigator.
+- **Then:** the side-by-side model doc (W075) uses its pictures; after Sean's look, the GIF goes in the README.
+- **Next by:** Claude
+- **Next:** pass Claude's hidden panel check, then commit; then Sean judges the look with W095 (Q181).
 - **Sean's part:** Light: judge the look (about 10 min).
-- **Duration:** Claude 2–3 h, Sean 10 min
-- **Can start:** after W095
-- **As of:** 2026-12-15 01:58
+- **Duration:** Claude about 1 h more; Sean 10 min
+- **Can start:** now
+- **As of:** 2026-12-17 02:04
 - **ID:** W070
 
 ### #5 The five models are documented side by side
@@ -700,6 +685,7 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
+- Q181 (2026-12-17 2:04 AM, unattended run): the animated ladder's view. At 15 m wide (D145), in the demo's wide plot box (about 2:1), with each model's road 8 m from the next, the view holds one road and slivers of its neighbours; D147 expected up to three models in view. A: a wider view, about 30 m (three roads in view, cars half the size); B: roads closer, about 6 m (two in view; the tree strips get thin); C: keep one road in view, the camera climbing from one to the next (today's preview). See `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W095\W095_ladderPreview.gif`.
 - Q176 (2026-12-15 3:20 AM): the kit's start-up text for VDClass is cut after 12 of 41 cards, which the session-handoff skill says must never happen; moving sections below "Item notes" cannot fix it, since the cards alone are too long. A: Claude sends a request to the kit (_Kit mailbox) to show fewer fields per card, or only Now cards; B: Claude moves the lowest cards (about #13 to #41) to "Parked / Someday" until it fits; C: accept the cut.
 - Goals G1, G2 and G6 still carry "(draft)", and G5 and G6 have no done-when (D154): to settle at the next session.
 - The THINK round on the load-sensitive tire (Q136 C) is W092, now medium to low (D139).
@@ -872,6 +858,7 @@
 - W021 ← VDC-W033: Simulink twins of the closed loops, compared at 1E-6. Parked by D004 (MATLAB only this semester).
 
 ## Rules learned (to place into the kit)
+- L025 (Claude, 2026-12-17 2:20 AM; Sean 2:18 AM: "I'm getting a warning from the system that this agent is using nearly all of the computer's memory. It threw up a warning that more than 12 gigabytes of memory were being occupied. There's something going wrong with a process somewhere that needs to be fixed.") During the unattended run Claude had up to four batch MATLABs running at once (its own checks plus four forks, each running its own), and one hidden demo check (osmRouteDrive, a long map animation redrawn step by step) reached 12.3 GB. Rule (Q182 A, D161): an unattended run uses ONE batch MATLAB at a time, and no forks that run MATLAB; a hidden check of a long animation redraws a sample of its frames, not every one → layer: skill matlab-from-claude §4 (a limit on parallel batch MATLABs and on memory), and the kit's demo check.
 - L021 (Claude, 2026-12-11 1:22 PM; Sean 1:20 PM: "The session was held up by a permissions request.") At 4:01 AM Claude committed with `git commit -m "..." -m "..."` instead of `git commit -F <PASTE_THIS file>`; only the `-F` form is pre-approved, so it prompted and the unattended batch stood still until 1:19 PM (9 h). Claude did it again at 1:20 PM. Rule: every commit, records included, uses `git commit -F` with a commit-message file, never `-m`; written into `CLAUDE.md` Gotchas so the next session meets it → layer: skill git-workflow §1 (say "never -m" outright).
 - L024 (Sean, 2026-12-14 2:19 PM) "please do not use the images folder for temporary or scratch images. The purpose of this folder is for archival long-term image keeping in support of documentation, particularly for README and documentation markdowns. The use of W items in the file names, particularly at the start, decouples the relationship between the image and the file for which it supports. Ideally, the image name should directly point to its usage." Also: W numbers may be reset ("Many repos are already in the W items well beyond 600"), which would leave W-named images out of context. Rule: `Images/` holds only images a README or document uses, named after that use, never after a W-item; images for review in the chat live in `Project_VDClass\scratch\` and are posted in the chat. Changes Claude's L013 practice (review figures were committed to `Images/` with W names) → layer: project now; Templates' README_IMAGES (request); kit global rule "Results for review" at the weekly review.
 - L023 (Sean, 2026-12-12 4:50 AM: "Can you make the release notes more human-readable, e.g. use markdown formatting?") Release notes for GitHub are written in Markdown: a one-sentence summary, then headed sections (New, Improved, To update, Please note), with the key words of each bullet in bold, and one emoji at the start of each section heading (️ New, ✨ Improved, ⬆️ To update, ⚠️ Please note). Sean, 5:01 AM: "I like the emoji's. Please keep them!. You might have started a trend that the other repos must follow, laugh." → layer: project now (`CLAUDE.md`, Git); skill git-workflow §3 step 8 at the weekly review.
@@ -899,6 +886,7 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- W107 FINISHED 2026-12-17 (commit db0cb73): `fcn_VD_simulateModel` gives per-wheel values in README C5's order, FL RL RR FR, and a new `TireForces` (N x 4 x 2, the forces each model used: st5dof and dt7dof from new third outputs of their derivative functions, recorded by their RK4s). Tests PASS; the forces add up to mass x deceleration (6.71 against 6.85 m/s^2, the gap drag and rolling resistance).
 - W108 FINISHED 2026-12-17 ← Templates' receipt Done (release Templates_2026_12_16): `Images/README_IMAGES.md` v1.2 names images after their use, never a work item (checked by Claude: its line 3 and section "Names", read 2026-12-17 1:25 AM).
 - W072 FINISHED 2026-12-14 11:28 PM: `Functions/VD_plot/fcn_VD_plotVehicleStickFigure.m` and its test (PASS), one drawing for all five models; call agreed first (D142 to D144), look settled over five rounds (D148, D150 to D153, Sean's pick Q172 D); sheet in `Documentation_VDClass_DemoModelLadderAnimated.md` section 4.3.1.
 - W103 FINISHED 2026-12-14 ← Templates' receipt Done (release Templates_2026_12_12): its README has "Making a release" and the step for older repos; Sean's Templates D019 allows the full notes in their own file, as VDClass does. Check: section "Making a release" in Templates' README (read 2026-12-12 4:53 AM).
