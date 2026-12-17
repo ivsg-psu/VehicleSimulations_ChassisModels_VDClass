@@ -721,16 +721,16 @@
 *Five limits met by the forks on 2026-12-17, each worked around inside the demos; the fix belongs in Templates' `fcn_Templates_demoPanels`.*
 - **Status:** Now
 - **Goal:** G5
-- **What:** a change request to Templates: (1) the axes' look (limits, scaling, ticks, color, labels) carries from one step to the next; (2) the axes' title is blanked after each draw; (3) the legend band holds only about 3 rows, a 4th overlaps the x label; (4) a click near a mark lands on the mark, so a test's click cannot reach a still panel just before an animation (Claude's check takes the marks off); (5) one batch MATLAB holds about 4 GB, so a demo check must run alone (L025).
+- **What:** a change request to Templates: (1) the axes' look (limits, scaling, ticks, color, labels) carries from one step to the next; (2) the axes' title is blanked after each draw; (3) the legend band holds only about 3 rows, a 4th overlaps the x label; (4) a click near a mark lands on the mark, so a test's click cannot reach a still panel just before an animation (Claude's check takes the marks off); (5) one batch MATLAB holds about 4 GB, so a demo check must run alone (L025). Added 2026-12-17 05:38: (6) an OPTIONAL animation strip, off by default (Sean, 5:35 AM: "I don't think the zoom in, zoom out buttons should go with the template, always ... the vast, vast majority of these do not have animations. we might simply suggest another subpanel that is specific for an animation type ... turned on with an optional flag input. How about we mock this up here so that that idea is a little more clear when we pass it along to template."). The mockup is `fcn_INTERNAL_animationStrip` in `DemoScripts/script_demo_VD_modelLadderAnimated.m`: zoom -, zoom +, the zoom shown, on the animation's panel only. What the navigator would need: a flag (e.g. AnimationControls=true), and a public "redraw this step" call (the mockup reads the navigator's private state to redraw); (7) the axes' limits are set by each frame, so a reader's scroll-wheel zoom is undone at the next frame (the mockup keeps it).
 - **Why:** every repo that copies the navigator meets the same limits.
 - **How:** skill change-requests: `REQ_VDClass_W112.md` in Templates' mailbox.
 - **Then:** Templates answers with a receipt; VDClass copies the fixed navigator.
 - **Next by:** Sean
-- **Next:** Sean says go to send it (it goes to another repo's mailbox).
-- **Sean's part:** Light: one word.
+- **Next:** Sean tries the strip mockup (demo 2), then says go to send it (it goes to another repo's mailbox).
+- **Sean's part:** Light: one look, one word.
 - **Duration:** Claude 20 min
 - **Can start:** on Sean's go
-- **As of:** 2026-12-17 02:55
+- **As of:** 2026-12-17 05:38
 - **ID:** W112
 
 ### #44 A nonlinear st2dof rung shows what a saturating lateral tire adds
