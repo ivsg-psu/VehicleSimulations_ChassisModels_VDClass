@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q183 · S001 · W113 · D163 · T001 · B015 · L027 · R001**
+**ID ledger: next Q189 · S001 · W115 · D167 · T001 · B015 · L027 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -733,9 +733,44 @@
 - **As of:** 2026-12-17 02:55
 - **ID:** W112
 
+### #44 A nonlinear st2dof rung shows what a saturating lateral tire adds
+*Sean, 2026-12-17 5:17 AM (D164): the ladder becomes point mass, kinematic bicycle, st2dof (linear), st2dof (nonlinear tire), st5dof, dt7dof.*
+- **Status:** Waiting
+- **Goal:** G1
+- **What:** a single-track, constant-speed model like st2dof whose lateral tire force saturates (through the tire family's one interface), in MATLAB first; on the menu ladder between st2dof (linear) and st5dof; "st2dof" renamed "st2dof (linear)" wherever it is shown.
+- **Why:** between st2dof and st5dof three things change at once (a saturating tire, the speed as a state, wheel spin); this rung shows the lateral saturation alone, so st5dof then adds only the longitudinal side.
+- **How:** the st2dof derivatives with the tire force from the tire family (W016) instead of -Ca alpha; its RK4 and closed loop as st2dof's; a test that it equals st2dof at small slip and saturates at mu Fz.
+- **Then:** added to `fcn_VD_simulateModel` and the animated ladder.
+- **Next by:** Sean
+- **Next:** after the tire models (Q023, Q024; W016).
+- **Sean's part:** Light: the interface answers he owes anyway.
+- **Duration:** Claude about 3 h
+- **Can start:** after the tire family's interface
+- **Waits on:** Q023, Q024 (the tire family's interface)
+- **As of:** 2026-12-17 05:17
+- **ID:** W113
+
+### #45 A menu demo focuses on hard braking on a wet road, with and without ABS
+*Sean, 2026-12-17 5:19 AM: "a wet road area where a vehicle has to make a hard braking maneuver and requires ABS [...] if we do this setup well, we can borrow this same stylistic choice and have another menu item that simply focuses on that particular area. Sean's preference is using particular focus for ABS just because this sequence is going to be very long otherwise." Claude agreed.*
+- **Status:** Waiting
+- **Goal:** G1
+- **What:** its own menu demo, in the animated ladder's style: st5dof and dt7dof brake hard on a wet stretch, wheels locking without ABS and steering lost, keeping grip and steering with it.
+- **Why:** ABS needs wheel spin, so only the upper models show it; in the ladder it would lengthen a demo about model fidelity with a different lesson.
+- **How:** first move the ladder's road-scene drawing (roads, zone tints, shading, snow, trees) out of the demo into one plotting function in `Functions/VD_plot` with its test, so both demos call it; a wet zone is one more surface tint; the ABS controller (planned) on the wheel torques.
+- **Then:** Sean judges the demo.
+- **Next by:** Sean
+- **Next:** the ladder's look settled (W070), then the ABS controller (not yet a card: Sean's "planning to add soon").
+- **Sean's part:** Light: judge the look (about 10 min).
+- **Duration:** Claude about 1 h for the shared scene function, 2–3 h for the demo once ABS exists
+- **Can start:** after W070's look and the ABS controller
+- **Waits on:** W070's look; the ABS controller
+- **As of:** 2026-12-17 05:19
+- **ID:** W114
+
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
+- Q186 (2026-12-17 5:13 AM, Sean chose "discuss first"): on the ladder road, how each model behaves past its limit. Claude's reading: st5dof and dt7dof follow a dry-road speed plan, brake and make the danger bend, then slide off on the ice; point mass, kinematic bicycle and st2dof (linear) hold one speed, cannot brake, and never leave the road (no friction limit). Open: whether the simple models are drawn as "failed" where the demand passes the grip (the demo would judge it for them), and what the nonlinear st2dof (W113) will show.
 - Q176 (2026-12-15 3:20 AM): the kit's start-up text for VDClass is cut after 12 of 41 cards, which the session-handoff skill says must never happen; moving sections below "Item notes" cannot fix it, since the cards alone are too long. A: Claude sends a request to the kit (_Kit mailbox) to show fewer fields per card, or only Now cards; B: Claude moves the lowest cards (about #13 to #41) to "Parked / Someday" until it fits; C: accept the cut.
 - Goals G1, G2 and G6 still carry "(draft)", and G5 and G6 have no done-when (D154): to settle at the next session.
 - The THINK round on the load-sensitive tire (Q136 C) is W092, now medium to low (D139).

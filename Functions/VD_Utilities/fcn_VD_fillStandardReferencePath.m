@@ -77,8 +77,8 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 % INPUTS:
 %
 %      pathName: one of the standard path names (text): 'laneChange',
-%      'intersectionCorner', 'intersectionCornerEased', 'workZoneShift' or
-%      'windingRoad'.
+%      'intersectionCorner', 'intersectionCornerEased', 'workZoneShift',
+%      'windingRoad' or 'ladderRoad'.
 %
 %      (OPTIONAL INPUTS, as Name=Value)
 %
@@ -161,6 +161,12 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 %                             ([] for the other paths)
 %          ConeSpacing      : the cone spacing used (NaN for the other
 %                             paths)
+%          Zones            : for 'ladderRoad', its zones in order, a
+%                             structure array with Name ("agree",
+%                             "differ", "danger", "ice"), StationStart,
+%                             StationEnd (m along the path), Friction (NaN
+%                             for the dry road; 0.15 on the ice) and
+%                             Description (empty for the other paths)
 %
 %      allPathNames: 1xP cell array of every standard path name, so a test
 %      can loop over all of them.
@@ -229,6 +235,12 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 %   %   left on a spiral (clothoid). Its heading stays within 35 degrees of
 %   %   +X, so copies of it moved sideways never cross. New options
 %   %   RoadLength and RoadSeed. The other paths are unchanged.
+%   % * New path 'ladderRoad' (D163), the animated model ladder's road, in
+%   %   four zones: bends every model drives alike, tighter bends where
+%   %   the tire models differ, a danger bend passable only by braking
+%   %   first, and a dead man's curve on ice (friction 0.15). New pathInfo
+%   %   field Zones (empty for the other paths). The other paths are
+%   %   unchanged.
 
 % TO-DO:
 %
@@ -272,7 +284,7 @@ end
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % EDIT HERE: the standard reference paths (the one list, README D1)
-allPathNames = {'laneChange','intersectionCorner','intersectionCornerEased','workZoneShift','windingRoad'};
+allPathNames = {'laneChange','intersectionCorner','intersectionCornerEased','workZoneShift','windingRoad','ladderRoad'};
 laneWidth = 12*0.3048;         % one lane, 12 ft, in m (= 3.6576 m)
 straightLength = 50;           % straight approach and exit, in m
 workZoneApproach = 100;        % straight before the work zone's first taper, in m
@@ -337,6 +349,7 @@ workLength = NaN;
 taperCorners = [];
 cones = [];
 coneSpacing = NaN;
+roadZones = struct('Name', {}, 'StationStart', {}, 'StationEnd', {}, 'Friction', {}, 'Description', {});
 
 switch pathName
 	case 'laneChange'
@@ -527,13 +540,19 @@ switch pathName
 		cornerRadius = NaN;
 		laneChangeLength = NaN;
 
-	case 'windingRoad'
+	case {'windingRoad', 'ladderRoad'}
 		% The road, described by its curvature along the distance driven
-		% (fcn_INTERNAL_windingCurvature), then integrated to a heading and
-		% a position, as for the eased corner
+		% (fcn_INTERNAL_windingCurvature, fcn_INTERNAL_ladderCurvature),
+		% then integrated to a heading and a position, as for the eased
+		% corner
 		standardSpeed = windingRoadSpeed;
-		[stationKnots, curvatureKnots] = fcn_INTERNAL_windingCurvature(options.RoadLength, options.RoadSeed, ...
-			windingRoadSpeed, windingAccelerations, windingMaxHeading);
+		if strcmp(pathName, 'windingRoad')
+			[stationKnots, curvatureKnots] = fcn_INTERNAL_windingCurvature(options.RoadLength, options.RoadSeed, ...
+				windingRoadSpeed, windingAccelerations, windingMaxHeading);
+		else
+			[stationKnots, curvatureKnots, roadZones] = fcn_INTERNAL_ladderCurvature(options.RoadSeed, ...
+				windingRoadSpeed, windingMaxHeading);
+		end
 		roadLength = stationKnots(end);
 		% Fine steps (100 per output gap), then every 100th point is kept.
 		% The curvature is piecewise straight between knots, so the
@@ -548,7 +567,11 @@ switch pathName
 		sKeep = linspace(0, roadLength, numRoadGaps + 1)';
 		referencePath = [interp1(sFine, roadX, sKeep), interp1(sFine, roadY, sKeep)];
 
-		pathLabel = sprintf('%s, %.0f m, seed %.0f', pathName, roadLength, options.RoadSeed);
+		if strcmp(pathName, 'windingRoad')
+			pathLabel = sprintf('%s, %.0f m, seed %.0f', pathName, roadLength, options.RoadSeed);
+		else
+			pathLabel = sprintf('%s, %.0f m, seed %.0f, %d zones', pathName, roadLength, options.RoadSeed, numel(roadZones));
+		end
 		cornerRadius = 1/max(abs(curvatureKnots));   % the tightest bend
 		laneChangeLength = NaN;
 
@@ -573,7 +596,8 @@ pathInfo = struct( ...
 	'WorkLength', workLength, ...
 	'Corners', taperCorners, ...
 	'Cones', cones, ...
-	'ConeSpacing', coneSpacing);
+	'ConeSpacing', coneSpacing, ...
+	'Zones', {roadZones});
 
 %% Plot the results (for debugging)?
 if flag_do_plots
@@ -699,6 +723,117 @@ curvatureKnots(end+1,1) = 0;
 [stationKnots, uniqueRows] = unique(stationKnots, 'last');
 curvatureKnots = curvatureKnots(uniqueRows);
 end % Ends fcn_INTERNAL_windingCurvature
+
+function [stationKnots, curvatureKnots, roadZones] = fcn_INTERNAL_ladderCurvature(roadSeed, speed, maxHeading)
+% The animated model ladder's road (D163): one road in four zones, so the
+% models first agree, then differ a little, then meet a bend they can take
+% only by braking first, then a bend on ice they cannot take at all. At
+% the cruise speed `speed`:
+%   1. agree   : bends asking 1.5 to 2.5 m/s^2 sideways (all models alike)
+%   2. differ  : bends asking 3 to 6 m/s^2 (tire models lag, steer more)
+%   3. danger  : a 40 m straight, then a bend of radius 36 m: 11 m/s^2 at
+%                20 m/s, past dry grip (mu 0.75: 7.4 m/s^2); braked to
+%                about 13 m/s it asks 4.7. Passable only by braking first.
+%   4. ice     : a dead man's curve, radius 20 m, on ice (mu 0.15: 1.5
+%                m/s^2 of grip), with 60 m of ice before it and 30 m
+%                after: even at 8 m/s it asks 3.2 m/s^2. Not passable.
+% Zones 1 and 2 are built bend by bend as the winding road's are (random
+% left or right, random lengths, spirals in and out, from the seed); 3
+% and 4 are fixed. The heading stays within maxHeading of +X. roadZones
+% gives each zone's stations along the road and its friction (NaN: the
+% dry road, the caller's default).
+randomStream = RandStream('mt19937ar', 'Seed', roadSeed);
+leadInLength = 15;
+stationKnots = [0; leadInLength];
+curvatureKnots = [0; 0];
+heading = 0;
+dryFriction = 0.75;
+iceFriction = 0.15;
+
+% Zones 1 and 2: bends until each zone's length is used
+zoneTable = {'agree', 250, [1.5 2.5], 'gentle bends: every model drives them alike';
+	'differ', 270, [3 6], 'tighter bends: the tire models lag and need more steering'};
+roadZones = struct('Name', {}, 'StationStart', {}, 'StationEnd', {}, 'Friction', {}, 'Description', {});
+for ith_zone = 1:size(zoneTable, 1)
+	zoneStart = stationKnots(end);
+	while stationKnots(end) < zoneStart + zoneTable{ith_zone,2}
+		demand = zoneTable{ith_zone,3}(1) + rand(randomStream)*diff(zoneTable{ith_zone,3});
+		[stationKnots, curvatureKnots, heading] = fcn_INTERNAL_addBend(stationKnots, curvatureKnots, heading, ...
+			demand/speed^2, fcn_INTERNAL_nextHeading(heading, maxHeading, randomStream), 15 + 20*rand(randomStream));
+		if rand(randomStream) > 0.4
+			stationKnots(end+1,1) = stationKnots(end) + 12*rand(randomStream); %#ok<AGROW>
+			curvatureKnots(end+1,1) = 0; %#ok<AGROW>
+		end
+	end
+	roadZones(end+1) = struct('Name', zoneTable{ith_zone,1}, 'StationStart', zoneStart, ...
+		'StationEnd', stationKnots(end), 'Friction', NaN, 'Description', zoneTable{ith_zone,4}); %#ok<AGROW>
+end
+
+% Zone 3: a straight to brake on, then a bend past dry grip at full speed
+zoneStart = stationKnots(end);
+stationKnots(end+1,1) = stationKnots(end) + 40;
+curvatureKnots(end+1,1) = 0;
+dangerHeading = -sign(heading + eps)*0.85*maxHeading;
+[stationKnots, curvatureKnots, heading] = fcn_INTERNAL_addBend(stationKnots, curvatureKnots, heading, 1/36, dangerHeading, 15);
+roadZones(end+1) = struct('Name', 'danger', 'StationStart', zoneStart, 'StationEnd', stationKnots(end), ...
+	'Friction', NaN, 'Description', sprintf(['a bend of radius 36 m: %.1f m/s^2 at %g m/s, past dry grip (%.1f); ' ...
+	'passable only by braking first'], speed^2/36, speed, dryFriction*9.81));
+
+% A short calm stretch, then zone 4: ice, a dead man's curve
+stationKnots(end+1,1) = stationKnots(end) + 50;
+curvatureKnots(end+1,1) = 0;
+zoneStart = stationKnots(end);
+stationKnots(end+1,1) = stationKnots(end) + 60;
+curvatureKnots(end+1,1) = 0;
+iceHeading = -sign(heading + eps)*0.85*maxHeading;
+[stationKnots, curvatureKnots, heading] = fcn_INTERNAL_addBend(stationKnots, curvatureKnots, heading, 1/20, iceHeading, 10); %#ok<ASGLU>
+stationKnots(end+1,1) = stationKnots(end) + 30;
+curvatureKnots(end+1,1) = 0;
+roadZones(end+1) = struct('Name', 'ice', 'StationStart', zoneStart, 'StationEnd', stationKnots(end), ...
+	'Friction', iceFriction, 'Description', sprintf(['ice (friction %.2f, %.1f m/s^2 of grip), a dead man''s curve of ' ...
+	'radius 20 m: %.1f m/s^2 even at 8 m/s; not passable'], iceFriction, iceFriction*9.81, 8^2/20));
+
+% Ends on a straight run-out
+stationKnots(end+1,1) = stationKnots(end) + leadInLength;
+curvatureKnots(end+1,1) = 0;
+[stationKnots, uniqueRows] = unique(stationKnots, 'last');
+curvatureKnots = curvatureKnots(uniqueRows);
+end % Ends fcn_INTERNAL_ladderCurvature
+
+function newHeading = fcn_INTERNAL_nextHeading(heading, maxHeading, randomStream)
+% The heading the next bend turns to: on the other side of +X when more
+% than 10 degrees off it, else either side at random; 40 to 100% of
+% maxHeading
+headingSize = (0.4 + 0.6*rand(randomStream))*maxHeading;
+if heading > 10*pi/180
+	newHeading = -headingSize;
+elseif heading < -10*pi/180
+	newHeading = headingSize;
+elseif rand(randomStream) < 0.5
+	newHeading = -headingSize;
+else
+	newHeading = headingSize;
+end
+end % Ends fcn_INTERNAL_nextHeading
+
+function [stationKnots, curvatureKnots, heading] = fcn_INTERNAL_addBend(stationKnots, curvatureKnots, heading, ...
+	peakCurvature, newHeading, spiralLength)
+% One bend turning the heading to newHeading at peakCurvature: a spiral
+% in, an arc, a spiral out. The heading turns by peak curvature x (arc +
+% one spiral length); if the spirals alone turn too far, they are
+% shortened and there is no arc.
+turnAngle = newHeading - heading;
+bendCurvature = sign(turnAngle)*peakCurvature;
+arcLength = abs(turnAngle)/peakCurvature - spiralLength;
+if arcLength < 0
+	spiralLength = abs(turnAngle)/peakCurvature;
+	arcLength = 0;
+end
+bendStations = stationKnots(end) + cumsum([spiralLength; arcLength; spiralLength]);
+stationKnots = [stationKnots; bendStations];
+curvatureKnots = [curvatureKnots; bendCurvature; bendCurvature; 0];
+heading = newHeading;
+end % Ends fcn_INTERNAL_addBend
 
 function values = fcn_INTERNAL_evenPoints(startValue, endValue, maxSpacing)
 % Evenly spaced values from startValue to endValue (both included, as a

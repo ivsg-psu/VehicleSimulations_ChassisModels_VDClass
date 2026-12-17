@@ -58,7 +58,7 @@ roadsInView = 2;             % how many roads the view holds at once (its height
 viewWidth = 15;              % m, the narrowest the view may be (D145)
 roadSpacing = 8;             % m, from one model's road to the next (a 12 ft road, then trees)
 roadSeed = 1;                % the winding road's seed (fcn_VD_fillStandardReferencePath)
-frameStep = 0.1;             % s of driving per frame of the animation
+frameStep = 0.3;             % s of driving per frame (0.1 drew too many frames to play quickly, Sean 5:27 AM; one frame takes about 0.1 s to draw)
 angleDrawGain = 3;           % wheel and slip angles are drawn this many times larger
 secondsPerStep = 3;          % how long each still panel shows while playing
 
@@ -89,7 +89,7 @@ end
 %% The work: every result the panels show, computed first
 % Each model's place on the full ladder: its label, drawing and color
 allModels = ["kinematicPointMass" "kinematicBicycle" "st2dof" "st5dof" "dt7dof"];
-allLabels = ["point mass" "kinematic bicycle" "st2dof" "st5dof" "dt7dof"];
+allLabels = ["point mass" "kinematic bicycle" "st2dof (linear)" "st5dof" "dt7dof"];   % (D164)
 allBodyTypes = ["pointMass" "singleTrack" "singleTrack" "singleTrack" "doubleTrack"];
 allSlipDisplays = ["none" "travelLine" "forceArrow" "forceArrow" "forceArrow"];
 % Body colors: none green, red or purple (the force arrows' colors)
@@ -103,7 +103,9 @@ fprintf(1, 'Driving %d models along the winding road (about %.0f s)...\n', numel
 	sum(secondsPerModel(ladderIndex)) + 1);
 loadedVehicle = load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
 vehicleParameters = loadedVehicle.vehicleParameters;
-[roadPath, roadInfo] = fcn_VD_fillStandardReferencePath('windingRoad', RoadSeed=roadSeed, FigNum=-1);
+% The ladder road (D163): agree, differ, a danger bend passable only by
+% braking first, and a dead man's curve on ice
+[roadPath, roadInfo] = fcn_VD_fillStandardReferencePath('ladderRoad', RoadSeed=roadSeed, FigNum=-1);
 speed = roadInfo.U;
 % One driver for every model (D149): looks 0.75 s ahead, steers toward
 % the road (the same setting as Workflow 3a)
@@ -143,17 +145,16 @@ sceneData.AngleDrawGain = angleDrawGain;
 sceneData.EndTime = endTime;
 sceneData.FrameTimes = (0:frameStep:endTime)';
 flagClimbs = numel(modelNames) > sceneData.RoadsInView;
-% The marks: with a climbing camera, the frames where it arrives on each
-% road; otherwise the middle of each bend (the most steering), where the
-% models differ most
-if flagClimbs
-	markTimes = (0:numel(modelNames)-sceneData.RoadsInView)'*endTime/(numel(modelNames)-sceneData.RoadsInView+1);
-else
-	steeringSize = abs(runs(end).SteeringAngles(:,1));
-	[~, peakRows] = findpeaks(steeringSize, 'MinPeakHeight', 0.5*pi/180, 'MinPeakDistance', 200);
-	markTimes = runs(end).Time(peakRows);
-end
-markFrames = unique(max(1, round(markTimes/frameStep) + 1))';
+% The road's zones, and how far along the road each moment is (the first
+% model's distance driven; every model keeps pace)
+sceneData.Zones = roadInfo.Zones;
+sceneData.Speed = speed;
+sceneData.DriveStation = [0; cumsum(hypot(diff(runs(1).X), diff(runs(1).Y)))];
+% The marks: where each zone after the first begins (the camera's climbs,
+% when there are more roads than the view holds, follow their own clock)
+zoneStartTimes = interp1(sceneData.DriveStation, runs(1).Time, [roadInfo.Zones(2:end).StationStart], 'linear', 'extrap');
+markTimes = zoneStartTimes(zoneStartTimes <= endTime);
+markFrames = unique(max(1, round(markTimes/frameStep) + 1));
 % The largest distance between any two models at the same moment
 numRows = min(arrayfun(@(run) numel(run.X), runs));
 largestGap = 0;
@@ -168,9 +169,10 @@ numFrames = numel(sceneData.FrameTimes);
 if flagClimbs
 	cameraText = 'The camera rests on each road, then climbs to the next; the blue ticks below mark each arrival.';
 else
-	cameraText = 'The camera follows the models, every road in view; the blue ticks below mark the middle of each bend.';
+	cameraText = 'The camera follows the models, every road in view.';
 end
-animationPanel = fcn_INTERNAL_makePanel({sprintf(['The drive: %.0f s at %g m/s. %s Wheel and slip angles are drawn %gx; ' ...
+animationPanel = fcn_INTERNAL_makePanel({sprintf(['The drive: %.0f s at %g m/s. %s The blue ticks below mark where the ' ...
+	'tighter bends, the danger bend (shaded grey) and the ice (white-blue road, snow) begin. Wheel and slip angles are drawn %gx; ' ...
 	'1 m of arrow is 1000 N (green drives, red brakes, purple pushes sideways).'], endTime, speed, cameraText, angleDrawGain)}, ...
 	numFrames, frameStep, drawStage(3));
 animationPanel.Marks = markFrames;
@@ -180,12 +182,15 @@ setupLines = {sprintf(['Setup: one road (%s), copied %g m apart, one copy per mo
 if any(ismember(modelNames, ["st5dof" "dt7dof"]))
 	setupLines{1} = [setupLines{1} sprintf(' st5dof and dt7dof hold %g m/s with a speed controller.', speed)];
 end
-setupLines{end+1} = 'Bends tighten along the road: the sideways acceleration they need grows from about 2 to about 7 m/s^2.';
+setupLines{end+1} = sprintf(['Four zones: gentle bends (%.0f m), tighter bends (%.0f m), a danger bend that asks more ' ...
+	'than dry grip at %g m/s unless the car brakes first, and a dead man''s curve on ice (friction %.2f).'], ...
+	diff([roadInfo.Zones(1).StationStart roadInfo.Zones(1).StationEnd]), ...
+	diff([roadInfo.Zones(2).StationStart roadInfo.Zones(2).StationEnd]), speed, roadInfo.Zones(4).Friction);
 steeringText = strjoin(arrayfun(@(k) sprintf('%s %.1f deg', sceneData.Labels(k), peakSteering(k)), 1:numel(modelNames), ...
 	'UniformOutput', false), ', ');
 if all(ismember(modelNames, ["kinematicPointMass" "kinematicBicycle"]))
-	noticeText = ['Notice: the two are one model said two ways: the point mass turns at the yaw rate the bicycle''s ' ...
-		'steering makes, so they drive the same path.'];
+	noticeText = ['Notice: the two are one model said two ways, so they drive the same path; and neither knows about ' ...
+		'grip: they take the danger bend and the ice at full speed, which no real car could (the shaded stretches above the lines).'];
 else
 	noticeText = ['Notice: the kinematic wheels roll where they point; every tire model must slip to push, so it ' ...
 		'needs more steering for the same bend.'];
@@ -235,6 +240,26 @@ function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepInde
 % of the drawing); 3 the drive, at frame stepIndex; 4 the summary (each
 % model's steering along the road)
 stepLines = {};
+% The reader's zoom (Sean, 5:30 AM: a scroll-wheel zoom "gets reset back
+% to the default value"): before the limits are reset, the width the
+% reader left the view at is compared with the width the demo last set;
+% the ratio becomes the zoom factor, kept between 0.5x and 3x, and every
+% later frame uses it. It starts at 1x on the first panel.
+demoFigure = ancestor(demoAxes, 'figure');
+if stage == 1 || ~isappdata(demoFigure, 'ladderZoom')
+	setappdata(demoFigure, 'ladderZoom', 1);
+	setappdata(demoFigure, 'ladderViewWidth', []);
+end
+% Only between two drive frames: coming from another panel, the axes hold
+% that panel's limits, not a zoom
+if stage == 3 && isappdata(demoFigure, 'ladderLastStage') && getappdata(demoFigure, 'ladderLastStage') == 3
+	lastWidth = getappdata(demoFigure, 'ladderViewWidth');
+	nowWidth = diff(get(demoAxes, 'XLim'));
+	if ~isempty(lastWidth) && abs(nowWidth - lastWidth) > 1E-6*lastWidth
+		setappdata(demoFigure, 'ladderZoom', min(max(getappdata(demoFigure, 'ladderZoom')*nowWidth/lastWidth, 0.5), 3));
+	end
+end
+setappdata(demoFigure, 'ladderLastStage', stage);
 % The navigator clears the axes' contents but keeps their look between
 % steps (limits, scaling, ticks, color, labels), so each stage starts from
 % MATLAB's defaults
@@ -261,9 +286,15 @@ switch stage
 		fcn_INTERNAL_drawFrame(demoAxes, sceneData, timeNow, climb);
 		inView = (1:sceneData.RoadsInView) + round(climb);
 		inView = inView(inView <= numel(sceneData.Runs));
-		stepLines = {sprintf('t = %.1f s; in view: %s', timeNow, strjoin(sceneData.Labels(inView), ', '))};
+		stationNow = interp1(sceneData.Runs(1).Time, sceneData.DriveStation, min(timeNow, sceneData.Runs(1).Time(end)));
+		zoneNow = find(stationNow >= [sceneData.Zones.StationStart], 1, 'last');
+		if isempty(zoneNow), zoneNow = 1; end
+		% The step's line changes only when the zone does: redrawing the
+		% narration box every frame cost about 30 ms (profiled 2026-12-17)
+		stepLines = {sprintf('Now: %s. In view: %s', sceneData.Zones(zoneNow).Description, ...
+			strjoin(sceneData.Labels(inView), ', '))};
 	case 4
-		fcn_INTERNAL_drawSteering(demoAxes, sceneData);
+		fcn_INTERNAL_drawSummary(demoAxes, sceneData);
 end
 end % Ends fcn_INTERNAL_drawScene
 
@@ -295,20 +326,69 @@ legendHandle = legend(demoAxes);
 legendHandle.String = legendHandle.String(end-3:end);
 end % Ends fcn_INTERNAL_drawStart
 
-%% fcn_INTERNAL_drawSteering
-function fcn_INTERNAL_drawSteering(demoAxes, sceneData)
-% Each model's steering against the distance along the road
-hold(demoAxes, 'on'); grid(demoAxes, 'on');
+%% fcn_INTERNAL_drawSummary
+function fcn_INTERNAL_drawSummary(demoAxes, sceneData)
+% Two tiles against the distance along the road: on top, the sideways
+% acceleration each model drove (U x r) against the grip the road has
+% (mu g: dry, then ice), with the danger and ice stretches shaded; below,
+% each model's steering. The navigator deletes the tiles before the next
+% step and shows its own axes again.
+demoFigure = ancestor(demoAxes, 'figure');
+set(demoAxes, 'Units', 'normalized');
+plotBox = get(demoAxes, 'InnerPosition');
+set(demoAxes, 'Visible', 'off');
+gapHeight = 0.08;
+tileHeight = (plotBox(4) - gapHeight)/2;
+demandAxes = axes(demoFigure, 'Units', 'normalized', 'Tag', 'demoPanels_tile', ...
+	'InnerPosition', [plotBox(1) plotBox(2)+tileHeight+gapHeight plotBox(3)*0.78 tileHeight]);
+steeringAxes = axes(demoFigure, 'Units', 'normalized', 'Tag', 'demoPanels_tile', ...
+	'InnerPosition', [plotBox(1) plotBox(2) plotBox(3)*0.78 tileHeight]);
+hold(demandAxes, 'on'); grid(demandAxes, 'on');
+hold(steeringAxes, 'on'); grid(steeringAxes, 'on');
+roadEnd = sceneData.DriveStation(end);
+% The danger and ice stretches, shaded in both tiles
+for theseAxes = [demandAxes steeringAxes]
+	for ith_zone = 1:numel(sceneData.Zones)
+		switch sceneData.Zones(ith_zone).Name
+			case 'danger', zoneColor = [0.75 0.75 0.75];
+			case 'ice',    zoneColor = [0.80 0.90 1.00];
+			otherwise,     continue
+		end
+		xRange = [sceneData.Zones(ith_zone).StationStart min(sceneData.Zones(ith_zone).StationEnd, roadEnd)];
+		patch(theseAxes, xRange([1 2 2 1]), [-100 -100 100 100], zoneColor, 'FaceAlpha', 0.5, 'EdgeColor', 'none', ...
+			'DisplayName', sceneData.Zones(ith_zone).Name);
+	end
+end
+% The grip the road has: mu g, dry until the ice, then the ice's
+iceZone = sceneData.Zones(strcmp({sceneData.Zones.Name}, 'ice'));
+gripStations = [0 iceZone.StationStart iceZone.StationStart roadEnd];
+gripValues = 9.81*[0.75 0.75 iceZone.Friction iceZone.Friction];
+plot(demandAxes, gripStations, gripValues, 'k--', 'LineWidth', 1.5, 'DisplayName', 'grip the road has (\mu g)');
 for ith_model = 1:numel(sceneData.Runs)
 	thisRun = sceneData.Runs(ith_model);
-	distance = [0; cumsum(sqrt(diff(thisRun.X).^2 + diff(thisRun.Y).^2))];
+	distance = [0; cumsum(hypot(diff(thisRun.X), diff(thisRun.Y)))];
 	lineWidth = 1.5 + 2*(ith_model == 1);
-	plot(demoAxes, distance, thisRun.SteeringAngles(:,1)*180/pi, '-', 'Color', sceneData.Colors(ith_model,:), ...
+	plot(demandAxes, distance, abs(thisRun.U.*thisRun.r), '-', 'Color', sceneData.Colors(ith_model,:), ...
 		'LineWidth', lineWidth, 'DisplayName', sceneData.Labels(ith_model));
+	plot(steeringAxes, distance, thisRun.SteeringAngles(:,1)*180/pi, '-', 'Color', sceneData.Colors(ith_model,:), ...
+		'LineWidth', lineWidth, 'HandleVisibility', 'off');
 end
-xlabel(demoAxes, 'Distance along the road [m]'); ylabel(demoAxes, 'Steering (road wheels) [deg]');
-legend(demoAxes);
-end % Ends fcn_INTERNAL_drawSteering
+xlim(demandAxes, [0 roadEnd]); xlim(steeringAxes, [0 roadEnd]);
+ylim(demandAxes, [0 1.1*max(arrayfun(@(run) max(abs(run.U.*run.r)), sceneData.Runs))]);
+allSteering = cell2mat(arrayfun(@(run) run.SteeringAngles(:,1), sceneData.Runs(:), 'UniformOutput', false))*180/pi;
+ylim(steeringAxes, 1.1*max(abs(allSteering))*[-1 1]);
+ylabel(demandAxes, 'Sideways accel. [m/s^2]');
+ylabel(steeringAxes, 'Steering [deg]');
+xlabel(steeringAxes, 'Distance along the road [m]');
+% The legend to the right of the top tile; the tile keeps its width, so
+% both tiles' distance axes stay lined up (an 'eastoutside' legend shrank
+% the top one)
+demandBox = get(demandAxes, 'InnerPosition');
+legendHandle = legend(demandAxes, 'FontSize', 8, 'Location', 'none');
+legendHandle.Units = 'normalized';
+legendHandle.Position(1:2) = [demandBox(1) + demandBox(3) + 0.01, demandBox(2) + demandBox(4) - legendHandle.Position(4)];
+set(demandAxes, 'InnerPosition', demandBox);
+end % Ends fcn_INTERNAL_drawSummary
 
 %% fcn_INTERNAL_drawFrame
 function fcn_INTERNAL_drawFrame(demoAxes, sceneData, timeNow, climb, viewWidth)
@@ -326,10 +406,16 @@ flagZoomedOut = nargin >= 5;
 if ~flagZoomedOut
 	viewHeight = sceneData.Spacing*(sceneData.RoadsInView - 1) + 9;   % 4.5 m beyond the outer roads' centers (room for the names)
 	viewWidth = max(sceneData.ViewWidth, viewHeight/aspect);
+	% The reader's zoom, if any (0.5x to 3x of this width)
+	demoFigure = ancestor(demoAxes, 'figure');
+	if isappdata(demoFigure, 'ladderZoom')
+		viewWidth = viewWidth*getappdata(demoFigure, 'ladderZoom');
+	end
 end
 viewHeight = viewWidth*aspect;
-hold(demoAxes, 'on'); axis(demoAxes, 'equal');
-set(demoAxes, 'XTick', [], 'YTick', [], 'Box', 'on', 'Color', [0.93 0.96 0.90]);
+% A fixed 1:1 aspect (axis equal took about 19 ms a frame, profiled)
+hold(demoAxes, 'on');
+set(demoAxes, 'DataAspectRatio', [1 1 1], 'XTick', [], 'YTick', [], 'Box', 'on', 'Color', [0.93 0.96 0.90]);
 runs = sceneData.Runs;
 row = min(round(timeNow/0.01) + 1, numel(runs(1).Time));
 lowestInView = min(floor(climb) + 1, numel(runs));
@@ -343,29 +429,79 @@ end
 centerY = interp1(sceneData.Road(:,1), sceneData.Road(:,2), vehiclesX) ...
 	+ sceneData.Spacing*(climb + (sceneData.RoadsInView - 1)/2);
 xlim(demoAxes, centerX + viewWidth/2*[-1 1]); ylim(demoAxes, centerY + viewHeight/2*[-1 1]);
+if ~flagZoomedOut
+	% The width set, so the next frame can tell whether the reader zoomed
+	setappdata(ancestor(demoAxes, 'figure'), 'ladderViewWidth', viewWidth);
+end
 
-% Roads: light grey 12 ft bands, only the part near the view
+% Roads: 12 ft bands, only the part near the view; grey, but white-blue
+% on the ice (D163)
 nearView = abs(sceneData.Road(:,1) - centerX) < viewWidth;
+iceZone = sceneData.Zones(strcmp({sceneData.Zones.Name}, 'ice'));
+dangerZone = sceneData.Zones(strcmp({sceneData.Zones.Name}, 'danger'));
+onIce = sceneData.Stations >= iceZone.StationStart & sceneData.Stations <= iceZone.StationEnd;
+roadPieces = {nearView & ~onIce, [0.80 0.80 0.80], [0.65 0.65 0.65];
+	nearView & onIce, [0.86 0.93 1.00], [0.60 0.75 0.90]};
+% The danger stretch: shaded grey across all the roads and the ground
+% between them, behind everything else
+inDanger = nearView & sceneData.Stations >= dangerZone.StationStart & sceneData.Stations <= dangerZone.StationEnd;
+if any(inDanger)
+	lowEdge = sceneData.Road(inDanger,:) - sceneData.Spacing*[0 0.6];
+	highEdge = sceneData.Road(inDanger,:) + sceneData.Spacing*[0 numel(runs) - 0.4];
+	patch(demoAxes, [lowEdge(:,1); flipud(highEdge(:,1))], [lowEdge(:,2); flipud(highEdge(:,2))], [0.55 0.55 0.55], ...
+		'FaceAlpha', 0.30, 'EdgeColor', 'none', 'HandleVisibility', 'off');
+end
+% Snow beside the ice: white semi-transparent blobs over the ground, drawn
+% before the roads so the roads stay clear of it
+% (All blobs are one graphics object: one object per blob made each frame
+% too slow to play, Sean 5:27 AM)
+snowNear = sceneData.Snow(abs(sceneData.Snow(:,1) - centerX) < viewWidth, :);
+if ~isempty(snowNear)
+	blobAngles = linspace(0, 2*pi, 13)';
+	blobAngles = blobAngles(1:end-1);
+	blobX = snowNear(:,1)' + snowNear(:,3)'.*cos(blobAngles);       % 12 corners x blobs
+	blobY = snowNear(:,2)' + 0.7*snowNear(:,3)'.*sin(blobAngles);
+	patch(demoAxes, 'Vertices', [blobX(:) blobY(:)], 'Faces', reshape(1:numel(blobX), 12, [])', ...
+		'FaceColor', [1 1 1], 'FaceAlpha', 0.75, 'EdgeColor', 'none', 'HandleVisibility', 'off');
+end
 for ith_road = 1:numel(runs)
 	shift = [0 sceneData.Spacing*(ith_road-1)];
-	leftEdge = sceneData.Road(nearView,:) + sceneData.LaneWidth/2*sceneData.Normals(nearView,:) + shift;
-	rightEdge = sceneData.Road(nearView,:) - sceneData.LaneWidth/2*sceneData.Normals(nearView,:) + shift;
-	patch(demoAxes, [leftEdge(:,1); flipud(rightEdge(:,1))], [leftEdge(:,2); flipud(rightEdge(:,2))], [0.80 0.80 0.80], ...
-		'EdgeColor', [0.65 0.65 0.65], 'HandleVisibility', 'off');
-	plot(demoAxes, sceneData.Road(nearView,1) + shift(1), sceneData.Road(nearView,2) + shift(2), '--', ...
-		'Color', [1 1 1], 'LineWidth', 1, 'HandleVisibility', 'off');
+	for ith_piece = 1:size(roadPieces, 1)
+		pieceRows = find(roadPieces{ith_piece,1});
+		if numel(pieceRows) < 2
+			continue
+		end
+		leftEdge = sceneData.Road(pieceRows,:) + sceneData.LaneWidth/2*sceneData.Normals(pieceRows,:) + shift;
+		rightEdge = sceneData.Road(pieceRows,:) - sceneData.LaneWidth/2*sceneData.Normals(pieceRows,:) + shift;
+		patch(demoAxes, [leftEdge(:,1); flipud(rightEdge(:,1))], [leftEdge(:,2); flipud(rightEdge(:,2))], roadPieces{ith_piece,2}, ...
+			'EdgeColor', roadPieces{ith_piece,3}, 'HandleVisibility', 'off');
+	end
+	% The lane's markings (Sean, Q188): one 12 ft lane, so no center
+	% stripe; solid edge lines, yellow on the driver's (left) side, white
+	% on the passenger's (right) side, as US roads mark them. The normals
+	% point to the road's left.
+	lineInset = 0.15;   % m, the lines' centers inside the lane's edges
+	leftLine = sceneData.Road(nearView,:) + (sceneData.LaneWidth/2 - lineInset)*sceneData.Normals(nearView,:) + shift;
+	rightLine = sceneData.Road(nearView,:) - (sceneData.LaneWidth/2 - lineInset)*sceneData.Normals(nearView,:) + shift;
+	plot(demoAxes, leftLine(:,1), leftLine(:,2), '-', 'Color', [0.95 0.75 0.10], 'LineWidth', 1.5, 'HandleVisibility', 'off');
+	plot(demoAxes, rightLine(:,1), rightLine(:,2), '-', 'Color', [1 1 1], 'LineWidth', 1.5, 'HandleVisibility', 'off');
 end
 % Trees and rocks: semi-transparent blocks between the roads
+% (each kind one graphics object, for speed)
 items = sceneData.Items(abs(sceneData.Items(:,1) - centerX) < viewWidth, :);
-for ith_item = 1:size(items,1)
-	angle = items(ith_item,4);
-	corners = items(ith_item,3)/2*[-1 -1; 1 -1; 1 1; -1 1]*[cos(angle) sin(angle); -sin(angle) cos(angle)] + items(ith_item,1:2);
-	if items(ith_item,5) == 1
-		patch(demoAxes, corners(:,1), corners(:,2), [0.13 0.55 0.13], 'FaceAlpha', 0.45, 'EdgeColor', [0.05 0.35 0.05], ...
-			'HandleVisibility', 'off');
-	else
-		patch(demoAxes, corners(:,1), corners(:,2), [0.5 0.45 0.4], 'FaceAlpha', 0.6, 'EdgeColor', 'none', 'HandleVisibility', 'off');
+itemKinds = {1, [0.13 0.55 0.13], 0.45, [0.05 0.35 0.05];   % trees
+	2, [0.50 0.45 0.40], 0.60, 'none'};                     % rocks
+for ith_kind = 1:size(itemKinds, 1)
+	these = items(items(:,5) == itemKinds{ith_kind,1}, :);
+	if isempty(these)
+		continue
 	end
+	unitSquare = [-1 -1; 1 -1; 1 1; -1 1]/2;
+	cornerX = these(:,1)' + these(:,3)'.*(unitSquare(:,1).*cos(these(:,4)') + unitSquare(:,2).*sin(these(:,4)'));
+	cornerY = these(:,2)' + these(:,3)'.*(-unitSquare(:,1).*sin(these(:,4)') + unitSquare(:,2).*cos(these(:,4)'));
+	patch(demoAxes, 'Vertices', [cornerX(:) cornerY(:)], 'Faces', reshape(1:numel(cornerX), 4, [])', ...
+		'FaceColor', itemKinds{ith_kind,2}, 'FaceAlpha', itemKinds{ith_kind,3}, 'EdgeColor', itemKinds{ith_kind,4}, ...
+		'HandleVisibility', 'off');
 end
 % The vehicles: each a stick figure suited to its model (W072), with the
 % trace of the last 3 s behind it
@@ -456,4 +592,20 @@ for ith_strip = 0:numRoads
 	end
 end
 sceneData.Items = items;
+sceneData.Stations = stations;
+% Snow on the ground beside the ice (D163): white semi-transparent blobs,
+% 1 to 4 m across, between and beside the roads along the ice zone
+snow = zeros(0, 3);   % [X Y radius]
+if isfield(roadInfo, 'Zones') && ~isempty(roadInfo.Zones)
+	iceZone = roadInfo.Zones(strcmp({roadInfo.Zones.Name}, 'ice'));
+	for thisStation = (iceZone.StationStart - 10):1.5:min(iceZone.StationEnd + 10, stations(end))
+		base = interp1(stations, roadPath, thisStation);
+		normal = interp1(stations, sceneData.Normals, thisStation);
+		for ith_blob = 1:2*numRoads
+			side = (rand(randomStream)*(numRoads + 1) - 1)*roadSpacing;
+			snow(end+1,:) = [base + [0 side] + 1.5*(2*rand(randomStream) - 1)*normal, 0.5 + 1.5*rand(randomStream)]; %#ok<AGROW>
+		end
+	end
+end
+sceneData.Snow = snow;
 end % Ends fcn_INTERNAL_scenery

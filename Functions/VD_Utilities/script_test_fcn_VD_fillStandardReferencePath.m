@@ -30,6 +30,8 @@
 %   %   bound, spirals only, demand rising from about 2 to 7 m/s^2, the
 %   %   same seed the same road, sideways copies 8 m apart never close);
 %   %   TEST 20001 lists five; fail conditions for RoadLength, RoadSeed.
+%   % * The ladder road (D163): TEST 20012 (four zones in order, the ice's
+%   %   friction, each zone's peak demand); TEST 20001 lists six.
 
 % TO-DO:
 %
@@ -221,7 +223,7 @@ titleString = sprintf('TEST case: the list of path names');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 [~, ~, allPathNames] = fcn_VD_fillStandardReferencePath('laneChange');
-assert(isequal(allPathNames, {'laneChange','intersectionCorner','intersectionCornerEased','workZoneShift','windingRoad'}));
+assert(isequal(allPathNames, {'laneChange','intersectionCorner','intersectionCornerEased','workZoneShift','windingRoad','ladderRoad'}));
 
 %% TEST case: every path has no gap over the spacing and no repeated point
 figNum = 20002;
@@ -517,6 +519,35 @@ fprintf(1,'   closest approach of a copy 8 m to the side: %.2f m\n', closest);
 assert(closest > 6.4);
 % The other paths are unchanged by the road's options
 assert(isequal(pathDefault, fcn_VD_fillStandardReferencePath('laneChange', RoadLength=200, RoadSeed=5)));
+
+%% TEST case: the ladder road's four zones
+figNum = 20012;
+titleString = sprintf('TEST case: ladder road: agree, differ, danger, ice');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+[ladderPath, ladderInfo] = fcn_VD_fillStandardReferencePath('ladderRoad');
+assert(isequal({ladderInfo.Zones.Name}, {'agree','differ','danger','ice'}));
+assert(all(diff([ladderInfo.Zones.StationStart]) > 0));
+assert(all([ladderInfo.Zones.StationEnd] > [ladderInfo.Zones.StationStart]));
+assert(isnan(ladderInfo.Zones(1).Friction) && ladderInfo.Zones(4).Friction == 0.15);
+% The sideways demand at 20 m/s, zone by zone
+gaps = sqrt(sum(diff(ladderPath).^2, 2));
+headings = unwrap(atan2(diff(ladderPath(:,2)), diff(ladderPath(:,1))));
+stations = cumsum(gaps(2:end));
+demand = ladderInfo.U^2*abs(diff(headings)./gaps(2:end));
+zoneDemand = zeros(1, 4);
+for ith_zone = 1:4
+	inZone = stations >= ladderInfo.Zones(ith_zone).StationStart & stations <= ladderInfo.Zones(ith_zone).StationEnd;
+	zoneDemand(ith_zone) = max(demand(inZone));
+end
+fprintf(1,'   peak demand by zone: agree %.1f, differ %.1f, danger %.1f, ice %.1f m/s^2\n', zoneDemand);
+assert(zoneDemand(1) < 2.7 && zoneDemand(2) > 2.9 && zoneDemand(2) < 6.2);
+assert(zoneDemand(3) > 0.75*9.81 && zoneDemand(3) < 12);    % past dry grip at cruise speed
+assert(zoneDemand(4) > 15);                                % the dead man's curve: radius 20 m
+assert(max(abs(headings)) < 36*pi/180);                    % its copies 8 m apart never cross
+% The other paths have no zones
+[~, windingInfo] = fcn_VD_fillStandardReferencePath('windingRoad');
+assert(isempty(windingInfo.Zones));
 
 
 %% Fast Mode Tests
