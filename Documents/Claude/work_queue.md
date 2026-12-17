@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q195 · S001 · W120 · D171 · T001 · B015 · L028 · R001**
+**ID ledger: next Q195 · S001 · W120 · D171 · T001 · B015 · L029 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -700,19 +700,20 @@
 - **ID:** W112
 
 ### #42 The models feel a road grade that changes along the road
-*The MATLAB part is built and merged (abf80c9, PR #12): st5dof's and dt7dof's solvers take a grade that changes along a road, and the ladder's icy downgrade uses it; braked on ice, both speed up at 0.47 m/s^2 on the 12 degree slope (TEST 20011 of `script_test_fcn_VD_simulateModel`). Left: a grade case in each solver's own test script; the Simulink models.*
-- **Status:** Now
+*The MATLAB part is built and merged (abf80c9, PR #12): st5dof's and dt7dof's solvers take a grade that changes along a road, and the ladder's icy downgrade uses it; braked on ice, both speed up at 0.47 m/s^2 on the 12 degree slope (TEST 20011 of `script_test_fcn_VD_simulateModel`). A grade case is in each solver's own test script too (st5dof test 20011, dt7dof test 20013, PASS 2026-12-17 10:47). Left: only the Simulink models, if Sean wants them.*
+- **Status:** Waiting
 - **Goal:** G1, G2
 - **What:** st5dof and dt7dof (MATLAB RK4s, then Simulink) read the grade at the vehicle's station from a grade profile (`pathInfo.GradeProfile`, rows [station start, station end, grade in rad]) instead of one fixed `road_properties.grade`; `fcn_VD_simulateModel` passes it. The point mass and kinematic models have no forces, so they cannot feel grade; the demo says so.
 - **Why:** Sean, 6:01 AM: "we need to add it if it isn't there now, especially for the higher-dof models".
 - **How:** the force and normal-load equations already have the grade term; only where its value comes from changes. A test: a car on a 12 degree icy slope, fully braked, gains 0.60 m/s^2.
 - **Then:** st5dof and dt7dof on the ladder road slide down the downgrade into the curve.
-- **Next by:** Claude
-- **Next:** a grade case in `script_test_fcn_VD_st5dofRK4` and `script_test_fcn_VD_dt7dofRK4`; then the Simulink side, if Sean wants it there.
-- **Sean's part:** Unattended: none until the Simulink question.
-- **Duration:** Claude 30 min for the test cases; the Simulink side not yet estimated
+- **Next by:** Sean
+- **Next:** Sean says whether the Simulink st5dof and dt7dof models need a grade along the road too, or the card finishes with the MATLAB part.
+- **Sean's part:** Light: one decision.
+- **Duration:** Claude done for MATLAB; the Simulink side not yet estimated
 - **Can start:** now
-- **As of:** 2026-12-17 09:13
+- **Waits on:** Sean's decision on the Simulink side
+- **As of:** 2026-12-17 10:47
 - **ID:** W115
 
 ### #43 A nonlinear st2dof rung shows what a saturating lateral tire adds
@@ -932,6 +933,7 @@
 - L023 (Sean, 2026-12-12 4:50 AM: "Can you make the release notes more human-readable, e.g. use markdown formatting?") Release notes for GitHub are written in Markdown: a one-sentence summary, then headed sections (New, Improved, To update, Please note), with the key words of each bullet in bold, and one emoji at the start of each section heading (️ New, ✨ Improved, ⬆️ To update, ⚠️ Please note). Sean, 5:01 AM: "I like the emoji's. Please keep them!. You might have started a trend that the other repos must follow, laugh." → layer: project now (`CLAUDE.md`, Git); skill git-workflow §3 step 8 at the weekly review.
 - L022 (Sean, 2026-12-11 1:44 PM, Q144 A: "Yes, ODbL OK for OSM") OpenStreetMap data under the ODbL is an allowed download, beside CC0 and "Free Standard", with its conditions: a LICENSE note with the data, "© OpenStreetMap contributors" on every figure made from it, changed copies of the data kept ODbL (D130) → layer: skill asset-downloads rule 2.
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
+- L028 (Sean, 2026-12-17 10:46 AM) "Please avoid merge requests for minor items. Typically, PRs should occur after major cards are completed, or roughly twice a day, usually at whichever is LESS frequent. Sometimes major cards are being completed very quickly and thus more PRs are needed. But renumbering, MD updates, record keeping, these details are fine to reside in commits rather than doing PRs constantly. The work other people need us to do now is to finish items quickly, and the PR process is slow." Rule: records, renumbering and doc updates stay as commits on the open `claude/` branch; a merge request only after major cards are done, about twice a day at most, whichever is less frequent. Builds on L019. → proposed layer: skill `git-workflow` §1 ("Merge or just commit?").
 - L027 (Sean, 2026-12-17 9:58 AM) "If a task of finishing a card is as simple as making the card, then please do not make a new card. Just please finish this demo item." Context: Claude asked whether to make a card for W070's README GIF, a 30-minute task. Rule: when what is left of an item takes about as long as writing its card (a GIF, a README line, a small test), Claude does it in the same turn instead of proposing a card or asking. → proposed layer: skill session-handoff (cards.md, rules).
 - L020 (Sean, 2026-12-11 1:36 AM) "Sean's time is very valuable, and roughly 50% of it is handling merge requests, permissions, and Q's thrown at him. Trying to streamline this so that real work gets done." Claude's practice from here: (1) merges only for large code updates (L019); (2) a question only when the answer changes the work and a wrong default would be costly to undo; otherwise proceed on the default and say so in one line of the report (safety rules, such as folder approval, still ask); (3) no shell command that is not pre-approved when Claude's own tools or a pre-approved form can do the job (this session caused one prompt with `sha256sum` and one denial with `git merge-base`); (4) items already put to Sean are not repeated in every status footer: listed once, then kept in the work queue. → proposed layer: global (Questions from Claude; Stop prompts before they happen).
 - L019 (Sean, 2026-12-11 1:35 AM) "Please don't ask for a merge for only 2 code changes, essentially. Leave merges for large code updates, not minor fixes or additions." Context: Claude asked for MRG002 (one new function and its test, from AnimateCar3D) right after pushing, because the kit's post-push hook prompts a merge request on every pushed code batch. Rule: a push is not a reason to ask for a merge; small additions and fixes stay on the open `claude/` branch and gather until the branch holds a large code update (or Sean asks). A waiting release request from another repo does not change this; it waits with the branch. → proposed layer: skill `git-workflow` §1 ("Merge or just commit?") and the kit's post-push hook text (W071), which should say "only if this ends a large batch".
