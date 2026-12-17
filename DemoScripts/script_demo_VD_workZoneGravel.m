@@ -1,10 +1,10 @@
-% script_demo_VD_workZoneGravel.m
-% Does a steering controller tuned on pavement struggle when a work zone
-% moves traffic onto a gravel shoulder? A 45 mph work zone whose cones
-% shift the right lane onto the shoulder, driven by dt7dof (brush tires)
-% with two look-ahead steering controllers ("drivers") that were tuned on a
-% paved shoulder and are never retuned: the TUNED one (the best of 54
-% settings on pavement) and a GENTLE one.
+%% script_demo_VD_workZoneGravel
+% Demo: does a steering controller tuned on pavement struggle when a work
+% zone moves traffic onto a gravel shoulder? A 45 mph work zone whose
+% cones shift the right lane onto the shoulder, driven by dt7dof (brush
+% tires) with two look-ahead steering controllers ("drivers") that were
+% tuned on a paved shoulder and are never retuned: the TUNED one (the best
+% of 54 settings on pavement) and a GENTLE one.
 %
 %   1. The work zone    the road, its cones, and the path to follow
 %   2. Two drivers      the shoulder turns to gravel; each driver's
@@ -20,19 +20,34 @@
 %   9. Softer tires     gravel also lowers the tires' cornering stiffness
 %  10. What it means    the answer to the question
 %
-% Everything is simulated live (about 170 runs) and told on ONE figure:
-% each step's headline is its claim, and the charts under the road map are
-% the evidence (assertion-evidence style). Lateral error is signed: up (+)
-% is toward the cones, as on the map, down (-) toward the shoulder's edge.
-% Leaving the lane onto the shoulder is usually forgiving; a car that hits
-% a cone sends it into the work zone, where people work.
+% Everything is simulated first (about 170 live runs, a few minutes; the
+% script says so and counts them), then played as panels in one figure:
+% each step's narration is its claim, and the charts under the road map
+% are the evidence (assertion-evidence style). Lateral error is signed: up
+% (+) is toward the cones, as on the map, down (-) toward the shoulder's
+% edge. Leaving the lane onto the shoulder is usually forgiving; a car
+% that hits a cone sends it into the work zone, where people work.
 %
 % What each step shows, and why it is built that way:
 % Documents/Documentation_VDClass_DemoWorkZoneGravel.md
 %
-% Run script_demo_VD first (once per MATLAB session): it installs the
-% libraries this repo needs and puts the functions on the path. The whole
-% demo takes about 5 minutes (about 4 of them simulating).
+% How to run: first run script_demo_VD from the repo root (it installs the
+% libraries this repo needs and puts its folders on the path), then either
+% choose this demo from its menu, or type:
+%       script_demo_VD_workZoneGravel
+% To open it at a chosen panel (as its explanation file may ask), set
+% demoStartPanel first:
+%       demoStartPanel = 12; script_demo_VD_workZoneGravel
+%
+% It shows its work as panels in one figure, played by fcn_VD_demoPanels:
+% the text at the top narrates each panel, and the buttons along the
+% bottom go back and forward, pause, and change speed. It ends when the
+% reader presses Close (or q, or Escape) or closes the figure.
+%
+% This script was written on 2026_12_08 by S. Brennan
+% Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: demo script v2.0 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -49,20 +64,28 @@
 % - In script_demo_VD_workZoneGravel
 %   % * The window stays where the user put it when the demo is run again
 %   %   (fcn_VD_demoFigure, W106, D137)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Demo script v2.0 (Templates v1.6, W109, D157): every run is simulated
+%   % first (with a count of the runs printed), then the story is played
+%   % as panels by fcn_VD_demoPanels: the goal, then one panel per step;
+%   % the two drives are animations, one step per frame, with marks at
+%   % the taper corners and at the tuned car's worst moment; the shorter
+%   % tapers and the moving patch step through each taper or place. Each
+%   % panel redraws from scratch, so the reader can step back and forward;
+%   % demoStartPanel opens it at a chosen panel. The claims and their
+%   % numbers are the same; the headline is now the panel's narration
+%   % (it wraps, D158). fcn_VD_demoFigure and demoPauseSeconds are no
+%   % longer used. The variables zone and headline (the last step's)
+%   % stay in the workspace, as before.
 
 % TO-DO:
 %
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu
 % - Which tire model is closer to real gravel (step 9) needs tire data.
 
-%% Settings (EDIT HERE)
-% Seconds to wait between steps, so each can be read (0: no waiting, and
-% the animations show only a few frames). Set it before running this
-% script to change it.
-if ~exist('demoPauseSeconds', 'var')
-	demoPauseSeconds = 2;
-end
-playbackSpeed = 4;                             % the animations run this many times faster than real time
+
+%% Settings for this demo (EDIT HERE)
 workZoneSpeed = 45*0.44704;                    % m/s (45 mph)
 shorterTapers = [70 60 50 41.1 35 30 25 20.6]; % m, after the MUTCD taper (the last one is used from step 5 on)
 highFriction = 0.75;                           % pavement
@@ -72,8 +95,35 @@ lookAheadTimes = [0.25 0.75];                  % s: the look-ahead distance is t
 proportionalGains = [10^-0.25 10^-1.5];        % rad/m: 0.56 and 0.032
 patchLength = 20;                              % m, the gravel patch of steps 7 and 8
 patchStarts = 60:5:340;                        % m, where the patch starts, one run each
+secondsPerStep = 5;                            % how long each still panel shows while playing
+secondsPerFrame = 0.1;                         % the drives: each frame is 0.25 s of driving (2.5x real time)
+secondsPerSweepStep = 0.5;                     % the taper and patch sweeps: each taper or place
 
-%% Set up: the car, the roads, the drivers, the figure
+%% Check that this repo is set up
+% Demo scripts use the repo's functions, so the path must be set first.
+if ~exist('fcn_VD_dt7dofRK4','file') || ~exist('fcn_VD_demoPanels','file')
+	error('Run script_demo_VD first, from the repo root: it puts this repo''s folders on the path.');
+end
+
+%% The goal, and the panel to start at
+% The menu sets demoMenuChoice just before it runs this script, so the
+% figure carries the option's number. A reader (or an explanation file)
+% may set demoStartPanel to open the demo at that panel.
+if exist('demoMenuChoice','var')
+	demoLabel = sprintf('Demo %s', num2str(demoMenuChoice));
+	clear demoMenuChoice
+else
+	demoLabel = 'Demo';
+end
+goalText = sprintf('%s: a work zone moves traffic onto a gravel shoulder', demoLabel);
+if exist('demoStartPanel','var')
+	startPanel = demoStartPanel;
+	clear demoStartPanel
+else
+	startPanel = 1;
+end
+
+%% The work, part 1: the car, the roads, the drivers
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
 % The standard work-zone path: MUTCD tapers at this speed (82.3 m at 45 mph)
 [~, mutcdInfo] = fcn_VD_fillStandardReferencePath('workZoneShift', WorkZoneSpeed=workZoneSpeed, FigNum=-1);
@@ -122,187 +172,126 @@ zone.SafeIndex = numTapers;
 zone.TunedPeakRow = [];
 m = zone.LaneMargin;
 
-figWorkZone = fcn_VD_demoFigure("Work zone onto a gravel shoulder", WindowSize=[1500 1000]);   % smaller on a small screen
-fprintf(1, '\n%s\n', zone.Goal);
+%% The work, part 2: every run, simulated first
+% Each run is a closed-loop dt7dof drive through the work zone. Long: the
+% count is printed every 20 runs (rule 8 of Templates' demo rules).
+numRunsTotal = numTapers*2*2 + numel(patchStarts)*2 + numTapers*2;
+fprintf(1, 'Simulating %d closed-loop dt7dof runs through the work zone (a few minutes; a count every 20 runs)...\n', numRunsTotal);
+runCount = 0;
+runTimer = tic;
 
-%% 1. The work zone: cones shift the right lane onto the shoulder
-headline = {'1. Cones shift the right lane onto the shoulder.', ...
-	sprintf('%.0f mph. The cones move the lane %.2f m over an %.1f m taper, the MUTCD minimum; one cone every 20 ft.', ...
-	workZoneSpeed/0.44704, laneWidth, zone.Tapers(mutcd))};
-state = fcn_INTERNAL_stateForStep(1, zone, headline, 'Showing: the road and its cones (no cars yet)');
-fcn_INTERNAL_render(figWorkZone, zone, state);
-fcn_INTERNAL_tell(headline, demoPauseSeconds);
-
-%% 2. Two drivers, tuned on a paved shoulder, never retuned
-% Each driver steers by how far a point ahead of the car (its look-ahead
-% point) is from the path: the tuned one looks 5 m ahead, the gentle one 15 m.
-headline = {'2. Now the shoulder is gravel, and two drivers will drive it.', ...
-	sprintf(['Gravel \\mu %.2f (paved %.2f). Both drivers were tuned on a paved shoulder and are never retuned: ' ...
-	'the tuned one steers by a point %.0f m ahead, the gentle one by a point %.0f m ahead.'], gravelFriction, highFriction, zone.LookAhead(1), zone.LookAhead(2))};
-state = fcn_INTERNAL_stateForStep(2, zone, headline, 'Showing: the two drivers just before the first corner, with the point each steers by (gravel shoulder)');
-fcn_INTERNAL_render(figWorkZone, zone, state);
-fcn_INTERNAL_tell(headline, demoPauseSeconds);
-
-%% 3. The standard taper, driven: both drivers, paved and gravel shoulders
-[referencePath, pathInfo] = fcn_VD_fillStandardReferencePath('workZoneShift', TaperLength=zone.Tapers(mutcd), FigNum=-1);
-for ith_driver = 1:2
-	zone.Sweep{mutcd, ith_driver, 1} = fcn_INTERNAL_simulate(zone, referencePath, pathInfo, roadPaved, ith_driver, [], vehicleParameters, speedController);
-	zone.Sweep{mutcd, ith_driver, 2} = fcn_INTERNAL_simulate(zone, referencePath, pathInfo, roadGravel, ith_driver, [], vehicleParameters, speedController);
-end
-e = @(taper, driver, road) zone.Sweep{taper, driver, road}.PeakError;
-headline = {fcn_INTERNAL_pick(max(e(mutcd,1,2), e(mutcd,2,2)) < m/2, '3. On the standard taper, both drivers stay close to their path on gravel.', ...
-	'3. On the standard taper, gravel already pushes the drivers toward the lane edge.'), ...
-	sprintf('%.1f m taper, gravel shoulder. Farthest from the path: tuned %.2f m, gentle %.2f m. A tire leaves the lane at %.2f m.', ...
-	zone.Tapers(mutcd), e(mutcd,1,2), e(mutcd,2,2), m)};
-showing = sprintf('Showing: tuned (red) and gentle (blue)  |  %.1f m tapers  |  gravel shoulder', zone.Tapers(mutcd));
-fcn_INTERNAL_playCamera(figWorkZone, zone, mutcd, [60 460], headline, [showing '  |  true scale, camera following'], playbackSpeed, demoPauseSeconds);
-state = fcn_INTERNAL_stateForStep(3, zone, headline, [showing '  |  charts: along the road, lined up with the map']);
-fcn_INTERNAL_render(figWorkZone, zone, state);
-fcn_INTERNAL_tell(headline, demoPauseSeconds);
-
-%% 4. Shorter tapers: the tuned driver, paved vs gravel shoulder
-% Each shorter taper is a new layout; both drivers are run on both
-% shoulders (the gentle driver's runs are shown in step 5).
-for ith_taper = 2:numTapers
+% Steps 3 and 4: every taper, both drivers, paved and gravel shoulders
+for ith_taper = 1:numTapers
 	[referencePath, pathInfo] = fcn_VD_fillStandardReferencePath('workZoneShift', TaperLength=zone.Tapers(ith_taper), FigNum=-1);
 	for ith_driver = 1:2
 		zone.Sweep{ith_taper, ith_driver, 1} = fcn_INTERNAL_simulate(zone, referencePath, pathInfo, roadPaved, ith_driver, [], vehicleParameters, speedController);
 		zone.Sweep{ith_taper, ith_driver, 2} = fcn_INTERNAL_simulate(zone, referencePath, pathInfo, roadGravel, ith_driver, [], vehicleParameters, speedController);
+		runCount = fcn_INTERNAL_count(runCount, 2, numRunsTotal, runTimer);
 	end
-	frameHeadline = {'4. Shorter tapers ...', sprintf('Simulating taper %d of %d: %.1f m, both shoulders.', ith_taper, numTapers, zone.Tapers(ith_taper))};
-	state = fcn_INTERNAL_stateForStep(4, zone, frameHeadline, ...
-		sprintf('Showing: tuned driver only  |  %.1f m tapers (earlier ones faded)  |  gravel shoulder  |  charts: by taper length, paved vs gravel shoulder', zone.Tapers(ith_taper)));
-	state.Taper = zone.Tapers(ith_taper); state.TraceTaper = ith_taper;
-	state.FadedTapers = 1:ith_taper-1; state.ChartTapers = 1:ith_taper;
-	fcn_INTERNAL_render(figWorkZone, zone, state);
 end
-% (Made again now: a function handle keeps the runs as they were when it was made)
-e = @(taper, driver, road) zone.Sweep{taper, driver, road}.PeakError;
-peakUse = @(taper, driver, road) zone.Sweep{taper, driver, road}.PeakUtilization;
-headline = {fcn_INTERNAL_pick(e(shortest,1,2) > m && e(shortest,1,1) < m, '4. On shorter tapers, gravel pushes the tuned driver out of its lane.', ...
-	'4. On shorter tapers, gravel pushes the tuned driver farther from its path.'), ...
-	sprintf(['Tuned driver, %.1f m taper: %.2f m from its path with a paved shoulder, %.2f m with gravel, ' ...
-	'where it needs more grip than there is (friction use %.2f).'], zone.Tapers(shortest), e(shortest,1,1), e(shortest,1,2), peakUse(shortest,1,2))};
-state = fcn_INTERNAL_stateForStep(4, zone, headline, ...
-	sprintf('Showing: tuned driver only  |  %.1f m tapers (earlier ones faded)  |  gravel shoulder  |  charts: by taper length, paved vs gravel shoulder', zone.Tapers(shortest)));
-fcn_INTERNAL_render(figWorkZone, zone, state);
-fcn_INTERNAL_tell(headline, demoPauseSeconds);
 
-%% 5. The worst case: tuned vs gentle on gravel; the shortest taper from here on
-headline = {fcn_INTERNAL_pick(e(shortest,2,2) < m && e(shortest,1,2) > m, '5. On the same gravel, the gentle driver stays in its lane.', ...
-	'5. On the same gravel, the gentle driver stays closer to its path.'), ...
-	sprintf(['%.1f m taper, gravel shoulder (circled): tuned %.2f m, gentle %.2f m from its path. The gentle driver looks farther ahead and turns earlier. ' ...
-	'The next steps all use this taper.'], zone.Tapers(shortest), e(shortest,1,2), e(shortest,2,2))};
-state = fcn_INTERNAL_stateForStep(5, zone, headline, sprintf('Showing: tuned (red) and gentle (blue)  |  %.1f m tapers  |  gravel shoulder  |  charts: by taper length', zone.Tapers(shortest)));
-fcn_INTERNAL_render(figWorkZone, zone, state);
-fcn_INTERNAL_tell(headline, demoPauseSeconds);
-
-%% 6. The worst case, driven
-% The tuned car's worst moment: where it is farthest from its path
+% Steps 7 and 8: one gravel patch moved along a paved road, on the
+% shortest taper. Each place of the patch is a new run.
 [shortPath, shortInfo] = fcn_VD_fillStandardReferencePath('workZoneShift', TaperLength=zone.Tapers(shortest), FigNum=-1);
-tunedWorst = zone.Sweep{shortest, 1, 2};
-[~, zone.TunedPeakRow] = max(abs(tunedWorst.Error));
-cornerNames = {'start of the first taper', 'end of the first taper', 'start of the second taper', 'end of the second taper'};
-passedCorner = max(1, find(shortInfo.Corners(:,1) <= tunedWorst.X(zone.TunedPeakRow), 1, 'last'));
-sideOfWorst = fcn_INTERNAL_pick(tunedWorst.Error(zone.TunedPeakRow) < 0, 'toward the shoulder edge', 'toward the cones');
-headline = {fcn_INTERNAL_pick(e(shortest,1,2) > m, ...
-	fcn_INTERNAL_pick(tunedWorst.Error(zone.TunedPeakRow) < 0, '6. Driven: the tuned car runs off the edge of the shoulder; the gentle car stays on it.', ...
-	'6. Driven: the tuned car swings out of its lane toward the cones; the gentle car stays in.'), ...
-	'6. Driven: the tuned car swings wide; the gentle car stays closer.'), ...
-	sprintf(['Just past the %s the tuned car reaches its grip limit and swings %.2f m wide of its path %s (circled); ' ...
-	'the gentle car stays within %.2f m and below its limit.'], cornerNames{passedCorner}, e(shortest,1,2), sideOfWorst, e(shortest,2,2))};
-showing = sprintf('Showing: tuned (red) and gentle (blue)  |  %.1f m tapers  |  gravel shoulder', zone.Tapers(shortest));
-fcn_INTERNAL_playCamera(figWorkZone, zone, shortest, [60 400], headline, [showing '  |  true scale, camera following'], playbackSpeed, demoPauseSeconds);
-state = fcn_INTERNAL_stateForStep(6, zone, headline, [showing '  |  charts: along the road, lined up with the map']);
-fcn_INTERNAL_render(figWorkZone, zone, state);
-fcn_INTERNAL_tell(headline, demoPauseSeconds);
-
-%% 7. Where the gravel is: one patch moved along the road, tuned driver
-% The shoulder is paved again; only one 20 m patch of gravel lies across
-% the road. Each place of the patch is a new run. With no patch, the run is
-% step 4's paved run on this taper.
 for ith_driver = 1:2
 	for ith_patch = 1:numel(patchStarts)
 		% Stations along the road are X + 50 (the road starts at X = -50)
 		roadPatch = fcn_VD_fillStandardRoadSurface('icePatch', HighFriction=highFriction, LowFriction=gravelFriction, ...
 			PatchStart=patchStarts(ith_patch) + 50, PatchLength=patchLength, LaneWidth=laneWidth, ReferencePath=roadReference);
 		zone.PatchRuns{ith_driver}{ith_patch} = fcn_INTERNAL_simulate(zone, shortPath, shortInfo, roadPatch, ith_driver, [], vehicleParameters, speedController);
-		% Show every other run (every tenth with no waiting), and the last
-		frameStride = fcn_INTERNAL_pick(demoPauseSeconds > 0, 2, 10);
-		if mod(ith_patch, frameStride)==1 || ith_patch==numel(patchStarts)
-			stepNumber = 6 + ith_driver;
-			frameHeadline = {sprintf('%d. A gravel patch, %s driver ...', stepNumber, driverNames{ith_driver}), ...
-				sprintf('Run %d of %d: the patch at X %.0f-%.0f m.', ith_patch, numel(patchStarts), patchStarts(ith_patch) + [0 patchLength])};
-			state = fcn_INTERNAL_stateForStep(stepNumber, zone, frameHeadline, ...
-				sprintf('Showing: %s driver only  |  %.1f m tapers  |  paved shoulder, one %.0f m gravel patch at X %.0f-%.0f m (a new run)  |  charts: one dot per run, at the patch''s place', ...
-				driverNames{ith_driver}, zone.Tapers(shortest), patchLength, patchStarts(ith_patch) + [0 patchLength]));
-			state.PatchIndex = ith_patch;
-			state.PatchShownUpTo(ith_driver) = ith_patch;
-			fcn_INTERNAL_render(figWorkZone, zone, state);
-		end
-	end
-	if ith_driver==1
-		% The claim for step 7, from the tuned driver's runs
-		tunedLefts = cellfun(@(run) run.MaxLeft, zone.PatchRuns{1});
-		tunedRights = cellfun(@(run) run.MaxRight, zone.PatchRuns{1});
-		patchErrors = cellfun(@(run) run.PeakError, zone.PatchRuns{1});
-		flagBothSides = any(tunedLefts > m) && any(tunedRights < -m);
-		% Where the cone-side crossings peak: beside the cones, or past the last one?
-		conePeakX = cellfun(@(run) run.MaxLeftX, zone.PatchRuns{1}(tunedLefts > m));
-		flagPastLastCone = ~isempty(conePeakX) && all(conePeakX > max(shortInfo.Cones(:,1)));
-		headline = {fcn_INTERNAL_pick(flagBothSides, '7. One short gravel patch at the end of a taper pushes the tuned driver over the lane line on both sides.', ...
-			fcn_INTERNAL_pick(any(patchErrors > m), '7. One short gravel patch is enough to push the tuned driver out of its lane.', ...
-			'7. One short gravel patch moves the tuned driver, but it stays in its lane.')), ...
-			sprintf(['Paved shoulder, %.1f m taper, one %.0f m gravel patch moved %.0f m at a time, each place a new run. With no patch: %.2f m. ' ...
-			'With it: up to %.2f m toward the shoulder and %.2f m toward the cones%s.'], zone.Tapers(shortest), patchLength, patchStarts(2) - patchStarts(1), ...
-			e(shortest,1,1), -min(tunedRights), max(tunedLefts), fcn_INTERNAL_pick(flagPastLastCone, ' (just past the last cone, into the open lane)', ''))};
-		state = fcn_INTERNAL_stateForStep(7, zone, headline, '');
-		state.Showing = sprintf('Showing: tuned driver only  |  %.1f m tapers  |  paved shoulder, one %.0f m gravel patch (worst place)  |  charts: one dot per run, at the patch''s place', ...
-			zone.Tapers(shortest), patchLength);
-		fcn_INTERNAL_render(figWorkZone, zone, state);
-		fcn_INTERNAL_tell(headline, demoPauseSeconds);
+		runCount = fcn_INTERNAL_count(runCount, 1, numRunsTotal, runTimer);
 	end
 end
 
-%% 8. The gentle driver over the same patch
-gentlePatchErrors = cellfun(@(run) run.PeakError, zone.PatchRuns{2});
-gentlePatchUses = cellfun(@(run) run.PeakUtilization, zone.PatchRuns{2});
-headline = {fcn_INTERNAL_pick(max(gentlePatchErrors) < m, '8. The gentle driver crosses the same patch and stays in its lane.', ...
-	'8. The gentle driver also leaves its lane on the patch.'), ...
-	sprintf(['Gentle driver, same taper and patch: %.2f m from its path with no patch, at most %.2f m with it. ' ...
-	'The patch takes grip it had to spare (friction use %.2f \\rightarrow up to %.2f).'], e(shortest,2,1), max(gentlePatchErrors), ...
-	peakUse(shortest,2,1), max(gentlePatchUses))};
-state = fcn_INTERNAL_stateForStep(8, zone, headline, sprintf(['Showing: gentle driver only  |  %.1f m tapers  |  paved shoulder, one %.0f m gravel patch ' ...
-	'(worst place for it)  |  charts: one dot per run, at the patch''s place'], zone.Tapers(shortest), patchLength));
-fcn_INTERNAL_render(figWorkZone, zone, state);
-fcn_INTERNAL_tell(headline, demoPauseSeconds);
-
-%% 9. Softer tires: gravel also lowers the cornering stiffness
-% So far gravel lowered only the grip (the peak force). Real tires on gravel
-% are also softer: here their cornering stiffness drops in proportion to the
-% friction under them (dt7dof option StiffnessReferenceFriction: the
-% stiffness is as measured at mu 0.75, scaled by mu/0.75).
+% Step 9: softer tires. So far gravel lowered only the grip (the peak
+% force). Real tires on gravel are also softer: here their cornering
+% stiffness drops in proportion to the friction under them (dt7dof option
+% StiffnessReferenceFriction: the stiffness is as measured at mu 0.75,
+% scaled by mu/0.75).
 for ith_taper = 1:numTapers
 	[referencePath, pathInfo] = fcn_VD_fillStandardReferencePath('workZoneShift', TaperLength=zone.Tapers(ith_taper), FigNum=-1);
 	for ith_driver = 1:2
 		zone.SweepSoft{ith_taper, ith_driver} = fcn_INTERNAL_simulate(zone, referencePath, pathInfo, roadGravel, ith_driver, highFriction, vehicleParameters, speedController);
+		runCount = fcn_INTERNAL_count(runCount, 1, numRunsTotal, runTimer);
 	end
 end
+fprintf(1, 'All %d runs done in %.0f s.\n', numRunsTotal, toc(runTimer));
+
+%% The work, part 3: each step's claim, from the runs
+% The claims are computed, so changing a setting can never leave a false
+% claim on the figure. Each headline is {the claim; its details}.
+mu = char(956); arrow = char(8594);   % the Greek mu and a right arrow, for the narration
+e = @(taper, driver, road) zone.Sweep{taper, driver, road}.PeakError;
+peakUse = @(taper, driver, road) zone.Sweep{taper, driver, road}.PeakUtilization;
+
+headline1 = {'1. Cones shift the right lane onto the shoulder.', ...
+	sprintf('%.0f mph. The cones move the lane %.2f m over an %.1f m taper, the MUTCD minimum; one cone every 20 ft.', ...
+	workZoneSpeed/0.44704, laneWidth, zone.Tapers(mutcd))};
+headline2 = {'2. Now the shoulder is gravel, and two drivers will drive it.', ...
+	sprintf(['Gravel %s %.2f (paved %.2f). Both drivers were tuned on a paved shoulder and are never retuned: ' ...
+	'the tuned one steers by a point %.0f m ahead, the gentle one by a point %.0f m ahead.'], mu, gravelFriction, highFriction, zone.LookAhead(1), zone.LookAhead(2))};
+headline3 = {fcn_INTERNAL_pick(max(e(mutcd,1,2), e(mutcd,2,2)) < m/2, '3. On the standard taper, both drivers stay close to their path on gravel.', ...
+	'3. On the standard taper, gravel already pushes the drivers toward the lane edge.'), ...
+	sprintf('%.1f m taper, gravel shoulder. Farthest from the path: tuned %.2f m, gentle %.2f m. A tire leaves the lane at %.2f m.', ...
+	zone.Tapers(mutcd), e(mutcd,1,2), e(mutcd,2,2), m)};
+headline4 = {fcn_INTERNAL_pick(e(shortest,1,2) > m && e(shortest,1,1) < m, '4. On shorter tapers, gravel pushes the tuned driver out of its lane.', ...
+	'4. On shorter tapers, gravel pushes the tuned driver farther from its path.'), ...
+	sprintf(['Tuned driver, %.1f m taper: %.2f m from its path with a paved shoulder, %.2f m with gravel, ' ...
+	'where it needs more grip than there is (friction use %.2f).'], zone.Tapers(shortest), e(shortest,1,1), e(shortest,1,2), peakUse(shortest,1,2))};
+headline5 = {fcn_INTERNAL_pick(e(shortest,2,2) < m && e(shortest,1,2) > m, '5. On the same gravel, the gentle driver stays in its lane.', ...
+	'5. On the same gravel, the gentle driver stays closer to its path.'), ...
+	sprintf(['%.1f m taper, gravel shoulder (circled): tuned %.2f m, gentle %.2f m from its path. The gentle driver looks farther ahead and turns earlier. ' ...
+	'The next steps all use this taper.'], zone.Tapers(shortest), e(shortest,1,2), e(shortest,2,2))};
+
+% Step 6: the tuned car's worst moment, where it is farthest from its path
+tunedWorst = zone.Sweep{shortest, 1, 2};
+[~, zone.TunedPeakRow] = max(abs(tunedWorst.Error));
+cornerNames = {'start of the first taper', 'end of the first taper', 'start of the second taper', 'end of the second taper'};
+passedCorner = max(1, find(shortInfo.Corners(:,1) <= tunedWorst.X(zone.TunedPeakRow), 1, 'last'));
+sideOfWorst = fcn_INTERNAL_pick(tunedWorst.Error(zone.TunedPeakRow) < 0, 'toward the shoulder edge', 'toward the cones');
+headline6 = {fcn_INTERNAL_pick(e(shortest,1,2) > m, ...
+	fcn_INTERNAL_pick(tunedWorst.Error(zone.TunedPeakRow) < 0, '6. Driven: the tuned car runs off the edge of the shoulder; the gentle car stays on it.', ...
+	'6. Driven: the tuned car swings out of its lane toward the cones; the gentle car stays in.'), ...
+	'6. Driven: the tuned car swings wide; the gentle car stays closer.'), ...
+	sprintf(['Just past the %s the tuned car reaches its grip limit and swings %.2f m wide of its path %s (circled); ' ...
+	'the gentle car stays within %.2f m and below its limit.'], cornerNames{passedCorner}, e(shortest,1,2), sideOfWorst, e(shortest,2,2))};
+
+% Step 7, from the tuned driver's patch runs
+tunedLefts = cellfun(@(run) run.MaxLeft, zone.PatchRuns{1});
+tunedRights = cellfun(@(run) run.MaxRight, zone.PatchRuns{1});
+patchErrors = cellfun(@(run) run.PeakError, zone.PatchRuns{1});
+flagBothSides = any(tunedLefts > m) && any(tunedRights < -m);
+% Where the cone-side crossings peak: beside the cones, or past the last one?
+conePeakX = cellfun(@(run) run.MaxLeftX, zone.PatchRuns{1}(tunedLefts > m));
+flagPastLastCone = ~isempty(conePeakX) && all(conePeakX > max(shortInfo.Cones(:,1)));
+headline7 = {fcn_INTERNAL_pick(flagBothSides, '7. One short gravel patch at the end of a taper pushes the tuned driver over the lane line on both sides.', ...
+	fcn_INTERNAL_pick(any(patchErrors > m), '7. One short gravel patch is enough to push the tuned driver out of its lane.', ...
+	'7. One short gravel patch moves the tuned driver, but it stays in its lane.')), ...
+	sprintf(['Paved shoulder, %.1f m taper, one %.0f m gravel patch moved %.0f m at a time, each place a new run. With no patch: %.2f m. ' ...
+	'With it: up to %.2f m toward the shoulder and %.2f m toward the cones%s.'], zone.Tapers(shortest), patchLength, patchStarts(2) - patchStarts(1), ...
+	e(shortest,1,1), -min(tunedRights), max(tunedLefts), fcn_INTERNAL_pick(flagPastLastCone, ' (just past the last cone, into the open lane)', ''))};
+
+% Step 8, the gentle driver over the same patch
+gentlePatchErrors = cellfun(@(run) run.PeakError, zone.PatchRuns{2});
+gentlePatchUses = cellfun(@(run) run.PeakUtilization, zone.PatchRuns{2});
+headline8 = {fcn_INTERNAL_pick(max(gentlePatchErrors) < m, '8. The gentle driver crosses the same patch and stays in its lane.', ...
+	'8. The gentle driver also leaves its lane on the patch.'), ...
+	sprintf(['Gentle driver, same taper and patch: %.2f m from its path with no patch, at most %.2f m with it. ' ...
+	'The patch takes grip it had to spare (friction use %.2f %s up to %.2f).'], e(shortest,2,1), max(gentlePatchErrors), ...
+	peakUse(shortest,2,1), arrow, max(gentlePatchUses))};
+
+% Step 9, softer tires
 softRun = zone.SweepSoft{shortest, 2};
-headline = {fcn_INTERNAL_pick(softRun.PeakError > m, ...
+headline9 = {fcn_INTERNAL_pick(softRun.PeakError > m, ...
 	sprintf('9. If gravel also softens the tires, even the gentle driver leaves its lane %s on the shortest taper.', ...
 	fcn_INTERNAL_pick(softRun.MaxLeft >= -softRun.MaxRight, 'toward the cones', 'toward the shoulder')), ...
 	'9. If gravel also softens the tires, the gentle driver drifts farther from its path.'), ...
-	sprintf(['Gravel lowers the grip; here it also lowers the tires'' cornering stiffness (x %.2f, as \\mu %.2f/%.2f). ' ...
-	'Gentle driver, %.1f m taper: %.2f m \\rightarrow %.2f m from its path.'], gravelFriction/highFriction, gravelFriction, highFriction, ...
-	zone.Tapers(shortest), e(shortest,2,2), softRun.PeakError)};
-state = fcn_INTERNAL_stateForStep(9, zone, headline, sprintf(['Showing: gentle driver only  |  %.1f m tapers  |  gravel shoulder: grip-only tires (blue), ' ...
-	'softer tires (purple)  |  charts: along the road'], zone.Tapers(shortest)));
-fcn_INTERNAL_render(figWorkZone, zone, state);
-fcn_INTERNAL_tell(headline, demoPauseSeconds);
+	sprintf(['Gravel lowers the grip; here it also lowers the tires'' cornering stiffness (x %.2f, as %s %.2f/%.2f). ' ...
+	'Gentle driver, %.1f m taper: %.2f m %s %.2f m from its path.'], gravelFriction/highFriction, mu, gravelFriction, highFriction, ...
+	zone.Tapers(shortest), e(shortest,2,2), arrow, softRun.PeakError)};
 
-%% 10. What it means (the figure that stays)
-% The shortest taper at and above which every case simulated stays in its lane
+% Step 10, what it means: the shortest taper at and above which every case
+% simulated stays in its lane
 everyCase = zeros(numTapers, 1);
 for ith_taper = 1:numTapers
 	everyCase(ith_taper) = max([e(ith_taper,1,1) e(ith_taper,1,2) e(ith_taper,2,1) e(ith_taper,2,2) ...
@@ -313,19 +302,102 @@ zone.SafeIndex = fcn_INTERNAL_pick(isempty(firstDeparture), numTapers, max(1, fi
 % Does any taper case cross the cone-side line?
 allSweeps = [reshape(zone.Sweep, [], 1); reshape(zone.SweepSoft, [], 1)];
 flagConeSide = any(cellfun(@(run) run.MaxLeft, allSweeps) > m);
-headline = {fcn_INTERNAL_pick(zone.SafeIndex < numTapers, ...
+headline10 = {fcn_INTERNAL_pick(zone.SafeIndex < numTapers, ...
 	fcn_INTERNAL_pick(~flagConeSide, '10. On standard tapers both drivers handle gravel; very short tapers push them out toward the shoulder edge, never toward the cones.', ...
 	'10. On standard tapers both drivers handle gravel; only very short tapers push them out of their lane.'), ...
 	'10. On every taper simulated, both drivers handle gravel.'), ...
 	sprintf(['Every case simulated stays in its lane at %.0f m and longer (MUTCD: %.1f m; shaded: shorter). At %.1f m: tuned %.2f m, ' ...
 	'gentle %.2f m, gentle with softer tires %.2f m from its path. Which tire model is closer to real gravel needs tire data.'], ...
 	zone.Tapers(zone.SafeIndex), zone.Tapers(mutcd), zone.Tapers(shortest), e(shortest,1,2), e(shortest,2,2), softRun.PeakError)};
-state = fcn_INTERNAL_stateForStep(10, zone, headline, sprintf(['Showing: tuned on gravel (red), gentle on gravel with softer tires (purple)  |  ' ...
-	'%.1f m tapers  |  charts: by taper length'], zone.Tapers(shortest)));
-fcn_INTERNAL_render(figWorkZone, zone, state);
-fcn_INTERNAL_tell(headline, 0);
+headline = headline10;   % the last step's claim, kept in the workspace as before
 
-%% 11. Make it yours
+%% The work, part 4: what each panel draws
+% Each still panel draws one "state" (fcn_INTERNAL_stateForStep): its
+% layout, the lines it compares (bold), and lines from earlier steps that
+% still help (faint grey).
+showing = @(text) ['Showing: ' text];
+state1 = fcn_INTERNAL_stateForStep(1, zone, headline1, showing('the road and its cones (no cars yet)'));
+state2 = fcn_INTERNAL_stateForStep(2, zone, headline2, showing('the two drivers just before the first corner, with the point each steers by (gravel shoulder)'));
+state3 = fcn_INTERNAL_stateForStep(3, zone, headline3, showing(sprintf('tuned (red) and gentle (blue)  |  %.1f m tapers  |  gravel shoulder  |  charts: along the road', zone.Tapers(mutcd))));
+% Step 4 steps through the shorter tapers, one at a time; its last step is
+% the shortest taper with every earlier one faded
+states4 = cell(numTapers-1, 1);
+for ith_taper = 2:numTapers
+	thisState = fcn_INTERNAL_stateForStep(4, zone, headline4, ...
+		showing(sprintf('tuned driver only  |  %.1f m tapers (earlier ones faded)  |  gravel shoulder  |  charts: by taper length, paved vs gravel shoulder', zone.Tapers(ith_taper))));
+	thisState.Taper = zone.Tapers(ith_taper); thisState.TraceTaper = ith_taper;
+	thisState.FadedTapers = 1:ith_taper-1; thisState.ChartTapers = 1:ith_taper;
+	states4{ith_taper-1} = thisState;
+end
+state5 = fcn_INTERNAL_stateForStep(5, zone, headline5, showing(sprintf('tuned (red) and gentle (blue)  |  %.1f m tapers  |  gravel shoulder  |  charts: by taper length', zone.Tapers(shortest))));
+state6 = fcn_INTERNAL_stateForStep(6, zone, headline6, showing(sprintf('tuned (red) and gentle (blue)  |  %.1f m tapers  |  gravel shoulder  |  charts: along the road', zone.Tapers(shortest))));
+% Steps 7 and 8 step through the patch's places (every other one), then
+% end on the place that pushed that driver farthest
+patchPlacesShown = unique([1:2:numel(patchStarts) numel(patchStarts)]);
+states7 = cell(numel(patchPlacesShown)+1, 1);
+states8 = cell(numel(patchPlacesShown)+1, 1);
+for ith_shown = 1:numel(patchPlacesShown)
+	ith_patch = patchPlacesShown(ith_shown);
+	patchText = sprintf('%.1f m tapers  |  paved shoulder, one %.0f m gravel patch at X %.0f-%.0f m (a new run)  |  charts: one dot per run, at the patch''s place', ...
+		zone.Tapers(shortest), patchLength, patchStarts(ith_patch) + [0 patchLength]);
+	thisState = fcn_INTERNAL_stateForStep(7, zone, headline7, showing(['tuned driver only  |  ' patchText]));
+	thisState.PatchIndex = ith_patch; thisState.PatchShownUpTo = [ith_patch 0];
+	states7{ith_shown} = thisState;
+	thisState = fcn_INTERNAL_stateForStep(8, zone, headline8, showing(['gentle driver only  |  ' patchText]));
+	thisState.PatchIndex = ith_patch; thisState.PatchShownUpTo(2) = ith_patch;
+	states8{ith_shown} = thisState;
+end
+states7{end} = fcn_INTERNAL_stateForStep(7, zone, headline7, showing(sprintf(['tuned driver only  |  %.1f m tapers  |  paved shoulder, one %.0f m gravel patch ' ...
+	'(worst place)  |  charts: one dot per run, at the patch''s place'], zone.Tapers(shortest), patchLength)));
+states8{end} = fcn_INTERNAL_stateForStep(8, zone, headline8, showing(sprintf(['gentle driver only  |  %.1f m tapers  |  paved shoulder, one %.0f m gravel patch ' ...
+	'(worst place for it)  |  charts: one dot per run, at the patch''s place'], zone.Tapers(shortest), patchLength)));
+state9 = fcn_INTERNAL_stateForStep(9, zone, headline9, showing(sprintf(['gentle driver only  |  %.1f m tapers  |  gravel shoulder: grip-only tires (blue), ' ...
+	'softer tires (purple)  |  charts: along the road'], zone.Tapers(shortest))));
+state10 = fcn_INTERNAL_stateForStep(10, zone, headline10, showing(sprintf(['tuned on gravel (red), gentle on gravel with softer tires (purple)  |  ' ...
+	'%.1f m tapers  |  charts: by taper length'], zone.Tapers(shortest))));
+
+% The two drives (steps 3 and 6): frames every 0.25 s of driving, with
+% marks where the cars pass the taper corners, and (step 6) at the tuned
+% car's worst moment
+drive3 = fcn_INTERNAL_driveFrames(zone, mutcd, [60 460], []);
+drive6 = fcn_INTERNAL_driveFrames(zone, shortest, [60 400], tunedWorst.X(zone.TunedPeakRow));
+realTimeFactor = 0.25/secondsPerFrame;
+
+%% The panels: one per step of the story
+% Each panel's drawing function draws its scene from scratch, so any
+% panel can be shown again.
+drawState = @(thisState) @(demoAxes, stepIndex) fcn_INTERNAL_render(demoAxes, zone, thisState);
+drawStates = @(theseStates) @(demoAxes, stepIndex) fcn_INTERNAL_render(demoAxes, zone, theseStates{stepIndex});
+drawDrive = @(drive, text) @(demoAxes, stepIndex) fcn_INTERNAL_drawDriveFrame(demoAxes, zone, drive, stepIndex, text);
+closingLine = ['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.'];
+panels = [ ...
+	fcn_INTERNAL_makePanel({['Goal: ' zone.Goal]; [headline1{1} ' ' headline1{2}]}, ...
+	1, secondsPerStep, drawState(state1)); ...
+	fcn_INTERNAL_makePanel(headline2', 1, secondsPerStep, drawState(state2)); ...
+	fcn_INTERNAL_makePanel([headline3(1); {sprintf(['Driven at true scale, a camera following, %.1fx real time. Blue ticks on the bar: ' ...
+	'the taper corners. The charts come in the next panel.'], realTimeFactor)}], ...
+	drive3.NumFrames, secondsPerFrame, drawDrive(drive3, sprintf('tuned (red) and gentle (blue)  |  %.1f m tapers  |  gravel shoulder  |  true scale, camera following', zone.Tapers(mutcd))), ...
+	drive3.Marks); ...
+	fcn_INTERNAL_makePanel(headline3', 1, secondsPerStep, drawState(state3)); ...
+	fcn_INTERNAL_makePanel(headline4', numTapers-1, secondsPerSweepStep*[ones(1,numTapers-2) secondsPerStep/secondsPerSweepStep], drawStates(states4)); ...
+	fcn_INTERNAL_makePanel(headline5', 1, secondsPerStep, drawState(state5)); ...
+	fcn_INTERNAL_makePanel([headline6(1); {sprintf(['Driven at true scale, a camera following, %.1fx real time. Blue ticks on the bar: ' ...
+	'the taper corners and (last) the tuned car''s worst moment. The charts come in the next panel.'], realTimeFactor)}], ...
+	drive6.NumFrames, secondsPerFrame, drawDrive(drive6, sprintf('tuned (red) and gentle (blue)  |  %.1f m tapers  |  gravel shoulder  |  true scale, camera following', zone.Tapers(shortest))), ...
+	drive6.Marks); ...
+	fcn_INTERNAL_makePanel(headline6', 1, secondsPerStep, drawState(state6)); ...
+	fcn_INTERNAL_makePanel(headline7', numel(states7), secondsPerSweepStep*[ones(1,numel(states7)-1) secondsPerStep/secondsPerSweepStep], drawStates(states7)); ...
+	fcn_INTERNAL_makePanel(headline8', numel(states8), secondsPerSweepStep*[ones(1,numel(states8)-1) secondsPerStep/secondsPerSweepStep], drawStates(states8)); ...
+	fcn_INTERNAL_makePanel(headline9', 1, secondsPerStep, drawState(state9)); ...
+	fcn_INTERNAL_makePanel(headline10', 1, secondsPerStep, drawState(state10)); ...
+	fcn_INTERNAL_makePanel({['Summary: ' headline10{1}(5:end)]; ...
+	'Notice: a driver tuned on pavement is fine on gravel until the road asks for more grip than gravel has; then the driver that kept a margin (the gentle one) copes.'; ...
+	closingLine}, 1, secondsPerStep, drawState(state10))];
+
+%% Play the panels
+fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_workZoneGravel', StartPanel=startPanel);
+
+%% Make it yours
 % * Change the EDIT HERE values: the speed, the tapers, the frictions, the
 %   two drivers' look-ahead times and gains, the patch's length and places.
 % * Draw the work zone on its own:
@@ -336,6 +408,7 @@ fcn_INTERNAL_tell(headline, 0);
 %   Utilization (friction use) and their peaks.
 % * Try a third driver between the two: look-ahead 0.5 s, gain 0.1.
 % * Try 55 mph: the MUTCD taper gets longer (WorkZoneSpeed=55*0.44704).
+
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -348,6 +421,30 @@ fcn_INTERNAL_tell(headline, 0);
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_makePanel
+function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction, markSteps)
+% One panel, with the fields fcn_VD_demoPanels reads; markSteps (optional)
+% are the steps worth jumping to, shown as blue ticks on the progress bar
+panel.Lines = lines;
+panel.Nsteps = numSteps;
+panel.Seconds = secondsPerStep;
+panel.DrawFcn = drawFunction;
+if nargin < 5
+	markSteps = [];
+end
+panel.Marks = markSteps;
+end % Ends fcn_INTERNAL_makePanel
+
+%% fcn_INTERNAL_count
+function runCount = fcn_INTERNAL_count(runCount, numNew, numRunsTotal, runTimer)
+% Counts runs done, and prints the count every 20 runs
+runsBefore = runCount;
+runCount = runCount + numNew;
+if floor(runCount/20) > floor(runsBefore/20)
+	fprintf(1, '   %d of %d runs (%.0f s)\n', runCount, numRunsTotal, toc(runTimer));
+end
+end % Ends fcn_INTERNAL_count
 
 %% fcn_INTERNAL_simulate
 function run = fcn_INTERNAL_simulate(zone, referencePath, pathInfo, roadSurface, driver, stiffnessReference, vehicleParameters, speedController)
@@ -378,17 +475,6 @@ keep = 1:5:numPoints;
 run.X = vehicle.X(keep); run.Y = vehicle.Y(keep); run.Yaw = vehicle.Phi(keep); run.T = timeHistory(keep);
 run.Error = cgErrors(keep); run.Utilization = utilization(keep);
 end % Ends fcn_INTERNAL_simulate
-
-%% fcn_INTERNAL_tell
-function fcn_INTERNAL_tell(headline, pauseSeconds)
-% Prints the step's claim and its details, then waits so it can be read
-% (The figure's TeX symbols in plain words for the Command Window)
-details = strrep(strrep(strrep(headline{2}, '\mu', 'mu'), '\rightarrow', '->'), '\pm', '+/-');
-fprintf(1, '%s\n   %s\n', headline{1}, details);
-if pauseSeconds > 0
-	pause(pauseSeconds);
-end
-end % Ends fcn_INTERNAL_tell
 
 %% fcn_INTERNAL_stateForStep
 function state = fcn_INTERNAL_stateForStep(step, zone, headline, showingText)
@@ -467,18 +553,18 @@ end
 end % Ends fcn_INTERNAL_lineRun
 
 %% fcn_INTERNAL_render
-function fcn_INTERNAL_render(fh, zone, state)
-% Redraws the whole figure for one state: the headline on top, then the
-% road map, the error and the friction use, stacked with the same left
-% edge and width, so the charts' X lines up with the map's
-clf(fh);
-positions = {[0.06 0.585 0.72 0.275], [0.06 0.325 0.72 0.19], [0.06 0.065 0.72 0.19]};
-roadAxes = axes(fh, 'Position', positions{1});
+function stepLines = fcn_INTERNAL_render(demoAxes, zone, state)
+% Draws one state into the navigator's plot area: the road map, and under
+% it (except in the 'road' layout) how far each car is from its path and
+% how much of its grip it uses, stacked with the same left edge and width,
+% so the charts' X lines up with the map's. They are tiles (axes tagged
+% 'demoPanels_tile', which the navigator deletes before the next step);
+% each legend sits to the right of its tile.
+stepLines = {};
+[roadAxes, errorAxes, useAxes, positions] = fcn_INTERNAL_makeTiles(demoAxes, ~strcmp(state.Layout, 'road'));
 fcn_INTERNAL_drawRoadPanel(roadAxes, zone, state);
-fcn_INTERNAL_placeLegend(roadAxes, positions{1}, 8);
+fcn_INTERNAL_placeLegend(roadAxes, positions{1});
 if ~strcmp(state.Layout, 'road')
-	errorAxes = axes(fh, 'Position', positions{2});
-	useAxes = axes(fh, 'Position', positions{3});
 	switch state.Layout
 		case 'route'
 			fcn_INTERNAL_drawRouteCharts(errorAxes, useAxes, zone, state);
@@ -487,18 +573,56 @@ if ~strcmp(state.Layout, 'road')
 		case 'patch'
 			fcn_INTERNAL_drawPatchCharts(errorAxes, useAxes, zone, state);
 	end
-	fcn_INTERNAL_placeLegend(errorAxes, positions{2}, 8);
-	fcn_INTERNAL_placeLegend(useAxes, positions{3}, 8);
+	% Room is short: the charts' titles go (their y labels say what they
+	% show), and only the lowest chart labels its X axis
+	title(errorAxes, ''); title(useAxes, '');
+	xlabel(errorAxes, ''); set(errorAxes, 'XTickLabel', {});
+	fcn_INTERNAL_placeLegend(errorAxes, positions{2});
+	fcn_INTERNAL_placeLegend(useAxes, positions{3});
 end
-annotation(fh, 'textbox', [0.02 0.89 0.96 0.11], 'String', fcn_INTERNAL_headline(zone.Goal, state.Headline), 'Interpreter', 'tex', ...
-	'EdgeColor', 'none', 'HorizontalAlignment', 'center');
-drawnow;
 end % Ends fcn_INTERNAL_render
 
+%% fcn_INTERNAL_makeTiles
+function [roadAxes, errorAxes, useAxes, positions] = fcn_INTERNAL_makeTiles(demoAxes, flagCharts)
+% The tiles, laid out in pixels between the narration at the top and the
+% navigator's control strip at the bottom (170 pixels), with room at the
+% right for the legends. The navigator's own axes are hidden while tiles
+% are shown.
+demoFigure = ancestor(demoAxes, 'figure');
+set(demoAxes, 'Visible', 'off');
+figurePixels = getpixelposition(demoFigure);
+figureWidth = figurePixels(3); figureHeight = figurePixels(4);
+leftPixels = 70;
+widthPixels = 0.66*figureWidth - leftPixels;
+topPixels = 0.78*figureHeight - 16;           % under the narration, room for the map's title
+bottomPixels = 170 + 2 + 34;                   % above the strip, room for the lowest X labels
+availablePixels = topPixels - bottomPixels;
+if flagCharts
+	chartPixels = 0.23*availablePixels;
+	roadGapPixels = 34;                        % the map's own X labels
+	chartGapPixels = 8;
+	roadPixels = availablePixels - 2*chartPixels - roadGapPixels - chartGapPixels;
+	positionsPixels = {[leftPixels, bottomPixels + 2*chartPixels + chartGapPixels + roadGapPixels, widthPixels, roadPixels], ...
+		[leftPixels, bottomPixels + chartPixels + chartGapPixels, widthPixels, chartPixels], ...
+		[leftPixels, bottomPixels, widthPixels, chartPixels]};
+else
+	positionsPixels = {[leftPixels, bottomPixels + 60, widthPixels, availablePixels - 60]};
+end
+toNormalized = @(p) p./[figureWidth figureHeight figureWidth figureHeight];
+positions = cellfun(toNormalized, positionsPixels, 'UniformOutput', false);
+tiles = gobjects(1,3);
+for ith_tile = 1:numel(positions)
+	tiles(ith_tile) = axes(demoFigure, 'Units', 'normalized', 'Position', positions{ith_tile}, 'Tag', 'demoPanels_tile', 'FontSize', 8);
+	hold(tiles(ith_tile), 'on');
+end
+roadAxes = tiles(1); errorAxes = tiles(2); useAxes = tiles(3);
+end % Ends fcn_INTERNAL_makeTiles
+
 %% fcn_INTERNAL_placeLegend
-function fcn_INTERNAL_placeLegend(thisAxes, position, fontSize)
-% The legend to the right of its axes, top-aligned, without shrinking the axes
-legendHandle = legend(thisAxes, 'FontSize', fontSize);
+function fcn_INTERNAL_placeLegend(thisAxes, position)
+% The legend to the right of its axes, top-aligned, without shrinking the
+% axes, so it never covers the data (W093)
+legendHandle = legend(thisAxes, 'FontSize', 7, 'Location', 'none');
 legendHandle.Units = 'normalized';
 legendSize = legendHandle.Position(3:4);
 legendHandle.Position = [position(1) + position(3) + 0.012, position(2) + position(4) - legendSize(2), legendSize];
@@ -524,7 +648,7 @@ if ~isempty(state.PatchIndex)
 end
 fcn_INTERNAL_drawRoad(roadAxes, zone, state.Surface, patchBox);
 plot(roadAxes, referencePath(:,1), referencePath(:,2), 'k--', 'LineWidth', 1, 'DisplayName', 'path to follow (center of the coned lane)');
-plot(roadAxes, cones(:,1), cones(:,2), 's', 'MarkerSize', 5, 'MarkerFaceColor', [1 0.5 0], 'MarkerEdgeColor', 'k', ...
+plot(roadAxes, cones(:,1), cones(:,2), 's', 'MarkerSize', 4, 'MarkerFaceColor', [1 0.5 0], 'MarkerEdgeColor', 'k', ...
 	'DisplayName', 'cones, every 20 ft');
 for ith_taper = state.FadedTapers
 	for k = 1:numel(state.RoadKeys)
@@ -543,7 +667,7 @@ end
 if ~isempty(state.MarkRow)
 	% The tuned car's worst moment (step 6), circled here and in both charts
 	run = zone.Sweep{state.TraceTaper, 1, 2};
-	plot(roadAxes, run.X(state.MarkRow), run.Y(state.MarkRow), 'ko', 'MarkerSize', 14, 'LineWidth', 2.5, 'DisplayName', 'tuned car''s worst moment');
+	plot(roadAxes, run.X(state.MarkRow), run.Y(state.MarkRow), 'ko', 'MarkerSize', 12, 'LineWidth', 2, 'DisplayName', 'tuned car''s worst moment');
 end
 if ~isempty(state.PatchIndex)
 	d = state.PatchDriver;
@@ -557,13 +681,16 @@ if ~isempty(state.IntroCarsX)
 end
 set(roadAxes, 'XLim', zone.XLimits, 'YLim', zone.YLimits, 'Layer', 'top');
 xlabel(roadAxes, 'X along the road [m]'); ylabel(roadAxes, 'Y [m] (stretched)');
-title(roadAxes, state.Showing, 'FontWeight', 'normal');
+% What the map shows, left-aligned over it (a centered title is wider than
+% the map and runs off the figure's left edge)
+text(roadAxes, 0, 1.01, state.Showing, 'Units', 'normalized', 'HorizontalAlignment', 'left', ...
+	'VerticalAlignment', 'bottom', 'FontSize', 7);
 if state.ShowTextBox
 	% Only the drivers this step shows
 	driverLines = {sprintf('\\color[rgb]{0.85 0.1 0.1}tuned: looks %.1f m ahead, gain %.2f rad/m (the best of 54 settings on the paved shoulder)', zone.LookAhead(1), zone.Gains(1)), ...
 		sprintf('\\color[rgb]{0 0.35 0.8}gentle: looks %.1f m ahead, gain %.3f rad/m', zone.LookAhead(2), zone.Gains(2))};
 	text(roadAxes, 0.005, 0.97, driverLines(state.Drivers), 'Units', 'normalized', 'VerticalAlignment', 'top', ...
-		'FontSize', 8, 'BackgroundColor', [1 1 1]*0.97, 'EdgeColor', [0.6 0.6 0.6], 'Interpreter', 'tex');
+		'FontSize', 7, 'BackgroundColor', [1 1 1]*0.97, 'EdgeColor', [0.6 0.6 0.6], 'Interpreter', 'tex');
 end
 end % Ends fcn_INTERNAL_drawRoadPanel
 
@@ -589,16 +716,14 @@ for k = 1:numel(state.Bold)
 end
 if ~isempty(state.MarkRow)
 	run = zone.Sweep{state.TraceTaper, 1, 2};
-	plot(errorAxes, run.X(state.MarkRow), run.Error(state.MarkRow), 'ko', 'MarkerSize', 14, 'LineWidth', 2.5, 'HandleVisibility', 'off');
+	plot(errorAxes, run.X(state.MarkRow), run.Error(state.MarkRow), 'ko', 'MarkerSize', 12, 'LineWidth', 2, 'HandleVisibility', 'off');
 	[~, useRow] = max(run.Utilization);
-	plot(useAxes, run.X(useRow), run.Utilization(useRow), 'ko', 'MarkerSize', 14, 'LineWidth', 2.5, 'HandleVisibility', 'off');
+	plot(useAxes, run.X(useRow), run.Utilization(useRow), 'ko', 'MarkerSize', 12, 'LineWidth', 2, 'HandleVisibility', 'off');
 end
 fcn_INTERNAL_laneLines(errorAxes, zone, 'right');
-yline(useAxes, 1, 'k--', 'friction limit', 'LabelHorizontalAlignment', 'right', 'HandleVisibility', 'off');
+yline(useAxes, 1, 'k--', 'friction limit', 'LabelHorizontalAlignment', 'right', 'FontSize', 7, 'HandleVisibility', 'off');
 set(errorAxes, 'XLim', zone.XLimits, 'YLim', [-1.5 1.5]); set(useAxes, 'XLim', zone.XLimits, 'YLim', [0 1.2]);
-ylabel(errorAxes, {'From the path [m]', '+ cone side, - shoulder side'}); ylabel(useAxes, 'Friction use  |a| / (\mu g)');
-title(errorAxes, 'How far each car is from its path, along the road (up: toward the cones, as on the map)', 'FontWeight', 'normal');
-title(useAxes, 'How much of the grip it uses, along the road', 'FontWeight', 'normal');
+ylabel(errorAxes, 'From path [m]'); ylabel(useAxes, 'Friction use');
 end % Ends fcn_INTERNAL_drawRouteCharts
 
 %% fcn_INTERNAL_drawTaperCharts
@@ -617,7 +742,7 @@ if state.ShadeShort && zone.SafeIndex < numel(zone.Tapers)
 	for thisAxes = [errorAxes useAxes]
 		fill(thisAxes, [lowX edgeX edgeX lowX], [-2 -2 2 2], [1 0.88 0.88], 'EdgeColor', 'none', 'HandleVisibility', 'off');
 	end
-	text(errorAxes, edgeX + 0.5, 1.42, 'shaded: a driver leaves its lane', 'Color', [0.7 0 0], 'FontSize', 9, ...
+	text(errorAxes, edgeX + 0.5, 1.42, 'shaded: a driver leaves its lane', 'Color', [0.7 0 0], 'FontSize', 7, ...
 		'VerticalAlignment', 'top', 'HorizontalAlignment', 'right');
 end
 taperIndex = state.ChartTapers;
@@ -631,26 +756,24 @@ for k = 1:numel(state.Bold)
 	spec = fcn_INTERNAL_lineSpec(zone, state.Bold{k});
 	runs = arrayfun(@(t) fcn_INTERNAL_lineRun(zone, spec, t), taperIndex, 'UniformOutput', false);
 	plot(errorAxes, zone.Tapers(taperIndex), cellfun(@(run) run.MaxLeft, runs), ['-' spec.Marker], 'Color', spec.Color, 'MarkerFaceColor', spec.Face, ...
-		'MarkerSize', 7, 'LineWidth', 2, 'DisplayName', spec.Label);
+		'MarkerSize', 5, 'LineWidth', 2, 'DisplayName', spec.Label);
 	plot(errorAxes, zone.Tapers(taperIndex), cellfun(@(run) run.MaxRight, runs), ['-' spec.Marker], 'Color', spec.Color, 'MarkerFaceColor', spec.Face, ...
-		'MarkerSize', 7, 'LineWidth', 2, 'HandleVisibility', 'off');
+		'MarkerSize', 5, 'LineWidth', 2, 'HandleVisibility', 'off');
 	plot(useAxes, zone.Tapers(taperIndex), cellfun(@(run) run.PeakUtilization, runs), ['-' spec.Marker], 'Color', spec.Color, 'MarkerFaceColor', spec.Face, ...
-		'MarkerSize', 7, 'LineWidth', 2, 'DisplayName', spec.Label);
+		'MarkerSize', 5, 'LineWidth', 2, 'DisplayName', spec.Label);
 	if ~isempty(state.CircleTaper)
 		run = fcn_INTERNAL_lineRun(zone, spec, state.CircleTaper);
 		% Circle the side it goes farthest
 		worstSigned = fcn_INTERNAL_pick(run.MaxLeft >= -run.MaxRight, run.MaxLeft, run.MaxRight);
-		plot(errorAxes, zone.Tapers(state.CircleTaper), worstSigned, 'ko', 'MarkerSize', 16, 'LineWidth', 2.5, 'HandleVisibility', 'off');
-		plot(useAxes, zone.Tapers(state.CircleTaper), run.PeakUtilization, 'ko', 'MarkerSize', 16, 'LineWidth', 2.5, 'HandleVisibility', 'off');
+		plot(errorAxes, zone.Tapers(state.CircleTaper), worstSigned, 'ko', 'MarkerSize', 13, 'LineWidth', 2, 'HandleVisibility', 'off');
+		plot(useAxes, zone.Tapers(state.CircleTaper), run.PeakUtilization, 'ko', 'MarkerSize', 13, 'LineWidth', 2, 'HandleVisibility', 'off');
 	end
 end
 % Labels at the MUTCD end, away from the short-taper points and their circles
 fcn_INTERNAL_laneLines(errorAxes, zone, 'left');
-yline(useAxes, 1, 'k--', 'friction limit', 'LabelHorizontalAlignment', 'left', 'HandleVisibility', 'off');
+yline(useAxes, 1, 'k--', 'friction limit', 'LabelHorizontalAlignment', 'left', 'FontSize', 7, 'HandleVisibility', 'off');
 set(errorAxes, 'YLim', [-1.5 1.5]); set(useAxes, 'YLim', [0 1.2]);
-ylabel(errorAxes, {'Farthest from the path [m]', '+ cone side, - shoulder side'}); ylabel(useAxes, 'Peak friction use  |a| / (\mu g)');
-title(errorAxes, 'Farthest from the path each way, by taper length (one run per pair of points)', 'FontWeight', 'normal');
-title(useAxes, 'Most grip used, by taper length', 'FontWeight', 'normal');
+ylabel(errorAxes, 'Farthest [m]'); ylabel(useAxes, 'Peak use');
 end % Ends fcn_INTERNAL_drawTaperCharts
 
 %% fcn_INTERNAL_drawPatchCharts
@@ -662,7 +785,7 @@ centers = zone.PatchStarts + zone.PatchLength/2;
 for thisAxes = [errorAxes useAxes]
 	hold(thisAxes, 'on'); grid(thisAxes, 'on');
 	xline(thisAxes, corners(2:5,1), ':', 'Color', [0.4 0.4 0.4], 'HandleVisibility', 'off');
-	xlabel(thisAxes, 'Where the gravel patch is (its center), X along the road [m]  (one dot per run; dotted: taper corners)');
+	xlabel(thisAxes, 'Where the gravel patch is (its center), X along the road [m]  (one dot per run)');
 end
 keys = [state.Faint, state.Bold];
 isBold = [false(1, numel(state.Faint)), true(1, numel(state.Bold))];
@@ -684,19 +807,17 @@ for k = 1:numel(keys)
 		rights = cellfun(@(run) run.MaxRight, zone.PatchRuns{d}(shown));
 		uses = cellfun(@(run) run.PeakUtilization, zone.PatchRuns{d}(shown));
 		label = sprintf('%s driver, with the patch', zone.Names{d});
-		plot(errorAxes, centers(shown), lefts, 'o', 'Color', color, 'MarkerFaceColor', color, 'MarkerSize', 5, ...
+		plot(errorAxes, centers(shown), lefts, 'o', 'Color', color, 'MarkerFaceColor', color, 'MarkerSize', 4, ...
 			'DisplayName', label, 'HandleVisibility', visibility);
-		plot(errorAxes, centers(shown), rights, 'o', 'Color', color, 'MarkerFaceColor', color, 'MarkerSize', 5, 'HandleVisibility', 'off');
-		plot(useAxes, centers(shown), uses, 'o', 'Color', color, 'MarkerFaceColor', color, 'MarkerSize', 5, ...
+		plot(errorAxes, centers(shown), rights, 'o', 'Color', color, 'MarkerFaceColor', color, 'MarkerSize', 4, 'HandleVisibility', 'off');
+		plot(useAxes, centers(shown), uses, 'o', 'Color', color, 'MarkerFaceColor', color, 'MarkerSize', 4, ...
 			'DisplayName', label, 'HandleVisibility', visibility);
 	end
 end
 fcn_INTERNAL_laneLines(errorAxes, zone, 'right');
-yline(useAxes, 1, 'k--', 'friction limit', 'LabelHorizontalAlignment', 'right', 'HandleVisibility', 'off');
+yline(useAxes, 1, 'k--', 'friction limit', 'LabelHorizontalAlignment', 'right', 'FontSize', 7, 'HandleVisibility', 'off');
 set(errorAxes, 'XLim', zone.XLimits, 'YLim', [-1.5 1.5]); set(useAxes, 'XLim', zone.XLimits, 'YLim', [0 1.2]);
-ylabel(errorAxes, {'Farthest from the path [m]', '+ cone side, - shoulder side'}); ylabel(useAxes, 'Peak friction use  |a| / (\mu g)');
-title(errorAxes, 'Farthest from the path each way, by where the patch is (two dots per run)', 'FontWeight', 'normal');
-title(useAxes, 'Most grip used, by where the patch is', 'FontWeight', 'normal');
+ylabel(errorAxes, 'Farthest [m]'); ylabel(useAxes, 'Peak use');
 end % Ends fcn_INTERNAL_drawPatchCharts
 
 %% fcn_INTERNAL_laneLines
@@ -706,58 +827,62 @@ function fcn_INTERNAL_laneLines(errorAxes, zone, alignment)
 % the shoulder's edge: usually more forgiving.
 coneColor = [0.85 0.40 0.00];
 yline(errorAxes, zone.LaneMargin, '--', sprintf('+%.2f m: a tire crosses toward the cones', zone.LaneMargin), 'Color', coneColor, 'LineWidth', 1.5, ...
-	'LabelHorizontalAlignment', alignment, 'LabelVerticalAlignment', 'top', 'HandleVisibility', 'off');
+	'LabelHorizontalAlignment', alignment, 'LabelVerticalAlignment', 'top', 'FontSize', 7, 'HandleVisibility', 'off');
 yline(errorAxes, -zone.LaneMargin, 'k--', sprintf('-%.2f m: a tire leaves toward the shoulder edge', zone.LaneMargin), 'LineWidth', 1.5, ...
-	'LabelHorizontalAlignment', alignment, 'LabelVerticalAlignment', 'bottom', 'HandleVisibility', 'off');
+	'LabelHorizontalAlignment', alignment, 'LabelVerticalAlignment', 'bottom', 'FontSize', 7, 'HandleVisibility', 'off');
 yline(errorAxes, 0, '-', 'Color', [0.6 0.6 0.6], 'HandleVisibility', 'off');
 end % Ends fcn_INTERNAL_laneLines
 
-%% fcn_INTERNAL_playCamera
-function fcn_INTERNAL_playCamera(fh, zone, taperIndex, xRange, headline, showingText, playbackSpeed, pauseSeconds)
-% The two cars on gravel at true scale, a camera following them: every
-% 0.25 s of driving, shown playbackSpeed times faster (only 3 frames when
-% not waiting)
-runs = {zone.Sweep{taperIndex, 1, 2}, zone.Sweep{taperIndex, 2, 2}};
-rows = find(runs{1}.X >= xRange(1) & runs{1}.X <= xRange(2));
-rows = rows(rows <= numel(runs{2}.X));
-if pauseSeconds > 0
-	rows = rows(1:5:end);
-else
-	rows = rows(round(linspace(1, numel(rows), 3)));
+%% fcn_INTERNAL_driveFrames
+function drive = fcn_INTERNAL_driveFrames(zone, taperIndex, xRange, markX)
+% The frames of a drive: the two cars on gravel, every 0.25 s of driving
+% (every 5th kept sample) while the tuned car is within xRange; marks at
+% the frames where it passes each taper corner, and at markX (if given)
+drive.Runs = {zone.Sweep{taperIndex, 1, 2}, zone.Sweep{taperIndex, 2, 2}};
+rows = find(drive.Runs{1}.X >= xRange(1) & drive.Runs{1}.X <= xRange(2));
+rows = rows(rows <= numel(drive.Runs{2}.X));
+drive.Rows = rows(1:5:end);
+drive.NumFrames = numel(drive.Rows);
+[drive.ReferencePath, corners, drive.Cones] = fcn_INTERNAL_layout(zone.Tapers(taperIndex));
+frameX = drive.Runs{1}.X(drive.Rows);
+markXs = [corners(2:5,1); markX(:)];
+marks = zeros(1, numel(markXs));
+for ith_mark = 1:numel(markXs)
+	[~, marks(ith_mark)] = min(abs(frameX - markXs(ith_mark)));
 end
-[referencePath, ~, cones] = fcn_INTERNAL_layout(zone.Tapers(taperIndex));
-for ith_frame = 1:numel(rows)
-	frameStart = tic;
-	row = rows(ith_frame);
-	clf(fh);
-	roadAxes = axes(fh, 'Position', [0.05 0.30 0.78 0.50]);
-	fcn_INTERNAL_drawRoad(roadAxes, zone, 'gravel', []);
-	plot(roadAxes, referencePath(:,1), referencePath(:,2), 'k--', 'LineWidth', 1, 'DisplayName', 'path to follow');
-	plot(roadAxes, cones(:,1), cones(:,2), 's', 'MarkerSize', 7, 'MarkerFaceColor', [1 0.5 0], 'MarkerEdgeColor', 'k', 'DisplayName', 'cones');
-	for c = 1:2
-		plot(roadAxes, runs{c}.X(1:row), runs{c}.Y(1:row), '-', 'Color', zone.Colors{c}, 'LineWidth', 2, 'DisplayName', sprintf('%s driver', zone.Names{c}));
-	end
-	fcn_INTERNAL_drawCars(roadAxes, zone, runs, row, referencePath);
-	centerX = mean([runs{1}.X(row) runs{2}.X(row)]);
-	set(roadAxes, 'XLim', centerX + [-25 40], 'YLim', zone.YLimits, 'DataAspectRatio', [1 1 1], 'Layer', 'top');
-	xlabel(roadAxes, 'X [m]'); ylabel(roadAxes, 'Y [m] (true scale)');
-	title(roadAxes, showingText, 'FontWeight', 'normal');
-	legend(roadAxes, 'Location', 'eastoutside', 'FontSize', 9);
-	text(roadAxes, 0.01, 0.05, sprintf('t = %.1f s, shown %gx real time', runs{1}.T(row), playbackSpeed), 'Units', 'normalized', 'FontSize', 9, 'BackgroundColor', 'w');
-	annotation(fh, 'textbox', [0.02 0.84 0.96 0.15], 'String', fcn_INTERNAL_headline(zone.Goal, headline), 'Interpreter', 'tex', ...
-		'EdgeColor', 'none', 'HorizontalAlignment', 'center');
-	drawnow;
-	if pauseSeconds > 0
-		% 0.25 s of driving per frame
-		pause(max(0, 0.25/playbackSpeed - toc(frameStart)));
-	end
+drive.Marks = unique(marks);
+drive.DensePath = fcn_INTERNAL_densePath(drive.ReferencePath);
+end % Ends fcn_INTERNAL_driveFrames
+
+%% fcn_INTERNAL_drawDriveFrame
+function stepLines = fcn_INTERNAL_drawDriveFrame(demoAxes, zone, drive, frameIndex, showingText)
+% One frame of a drive, at true scale, a camera following the cars, in the
+% navigator's own axes. No legend (it costs more than the rest of a frame;
+% Templates' rule 10): the colors are named in the narration and the title.
+stepLines = {};
+row = drive.Rows(frameIndex);
+runs = drive.Runs;
+fcn_INTERNAL_drawRoad(demoAxes, zone, 'gravel', []);
+plot(demoAxes, drive.ReferencePath(:,1), drive.ReferencePath(:,2), 'k--', 'LineWidth', 1);
+plot(demoAxes, drive.Cones(:,1), drive.Cones(:,2), 's', 'MarkerSize', 6, 'MarkerFaceColor', [1 0.5 0], 'MarkerEdgeColor', 'k');
+for c = 1:2
+	plot(demoAxes, runs{c}.X(1:row), runs{c}.Y(1:row), '-', 'Color', zone.Colors{c}, 'LineWidth', 2);
 end
-end % Ends fcn_INTERNAL_playCamera
+fcn_INTERNAL_drawCars(demoAxes, zone, runs, row, drive.DensePath);
+centerX = mean([runs{1}.X(row) runs{2}.X(row)]);
+% (40 m wide: at true scale a wider view leaves the road a thin strip)
+set(demoAxes, 'XLim', centerX + [-15 25], 'YLim', zone.YLimits, 'DataAspectRatio', [1 1 1], 'Layer', 'top');
+xlabel(demoAxes, 'X [m]'); ylabel(demoAxes, 'Y [m] (true scale)');
+% (A text over the axes, not a title: the navigator clears its axes' title
+% after each step is drawn)
+text(demoAxes, 0.5, 1.01, showingText, 'Units', 'normalized', 'HorizontalAlignment', 'center', ...
+	'VerticalAlignment', 'bottom', 'FontSize', 8);
+text(demoAxes, 0.01, 0.06, sprintf('t = %.1f s', runs{1}.T(row)), 'Units', 'normalized', 'FontSize', 9, 'BackgroundColor', 'w');
+end % Ends fcn_INTERNAL_drawDriveFrame
 
 %% fcn_INTERNAL_drawCars
-function fcn_INTERNAL_drawCars(roadAxes, zone, runs, row, referencePath)
+function fcn_INTERNAL_drawCars(roadAxes, zone, runs, row, densePath)
 % Each car's body, its look-ahead point, and that point's offset from the path
-densePath = fcn_INTERNAL_densePath(referencePath);
 for c = 1:2
 	run = runs{c};
 	position = [run.X(row) run.Y(row)];
@@ -776,10 +901,10 @@ function fcn_INTERNAL_drawIntroCars(roadAxes, zone, carX, referencePath)
 densePath = fcn_INTERNAL_densePath(referencePath);
 for c = 1:2
 	position = [carX 0];
-	plot(roadAxes, position(1), position(2), 'o', 'MarkerSize', 9, 'MarkerFaceColor', zone.Colors{c}, 'MarkerEdgeColor', 'k', 'HandleVisibility', 'off');
+	plot(roadAxes, position(1), position(2), 'o', 'MarkerSize', 8, 'MarkerFaceColor', zone.Colors{c}, 'MarkerEdgeColor', 'k', 'HandleVisibility', 'off');
 	fcn_INTERNAL_drawAim(roadAxes, zone, c, position, 0, densePath, c==1);
 	text(roadAxes, carX + zone.LookAhead(c), -0.9 - 0.9*(c-1), sprintf('%s: %.0f m ahead', zone.Names{c}, zone.LookAhead(c)), ...
-		'Color', zone.Colors{c}, 'FontSize', 8, 'FontWeight', 'bold', 'HorizontalAlignment', 'left');
+		'Color', zone.Colors{c}, 'FontSize', 7, 'FontWeight', 'bold', 'HorizontalAlignment', 'left');
 end
 end % Ends fcn_INTERNAL_drawIntroCars
 
@@ -823,34 +948,6 @@ end
 plot(roadAxes, xRange, [0.5 0.5]*LW, '--', 'Color', 'w', 'LineWidth', 1.5, 'HandleVisibility', 'off');
 plot(roadAxes, xRange, -[0.5 0.5]*LW, '-', 'Color', 'w', 'LineWidth', 2, 'HandleVisibility', 'off');
 end % Ends fcn_INTERNAL_drawRoad
-
-%% fcn_INTERNAL_headline
-function headlineText = fcn_INTERNAL_headline(goal, headline)
-% The goal (small, grey), the claim (bold), the details (grey)
-claimLines = fcn_INTERNAL_wrap(headline{1}, 105);
-detailLines = fcn_INTERNAL_wrap(headline{2}, 150);
-headlineText = sprintf('{\\fontsize{10}\\color[rgb]{0.45 0.45 0.45}%s}', goal);
-for ith = 1:numel(claimLines)
-	headlineText = sprintf('%s\n{\\fontsize{14}\\bf%s}', headlineText, claimLines{ith});
-end
-for ith = 1:numel(detailLines)
-	headlineText = sprintf('%s\n{\\fontsize{10}\\color[rgb]{0.25 0.25 0.25}%s}', headlineText, detailLines{ith});
-end
-end % Ends fcn_INTERNAL_headline
-
-%% fcn_INTERNAL_wrap
-function lines = fcn_INTERNAL_wrap(sentence, maxCharacters)
-% Splits a sentence at spaces into lines of at most maxCharacters
-words = strsplit(sentence, ' ');
-lines = words(1);
-for ith = 2:numel(words)
-	if numel(lines{end}) + 1 + numel(words{ith}) > maxCharacters
-		lines{end+1} = words{ith}; %#ok<AGROW>
-	else
-		lines{end} = [lines{end} ' ' words{ith}];
-	end
-end
-end % Ends fcn_INTERNAL_wrap
 
 %% fcn_INTERNAL_pick
 function out = fcn_INTERNAL_pick(condition, ifTrue, ifFalse)
