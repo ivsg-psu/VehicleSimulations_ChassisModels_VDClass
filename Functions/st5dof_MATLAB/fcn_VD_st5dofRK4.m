@@ -124,6 +124,10 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %
 %      results: structure with
 %          Acceleration: N x 2 [ax ay] body-frame accelerations, m/s^2
+%          TireForcesLongitudinal: N x 2 [front rear] tire force along each
+%              wheel (forward +), N, in the wheel's own frame
+%          TireForcesLateral: N x 2 [front rear] tire force across each
+%              wheel (to its left +), N, in the wheel's own frame
 %          FlagStopped: true if the vehicle stopped (U and V both below
 %              StopSpeed)
 %          EndReason: "end of time", "stopped", or "spun out" (U below
@@ -190,6 +194,12 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_st5dofRK4
 %   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofRK4
+%   % * results.TireForcesLongitudinal and results.TireForcesLateral: the
+%   %   tire forces at each output time, from the same derivative call that
+%   %   records the acceleration (W107). Nothing else changes.
 %
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_st5dofRK4
@@ -349,6 +359,7 @@ end
 stateTrajectory = nan(Ntimes, 8);
 inputsUsed = nan(Ntimes, 3);
 accelerationHistory = nan(Ntimes, 2);
+tireForceHistory = nan(Ntimes, 4);   % [FxFront FxRear FyFront FyRear], wheel frame
 delayedAcceleration = [0; 0];
 maxSubstepsUsed = 0;
 flagStopped = false;
@@ -406,8 +417,9 @@ for ith_time = 1:Ntimes
 
 	% The acceleration at the start of this step: recorded, and used as the
 	% load-transfer memory for the NEXT step (as the old model did)
-	[~, accelerationNow] = fcn_VD_st5dofDerivatives(currentStates, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+	[~, accelerationNow, tireForceNow] = fcn_VD_st5dofDerivatives(currentStates, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
 	accelerationHistory(ith_time,:) = accelerationNow(1:2)';
+	tireForceHistory(ith_time,:) = [tireForceNow(:,1)' tireForceNow(:,2)'];
 
 	if ith_time==Ntimes
 		break;
@@ -460,6 +472,7 @@ end
 stateTrajectory = stateTrajectory(1:lastRow,:);
 inputsUsed = inputsUsed(1:lastRow,:);
 accelerationHistory = accelerationHistory(1:lastRow,:);
+tireForceHistory = tireForceHistory(1:lastRow,:);
 t = simulationTimes(1:lastRow);
 
 % Distance driven, along the path
@@ -473,6 +486,8 @@ end
 
 results = struct( ...
 	'Acceleration', accelerationHistory, ...
+	'TireForcesLongitudinal', tireForceHistory(:,1:2), ...
+	'TireForcesLateral', tireForceHistory(:,3:4), ...
 	'FlagStopped', flagStopped, ...
 	'EndReason', endReason, ...
 	'StopTime', stopTime, ...

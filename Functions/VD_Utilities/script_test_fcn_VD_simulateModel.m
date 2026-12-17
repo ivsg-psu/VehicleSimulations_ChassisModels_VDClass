@@ -9,6 +9,12 @@
 % - In script_test_fcn_VD_simulateModel
 %   % * First write (W071). Each section makes its own inputs, so it
 %   %   passes when run alone.
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_simulateModel
+%   % * Per-wheel values in README C5's order, FL RL RR FR (W107): the
+%   %   st2dof axle check follows it; new cases for the order (against
+%   %   dt7dof's own FL FR RL RR) and for TireForces
 
 % TO-DO:
 %
@@ -102,6 +108,7 @@ for ith_model = 1:numel(modelNames)
 	assert(isequal(size(thisRun.SteeringAngles), [numberOfRows 2]) && all(thisRun.SteeringAngles(:,2)==0));
 	assert(isequal(size(thisRun.WheelTorques), [numberOfRows 4]));
 	assert(isequal(size(thisRun.SlipAngles), [numberOfRows 4]));
+	assert(isequal(size(thisRun.TireForces), [numberOfRows 4 2]));
 	assert(size(thisRun.States,1)==numberOfRows);
 	assert(all(isfield(thisRun.Parameters, {'Uses','Ignores','Derives'})));
 	assert(abs(thisRun.Time(end) - testCase.TimeInterval(2)) < testCase.DeltaT);   % none stopped early
@@ -173,10 +180,16 @@ end
 bicycleRun = fcn_VD_simulateModel("kinematicBicycle", inputs, vehicleParameters, 15, FigNum=-1);
 assert(all(isnan(bicycleRun.SlipAngles), 'all') && all(bicycleRun.V == 0));
 % st2dof: left steer gives negative front slip (ISO, D105), the same on
-% both wheels of an axle
+% both wheels of an axle (C5 order FL RL RR FR: front is 1 and 4, rear 2
+% and 3)
 st2dofRun = fcn_VD_simulateModel("st2dof", inputs, vehicleParameters, 15, FigNum=-1);
 assert(st2dofRun.SlipAngles(end,1) < 0);
-assert(isequal(st2dofRun.SlipAngles(:,1), st2dofRun.SlipAngles(:,2)) && isequal(st2dofRun.SlipAngles(:,3), st2dofRun.SlipAngles(:,4)));
+assert(isequal(st2dofRun.SlipAngles(:,1), st2dofRun.SlipAngles(:,4)) && isequal(st2dofRun.SlipAngles(:,2), st2dofRun.SlipAngles(:,3)));
+% The kinematic rungs have no tire forces; st2dof has lateral ones only,
+% pushing left in a left turn (negative slip, positive force)
+assert(all(isnan(bicycleRun.TireForces), 'all'));
+assert(all(st2dofRun.TireForces(:,:,1) == 0, 'all'));
+assert(all(st2dofRun.TireForces(end,:,2) > 0));
 
 %% TEST case: the upper rungs use the torque and friction
 figNum = 20005;
@@ -198,6 +211,55 @@ end
 dryRun = fcn_VD_simulateModel("dt7dof", [0 0 -6000; 2 0 -6000], vehicleParameters, 20, FigNum=-1);
 iceRun = fcn_VD_simulateModel("dt7dof", [0 0 -6000; 2 0 -6000], vehicleParameters, 20, FrictionCoefficient=0.1, FigNum=-1);
 assert(iceRun.U(end) > dryRun.U(end));
+
+%% TEST case: per-wheel values in README C5's order, FL RL RR FR
+figNum = 20006;
+titleString = sprintf('TEST case: wheels in the C5 order FL RL RR FR');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% A left turn while braking: dt7dof's own outputs list the wheels FL FR
+% RL RR, so its columns [1 3 4 2] must be the run's [FL RL RR FR]
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+inputs = [0 2*pi/180 -800; 2 2*pi/180 -800];
+dt7dofRun = fcn_VD_simulateModel("dt7dof", inputs, vehicleParameters, 15, FigNum=-1);
+[~, ~, inputsUsed, results] = fcn_VD_dt7dofRK4([15 0 0 0 0 0], 0.01, [0 2], inputs, vehicleParameters, FigNum=-1);
+assert(isequal(dt7dofRun.WheelTorques, inputsUsed(:,[2 4 5 3])));
+assert(isequal(dt7dofRun.TireForces(:,:,1), results.TireForcesLongitudinal(:,[1 3 4 2])));
+assert(isequal(dt7dofRun.TireForces(:,:,2), results.TireForcesLateral(:,[1 3 4 2])));
+% Turning left, the load moves to the right wheels, so the right front
+% (FR, column 4) pushes sideways harder than the left front (FL, column 1)
+assert(dt7dofRun.TireForces(end,4,2) > dt7dofRun.TireForces(end,1,2));
+% Front wheels steer, rear do not: the front's slip angles differ from the
+% rear's (columns 1 and 4 against 2 and 3)
+assert(abs(dt7dofRun.SlipAngles(end,1) - dt7dofRun.SlipAngles(end,2)) > 1E-4);
+% st5dof: each axle's torque split evenly, front on columns 1 and 4
+st5dofRun = fcn_VD_simulateModel("st5dof", inputs, vehicleParameters, 15, FigNum=-1);
+assert(isequal(st5dofRun.WheelTorques(:,1), st5dofRun.WheelTorques(:,4)) && isequal(st5dofRun.WheelTorques(:,2), st5dofRun.WheelTorques(:,3)));
+
+%% TEST case: the tire forces are the ones that moved the vehicle
+figNum = 20007;
+titleString = sprintf('TEST case: tire forces add up to mass x acceleration');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Straight braking with no steering: every wheel's force is along X, so
+% the sum of the longitudinal forces, less drag and rolling resistance,
+% is mass x deceleration (to within those small resistances)
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+inputs = [0 0 -3000; 2 0 -3000];
+for modelName = ["st5dof" "dt7dof"]
+	thisRun = fcn_VD_simulateModel(modelName, inputs, vehicleParameters, 20, FigNum=-1);
+	forceSum = sum(thisRun.TireForces(:,:,1), 2);
+	rowsSteady = round(numel(thisRun.Time)/2):numel(thisRun.Time);
+	decelerationFromForces = -forceSum(rowsSteady)/vehicleParameters.Mass;
+	decelerationFromSpeed = -gradient(thisRun.U, thisRun.Time);
+	decelerationFromSpeed = decelerationFromSpeed(rowsSteady);
+	largestDifference = max(abs(decelerationFromForces - decelerationFromSpeed));
+	fprintf(1,'   %s: braking %.2f m/s^2 from the forces, %.2f from the speed (largest gap %.3f)\n', ...
+		modelName, mean(decelerationFromForces), mean(decelerationFromSpeed), largestDifference);
+	assert(all(forceSum(rowsSteady) < 0));          % braking: forces point backward
+	assert(largestDifference < 0.3);                % m/s^2: drag and rolling resistance
+	assert(all(abs(thisRun.TireForces(:,:,2)) < 1, 'all'));   % straight: no sideways force
+end
 
 
 %% Fast Mode Tests

@@ -150,6 +150,10 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %
 %      results: structure with
 %          Acceleration: N x 2 [ax ay] body-frame accelerations, m/s^2
+%          TireForcesLongitudinal: N x 4 [FL FR RL RR] tire force along
+%              each wheel (forward +), N, in the wheel's own frame
+%          TireForcesLateral: N x 4 [FL FR RL RR] tire force across each
+%              wheel (to its left +), N, in the wheel's own frame
 %          FlagStopped: true if the vehicle stopped (U and V both below
 %              StopSpeed)
 %          EndReason: "end of time", "stopped", or "spun out" (U below
@@ -236,6 +240,12 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 % - In fcn_VD_dt7dofRK4
 %   % * The stop distance and the plot read the states by name, not by
 %   %   column number (W006)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofRK4
+%   % * results.TireForcesLongitudinal and results.TireForcesLateral: the
+%   %   tire forces at each output time, from the same derivative call that
+%   %   records the acceleration (W107). Nothing else changes.
 
 % TO-DO:
 %
@@ -409,6 +419,7 @@ end
 stateTrajectory = nan(Ntimes, 10);
 inputsUsed = nan(Ntimes, 5);
 accelerationHistory = nan(Ntimes, 2);
+tireForceHistory = nan(Ntimes, 8);   % [Fx of FL FR RL RR, Fy of FL FR RL RR], wheel frame
 delayedAcceleration = [0; 0];
 maxSubstepsUsed = 0;
 flagStopped = false;
@@ -473,8 +484,9 @@ for ith_time = 1:Ntimes
 
 	% The acceleration at the start of this step: recorded, and used as the
 	% load-transfer memory for the NEXT step (as the old model did)
-	[~, accelerationNow] = fcn_VD_dt7dofDerivatives(currentStates, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+	[~, accelerationNow, tireForceNow] = fcn_VD_dt7dofDerivatives(currentStates, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
 	accelerationHistory(ith_time,:) = accelerationNow(1:2)';
+	tireForceHistory(ith_time,:) = [tireForceNow(:,1)' tireForceNow(:,2)'];
 
 	if ith_time==Ntimes
 		break;
@@ -527,6 +539,7 @@ end
 stateTrajectory = stateTrajectory(1:lastRow,:);
 inputsUsed = inputsUsed(1:lastRow,:);
 accelerationHistory = accelerationHistory(1:lastRow,:);
+tireForceHistory = tireForceHistory(1:lastRow,:);
 t = simulationTimes(1:lastRow);
 
 % The vehicle as given (Ca as measured), for the results
@@ -545,6 +558,8 @@ end
 
 results = struct( ...
 	'Acceleration', accelerationHistory, ...
+	'TireForcesLongitudinal', tireForceHistory(:,1:4), ...
+	'TireForcesLateral', tireForceHistory(:,5:8), ...
 	'FlagStopped', flagStopped, ...
 	'EndReason', endReason, ...
 	'StopTime', stopTime, ...

@@ -72,12 +72,24 @@ function modelRun = fcn_VD_simulateModel(modelName, inputsVsTime, vehicleParamet
 %          SteeringAngles : N x 2 [front rear] road-wheel angles used, rad
 %                           (rear is always 0); the point mass's are the
 %                           ones its yaw rate was made from
-%          WheelTorques   : N x 4 [FL FR RL RR], N-m; 0 where the rung
+%          (Per-wheel values are in README guideline C5's order, FL RL RR
+%          FR: front left, rear left, rear right, front right.)
+%          WheelTorques   : N x 4 [FL RL RR FR], N-m; 0 where the rung
 %                           ignores torque; st5dof's axle torque is split
 %                           evenly between its two wheels
-%          SlipAngles     : N x 4 [FL FR RL RR], rad; NaN for the kinematic
+%          SlipAngles     : N x 4 [FL RL RR FR], rad; NaN for the kinematic
 %                           rungs (no tires); the single-track rungs give
 %                           each axle's angle to both of its wheels
+%          TireForces     : N x 4 x 2, wheels [FL RL RR FR] by [Fx Fy], N,
+%                           in each wheel's own frame (Fx along the wheel,
+%                           forward; Fy to its left): the forces the model
+%                           used. One moment k, one row per wheel, as
+%                           fcn_VD_plotVehicleStickFigure takes it:
+%                           squeeze(modelRun.TireForces(k,:,:)). NaN for
+%                           the kinematic rungs (no tires); st2dof's Fx is
+%                           0 (linear lateral tires only); the
+%                           single-track rungs split each axle's force
+%                           evenly between its two wheels
 %          FlagConstantSpeed : true for the first three rungs
 %          States         : the model's own state trajectory
 %          NamedStates    : the same, by name (fcn_VD_statesToStruct)
@@ -114,6 +126,16 @@ function modelRun = fcn_VD_simulateModel(modelName, inputsVsTime, vehicleParamet
 % - In fcn_VD_simulateModel
 %   % * First write (W071): any rung on the same inputs, one structure
 %   %   out, with what each rung uses, ignores and derives.
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_simulateModel
+%   % * WheelTorques and SlipAngles in README C5's wheel order, FL RL RR
+%   %   FR (was FL FR RL RR), the order fcn_VD_plotVehicleStickFigure
+%   %   takes (W107, D144 <- Q160 A)
+%   % * New output field TireForces (N x 4 x 2, [Fx Fy] per wheel, wheel
+%   %   frame): st5dof and dt7dof give the forces their solvers used
+%   %   (their results.TireForcesLongitudinal and ...Lateral), st2dof its
+%   %   linear lateral forces (W107)
 
 % TO-DO:
 %
@@ -215,6 +237,7 @@ switch modelName
 		r = interp1(yawRateVsTime(:,1), yawRateVsTime(:,2), timeVector, 'linear', 0);
 		slipAngles = nan(numberOfRows,4);
 		wheelTorques = zeros(numberOfRows,4);
+		tireForces = nan(numberOfRows,4,2);
 		uses = {'speed (held constant)', 'steering, turned into a yaw rate', 'DistancesWheelbase'};
 		derives = {'yaw rate = speed x tan(steering) / DistancesWheelbase'};
 		ignores = {'wheel torque', 'friction', 'mass, inertia and tires'};
@@ -230,6 +253,7 @@ switch modelName
 		r = speed*tan(steeringUsed(:))/wheelbase;
 		slipAngles = nan(numberOfRows,4);
 		wheelTorques = zeros(numberOfRows,4);
+		tireForces = nan(numberOfRows,4,2);
 		uses = {'speed (held constant)', 'steering', 'DistancesWheelbase'};
 		ignores = {'wheel torque', 'friction', 'mass, inertia and tires'};
 		flagConstantSpeed = true;
@@ -243,11 +267,15 @@ switch modelName
 		V = named.V;
 		r = named.r;
 		slipAngles = zeros(numberOfRows,4);
+		tireForces = zeros(numberOfRows,4,2);
 		for ith_row = 1:numberOfRows
-			% The same (linear) slip angles the st2dof derivatives use
+			% The same (linear) slip angles and lateral forces the st2dof
+			% derivatives use; [front rear] given to [FL RL RR FR]
 			axleSlip = fcn_VD_st2dofSlipAngles(speed, V(ith_row), r(ith_row), [steeringUsed(ith_row) 0], ...
 				vehicleParameters, 1, -1);
-			slipAngles(ith_row,:) = axleSlip([1 1 2 2]);
+			slipAngles(ith_row,:) = axleSlip([1 2 2 1]);
+			axleLateralForce = fcn_VD_st2dofTireForcesLinear(reshape(axleSlip,1,2), vehicleParameters, -1);
+			tireForces(ith_row,:,2) = axleLateralForce([1 2 2 1])/2;
 		end
 		wheelTorques = zeros(numberOfRows,4);
 		uses = {'speed (held constant)', 'steering', 'DistancesWheelbase', 'DistancesCGFromRearAxle', 'Mass', 'Izz', ...
@@ -267,9 +295,13 @@ switch modelName
 		slipAngles = zeros(numberOfRows,4);
 		for ith_row = 1:numberOfRows
 			axleSlip = fcn_VD_st5dofSlipAngles(U(ith_row), V(ith_row), r(ith_row), [steeringUsed(ith_row); 0], results.Vehicle);
-			slipAngles(ith_row,:) = axleSlip([1 1 2 2])';
+			slipAngles(ith_row,:) = axleSlip([1 2 2 1])';
 		end
-		wheelTorques = [inputsUsed(:,[2 2]) inputsUsed(:,[3 3])]/2;
+		% Axle values [front rear] to wheels [FL RL RR FR], each axle's
+		% torque and force split evenly between its two wheels
+		axleToWheel = [1 2 2 1];
+		wheelTorques = inputsUsed(:, 1 + axleToWheel)/2;
+		tireForces = cat(3, results.TireForcesLongitudinal(:,axleToWheel), results.TireForcesLateral(:,axleToWheel))/2;
 		uses = {'starting speed', 'steering', 'total wheel torque', 'friction'};
 		derives = fcn_INTERNAL_derivedNames(results.Vehicle);
 		flagConstantSpeed = false;
@@ -289,7 +321,11 @@ switch modelName
 				[steeringUsed(ith_row); steeringUsed(ith_row); 0; 0], results.Vehicle);
 			slipAngles(ith_row,:) = wheelSlip';
 		end
-		wheelTorques = inputsUsed(:,2:5);
+		% dt7dof lists its wheels FL FR RL RR; README C5 is FL RL RR FR
+		modelToC5 = [1 3 4 2];
+		slipAngles = slipAngles(:,modelToC5);
+		wheelTorques = inputsUsed(:, 1 + modelToC5);
+		tireForces = cat(3, results.TireForcesLongitudinal(:,modelToC5), results.TireForcesLateral(:,modelToC5));
 		uses = {'starting speed', 'steering', 'total wheel torque (front-wheel drive; braking split by load)', 'friction'};
 		derives = fcn_INTERNAL_derivedNames(results.Vehicle);
 		flagConstantSpeed = false;
@@ -310,6 +346,7 @@ modelRun = struct( ...
 	'SteeringAngles', [steeringUsed(:) zeros(numel(timeVector),1)], ...
 	'WheelTorques', wheelTorques, ...
 	'SlipAngles', slipAngles, ...
+	'TireForces', tireForces, ...
 	'FlagConstantSpeed', flagConstantSpeed, ...
 	'States', states, ...
 	'NamedStates', named, ...

@@ -1,4 +1,4 @@
-function [dStatesDt, acceleration] = fcn_VD_st5dofDerivatives(states, inputs, vehicle, delayedAcceleration, frictionCoefficient, roadProperties, loadTransfer, varargin)
+function [dStatesDt, acceleration, tireForce] = fcn_VD_st5dofDerivatives(states, inputs, vehicle, delayedAcceleration, frictionCoefficient, roadProperties, loadTransfer, varargin)
 %% fcn_VD_st5dofDerivatives
 % The derivative of the 5-DOF single-track (bicycle) model with brush
 % tires: longitudinal velocity U, lateral velocity V, yaw rate r, and the
@@ -33,7 +33,7 @@ function [dStatesDt, acceleration] = fcn_VD_st5dofDerivatives(states, inputs, ve
 %
 % FORMAT:
 %
-%      [dStatesDt, acceleration] = fcn_VD_st5dofDerivatives(states, ...
+%      [dStatesDt, acceleration, tireForce] = fcn_VD_st5dofDerivatives(states, ...
 %          inputs, vehicle, delayedAcceleration, frictionCoefficient, ...
 %          roadProperties, loadTransfer, (figNum))
 %
@@ -75,6 +75,10 @@ function [dStatesDt, acceleration] = fcn_VD_st5dofDerivatives(states, inputs, ve
 %      the same as the old model's global_acceleration; its first two
 %      values are the next step's delayedAcceleration.
 %
+%      tireForce: 2 x 2 [Fx Fy] per axle, rows [front; rear], in N, in
+%      each wheel's own frame (Fx along the wheel, forward; Fy to its
+%      left): the brush-tire forces these derivatives used.
+%
 % DEPENDENCIES:
 %
 %      (none: the formulas are written out here, the same as in
@@ -107,6 +111,12 @@ function [dStatesDt, acceleration] = fcn_VD_st5dofDerivatives(states, inputs, ve
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_st5dofDerivatives
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofDerivatives
+%   % * A third output, tireForce: the wheel-frame [Fx Fy] of each axle,
+%   %   so a run can give out the forces it used (W107). The first two
+%   %   outputs are unchanged.
 
 % TO-DO:
 %
