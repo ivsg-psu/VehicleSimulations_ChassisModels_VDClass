@@ -69,6 +69,12 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %      Different values left and right give a split-mu road.
 %
 %      Grade, BankAngle: road grade and bank, in radians. Default 0, 0.
+%      Grade may instead change along a road (W115, D167): a structure
+%      with ReferencePath (N x 2 [X Y], m) and Profile (K x 3 rows
+%      [station start, station end, grade in rad], as pathInfo.GradeProfile
+%      of fcn_VD_fillStandardReferencePath; level between rows). Once per
+%      deltaT the CG's station on ReferencePath gives the grade, held for
+%      that step. Positive grade is uphill.
 %
 %      LoadTransfer: "both" (default: front-rear and side to side),
 %      "longitudinal", or "none".
@@ -150,6 +156,10 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %
 %      results: structure with
 %          Acceleration: N x 2 [ax ay] body-frame accelerations, m/s^2
+%          TireForcesLongitudinal: N x 4 [FL FR RL RR] tire force along
+%              each wheel (forward +), N, in the wheel's own frame
+%          TireForcesLateral: N x 4 [FL FR RL RR] tire force across each
+%              wheel (to its left +), N, in the wheel's own frame
 %          FlagStopped: true if the vehicle stopped (U and V both below
 %              StopSpeed)
 %          EndReason: "end of time", "stopped", or "spun out" (U below
@@ -236,6 +246,15 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 % - In fcn_VD_dt7dofRK4
 %   % * The stop distance and the plot read the states by name, not by
 %   %   column number (W006)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofRK4
+%   % * results.TireForcesLongitudinal and results.TireForcesLateral: the
+%   %   tire forces at each output time, from the same derivative call that
+%   %   records the acceleration (W107). Nothing else changes.
+%   % * Grade may be a grade that changes along a road (a structure with
+%   %   ReferencePath and Profile), looked up at the CG each step (W115,
+%   %   D167). A number works as before.
 
 % TO-DO:
 %
@@ -345,7 +364,15 @@ else
 end
 g = 9.81;
 rollingRadius = vehicle.Re(:).*ones(4,1);
-roadProperties = struct('grade', options.Grade, 'bank_angle', options.BankAngle);
+% A grade that changes along a road (optional, W115): looked up each step
+flagGradeAlongRoad = isstruct(options.Grade);
+if flagGradeAlongRoad
+	gradeRoad = options.Grade;
+	gradeRoad.Stations = [0; cumsum(sqrt(sum(diff(gradeRoad.ReferencePath).^2, 2)))];
+	roadProperties = struct('grade', 0, 'bank_angle', options.BankAngle);
+else
+	roadProperties = struct('grade', options.Grade, 'bank_angle', options.BankAngle);
+end
 mu = options.FrictionCoefficient(:).*ones(4,1);
 loadTransfer = char(options.LoadTransfer);
 
@@ -409,6 +436,7 @@ end
 stateTrajectory = nan(Ntimes, 10);
 inputsUsed = nan(Ntimes, 5);
 accelerationHistory = nan(Ntimes, 2);
+tireForceHistory = nan(Ntimes, 8);   % [Fx of FL FR RL RR, Fy of FL FR RL RR], wheel frame
 delayedAcceleration = [0; 0];
 maxSubstepsUsed = 0;
 flagStopped = false;
@@ -465,6 +493,11 @@ for ith_time = 1:Ntimes
 		frictionHistory(ith_time,:) = mu';
 	end
 
+	% The grade under the CG, held for this step (W115)
+	if flagGradeAlongRoad
+		roadProperties.grade = fcn_INTERNAL_gradeAt(currentStates(8:9)', gradeRoad);
+	end
+
 	% Cornering stiffness in proportion to that friction, held for this step
 	if flagScaleStiffness
 		vehicle.Ca = measuredCorneringStiffness.*mu(:)/options.StiffnessReferenceFriction;
@@ -473,8 +506,9 @@ for ith_time = 1:Ntimes
 
 	% The acceleration at the start of this step: recorded, and used as the
 	% load-transfer memory for the NEXT step (as the old model did)
-	[~, accelerationNow] = fcn_VD_dt7dofDerivatives(currentStates, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+	[~, accelerationNow, tireForceNow] = fcn_VD_dt7dofDerivatives(currentStates, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
 	accelerationHistory(ith_time,:) = accelerationNow(1:2)';
+	tireForceHistory(ith_time,:) = [tireForceNow(:,1)' tireForceNow(:,2)'];
 
 	if ith_time==Ntimes
 		break;
@@ -527,6 +561,7 @@ end
 stateTrajectory = stateTrajectory(1:lastRow,:);
 inputsUsed = inputsUsed(1:lastRow,:);
 accelerationHistory = accelerationHistory(1:lastRow,:);
+tireForceHistory = tireForceHistory(1:lastRow,:);
 t = simulationTimes(1:lastRow);
 
 % The vehicle as given (Ca as measured), for the results
@@ -545,6 +580,8 @@ end
 
 results = struct( ...
 	'Acceleration', accelerationHistory, ...
+	'TireForcesLongitudinal', tireForceHistory(:,1:4), ...
+	'TireForcesLateral', tireForceHistory(:,5:8), ...
 	'FlagStopped', flagStopped, ...
 	'EndReason', endReason, ...
 	'StopTime', stopTime, ...
@@ -605,3 +642,19 @@ end % Ends main function
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_gradeAt
+function grade = fcn_INTERNAL_gradeAt(position, gradeRoad)
+% The grade at a position: its station is that of the nearest point on the
+% road's reference path (segment k joins path rows k and k+1); the grade is
+% the row of the profile holding that station, 0 (level) if none
+[~, closestPoint, ~, segmentIndex] = fcn_VD_pathLateralOffset(position, gradeRoad.ReferencePath, FigNum=-1);
+station = gradeRoad.Stations(segmentIndex) + norm(closestPoint - gradeRoad.ReferencePath(segmentIndex,:));
+grade = 0;
+for ith_row = 1:size(gradeRoad.Profile, 1)
+	if station >= gradeRoad.Profile(ith_row,1) && station <= gradeRoad.Profile(ith_row,2)
+		grade = gradeRoad.Profile(ith_row,3);
+		return
+	end
+end
+end % Ends fcn_INTERNAL_gradeAt

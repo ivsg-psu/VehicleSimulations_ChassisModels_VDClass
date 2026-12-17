@@ -19,7 +19,7 @@ So the demo puts every tire model the repo has on one three-panel plot, at the s
 
 *The paragraph a user reads. The figure is the template plot of the technical doc, section 2, drawn for the Prius front axle at its static load, on a dry road (friction 1.0).*
 
-![The template plot with three tire models: lateral force over load against slip angle (left), longitudinal force over load against percent slip (middle), aligning moment over load times patch length against slip angle (right).](../Images/W076_tireCurves.png)
+![The template plot with three tire models: lateral force over load against slip angle (left), longitudinal force over load against percent slip (middle), aligning moment over load times patch length against slip angle (right).](../Images/TireCurves_threeModels.png)
 
 1. **Lateral force (left).** Every model starts with the same slope: the cornering stiffness, the one number every tire model agrees on. They differ only in what happens next:
    - the **linear** tire keeps climbing forever and leaves the plot. No road can push that hard;

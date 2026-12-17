@@ -716,3 +716,175 @@ Affects: W105, B014, W106, `script_demo_VD_osmRouteDrive.m`, `fcn_VD_plotDriveOn
 ## D138 · 2026-12-12, answered between 4:14 and 4:29 AM ET · Sean Brennan  ← Q150 (A), Q151 (A)
 The release after MRG004 also carries W106 (demo windows stay put) and W099 (the temporary path clean-up comes out). The 11 W096 pictures that no document shows (about 27 MB) are removed before the merge, which is then a "Squash and merge", so they never enter main's history. The history clean-up (W101) comes after this release.
 Affects: MRG004, W106, W099, W101, `Images/`.
+
+## D139 · 2026-12-12 5:09 AM ET · Sean Brennan  (the priorities list, item by item; changes the order set by D086, D116, D126 and D128)
+1. The map export (W096): "medium to low priority. The OSM repo has not been stood up yet, but it's probably going to come soon. Maybe in 2 weeks."
+2. The tire discussion (W092) "really concerns coming up with more of a truth model. That all the other models are held up against. The tire models we have now are adequate for teaching, but for good research work, we want to follow up and do this well." "For now, 1.2 should be a low-medium priority also because it's something that Sean plans to do over the Next several weeks."
+3. W076, W086, W085, W089, W078, W079 and W084 depend on W092 and move with it. Claude moved W077 and W088 too, since they belong to the same tire work.
+4. The demo polish (W093) is "more of a high medium than really high priority". The animated ladder and its stick figures (W095, W072, W070) are "higher priority than item 1.10 [W093], just because it feeds into item 1.10 very well."
+5. W066, W069 and W010 stay medium: "not urgent, but not unimportant either."
+6. W056 is closed, "because that's now done in VD Core."
+7. W031, W074 and W075 "require more context for Sean to assess".
+
+Not discussed, placed by Claude: W052 and the short follow-ups that wait on other repos (W100, W102, W103, W104, W097) went from High to Medium.
+Affects: the Priorities list in `work_queue.md`.
+
+## D140 · 2026-12-12, answered between 5:11 and 5:14 AM ET · Sean Brennan  ← Q152 (A), Q153 (A), Q154 (A)
+1. Q152 A: W031 is closed; any check of the homework's error limit (D024) belongs in VDCore.
+2. Q153 A: W074's THINK is folded into W095 and W072: Sean reviews the maneuver, then the stick figures, as each is made. W070 no longer waits for W076 (replaces D109).
+3. Q154 A: the document comparing the models side by side (W075) is written right after the animated demo (W070), with its pictures.
+
+Affects: W031, W070, W072, W074, W075, W095.
+
+## D141 · 2026-12-14 9:46 AM ET · Sean Brennan  (changes the order of D128)
+"Let's jump back in, starting with item 1.2 and then item 1.1. For context, this is W072 first, then W095. The idea is that W095 may be improved by the results of W072."
+Affects: W072, W095.
+
+## D142 · 2026-12-14, answered between 9:48 and 9:52 AM ET · Sean Brennan  ← Q155 (A), Q156 (other), Q157 (A)
+1. Q155 A: the stick figures exaggerate small wheel angles by a stated factor, written on the figure.
+2. Q156: "Let's refine the function call now that ONLY does the stick-figure plotting, before modifying ANY demos. The reason: this function is likely going to be exported to another repo that will soon become a utility here, a repo focused only on drawing a vehicle in 2D." So W072 first settles the call of one stand-alone drawing function, which calls nothing else of VDClass's; no demo (and not the animation engine) changes until then.
+3. Q157 A: wheel colors blend smoothly from red (full brake) through blue (no torque) to green (full drive).
+4. Sean, 9:56 AM, on Q156: "we want to functionalize the plotting call very explicitly here so that we set up the input and output arguments very clearly. For the other repo to use as a template." So the call itself (its inputs, outputs and their documentation) is the main product of W072, to be copied as the pattern by the 2D vehicle-drawing repo.
+5. Q158 (how slip shows): "Let's try out a flag option that has (A) as one option, and shows the force vector (as a quiver arrow out the middle of the wheel) as another option, and perhaps even a 3rd option for both. The difference between kinematic and dynamic models then becomes explicit: kinematic models do not have forces, dynamic models do." So a flag chooses: a travel-direction line at each wheel, a tire-force arrow from each wheel's center, or both; the arrows need the tire forces as an input.
+6. Q159 (the draft call of 9:52 AM): Sean will add comments in the chat; no code until then.
+Affects: W072, W070, W093.
+
+## D143 · 2026-12-14 10:04 AM ET · Sean Brennan  ← Q159 (comments)
+How the drawing function's arguments are grouped: "we want to keep the arguments clean enough that they can be templated clearly across different usages. This suggests that we may need a general structure to follow, where each item is likely to become a structure type". The structures need not match across repos ("we can have functions that reshape data as needed"), but the argument list must be clear. Three inputs, in order:
+1. A descriptor of the vehicle, the constants: "For now, this is the parameters. Later, it may include the vehicle name, e.g. "2009 Honda Fit", and other details."
+2. The states, the time-varying items: "the vehicle pose, slip angles, wheel angles, and any other variables that relate to the outputs of this repo including inputs to the system (steering angles, torque inputs, etc) that may be required for drawing or representing vehicle motion."
+3. The plotting details: "coloring, handles, etc. This is where one would store all the details that would be needed or could be entered by the user to specify specifics about the plot."
+Why: "to avoid input argument lists that become very difficult to specify, particularly in a position-based argument style." And: "we want the function to absorb either position style arguments or name value style arguments. [...] in this repo, especially with new functions, we should try to support both." (The both-form pattern, KIT-D031.)
+Affects: W072, and the pattern for later drawing functions and the 2D drawing repo.
+
+## D144 · 2026-12-14, answered between 10:04 and 10:20 AM ET · Sean Brennan  ← Q160 (A), Q161 (A), Q162 (A)
+1. Q160 A: the drawing function's states use README C5's wheel order, FL RL RR FR; `fcn_VD_simulateModel` is changed to C5 as its own small item (W107).
+2. Q161 A: the plot details come only as one structure (`PlotDetails=` or positional), not field by field.
+3. Q162 A: draft 2 of the call (posted 10:04 AM) is approved: build `fcn_VD_plotVehicleStickFigure(vehicleDescriptor, vehicleStates, PlotDetails=..., FigNum=...)`, positional form also accepted, returning `[plotHandles, drawnPoints]`; then its test and a comparison sheet of the five models. No demo changes.
+Affects: W072, W107.
+
+## D145 · 2026-12-14, answered between 10:31 AM and 12:04 PM ET · Sean Brennan  ← Q163 (A)
+At the animated ladder's 50 m view the stick figures' details cannot be seen. Q163 A: W095 narrows the ladder's view to about 15 m wide, so the vehicles are drawn true to size and their details show; each lane shows less of the maneuver at a time. No larger-than-life drawing option.
+Affects: W095, W070.
+
+## D146 · 2026-12-14, answered between 12:04 and 2:16 PM ET · Sean Brennan  ← Q164 (B), Q165 (other)
+1. Q164 B: the stick-figure look needs changes before W072 closes; Sean's changes to come in the chat.
+2. Q165 (what "a steady climb" means for the ladder's maneuver): "Let's review patterns in discussion, none of the above seem correct." So none of Claude's three readings (drift, harder weaving, both); the maneuver is settled in a discussion before W095 builds anything.
+Affects: W072, W095.
+
+## D147 · 2026-12-14 2:24 PM ET · Sean Brennan  (the ladder's maneuver; settles "steady climb", D128)
+Claude's pattern 2.1 of 2:18 PM is right: "It is the camera that is climbing over vehicles that are more or less maneuvering in synchronization as they are following a winding, twisting road. It is an interesting idea to make the road more and more twisty as the vehicles move along, but not necessarily essential. It is not a good idea to have any of the road situations be a straight traversal, because any vehicle model will predict the same behavior, and so there's really nothing for the user to notice. The goal is to put the models side by side so that the differences in vehicle behavior are visually obvious when comparing the models side by side. It is not expected that any more than 3 models will be visible at one time due to the camera panning up."
+Affects: W095, W070.
+
+## D148 · 2026-12-14 2:24 PM ET · Sean Brennan  ← Q164 (B), his changes to the stick figures
+"the st2dof image is incorrect. The 5dof and 7dof show arrows that give tire forces, yet the 2dof does not. Which is confusing because the 2dof model relies on tire forces. In the same way as does the 5dof model. The 5dof model is expected to show forces in the lateral and longitudinal direction, and so perhaps a clarifying way to show this is to have arrows come off in two directions in the 5dof model. And 7dof model as well. The 7dof model diagram shows directional tire forces in the stick figure diagram and yet the 5DOF model does not, and even this difference is confusing. It's also unclear why the kinematic model does not show a path line passing through the tires. Especially because the tires themselves in this particular model have to exactly follow the path line. That's the distinguishing difference between the kinematic model and the st2dof model". The redrawn sheet goes in the chat, not in `Images/`.
+So: tire forces are drawn as two arrows per wheel, along the wheel and across it (st2dof: across only, it has no longitudinal force); every dynamic model shows its forces; the kinematic bicycle shows its travel lines, which lie exactly along its wheels (no slip).
+Affects: W072.
+
+## D149 · 2026-12-14, answered between 2:28 and 5:48 PM ET · Sean Brennan  ← Q166 (A), Q167 (B), Q168 (A)
+1. Q166 A: every W-numbered image in `Images/` is renamed after the document that uses it, `<DocTopic>_<what>.<ext>` (the document's name without `Documentation_VDClass_`), with git mv; every link is updated and checked; the rule goes to Templates as a change request (L024).
+2. Q167 B: `Images/parkingXIntercepts.gif`, used by no document, is removed (git rm, in a commit Sean reviews); `fcn_VD_parkingSolveUTFromStandardTurn` can make it again.
+3. Q168 A: in the animated ladder, every model is driven by the same path-following controller (same look-ahead and gain), so all stay near the road and the differences show in steering, slip, forces and how tightly each holds the line.
+Affects: `Images/`, the documents that link to it, W095.
+
+## D150 · 2026-12-14 9:44 PM ET · Sean Brennan  (stick figures, round 2 review)
+"For stick figures with X-axis arrows, can we make the x-axis arrows a different color than y-axis, for clarity? The small/dark arrows get lost in the tire. Perhaps a light green (but a shade that won't match the tire color)? [...] the current dark color is hard to see". And: "it's not clear why st5dof rear tire have no forces, but 7dof does - guess is because it is FWD and not braking, which is OK, but hard to eval visualization if 5dof and 7dof situations are different. Perhaps do 2 rows: top in moderate braking, bottom in moderate acceleration, same turns though?"
+So: longitudinal arrows get their own light green (`LongitudinalForceColor`), lateral stay purple (`LateralForceColor`); the review sheet has two rows, braking and accelerating, with the same turn, and dt7dof's wheels carry exactly st5dof's axle values split in two.
+Affects: W072.
+
+## D151 · 2026-12-14, answered between 9:46 and 9:59 PM ET · Sean Brennan  ← Q170 (B), Q171 (B)
+1. Q170 B: one scale for every force arrow, made larger: 1 m = 1000 N (was 2000 N), so lengths stay comparable; the lateral arrows reach past the body.
+2. Q171 B: round 3 is not yet approved; more changes to come from Sean. W072 stays open.
+Affects: W072.
+
+## D152 · 2026-12-14 10:02 PM ET · Sean Brennan  (stick figures, round 4 review)
+"The green doesn't work for deceleration - conceptually, it is too confusing. The challenge seems to be to define colors for the longitudinal direction that are logical (green = acceleration, e.g. "go" , red = deceleration, e.g. "stop"). Can Claude try perhaps 4 different panels (each with 2x5 plotting) with different hues or depths of green and red, so Sean can ID colors that seem to stand out well from both the front and rear tires?"
+So: arrows along the wheels are colored by direction, forward = drive ("go", a green), backward = brake ("stop", a red): `DriveForceColor`, `BrakeForceColor` replace `LongitudinalForceColor`. Four color options drawn for Sean to choose from (Q172).
+Affects: W072.
+
+## D153 · 2026-12-14, answered between 10:05 and 11:27 PM ET · Sean Brennan  ← Q172 (D)
+Q172 D: pure green drive arrows and pure red brake arrows, and plain gray wheels; these are now the function's defaults (`WheelColors="plain"`; the torque colors stay as the option `"torque"`). Sean, 11:27 PM: "That was really helpful to show all the options together, made it clear that the issue was combining tire colors with force colors, which made understanding worse, not better." W072 closed with this sheet.
+Affects: W072, and every demo that will use the stick figures (W070, W093).
+
+## D154 · 2026-12-15 3:31 AM ET · Sean Brennan  ← Q173 (C, discuss first), Q174 (A)
+The work queue's goals, after Claude's drafts G1 to G4 (made in the cards conversion, 2026-12-15 01:58). Sean rewrote three, in his words:
+- G3: "Each tire models is cross-model consistent, physically justified, compared on one plot, and documented with their sources."
+- G4: "The repo installs well as a core utility for use within other IVSG repos: clear layout and names, code organized clearly within the repo, non-related codes moved of this repo to other repos where it belongs. Done when: the Template v1.4 rules are met, the old-code moves are applied, and all functions and scripts reside in clearly designated folders with supporting demonstration scripts, comparison scripts, and documentation."
+- G5: "The repo has processes to stay tidy and responsive: shared release rules, internal mechanisms to rapidly respond to requests received, and an internal list of other repos that have or are likely to require coordination activities, documented in the README."
+Q174 A (on the question card, 3:20 to 3:31 AM): add a goal for the repo's core, the backward direction (maneuver envelopes, transforms, the Runge-Kutta solver; `CLAUDE.md` "Purpose"). Sean's G5 took the number, so it is G6, in Claude's draft wording. Q175 (G4's done-when) went unanswered; Sean's G4 text replaces it. G1 and G2 were not changed and keep "(draft)"; G5 and G6 have no done-when yet.
+Affects: the work queue's Goals; card #11 (W049) now under G6. Cards' Goal fields are otherwise still as set at 01:58: those about release rules and requests (W108, W102, W104, W060 and others) may move from G4 to G5 at the next session.
+
+## D155 · 2026-12-16 4:20 AM ET · Sean Brennan
+Demo work waits for Templates. Sean, 4:20 AM: "HOLD. Templates is updating the demo example to bring significantly new functionality. That functionality will greatly help us debug the demos here. So we are waiting for that to finish." Before the hold (2026-12-15 11:55 PM), Sean had set the session goal: "quickly finish up cards 1-5, and maybe 6". No work had started.
+Affects: W107, W095, W070, W075, W093 (cards #2 to #6). Resume when Templates' demo example update is released and Sean says go.
+
+## D156 · 2026-12-16 5:35 AM ET · Sean Brennan
+Claude's work on VDClass moves to Sean's organizational account. Sean, 5:35 AM: "my organizational account was just set up. And it has significantly more compute hours for tasking here, and the work in VDClass is related to my research, not my personal work. It would be good to migrate into that account space in terms of the agent's operation." This session (personal account) shut down with a handoff.
+Affects: every session after 2026-12-16 5:35 AM; the handoff's checks for the first session in the new account.
+
+## D157 · 2026-12-17, answered between 1:11 and 1:20 AM ET · Sean Brennan  ← Q178 (in his words); ends the hold of D155
+Tonight's unattended run, in Sean's order: "Quickly decide a maneuver to use for animated latter with climbing camera. See updated Templates demo styling, and using this, convert existing demos into new form in Templates to allow play/pause/step/panel jumping and to push all demos into main menu interface. Then work down the card list in card order, skipping items that are blocked or that require permission requests."
+So: (1) the ladder maneuver (D160); (2) every demo in `DemoScripts/` moves to Templates' v1.6 form (panels through a copy of `fcn_Templates_demoPanels`, the figure menu `fcn_Templates_demoMenu` replacing the DebugTools menu in `script_demo_VD.m`, an explanation file per demo), as W109; (3) then the cards in rank order, skipping Blocked cards and any step that would raise a permission prompt.
+Why the hold ends: Templates released `Templates_2026_12_16` (template v1.6, its demo-panels work), the release D155 waited for.
+Affects: W109 (new), W107, W095, W070, W075, W093, `script_demo_VD.m`, `DemoScripts/`.
+
+## D158 · 2026-12-17 about 1:20 AM ET · Sean Brennan  ← Q177 (B)
+Demo story lines that run past the figure's edge are wrapped, keeping their words; the narration area grows to fit. In v1.6 the story lines become each panel's narration lines.
+Affects: W109, W093.
+
+## D159 · 2026-12-17 about 1:20 AM ET · Sean Brennan  ← Q179 (A)
+When the overnight run meets a look-and-feel choice with no one to ask, Claude takes the default, records it as a Q-item in the work queue and in the morning review file, and goes on. Sean judges everything in the morning from one review `.md` with pictures.
+Affects: tonight's run (W109 and the cards after it).
+
+## D160 · 2026-12-17 about 1:24 AM ET · Sean Brennan  ← Q180 (A, with changes in his words)
+The animated ladder's maneuver (W095): Claude's option A, a road whose bends tighten along it, driven at a steady 20 m/s, peak lateral acceleration rising from about 2 to about 7 m/s². Sean's changes: "don't make the bending repetitive. We want this to be visually interesting, with some randomization of rightward/leftward motions, lengths of curves, smooth transitions between straight and curved roads (e.g. a spiral connector). Also suggest each path exist on a single-lane "road" (12 ft lane width, light grey background) perhaps even with very simple semi-transparent blocky "trees" between the separate roads (each model is on it's own road) and feel free to add similar simple roadside items for visual interest."
+Claude's reading, open to change: short straights appear only as connectors between bends (D147 still rules out a straight traversal); the randomness uses a fixed seed, so the road is the same on every run; lane width 12 ft = 3.66 m.
+Affects: W095, W070.
+
+## D161 · 2026-12-17 about 2:19 AM ET · Sean Brennan  ← Q182 (A), after his PAUSE at 2:17 AM
+The overnight run goes on with one batch MATLAB at a time and no MATLAB-running forks; animations are checked by sampled frames. osmRouteDrive stays in its old form for tonight (fork D's attempt kept in scratch). Why: Sean, 2:18 AM, the system warned that more than 12 GB of memory were in use (L025).
+Affects: W109, the rest of tonight's run.
+
+## D162 · 2026-12-17 3:36 to 4:44 AM ET · Sean Brennan  (the animated ladder's layout; answers Q181 for two models)
+Sean, 3:36 AM, on the 15 m view (one model in view at a time, no name on it, a slow start): "Let's perhaps mock this up with just 2 vehicles side-side first, and not add 3rd until layout is ready. Let's do the easy ones: point-mass vs kinematic". On the mockup (both roads in view, the view about 30 m wide, each name beside its vehicle), 4:44 AM: "the visuals look much better, and the position of the camera looks good in terms of fitting the vehicles together."
+So: the view is sized to hold the roads in view (setting roadsInView, now 2), its width following from the plot box, not fixed at 15 m (replaces D145's width for this demo); the third model waits until the layout is settled.
+Affects: W070, W095, Q181.
+
+## D163 · 2026-12-17 5:05 to 5:13 AM ET · Sean Brennan  ← Q185 (B, in his words), Q184 (C, in his words), Q187 (A); Q186 open (discuss first)
+The ladder's road (the same for every model, one seed) tells a story in zones. Sean, 5:05 AM: "Suggest that we have more curvature toward the end and higher speeds. Goal is to show situations that cause models to agree, and to show smal differences, and to show how they break. We might even have a shaded area at the end that is not physically feasible". 5:08 AM, on a steady speed: "how are we showing the effect of the longitudinal axis degree of freedom that is a key part of the 5 and 7 DOF models?" Q185: "I like the idea of B [...] a curve near the end of the traversal that can only be managed with hard braking. [...] two zones of breakage. One that's perhaps light gray in danger, where a vehicle that cannot slow down is going to go right off the curve. And then another dead man's curve at the very end that is so sharp that even hitting the brakes and turning will not be sufficient." Q184: "Both A and B, but road is tinted to be very white-blue for "ice". Ground around the vehicle is patchy white (or even a white semi-transparent patch object over everything?) to indicate "snow" in the areas between the road. Mu drops to 0.15 in this area."
+So, in order along the road: (1) models agree; (2) small differences; (3) a danger bend, shaded light grey, passable only with hard braking first; (4) a dead man's curve at the end, on ice (mu 0.15: road white-blue, the ground patchy white snow), not passable even braking and turning. The impossible stretch is shown both on the road in the frames and in the summary plot. Q187 A: built now, shown first with the point mass and kinematic bicycle, then the other models one at a time with Sean judging each. Q186 (how each model behaves past its limit; whether the simple models are drawn as failed) is to be discussed before the dynamic models are added.
+Affects: W095, W070, `fcn_VD_fillStandardReferencePath`, `script_demo_VD_modelLadderAnimated`.
+
+## D164 · 2026-12-17 5:17 AM ET · Sean Brennan  (the model ladder gains a rung; Claude agreed)
+Sean: "we have to be careful with the terminology of the 2DOF model because it's 2DOF linear if we don't have any constraint on tire force, but it's very easy to make a 2DOF nonlinear by adding a tire model to it that, for example, saturates the lateral tire force. It does suggest that we may have a 2DOF model that is currently missing in our library, and that will have to wait until after we finish the tire models. But that would be a good illustration of what the tire nonlinearity adds even laterally. And so our model tree would start off with point mass, then kinematic bicycle, then linear 2DOF bicycle, then nonlinear 2DOF bicycle, then 5DOF, then 7DOF."
+So: the ladder has six rungs; today's st2dof is named "st2dof (linear)" wherever it is shown; a nonlinear st2dof (a saturating lateral tire, constant speed) is a new item, after the tire models (it takes its tire through the tire family's one interface, Q023, Q024). Claude's note: it separates what the lateral saturation adds (st2dof nonlinear) from what the longitudinal degree of freedom adds (st5dof).
+Affects: W113 (new), W075 (the model-ladder doc), W070, the README's model table.
+
+## D165 · 2026-12-17 5:21 to 5:22 AM ET · Sean Brennan  ← Q188 (in his words)
+Road markings follow US practice. Sean, 5:21 AM: "the dashed lines on the road should follow standard convention, and that is a pattern that repeats every 30 feet which is a 10-foot stripe and 20-foot space. That's a federal standard. [...] The lane width should be 12 feet." Q188 (one 12 ft lane per model): "Solid edge lines, but federal rules are that the one on passenger side is white, one on driver's side is yellow".
+So: each model's single 12 ft lane has no center stripe; a solid yellow edge line on the driver's (left) side and a solid white one on the passenger's (right) side. Any dashed lane line drawn later is 10 ft stripe, 20 ft gap, in meters along the road (not MATLAB's screen-pixel dashes). Checked 2026-12-17: the lane is drawn 3.658 m (12 ft) and every stick figure's body 1.745 m (`DistancesWidth`), 48% of the lane; the snow had been drawn over the roads, making them look narrower (now drawn under them).
+Affects: W070, W114 (the shared road-scene function).
+
+## D166 · 2026-12-17 5:29 AM ET · Sean Brennan  (shoulders, and the crash rule; part of Q186)
+Sean: "we should have a rule that once any model leaves the road at any location, the model stops at that location. These roads are a bit off in that they are missing a shoulder on either side of the lane markings. Shoulders are typically about 4 feet minimum, but some are 6 feet or even a full lane width. But I'd probably put a 4-foot limit on that, and just have a rule that if any part of the bounding box leaves the shoulder, then the vehicle is considered crashed at that point and has to stop immediately."
+So: each lane gets a 4 ft (1.22 m) paved shoulder outside each edge line; a model is crashed the moment any corner of its body box is farther from the road's centerline than half the lane plus the shoulder, and from then on it stays where it crashed, marked crashed. The same rule for every model, decided by geometry, so the simple models crash too when their driver cuts a bend too far. Claude's consequence: lane plus shoulders is 6.1 m wide, so the roads move from 8 to 10 m apart (the ground between them at least 2.1 m at the road's 35 degrees) and the trees get smaller.
+Affects: W070, Q186 (partly answered), W114.
+
+## D167 · 2026-12-17 6:02 AM ET · Sean Brennan  (the road's end is impossible by physics; ← Q189, Q190)
+Sean, 5:57 AM: "the road profile at the end being a sharp curve instead of a straightaway that all vehicles will fail, even with perfect drivers. In other words, we don't want this profile to suddenly change meaning if we later decide to use a different steering controller (MPC for example). So we want a road where, theoretically, it is impossible to maneuver based on physics, not based on a particular driver setting."
+Q189 (Claude's options: fixed speed, tighter than steering lock, both), Sean's answer: "A downgrade on the "straightaway" steeper than can be overcome by friction (16 degrees is allowed in mountains), with sharp turn at the end of the downgrade."
+Q190 C (6:02 AM): 12 degrees (21%). Claude's arithmetic: on ice (mu 0.15) a fully braked car still gains g(sin 12 - 0.15 cos 12) = 0.60 m/s^2; even from rest, after 60 m it reaches 8.5 m/s, and the R = 20 m curve then asks 3.6 m/s^2 against 1.5 of grip. So no controller can make it, whatever it does before. (Claude first read "instead of a straightaway" as "no run-out after the curve" and removed it; the drive then stopped before the curve. Corrected 6:08 AM: the straightaway is the stretch before the curve, now the downgrade; a short run-out after the curve stays, so a drive can finish the curve.)
+Sean, 6:01 AM, on the 2-D models not knowing grade: "it doesn't matter because we need to add it if it isn't there now, especially for the higher-dof models". Today st5dof and dt7dof take one fixed grade per run; a grade that changes along the road is W115.
+Sean, 6:03 AM, correcting Claude's option text ("steeper than real design limits"): "16 is the % grade of the federal limit, but that's for highways. For non-highways, it could be very large numbers, and even 20 degrees has been measured." So 12 degrees is a real (non-highway) grade, not a made-up one.
+Sean, 6:04 AM: "the value of friction that we have for ice is a bit high. Wet ice that Sean measured earlier this year on an open highway got down to about 0.05." Then, 6:05 AM: "We can leave everything as it is, no need to recalculate. The 0.1 value is pretty extreme already." So the ice stays at mu 0.15 (D163); Claude read "0.1" as the current value.
+Affects: W070, W095, W115.
+
+## D168 · 2026-12-17 6:20 AM ET · Sean Brennan  (how models behave past their limit; closes Q186 ← Q191, Q192, Q193)
+Q191 A: one friction-limited speed plan (dry grip) for every model, so the models differ, not their inputs; the point mass, kinematic bicycle and st2dof take a speed over time U(t) (W116).
+Q192 A: where a grip-free model (point mass, kinematic bicycle, linear st2dof) first asks more than the road's grip (U^2 k > mu g), a hollow ghost mark in its color, "would have slid here", stays on the road; the model drives on (W117).
+Q193, Sean: "Can we program the sim with driver choice as a variable, and default to B? It would be good, later, to allow side-by-side comparisons (this one, essentially) that are the SAME model, but DIFFERENT drivers. Make sense?" So the driver is a setting of the simulation, defaulting to B: a look-ahead that shortens in tight bends (today's is already 0.75 s x speed), so the kinematic models follow the iced curve and only grip-limited models fail there; later, a demo of one model with several drivers side by side (W118).
+Affects: W070, W095, W113, W116, W117, W118; D149 (one driver for all stays within one ladder run).
+
+## D169 · 2026-12-17 6:44 AM ET · Sean Brennan  (finish the ladder demo unattended)
+Sean: "Please finish up this demo item unattended. Sean approves W116, but please use judgment hereafter so that Sean can depart." Claude's plan: W116 (one speed plan), then W115 (grade along the road for st5dof and dt7dof), then the remaining rungs on the ladder, one at a time, each checked hidden; look choices take the default and are recorded (D159); one batch MATLAB at a time (L025); everything committed on the branch, a review file for Sean's return.
+Affects: W070, W095, W115, W116.

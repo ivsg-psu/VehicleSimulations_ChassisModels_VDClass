@@ -9,6 +9,10 @@
 % - In script_test_fcn_VD_dt7dofDerivatives
 %   % * First write (W036). Each section makes its own inputs, so it
 %   %   passes when run alone.
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofDerivatives
+%   % * New case for the third output, tireForce (W107)
 
 % TO-DO:
 %
@@ -200,6 +204,28 @@ for ith_call = 1:numel(badCalls)
 	end
 	assert(didError, 'Bad call %d did not error.', ith_call);
 end
+
+%% TEST case: the tire forces given out are the ones the derivatives used
+figNum = 20006;
+titleString = sprintf('TEST case: tireForce output agrees with the accelerations');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Sliding sideways with no steering: each wheel's frame is the body's, so
+% ay = (sum of the lateral tire forces)/m exactly (no bank, no grade); the
+% rows are this model's own order, [FL; FR; RL; RR]
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+vehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof");
+road = struct('grade', 0, 'bank_angle', 0);
+states = [20; 0.8; 0.1; (20./vehicle.Re(:)).*ones(4,1); 0; 0; 0];
+[~, acceleration, tireForce] = fcn_VD_dt7dofDerivatives(states, [0 0 0 0 0], vehicle, [0; 0], 0.75, road, 'none');
+assert(isequal(size(tireForce), [4 2]));
+assert(abs(acceleration(2) - sum(tireForce(:,2))/vehicle.m) < 1E-9);
+assert(all(tireForce(:,2) < 0));   % sliding left, the tires push right
+% Braking only the front left wheel: its row, the first, pulls backward most
+[~, ~, tireForce] = fcn_VD_dt7dofDerivatives([20; 0; 0; 0.9*(20./vehicle.Re(:)).*[1; 1.111; 1.111; 1.111]; 0; 0; 0], ...
+	[0 -500 0 0 0], vehicle, [0; 0], 0.75, road, 'none');
+[~, mostBackward] = min(tireForce(:,1));
+assert(mostBackward == 1);
 
 
 %% Fast Mode Tests

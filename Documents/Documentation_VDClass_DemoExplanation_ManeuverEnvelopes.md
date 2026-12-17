@@ -1,50 +1,82 @@
-# Demo explanation: maneuver envelopes and the point of no return (menu item "maneuverEnvelopes")
+# Demo: maneuver envelopes and the point of no return
 
-*A demo explanation (D114): what a person running the demo should notice, and the questions and choices behind its design. The demo is `DemoScripts/script_demo_VD_maneuverEnvelopes.m`. The design and the derivations are in `Documents/Documentation_VDClass_ManeuverEnvelopes.md`; the idea behind it, running the arrows backward, is in `README.md` (D039, D040).*
+*`DemoScripts/script_demo_VD_maneuverEnvelopes.m` (menu: "Real-time tools: maneuver envelopes and the point of no return"); it shows `fcn_VD_maneuverEnvelopesCapability`, `...Primitives`, `...Simulate`, `...Place`, `...Transform`, `...GrowObstacle`, `...Blocked` and `...PointOfNoReturn`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The design and the derivations are in `Documents/Documentation_VDClass_ManeuverEnvelopes.md`; the idea behind it, running the arrows backward, is in `README.md` (D039, D040).*
 
-**Status:** DRAFT, 2026-12-11, Sean Brennan (drafted with Claude, W082). Written from the demo as it runs today; the figure below is its last frame. Times are from Claude's computer, in a hidden batch run.
+**Status:** DRAFT, 2026-12-17, Sean Brennan (drafted with Claude, W109). Rewritten for the panel form of the demo (Templates v1.6): the panels below are the figure's panels. Times are from Claude's computer, in a hidden batch run.
 
 ## Review now
-- **(Claude to user)** Nothing to decide.
+- **(Claude to user)** Each step is now a full-size plot of its own, not a small tile; steps 3 (timing) and 7 (point of no return), which were only printed tables, have plots. Nothing to decide.
 
-## 1. What it is for
+## How to run it
+First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:
+```matlab
+script_demo_VD_maneuverEnvelopes
+```
+It computes everything first (about 10 s, and it says so), then plays. To open it at a panel, for example the last chance at every speed:
+```matlab
+demoStartPanel = 10; script_demo_VD_maneuverEnvelopes
+```
+The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
 
-**The questions the demo answers:** what can this vehicle still do from here, and what can it no longer avoid? These are the "backward" questions (from motion to what inputs are possible), and they must be answered fast enough to use while driving. The demo builds the answer in eight steps on one figure.
-
-## 2. What to notice, panel by panel
-
-![The maneuver-envelope demo's last frame: tightest turn against speed (panel 1); 21 steering primitives (2); where the car can be in 2 s for three models (4); one envelope placed along a bend, with a parked car blocking some maneuvers (5-6); and the last chance to avoid a cube in the lane, against speed, dry and wet (8).](../Images/W082_maneuverEnvelopes.png)
-
+## Panel by panel
 The vehicle is the Prius, friction 0.75 unless the panel says wet; "55 mph" is 24.6 m/s.
 
-1. **Capability (panel 1), `fcn_VD_maneuverEnvelopesCapability`.** The tightest turn at each speed. Below about 5.9 m/s the steering stops limit it (radius about 4.7 m); above, the tires' grip does. At 55 mph: radius 82 m, which needs only 1.88° of steering, reached in 0.063 s at 30°/s.
-2. **Primitives (panel 2), `fcn_VD_maneuverEnvelopesPrimitives`.** 21 steering commands, each ramping at the steering rate to its own target, evenly from 1.88° right to 1.88° left: the set of things a driver could do.
-3. **One solver call (console), `fcn_VD_maneuverEnvelopesSimulate`.** All maneuvers in one vectorized call: 1000 in about 0.01 s and 100 000 in about 0.6 s, where the old loop took about 0.6 s for 1000.
-4. **The envelope (panel 4).** Where the car can be in 2 s at 55 mph. Sideways reach: 13.8 m for the kinematic model at 30°/s, 10.3 m at a comfortable 3°/s, and only 7.3 m for st2dof, whose tires take time to build up yaw. The simpler model promises more than the car can do.
-5. **Placing (panel 5-6), `fcn_VD_maneuverEnvelopesPlace`.** The same envelope, moved by a transform to six poses along a bend: about 0.01 s, against about 0.04 s to simulate again. Computed once, used anywhere.
-6. **An obstacle (panel 5-6).** A parked car 30 m ahead and 1.5 m right, moved into the vehicle's frame: it blocks 9 of the 21 maneuvers (red); the green ones are still open.
-7. **Point of no return (console), `fcn_VD_maneuverEnvelopesPointOfNoReturn`.** Driving straight at a 10 in cube: the last moment to act comes 4.5 m before it (at the CG) at 6 m/s, but 15.5 m before it at 55 mph.
-8. **The last chance at every speed (panel 8).** The gap from the front bumper at the point of no return, for braking only (dashed), steering only (dotted) and either (solid), dry and wet. Braking wins at low speed; steering beats braking from about 27 mph (dry) and 18 mph (wet). At 55 mph the driver must act at least 13 m (dry) or 17 m (wet) before the cube.
+| Panel | What it shows | What to notice |
+|---|---|---|
+| 1 of 11 | The goal | Two "backward" questions: what can it still do, and what can it no longer avoid? |
+| 2 of 11 | Setup: the two limits on the tightest turn, against speed (log scale) | The steering stops give one fixed radius (about 4.7 m); the tires' grip gives a radius that grows with the square of the speed. |
+| 3 of 11 | 1. Capability: the tightest turn (red), the smaller of the two | Below about 5.9 m/s the steering stops limit the turn; above, the grip. At 55 mph: radius 82 m, which needs only 1.88° of steering, reached in 0.063 s at 30°/s. |
+| 4 of 11 | 2. The 21 primitives' steering, first moments | Each ramps at the steering rate to its own target, evenly from 1.88° right to 1.88° left: the set of things a driver could do. |
+| 5 of 11 | 3. Time against the number of maneuvers (log-log) | One vectorized call: 1000 maneuvers in about 0.01 s, 100 000 in about 0.5 s; the old loop takes about 0.4 s for 1000. |
+| 6 of 11 | 4. Where the car can be in 2 s at 55 mph, three ways | Sideways reach: 13.8 m (kinematic, 30°/s), 10.3 m (a comfortable 3°/s), 7.3 m (st2dof, whose tires take time to build up yaw). The simpler model promises more than the car can do. |
+| 7 of 11 | 5. One envelope placed at six poses along a 150 m bend | A transform: about 0.002 s, against about 0.04 s to simulate again. Computed once, used anywhere. |
+| 8 of 11 | 6. A parked car 30 m ahead and 1.5 m right | Moved into the vehicle's frame and grown by the Prius's size, it blocks 9 of the 21 maneuvers (red); the green ones are still open. |
+| 9 of 11 | 7. The last moment to act, driving at a 10 in cube, at four speeds | 4.5 m before it (at the CG) at 6 m/s, but 15.5 m at 55 mph. Braking's line climbs with the square of the speed; above about 33 mph steering alone sets the last chance (its dotted line lies under the black one). |
+| 10 of 11 | 8. The gap from the front bumper at the point of no return, every speed, dry and wet | Steering beats braking from about 27 mph (dry) and 18 mph (wet). At 55 mph the driver must act at least 13 m (dry) or 17 m (wet) before the cube. |
+| 11 of 11 | Summary, on the plot of panel 10 | Braking wins at low speed, steering at high speed, and a wet road needs more room for both. |
 
-**What to take away:** "what can it still do" becomes a set of shapes that are computed once, fast, and moved by a transform; obstacles cut maneuvers out of the set; and when the set is empty, the point of no return has passed. The `lastChance` demo explores step 8 on its own.
+## The idea
+"What can it still do" becomes a set of shapes: a few steering primitives, integrated all at once in one plain Runge-Kutta call, give the envelope; a transform moves it anywhere; obstacles, moved into the vehicle's frame, cut maneuvers out of it. The envelope and the blocked check, as a student would type them:
+```matlab
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+capability = fcn_VD_maneuverEnvelopesCapability(vehicleParameters, 24.6, FrictionCoefficient=0.75);
+times = (0:0.01:2)';
+steeringHistories = fcn_VD_maneuverEnvelopesPrimitives(capability, times, NumberOfPrimitives=21);
+envelope = fcn_VD_maneuverEnvelopesSimulate(capability, times, steeringHistories, FigNum=2);   % draws it
+```
 
-## 3. Design questions and choices
+## The last panel
+![The maneuver-envelope demo's last panel: the gap from the front bumper to a 10 in cube at the point of no return, against speed, for braking only, steering only and either, on a dry and a wet road.](../Images/DemoExplanation_ManeuverEnvelopes_lastPanel.png)
 
+**What to take away:** when the set of open maneuvers is empty, the point of no return has passed; at highway speed it comes well before the object, and steering, not braking, is what still works there. The `lastChance` demo explores panel 10 on its own.
+
+## Design questions and choices
 1. **Why primitives (a few fixed steering commands)?** They make the set of possible futures finite, so it can be simulated in one call and checked against obstacles one by one.
 2. **Why a vectorized solver?** Real-time use needs thousands of maneuvers in milliseconds; the one-call RK4 is plain, readable code that does that (D039, D040).
 3. **Why compare kinematic and st2dof envelopes?** To show the cost of the simpler model: it overstates the reach by almost a factor of two at highway speed.
 4. **Why a 10 in cube?** A small object in the lane, the kind a driver sees late (W042, D059).
+5. **Why one untimed call before the timing?** The first call of a MATLAB session also pays for loading the functions; without it, 10 maneuvers looked slower than 1000.
+6. **Why a plot of its own for each step?** The old figure fit five steps in small tiles; in the panel form each step gets the whole plot area, and stepping back shows any one again.
 
 **Left out on purpose:**
 - **Combined braking and steering primitives:** the "either" curve is the better of the two, not a combination.
 - **The no-maneuver zone** (`fcn_VD_maneuverEnvelopesNoManeuverZone`, W049): built, but its design section waits on the design file.
+- **The printed tables:** their numbers are in the panels' narration.
+
+## Try this
+- Set `maxSteeringRate = 10*pi/180;` (a gentler driver, D058): the envelope of panel 6 shrinks and the last chance of panel 10 moves out.
+- Set `surfaceName = 'wet';` in the settings: every capability and envelope is computed for a wet road.
+
+## Where it is tested
+Each function's own test script in `Functions/ManeuverEnvelopes/` (`script_test_fcn_VD_maneuverEnvelopes<...>`). The demo itself: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m` (plays every panel, steps back through every step, checks the plot box stays put).
 
 ## Plan
 1. ~~The demo.~~ Done.
 2. ~~This explanation (W082).~~ Draft 2026-12-11.
+3. ~~Panel form (W109).~~ 2026-12-17.
 
 ## Tests for the user
-(none: the demo runs hidden in Claude's checks, `scratch\claudeRun_W082_demos.m`)
+(none: the look is judged in the W109 review file)
 
 ## Open questions
 
@@ -53,7 +85,8 @@ The vehicle is the Prius, friction 0.75 unless the panel says wet; "55 mph" is 2
 
 ## Change log
 - 2026-12-11, Claude: first write (W082, D114), from the demo's own printed tables and its last frame.
+- 2026-12-17, Claude (W109, D157): rewritten for the panel form; panel table, how to run it, the idea, try this; the picture is now the last panel, `..._lastPanel.png` (L024); the timing now runs one untimed call first.
 
 ## Sources
-- `DemoScripts/script_demo_VD_maneuverEnvelopes.m` and its printed story (run 2026-12-11).
+- `DemoScripts/script_demo_VD_maneuverEnvelopes.m` and its panels (hidden run, 2026-12-17).
 - `Documents/Documentation_VDClass_ManeuverEnvelopes.md` (the technical design).

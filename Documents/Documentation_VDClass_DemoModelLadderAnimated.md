@@ -1,6 +1,6 @@
 # Design: the animated model ladder demo (W070)
 
-**Status:** DESIGN, partly BUILT (the run helper and the animation engine), 2026-12-11, Claude (W071, W073). Sean reviewed the first GIF on 2026-12-11 at 1:25 PM (section 4). Next comes the maneuver and its timing (W095), then the stick figures (W072). These are medium-to-low priority, behind the high-priority items.
+**Status:** DESIGN, partly BUILT (the run helper and the animation engine, 2026-12-11, W071, W073; the stick figures, 2026-12-14, W072, section 4.3.1). Sean reviewed the first GIF on 2026-12-11 at 1:25 PM (section 4). Next comes the maneuver and its timing (W095), then the stick figures (W072). Since 2026-12-12 these come first in the work queue (D139).
 
 ## Review now
 
@@ -56,7 +56,7 @@ The tires' slip takes away about a third of the sideways motion, from the kinema
 
 The five rungs of section 2, three lanes at a time:
 
-![The five rungs on one sine steer at 20 m/s, three lanes at a time: the camera pans right, and the view slides up a lane twice](../Images/W073_modelLadderLanes.gif)
+![The five rungs on one sine steer at 20 m/s, three lanes at a time: the camera pans right, and the view slides up a lane twice](../Images/DemoModelLadderAnimated_lanes.gif)
 
 ## 4. Sean's review of the first GIF (2026-12-11 1:25 PM)
 
@@ -87,7 +87,27 @@ The style of section 3 stays: stacked lanes, a uniform pan, lanes sliding up and
   - st5dof: speed changes, with wheels colored by torque;
   - dt7dof: four wheels.
 - They plug into the engine's `DrawFunctions` option, which the test already covers with a box (section 3).
-- Medium-to-low priority, behind the high-priority items.
+- First in the work queue since 2026-12-12 (D139), and since 2026-12-14 before W095 (D141); the drawings are meant for all the demos, not only this one.
+
+#### 4.3.1 Built: `fcn_VD_plotVehicleStickFigure` (2026-12-14)
+
+The call was agreed before any code (D142 to D144). Three inputs: the vehicle's constants (the standard vehicle parameters), its states at one moment (field names as in `fcn_VD_simulateModel`), and the plot details (one structure). Both calling forms work: `PlotDetails=..., FigNum=...` or by position. It calls nothing else of VDClass's, so it can move to the 2D vehicle-drawing repo. No demo and not the animation engine were changed (D142).
+
+Each model draws only what it has. A kinematic model has no slip and no forces, so it cannot draw force arrows; asking for them is an error that says so. Its travel lines, with slip angles of 0, lie exactly along its wheels.
+
+What each model shows, chosen with Sean over five review rounds (D148, D150 to D153):
+- kinematicPointMass: a dot, its outline at a fixed heading (it has none of its own), and a line along its direction of travel.
+- kinematicBicycle: the front wheel turned; its travel lines lie exactly along its wheels (no slip).
+- st2dof: the travel lines sit off the wheels (the slip), and purple arrows show the lateral tire forces; it has no forward or backward force.
+- st5dof and dt7dof: also the forward and backward tire forces, green when a wheel drives ("go") and red when it brakes ("stop"). dt7dof's four wheels each carry half of st5dof's axle.
+- Every arrow on one scale, 1 m = 1000 N (D151).
+- Wheels plain gray: coloring them by torque as well as coloring the arrows made the picture harder to read, not easier (Sean, 2026-12-14 11:27 PM: "made it clear that the issue was combining tire colors with force colors, which made understanding worse, not better"). The torque colors remain as an option, `WheelColors="torque"`.
+
+![The five models at one moment of a left turn: braking (top row) and accelerating with front-wheel drive (bottom row). Wheel angles drawn 5x. Green arrows drive, red arrows brake, purple arrows are the lateral tire forces, all at 1 m = 1000 N; wheels plain gray](../Images/DemoModelLadderAnimated_stickFigures.png)
+
+The sample states are set by hand, not taken from a run: `fcn_VD_simulateModel` does not yet give out tire forces (W107 covers its wheel order; the forces would be a further change). At the animated ladder's view the details show only when the view is about 15 m wide (D145 ← Q163 A).
+
+Checks (`script_test_fcn_VD_plotVehicleStickFigure`, PASS, run hidden 2026-12-14 11:27 PM): the body and wheel corners of a vehicle with round numbers, by hand; a quarter turn and a move; wheel angles drawn at the gain, per axle or per wheel; travel lines at the wheel angle plus slip, and along the wheels for zero slip; force arrows turned with the wheel as drawn, as two components or one total; drive, brake and lateral arrows each in its own color, and a wheel switching from drive to brake while animating; plain wheels by default, the torque colors and their blend as an option; the point mass's outline that keeps its heading; handles passed back move the same objects and draw nothing new; drawing into a given axes; both calling forms equal, both at once an error; nine kinds of bad input refused with their own message. Code Analyzer: 0 messages. Speed: about 1.5 ms per frame updating a drawing, 0.15 ms in fast mode.
 
 ### 4.4 The other look settings (defaults stand)
 
@@ -131,6 +151,8 @@ The code tests below check the details. What is left for a person is the look: t
 
 - 2026-12-11 4:01 AM, Claude: first write, with W071 and W073 built during the overnight batch (Sean 2:38 AM: unattended items for one morning merge).
 - 2026-12-11 1:30 PM, Claude: Sean's review of the first GIF recorded in section 4, in his words (1:25 PM: "exactly the right style"). The build order is set as D128: the maneuver and its timing (W095), then the stick figures (W072). The file was renamed from `Documentation_VDClass_ModelLadderAnimation.md` to the demo-doc name, as Sean asked ("rename the file according to the template suggestions to indicate that this is going to be associated with a demo"). The new name follows the other demo design files (`Documentation_VDClass_DemoBrakeAndSwerve.md` and others).
+
+- 2026-12-14 10:30 AM, Claude: W072's drawing function built and tested (section 4.3.1), with the comparison sheet `Images/DemoModelLadderAnimated_stickFigures.png`; order changed to W072 before W095 (D141).
 
 ## Sources
 

@@ -13,6 +13,11 @@
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_controllerDriverPath
 %   % * Renamed from script_test_fcn_VD_steeringController and moved from Functions/Controllers to Functions/ControllersDriver (W064, D087, D102)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - TEST 20013: lookAheadPCurvature equals lookAheadP on a straight and
+%   % shortens its look-ahead on a 20 m bend; a bad MinLookAheadDistance
+%   % stops with an error (W118)
 
 % TO-DO:
 %
@@ -332,6 +337,36 @@ controllerParameters.LookAheadDistance = 0;
 	struct('X', 20, 'Y', -0.7, 'Phi', heading), [], referencePath, controllerParameters);
 assert(abs(controllerOutputs.LateralOffset - (-0.7)) < 1E-12);
 
+%% TEST case: lookAheadPCurvature shortens its look-ahead in a bend
+figNum = 20013;
+titleString = sprintf('TEST case: lookAheadPCurvature on a straight and on a 20 m bend');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+curveParameters = struct('LookAheadDistance', 15, 'MinLookAheadDistance', 4, 'ProportionalGain', 0.1, 'MaxSteeringAngle', 30*pi/180);
+pParameters = struct('LookAheadDistance', 15, 'ProportionalGain', 0.1, 'MaxSteeringAngle', 30*pi/180);
+% On a straight road it is lookAheadP exactly
+referencePath = [0 0; 100 0];
+vehicleState = struct('X', 20, 'Y', 0.6, 'Phi', 3*pi/180);
+[curveSteering, ~, curveOutputs] = fcn_VD_controllerDriverPath('lookAheadPCurvature', vehicleState, [], referencePath, curveParameters);
+[pSteering, ~, pOutputs] = fcn_VD_controllerDriverPath('lookAheadP', vehicleState, [], referencePath, pParameters);
+assert(abs(curveSteering - pSteering) < 1E-12);
+assert(max(abs(curveOutputs.LookAheadPoint - pOutputs.LookAheadPoint)) < 1E-12);
+% On a bend of radius 20 m (a car on it, heading along it), the path turns
+% atan(15/20) = 0.64 rad toward the point 15 m straight ahead, so the
+% look-ahead is 15/(1 + 0.64) = 9.1 m
+bendAngles = linspace(-pi/2, pi/2, 400)';
+referencePath = 20*[cos(bendAngles - pi/2) + 0, sin(bendAngles - pi/2) + 1];   % centre (0, 20), from (-20, 20) round through (0, 0)
+referencePath = referencePath(referencePath(:,2) <= 20 & referencePath(:,1) >= -20, :);
+vehicleState = struct('X', 0, 'Y', 0, 'Phi', 0);   % at the bottom of the circle, heading +X, the bend turning left
+[~, ~, curveOutputs] = fcn_VD_controllerDriverPath('lookAheadPCurvature', vehicleState, [], referencePath, curveParameters);
+usedLookAhead = norm(curveOutputs.LookAheadPoint - [0 0]);
+fprintf(1,'   look-ahead used on the 20 m bend: %.2f m (15 m on a straight)\n', usedLookAhead);
+assert(abs(usedLookAhead - 15/(1 + atan(15/20))) < 0.1);
+% The shortest look-ahead holds
+curveParameters.MinLookAheadDistance = 12;
+[~, ~, curveOutputs] = fcn_VD_controllerDriverPath('lookAheadPCurvature', vehicleState, [], referencePath, curveParameters);
+assert(abs(norm(curveOutputs.LookAheadPoint) - 12) < 1E-9);
+
 %% TEST case: bad inputs stop with clear errors
 figNum = 20009;
 titleString = sprintf('TEST case: error messages');
@@ -347,7 +382,9 @@ badCalls = { ...
 	'fcn_VD_controllerDriverPath:badDeltaT',    @() fcn_VD_controllerDriverPath('lookAheadPID', vehicleState, [0 NaN NaN], referencePath, ...
 		struct('LookAheadDistance', 5, 'ProportionalGain', 0.1, 'IntegralGain', 0, 'DerivativeGain', 0, 'MaxSteeringAngle', 0.5)); ...
 	'fcn_VD_controllerDriverPath:missingField', @() fcn_VD_controllerDriverPath('lookAheadP', struct('X', 1, 'Y', 2), [], referencePath, pParameters); ...
-	'fcn_VD_controllerDriverPath:badPath',      @() fcn_VD_controllerDriverPath('lookAheadP', vehicleState, [], [0 0], pParameters)};
+	'fcn_VD_controllerDriverPath:badPath',      @() fcn_VD_controllerDriverPath('lookAheadP', vehicleState, [], [0 0], pParameters); ...
+	'fcn_VD_controllerDriverPath:badMinLookAhead', @() fcn_VD_controllerDriverPath('lookAheadPCurvature', vehicleState, [], referencePath, ...
+		struct('LookAheadDistance', 5, 'MinLookAheadDistance', 6, 'ProportionalGain', 0.1, 'MaxSteeringAngle', 0.5))};
 for ith_call = 1:size(badCalls,1)
 	errorID = '';
 	try

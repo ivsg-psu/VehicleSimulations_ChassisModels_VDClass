@@ -63,6 +63,19 @@ function [steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_contr
 %                    the vehicle's U, V and r (fcn_VD_st2dofStatesToStruct
 %                    gives them).
 %
+%   'lookAheadPCurvature' : steering = -Kp*e, as lookAheadP, but the
+%                    look-ahead SHORTENS where the road ahead curves, so
+%                    the driver does not cut tight bends (Sean, 2026-12-17,
+%                    D168, W118). The curvature ahead, k, is how much the
+%                    path's heading turns between the car and a point
+%                    LookAheadDistance ahead, divided by that distance;
+%                    then the look-ahead used is
+%                        L = max(MinLookAheadDistance,
+%                                LookAheadDistance/(1 + LookAheadDistance*k))
+%                    On a straight road it is lookAheadP exactly; on a 20 m
+%                    bend with a 15 m look-ahead, L is about 8.6 m. No
+%                    states.
+%
 % Every controller's steering is limited to +/- MaxSteeringAngle.
 %
 % FORMAT:
@@ -93,7 +106,11 @@ function [steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_contr
 %
 %      controllerParameters: a structure with the fields the controller
 %      needs (controllerInfo.ParameterNames):
-%          LookAheadDistance : m ahead of the CG (>= 0)
+%          LookAheadDistance : m ahead of the CG (>= 0); for
+%                              lookAheadPCurvature, the longest look-ahead
+%          MinLookAheadDistance : m, the shortest look-ahead
+%                              (lookAheadPCurvature only; 0 to
+%                              LookAheadDistance)
 %          ProportionalGain  : Kp, rad of steering per m of error
 %          IntegralGain      : Ki, rad per (m*s)          (PID only)
 %          DerivativeGain    : Kd, rad per (m/s)          (PID only)
@@ -158,6 +175,12 @@ function [steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_contr
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_controllerDriverPath
 %   % * Renamed from fcn_VD_steeringController and moved from Functions/Controllers to Functions/ControllersDriver (W064, D087, D102)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerDriverPath
+%   % * New controller 'lookAheadPCurvature' (W118, D168): lookAheadP
+%   %   with a look-ahead that shortens where the road ahead curves (new
+%   %   parameter MinLookAheadDistance). The other controllers unchanged.
 
 % TO-DO:
 %
@@ -202,7 +225,8 @@ controllerList = { ...
 	'lookAheadP',   {},                                                          zeros(1,0),  {'LookAheadDistance','ProportionalGain','MaxSteeringAngle'}; ...
 	'lookAheadPID', {'integralOfError','previousLookAheadX','previousLookAheadY'}, [0 NaN NaN], {'LookAheadDistance','ProportionalGain','IntegralGain','DerivativeGain','MaxSteeringAngle'}; ...
 	'stateFeedback', {},                                                         zeros(1,0),  {'LookAheadDistance','ProportionalGain','HeadingGain','MaxSteeringAngle'}; ...
-	'lookAheadPD',  {},                                                          zeros(1,0),  {'LookAheadDistance','ProportionalGain','DerivativeGain','MaxSteeringAngle'}};
+	'lookAheadPD',  {},                                                          zeros(1,0),  {'LookAheadDistance','ProportionalGain','DerivativeGain','MaxSteeringAngle'}; ...
+	'lookAheadPCurvature', {},                                                   zeros(1,0),  {'LookAheadDistance','MinLookAheadDistance','ProportionalGain','MaxSteeringAngle'}};
 % End of EDIT HERE
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -249,6 +273,10 @@ if flag_check_inputs
 	if controllerParameters.LookAheadDistance < 0
 		error('fcn_VD_controllerDriverPath:badLookAhead', 'LookAheadDistance must be >= 0.');
 	end
+	if strcmp(controllerType, 'lookAheadPCurvature') && ~(controllerParameters.MinLookAheadDistance >= 0 ...
+			&& controllerParameters.MinLookAheadDistance <= controllerParameters.LookAheadDistance)
+		error('fcn_VD_controllerDriverPath:badMinLookAhead', 'MinLookAheadDistance must be from 0 to LookAheadDistance.');
+	end
 	if controllerParameters.MaxSteeringAngle <= 0
 		error('fcn_VD_controllerDriverPath:badLimit', 'MaxSteeringAngle must be > 0.');
 	end
@@ -264,14 +292,24 @@ flag_do_plots = ~isempty(options.FigNum) && ~flag_max_speed;
 % The error every controller uses: where the vehicle would be if it kept
 % its heading for LookAheadDistance, and how far LEFT of the path that is
 heading = vehicleState.Phi;
-lookAheadPoint = [vehicleState.X vehicleState.Y] ...
-	+ controllerParameters.LookAheadDistance * [cos(heading) sin(heading)];
+lookAheadDistance = controllerParameters.LookAheadDistance;
+if strcmp(controllerType, 'lookAheadPCurvature')
+	% How much the path turns over the longest look-ahead: its heading
+	% near the car and near the far point, the difference wrapped to +/- pi
+	[~, ~, headingNear] = fcn_VD_pathLateralOffset([vehicleState.X vehicleState.Y], referencePath, FigNum=-1);
+	farPoint = [vehicleState.X vehicleState.Y] + lookAheadDistance * [cos(heading) sin(heading)];
+	[~, ~, headingFar] = fcn_VD_pathLateralOffset(farPoint, referencePath, FigNum=-1);
+	curvatureAhead = abs(atan2(sin(headingFar - headingNear), cos(headingFar - headingNear)))/max(lookAheadDistance, eps);
+	lookAheadDistance = max(controllerParameters.MinLookAheadDistance, lookAheadDistance/(1 + lookAheadDistance*curvatureAhead));
+end
+lookAheadPoint = [vehicleState.X vehicleState.Y] + lookAheadDistance * [cos(heading) sin(heading)];
 [lateralOffset, ~, pathHeading] = fcn_VD_pathLateralOffset(lookAheadPoint, referencePath, FigNum=-1);
 maxSteering = controllerParameters.MaxSteeringAngle;
 lateralRate = NaN;
 
 switch controllerType
-	case 'lookAheadP'
+	case {'lookAheadP', 'lookAheadPCurvature'}
+		% (lookAheadPCurvature differs only in its look-ahead, set above)
 		unlimitedSteering = -controllerParameters.ProportionalGain * lateralOffset;
 		nextControllerStates = zeros(1,0);
 

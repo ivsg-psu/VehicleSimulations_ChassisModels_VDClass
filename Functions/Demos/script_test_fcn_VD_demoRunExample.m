@@ -41,6 +41,12 @@
 % - In script_test_fcn_VD_demoRunExample
 %   % * The map-to-drive demo (20018, W096); its three windows have names
 %   %   and stay where they are when it runs again (W105, B014)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * The demos play as panels (W109): the maneuvers case checks the
+%   %   paths and cases the demo keeps, not lines in axes it no longer
+%   %   leaves; the plotting case walks the panels to find its 17 tiles
 
 % TO-DO:
 %
@@ -271,15 +277,16 @@ fcn_VD_demoRunExample('maneuvers');
 evalin('base', 'clear demoPauseSeconds');
 [~, ~, allPathNamesHere] = fcn_VD_fillStandardReferencePath('laneChange', FigNum=-1);
 [~, allCaseNamesHere] = fcn_VD_fillStandardTestCase('zero', FigNum=-1);
-% One line per path and per case, each labeled with its call
-pathLines = findobj(evalin('base', 'pathAxes'), 'Type', 'line');
-steeringLines = findobj(evalin('base', 'steeringAxes'), 'Type', 'line');
-assert(numel(pathLines) == numel(allPathNamesHere));
-assert(numel(steeringLines) == numel(allCaseNamesHere));
-assert(all(startsWith({pathLines.DisplayName}, 'fcn_VD_fillStandardReferencePath(')));
-assert(all(startsWith({steeringLines.DisplayName}, 'fcn_VD_fillStandardTestCase(')));
+% One result per path and per case, each made by its own call (the demo
+% plays them as panels, so it keeps the results, not axes, W109)
+referencePathsHere = evalin('base', 'referencePaths');
+testCasesHere = evalin('base', 'testCases');
+assert(numel(referencePathsHere) == numel(allPathNamesHere));
+assert(numel(testCasesHere) == numel(allCaseNamesHere));
+assert(all(cellfun(@(p) size(p,2) == 2 && size(p,1) >= 2, referencePathsHere)));
+assert(all(cellfun(@(c) isfield(c, 'SteeringInputsVsTime'), testCasesHere)));
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
-close(1);
+close all
 
 %% TEST case: the tires demo: same slope, brush saturates at friction x load
 figNum = 20012;
@@ -384,19 +391,27 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('plotting');
 evalin('base', 'clear demoPauseSeconds');
-% One figure; the story axes plus 17 tiles, each titled with the function
-% that drew it and holding at least one line
+% One figure, the navigator's; the 17 functions are spread over its panels
+% as tiles (W109), so each panel is shown in turn and every tile titled
+% with a plotting function is collected; each holds at least one line
 figureList = findall(groot, 'Type', 'figure');
 assert(numel(figureList) == 1);
-allAxes = findall(figureList(1), 'Type', 'axes');
-plotAxes = allAxes(arrayfun(@(oneAxes) ~isempty(oneAxes.Title.String), allAxes));
-assert(numel(plotAxes) == 17);
-tileTitles = arrayfun(@(oneAxes) char(oneAxes.Title.String), plotAxes, 'UniformOutput', false);
-assert(all(startsWith(tileTitles, 'fcn_VD_plot')));
-assert(numel(unique(tileTitles)) == 17);
-for ith_axes = 1:numel(plotAxes)
-	assert(~isempty(findall(plotAxes(ith_axes), 'Type', 'line')), 'Tile %s is empty', tileTitles{ith_axes});
+navigatorState = getappdata(figureList(1), 'demoPanelsState');
+previousPanelButton = findall(figureList(1), 'Tag', 'demoPanels_previousPanel');
+pressPreviousPanel = get(previousPanelButton, 'Callback');
+tileTitles = {};
+for ith_panel = numel(navigatorState.Panels):-1:1
+	allAxes = findall(figureList(1), 'Type', 'axes');
+	for ith_axes = 1:numel(allAxes)
+		thisTitle = char(allAxes(ith_axes).Title.String);
+		if startsWith(thisTitle, 'fcn_VD_plot')
+			assert(~isempty(findall(allAxes(ith_axes), 'Type', 'line')), 'Tile %s is empty', thisTitle);
+			tileTitles{end+1} = thisTitle; %#ok<SAGROW>
+		end
+	end
+	pressPreviousPanel(previousPanelButton, []);
 end
+assert(numel(unique(tileTitles)) == 17);
 % The tire forces found again after the run agree with the run itself: the
 % sideways forces, turned into the body frame, give the lateral
 % acceleration dt7dof reported (a check from outside the plotting)

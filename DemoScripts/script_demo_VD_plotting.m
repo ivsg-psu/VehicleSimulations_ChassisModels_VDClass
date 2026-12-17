@@ -1,9 +1,9 @@
-% script_demo_VD_plotting.m
-% Plotting: every fcn_VD_plot* time-history function on ONE run. A driver
-% (a look-ahead steering controller) takes dt7dof through a lane change at
+%% script_demo_VD_plotting
+% Demo: every fcn_VD_plot* time-history function on ONE run. A driver (a
+% look-ahead steering controller) takes dt7dof through a lane change at
 % 20 m/s and brakes lightly halfway through, over a wet patch, so every
-% signal moves. Then
-% each plotting function draws into its own tile of one figure:
+% signal moves. Then each plotting function draws into a tile, one group
+% of them per panel:
 %
 %   where it went and how fast  fcn_VD_plotTrajectory, ...TimeLongitudinalVelocity,
 %                               ...TimeLateralVelocity
@@ -24,8 +24,23 @@
 % each wheel. The tire signals (slips, loads, forces) are found again
 % after the run, step by step, by the same dt7dof tire functions.
 %
-% Run script_demo_VD first (once per MATLAB session): it installs the
-% libraries this repo needs and puts the functions on the path.
+% How to run: first run script_demo_VD from the repo root (it installs the
+% libraries this repo needs and puts its folders on the path), then either
+% choose this demo from its menu, or type:
+%       script_demo_VD_plotting
+% To open it at a chosen panel (as its explanation file may ask), set
+% demoStartPanel first:
+%       demoStartPanel = 5; script_demo_VD_plotting
+%
+% It shows its work as panels in one figure, played by fcn_VD_demoPanels:
+% the text at the top narrates each panel, and the buttons along the
+% bottom go back and forward, pause, and change speed. It ends when the
+% reader presses Close (or q, or Escape) or closes the figure.
+%
+% This script was written on 2026_12_08 by S. Brennan
+% Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: demo script v2.0 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -38,13 +53,24 @@
 % - In script_demo_VD_plotting
 %   % * States read by name (vehicle.r, vehicle.X), not by column number
 %   %   (W006); the closing story line shows the named form
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Demo script v2.0 (Templates v1.6, W109, D157): the run and the tire
+%   % signals are computed first, then played as panels by
+%   % fcn_VD_demoPanels, one group of plotting functions per panel (each in
+%   % a tile big enough to read), then a summary listing all 17; each panel
+%   % redraws from scratch, so the reader can step back and forward;
+%   % demoStartPanel opens it at a chosen panel. Every legend now sits to
+%   % the right of its tile, off the data (W093). The story strip and
+%   % demoPauseSeconds are gone; the narration wraps (D158).
 
 % TO-DO:
 %
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu
 % - (add items here)
 
-%% Settings (EDIT HERE)
+
+%% Settings for this demo (EDIT HERE)
 speed = 20;                          % m/s at the start
 lookAheadTime = 0.75;                % s: look-ahead distance = speed x time
 proportionalGain = 10^(-1.25);       % rad of steering per m of look-ahead error
@@ -56,13 +82,33 @@ patchStart = 50;                     % m along the path: ...where the braking st
 patchLength = 20;                    % m
 deltaT = 0.01;                       % s
 endTime = 6;                         % s
-% Seconds to wait between steps, so each can be read (0: no waiting).
-% Set it before running this script to change it.
-if ~exist('demoPauseSeconds', 'var')
-	demoPauseSeconds = 2;
+secondsPerStep = 4;                  % how long each panel shows while playing
+
+%% Check that this repo is set up
+% Demo scripts use the repo's functions, so the path must be set first.
+if ~exist('fcn_VD_plotTimeYawRate','file') || ~exist('fcn_VD_demoPanels','file')
+	error('Run script_demo_VD first, from the repo root: it puts this repo''s folders on the path.');
 end
 
-%% The one run (dt7dof, closed-loop steering, open-loop braking)
+%% The goal, and the panel to start at
+% The menu sets demoMenuChoice just before it runs this script, so the
+% figure carries the option's number. A reader (or an explanation file)
+% may set demoStartPanel to open the demo at that panel.
+if exist('demoMenuChoice','var')
+	demoLabel = sprintf('Demo %s', num2str(demoMenuChoice));
+	clear demoMenuChoice
+else
+	demoLabel = 'Demo';
+end
+goalText = sprintf('%s: every plotting function on one run', demoLabel);
+if exist('demoStartPanel','var')
+	startPanel = demoStartPanel;
+	clear demoStartPanel
+else
+	startPanel = 1;
+end
+
+%% The work: the one run (dt7dof, closed-loop steering, open-loop braking)
 loadedVehicle = load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
 vehicleParameters = loadedVehicle.vehicleParameters;
 [referencePath, pathInfo] = fcn_VD_fillStandardReferencePath('laneChange', FigNum=-1);
@@ -90,8 +136,8 @@ frictionAtWheels = runResults.FrictionAtWheels(1:numPoints,:);  % [FL FR RL RR]
 vehicle = fcn_VD_statesToStruct(states, 'dt7dof', FigNum=-1);
 wheelSpeeds = [vehicle.omegaFL vehicle.omegaFR vehicle.omegaRL vehicle.omegaRR];   % rad/s, [FL FR RL RR]
 
-%% The tire signals, found again from the run, one step at a time
-% The same tire functions dt7dof is built from; the loads use the previous
+% The tire signals, found again from the run, one step at a time: the
+% same tire functions dt7dof is built from; the loads use the previous
 % step's accelerations, as in the model
 brushVehicle = runResults.Vehicle;
 flatRoad = struct('grade', 0, 'bank_angle', 0);
@@ -118,104 +164,57 @@ for ith_point = 1:numPoints
 	aligningMoments(ith_point,:) = fcn_VD_dt7dofAligningMomentsBrush(thisSlipAngle, thisNormalForce, frictionHere, brushVehicle)';
 end
 
-%% The one figure: a story line on top, then one tile per plotting function
-figPlotting = figure(1); clf(figPlotting);
-set(figPlotting, 'Name', 'Plotting', 'NumberTitle', 'off');
-tilesPlotting = tiledlayout(figPlotting, 6, 4, 'TileSpacing', 'compact', 'Padding', 'compact');
-storyAxes = nexttile(tilesPlotting, [1 4]);
-axis(storyAxes, 'off');
-storyText = text(storyAxes, 0, 1, '', 'VerticalAlignment', 'top', 'FontSize', 9, 'Interpreter', 'none');
+% What the drawing function needs, in one structure
+sceneData.TimeHistory = timeHistory;
+sceneData.Vehicle = vehicle;
+sceneData.ReferencePath = referencePath;
+sceneData.InputsUsed = inputsUsed;
+sceneData.BodyAcceleration = bodyAcceleration;
+sceneData.WheelSpeeds = wheelSpeeds;
+sceneData.WheelSlips = wheelSlips;
+sceneData.SlipAngles = slipAngles;
+sceneData.NormalForces = normalForces;
+sceneData.LongitudinalTireForces = longitudinalTireForces;
+sceneData.LateralTireForces = lateralTireForces;
+sceneData.AligningMoments = aligningMoments;
+sceneData.FrictionAtWheels = frictionAtWheels;
 
-storyLines = {sprintf(['The run: a look-ahead driver takes dt7dof through the %s path at %g m/s, braking ' ...
-	'(%g N-m) from %g to %g s over a wet patch; %d steps. Each tile is one fcn_VD_plot* function, given that tile''s axes ' ...
-	'as its last input.'], pathInfo.Name, speed, brakeTorque, brakeStart, brakeEnd, numPoints)};
-fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
-
-%% 1. Where it went and how fast
-trajectoryAxes = nexttile(tilesPlotting, [1 2]);
-fcn_VD_plotTrajectory([vehicle.X vehicle.Y], trajectoryAxes);
-plot(trajectoryAxes, referencePath(:,1), referencePath(:,2), 'k--', 'LineWidth', 1, 'DisplayName', 'reference path');
-axis(trajectoryAxes, 'normal');   % the lane change is long and narrow: stretch it to see it
-xlim(trajectoryAxes, [0 max(vehicle.X)]);
-ylim(trajectoryAxes, [min(vehicle.Y) - 1, max(vehicle.Y) + 1]);
-fcn_INTERNAL_tidyTile(trajectoryAxes, 'fcn_VD_plotTrajectory');
-longitudinalVelocityAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeLongitudinalVelocity(timeHistory, vehicle.U, longitudinalVelocityAxes);
-fcn_INTERNAL_tidyTile(longitudinalVelocityAxes, 'fcn_VD_plotTimeLongitudinalVelocity');
-lateralVelocityAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeLateralVelocity(timeHistory, vehicle.V, lateralVelocityAxes);
-fcn_INTERNAL_tidyTile(lateralVelocityAxes, 'fcn_VD_plotTimeLateralVelocity');
-storyLines{end+1} = sprintf(['1. Where and how fast: fcn_VD_plotTrajectory([X Y], axes) and the dashed reference ' ...
-	'path added to the same axes; U falls from %.1f to %.1f m/s while braking.'], vehicle.U(1), min(vehicle.U));
-fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
-
-%% 2. How it turned
-yawRateAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeYawRate(timeHistory, vehicle.r, yawRateAxes);
-fcn_INTERNAL_tidyTile(yawRateAxes, 'fcn_VD_plotTimeYawRate');
-yawAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeYaw(timeHistory, vehicle.Phi, yawAxes);
-fcn_INTERNAL_tidyTile(yawAxes, 'fcn_VD_plotTimeYaw');
-
-%% 3. What the driver did
-steeringAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeSteeringInputs(timeHistory, inputsUsed(:,1), steeringAxes);
-fcn_INTERNAL_tidyTile(steeringAxes, 'fcn_VD_plotTimeSteeringInputs');
-wheelTorqueAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeWheelTorque(timeHistory, inputsUsed(:,2:5), wheelTorqueAxes);
-fcn_INTERNAL_tidyTile(wheelTorqueAxes, 'fcn_VD_plotTimeWheelTorque');
-storyLines{end+1} = sprintf(['2-3. How it turned, and what the driver did: yaw rate up to %.1f deg/s; steering ' ...
+%% The panels: one per group of plotting functions
+% Each panel's drawing function draws its group from scratch, so any
+% panel can be shown again.
+drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
+panels = [ ...
+	fcn_INTERNAL_makePanel({'Goal: which plotting functions are there, and how are they used together? One run is drawn by all 17 fcn_VD_plot* time-history functions, a group per panel, each in a tile.'}, ...
+	1, secondsPerStep, drawStage(1)); ...
+	fcn_INTERNAL_makePanel({sprintf(['Setup and 1. Where and how fast: a look-ahead driver takes dt7dof through the %s path at %g m/s, ' ...
+	'braking (%g N-m) from %g to %g s over a wet patch; %d steps. fcn_VD_plotTrajectory([X Y], axes), with the dashed reference ' ...
+	'path added to the same axes; U falls from %.1f to %.1f m/s while braking.'], pathInfo.Name, speed, brakeTorque, ...
+	brakeStart, brakeEnd, numPoints, vehicle.U(1), min(vehicle.U))}, ...
+	1, secondsPerStep, drawStage(2)); ...
+	fcn_INTERNAL_makePanel({sprintf(['2-3. How it turned, and what the driver did: yaw rate up to %.1f deg/s; steering ' ...
 	'up to %.1f deg; the brake torque, split over the four wheels.'], max(abs(vehicle.r))*180/pi, ...
-	max(abs(inputsUsed(:,1)))*180/pi);
-fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
-
-%% 4. What the body felt
-longitudinalAccelerationAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeLongitudinalAcceleration(timeHistory, bodyAcceleration(:,1), longitudinalAccelerationAxes);
-fcn_INTERNAL_tidyTile(longitudinalAccelerationAxes, 'fcn_VD_plotTimeLongitudinalAcceleration');
-lateralAccelerationAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeLateralAcceleration(timeHistory, bodyAcceleration(:,2), lateralAccelerationAxes);
-fcn_INTERNAL_tidyTile(lateralAccelerationAxes, 'fcn_VD_plotTimeLateralAcceleration');
-
-%% 5. The wheels
-wheelSpeedAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeWheelSpeed(timeHistory, wheelSpeeds, wheelSpeedAxes);
-fcn_INTERNAL_tidyTile(wheelSpeedAxes, 'fcn_VD_plotTimeWheelSpeed');
-wheelSlipAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeWheelSlip(timeHistory, wheelSlips, wheelSlipAxes);
-fcn_INTERNAL_tidyTile(wheelSlipAxes, 'fcn_VD_plotTimeWheelSlip');
-storyLines{end+1} = sprintf(['4-5. What the body felt, and the wheels: ax down to %.2f m/s^2, ay up to %.2f m/s^2; ' ...
+	max(abs(inputsUsed(:,1)))*180/pi)}, ...
+	1, secondsPerStep, drawStage(3)); ...
+	fcn_INTERNAL_makePanel({sprintf(['4-5. What the body felt, and the wheels: ax down to %.2f m/s^2, ay up to %.2f m/s^2; ' ...
 	'wheel slip down to %.3f while braking (four lines: FL FR RL RR).'], min(bodyAcceleration(:,1)), ...
-	max(abs(bodyAcceleration(:,2))), min(wheelSlips(:)));
-fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
+	max(abs(bodyAcceleration(:,2))), min(wheelSlips(:)))}, ...
+	1, secondsPerStep, drawStage(4)); ...
+	fcn_INTERNAL_makePanel({sprintf(['6a. The tires: slip angles up to %.2f deg, loads from %.0f to %.0f N, and the longitudinal ' ...
+	'forces they make (braking from 2 to 3.5 s).'], max(abs(slipAngles(:)))*180/pi, min(normalForces(:)), max(normalForces(:)))}, ...
+	1, secondsPerStep, drawStage(5)); ...
+	fcn_INTERNAL_makePanel({sprintf(['6b. The tires: the lateral forces and aligning moments of the lane change; the friction under ' ...
+	'each wheel, %.2f, drops to %.2f on the wet patch (front wheels first, then rear).'], ...
+	max(frictionAtWheels(:)), min(frictionAtWheels(:)))}, ...
+	1, secondsPerStep, drawStage(6)); ...
+	fcn_INTERNAL_makePanel({['Summary: to use any of them, the last input is a figure number (its own figure, as before) or an axes handle ' ...
+	'(a tile, as here): fcn_VD_plotTimeYawRate(timeHistory, vehicle.r, yawRateAxes), with vehicle = fcn_VD_statesToStruct(states, ''dt7dof'').']; ...
+	'Notice: the four-wheel signals always have four lines, FL FR RL RR, in that order.'; ...
+	['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
+	1, secondsPerStep, drawStage(7))];
 
-%% 6. The tires
-slipAngleAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeSlipAngle(timeHistory, slipAngles, slipAngleAxes);
-fcn_INTERNAL_tidyTile(slipAngleAxes, 'fcn_VD_plotTimeSlipAngle');
-normalForceAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeNormalForce(timeHistory, normalForces, normalForceAxes);
-fcn_INTERNAL_tidyTile(normalForceAxes, 'fcn_VD_plotTimeNormalForce');
-longitudinalTireForceAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeLongitudinalTireForce(timeHistory, longitudinalTireForces, longitudinalTireForceAxes);
-fcn_INTERNAL_tidyTile(longitudinalTireForceAxes, 'fcn_VD_plotTimeLongitudinalTireForce');
-lateralTireForceAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeLateralTireForce(timeHistory, lateralTireForces, lateralTireForceAxes);
-fcn_INTERNAL_tidyTile(lateralTireForceAxes, 'fcn_VD_plotTimeLateralTireForce');
-aligningMomentAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeAligningMoment(timeHistory, aligningMoments, aligningMomentAxes);
-fcn_INTERNAL_tidyTile(aligningMomentAxes, 'fcn_VD_plotTimeAligningMoment');
-frictionAxes = nexttile(tilesPlotting);
-fcn_VD_plotTimeFriction(timeHistory, frictionAtWheels, frictionAxes);
-fcn_INTERNAL_tidyTile(frictionAxes, 'fcn_VD_plotTimeFriction');
-storyLines{end+1} = sprintf(['6. The tires: slip angles up to %.2f deg, loads from %.0f to %.0f N, and the forces ' ...
-	'and aligning moments they make; the friction under each wheel, %.2f, drops to %.2f on the wet patch ' ...
-	'(front wheels first, then rear).'], max(abs(slipAngles(:)))*180/pi, min(normalForces(:)), ...
-	max(normalForces(:)), max(frictionAtWheels(:)), min(frictionAtWheels(:)));
-fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
-storyLines{end+1} = ['To use: the last input is a figure number (its own figure, as before) or an axes handle ' ...
-	'(a tile, as here): fcn_VD_plotTimeYawRate(timeHistory, vehicle.r, yawRateAxes).'];
-fcn_INTERNAL_tellStory(storyText, storyLines, 0);
+%% Play the panels
+fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_plotting', StartPanel=startPanel);
+
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -229,29 +228,157 @@ fcn_INTERNAL_tellStory(storyText, storyLines, 0);
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% fcn_INTERNAL_tellStory
-function fcn_INTERNAL_tellStory(storyText, storyLines, pauseSeconds)
-% Shows the story so far on the figure and prints its newest line, then
-% waits so it can be read
-set(storyText, 'String', storyLines);
-fprintf(1, '%s\n', storyLines{end});
-drawnow;
-if pauseSeconds > 0
-	pause(pauseSeconds);
-end
-end % Ends fcn_INTERNAL_tellStory
+%% fcn_INTERNAL_makePanel
+function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction)
+% One panel, with the fields fcn_VD_demoPanels reads
+panel.Lines = lines;
+panel.Nsteps = numSteps;
+panel.Seconds = secondsPerStep;
+panel.DrawFcn = drawFunction;
+end % Ends fcn_INTERNAL_makePanel
 
-%% fcn_INTERNAL_tidyTile
-function fcn_INTERNAL_tidyTile(axesHandle, functionName)
-% The plotting functions use large fonts, sized for a figure of their own;
-% in a small tile they are made smaller, and the tile is titled with the
-% function that drew it. (The axes stay the caller's to change.)
-set(axesHandle, 'FontSize', 7);
-set(axesHandle.XLabel, 'FontSize', 8);
-set(axesHandle.YLabel, 'FontSize', 8);
-title(axesHandle, functionName, 'FontSize', 8, 'Interpreter', 'none');
-legendHandle = axesHandle.Legend;
-if ~isempty(legendHandle)
-	set(legendHandle, 'FontSize', 6, 'Location', 'best');
+%% fcn_INTERNAL_drawScene
+function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, ~)
+% Draws one group of plotting functions into tiles that take the place of
+% demoAxes: 1 the goal (the groups, as a list), 2 where and how fast, 3
+% how it turned and what the driver did, 4 the body and the wheels, 5 and
+% 6 the tires, 7 the summary (all 17 functions, as a list).
+stepLines = {};
+timeHistory = sceneData.TimeHistory;
+vehicle = sceneData.Vehicle;
+% Two columns of tiles, each with room to its right for its legend
+twoByTwo = [0 0.56 0.34 0.40; 0.59 0.56 0.34 0.40; 0 0 0.34 0.40; 0.59 0 0.34 0.40];
+switch stage
+	case 1
+		textAxes = fcn_INTERNAL_makeTiles(demoAxes, [0 0 1 1]);
+		fcn_INTERNAL_textOnly(textAxes);
+		groupNames = {'Where it went and how fast (3 functions)', ...
+			'How it turned, and what the driver did (4)', ...
+			'What the body felt, and the wheels (4)', ...
+			'The tires: slip angles, loads, forces, aligning moments, friction (6)', ...
+			'', 'Each function is given a tile''s axes as its last input.'};
+		text(textAxes, 0.05, 0.85, groupNames, 'VerticalAlignment', 'top', 'FontSize', 12);
+
+	case 2
+		tileAxes = fcn_INTERNAL_makeTiles(demoAxes, [0 0.56 0.90 0.40; 0 0 0.37 0.40; 0.53 0 0.37 0.40]);
+		fcn_VD_plotTrajectory([vehicle.X vehicle.Y], tileAxes(1));
+		plot(tileAxes(1), sceneData.ReferencePath(:,1), sceneData.ReferencePath(:,2), 'k--', 'LineWidth', 1, 'DisplayName', 'reference path');
+		axis(tileAxes(1), 'normal');   % the lane change is long and narrow: stretch it to see it
+		xlim(tileAxes(1), [0 max(vehicle.X)]);
+		ylim(tileAxes(1), [min(vehicle.Y) - 1, max(vehicle.Y) + 1]);
+		fcn_VD_plotTimeLongitudinalVelocity(timeHistory, vehicle.U, tileAxes(2));
+		fcn_VD_plotTimeLateralVelocity(timeHistory, vehicle.V, tileAxes(3));
+		fcn_INTERNAL_tidyTiles(tileAxes, {'fcn_VD_plotTrajectory', 'fcn_VD_plotTimeLongitudinalVelocity', ...
+			'fcn_VD_plotTimeLateralVelocity'});
+
+	case 3
+		tileAxes = fcn_INTERNAL_makeTiles(demoAxes, twoByTwo);
+		fcn_VD_plotTimeYawRate(timeHistory, vehicle.r, tileAxes(1));
+		fcn_VD_plotTimeYaw(timeHistory, vehicle.Phi, tileAxes(2));
+		fcn_VD_plotTimeSteeringInputs(timeHistory, sceneData.InputsUsed(:,1), tileAxes(3));
+		fcn_VD_plotTimeWheelTorque(timeHistory, sceneData.InputsUsed(:,2:5), tileAxes(4));
+		fcn_INTERNAL_tidyTiles(tileAxes, {'fcn_VD_plotTimeYawRate', 'fcn_VD_plotTimeYaw', ...
+			'fcn_VD_plotTimeSteeringInputs', 'fcn_VD_plotTimeWheelTorque'});
+
+	case 4
+		tileAxes = fcn_INTERNAL_makeTiles(demoAxes, twoByTwo);
+		fcn_VD_plotTimeLongitudinalAcceleration(timeHistory, sceneData.BodyAcceleration(:,1), tileAxes(1));
+		fcn_VD_plotTimeLateralAcceleration(timeHistory, sceneData.BodyAcceleration(:,2), tileAxes(2));
+		fcn_VD_plotTimeWheelSpeed(timeHistory, sceneData.WheelSpeeds, tileAxes(3));
+		fcn_VD_plotTimeWheelSlip(timeHistory, sceneData.WheelSlips, tileAxes(4));
+		fcn_INTERNAL_tidyTiles(tileAxes, {'fcn_VD_plotTimeLongitudinalAcceleration', 'fcn_VD_plotTimeLateralAcceleration', ...
+			'fcn_VD_plotTimeWheelSpeed', 'fcn_VD_plotTimeWheelSlip'});
+
+	case 5
+		tileAxes = fcn_INTERNAL_makeTiles(demoAxes, twoByTwo(1:3,:));
+		fcn_VD_plotTimeSlipAngle(timeHistory, sceneData.SlipAngles, tileAxes(1));
+		fcn_VD_plotTimeNormalForce(timeHistory, sceneData.NormalForces, tileAxes(2));
+		fcn_VD_plotTimeLongitudinalTireForce(timeHistory, sceneData.LongitudinalTireForces, tileAxes(3));
+		fcn_INTERNAL_tidyTiles(tileAxes, {'fcn_VD_plotTimeSlipAngle', 'fcn_VD_plotTimeNormalForce', ...
+			'fcn_VD_plotTimeLongitudinalTireForce'});
+
+	case 6
+		tileAxes = fcn_INTERNAL_makeTiles(demoAxes, twoByTwo(1:3,:));
+		fcn_VD_plotTimeLateralTireForce(timeHistory, sceneData.LateralTireForces, tileAxes(1));
+		fcn_VD_plotTimeAligningMoment(timeHistory, sceneData.AligningMoments, tileAxes(2));
+		fcn_VD_plotTimeFriction(timeHistory, sceneData.FrictionAtWheels, tileAxes(3));
+		fcn_INTERNAL_tidyTiles(tileAxes, {'fcn_VD_plotTimeLateralTireForce', 'fcn_VD_plotTimeAligningMoment', ...
+			'fcn_VD_plotTimeFriction'});
+
+	otherwise
+		% The summary: the catalog, by group, as a student would look it up
+		textAxes = fcn_INTERNAL_makeTiles(demoAxes, [0 0 1 1]);
+		fcn_INTERNAL_textOnly(textAxes);
+		catalogLeft = {'\bfWhere and how fast\rm', 'fcn\_VD\_plotTrajectory', 'fcn\_VD\_plotTimeLongitudinalVelocity', ...
+			'fcn\_VD\_plotTimeLateralVelocity', '', '\bfHow it turned\rm', 'fcn\_VD\_plotTimeYawRate', 'fcn\_VD\_plotTimeYaw', '', ...
+			'\bfWhat the driver did\rm', 'fcn\_VD\_plotTimeSteeringInputs', 'fcn\_VD\_plotTimeWheelTorque'};
+		catalogRight = {'\bfWhat the body felt\rm', 'fcn\_VD\_plotTimeLongitudinalAcceleration', ...
+			'fcn\_VD\_plotTimeLateralAcceleration', '', '\bfThe wheels\rm', 'fcn\_VD\_plotTimeWheelSpeed', ...
+			'fcn\_VD\_plotTimeWheelSlip', '', '\bfThe tires\rm', 'fcn\_VD\_plotTimeSlipAngle', 'fcn\_VD\_plotTimeNormalForce', ...
+			'fcn\_VD\_plotTimeLongitudinalTireForce', 'fcn\_VD\_plotTimeLateralTireForce', 'fcn\_VD\_plotTimeAligningMoment', ...
+			'fcn\_VD\_plotTimeFriction'};
+		text(textAxes, 0.02, 0.98, catalogLeft, 'VerticalAlignment', 'top', 'FontSize', 10, 'Interpreter', 'tex');
+		text(textAxes, 0.52, 0.98, catalogRight, 'VerticalAlignment', 'top', 'FontSize', 10, 'Interpreter', 'tex');
 end
-end % Ends fcn_INTERNAL_tidyTile
+end % Ends fcn_INTERNAL_drawScene
+
+%% fcn_INTERNAL_makeTiles
+function tileAxes = fcn_INTERNAL_makeTiles(demoAxes, tileRects)
+% Tiles in the place of the navigator's axes, one per row of tileRects,
+% [left bottom width height] as fractions of the navigator's plot box.
+% The space right of a tile is left for its legend. The navigator deletes
+% every axes tagged 'demoPanels_tile' before the next step, and shows its
+% own axes again (fcn_VD_demoPanels, DrawFcn).
+demoFigure = ancestor(demoAxes, 'figure');
+set(demoAxes, 'Units', 'normalized');
+plotBox = get(demoAxes, 'InnerPosition');
+set(demoAxes, 'Visible', 'off');
+numTiles = size(tileRects, 1);
+tileAxes = gobjects(numTiles, 1);
+for ith_tile = 1:numTiles
+	thisRect = tileRects(ith_tile,:);
+	tileAxes(ith_tile) = axes(demoFigure, 'Units', 'normalized', 'Tag', 'demoPanels_tile', ...
+		'PositionConstraint', 'innerposition', 'InnerPosition', ...
+		[plotBox(1)+thisRect(1)*plotBox(3) plotBox(2)+thisRect(2)*plotBox(4) thisRect(3)*plotBox(3) thisRect(4)*plotBox(4)]);
+	hold(tileAxes(ith_tile), 'on');
+	grid(tileAxes(ith_tile), 'on');
+end
+end % Ends fcn_INTERNAL_makeTiles
+
+%% fcn_INTERNAL_tidyTiles
+function fcn_INTERNAL_tidyTiles(tileAxes, functionNames)
+% The plotting functions use large fonts, sized for a figure of their own;
+% in a tile they are made smaller, and each tile is titled with the
+% function that drew it. A legend with one line is removed (the title
+% says it); any other goes just right of its tile, so it never covers the
+% data (W093). The tile's Tag is set again, in case a
+% plotting function reset its axes, so the navigator always deletes it.
+for ith_tile = 1:numel(tileAxes)
+	axesHandle = tileAxes(ith_tile);
+	set(axesHandle, 'Tag', 'demoPanels_tile', 'FontSize', 7);
+	set(axesHandle.XLabel, 'FontSize', 8);
+	set(axesHandle.YLabel, 'FontSize', 8);
+	title(axesHandle, functionNames{ith_tile}, 'FontSize', 8, 'Interpreter', 'none');
+	legendHandle = axesHandle.Legend;
+	if ~isempty(legendHandle) && numel(legendHandle.String) <= 1
+		% One line: the tile's title already says what it is
+		delete(legendHandle);
+	elseif ~isempty(legendHandle)
+		set(legendHandle, 'FontSize', 7, 'Location', 'none', 'Units', 'normalized');
+		set(axesHandle, 'Units', 'normalized');
+		plotBox = get(axesHandle, 'InnerPosition');
+		legendBox = get(legendHandle, 'Position');
+		set(legendHandle, 'Position', [plotBox(1)+plotBox(3)+0.01, plotBox(2)+plotBox(4)-legendBox(4), legendBox(3), legendBox(4)]);
+	end
+end
+end % Ends fcn_INTERNAL_tidyTiles
+
+%% fcn_INTERNAL_textOnly
+function fcn_INTERNAL_textOnly(textAxes)
+% Makes the axes a blank page for text, from 0 to 1 both ways: no ticks,
+% no box, no background. The axes stay visible (not axis off), so a
+% picture made from the figure's visible axes keeps the text.
+xlim(textAxes, [0 1]); ylim(textAxes, [0 1]);
+set(textAxes, 'XTick', [], 'YTick', [], 'XColor', 'none', 'YColor', 'none', 'Color', 'none', 'Box', 'off');
+grid(textAxes, 'off');
+end % Ends fcn_INTERNAL_textOnly

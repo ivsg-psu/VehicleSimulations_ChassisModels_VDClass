@@ -23,6 +23,15 @@
 %   %   length, corners, shape), TEST 20009 (cones: half a lane left of
 %   %   the path, 20 ft apart), TEST 20010 (new fields empty for the other
 %   %   paths); fail conditions for its options; TEST 20001 lists four.
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_fillStandardReferencePath
+%   % * The winding road (W095, D160): DEMO 10006, TEST 20011 (heading
+%   %   bound, spirals only, demand rising from about 2 to 7 m/s^2, the
+%   %   same seed the same road, sideways copies 8 m apart never close);
+%   %   TEST 20001 lists five; fail conditions for RoadLength, RoadSeed.
+%   % * The ladder road (D163): TEST 20012 (four zones in order, the ice's
+%   %   friction, each zone's peak demand); TEST 20001 lists six.
 
 % TO-DO:
 %
@@ -166,6 +175,28 @@ assert(abs(pathInfo.TaperLength - 82.296) < 1E-9);
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
+%% DEMO case: the winding road of the animated model ladder
+figNum = 10006;
+titleString = sprintf('DEMO case: the winding road (bends tighten along it)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); clf;
+
+% 'windingRoad': its length and the seed of its random choices are options
+[referencePath, pathInfo] = fcn_VD_fillStandardReferencePath('windingRoad', FigNum=figNum);
+
+% Check variable types and sizes
+assert(isnumeric(referencePath));
+assert(isstruct(pathInfo));
+assert(size(referencePath,2)==2);
+
+% Check variable values: starts at [0 0] heading +X, at least 800 m, 20 m/s
+assert(isequal(referencePath(1,:), [0 0]));
+assert(pathInfo.PathLength >= 800 - 0.01);
+assert(pathInfo.U==20);
+
+% Make sure plot opened up
+assert(isequal(get(gcf,'Number'),figNum));
+
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -192,7 +223,7 @@ titleString = sprintf('TEST case: the list of path names');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 [~, ~, allPathNames] = fcn_VD_fillStandardReferencePath('laneChange');
-assert(isequal(allPathNames, {'laneChange','intersectionCorner','intersectionCornerEased','workZoneShift'}));
+assert(isequal(allPathNames, {'laneChange','intersectionCorner','intersectionCornerEased','workZoneShift','windingRoad','ladderRoad'}));
 
 %% TEST case: every path has no gap over the spacing and no repeated point
 figNum = 20002;
@@ -443,6 +474,94 @@ pathDefault = fcn_VD_fillStandardReferencePath('laneChange');
 pathWithTaper = fcn_VD_fillStandardReferencePath('laneChange', TaperLength=10, WorkLength=20, WorkZoneSpeed=5);
 assert(isequal(pathDefault, pathWithTaper));
 
+%% TEST case: the winding road's shape
+figNum = 20011;
+titleString = sprintf('TEST case: winding road: heading, spirals, rising demand, seed');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+[referencePath, pathInfo] = fcn_VD_fillStandardReferencePath('windingRoad');
+gaps = sqrt(sum(diff(referencePath).^2, 2));
+headings = unwrap(atan2(diff(referencePath(:,2)), diff(referencePath(:,1))));
+% Its heading stays within 35 degrees of +X (a little more between points)
+fprintf(1,'   heading from %.1f to %.1f deg\n', min(headings)*180/pi, max(headings)*180/pi);
+assert(max(abs(headings)) < 36*pi/180);
+% It weaves: both ways, many bends
+assert(min(headings) < -15*pi/180 && max(headings) > 15*pi/180);
+% Curvature from the heading change between points: it changes only
+% gradually (spirals, no jumps), and the bends tighten along the road:
+% speed^2 x curvature, the sideways demand at 20 m/s, peaks near 2 m/s^2
+% early on and near 7 m/s^2 late
+curvatures = diff(headings)./gaps(2:end);
+stations = cumsum(gaps(2:end));
+demand = pathInfo.U^2*abs(curvatures);
+firstFifth = stations < pathInfo.PathLength/5;
+lastFifth = stations > 4*pathInfo.PathLength/5;
+fprintf(1,'   peak demand %.2f m/s^2 in the first fifth, %.2f in the last\n', max(demand(firstFifth)), max(demand(lastFifth)));
+assert(max(demand(firstFifth)) > 1.5 && max(demand(firstFifth)) < 3.5);
+assert(max(demand(lastFifth)) > 5.5 && max(demand(lastFifth)) < 7.2);
+assert(max(abs(diff(curvatures))) < 0.002);          % no step in curvature (spirals)
+assert(pathInfo.U^2/pathInfo.CornerRadius < 7.2);   % the tightest bend, as demand
+% The same seed gives the same road; another seed another road
+assert(isequal(referencePath, fcn_VD_fillStandardReferencePath('windingRoad')));
+otherRoad = fcn_VD_fillStandardReferencePath('windingRoad', RoadSeed=2);
+assert(~isequal(size(otherRoad), size(referencePath)) || max(abs(otherRoad - referencePath), [], 'all') > 1);
+% RoadLength sets the length
+[~, shortInfo] = fcn_VD_fillStandardReferencePath('windingRoad', RoadLength=300);
+assert(shortInfo.PathLength >= 300 - 0.01 && shortInfo.PathLength < 450);
+% A copy moved 8 m sideways (the ladder's next road) never comes closer
+% than 8 cos(35 deg) = 6.55 m
+copyPath = referencePath + [0 8];
+closest = inf;
+for ith_point = 1:20:size(copyPath,1)
+	closest = min(closest, min(sqrt(sum((referencePath - copyPath(ith_point,:)).^2, 2))));
+end
+fprintf(1,'   closest approach of a copy 8 m to the side: %.2f m\n', closest);
+assert(closest > 6.4);
+% The other paths are unchanged by the road's options
+assert(isequal(pathDefault, fcn_VD_fillStandardReferencePath('laneChange', RoadLength=200, RoadSeed=5)));
+
+%% TEST case: the ladder road's four zones
+figNum = 20012;
+titleString = sprintf('TEST case: ladder road: agree, differ, danger, ice');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+[ladderPath, ladderInfo] = fcn_VD_fillStandardReferencePath('ladderRoad');
+assert(isequal({ladderInfo.Zones.Name}, {'agree','differ','danger','ice'}));
+assert(all(diff([ladderInfo.Zones.StationStart]) > 0));
+assert(all([ladderInfo.Zones.StationEnd] > [ladderInfo.Zones.StationStart]));
+assert(isnan(ladderInfo.Zones(1).Friction) && ladderInfo.Zones(4).Friction == 0.15);
+% The sideways demand at 20 m/s, zone by zone
+gaps = sqrt(sum(diff(ladderPath).^2, 2));
+headings = unwrap(atan2(diff(ladderPath(:,2)), diff(ladderPath(:,1))));
+stations = cumsum(gaps(2:end));
+demand = ladderInfo.U^2*abs(diff(headings)./gaps(2:end));
+zoneDemand = zeros(1, 4);
+for ith_zone = 1:4
+	inZone = stations >= ladderInfo.Zones(ith_zone).StationStart & stations <= ladderInfo.Zones(ith_zone).StationEnd;
+	zoneDemand(ith_zone) = max(demand(inZone));
+end
+fprintf(1,'   peak demand by zone: agree %.1f, differ %.1f, danger %.1f, ice %.1f m/s^2\n', zoneDemand);
+assert(zoneDemand(1) < 2.7 && zoneDemand(2) > 2.9 && zoneDemand(2) < 6.2);
+assert(zoneDemand(3) > 0.75*9.81 && zoneDemand(3) < 12);    % past dry grip at cruise speed
+assert(zoneDemand(4) > 15);                                % the dead man's curve: radius 20 m
+assert(max(abs(headings)) < 36*pi/180);                    % its copies 8 m apart never cross
+% The icy downgrade (D167): 12 degrees, 60 m, from the ice zone's start;
+% even fully braked from rest, a car reaches the curve too fast for the ice
+assert(isequal(size(ladderInfo.GradeProfile), [1 3]));
+assert(abs(ladderInfo.GradeProfile(3) + 12*pi/180) < 1E-12);
+assert(abs(ladderInfo.GradeProfile(1) - ladderInfo.Zones(4).StationStart) < 1E-9);
+assert(abs(diff(ladderInfo.GradeProfile(1:2)) - 60) < 1E-9);
+iceFriction = ladderInfo.Zones(4).Friction;
+slopeGain = 9.81*(sind(12) - iceFriction*cosd(12));
+leastSpeed = sqrt(2*slopeGain*60);
+fprintf(1,'   downgrade: fully braked a car gains %.2f m/s^2; at the curve at least %.1f m/s, asking %.1f m/s^2 (grip %.2f)\n', ...
+	slopeGain, leastSpeed, leastSpeed^2/20, iceFriction*9.81);
+assert(slopeGain > 0 && leastSpeed^2/20 > 2*iceFriction*9.81);
+% The other paths have no zones and are level
+[~, windingInfo] = fcn_VD_fillStandardReferencePath('windingRoad');
+assert(isempty(windingInfo.Zones));
+assert(isempty(windingInfo.GradeProfile));
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -537,6 +656,12 @@ fprintf(1,'Fast mode comparison (%d calls): normal %.4f s, fast %.4f s\n', Niter
 if 1==0
 	% An unknown path name errors
 	fcn_VD_fillStandardReferencePath('notAPath');
+
+	% A winding road shorter than 100 m errors
+	fcn_VD_fillStandardReferencePath('windingRoad', RoadLength=50);
+
+	% A seed that is not a whole number errors
+	fcn_VD_fillStandardReferencePath('windingRoad', RoadSeed=1.5);
 
 	% A radius that is not positive errors
 	fcn_VD_fillStandardReferencePath('intersectionCorner', CornerRadius=0);

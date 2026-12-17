@@ -1,8 +1,8 @@
-% script_demo_VD_assessment.m
-% Assessment: was a run good enough? One closed-loop run (the same as
-% Workflow 2: a look-ahead driver on the lane change at 20 m/s) is judged
-% by six tests, each a threshold on one signal inside a time window (one
-% is strict on purpose, so it fails):
+%% script_demo_VD_assessment
+% Demo: assessment, was a run good enough? One closed-loop run (the same
+% as Workflow 2: a look-ahead driver on the lane change at 20 m/s) is
+% judged by six tests, each a threshold on one signal inside a time window
+% (one is strict on purpose, so it fails):
 %
 %   where the vehicle was    fcn_VD_errorAssessment, Signal='lateralError'
 %   when it got there        fcn_VD_errorAssessment, Signal='arrivalTimeError'
@@ -10,11 +10,25 @@
 %                            and 'steeringRate'
 %   all tests in one call    fcn_VD_driverAssessment
 %
-% One figure fills in as the demo goes and ends on the money plot: how
-% close each test came to its limit.
+% It ends on the money plot: how close each test came to its limit.
 %
-% Run script_demo_VD first (once per MATLAB session): it installs the
-% libraries this repo needs and puts the functions on the path.
+% How to run: first run script_demo_VD from the repo root (it installs the
+% libraries this repo needs and puts its folders on the path), then either
+% choose this demo from its menu, or type:
+%       script_demo_VD_assessment
+% To open it at a chosen panel (as its explanation file may ask), set
+% demoStartPanel first:
+%       demoStartPanel = 6; script_demo_VD_assessment
+%
+% It shows its work as panels in one figure, played by fcn_VD_demoPanels:
+% the text at the top narrates each panel, and the buttons along the
+% bottom go back and forward, pause, and change speed. It ends when the
+% reader presses Close (or q, or Escape) or closes the figure.
+%
+% This script was written on 2026_12_06 by S. Brennan
+% Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: demo script v2.0 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -26,13 +40,24 @@
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_demo_VD_assessment
 %   % * States read by name (vehicle.X), not by column number (W006)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Demo script v2.0 (Templates v1.6, W109, D157): the results are
+%   % computed first, then played as panels by fcn_VD_demoPanels (goal,
+%   % the run, where, when, how hard, all at once, summary); each test
+%   % gets the whole plot area instead of a quarter of it; each panel
+%   % redraws its scene from scratch, so the reader can step back and
+%   % forward; demoStartPanel opens it at a chosen panel. The story strip
+%   % and demoPauseSeconds are gone; the narration wraps (D158); legends
+%   % sit under the plot or where there is no data (W093).
 
 % TO-DO:
 %
 % 2026_12_06 by Sean Brennan, sbrennan@psu.edu
 % - (add items here)
 
-%% Settings (EDIT HERE)
+
+%% Settings for this demo (EDIT HERE)
 % The run: the same maneuver, driver and knobs as Workflow 2
 % (script_demo_VD_workflowClosedLoop)
 pathName = 'laneChange';
@@ -48,13 +73,34 @@ settleSeconds = 2;                           % s
 maxArrivalTimeError = 0.1;                   % s, the whole run
 maxSteeringAngle = 30*pi/180;                % rad (D020)
 maxSteeringRate = 30*pi/180;                 % rad/s (D020)
-% Seconds to wait between steps, so each can be read (0: no waiting).
-% Set it before running this script to change it.
-if ~exist('demoPauseSeconds', 'var')
-	demoPauseSeconds = 2;
+secondsPerStep = 4;                          % how long each panel shows while playing (long lines)
+
+%% Check that this repo is set up
+% Demo scripts use the repo's functions, so the path must be set first.
+if ~exist('fcn_VD_driverAssessment','file') || ~exist('fcn_VD_demoPanels','file')
+	error('Run script_demo_VD first, from the repo root: it puts this repo''s folders on the path.');
 end
 
-%% The run to judge (closed loop, as in Workflow 2)
+%% The goal, and the panel to start at
+% The menu sets demoMenuChoice just before it runs this script, so the
+% figure carries the option's number. A reader (or an explanation file)
+% may set demoStartPanel to open the demo at that panel.
+if exist('demoMenuChoice','var')
+	demoLabel = sprintf('Demo %s', num2str(demoMenuChoice));
+	clear demoMenuChoice
+else
+	demoLabel = 'Demo';
+end
+goalText = sprintf('%s: assessment, judging one run with six pass/fail tests', demoLabel);
+if exist('demoStartPanel','var')
+	startPanel = demoStartPanel;
+	clear demoStartPanel
+else
+	startPanel = 1;
+end
+
+%% The work: every result the panels show, computed first
+% The run to judge (closed loop, as in Workflow 2)
 [referencePath, pathInfo] = fcn_VD_fillStandardReferencePath(pathName, FigNum=-1);
 % Straight road after the path, so the vehicle can settle
 lastDirection = referencePath(end,:) - referencePath(end-1,:);
@@ -72,32 +118,7 @@ steeringHistory = [timeHistory steeringUsed];             % [t steering angle]
 % When the vehicle SHOULD be at each point: the path driven at the speed
 referenceTrajectory = [pathStations/speed referencePath];
 
-%% The one figure: four signals, then how close each test came to its limit
-figAssessment = figure(1); clf(figAssessment);
-set(figAssessment, 'Name', 'Assessment', 'NumberTitle', 'off');
-tilesAssessment = tiledlayout(figAssessment, 7, 2, 'TileSpacing', 'compact');
-storyAxes = nexttile(tilesAssessment, [1 2]);
-axis(storyAxes, 'off');
-storyText = text(storyAxes, 0, 1, '', 'VerticalAlignment', 'top', 'FontSize', 9, 'Interpreter', 'none');
-lateralAxes = nexttile(tilesAssessment, [2 1]);
-arrivalAxes = nexttile(tilesAssessment, [2 1]);
-angleAxes = nexttile(tilesAssessment, [2 1]);
-rateAxes = nexttile(tilesAssessment, [2 1]);
-signalAxes = [lateralAxes arrivalAxes angleAxes rateAxes];
-for ith_axes = 1:numel(signalAxes)
-	hold(signalAxes(ith_axes), 'on'); grid(signalAxes(ith_axes), 'on');
-	xlabel(signalAxes(ith_axes), 'Time [s]');
-	xlim(signalAxes(ith_axes), [0 endTime]);
-end
-ylabel(lateralAxes, 'Lateral error [m]'); ylabel(arrivalAxes, 'Arrival-time error [s]');
-ylabel(angleAxes, 'Steering angle [deg]'); ylabel(rateAxes, 'Steering rate [deg/s]');
-
-storyLines = {sprintf(['The run: %s drives st2dof on the %s path at %g m/s for %.1f s (Workflow 2). ' ...
-	'Each test: a limit on one signal, inside a time window (green: allowed).'], controllerType, ...
-	pathInfo.Name, speed, endTime)};
-fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
-
-%% 1. Where it was: lateral error, whole run and settled at the end
+% 1. Where it was: lateral error, whole run, strict, and settled at the end
 [flagPassLateral, ~, maxLateral, errorTime, lateralErrors] = fcn_VD_errorAssessment(referencePath, ...
 	measuredTrajectory, -inf, inf, maxLateralError, FigNum=-1);
 settleStart = endTime - settleSeconds;
@@ -105,61 +126,21 @@ settleStart = endTime - settleSeconds;
 	settleStart, inf, settledLateralError, FigNum=-1);
 [flagPassTight, timeTightFail] = fcn_VD_errorAssessment(referencePath, measuredTrajectory, ...
 	-inf, inf, tightLateralError, FigNum=-1);
-fcn_INTERNAL_drawWindow(lateralAxes, 0, endTime, maxLateralError, sprintf('within %g m', maxLateralError));
-fcn_INTERNAL_drawWindow(lateralAxes, settleStart, endTime, settledLateralError, ...
-	sprintf('settled: within %g m', settledLateralError));
-plot(lateralAxes, [0 endTime NaN 0 endTime], tightLateralError*[1 1 NaN -1 -1], 'r--', 'LineWidth', 1, ...
-	'DisplayName', sprintf('strict: within %g m', tightLateralError));
-plot(lateralAxes, errorTime, lateralErrors, 'b-', 'LineWidth', 1.5, 'DisplayName', 'lateral error');
-if ~flagPassTight
-	[~, failIndex] = min(abs(errorTime - timeTightFail));
-	plot(lateralAxes, timeTightFail, lateralErrors(failIndex), 'ro', 'MarkerSize', 8, 'LineWidth', 2, ...
-		'DisplayName', 'first failure (strict)');
-end
-legend(lateralAxes, 'Location', 'northwest', 'FontSize', 7);   % clear of the error, which starts at zero
-storyLines{end+1} = sprintf(['1. Where: fcn_VD_errorAssessment(path, [t X Y], start, end, limit). Largest error %.2f m: ' ...
-	'limit %g m %s; strict limit %g m %s%s. Last %g s: %.3f m (limit %g): %s.'], maxLateral, maxLateralError, ...
-	fcn_INTERNAL_passText(flagPassLateral), tightLateralError, fcn_INTERNAL_passText(flagPassTight), ...
-	fcn_INTERNAL_failTimeText(timeTightFail), settleSeconds, maxSettled, settledLateralError, ...
-	fcn_INTERNAL_passText(flagPassSettled));
-fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
-%% 2. When it got there: arrival-time error against a reference TRAJECTORY
+% 2. When it got there: arrival-time error against a reference TRAJECTORY
 [flagPassArrival, ~, maxArrival, arrivalTime, arrivalErrors] = fcn_VD_errorAssessment(referenceTrajectory, ...
 	measuredTrajectory, -inf, inf, maxArrivalTimeError, FlagReferenceIsTrajectory=true, ...
 	Signal='arrivalTimeError', FigNum=-1);
-fcn_INTERNAL_drawWindow(arrivalAxes, 0, endTime, maxArrivalTimeError, sprintf('within %g s', maxArrivalTimeError));
-plot(arrivalAxes, arrivalTime, arrivalErrors, 'b-', 'LineWidth', 1.5, 'DisplayName', 'measured - expected time');
-legend(arrivalAxes, 'Location', 'southwest', 'FontSize', 7);
-storyLines{end+1} = sprintf(['2. When: the same call with a trajectory [t X Y] and Signal=''arrivalTimeError''. ' ...
-	'Largest %.3f s (limit %g s): %s. At constant speed on the path, it arrives on time; a driver who ' ...
-	'slowed down would fail here and still pass test 1.'], maxArrival, maxArrivalTimeError, ...
-	fcn_INTERNAL_passText(flagPassArrival));
-fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
-%% 3. How hard it steered: angle and rate, the INPUT to the vehicle
+% 3. How hard it steered: angle and rate, the INPUT to the vehicle
 [flagPassAngle, ~, maxAngle, angleTime, angleValues] = fcn_VD_inputAssessment(steeringHistory, -inf, inf, ...
 	maxSteeringAngle, Signal='steeringAngle', FigNum=-1);
 [flagPassRate, ~, maxRate, rateTime, rateValues] = fcn_VD_inputAssessment(steeringHistory, -inf, inf, ...
 	maxSteeringRate, Signal='steeringRate', FigNum=-1);
-fcn_INTERNAL_drawWindow(angleAxes, 0, endTime, maxSteeringAngle*180/pi, sprintf('within %g deg', maxSteeringAngle*180/pi));
-plot(angleAxes, angleTime, angleValues*180/pi, 'b-', 'LineWidth', 1.5, 'DisplayName', 'steering angle');
-fcn_INTERNAL_drawWindow(rateAxes, 0, endTime, maxSteeringRate*180/pi, sprintf('within %g deg/s', maxSteeringRate*180/pi));
-plot(rateAxes, rateTime, rateValues*180/pi, 'b-', 'LineWidth', 1.5, 'DisplayName', 'steering rate');
-% Zoom on the signals: the limits are far outside them
-ylim(angleAxes, 1.5*max(abs(angleValues*180/pi))*[-1 1]);
-ylim(rateAxes, 1.5*max(abs(rateValues*180/pi))*[-1 1]);
-legend(angleAxes, 'Location', 'southwest', 'FontSize', 7);
-legend(rateAxes, 'Location', 'southwest', 'FontSize', 7);
-storyLines{end+1} = sprintf(['3. How hard: fcn_VD_inputAssessment([t steering], start, end, limit, Signal=...). ' ...
-	'Angle up to %.1f deg (limit %g): %s. Rate up to %.1f deg/s (limit %g): %s.'], maxAngle*180/pi, ...
-	maxSteeringAngle*180/pi, fcn_INTERNAL_passText(flagPassAngle), maxRate*180/pi, maxSteeringRate*180/pi, ...
-	fcn_INTERNAL_passText(flagPassRate));
-fcn_INTERNAL_tellStory(storyText, storyLines, demoPauseSeconds);
 
-%% 4. All six in one call, and how close each came to its limit
-% The tests are a structure array, one element each, so the rules for
-% passing are in plain view (fcn_VD_driverAssessment's header)
+% 4. All six in one call, and how close each came to its limit. The tests
+% are a structure array, one element each, so the rules for passing are in
+% plain view (fcn_VD_driverAssessment's header)
 assessmentTests = struct( ...
 	'AssessmentStartTime', {-inf, -inf, settleStart, -inf, -inf, -inf}, ...
 	'AssessmentEndTime',   {inf, inf, inf, inf, inf, inf}, ...
@@ -173,29 +154,75 @@ flagPassAll = all([testResults.FlagPass]);
 fractionOfLimit = [testResults.MaxAbsValue]./[assessmentTests.AssessmentThreshold];
 testLabels = {sprintf('lateral, %g m', maxLateralError), sprintf('lateral, strict %g m', tightLateralError), ...
 	sprintf('lateral, last %g s', settleSeconds), 'arrival time', 'steering angle', 'steering rate'};
-
-moneyAxes = nexttile(tilesAssessment, [2 2]);
-hold(moneyAxes, 'on'); grid(moneyAxes, 'on');
-barHandle = barh(moneyAxes, fractionOfLimit, 'FaceColor', 'flat');
-passColor = [0.30 0.70 0.30]; failColor = [0.85 0.20 0.20];
-for ith_test = 1:numel(testResults)
-	if testResults(ith_test).FlagPass
-		barHandle.CData(ith_test,:) = passColor;
-	else
-		barHandle.CData(ith_test,:) = failColor;
-	end
-end
-xline(moneyAxes, 1, 'k-', 'LineWidth', 2);
-set(moneyAxes, 'YTick', 1:numel(testLabels), 'YTickLabel', testLabels, 'YDir', 'reverse');
-xlim(moneyAxes, [0 max(1.2, 1.1*max(fractionOfLimit))]);
-xlabel(moneyAxes, 'Largest |value| / limit   (past 1 = FAIL)');
-title(moneyAxes, sprintf('fcn_VD_driverAssessment: %d tests, %d passed: %s', numel(testResults), ...
-	sum([testResults.FlagPass]), fcn_INTERNAL_passText(flagPassAll)), 'Interpreter', 'none');
 [closestFraction, closestTest] = max(fractionOfLimit);
-storyLines{end+1} = sprintf(['4. All at once: results = fcn_VD_driverAssessment(trajectory, [t X Y], tests, SteeringHistory=...). ' ...
-	'Worst: %s, at %.0f%% of its limit. Overall: %s (every test must pass). Below: each test''s share of its limit.'], ...
-	testLabels{closestTest}, 100*closestFraction, fcn_INTERNAL_passText(flagPassAll));
-fcn_INTERNAL_tellStory(storyText, storyLines, 0);
+
+% What the drawing function needs, in one structure
+sceneData.ReferencePath = referencePath;
+sceneData.Vehicle = vehicle;
+sceneData.EndTime = endTime;
+sceneData.ErrorTime = errorTime;
+sceneData.LateralErrors = lateralErrors;
+sceneData.MaxLateralError = maxLateralError;
+sceneData.TightLateralError = tightLateralError;
+sceneData.SettledLateralError = settledLateralError;
+sceneData.SettleStart = settleStart;
+sceneData.FlagPassTight = flagPassTight;
+sceneData.TimeTightFail = timeTightFail;
+sceneData.ArrivalTime = arrivalTime;
+sceneData.ArrivalErrors = arrivalErrors;
+sceneData.MaxArrivalTimeError = maxArrivalTimeError;
+sceneData.AngleTime = angleTime;
+sceneData.AngleValues = angleValues;
+sceneData.RateTime = rateTime;
+sceneData.RateValues = rateValues;
+sceneData.MaxSteeringAngle = maxSteeringAngle;
+sceneData.MaxSteeringRate = maxSteeringRate;
+sceneData.FractionOfLimit = fractionOfLimit;
+sceneData.FlagPass = [testResults.FlagPass];
+sceneData.TestLabels = testLabels;
+sceneData.TitleText = sprintf('fcn_VD_driverAssessment: %d tests, %d passed: %s', numel(testResults), ...
+	sum([testResults.FlagPass]), fcn_INTERNAL_passText(flagPassAll));
+
+%% The panels: one per step of the story
+% Each panel's drawing function draws its scene from scratch, so any panel
+% can be shown again.
+drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
+panels = [ ...
+	fcn_INTERNAL_makePanel({'Goal: how is a run judged good enough? Each test is a limit on one signal, inside a time window. The run of Workflow 2 is judged six ways, each with its own call, then all at once with one call.'}, ...
+	1, secondsPerStep, drawStage(1)); ...
+	fcn_INTERNAL_makePanel({sprintf(['The run: %s drives st2dof on the %s path at %g m/s for %.1f s (Workflow 2). ' ...
+	'In the next panels, green is what each test allows.'], controllerType, pathInfo.Name, speed, endTime)}, ...
+	1, secondsPerStep, drawStage(2)); ...
+	fcn_INTERNAL_makePanel({sprintf(['1. Where: fcn_VD_errorAssessment(path, [t X Y], start, end, limit). Largest error %.2f m: ' ...
+	'limit %g m %s; strict limit %g m %s%s. Last %g s: %.3f m (limit %g): %s.'], maxLateral, maxLateralError, ...
+	fcn_INTERNAL_passText(flagPassLateral), tightLateralError, fcn_INTERNAL_passText(flagPassTight), ...
+	fcn_INTERNAL_failTimeText(timeTightFail), settleSeconds, maxSettled, settledLateralError, ...
+	fcn_INTERNAL_passText(flagPassSettled))}, ...
+	1, secondsPerStep, drawStage(3)); ...
+	fcn_INTERNAL_makePanel({sprintf(['2. When: the same call with a trajectory [t X Y] and Signal=''arrivalTimeError''. ' ...
+	'Largest %.3f s (limit %g s): %s. At constant speed on the path, it arrives on time; a driver who ' ...
+	'slowed down would fail here and still pass test 1.'], maxArrival, maxArrivalTimeError, ...
+	fcn_INTERNAL_passText(flagPassArrival))}, ...
+	1, secondsPerStep, drawStage(4)); ...
+	fcn_INTERNAL_makePanel({sprintf(['3. How hard: fcn_VD_inputAssessment([t steering], start, end, limit, Signal=...). ' ...
+	'Angle up to %.1f deg (limit %g): %s. Rate up to %.1f deg/s (limit %g): %s. (Zoomed in: the limits are far outside.)'], ...
+	maxAngle*180/pi, maxSteeringAngle*180/pi, fcn_INTERNAL_passText(flagPassAngle), maxRate*180/pi, ...
+	maxSteeringRate*180/pi, fcn_INTERNAL_passText(flagPassRate))}, ...
+	1, secondsPerStep, drawStage(5)); ...
+	fcn_INTERNAL_makePanel({sprintf(['4. All at once: results = fcn_VD_driverAssessment(trajectory, [t X Y], tests, SteeringHistory=...). ' ...
+	'Each bar: a test''s largest value as a share of its limit. Worst: %s, at %.0f%% of its limit. Overall: %s (every test must pass).'], ...
+	testLabels{closestTest}, 100*closestFraction, fcn_INTERNAL_passText(flagPassAll))}, ...
+	1, secondsPerStep, drawStage(6)); ...
+	fcn_INTERNAL_makePanel({sprintf(['Summary: the same run passes %d of %d tests and fails overall (%s): a run does not pass or fail, ' ...
+	'it passes or fails a test, and a test is a signal, a limit and a window.'], sum([testResults.FlagPass]), ...
+	numel(testResults), fcn_INTERNAL_passText(flagPassAll)); ...
+	'Notice: the bars show not only which tests failed, but how close each came.'; ...
+	['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
+	1, secondsPerStep, drawStage(6))];
+
+%% Play the panels
+fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_assessment', StartPanel=startPanel);
+
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -209,17 +236,124 @@ fcn_INTERNAL_tellStory(storyText, storyLines, 0);
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% fcn_INTERNAL_tellStory
-function fcn_INTERNAL_tellStory(storyText, storyLines, pauseSeconds)
-% Shows the story so far on the figure and prints its newest line, then
-% waits so it can be read
-set(storyText, 'String', storyLines);
-fprintf(1, '%s\n', storyLines{end});
-drawnow;
-if pauseSeconds > 0
-	pause(pauseSeconds);
+%% fcn_INTERNAL_makePanel
+function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction)
+% One panel, with the fields fcn_VD_demoPanels reads
+panel.Lines = lines;
+panel.Nsteps = numSteps;
+panel.Seconds = secondsPerStep;
+panel.DrawFcn = drawFunction;
+end % Ends fcn_INTERNAL_makePanel
+
+%% fcn_INTERNAL_drawScene
+function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, ~)
+% Draws one stage's scene (1 the goal: the path alone; 2 the run; 3 the
+% lateral error tests; 4 the arrival-time test; 5 the steering tests, two
+% tiles; 6 every test as a share of its limit, a tile with room for its
+% labels). Most stages use the navigator's axes, whose legend it places
+% under the plot.
+stepLines = {};
+endTime = sceneData.EndTime;
+grid(demoAxes, 'on');
+switch stage
+	case {1, 2}
+		referencePath = sceneData.ReferencePath;
+		plot(demoAxes, referencePath(:,1), referencePath(:,2), 'k--', 'LineWidth', 1.5, 'DisplayName', 'reference path');
+		if stage == 2
+			plot(demoAxes, sceneData.Vehicle.X, sceneData.Vehicle.Y, 'b-', 'LineWidth', 2, 'DisplayName', 'vehicle (CG), st2dof');
+		end
+		xlim(demoAxes, [min(referencePath(:,1)) max(referencePath(:,1))]);
+		ylim(demoAxes, [min(referencePath(:,2)) - 1, max(referencePath(:,2)) + 1]);
+		xlabel(demoAxes, 'X [m]'); ylabel(demoAxes, 'Y [m]  (stretched)');
+		legend(demoAxes);
+	case 3
+		fcn_INTERNAL_drawWindow(demoAxes, 0, endTime, sceneData.MaxLateralError, sprintf('within %g m', sceneData.MaxLateralError));
+		fcn_INTERNAL_drawWindow(demoAxes, sceneData.SettleStart, endTime, sceneData.SettledLateralError, ...
+			sprintf('settled: within %g m', sceneData.SettledLateralError));
+		plot(demoAxes, [0 endTime NaN 0 endTime], sceneData.TightLateralError*[1 1 NaN -1 -1], 'r--', 'LineWidth', 1, ...
+			'DisplayName', sprintf('strict: within %g m', sceneData.TightLateralError));
+		plot(demoAxes, sceneData.ErrorTime, sceneData.LateralErrors, 'b-', 'LineWidth', 1.5, 'DisplayName', 'lateral error');
+		if ~sceneData.FlagPassTight
+			[~, failIndex] = min(abs(sceneData.ErrorTime - sceneData.TimeTightFail));
+			plot(demoAxes, sceneData.TimeTightFail, sceneData.LateralErrors(failIndex), 'ro', 'MarkerSize', 8, 'LineWidth', 2, ...
+				'DisplayName', 'first failure (strict)');
+		end
+		xlim(demoAxes, [0 endTime]);
+		ylim(demoAxes, 1.2*sceneData.MaxLateralError*[-1 1]);
+		xlabel(demoAxes, 'Time [s]'); ylabel(demoAxes, 'Lateral error [m]');
+		legend(demoAxes);
+	case 4
+		fcn_INTERNAL_drawWindow(demoAxes, 0, endTime, sceneData.MaxArrivalTimeError, sprintf('within %g s', sceneData.MaxArrivalTimeError));
+		plot(demoAxes, sceneData.ArrivalTime, sceneData.ArrivalErrors, 'b-', 'LineWidth', 1.5, 'DisplayName', 'measured - expected time');
+		xlim(demoAxes, [0 endTime]);
+		ylim(demoAxes, 1.3*sceneData.MaxArrivalTimeError*[-1 1]);
+		xlabel(demoAxes, 'Time [s]'); ylabel(demoAxes, 'Arrival-time error [s]');
+		legend(demoAxes);
+	case 5
+		[angleAxes, rateAxes] = fcn_INTERNAL_makeTiles(demoAxes, [0 0 0 0]);
+		fcn_INTERNAL_drawWindow(angleAxes, 0, endTime, sceneData.MaxSteeringAngle*180/pi, ...
+			sprintf('within %g deg', sceneData.MaxSteeringAngle*180/pi));
+		plot(angleAxes, sceneData.AngleTime, sceneData.AngleValues*180/pi, 'b-', 'LineWidth', 1.5, 'DisplayName', 'steering angle');
+		fcn_INTERNAL_drawWindow(rateAxes, 0, endTime, sceneData.MaxSteeringRate*180/pi, ...
+			sprintf('within %g deg/s', sceneData.MaxSteeringRate*180/pi));
+		plot(rateAxes, sceneData.RateTime, sceneData.RateValues*180/pi, 'b-', 'LineWidth', 1.5, 'DisplayName', 'steering rate');
+		% Zoom on the signals (the limits are far outside them), with room
+		% below for the legend
+		angleMax = max(abs(sceneData.AngleValues*180/pi));
+		rateMax = max(abs(sceneData.RateValues*180/pi));
+		ylim(angleAxes, angleMax*[-2.4 1.4]);
+		ylim(rateAxes, rateMax*[-2.4 1.4]);
+		xlim(angleAxes, [0 endTime]); xlim(rateAxes, [0 endTime]);
+		xlabel(rateAxes, 'Time [s]');
+		ylabel(angleAxes, 'Steering angle [deg]'); ylabel(rateAxes, 'Steering rate [deg/s]');
+		legend(angleAxes, 'Location', 'south', 'FontSize', 8, 'NumColumns', 2);
+		legend(rateAxes, 'Location', 'south', 'FontSize', 8, 'NumColumns', 2);
+	case 6
+		% A tile in the navigator's place, moved right to leave room for
+		% the tests' names
+		barAxes = fcn_INTERNAL_makeTiles(demoAxes, [0.12 0 -0.12 0]);
+		barHandle = barh(barAxes, sceneData.FractionOfLimit, 'FaceColor', 'flat');
+		passColor = [0.30 0.70 0.30]; failColor = [0.85 0.20 0.20];
+		for ith_test = 1:numel(sceneData.FractionOfLimit)
+			if sceneData.FlagPass(ith_test)
+				barHandle.CData(ith_test,:) = passColor;
+			else
+				barHandle.CData(ith_test,:) = failColor;
+			end
+		end
+		xline(barAxes, 1, 'k-', 'LineWidth', 2);
+		set(barAxes, 'YTick', 1:numel(sceneData.TestLabels), 'YTickLabel', sceneData.TestLabels, 'YDir', 'reverse');
+		xlim(barAxes, [0 max(1.2, 1.1*max(sceneData.FractionOfLimit))]);
+		xlabel(barAxes, 'Largest |value| / limit   (past 1 = FAIL; green pass, red fail)');
+		title(barAxes, sceneData.TitleText, 'Interpreter', 'none');
 end
-end % Ends fcn_INTERNAL_tellStory
+end % Ends fcn_INTERNAL_drawScene
+
+%% fcn_INTERNAL_makeTiles
+function [firstAxes, secondAxes] = fcn_INTERNAL_makeTiles(demoAxes, boxChange)
+% One or two tiles in the place of the navigator's axes, its plot box
+% changed by boxChange ([left bottom width height], normalized): with one
+% output, one tile; with two, two tiles one above the other. The
+% navigator deletes every axes tagged 'demoPanels_tile' before the next
+% step, and shows its own axes again (fcn_VD_demoPanels, DrawFcn).
+demoFigure = ancestor(demoAxes, 'figure');
+set(demoAxes, 'Units', 'normalized');
+plotBox = get(demoAxes, 'InnerPosition') + boxChange;
+set(demoAxes, 'Visible', 'off');
+if nargout < 2
+	firstAxes = axes(demoFigure, 'Units', 'normalized', 'Tag', 'demoPanels_tile', 'InnerPosition', plotBox);
+	hold(firstAxes, 'on'); grid(firstAxes, 'on');
+	return
+end
+gapHeight = 0.05;
+tileHeight = (plotBox(4) - gapHeight)/2;
+firstAxes = axes(demoFigure, 'Units', 'normalized', 'Tag', 'demoPanels_tile', ...
+	'InnerPosition', [plotBox(1) plotBox(2)+tileHeight+gapHeight plotBox(3) tileHeight]);
+secondAxes = axes(demoFigure, 'Units', 'normalized', 'Tag', 'demoPanels_tile', ...
+	'InnerPosition', [plotBox(1) plotBox(2) plotBox(3) tileHeight]);
+hold(firstAxes, 'on'); grid(firstAxes, 'on');
+hold(secondAxes, 'on'); grid(secondAxes, 'on');
+end % Ends fcn_INTERNAL_makeTiles
 
 %% fcn_INTERNAL_drawWindow
 function fcn_INTERNAL_drawWindow(axesHandle, startTime, endTime, threshold, labelText)

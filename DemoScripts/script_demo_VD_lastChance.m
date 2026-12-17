@@ -1,14 +1,29 @@
-% script_demo_VD_lastChance.m
-% The last chance to avoid an obstacle in the lane, at every speed (W042,
-% D059). A car drives straight at a 10 in cube in its lane: how close can
-% it get before nothing the driver does will miss it? The answer is the
-% gap from the front bumper to the cube at the POINT OF NO RETURN, for
-% braking only, steering only, and either, on a dry and a wet road.
+%% script_demo_VD_lastChance
+% Demo: the last chance to avoid an obstacle in the lane, at every speed
+% (W042, D059). A car drives straight at a 10 in cube in its lane: how
+% close can it get before nothing the driver does will miss it? The answer
+% is the gap from the front bumper to the cube at the POINT OF NO RETURN,
+% for braking only, steering only, and either, on a dry and a wet road.
 % It is step 8 of script_demo_VD_maneuverEnvelopes, on its own; that demo
 % explains the envelopes and the point of no return step by step.
 %
-% Run script_demo_VD first (once per MATLAB session): it installs the
-% libraries this repo needs and puts the functions on the path.
+% How to run: first run script_demo_VD from the repo root (it installs the
+% libraries this repo needs and puts its folders on the path), then either
+% choose this demo from its menu, or type:
+%       script_demo_VD_lastChance
+% To open it at a chosen panel (as its explanation file may ask), set
+% demoStartPanel first:
+%       demoStartPanel = 5; script_demo_VD_lastChance
+%
+% It shows its work as panels in one figure, played by fcn_VD_demoPanels:
+% the text at the top narrates each panel, and the buttons along the
+% bottom go back and forward, pause, and change speed. It ends when the
+% reader presses Close (or q, or Escape) or closes the figure.
+%
+% This script was written on 2026_12_05 by S. Brennan
+% Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: demo script v2.0 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -20,13 +35,55 @@
 % 2026_12_12 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_demo_VD_lastChance
 %   % * The window has a name (fcn_VD_demoFigure, W106, D137)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Demo script v2.0 (Templates v1.6, W109, D157): the results are
+%   % computed first, then played as panels by fcn_VD_demoPanels (goal,
+%   % setup, braking only, steering only, either, where they cross,
+%   % summary); the navigator owns the figure, so fcn_VD_demoFigure is no
+%   % longer called; the crossover speeds are told in the panels, not
+%   % printed.
 
 % TO-DO:
 %
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu
 % - (add items here)
 
-%% The vehicle and the 10 in (0.254 m) test cube, 160 m ahead
+
+%% Settings for this demo (EDIT HERE)
+speedsLastChance = 2:2:36;   % m/s
+surfaces = ["dry" "wet"];
+secondsPerStep = 3;          % how long each panel shows while playing
+
+%% Check that this repo is set up
+% Demo scripts use the repo's functions, so the path must be set first.
+if ~exist('fcn_VD_maneuverEnvelopesPointOfNoReturn','file') || ~exist('fcn_VD_demoPanels','file')
+	error('Run script_demo_VD first, from the repo root: it puts this repo''s folders on the path.');
+end
+
+%% The goal, and the panel to start at
+% The menu sets demoMenuChoice just before it runs this script, so the
+% figure carries the option's number. A reader (or an explanation file)
+% may set demoStartPanel to open the demo at that panel.
+if exist('demoMenuChoice','var')
+	demoLabel = sprintf('Demo %s', num2str(demoMenuChoice));
+	clear demoMenuChoice
+else
+	demoLabel = 'Demo';
+end
+goalText = sprintf('%s: the last chance to avoid a 10 in cube in the lane, at every speed', demoLabel);
+if exist('demoStartPanel','var')
+	startPanel = demoStartPanel;
+	clear demoStartPanel
+else
+	startPanel = 1;
+end
+
+%% The work: every result the panels show, computed first
+fprintf(1, 'Finding the point of no return at %d speeds on %d surfaces (about 10 s)...\n', ...
+	numel(speedsLastChance), numel(surfaces));
+
+% The vehicle and the 10 in (0.254 m) test cube, 160 m ahead
 load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
 cube = 0.127*[-1 -1; 1 -1; 1 1; -1 1];
 cubeFar = cube + [160 0];
@@ -36,11 +93,7 @@ timesLong = (0:0.01:3)';
 [~, growthPrius] = fcn_VD_maneuverEnvelopesGrowObstacle(cubeFar, VehicleParameters=vehicleParameters, FigNum=-1);
 nearFace = 160 - 0.127;
 
-%% EDIT HERE: the speeds and the surfaces
-speedsLastChance = 2:2:36;   % m/s
-surfaces = ["dry" "wet"];
-
-%% The point of no return at each speed, on each surface
+% The point of no return at each speed, on each surface
 gapBraking = nan(numel(surfaces), numel(speedsLastChance));
 gapSteering = nan(numel(surfaces), numel(speedsLastChance));
 gapEither = nan(numel(surfaces), numel(speedsLastChance));
@@ -60,26 +113,119 @@ for ith_surface = 1:numel(surfaces)
 	end
 end
 
-%% The plot: dashed braking only, dotted steering only, thick either
-figLastChance = fcn_VD_demoFigure("The last chance to avoid an obstacle");
-axesLastChance = axes(figLastChance);
-hold(axesLastChance, 'on'); grid(axesLastChance, 'on');
-surfaceColors = {[0 0.45 0.74], [0.85 0.33 0.10]};
-for ith_surface = 1:numel(surfaces)
-	plot(axesLastChance, speedsLastChance/0.44704, gapBraking(ith_surface,:), '--', 'Color', surfaceColors{ith_surface}, ...
-		'LineWidth', 1, 'DisplayName', surfaces(ith_surface) + ": braking only");
-	plot(axesLastChance, speedsLastChance/0.44704, gapSteering(ith_surface,:), ':', 'Color', surfaceColors{ith_surface}, ...
-		'LineWidth', 1.5, 'DisplayName', surfaces(ith_surface) + ": steering only");
-	plot(axesLastChance, speedsLastChance/0.44704, gapEither(ith_surface,:), '-', 'Color', surfaceColors{ith_surface}, ...
-		'LineWidth', 2.5, 'DisplayName', surfaces(ith_surface) + ": last chance (either)");
-end
-xlabel(axesLastChance, 'Speed (mph)'); ylabel(axesLastChance, 'Gap from front bumper to the cube (m)');
-title(axesLastChance, 'Last chance to avoid a 10 in cube in the lane, 2013 Prius');
-legend(axesLastChance, 'Location', 'northwest');
-
-%% Where steering starts to beat braking
+% Where steering starts to beat braking, on each surface
+crossoverSpeed = nan(1, numel(surfaces));
 for ith_surface = 1:numel(surfaces)
 	crossoverIndex = find(gapSteering(ith_surface,:) < gapBraking(ith_surface,:), 1, 'first');
-	fprintf(1, '%s: steering beats braking from about %.0f m/s (%.0f mph) up\n', surfaces(ith_surface), ...
-		speedsLastChance(crossoverIndex), speedsLastChance(crossoverIndex)/0.44704);
+	if ~isempty(crossoverIndex)
+		crossoverSpeed(ith_surface) = speedsLastChance(crossoverIndex);
+	end
 end
+mphPerMps = 1/0.44704;
+
+% What the drawing function needs, in one structure
+sceneData.SpeedsMph = speedsLastChance*mphPerMps;
+sceneData.Surfaces = surfaces;
+sceneData.GapBraking = gapBraking;
+sceneData.GapSteering = gapSteering;
+sceneData.GapEither = gapEither;
+sceneData.CrossoverSpeedMph = crossoverSpeed*mphPerMps;
+sceneData.SurfaceColors = {[0 0.45 0.74], [0.85 0.33 0.10]};
+sceneData.GapLimit = 1.05*max([gapBraking(:); gapSteering(:)]);
+
+%% The panels: one per step of the story
+% Each panel's drawing function draws the whole scene up to that panel
+% (its "stage"), from scratch, so any panel can be shown again.
+drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
+topSpeedMph = speedsLastChance(end)*mphPerMps;
+panels = [ ...
+	fcn_INTERNAL_makePanel({['Goal: a car drives straight at a 10 in cube in its lane. How close can it get before nothing ' ...
+	'the driver does will miss it? The answer: the gap from the front bumper to the cube at the point of no return.']}, ...
+	1, secondsPerStep, drawStage(1)); ...
+	fcn_INTERNAL_makePanel({sprintf(['Setup: a 2013 Prius at %.0f speeds from %.0f to %.0f mph, on a dry and a wet road; ' ...
+	'for each, the maneuver envelope (41 steering commands, 3 s) finds the last place where braking, steering, or either still avoids the cube.'], ...
+	numel(speedsLastChance), speedsLastChance(1)*mphPerMps, topSpeedMph)}, ...
+	1, secondsPerStep, drawStage(2)); ...
+	fcn_INTERNAL_makePanel({sprintf(['Braking only (dashed) grows with the square of speed: the stopping distance. ' ...
+	'At %.0f mph it is %.0f m dry and %.0f m wet.'], topSpeedMph, gapBraking(1,end), gapBraking(2,end))}, ...
+	1, secondsPerStep, drawStage(3)); ...
+	fcn_INTERNAL_makePanel({sprintf(['Steering only (dotted) grows about in proportion to speed: the car needs a fixed sideways ' ...
+	'distance, and covers ground faster. At low speed it is the worse choice (about %.0f m even at %.0f mph).'], ...
+	gapSteering(1,1), speedsLastChance(1)*mphPerMps)}, ...
+	1, secondsPerStep, drawStage(4)); ...
+	fcn_INTERNAL_makePanel({'Either (thick) is the smaller of the two at each speed: the last chance is whichever still works.'}, ...
+	1, secondsPerStep, drawStage(5)); ...
+	fcn_INTERNAL_makePanel({sprintf(['The curves cross where steering starts to beat braking: about %.0f mph dry and %.0f mph wet ' ...
+	'(circles). Above that, only steering still works close to the cube.'], sceneData.CrossoverSpeedMph(1), sceneData.CrossoverSpeedMph(2))}, ...
+	1, secondsPerStep, drawStage(6)); ...
+	fcn_INTERNAL_makePanel({sprintf(['Summary: above about %.0f to %.0f mph, steering, not braking, is the last chance, and on a wet ' ...
+	'road the crossing comes sooner. At %.0f mph the driver must act at least %.0f m (dry) or %.0f m (wet) before the cube.'], ...
+	min(sceneData.CrossoverSpeedMph), max(sceneData.CrossoverSpeedMph), topSpeedMph, gapEither(1,end), gapEither(2,end)); ...
+	'Notice: a driver (or automated system) that only brakes must see the obstacle much earlier.'; ...
+	['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
+	1, secondsPerStep, drawStage(6))];
+
+%% Play the panels
+fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_lastChance', StartPanel=startPanel);
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_makePanel
+function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction)
+% One panel, with the fields fcn_VD_demoPanels reads
+panel.Lines = lines;
+panel.Nsteps = numSteps;
+panel.Seconds = secondsPerStep;
+panel.DrawFcn = drawFunction;
+end % Ends fcn_INTERNAL_makePanel
+
+%% fcn_INTERNAL_drawScene
+function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, ~)
+% Draws the scene up to a stage (1 the goal and 2 the setup: empty axes;
+% 3 braking only; 4 steering only; 5 either; 6 the crossings) into
+% cleared axes
+stepLines = {};
+grid(demoAxes, 'on');
+xlim(demoAxes, [0 ceil(max(sceneData.SpeedsMph)/10)*10]);
+ylim(demoAxes, [0 sceneData.GapLimit]);
+xlabel(demoAxes, 'Speed (mph)');
+ylabel(demoAxes, 'Gap from front bumper to the cube (m)');
+colors = sceneData.SurfaceColors;
+for ith_surface = 1:numel(sceneData.Surfaces)
+	surfaceName = sceneData.Surfaces(ith_surface);
+	if stage >= 3
+		plot(demoAxes, sceneData.SpeedsMph, sceneData.GapBraking(ith_surface,:), '--', 'Color', colors{ith_surface}, ...
+			'LineWidth', 1, 'DisplayName', surfaceName + ": braking only");
+	end
+	if stage >= 4
+		plot(demoAxes, sceneData.SpeedsMph, sceneData.GapSteering(ith_surface,:), ':', 'Color', colors{ith_surface}, ...
+			'LineWidth', 1.5, 'DisplayName', surfaceName + ": steering only");
+	end
+	if stage >= 5
+		plot(demoAxes, sceneData.SpeedsMph, sceneData.GapEither(ith_surface,:), '-', 'Color', colors{ith_surface}, ...
+			'LineWidth', 2.5, 'DisplayName', surfaceName + ": last chance (either)");
+	end
+end
+if stage >= 6
+	for ith_surface = 1:numel(sceneData.Surfaces)
+		crossMph = sceneData.CrossoverSpeedMph(ith_surface);
+		crossGap = interp1(sceneData.SpeedsMph, sceneData.GapEither(ith_surface,:), crossMph);
+		plot(demoAxes, crossMph, crossGap, 'o', 'MarkerSize', 10, 'LineWidth', 2, 'Color', colors{ith_surface}, ...
+			'DisplayName', sprintf('%s: steering beats braking from %.0f mph', sceneData.Surfaces(ith_surface), crossMph));
+	end
+end
+if stage >= 3
+	legend(demoAxes); % fcn_VD_demoPanels places it under the plot, centered
+end
+end % Ends fcn_INTERNAL_drawScene
