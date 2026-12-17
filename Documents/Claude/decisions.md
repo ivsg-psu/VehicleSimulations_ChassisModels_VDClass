@@ -888,3 +888,7 @@ Affects: W070, W095, W113, W116, W117, W118; D149 (one driver for all stays with
 ## D169 · 2026-12-17 6:44 AM ET · Sean Brennan  (finish the ladder demo unattended)
 Sean: "Please finish up this demo item unattended. Sean approves W116, but please use judgment hereafter so that Sean can depart." Claude's plan: W116 (one speed plan), then W115 (grade along the road for st5dof and dt7dof), then the remaining rungs on the ladder, one at a time, each checked hidden; look choices take the default and are recorded (D159); one batch MATLAB at a time (L025); everything committed on the branch, a review file for Sean's return.
 Affects: W070, W095, W115, W116.
+
+## D170 · 2026-12-17 9:55 AM ET · Sean Brennan  (the ladder's two unattended choices kept; W070 finished; ← Q194)
+Sean, after Claude's explanation: "Keep both choices; finish the W070 card". So the ladder's speed plan stays at 80% of dry grip (at 90% dt7dof left the road in the danger bend; at 80% both grip-limited rungs make it and still differ), and every model reads the plan by station along the road, not by time (so a lagging model brakes at the same place). W070 is finished; the README GIF its card named was not made and has no card (G1's done-when still lists it).
+Affects: W070, W116, G1.
