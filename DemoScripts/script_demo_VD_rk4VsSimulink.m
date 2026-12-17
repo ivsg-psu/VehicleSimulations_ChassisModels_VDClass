@@ -1,13 +1,20 @@
 %% script_demo_VD_rk4VsSimulink
-% Demo: the same st2dof model, run two ways: by the plainly exposed
-% Runge-Kutta (RK4) solver in MATLAB (fcn_VD_st2dofRK4) and by Simulink
-% (fcn_VD_st2dofSimulink, the model mdl_VD_st2dof_R<release>_SLX):
+% Demo: every model of the ladder, run two ways: by the plainly exposed
+% Runge-Kutta (RK4) solvers in MATLAB and by their Simulink twins. One
+% simple maneuver per model, the two paths drawn on top of each other, and
+% the largest difference between the two tools against the repo's
+% tolerance (fcn_VD_getTestTolerances('MATLABvsSimulink')):
 %
-%   1. The maneuver: one standard steering input, at one speed
-%   2. RK4 in MATLAB
-%   3. Simulink, drawn on top
-%   4. The difference, on a log scale, beside the difference made by a
-%      coarser time step: which matters more, the tool or the step?
+%   1. The goal and the maneuver: a sine steer
+%   2. to 6. One panel per model, simplest first: point mass, kinematic
+%      bicycle, st2dof, st5dof, dt7dof. For st2dof, a coarser time step is
+%      shown too, for scale: which matters more, the tool or the step?
+%   7. Summary: the largest difference per model, on a log scale
+%
+% st5dof and dt7dof are compared with drag and rolling resistance off and
+% the wheel torque given per axle or wheel, as their Simulink models take
+% it (D175, Q197 A): the public solvers' extras (drag, rolling resistance,
+% the braking split) have no Simulink twin, and stay MATLAB-only.
 %
 % Needs Simulink.
 %
@@ -17,7 +24,7 @@
 %       script_demo_VD_rk4VsSimulink
 % To open it at a chosen panel (as its explanation file may ask), set
 % demoStartPanel first:
-%       demoStartPanel = 5; script_demo_VD_rk4VsSimulink
+%       demoStartPanel = 7; script_demo_VD_rk4VsSimulink
 %
 % It shows its work as panels in one figure, played by fcn_VD_demoPanels:
 % the text at the top narrates each panel, and the buttons along the
@@ -49,6 +56,11 @@
 %   % demoStartPanel opens it at a chosen panel. The story strip and
 %   % demoPauseSeconds are gone; the narration wraps (D158); the
 %   % differences' legend sits above the lines (W093).
+% - All five models (W069, D175): one panel per model, MATLAB and
+%   % Simulink overlaid, the largest difference of any state against the
+%   % tolerance; a summary of the five. st5dof and dt7dof use the public
+%   % solvers with drag and rolling resistance off and the torque per
+%   % axle or wheel (W066 part b).
 
 % TO-DO:
 %
@@ -57,10 +69,10 @@
 
 
 %% Settings for this demo (EDIT HERE)
-steeringCaseName = 'singleSine';     % names: fcn_VD_fillStandardTestCase
+steeringCaseName = 'singleSine';     % names: fcn_VD_fillStandardTestCase (the first three models)
 steeringAmplitudeDegrees = 3;        % road-wheel angle
-coarseDeltaT = 0.1;                  % s, the coarser step, for comparison
-secondsPerStep = 3;                  % how long each panel shows while playing
+coarseDeltaT = 0.1;                  % s, the coarser step, for comparison (st2dof)
+secondsPerStep = 4;                  % how long each panel shows while playing
 
 %% Check that this repo is set up
 % Demo scripts use the repo's functions, so the path must be set first.
@@ -78,7 +90,7 @@ if exist('demoMenuChoice','var')
 else
 	demoLabel = 'Demo';
 end
-goalText = sprintf('%s: the same st2dof run by RK4 in MATLAB and by Simulink', demoLabel);
+goalText = sprintf('%s: every model run by RK4 in MATLAB and by Simulink', demoLabel);
 if exist('demoStartPanel','var')
 	startPanel = demoStartPanel;
 	clear demoStartPanel
@@ -87,73 +99,87 @@ else
 end
 
 %% The work: every result the panels show, computed first
-% 1. The maneuver
+tolerance = fcn_VD_getTestTolerances('MATLABvsSimulink');
+% The first three models: the standard sine steer on the Prius
 testCase = fcn_VD_fillStandardTestCase(steeringCaseName, AmplitudeDegrees=steeringAmplitudeDegrees, FigNum=-1);
 vehicleParameters = testCase.VehicleParameters;
 speed = testCase.U;
 deltaT = testCase.DeltaT;
 timeInterval = testCase.TimeInterval;
 steeringInputsVsTime = testCase.SteeringInputsVsTime;
+wheelbase = vehicleParameters.DistancesWheelbase;
+fprintf(1, 'Running five models in MATLAB and in Simulink (about 10 s, most of it loading the Simulink models)...\n');
+comparisons = struct('Name', {}, 'Label', {}, 'Time', {}, 'MATLAB', {}, 'Simulink', {}, 'PathMATLAB', {}, 'PathSimulink', {}, ...
+	'Difference', {}, 'MaxDifference', {}, 'Setup', {}, 'HeldDifference', {}, 'HeldMaxDifference', {});
 
-% 2. RK4 in MATLAB
-rk4Timer = tic;
-[statesRK4, timeRK4] = fcn_VD_st2dofRK4([0 0 0 0 0], deltaT, timeInterval, steeringInputsVsTime, vehicleParameters, speed, -1);
-secondsRK4 = toc(rk4Timer);
-rk4 = fcn_VD_statesToStruct(statesRK4, 'st2dof', FigNum=-1);   % the states by name: rk4.X, rk4.Y, ...
+% 1. The point mass: given the yaw rate the kinematic bicycle's steering
+% makes, r = U tan(delta)/L, so it drives the same path
+yawRateInputs = [steeringInputsVsTime(:,1) speed*tan(steeringInputsVsTime(:,2))/wheelbase];
+pointMassParameters = struct('U', speed);
+[statesMATLAB, timeMATLAB] = fcn_VD_kinematicPointMassRK4([0 0 0], deltaT, timeInterval, yawRateInputs, pointMassParameters, -1);
+[statesSimulink, timeSimulink] = fcn_VD_kinematicPointMassSimulink([0 0 0], deltaT, timeInterval, yawRateInputs, pointMassParameters, -1);
+comparisons(end+1) = fcn_INTERNAL_compare('kinematicPointMass', 'point mass', timeMATLAB, statesMATLAB, timeSimulink, statesSimulink, ...
+	[1 2], sprintf('the yaw rate of a %g%s sine steer, %g m/s', steeringAmplitudeDegrees, char(176), speed));
 
-% 3. Simulink, the same model and step (most of its time is loading the model)
-fprintf(1, 'Running the st2dof model in Simulink (about 10 to 20 s, most of it loading the model)...\n');
-simulinkTimer = tic;
-[statesSimulink, timeSimulink] = fcn_VD_st2dofSimulink([0 0 0 0 0], deltaT, timeInterval, steeringInputsVsTime, ...
-	vehicleParameters, speed, -1);
-secondsSimulink = toc(simulinkTimer);
-simulink = fcn_VD_statesToStruct(statesSimulink, 'st2dof', FigNum=-1);
+% 2. The kinematic bicycle
+bicycleParameters = struct('U', speed, 'L', wheelbase);
+[statesMATLAB, timeMATLAB] = fcn_VD_kinematicBicycleRK4([0 0 0], deltaT, timeInterval, steeringInputsVsTime, bicycleParameters, -1);
+[statesSimulink, timeSimulink] = fcn_VD_kinematicBicycleSimulink([0 0 0], deltaT, timeInterval, steeringInputsVsTime, bicycleParameters, -1);
+comparisons(end+1) = fcn_INTERNAL_compare('kinematicBicycle', 'kinematic bicycle', timeMATLAB, statesMATLAB, timeSimulink, statesSimulink, ...
+	[1 2], sprintf('a %g%s sine steer, %g m/s', steeringAmplitudeDegrees, char(176), speed));
 
-% 4. The differences: the tool, and the time step. Compared at RK4's
-% times; a tiny floor keeps exact zeros on the log scale.
-differenceSimulink = abs(interp1(timeSimulink, simulink.Y, timeRK4) - rk4.Y);
-[statesCoarse, timeCoarse] = fcn_VD_st2dofRK4([0 0 0 0 0], coarseDeltaT, timeInterval, steeringInputsVsTime, ...
-	vehicleParameters, speed, -1);
-coarse = fcn_VD_statesToStruct(statesCoarse, 'st2dof', FigNum=-1);
-differenceCoarse = abs(coarse.Y - interp1(timeRK4, rk4.Y, timeCoarse));
-maxDifferenceSimulink = max(differenceSimulink(~isnan(differenceSimulink)));
+% 3. st2dof, and the same model with a coarser step (for scale)
+[statesMATLAB, timeMATLAB] = fcn_VD_st2dofRK4([0 0 0 0 0], deltaT, timeInterval, steeringInputsVsTime, vehicleParameters, speed, -1);
+[statesSimulink, timeSimulink] = fcn_VD_st2dofSimulink([0 0 0 0 0], deltaT, timeInterval, steeringInputsVsTime, vehicleParameters, speed, -1);
+comparisons(end+1) = fcn_INTERNAL_compare('st2dof', 'st2dof', timeMATLAB, statesMATLAB, timeSimulink, statesSimulink, ...
+	[3 4], sprintf('a %g%s sine steer, %g m/s', steeringAmplitudeDegrees, char(176), speed));
+[statesCoarse, timeCoarse] = fcn_VD_st2dofRK4([0 0 0 0 0], coarseDeltaT, timeInterval, steeringInputsVsTime, vehicleParameters, speed, -1);
+coarseY = statesCoarse(:,4);
+differenceCoarse = abs(coarseY - interp1(timeMATLAB, statesMATLAB(:,4), timeCoarse));
 maxDifferenceCoarse = max(differenceCoarse(~isnan(differenceCoarse)));
 
-% What the drawing function needs, in one structure
-sceneData.Rk4 = rk4;
-sceneData.Simulink = simulink;
-sceneData.Coarse = coarse;
-sceneData.TimeRK4 = timeRK4;
-sceneData.TimeCoarse = timeCoarse;
-sceneData.DifferenceSimulink = differenceSimulink;
-sceneData.DifferenceCoarse = differenceCoarse;
-sceneData.DeltaT = deltaT;
-sceneData.CoarseDeltaT = coarseDeltaT;
-sceneData.TimeInterval = timeInterval;
+% 4 and 5. st5dof and dt7dof: the settings their Simulink models were
+% built with (the 2021 comparison's vehicle: 1600 kg, 25 m/s, one period
+% of a 2 degree sine steer, a little rear torque), no drag or rolling
+% resistance (the vehicle structure has no such fields), torque per axle
+% or wheel, one RK4 step per time step (Substeps 1, as Simulink's ode4)
+[st5Comparison, dt7Comparison] = fcn_INTERNAL_brushModels();
+comparisons(end+1) = st5Comparison;
+comparisons(end+1) = dt7Comparison;
 
 %% The panels: one per step of the story
-% Each panel's drawing function draws the whole scene up to that panel
-% (its "stage"), from scratch, so any panel can be shown again.
-drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
-panels = [ ...
-	fcn_INTERNAL_makePanel({'Goal: does it matter whether a model runs in MATLAB (RK4, plain code) or in Simulink? The same model, the same step, two tools; then a coarser step, for scale.'}, ...
-	1, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel({sprintf('1. The maneuver: %s at %g m/s; the same st2dof model and Prius for every run.', ...
-	testCase.Name, speed)}, ...
-	1, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel({sprintf('2. RK4 in MATLAB (thick blue), step %g s: %.2f s of computer time.', deltaT, secondsRK4)}, ...
-	1, secondsPerStep, drawStage(2)); ...
-	fcn_INTERNAL_makePanel({sprintf(['3. Simulink (dashed): lies on top of RK4. %.2f s of computer time, counting ' ...
-	'the time to load the model.'], secondsSimulink)}, ...
-	1, secondsPerStep, drawStage(3)); ...
-	fcn_INTERNAL_makePanel({sprintf(['4. Below, on a log scale: Simulink and RK4 differ by at most %.1g m; a %g s step instead of %g s ' ...
-	'(dotted, above) changes the answer by %.1g m.'], maxDifferenceSimulink, coarseDeltaT, deltaT, maxDifferenceCoarse)}, ...
-	1, secondsPerStep, drawStage(4)); ...
-	fcn_INTERNAL_makePanel({['Summary: the tool does not matter here; the time step does. RK4 in MATLAB is plain code that can be ' ...
-	'read, changed and run for many vehicles at once (fcn_VD_simulateRungeKutta).']; ...
-	sprintf('Notice: %.1g m is round-off: the two tools do the same calculation.', maxDifferenceSimulink); ...
+drawPanel = @(panelKind, modelIndex) @(demoAxes, ~) fcn_INTERNAL_draw(demoAxes, comparisons, panelKind, modelIndex, ...
+	tolerance, timeCoarse, differenceCoarse, coarseDeltaT, steeringInputsVsTime);
+panels = fcn_INTERNAL_makePanel({['Goal: does it matter whether a model runs in MATLAB (RK4, plain code) or in Simulink? ' ...
+	'Each of the five models, the same maneuver and step in both tools.']; ...
+	sprintf(['The maneuver for the first three: a %g%s sine steer at %g m/s (below). st5dof and dt7dof: the settings ' ...
+	'their Simulink models were built with, drag and rolling resistance off.'], steeringAmplitudeDegrees, char(176), speed)}, ...
+	1, secondsPerStep, drawPanel("maneuver", 0));
+for ith_model = 1:numel(comparisons)
+	thisLine = sprintf(['%d. %s (%s): MATLAB (thick) and Simulink (dashed) lie on top of each other; the largest ' ...
+		'difference of any state is %.1g, the tolerance %.0g.'], ith_model, comparisons(ith_model).Label, ...
+		comparisons(ith_model).Setup, comparisons(ith_model).MaxDifference, tolerance);
+	if strcmp(comparisons(ith_model).Name, 'st2dof')
+		thisLine = [thisLine sprintf(' For scale: a %g s step instead of %g s changes Y by %.1g m (dotted).', ...
+			coarseDeltaT, deltaT, maxDifferenceCoarse)]; %#ok<AGROW>
+	end
+	if ~isnan(comparisons(ith_model).HeldMaxDifference)
+		thisLine = [thisLine sprintf([' Here MATLAB takes the steering at each Runge-Kutta stage, as Simulink does; ' ...
+			'fcn_VD_%sRK4 holds it for each 0.01 s step instead, and then differs by %.1g (dotted): how an input is ' ...
+			'sampled matters, the tool does not.'], comparisons(ith_model).Name, comparisons(ith_model).HeldMaxDifference)]; %#ok<AGROW>
+	end
+	panels(end+1) = fcn_INTERNAL_makePanel({thisLine}, 1, secondsPerStep, drawPanel("model", ith_model)); %#ok<SAGROW>
+end
+allPass = all([comparisons.MaxDifference] < tolerance);
+if allPass
+	verdictText = sprintf('All five agree within the tolerance %.0g: the two tools do the same calculation.', tolerance);
+else
+	verdictText = sprintf('Not all agree within %.0g: see the red bars.', tolerance);
+end
+panels(end+1) = fcn_INTERNAL_makePanel({['Summary: ' verdictText ' The tool does not matter here; the time step does, and so does how an input is sampled within a step. ' ...
+	'RK4 in MATLAB is plain code that can be read, changed and run for many vehicles at once (fcn_VD_simulateRungeKutta).']; ...
 	['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
-	1, secondsPerStep, drawStage(4))];
+	1, secondsPerStep, drawPanel("summary", 0));
 
 %% Play the panels
 fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_rk4VsSimulink', StartPanel=startPanel);
@@ -180,47 +206,163 @@ panel.Seconds = secondsPerStep;
 panel.DrawFcn = drawFunction;
 end % Ends fcn_INTERNAL_makePanel
 
-%% fcn_INTERNAL_drawScene
-function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, ~)
-% Draws the scene up to a stage (1 the empty axes; 2 RK4; 3 Simulink on
-% top; 4 the coarse step, and the differences on a log scale) into two
-% tiles that take the place of demoAxes: the paths on top, the
-% differences below.
-stepLines = {};
-rk4 = sceneData.Rk4;
-[pathAxes, differenceAxes] = fcn_INTERNAL_makeTiles(demoAxes, 0.5);
-set(differenceAxes, 'YScale', 'log');
-xlabel(pathAxes, 'X [m]'); ylabel(pathAxes, 'Y [m]  (stretched)');
-xlabel(differenceAxes, 'Time [s]'); ylabel(differenceAxes, '|difference in Y| [m]');
-xlim(pathAxes, [0 max(rk4.X)]);
-ylim(pathAxes, [-1 1.15*max(abs(rk4.Y))+0.5]);
-xlim(differenceAxes, sceneData.TimeInterval);
-% Room above the lines for the legend, so it never covers them
-ylim(differenceAxes, [1E-17 1E4]);
-set(differenceAxes, 'YTick', 10.^(-15:5:0));
+%% fcn_INTERNAL_compare
+function comparison = fcn_INTERNAL_compare(modelName, modelLabel, timeMATLAB, statesMATLAB, timeSimulink, statesSimulink, xyColumns, setupText)
+% One model's two runs, compared at every time step on every state: the
+% largest difference of any state at each time, and over the whole run
+numRows = min(numel(timeMATLAB), numel(timeSimulink));
+comparison.Name = modelName;
+comparison.Label = modelLabel;
+comparison.Time = timeMATLAB(1:numRows);
+comparison.MATLAB = statesMATLAB(1:numRows,:);
+comparison.Simulink = statesSimulink(1:numRows,:);
+comparison.PathMATLAB = statesMATLAB(1:numRows, xyColumns);
+comparison.PathSimulink = statesSimulink(1:numRows, xyColumns);
+comparison.Difference = max(abs(comparison.MATLAB - comparison.Simulink), [], 2);
+comparison.MaxDifference = max(comparison.Difference);
+comparison.Setup = setupText;
+% Filled in only for st5dof and dt7dof: the public solver's difference,
+% inputs held for each step
+comparison.HeldDifference = [];
+comparison.HeldMaxDifference = NaN;
+end % Ends fcn_INTERNAL_compare
 
-if stage >= 2
-	plot(pathAxes, rk4.X, rk4.Y, '-', 'Color', [0 0.45 0.74], 'LineWidth', 5, ...
-		'DisplayName', sprintf('RK4 in MATLAB, step %g s', sceneData.DeltaT));
+%% fcn_INTERNAL_brushModels
+function [st5Comparison, dt7Comparison] = fcn_INTERNAL_brushModels()
+% st5dof and dt7dof, each run by its public RK4 solver and by its Simulink
+% model, with the settings of script_compare_st5dofOpenLoop_MATvsSIM and
+% script_compare_dt7dofOpenLoop_MATvsSIM, longitudinal load transfer on
+% (and lateral, for dt7dof)
+vehicle = struct('m', 1600, 'Izz', 2500, 'Iw', 1.2, 'Re', 0.32, 'a', 1.3, 'L', 2.6, 'b', 1.3, 'd', 1.5, ...
+	'h_cg', 0.42, 'contact_patch_length', 0.15, 'friction_ratio', 1);   % no drag or rolling-resistance fields: both off
+amplitude = 2*pi/180; period = 3; deltaT = 0.01; totalTime = 1.5*period; speed = 25;
+inputTimes = (0:deltaT/10:totalTime)';
+steering = (inputTimes <= period).*amplitude.*sin(2*pi/period*inputTimes);
+setupText = sprintf('a 2%s sine steer at %g m/s, a little rear torque, no drag', char(176), speed);
+roadProperties = struct('grade', 0, 'bank_angle', 0);
+
+% st5dof: [U V r omegaFront omegaRear X Y Phi]; Simulink States [U V r
+% omegaFront omegaRear ax ay] and Pose [X Y Phi]
+st5Vehicle = vehicle; st5Vehicle.Ca = 2*[95000; 110000]; st5Vehicle.Cx = 2*[65000; 65000];
+initial = struct('longitudinalSpeed', speed, 'wheelSpeeds', speed*ones(1,2)/vehicle.Re, 'east', 0, 'north', 0, 'heading', 0);
+modelVariables = struct('vehicle', st5Vehicle, 'initial', initial, 'road_properties', roadProperties, ...
+	'friction_coefficient', [0.9 0.9], 'vdParam', struct('longitudinalTransfer', 1), 'steering_amplitude', amplitude, ...
+	'Period', period, 'wheel_torque', [0 5], 'deltaT', deltaT);
+simulinkResults = fcn_VD_st5dofSimulink(modelVariables, totalTime, FigNum=-1);
+simulinkStates = [simulinkResults.States(:,1:5) simulinkResults.Pose];
+% The model's equations, stepped by RK4 with the steering taken at each
+% stage's time, as Simulink's sine block gives it (fcn_INTERNAL_rk4Stages)
+[states, t] = fcn_INTERNAL_rk4Stages(@fcn_VD_st5dofDerivatives, [speed 0 0 speed/vehicle.Re*[1 1] 0 0 0]', ...
+	@(time) [(time <= period)*amplitude*sin(2*pi/period*time) 0 5], st5Vehicle, [0.9; 0.9], 'longitudinal', deltaT, totalTime, 4:5);
+st5Comparison = fcn_INTERNAL_compare('st5dof', 'st5dof', t, states, simulinkResults.Time, simulinkStates, [6 7], setupText);
+% The public solver, which holds each input for the whole step
+inputs = [inputTimes steering zeros(size(inputTimes)) 5*ones(size(inputTimes))];
+[states, t] = fcn_VD_st5dofRK4([speed 0 0 speed/vehicle.Re*[1 1] 0 0 0], deltaT, [0 totalTime], inputs, st5Vehicle, ...
+	FrictionCoefficient=[0.9; 0.9], LoadTransfer="longitudinal", Substeps=1, StopSpeed=0.1, FigNum=-1);
+heldComparison = fcn_INTERNAL_compare('st5dof', 'st5dof', t, states, simulinkResults.Time, simulinkStates, [6 7], setupText);
+st5Comparison.HeldDifference = heldComparison.Difference;
+st5Comparison.HeldMaxDifference = heldComparison.MaxDifference;
+
+% dt7dof: [U V r omegaFL omegaFR omegaRL omegaRR X Y Phi] (its own wheel
+% order, the Simulink model's too)
+dt7Vehicle = vehicle; dt7Vehicle.Ca = [95000; 95000; 110000; 110000]; dt7Vehicle.Cx = 65000*ones(4,1);
+initial.wheelSpeeds = speed*ones(1,4)/vehicle.Re;
+modelVariables = struct('vehicle', dt7Vehicle, 'initial', initial, 'road_properties', roadProperties, ...
+	'friction_coefficient', 0.9*ones(1,4), 'vdParam', struct('longitudinalTransfer', 1, 'lateralTransfer', 1), ...
+	'steering_amplitude', amplitude, 'Period', period, 'wheel_torque', [0 0 3 3], 'deltaT', deltaT);
+simulinkResults = fcn_VD_dt7dofSimulink(modelVariables, totalTime, FigNum=-1);
+simulinkStates = [simulinkResults.States(:,1:7) simulinkResults.Pose];
+[states, t] = fcn_INTERNAL_rk4Stages(@fcn_VD_dt7dofDerivatives, [speed 0 0 speed/vehicle.Re*ones(1,4) 0 0 0]', ...
+	@(time) [(time <= period)*amplitude*sin(2*pi/period*time) 0 0 3 3], dt7Vehicle, 0.9*ones(4,1), 'both', deltaT, totalTime, 4:7);
+dt7Comparison = fcn_INTERNAL_compare('dt7dof', 'dt7dof', t, states, simulinkResults.Time, simulinkStates, [8 9], setupText);
+inputs = [inputTimes steering zeros(size(inputTimes)) zeros(size(inputTimes)) 3*ones(size(inputTimes)) 3*ones(size(inputTimes))];
+[states, t] = fcn_VD_dt7dofRK4([speed 0 0 speed/vehicle.Re*ones(1,4) 0 0 0], deltaT, [0 totalTime], inputs, dt7Vehicle, ...
+	FrictionCoefficient=0.9*ones(4,1), LoadTransfer="both", Substeps=1, StopSpeed=0.1, FigNum=-1);
+heldComparison = fcn_INTERNAL_compare('dt7dof', 'dt7dof', t, states, simulinkResults.Time, simulinkStates, [8 9], setupText);
+dt7Comparison.HeldDifference = heldComparison.Difference;
+dt7Comparison.HeldMaxDifference = heldComparison.MaxDifference;
+end % Ends fcn_INTERNAL_brushModels
+
+%% fcn_INTERNAL_rk4Stages
+function [stateHistory, times] = fcn_INTERNAL_rk4Stages(derivativeFunction, states, inputsAt, vehicle, mu, loadTransfer, deltaT, totalTime, omegaRows)
+% Classic Runge-Kutta, written out: the loop of fcn_VD_st5dofRK4 and
+% fcn_VD_dt7dofRK4 (one substep per step, load transfer from the previous
+% step's acceleration, a braked wheel never spins backward), except that
+% the inputs are taken at each stage's time, t, t + dt/2 and t + dt, as
+% Simulink's ode4 takes a signal that changes within the step. The public
+% solvers instead hold each input for the whole step.
+roadProperties = struct('grade', 0, 'bank_angle', 0);
+times = (0:deltaT:totalTime)';
+stateHistory = nan(numel(times), numel(states));
+delayedAcceleration = [0; 0];
+for ith_time = 1:numel(times)
+	t0 = times(ith_time);
+	stateHistory(ith_time,:) = states';
+	[k1, accelerationNow] = derivativeFunction(states, inputsAt(t0), vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+	k2 = derivativeFunction(states + deltaT/2*k1, inputsAt(t0 + deltaT/2), vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+	k3 = derivativeFunction(states + deltaT/2*k2, inputsAt(t0 + deltaT/2), vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+	k4 = derivativeFunction(states + deltaT*k3,   inputsAt(t0 + deltaT),   vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+	states = states + deltaT/6*(k1 + 2*k2 + 2*k3 + k4);
+	states(omegaRows) = max(states(omegaRows), 0);
+	delayedAcceleration = accelerationNow(1:2);
 end
-if stage >= 3
-	plot(pathAxes, sceneData.Simulink.X, sceneData.Simulink.Y, '--', 'Color', [0.85 0.33 0.10], 'LineWidth', 2, ...
-		'DisplayName', sprintf('Simulink, step %g s', sceneData.DeltaT));
+end % Ends fcn_INTERNAL_rk4Stages
+
+%% fcn_INTERNAL_draw
+function stepLines = fcn_INTERNAL_draw(demoAxes, comparisons, panelKind, modelIndex, tolerance, timeCoarse, differenceCoarse, coarseDeltaT, steeringInputsVsTime)
+% Draws one panel into two tiles that take the place of demoAxes:
+%   "maneuver": the steering against time (top), nothing below
+%   "model":    that model's two paths (top) and the largest difference of
+%               any state against time, log scale, with the tolerance
+%   "summary":  each model's largest difference, as bars on a log scale
+stepLines = {};
+[topAxes, bottomAxes] = fcn_INTERNAL_makeTiles(demoAxes, 0.5);
+modelColors = [0.45 0.45 0.45; 0.85 0.33 0.10; 0 0.45 0.74; 0.80 0.60 0.05; 0.10 0.10 0.10];
+switch panelKind
+	case "maneuver"
+		plot(topAxes, steeringInputsVsTime(:,1), steeringInputsVsTime(:,2), 'k-', 'LineWidth', 2);
+		xlabel(topAxes, 'Time [s]'); ylabel(topAxes, 'Steering [rad]');
+		set(bottomAxes, 'Visible', 'off');
+	case "model"
+		thisComparison = comparisons(modelIndex);
+		plot(topAxes, thisComparison.PathMATLAB(:,1), thisComparison.PathMATLAB(:,2), '-', 'Color', modelColors(modelIndex,:), ...
+			'LineWidth', 5, 'DisplayName', 'RK4 in MATLAB');
+		plot(topAxes, thisComparison.PathSimulink(:,1), thisComparison.PathSimulink(:,2), '--', 'Color', [0.85 0.10 0.10], ...
+			'LineWidth', 2, 'DisplayName', 'Simulink');
+		xlabel(topAxes, 'X [m]'); ylabel(topAxes, 'Y [m]  (stretched)');
+		legend(topAxes, 'Location', 'southeast', 'FontSize', 8);
+		set(bottomAxes, 'YScale', 'log');
+		plot(bottomAxes, thisComparison.Time, max(thisComparison.Difference, 1E-17), '-', 'Color', modelColors(modelIndex,:), ...
+			'LineWidth', 2, 'DisplayName', 'largest difference of any state, MATLAB - Simulink');
+		if strcmp(thisComparison.Name, 'st2dof')
+			plot(bottomAxes, timeCoarse, max(differenceCoarse, 1E-17), 'k:', 'LineWidth', 1.5, ...
+				'DisplayName', sprintf('Y with a %g s step, minus Y with the fine step', coarseDeltaT));
+		end
+		if ~isempty(thisComparison.HeldDifference)
+			plot(bottomAxes, thisComparison.Time, max(thisComparison.HeldDifference, 1E-17), 'k:', 'LineWidth', 1.5, ...
+				'DisplayName', sprintf('fcn_VD_%sRK4 (inputs held each step) minus Simulink', thisComparison.Name));
+		end
+		plot(bottomAxes, thisComparison.Time([1 end]), tolerance*[1 1], 'r--', 'LineWidth', 1, 'DisplayName', 'tolerance');
+		xlim(bottomAxes, thisComparison.Time([1 end]));
+		ylim(bottomAxes, [1E-17 1E4]);
+		set(bottomAxes, 'YTick', 10.^(-15:5:0));
+		xlabel(bottomAxes, 'Time [s]'); ylabel(bottomAxes, 'Difference [SI units]');
+		legend(bottomAxes, 'Location', 'north', 'FontSize', 8, 'NumColumns', 2, 'Interpreter', 'none');
+	case "summary"
+		maxDifferences = max([comparisons.MaxDifference], 1E-17);
+		barHandle = bar(topAxes, maxDifferences, 'FaceColor', 'flat');
+		barHandle.CData = modelColors(1:numel(comparisons),:);
+		barHandle.CData(maxDifferences >= tolerance,:) = repmat([0.85 0.10 0.10], sum(maxDifferences >= tolerance), 1);
+		set(topAxes, 'YScale', 'log', 'XTick', 1:numel(comparisons), 'XTickLabel', {comparisons.Label});
+		plot(topAxes, [0.5 numel(comparisons) + 0.5], tolerance*[1 1], 'r--', 'LineWidth', 1.5);
+		text(topAxes, numel(comparisons) + 0.45, tolerance, 'tolerance', 'Color', [0.85 0.10 0.10], ...
+			'HorizontalAlignment', 'right', 'VerticalAlignment', 'bottom');
+		ylim(topAxes, [1E-17 1]);
+		set(topAxes, 'YTick', 10.^(-15:5:0));
+		ylabel(topAxes, 'Largest difference [SI units]');
+		set(bottomAxes, 'Visible', 'off');
 end
-if stage >= 4
-	plot(pathAxes, sceneData.Coarse.X, sceneData.Coarse.Y, 'k:', 'LineWidth', 1.5, ...
-		'DisplayName', sprintf('RK4, coarse step %g s', sceneData.CoarseDeltaT));
-	plot(differenceAxes, sceneData.TimeRK4, max(sceneData.DifferenceSimulink, 1E-16), '-', 'Color', [0.85 0.33 0.10], 'LineWidth', 2, ...
-		'DisplayName', 'Simulink minus RK4 (same step)');
-	plot(differenceAxes, sceneData.TimeCoarse, max(sceneData.DifferenceCoarse, 1E-16), 'k-', 'LineWidth', 1.5, ...
-		'DisplayName', sprintf('RK4 step %g s minus RK4 step %g s', sceneData.CoarseDeltaT, sceneData.DeltaT));
-	legend(differenceAxes, 'Location', 'north', 'FontSize', 8, 'NumColumns', 2);
-end
-if stage >= 2
-	% (lower right: below the path's end, where there is no line)
-	legend(pathAxes, 'Location', 'southeast', 'FontSize', 8);
-end
-end % Ends fcn_INTERNAL_drawScene
+end % Ends fcn_INTERNAL_draw
 
 %% fcn_INTERNAL_makeTiles
 function [topAxes, bottomAxes] = fcn_INTERNAL_makeTiles(demoAxes, topShare)

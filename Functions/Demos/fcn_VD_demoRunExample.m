@@ -112,6 +112,10 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 % - In fcn_VD_demoRunExample
 %   % * The list now feeds the figure menu, fcn_VD_demoMenu (W109, D157);
 %   %   run times updated as each demo moved to the panel form
+%   % * Run times re-measured: each demo played hidden at speed 1, its
+%   %   computing and its steps' Seconds together (MF2, W128); demo 2's
+%   %   and the work zone's texts follow their changes; rk4VsSimulink
+%   %   now covers all five models (W069)
 
 % TO-DO:
 %
@@ -232,23 +236,24 @@ examples(end).Group = "newUsers";
 examples(end).Title = 'The model ladder animated: all five models on one winding road, side by side';
 examples(end).Description = ['Point mass, kinematic bicycle, st2dof, st5dof and dt7dof drive the same winding road ' ...
 	'at 20 m/s, each on its own road, steered by the same driver; the camera climbs from the simplest model to ' ...
-	'the most detailed. Each is drawn as a stick figure: wheels, slip and tire forces where the model has them ' ...
-	'(W070, W095).'];
-examples(end).RunTime = 'about 2 min';
+	'the most detailed; buttons under the drive jump the camera to any two neighboring models. Each is drawn as a ' ...
+	'stick figure: wheels, slip and tire forces where the model has them. A summary, then one panel per zone of ' ...
+	'the road (W070, W095, W128).'];
+examples(end).RunTime = 'about 1.5 min';
 examples(end).Script = 'script_demo_VD_modelLadderAnimated';
 
 examples(end+1).Name = 'workflowOpenLoop';
 examples(end).Group = "newUsers";
-examples(end).Title = 'Workflow 1 of 3: drive st2dof open loop (steering given in advance)';
+examples(end).Title = 'Steering controller example 1: drive st2dof open loop (steering given in advance)';
 examples(end).Description = ['The steering for a lane change is planned in advance (on the kinematic bicycle); ' ...
 	'st2dof gets exactly that steering, with nothing watching where it goes, and lands about a meter short of ' ...
 	'the new lane''s center. One figure fills in step by step.'];
-examples(end).RunTime = 'about 20 s';
+examples(end).RunTime = 'about 15 s';
 examples(end).Script = 'script_demo_VD_workflowOpenLoop';
 
 examples(end+1).Name = 'workflowClosedLoop';
 examples(end).Group = "newUsers";
-examples(end).Title = 'Workflow 2 of 3: drive st2dof closed loop (a driver follows a path)';
+examples(end).Title = 'Steering controller example 2: drive st2dof closed loop (a driver follows a path)';
 examples(end).Description = ['A reference path goes to a driver (a look-ahead steering controller), the driver ' ...
 	'steers st2dof, and the vehicle''s position goes back to the driver each step; the lateral error and the ' ...
 	'steering are assessed. One figure fills in step by step.'];
@@ -257,28 +262,28 @@ examples(end).Script = 'script_demo_VD_workflowClosedLoop';
 
 examples(end+1).Name = 'trackOneSetting';
 examples(end).Group = "newUsers";
-examples(end).Title = 'Workflow 3a: one controller setting drives a sharp lane change, animated and scored';
+examples(end).Title = 'Steering controller example 3: one controller setting drives a sharp lane change, animated and scored';
 examples(end).Description = ['A look-ahead steering controller drives dt7dof through a 45 m lane change at 25 m/s ' ...
 	'(speed held). The run is animated, then reduced to two numbers, peak lateral error and peak steering ' ...
 	'rate: one dot on the trade-off plane (D073, W054).'];
-examples(end).RunTime = 'about 50 s';
+examples(end).RunTime = 'about 45 s';
 examples(end).Script = 'script_demo_VD_trackOneSetting';
 
 examples(end+1).Name = 'tuneLookAhead';
 examples(end).Group = "newUsers";
-examples(end).Title = 'Workflow 3b: tune the look-ahead controller: the trade-off plane and its Pareto front';
-examples(end).Description = ['The run of Workflow 3a, repeated for 65 settings of look-ahead and gain (the search ' ...
+examples(end).Title = 'Steering controller example 4: tune the look-ahead controller: the trade-off plane and its Pareto front';
+examples(end).Description = ['The run of steering controller example 3, repeated for 65 settings of look-ahead and gain (the search ' ...
 	'runs live). Each run is a dot on the trade-off plane, the limits are shaded zones, and the Pareto front ' ...
 	'shows the best settings (D078, W055).'];
-examples(end).RunTime = 'about 1.5 min';
+examples(end).RunTime = 'about 1 min';
 examples(end).Script = 'script_demo_VD_tuneLookAhead';
 
 examples(end+1).Name = 'rk4VsSimulink';
 examples(end).Group = "newUsers";
-examples(end).Title = 'The same st2dof run by RK4 in MATLAB and by Simulink, and their difference';
-examples(end).Description = ['One maneuver, the same st2dof model run by RK4 in MATLAB and by Simulink: they agree ' ...
-	'to round-off, while a coarser time step changes the answer far more. One figure fills in step by step. ' ...
-	'Needs Simulink.'];
+examples(end).Title = 'Every model run by RK4 in MATLAB and by Simulink, and their difference';
+examples(end).Description = ['All five models, each on one simple maneuver, run by RK4 in MATLAB and by Simulink: ' ...
+	'they agree to round-off, while a coarser time step, or holding an input for each step, changes the answer ' ...
+	'far more (W069). Needs Simulink.'];
 examples(end).RunTime = 'about 40 s';
 examples(end).Script = 'script_demo_VD_rk4VsSimulink';
 
@@ -289,7 +294,7 @@ examples(end).Description = ['OpenStreetMap data gives the road route from the R
 	'Creamery and its speed limits; a speed plan keeps within the tires'' grip; dt7dof drives it. The drive is played live in ' ...
 	'one window, three ways at once: along the route, from above the car, and as speed against distance (W096, W105). ' ...
 	'The map pictures need the internet.'];
-examples(end).RunTime = 'about 1 min';
+examples(end).RunTime = 'about 2 min';
 examples(end).Script = 'script_demo_VD_osmRouteDrive';
 
 % ---- For programmers: one per group ----
@@ -317,7 +322,7 @@ examples(end).Title = 'Tires: the tire models side by side on the same slips and
 examples(end).Description = ['The same slip angles into the linear tire (st2dof) and the brush tire (st5dof, ' ...
 	'dt7dof), dry and wet; braking while turning on the friction circle; and the slip angle where the linear ' ...
 	'tire stops being right. One figure fills in step by step.'];
-examples(end).RunTime = 'about 30 s';
+examples(end).RunTime = 'about 25 s';
 examples(end).Script = 'script_demo_VD_tires';
 
 examples(end+1).Name = 'brakeAndSwerve';
@@ -325,13 +330,13 @@ examples(end).Group = "programmers";
 examples(end).Title = 'Chassis: braking and swerving with st5dof and dt7dof';
 examples(end).Description = ['Brush-tire parameters, stopping distance against brake torque, an open-loop swerve, ' ...
 	'a closed-loop lane change while braking, and split-mu braking with friction set per wheel.'];
-examples(end).RunTime = 'about 50 s';
+examples(end).RunTime = 'about 40 s';
 examples(end).Script = 'script_demo_VD_brakeAndSwerve';
 
 examples(end+1).Name = 'assessment';
 examples(end).Group = "programmers";
 examples(end).Title = 'Assessment: lateral error, arrival-time error, steering limits, pass/fail windows';
-examples(end).Description = ['One closed-loop run (the one from Workflow 2) judged by six tests: lateral error ' ...
+examples(end).Description = ['One closed-loop run (the one from steering controller example 2) judged by six tests: lateral error ' ...
 	'(whole run, a strict limit, and settled at the end), arrival-time error, steering angle and rate, each with ' ...
 	'its own call; then all of them in one call to fcn_VD_driverAssessment, and how close each came to its limit.'];
 examples(end).RunTime = 'about 30 s';
@@ -343,7 +348,7 @@ examples(end).Title = 'Plotting: every plotting function on one run, each in a t
 examples(end).Description = ['One dt7dof run (a lane change with light braking) drawn by all 17 fcn_VD_plot* ' ...
 	'time-history functions, each given a tile''s axes as its last input instead of a figure number (W051): ' ...
 	'path, speeds, yaw, steering and torque, accelerations, wheels, and the tire slips, loads and forces.'];
-examples(end).RunTime = 'about 35 s';
+examples(end).RunTime = 'about 30 s';
 examples(end).Script = 'script_demo_VD_plotting';
 
 examples(end+1).Name = 'lowFrictionPatch';
@@ -352,7 +357,7 @@ examples(end).Title = 'Environment: driving over low-friction patches';
 examples(end).Description = ['Roads whose friction changes from place to place: braking across an ice patch, ' ...
 	'a lane change over a slippery patch, and split-mu braking with and without a driver steering. ' ...
 	'The friction under each wheel is looked up every step.'];
-examples(end).RunTime = 'about 35 s';
+examples(end).RunTime = 'about 30 s';
 examples(end).Script = 'script_demo_VD_lowFrictionPatch';
 
 examples(end+1).Name = 'workZoneGravel';
@@ -360,8 +365,9 @@ examples(end).Group = "programmers";
 examples(end).Title = 'Environment: a work zone shifts traffic onto a gravel shoulder: do pavement-tuned drivers cope?';
 examples(end).Description = ['A 45 mph work zone moves the lane onto a gravel shoulder. Two steering controllers ' ...
 	'tuned on pavement (never retuned) drive it as the taper gets shorter, over one moving gravel patch, and with ' ...
-	'softer tires; about 170 live runs, told step by step on one figure (W061).'];
-examples(end).RunTime = 'about 5 min';
+	'softer tires; about 170 runs, stored in a data file after the first run (about 4 min more), told step by ' ...
+	'step on one figure (W061).'];
+examples(end).RunTime = 'about 1 min 45 s';
 examples(end).Script = 'script_demo_VD_workZoneGravel';
 
 examples(end+1).Name = 'maneuverEnvelopes';
@@ -379,7 +385,7 @@ examples(end).Title = 'Real-time tools: the last chance to avoid an obstacle in 
 examples(end).Description = ['Driving straight at a 10 in cube in the lane: how close can it get before nothing ' ...
 	'the driver does will miss it? The gap from the front bumper at the point of no return, for braking only, ' ...
 	'steering only and either, on a dry and a wet road (W042, D059).'];
-examples(end).RunTime = 'about 30 s';
+examples(end).RunTime = 'about 25 s';
 examples(end).Script = 'script_demo_VD_lastChance';
 % ---- end of EDIT HERE ----
 

@@ -230,6 +230,9 @@ function demoFigure = fcn_VD_demoPanels(panels, options)
 %   % fcn_VD_demoPanels, with its error IDs and debug flags renamed, so
 %   % every VDClass demo plays as panels (VDClass W109, D157). The code is
 %   % otherwise unchanged; fixes go to Templates first.
+% - closes the demo menu's "starting" window (Tag 'demoMenu_loading')
+%   % when the demo's figure opens (VDClass W128, MF7 and MF11; to be
+%   % reported to Templates, W112)
 
 % TO-DO:
 %
@@ -375,6 +378,9 @@ else
     end
 end
 clf(demoFigure);
+% The demo menu's "starting" window, if one is open, has done its job: the
+% demo's own window is here (VDClass MF7, MF11)
+delete(findall(groot, 'Type', 'figure', 'Tag', 'demoMenu_loading'));
 goalText = char(strjoin(cellstr(options.Goal), ' '));
 set(demoFigure, 'Name', goalText, 'NumberTitle', 'off');
 

@@ -1,4 +1,30 @@
 # Handoff — 2026-12-08 01:51 ET
+Update 2026-12-17 12:52 ET (END OF THE D176 BATCH: cards #1 to #4, unattended; one merge request)
+Was doing: cards #1 to #4 (D176). All four done and checked hidden; each now waits on Sean's look.
+- Card #1 (W128): MF1, MF2, MF3 to MF7, MF11 to MF13, MF16 done; MF18 demo 18 kept (it is real). Unattended choices on the card (pair buttons for neighbors only; signs beside the roads in view; the "In view" line refreshes at the next frame). Times: `scratch\W128_demoTimes.txt`.
+- Card #2 (W075): model doc draft 2, eight PNGs and four SVGs in `Images/` (`ModelLadder_*`).
+- Card #3 (W066 b): the public st5dof/dt7dof solvers' equations match Simulink to 7E-14; holding inputs per step makes 3 cm (`script_compare_brushModelSolvers_MATvsSIM`; doc section 6). New card #46 (W129, Someday): an input-sampling option. (a) still waits on Sean (Q196 C).
+- Card #4 (W069): `script_demo_VD_rk4VsSimulink` shows all five models.
+Not done: `Documentation_VDClass_DemoExplanation_ModelLadderAnimated.md` beyond its panel table still describes the first version; its last-panel image in `Images/` is the old one (the demo's last panel is now Focus 4). W112: report the menu width, the starting window and the navigator's loading-window close to Templates.
+Branch: `claude/2026-12-17-cards`. Files touched: see the merge request.
+Running now: nothing (the end-of-batch test run, `scratch\claudeRun_W128_final.m`, reported in the chat).
+Next step: Sean runs the menu (card #1), reads the model doc (#2), judges demo 7 (#4), answers Q196 C (#3 a); card #5 (steering lag, W010) in a fresh session (D176).
+Gotchas: a hidden demo run plays every step at its Seconds, so a hidden run's time is already the play time; `getframe` refuses under -noFigureWindows (copy the axes, as the panel check does).
+Context not carried over: none known.
+Update 2026-12-17 11:50 ET (SESSION REFRESH: Sean, context nearly full; start fresh on this batch)
+The batch for the fresh session (D176, Q201 A): cards #1 to #4, unattended, then ONE merge request (L028: no merge requests for records or small items) and a handoff; card #5 (steering lag, W010) onward is the session after (Sean: new code needs new context).
+- Card #1 (W128): Sean's menu and demo review, MF1 to MF18, in D171 to D173 (his words) and on the card. MF9 done. Demo 18 is real, not a placeholder: kept (tell Sean).
+- Card #2 (W075): the model doc, `Documents/Documentation_VDClass_ModelLadder.md`, redone with diagrams per Sean's review D174.
+- Card #3 (W066): part (b) per D175: compare st5dof/dt7dof MATLAB vs Simulink with drag and rolling resistance off and the brake split matched. Part (a) waits on Sean: where `sfcn_estimateFrictionForce` lives (Q196 C).
+- Card #4 (W069): the MATLAB vs Simulink demo for all five models, after card #3 (b).
+How Sean wants questions (L029): name cards by number and plain title, explain jargon; open a file for him with the side pane (show_pane), not only a link.
+Branch: `claude/2026-12-17-cards` (from main e4a86e4, pushed). Main has PR #12 and #13 merged.
+Files touched (uncommitted): none of Claude's; `DemoScripts/script_demo_VD_osmRouteDrive.m` shows as modified by line endings only.
+Running now: nothing.
+Next step: read card #1 (W128) and D171 to D173, then MF1 (menu width, `fcn_VD_demoMenu`, our copy of Templates' menu: report changes to Templates via W112).
+Gotchas: one batch MATLAB at a time (L025); renumber cards with `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\claudeRun_records_renumber.m`; demo checks are `scratch\claudeRun_W109_check_<demo>.m`.
+Context not carried over: none known.
+
 Update 2026-12-17 07:36 ET (END OF THE LADDER RUN: Sean's live review 3:27 to 6:44 AM, then unattended, D169)
 Was doing: the animated model ladder (W070), with Sean live, then unattended to finish it. Done and committed: four-zone road with a 12 degree icy downgrade (D163, D167), shoulders and the crash rule (D166), US lane markings (D165), zoom strip mockup (W112), driver choice with the new lookAheadPCurvature (W118), ghost marks (W117), one speed plan for every rung (W116, fcn_VD_simulateModel SpeedProfile), RoadSurface and Grade passed to st5dof/dt7dof (W115 MATLAB part), all five rungs with a camera that climbs a road per zone. Q186 closed (D168).
 Review: `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W070_ladder_review_2026-12-17.md` (pictures, choices made unattended, what was checked).

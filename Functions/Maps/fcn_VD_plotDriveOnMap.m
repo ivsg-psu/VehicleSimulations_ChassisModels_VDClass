@@ -120,6 +120,11 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 %      Default 4. It is slower if the computer cannot keep up; a hidden
 %      figure plays without waiting.
 %
+%      SteeringDrawGain: the front wheels in the follow view are drawn
+%      turned this many times their true angle, so a few degrees of
+%      steering can be seen (the angle written beside the car stays the
+%      true one). Default 1.
+%
 %      WindowName: the name on the figure's window, in place of "Figure 3".
 %      Default "": not changed.
 %
@@ -183,6 +188,13 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 %   %   labels on the route match the speed panel's marks (W105, Sean,
 %   %   2026-12-12 3:38 AM)
 %   % * An open figure keeps its place and size when drawn again (B014)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotDriveOnMap
+%   % * Option SteeringDrawGain: the follow view's front wheels drawn at a
+%   %   multiple of their true angle, so the steering can be seen (W128,
+%   %   MF13, Sean 2026-12-17: "it would be nice to be able to see the
+%   %   wheels change direction")
 
 % TO-DO:
 %
@@ -217,6 +229,7 @@ arguments
 	options.Animate = false
 	options.PlaySpeed = 4
 	options.StationStep = []
+	options.SteeringDrawGain = 1
 	options.WindowName = ""
 	options.Visible = []
 	options.FigNum = []
@@ -352,6 +365,7 @@ vehicle = [];
 if view ~= "speed"
 	scene.Follow = fcn_INTERNAL_followScene(figHandle, options, followBasemap, speedColormap, speedRange, creditText, speedMph, driveLatLon, layout);
 	vehicle = fcn_VD_brushModelParameters(options.VehicleParameters, Model="dt7dof", FigNum=-1);
+	vehicle.SteeringDrawGain = options.SteeringDrawGain;   % for drawing the front wheels only (MF13)
 end
 drawRow = @(row) fcn_INTERNAL_drawRow(scene, view, row, drive, driveLatLon, speedMph, driveStation, steering, ...
 	timeHistory, vehicle, referenceLLA, options.WindowSize);
@@ -652,7 +666,8 @@ position = [drive.X(row) drive.Y(row)];
 bodyXY = (rotation*bodyCorners')' + position;
 wheelXY = zeros(8,2);
 for ith_wheel = 1:4
-	wheelAngle = heading + (ith_wheel <= 2)*steering(row);
+	% The front wheels at SteeringDrawGain times their true angle
+	wheelAngle = heading + (ith_wheel <= 2)*vehicle.SteeringDrawGain*steering(row);
 	halfWheel = vehicle.Re(min(ith_wheel, numel(vehicle.Re)))*[cos(wheelAngle) sin(wheelAngle)];   % one radius each way
 	centerXY = (rotation*wheelCenters(ith_wheel,:)')' + position;
 	wheelXY(2*ith_wheel-1:2*ith_wheel,:) = [centerXY - halfWheel; centerXY + halfWheel];
@@ -681,9 +696,19 @@ if ~scene.FlagOwnTitle
 	steeringDegrees = round(steering(row)*180/pi, 1) + 0;   % + 0 turns "-0.0" into "+0.0"
 	steeringText = strrep(padded('%+5.1f', steeringDegrees), '-', char(8722));   % a minus as wide as a plus
 	set(scene.Info, 'String', ['t = ' padded('%5.2f', timeHistory(row) - timeHistory(1)) ' s    ' ...
-		padded('%3.0f', speedMph(row)) ' mph    steering ' steeringText ' deg']);
+		padded('%3.0f', speedMph(row)) ' mph    steering ' steeringText ' deg' fcn_INTERNAL_gainNote(vehicle.SteeringDrawGain)]);
 end
 end % Ends fcn_INTERNAL_drawFollowRow
+
+%% fcn_INTERNAL_gainNote
+function noteText = fcn_INTERNAL_gainNote(steeringDrawGain)
+% Says how much larger the wheels' angle is drawn, when it is
+if steeringDrawGain == 1
+	noteText = '';
+else
+	noteText = sprintf(' (wheels drawn %gx)', steeringDrawGain);
+end
+end % Ends fcn_INTERNAL_gainNote
 
 %% fcn_INTERNAL_play
 function fcn_INTERNAL_play(figHandle, drawRow, timeHistory, playSpeed, flagVisible)

@@ -10,6 +10,9 @@
 % - each section makes its own test demos (fcn_INTERNAL_testSetup): the
 %   % release check runs every section as a separate test, sharing
 %   % nothing, so a setup section's variables were missing there
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - TEST 20010: the menu widens to show its longest title whole (W128, MF1)
 
 % TO-DO:
 %
@@ -288,6 +291,28 @@ assert(isequal(evalin('base','demoTestSpeeds'), [1 3]), 'the speed did not carry
 % starts at 1x)
 assert(~isappdata(groot, 'demoPanelsSessionSpeed'), 'the session speed was left behind');
 evalin('base', 'clear demoTestSpeeds');
+
+%% TEST case: The menu is wide enough for its longest title (MF1)
+figNum = 20010;
+titleString = sprintf('TEST case: The menu is wide enough for its longest title');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+[testDemoList, testDemoFiles, testFolder, memoryFile] = fcn_INTERNAL_testSetup(); %#ok<ASGLU> for automatic testing only (the same line in every section)
+% A title much longer than the old fixed 620-pixel menu could show
+longDemoList = testDemoList;
+longDemoList{2,2} = ['A very long demo title that goes on and on, much longer than the old fixed ' ...
+    'menu width could show without cutting it off'];
+menuResult = fcn_VD_demoMenu(longDemoList, MenuTitle='Test demos', WaitForChoice=false, FigNum=figNum);
+menuFigure = menuResult.MenuFigure;
+rowText = findobj(menuFigure,'Tag','demoMenu_demo2');
+textExtent = get(rowText, 'Extent');      % the words' own width, in pixels
+textPixels = getpixelposition(rowText);   % the box that shows them
+screenSize = get(groot, 'ScreenSize');
+menuPixels = getpixelposition(menuFigure);
+% Either the words fit in their box, or the menu already fills the screen
+assert(textExtent(3) <= textPixels(3) || menuPixels(3) >= screenSize(3) - 41, ...
+    'the long title is cut off: %.0f pixels of words in a %.0f-pixel box', textExtent(3), textPixels(3));
+assert(menuPixels(3) > 620, 'the menu did not widen for the long title');
+delete(menuFigure);
 
 %% TEST case: Wrong inputs and choices are errors
 figNum = 20009;

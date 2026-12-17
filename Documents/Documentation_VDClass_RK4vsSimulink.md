@@ -16,7 +16,7 @@ Each Simulink model runs from inside a function, through a wrapper `fcn_VD_<mode
 | dt7dof, closed loop (path following, look-ahead steering) | `Functions/ComparisonScripts/script_compare_dt7dofPathFollowing_MATvsSIM.m` | PASS, 2026-12-11: largest difference 1.0E-10 (pose 1.9E-12 m, states 2.2E-13, forces 1.0E-10 N); section 5 |
 | dt7dof, closed loop with friction estimation (steering control; steering and speed control) | | cannot run: both models call an S-function, `sfcn_estimateFrictionForce`, that has never been in this repo (section 5) |
 | st5dof, closed loop | | no closed-loop st5dof Simulink model in the repo |
-| `fcn_VD_dt7dofRK4`, `fcn_VD_st5dofRK4` | | not yet: these current solvers add drag, rolling resistance and the brake split, which the Simulink models lack, so a comparison needs a decision on what to match (may need the driver controller as a Simulink subsystem) |
+| `fcn_VD_dt7dofRK4`, `fcn_VD_st5dofRK4` (the public solvers) | `Functions/ComparisonScripts/script_compare_brushModelSolvers_MATvsSIM.m` | PASS, 2026-12-17 (D175, Q197 A: drag and rolling resistance off, torque per axle or wheel): their equations match Simulink to 7E-14 in all 5 load-transfer cases; with the steering held for each step, as the public solvers hold it, they differ by about 0.03 m; section 6 |
 
 Wrappers, each with its test script beside it (both PASS): `Functions/st5dof_Simulink/fcn_VD_st5dofSimulink.m`, `Functions/dt7dof_Simulink/fcn_VD_dt7dofSimulink.m`.
 
@@ -103,7 +103,23 @@ Largest differences over the run: pose 1.9E-12 m, states 2.2E-13, slip angles 1.
 
 **The two friction-estimation models do not run.** `mdl_VD_dt7dofModelWithSteeringControl` and `mdl_VD_dt7dofModelWithFullControl` stop with "Level-2 MATLAB S-function 'sfcn_estimateFrictionForce' does not exist" (2026-12-11, `scratch\claudeRun_W066_probe2.m`). `git log --all` finds no file of that name ever in this repo; only the st5dof version, `sfcn_estimateFrictionForce_Bicycle`, exists. Their 2021 test scripts are placeholders that run no simulation, which is why this was not seen before. Routes for Sean (W066): find the missing S-function (from the 2021 friction-estimation project), or remove the estimation from these two models, or move them to old code.
 
+## 6. The public solvers, `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4` (W066 part b)
+
+The route (D175, Q197 A): compare them with drag and rolling resistance off and the brake split matched, so the core equations can match to 1E-10; the extras stay MATLAB-only. Done so: the vehicle structure has no `AeroDragFactor` or `RollingResistanceCoefficient` field (both then off), the torque is given per axle (st5dof, [0 5] N-m) or per wheel (dt7dof, [0 0 3 3] N-m), as the Simulink models take it, so no split is made, and `Substeps=1` gives one Runge-Kutta step per 0.01 s, as ode4. Same vehicle and sine steer as sections 2 and 3.
+
+![The largest state difference from Simulink against time, for st5dof and dt7dof: the public solver with its inputs held for each step (dotted, about 1E-2), and the same equations with the inputs taken at each Runge-Kutta stage (solid, about 1E-14), below the 1E-6 tolerance](../Images/RK4vsSimulink_brushModelSolvers.png)
+
+What `script_compare_brushModelSolvers_MATvsSIM` finds, for every load-transfer case:
+1. **No steering** (rear torque only): the public solvers match Simulink to 2E-13 (st5dof) and 4E-14 (dt7dof).
+2. **The sine steer:** they differ by 0.031 to 0.035 m in position (states 0.008 to 0.011). The public solvers take each input at the start of a step and **hold it for the whole step**; Simulink's sine block gives the steering at each Runge-Kutta stage's time (t, t + dt/2, t + dt).
+3. **The same equations, inputs at each stage:** stepping the public solvers' own derivatives (`fcn_VD_st5dofDerivatives`, `fcn_VD_dt7dofDerivatives`) in the same loop, but with the steering taken at each stage's time, matches Simulink to 7E-14 or better.
+
+So the equations of the public solvers are the Simulink models' equations; the whole difference is how an input that changes within a step is sampled. With the step of 0.01 s, holding the steering delays it by about half a step on average, which over the 3 s maneuver moves the car about 3 cm. The script asserts 1 and 3 within the tolerance, and that 2 stays below 0.1 m. The menu demo `script_demo_VD_rk4VsSimulink` shows both (W069).
+
+**For Sean (not decided):** the public solvers could take an option to sample the inputs at each stage (as Simulink does), which would make case 2 match too. Not built: new solver code, for a later session.
+
 ## Change log
+- 2026-12-17: section 6, the public solvers (W066 part b): equations match to 7E-14; the held inputs alone make a 3 cm difference (Claude, D176 batch).
 - 2026-12-11 3:08 AM: section 5, the dt7dof closed loop (path following) matches to 1E-10; the two friction-estimation models found unable to run (missing S-function) (Claude).
 - 2026-12-08 7:57 PM: first write, with the st5dof open-loop result and B007 (Claude).
 - 2026-12-08 8:00 PM: Q112 (who fixes B007) withdrawn; Sean: "Let's leave this as a B item choice. But let's assign it a different W number because it's a no longer a question of model agreement. It's now a question of sign convention." Now W067.

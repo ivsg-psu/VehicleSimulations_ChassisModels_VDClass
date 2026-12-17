@@ -29,6 +29,12 @@
 %   %   2026-12-04 is now 0.02 m)
 %   % * States read by name (st5dofRun.Y, st2dofRun.Y), not by column
 %   %   number (W006): Y is column 4, 7 or 9 depending on the model
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofRK4
+%   % * Test 20011: Grade as a profile along a road (W115): one value
+%   %   everywhere equals the number; on an icy 12 degree downgrade a
+%   %   hard-braked car speeds up (D167)
 
 % TO-DO:
 %
@@ -353,6 +359,33 @@ steadyError = 25 - speedRun.U(end);
 assert(abs(steadyError - sum(inputsUsed(end,2:3))/speedParameters.ProportionalGain) < 1E-9);
 assert(steadyError > 0 && steadyError < 1);
 assert(max(speedRun.U) < 25);
+
+%% TEST case: Grade along a road: one value everywhere matches the number; an icy downgrade cannot be braked
+figNum = 20011;
+titleString = sprintf('TEST case: Grade as a profile along a road (W115)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% (1) A profile with one grade over the whole road gives the same states,
+% bit for bit, as that grade given as a number.
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+straightRoad = [(0:1:300)' zeros(301,1)];
+inputs = [0 0.01 -1500; 3 0.01 -1500];
+statesNumber = fcn_VD_st5dofRK4([15 0 0 0 0 0], 0.01, [0 3], inputs, vehicleParameters, Grade=-0.05, FigNum=-1);
+statesProfile = fcn_VD_st5dofRK4([15 0 0 0 0 0], 0.01, [0 3], inputs, vehicleParameters, ...
+	Grade=struct('ReferencePath', straightRoad, 'Profile', [-10 400 -0.05]), FigNum=-1);
+assert(isequal(statesNumber, statesProfile));
+% (2) Level for 20 m, then a 12 degree downgrade, on ice (mu 0.15), braked
+% hard from 10 m/s: it slows on the level and speeds up on the slope
+% (D167: at most g(sin 12 - 0.15 cos 12) = 0.60 m/s^2, locked wheels)
+slope = struct('ReferencePath', straightRoad, 'Profile', [20 300 -12*pi/180]);
+states = fcn_VD_st5dofRK4([10 0 0 0 0 0], 0.01, [0 8], [0 0 -6000; 8 0 -6000], vehicleParameters, ...
+	FrictionCoefficient=0.15, Grade=slope, FigNum=-1);
+slopeRun = fcn_VD_statesToStruct(states, 'st5dof', FigNum=-1);
+levelRate = mean(diff(slopeRun.U(slopeRun.X < 15)))/0.01;
+slopeRate = mean(diff(slopeRun.U(slopeRun.X > 25)))/0.01;
+fprintf(1,'   braked on ice: %.2f m/s^2 level, %+.2f m/s^2 on the 12 deg downgrade\n', levelRate, slopeRate);
+assert(levelRate < 0);
+assert(slopeRate > 0.3 && slopeRate < 0.9);
 
 
 %% Fast Mode Tests

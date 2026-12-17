@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="330" viewBox="0 0 680 330" role="img" font-family="Arial, Helvetica, sans-serif">
+<title>The two wheel orders</title>
+<desc>Two cars seen from above, front up, with their wheels numbered. Left, README guideline C5's order, used by fcn_VD_simulateModel's outputs: 1 front left, 2 rear left, 3 rear right, 4 front right, counterclockwise from the front left. Right, dt7dof's own states and outputs: 1 front left, 2 front right, 3 rear left, 4 rear right, read like a page. Drawn 2026-12-17 for W075 (D174).</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="0" y="0" width="680" height="330" fill="#FFFFFF"/>
+<g font-size="14" font-weight="bold" fill="#3C3489" text-anchor="middle">
+<text x="170" y="26">README C5: FL RL RR FR</text>
+<text x="510" y="26">dt7dof's own states: FL FR RL RR</text>
+</g>
+<g font-size="12" fill="#444441" text-anchor="middle">
+<text x="170" y="44">fcn_VD_simulateModel's outputs, every model</text>
+<text x="510" y="44">fcn_VD_dt7dofRK4, read by name, never by column</text>
+</g>
+<!-- Two cars -->
+<g fill="#EEEDFE" stroke="#534AB7" stroke-width="1">
+<rect x="120" y="70" width="100" height="200" rx="18"/>
+<rect x="460" y="70" width="100" height="200" rx="18"/>
+</g>
+<g fill="#444441">
+<rect x="104" y="92" width="16" height="40" rx="3"/><rect x="104" y="208" width="16" height="40" rx="3"/>
+<rect x="220" y="92" width="16" height="40" rx="3"/><rect x="220" y="208" width="16" height="40" rx="3"/>
+<rect x="444" y="92" width="16" height="40" rx="3"/><rect x="444" y="208" width="16" height="40" rx="3"/>
+<rect x="560" y="92" width="16" height="40" rx="3"/><rect x="560" y="208" width="16" height="40" rx="3"/>
+</g>
+<!-- Front arrows -->
+<g fill="none" stroke="#5F5E5A" stroke-width="1.2">
+<line x1="170" y1="200" x2="170" y2="120" marker-end="url(#arrow)"/>
+<line x1="510" y1="200" x2="510" y2="120" marker-end="url(#arrow)"/>
+<!-- The C5 order goes counterclockwise -->
+<path d="M84 128 L84 212" marker-end="url(#arrow)"/>
+<path d="M120 284 L220 284" marker-end="url(#arrow)"/>
+<path d="M256 212 L256 128" marker-end="url(#arrow)"/>
+</g>
+<g font-size="11" fill="#5F5E5A" text-anchor="middle"><text x="170" y="160" transform="rotate(-90 170 160)" dy="-6">front</text><text x="510" y="160" transform="rotate(-90 510 160)" dy="-6">front</text></g>
+<!-- Numbers -->
+<g fill="#993C1D" stroke="none">
+<circle cx="80" cy="112" r="13"/><circle cx="80" cy="228" r="13"/><circle cx="260" cy="228" r="13"/><circle cx="260" cy="112" r="13"/>
+<circle cx="420" cy="112" r="13"/><circle cx="600" cy="112" r="13"/><circle cx="420" cy="228" r="13"/><circle cx="600" cy="228" r="13"/>
+</g>
+<g font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">
+<text x="80" y="112">1</text><text x="80" y="228">2</text><text x="260" y="228">3</text><text x="260" y="112">4</text>
+<text x="420" y="112">1</text><text x="600" y="112">2</text><text x="420" y="228">3</text><text x="600" y="228">4</text>
+</g>
+<g font-size="11" fill="#444441" text-anchor="middle">
+<text x="60" y="92">FL</text><text x="60" y="256">RL</text><text x="280" y="256">RR</text><text x="280" y="92">FR</text>
+<text x="400" y="92">FL</text><text x="620" y="92">FR</text><text x="400" y="256">RL</text><text x="620" y="256">RR</text>
+</g>
+<text x="340" y="314" font-size="12" fill="#5F5E5A" text-anchor="middle">Left: counterclockwise from the front left. Right: like reading a page. Same car, two numberings.</text>
+</svg>

@@ -67,6 +67,9 @@
 %   % fcn_VD_demoFigure is no longer called. The road legend sits above
 %   % the road, clear of the lanes (W093); the result is told in the
 %   % panels, not printed.
+% - The car is the library's stick figure, fcn_VD_plotVehicleStickFigure
+%   % (double track, as the dt7dof it drives), in place of the demo's own
+%   % body box and the older fcn_VD_plotStickFigure2DOFBicycleModel (W093)
 
 % TO-DO:
 %
@@ -104,7 +107,7 @@ if exist('demoMenuChoice','var')
 else
 	demoLabel = 'Demo';
 end
-goalText = sprintf('%s: Workflow 3a, one controller setting, simulated and scored', demoLabel);
+goalText = sprintf('%s: Steering controller example 3, one controller setting, simulated and scored', demoLabel);
 if exist('demoStartPanel','var')
 	startPanel = demoStartPanel;
 	clear demoStartPanel
@@ -139,13 +142,6 @@ steeringRates = [0; abs(diff(steering)./diff(timeHistory))]*180/pi;   % deg/s
 speedRange = [min(vehicle.U) max(vehicle.U)];
 [~, frozenIndex] = max(abs(lookAheadOffsets));   % the controller, shown where its error is largest
 
-% The car's size, from the vehicle file: a (CG to front axle), b (CG to
-% rear axle), the bumpers and the width
-cgToRearAxle = vehicleParameters.DistancesCGFromRearAxle;
-cgToFrontAxle = vehicleParameters.DistancesWheelbase - cgToRearAxle;
-bodySize = struct('CGToFrontBumper', cgToFrontAxle + vehicleParameters.DistancesFrontOverhang, ...
-	'CGToRearBumper', cgToRearAxle + vehicleParameters.DistancesRearOverhang, 'Width', vehicleParameters.DistancesWidth);
-
 % The drive's frames: every samplesPerFrame samples, up to station 200 m;
 % marks at the frames nearest the peak error and the peak steering rate
 stationLimits = [0 200];
@@ -167,8 +163,7 @@ sceneData.CGErrors = cgErrors;
 sceneData.LookAheadOffsets = lookAheadOffsets;
 sceneData.SteeringRates = steeringRates;
 sceneData.LookAheadDistance = lookAheadDistance;
-sceneData.StickVehicle = struct('a', cgToFrontAxle, 'b', cgToRearAxle);
-sceneData.BodySize = bodySize;
+sceneData.VehicleParameters = vehicleParameters;   % the car's sizes, for its stick figure
 sceneData.SteeringDrawGain = steeringDrawGain;
 sceneData.FrozenIndex = frozenIndex;
 sceneData.FrameIndices = frameIndices;
@@ -210,7 +205,7 @@ panels = [ ...
 	'%g m band) and its peak steering rate (%.1f deg/s, below the %g deg/s limit).'], peakError, maxErrorLimit, ...
 	peakRate, maxRateLimit)}, 1, secondsPerStep, drawStage(5)); ...
 	fcn_INTERNAL_makePanel({['The max magnitudes of lateral error and steering rate mark a point in the trade-off plane for ' ...
-	'this controller and setting; the next demo (Workflow 3b) fills the plane across different controller settings.']}, ...
+	'this controller and setting; the next demo (steering controller example 4) fills the plane across different controller settings.']}, ...
 	1, secondsPerStep, drawStage(6)); ...
 	fcn_INTERNAL_makePanel({sprintf(['Summary: a whole simulation becomes one dot: peak lateral error %.2f m, peak steering ' ...
 	'rate %.1f deg/s; it is in the white corner, so it passes both limits.'], peakError, peakRate); ...
@@ -393,23 +388,21 @@ end % Ends fcn_INTERNAL_drawScene
 
 %% fcn_INTERNAL_drawCar
 function fcn_INTERNAL_drawCar(roadAxes, sceneData, index, flagShowLookAhead)
-% The body outline, the stick figure, and (if asked) the look-ahead point
-% and its offset from the path, at one sample
+% The car as the library's stick figure (W093, the one drawing every demo
+% uses: dt7dof, so four wheels, the front pair turned), and (if asked) the
+% look-ahead point and its offset from the path, at one sample
 xy = sceneData.XY;
 heading = sceneData.Heading;
 lookAheadColor = sceneData.LookAheadColor;
-[~, carPoints] = fcn_VD_plotStickFigure2DOFBicycleModel(sceneData.StickVehicle, [xy(index,:) heading(index)], ...
-	[sceneData.SteeringDrawGain*sceneData.Steering(index); 0], false, -1);
-% Body corners in the car's own frame (x forward, y left), turned and moved
-bodySize = sceneData.BodySize;
-bodyCorners = [bodySize.CGToFrontBumper bodySize.Width/2; -bodySize.CGToRearBumper bodySize.Width/2; ...
-	-bodySize.CGToRearBumper -bodySize.Width/2; bodySize.CGToFrontBumper -bodySize.Width/2];
-rotation = [cos(heading(index)) -sin(heading(index)); sin(heading(index)) cos(heading(index))];
-bodyCorners = (rotation*bodyCorners')' + xy(index,:);
-patch(roadAxes, bodyCorners(:,1), bodyCorners(:,2), [0.85 0.85 0.85], 'FaceAlpha', 0.5, 'EdgeColor', [0.45 0.45 0.45], ...
-	'LineWidth', 1.5, 'HandleVisibility', 'off');
-plot(roadAxes, carPoints(:,1), carPoints(:,2), '-', 'Color', [0 0.45 0.75], 'LineWidth', 2.5, ...
-	'DisplayName', sprintf('vehicle (front wheel drawn %gx turned)', sceneData.SteeringDrawGain));
+carColor = [0 0.45 0.75];
+carStates = struct('X', xy(index,1), 'Y', xy(index,2), 'Phi', heading(index), 'SteeringAngles', [sceneData.Steering(index) 0]);
+carDetails = struct('BodyType', "doubleTrack", 'AngleDrawGain', sceneData.SteeringDrawGain, 'Color', carColor, ...
+	'AxesHandle', roadAxes, 'BodyHeading', heading(index));
+stickHandles = fcn_VD_plotVehicleStickFigure(sceneData.VehicleParameters, carStates, PlotDetails=carDetails);
+set(struct2array(rmfield(stickHandles, 'Axes')), 'HandleVisibility', 'off');
+% One legend entry for the whole car
+plot(roadAxes, NaN, NaN, '-', 'Color', carColor, 'LineWidth', 2.5, ...
+	'DisplayName', sprintf('vehicle (front wheels drawn %gx turned)', sceneData.SteeringDrawGain));
 if flagShowLookAhead
 	% The look-ahead point (as fcn_VD_controllerDriverPath finds it) and
 	% the nearest point of the path, every 0.1 m

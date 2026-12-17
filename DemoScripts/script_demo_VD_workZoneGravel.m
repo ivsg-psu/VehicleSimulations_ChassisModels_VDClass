@@ -78,6 +78,13 @@
 %   % (it wraps, D158). fcn_VD_demoFigure and demoPauseSeconds are no
 %   % longer used. The variables zone and headline (the last step's)
 %   % stay in the workspace, as before.
+% - The two cars in the drives are the library's stick figure,
+%   % fcn_VD_plotVehicleStickFigure (double track, front wheels at their
+%   % true angle), in place of colored body boxes; each run keeps its
+%   % steering for it (W093)
+% - The 168 runs are stored in Data/demoData_workZoneGravel.mat the first
+%   % time and loaded after that, with the settings they were made with;
+%   % any change of setting or car simulates them again (W128, MF16)
 
 % TO-DO:
 %
@@ -147,6 +154,7 @@ zone.LW = laneWidth;
 zone.Body = struct('Front', vehicleParameters.DistancesWheelbase - vehicleParameters.DistancesCGFromRearAxle + vehicleParameters.DistancesFrontOverhang, ...
 	'Rear', vehicleParameters.DistancesCGFromRearAxle + vehicleParameters.DistancesRearOverhang, 'Width', vehicleParameters.DistancesWidth);
 zone.LaneMargin = (laneWidth - zone.Body.Width)/2;   % how far the CG can move before a tire leaves the lane
+zone.VehicleParameters = vehicleParameters;          % the car's sizes, for its stick figure (W093)
 zone.Tapers = [mutcdInfo.TaperLength shorterTapers];
 zone.LookAhead = workZoneSpeed*lookAheadTimes;
 zone.Gains = proportionalGains;
@@ -176,6 +184,35 @@ m = zone.LaneMargin;
 % Each run is a closed-loop dt7dof drive through the work zone. Long: the
 % count is printed every 20 runs (rule 8 of Templates' demo rules).
 numRunsTotal = numTapers*2*2 + numel(patchStarts)*2 + numTapers*2;
+% The runs are stored in a data file, made the first time, and loaded
+% after that (MF16, Sean 2026-12-17: "why didn't we store these
+% trajectories? ... And if it doesn't [exist], only then would we run the
+% simulations to refill the data file"). The file keeps the settings its
+% runs were made with; if any setting, the car, or runsVersion differs,
+% the runs are simulated again and the file is rewritten. Change
+% runsVersion when fcn_INTERNAL_simulate (below) changes what it keeps.
+runsVersion = 1;
+% The shortest taper's path (steps 7 and 8, and the claims below need it)
+[shortPath, shortInfo] = fcn_VD_fillStandardReferencePath('workZoneShift', TaperLength=zone.Tapers(shortest), FigNum=-1);
+runsFile = fullfile('Data', 'demoData_workZoneGravel.mat');
+runSettings = struct('RunsVersion', runsVersion, 'Speed', workZoneSpeed, 'Tapers', zone.Tapers, ...
+	'HighFriction', highFriction, 'GravelFriction', gravelFriction, 'LookAhead', zone.LookAhead, 'Gains', zone.Gains, ...
+	'PatchStarts', patchStarts, 'PatchLength', patchLength, 'VehicleParameters', vehicleParameters);
+flagRunsLoaded = false;
+if isfile(runsFile)
+	storedRuns = load(runsFile, 'runSettings', 'storedSweep', 'storedSweepSoft', 'storedPatchRuns');
+	if isfield(storedRuns, 'runSettings') && isequaln(storedRuns.runSettings, runSettings)
+		zone.Sweep = storedRuns.storedSweep;
+		zone.SweepSoft = storedRuns.storedSweepSoft;
+		zone.PatchRuns = storedRuns.storedPatchRuns;
+		flagRunsLoaded = true;
+		fprintf(1, 'Loaded the %d stored runs from %s.\n', numRunsTotal, runsFile);
+	else
+		fprintf(1, 'The stored runs in %s were made with other settings: simulating them again.\n', runsFile);
+	end
+	clear storedRuns
+end
+if ~flagRunsLoaded
 fprintf(1, 'Simulating %d closed-loop dt7dof runs through the work zone (a few minutes; a count every 20 runs)...\n', numRunsTotal);
 runCount = 0;
 runTimer = tic;
@@ -192,7 +229,6 @@ end
 
 % Steps 7 and 8: one gravel patch moved along a paved road, on the
 % shortest taper. Each place of the patch is a new run.
-[shortPath, shortInfo] = fcn_VD_fillStandardReferencePath('workZoneShift', TaperLength=zone.Tapers(shortest), FigNum=-1);
 for ith_driver = 1:2
 	for ith_patch = 1:numel(patchStarts)
 		% Stations along the road are X + 50 (the road starts at X = -50)
@@ -216,6 +252,13 @@ for ith_taper = 1:numTapers
 	end
 end
 fprintf(1, 'All %d runs done in %.0f s.\n', numRunsTotal, toc(runTimer));
+% Stored for next time (the shortest tapers' paths are rebuilt below, so
+% only the runs are kept)
+storedSweep = zone.Sweep; storedSweepSoft = zone.SweepSoft; storedPatchRuns = zone.PatchRuns;
+save(runsFile, 'runSettings', 'storedSweep', 'storedSweepSoft', 'storedPatchRuns');
+clear storedSweep storedSweepSoft storedPatchRuns
+fprintf(1, 'Stored the runs in %s, for next time.\n', runsFile);
+end % Ends the simulation of the runs, when they were not stored
 
 %% The work, part 3: each step's claim, from the runs
 % The claims are computed, so changing a setting can never leave a false
@@ -454,7 +497,7 @@ function run = fcn_INTERNAL_simulate(zone, referencePath, pathInfo, roadSurface,
 controller = struct('Type', 'lookAheadP', 'ReferencePath', referencePath, 'Parameters', ...
 	struct('LookAheadDistance', zone.LookAhead(driver), 'ProportionalGain', zone.Gains(driver), 'MaxSteeringAngle', 30*pi/180));
 endTime = (pathInfo.Corners(4,1) + 100)/zone.Speed + 0.5;
-[states, timeHistory, ~, results] = fcn_VD_dt7dofRK4([zone.Speed 0 0 0 0 0], 0.01, [0 endTime], ...
+[states, timeHistory, inputsUsed, results] = fcn_VD_dt7dofRK4([zone.Speed 0 0 0 0 0], 0.01, [0 endTime], ...
 	[0 0 0; endTime 0 0], vehicleParameters, SteeringController=controller, TorqueController=speedController, ...
 	RoadSurface=roadSurface, StiffnessReferenceFriction=stiffnessReference, FigNum=-1);
 numPoints = min([size(states,1), numel(timeHistory), size(results.FrictionAtWheels,1), size(results.Acceleration,1)]);
@@ -474,6 +517,7 @@ run.PeakUtilization = max(utilization);
 keep = 1:5:numPoints;
 run.X = vehicle.X(keep); run.Y = vehicle.Y(keep); run.Yaw = vehicle.Phi(keep); run.T = timeHistory(keep);
 run.Error = cgErrors(keep); run.Utilization = utilization(keep);
+run.Steering = inputsUsed(keep, 1);   % road-wheel angle, rad, for the stick figure's front wheels
 end % Ends fcn_INTERNAL_simulate
 
 %% fcn_INTERNAL_stateForStep
@@ -882,15 +926,17 @@ end % Ends fcn_INTERNAL_drawDriveFrame
 
 %% fcn_INTERNAL_drawCars
 function fcn_INTERNAL_drawCars(roadAxes, zone, runs, row, densePath)
-% Each car's body, its look-ahead point, and that point's offset from the path
+% Each car as the library's stick figure (W093: double track, as the dt7dof
+% it drives, front wheels at their true angle, in its driver's color), its
+% look-ahead point, and that point's offset from the path
 for c = 1:2
 	run = runs{c};
 	position = [run.X(row) run.Y(row)];
 	heading = run.Yaw(row);
-	corner = [zone.Body.Front zone.Body.Width/2; -zone.Body.Rear zone.Body.Width/2; -zone.Body.Rear -zone.Body.Width/2; zone.Body.Front -zone.Body.Width/2];
-	rotation = [cos(heading) -sin(heading); sin(heading) cos(heading)];
-	corner = (rotation*corner')' + position;
-	patch(roadAxes, corner(:,1), corner(:,2), zone.Colors{c}, 'FaceAlpha', 0.45, 'EdgeColor', zone.Colors{c}, 'LineWidth', 1.5, 'HandleVisibility', 'off');
+	carStates = struct('X', position(1), 'Y', position(2), 'Phi', heading, 'SteeringAngles', [run.Steering(row) 0]);
+	carDetails = struct('BodyType', "doubleTrack", 'Color', zone.Colors{c}, 'AxesHandle', roadAxes, 'BodyHeading', heading);
+	stickHandles = fcn_VD_plotVehicleStickFigure(zone.VehicleParameters, carStates, PlotDetails=carDetails);
+	set(struct2array(rmfield(stickHandles, 'Axes')), 'HandleVisibility', 'off');
 	fcn_INTERNAL_drawAim(roadAxes, zone, c, position, heading, densePath, c==1);
 end
 end % Ends fcn_INTERNAL_drawCars

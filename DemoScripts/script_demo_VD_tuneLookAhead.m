@@ -96,7 +96,7 @@ if exist('demoMenuChoice','var')
 else
 	demoLabel = 'Demo';
 end
-goalText = sprintf('%s: Workflow 3b, tuning a look-ahead controller', demoLabel);
+goalText = sprintf('%s: Steering controller example 4, tuning a look-ahead controller', demoLabel);
 if exist('demoStartPanel','var')
 	startPanel = demoStartPanel;
 	clear demoStartPanel

@@ -1,37 +1,38 @@
-# Demo: the same st2dof run by RK4 in MATLAB and by Simulink
+# Demo: every model run by RK4 in MATLAB and by Simulink
 
-*`DemoScripts/script_demo_VD_rk4VsSimulink.m` (menu: "RK4 and Simulink"); it shows `fcn_VD_st2dofRK4` and `fcn_VD_st2dofSimulink`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical comparison of every model, MATLAB against Simulink, is `Documents/Documentation_VDClass_RK4vsSimulink.md` (W066); the solver is `fcn_VD_simulateRungeKutta` (D039, D040). Needs Simulink.*
+*`DemoScripts/script_demo_VD_rk4VsSimulink.m` (menu: "Every model run by RK4 in MATLAB and by Simulink"); it shows each model's RK4 solver beside its Simulink twin: `fcn_VD_kinematicPointMassRK4` / `...Simulink`, `fcn_VD_kinematicBicycleRK4` / `...Simulink`, `fcn_VD_st2dofRK4` / `fcn_VD_st2dofSimulink`, and for st5dof and dt7dof their derivative functions and public solvers against `fcn_VD_st5dofSimulink` / `fcn_VD_dt7dofSimulink`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical comparison is `Documents/Documentation_VDClass_RK4vsSimulink.md` (W066); the solver is `fcn_VD_simulateRungeKutta` (D039, D040). Needs Simulink.*
 
-**Status:** DRAFT, 2026-12-17, Sean Brennan (drafted with Claude, W109). Rewritten for the panel form of the demo (Templates v1.6): the panels below are the figure's panels.
+**Status:** DRAFT 2, 2026-12-17, Sean Brennan (drafted with Claude, W069). Grown from st2dof alone to all five models (card #4, D176).
 
 ## Review now
-- **(Claude to user)** The Simulink run (about 10 to 20 s, most of it loading the model) now happens before the figure opens, with one printed line saying so (Templates' rule for long steps). Nothing to decide.
+- **(Claude to user)** For st5dof and dt7dof, the line that matches Simulink to round-off steps the models' own equations with the steering taken at each Runge-Kutta stage, as Simulink does; the public solvers hold each input for a step and differ by about 3 cm (dotted). The demo says so in its narration. Is that the story to tell students here?
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:
 ```matlab
 script_demo_VD_rk4VsSimulink
 ```
-To open it at a panel, for example the differences:
+To open it at a panel, for example the summary:
 ```matlab
-demoStartPanel = 5; script_demo_VD_rk4VsSimulink
+demoStartPanel = 7; script_demo_VD_rk4VsSimulink
 ```
 The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
 
 ## Panel by panel
-The maneuver is the model ladder's: one sine period of steering, 3° at 20 m/s, on st2dof with the Prius. Paths are on top (the Y axis is stretched), their differences below, on a log scale.
+Each model panel has the two paths on top (the Y axis is stretched) and, below on a log scale, the largest difference of any state between the two tools at each time, with the tolerance (1E-6, `fcn_VD_getTestTolerances('MATLABvsSimulink')`) as a red dashed line.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
-| 1 of 6 | The goal | The same model, the same step, two tools; then a coarser step, for scale. |
-| 2 of 6 | 1. The maneuver | Every run uses the same st2dof and the same Prius. |
-| 3 of 6 | 2. RK4 in MATLAB (thick blue), step 0.01 s | A few hundredths of a second of computer time. |
-| 4 of 6 | 3. Simulink (dashed), same step | It lies on top of RK4; its computer time, most of it loading the model, is far longer. |
-| 5 of 6 | 4. RK4 with a coarse 0.1 s step (dotted), and the differences (below) | Simulink minus RK4 stays near 10⁻¹⁵ m, round-off; the coarse step minus the fine step jumps to about 0.2 m as soon as the steering starts. |
-| 6 of 6 | Summary | The tool does not matter here; the time step does. |
+| 1 of 7 | The goal and the maneuver: the steering against time | The first three models get a 3° sine steer at 20 m/s on the Prius; st5dof and dt7dof get the settings their Simulink models were built with (a 1600 kg car, 2° at 25 m/s), drag and rolling resistance off. |
+| 2 of 7 | 1. The point mass | Given the yaw rate the bicycle's steering makes; the two tools agree to round-off. |
+| 3 of 7 | 2. The kinematic bicycle | The same. |
+| 4 of 7 | 3. st2dof, with a coarse 0.1 s step (dotted) | The tools agree near 1E-15; the coarse step changes Y by about 0.2 m. |
+| 5 of 7 | 4. st5dof | Agree near 1E-14; the public solver, holding the steering for each step, differs by about 0.03 (dotted). |
+| 6 of 7 | 5. dt7dof | The same. |
+| 7 of 7 | Summary: each model's largest difference, as bars on a log scale | All five far below the tolerance. |
 
 ## The idea
-The same model, solved with the same fixed step, gives the same answer in either tool; the step size is the choice that changes the answer. The two runs, as a student would type them:
+A model solved with the same fixed step and the same inputs gives the same answer in either tool; what changes the answer is the step size, and how an input that changes within a step is sampled. One pair, as a student would type it:
 ```matlab
 testCase = fcn_VD_fillStandardTestCase('singleSine', AmplitudeDegrees=3, FigNum=-1);
 [statesRK4, timeRK4] = fcn_VD_st2dofRK4([0 0 0 0 0], testCase.DeltaT, testCase.TimeInterval, ...
@@ -41,35 +42,36 @@ testCase = fcn_VD_fillStandardTestCase('singleSine', AmplitudeDegrees=3, FigNum=
 ```
 
 ## The last panel
-![The RK4-vs-Simulink demo's last panel: the same st2dof path from RK4 in MATLAB, from Simulink, and from RK4 with a coarse step (top); their differences in Y on a log scale (bottom).](../Images/DemoExplanation_RK4vsSimulink_lastPanel.png)
+![The RK4-vs-Simulink demo's last panel: the largest difference between MATLAB and Simulink for each of the five models, as bars on a log scale, all near 1E-14, far below the 1E-6 tolerance line](../Images/DemoExplanation_RK4vsSimulink_lastPanel.png)
 
-**What to take away:** a difference of 10⁻¹⁵ m means the two are the same calculation. RK4 in MATLAB is plain code that can be read, changed, and run for many vehicles at once (`fcn_VD_simulateRungeKutta`).
+**What to take away:** a difference of 1E-14 means the two are the same calculation. RK4 in MATLAB is plain code that can be read, changed, and run for many vehicles at once (`fcn_VD_simulateRungeKutta`).
 
 ## Design questions and choices
-1. **Why a log scale for the differences?** The two differences are 14 orders of magnitude apart; on a linear scale the Simulink one would be a flat line at zero, and the reader could not tell "zero" from "small".
-2. **Why show the computer time?** Simulink's load time is a real cost when running many short simulations, which is what the maneuver-envelope tools do.
-3. **Why st2dof?** It is the simplest model with tires, and it is the one students build in Simulink first. The other models are compared in the technical doc (W066).
-4. **Why is there empty room at the top of the differences plot?** It holds the legend, above the lines, so it covers neither.
+1. **Why a log scale for the differences?** They span 13 orders of magnitude; on a linear scale the round-off would be a flat line at zero, and the reader could not tell "zero" from "small".
+2. **Why do st5dof and dt7dof use other settings?** Their Simulink models take a sine steer and fixed torques built in; the settings are those the models were built with (sections 2 and 3 of the technical doc).
+3. **Why show the public solvers' 3 cm too?** It is a real difference a student meets: the public solvers hold an input for each step. Showing it beside the round-off match says where it comes from, not the tool.
+4. **Why one maneuver per model, not one for all?** Each Simulink model takes its inputs its own way; the point is the agreement of each pair, not a comparison between models (that is demo 2).
 
 **Left out on purpose:**
-- **Closed loops** in Simulink: they are W066's remaining step.
-- **Variable-step solvers:** both runs use a fixed step, so the comparison is exact.
+- **Closed loops** in Simulink: the dt7dof path-following loop is compared in the technical doc, section 5.
+- **Variable-step solvers:** both tools use a fixed step, so the comparison is exact.
 
 ## Try this
 - Set `coarseDeltaT = 0.02;`: the coarse step's difference drops sharply (RK4's error falls fast as the step shrinks).
 - Set `steeringAmplitudeDegrees = 6;`: the tools still agree to round-off.
 
 ## Where it is tested
-The functions: `script_test_fcn_VD_st2dofRK4`, `script_test_fcn_VD_st2dofSimulink`. The demo itself: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m` (plays every panel, steps back through every step, checks the plot box stays put).
+The pairs: `script_compare_st5dofOpenLoop_MATvsSIM`, `script_compare_dt7dofOpenLoop_MATvsSIM`, `script_compare_brushModelSolvers_MATvsSIM`, and each function's own test script. The demo itself: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
 
 ## Plan
-1. ~~The demo.~~ Done.
+1. ~~The demo (st2dof).~~ Done.
 2. ~~This explanation (W082).~~ Draft 2026-12-11.
-3. ~~Wrap the story lines so they fit the figure.~~ Done by the panel form (W109, D158), 2026-12-17.
-4. ~~Panel form (W109).~~ 2026-12-17.
+3. ~~Panel form (W109).~~ 2026-12-17.
+4. ~~All five models (W069).~~ 2026-12-17.
+5. Sean judges it.
 
 ## Tests for the user
-(none: the look is judged in the W109 review file)
+(none: the look is judged when Sean runs the menu)
 
 ## Open questions
 
@@ -78,7 +80,8 @@ The functions: `script_test_fcn_VD_st2dofRK4`, `script_test_fcn_VD_st2dofSimulin
 
 ## Change log
 - 2026-12-11, Claude: first write (W082, D114), from the demo's own story lines and its last frame.
-- 2026-12-17, Claude (W109, D157): rewritten for the panel form; panel table, how to run it, the idea, try this; the Simulink run says so before it starts; the picture is the new last panel, `..._lastPanel.png` (L024).
+- 2026-12-17, Claude (W109, D157): rewritten for the panel form.
+- 2026-12-17, Claude (W069, D176): all five models; st5dof and dt7dof per W066 part b (D175); new last panel.
 
 ## Sources
 - `DemoScripts/script_demo_VD_rk4VsSimulink.m` and its panels (hidden run, 2026-12-17).
