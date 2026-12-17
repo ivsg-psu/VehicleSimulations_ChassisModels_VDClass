@@ -370,7 +370,7 @@ examples(end).Title = 'Real-time tools: maneuver envelopes and the point of no r
 examples(end).Description = ['What can this vehicle do from here, and what can it no longer avoid? Turning ' ...
 	'capability, steering primitives, one solver call for thousands of maneuvers, the envelope, placing it by a ' ...
 	'transform, an obstacle seen from the vehicle, and the point of no return.'];
-examples(end).RunTime = 'about 10 s';
+examples(end).RunTime = 'about 50 s';
 examples(end).Script = 'script_demo_VD_maneuverEnvelopes';
 
 examples(end+1).Name = 'lastChance';
