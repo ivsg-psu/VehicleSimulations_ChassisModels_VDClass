@@ -35,6 +35,12 @@
 %   % one driver for all (D149), stick figures (W072), a view about 15 m
 %   % wide (D145) that climbs over the roads (D147); played as panels
 %   % (Templates v1.6, W109)
+% - Sean's first look (3:36 AM): it started slowly, showed one vehicle at
+%   % a time, and the vehicle had no name. Now a mockup of two models
+%   % (modelsShown: point mass and kinematic bicycle; the others added once
+%   % the layout is settled), the view sized to hold roadsInView roads,
+%   % each name written beside its vehicle, and the camera climbs only when
+%   % there are more roads than the view holds
 
 % TO-DO:
 %
@@ -44,7 +50,12 @@
 
 
 %% Settings for this demo (EDIT HERE)
-viewWidth = 15;              % m, the width of the camera's view (D145)
+% The models on the ladder, simplest first. A mockup of two first, the
+% layout settled before a third is added (Sean, 2026-12-17 3:36 AM). All
+% five: ["kinematicPointMass" "kinematicBicycle" "st2dof" "st5dof" "dt7dof"]
+modelsShown = ["kinematicPointMass" "kinematicBicycle"];
+roadsInView = 2;             % how many roads the view holds at once (its height follows)
+viewWidth = 15;              % m, the narrowest the view may be (D145)
 roadSpacing = 8;             % m, from one model's road to the next (a 12 ft road, then trees)
 roadSeed = 1;                % the winding road's seed (fcn_VD_fillStandardReferencePath)
 frameStep = 0.1;             % s of driving per frame of the animation
@@ -67,7 +78,7 @@ if exist('demoMenuChoice','var')
 else
 	demoLabel = 'Demo';
 end
-goalText = sprintf('%s: the model ladder, five models on one winding road', demoLabel);
+goalText = sprintf('%s: the model ladder, %d models side by side on one winding road', demoLabel, numel(modelsShown));
 if exist('demoStartPanel','var')
 	startPanel = demoStartPanel;
 	clear demoStartPanel
@@ -76,7 +87,20 @@ else
 end
 
 %% The work: every result the panels show, computed first
-fprintf(1, 'Driving the five models along the winding road (about 15 s)...\n');
+% Each model's place on the full ladder: its label, drawing and color
+allModels = ["kinematicPointMass" "kinematicBicycle" "st2dof" "st5dof" "dt7dof"];
+allLabels = ["point mass" "kinematic bicycle" "st2dof" "st5dof" "dt7dof"];
+allBodyTypes = ["pointMass" "singleTrack" "singleTrack" "singleTrack" "doubleTrack"];
+allSlipDisplays = ["none" "travelLine" "forceArrow" "forceArrow" "forceArrow"];
+% Body colors: none green, red or purple (the force arrows' colors)
+allColors = [0.45 0.45 0.45; 0.85 0.33 0.10; 0 0.45 0.74; 0.80 0.60 0.05; 0.10 0.10 0.10];
+[~, ladderIndex] = ismember(modelsShown, allModels);
+if any(ladderIndex == 0)
+	error('modelsShown may hold only: %s.', strjoin(allModels, ', '));
+end
+secondsPerModel = [1 1 1.5 4 4.5];   % about how long each model's run takes (measured 2026-12-17)
+fprintf(1, 'Driving %d models along the winding road (about %.0f s)...\n', numel(modelsShown), ...
+	sum(secondsPerModel(ladderIndex)) + 1);
 loadedVehicle = load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
 vehicleParameters = loadedVehicle.vehicleParameters;
 [roadPath, roadInfo] = fcn_VD_fillStandardReferencePath('windingRoad', RoadSeed=roadSeed, FigNum=-1);
@@ -86,7 +110,7 @@ speed = roadInfo.U;
 driver = struct('Type', 'lookAheadP', 'ReferencePath', roadPath, 'Parameters', ...
 	struct('LookAheadDistance', 0.75*speed, 'ProportionalGain', 10^(-1.25), 'MaxSteeringAngle', 30*pi/180));
 endTime = floor((roadInfo.PathLength - 30)/speed);
-modelNames = ["kinematicPointMass" "kinematicBicycle" "st2dof" "st5dof" "dt7dof"];
+modelNames = modelsShown;
 for ith_model = 1:numel(modelNames)
 	runs(ith_model) = fcn_VD_simulateModel(modelNames(ith_model), [0 0 0; endTime 0 0], vehicleParameters, speed, ...
 		DeltaT=0.01, SteeringController=driver, HoldSpeed=true, FigNum=-1); %#ok<SAGROW>
@@ -104,41 +128,73 @@ peakSteering = arrayfun(@(run) max(abs(run.SteeringAngles(:,1)))*180/pi, runs);
 sceneData = fcn_INTERNAL_scenery(roadPath, roadInfo, numel(modelNames), roadSpacing);
 sceneData.Runs = runs;
 sceneData.ModelNames = modelNames;
-sceneData.Labels = ["1. point mass" "2. kinematic bicycle" "3. st2dof" "4. st5dof" "5. dt7dof"];
-sceneData.BodyTypes = ["pointMass" "singleTrack" "singleTrack" "singleTrack" "doubleTrack"];
-sceneData.SlipDisplays = ["none" "travelLine" "forceArrow" "forceArrow" "forceArrow"];
-% Body colors: none green, red or purple (the force arrows' colors)
-sceneData.Colors = [0.45 0.45 0.45; 0.85 0.33 0.10; 0 0.45 0.74; 0.80 0.60 0.05; 0.10 0.10 0.10];
+sceneData.Labels = allLabels(ladderIndex);
+sceneData.BodyTypes = allBodyTypes(ladderIndex);
+sceneData.SlipDisplays = allSlipDisplays(ladderIndex);
+sceneData.Colors = allColors(ladderIndex,:);
 sceneData.VehicleParameters = vehicleParameters;
 sceneData.ViewWidth = viewWidth;
+sceneData.RoadsInView = min(roadsInView, numel(modelNames));
 sceneData.AngleDrawGain = angleDrawGain;
 sceneData.EndTime = endTime;
 sceneData.FrameTimes = (0:frameStep:endTime)';
-% The marks: the frames where the camera arrives on each model's road
-arrivalTimes = (0:numel(modelNames)-1)'*endTime/numel(modelNames);
-arrivalFrames = unique(max(1, round(arrivalTimes/frameStep) + 1))';
+flagClimbs = numel(modelNames) > sceneData.RoadsInView;
+% The marks: with a climbing camera, the frames where it arrives on each
+% road; otherwise the middle of each bend (the most steering), where the
+% models differ most
+if flagClimbs
+	markTimes = (0:numel(modelNames)-sceneData.RoadsInView)'*endTime/(numel(modelNames)-sceneData.RoadsInView+1);
+else
+	steeringSize = abs(runs(end).SteeringAngles(:,1));
+	[~, peakRows] = findpeaks(steeringSize, 'MinPeakHeight', 0.5*pi/180, 'MinPeakDistance', 200);
+	markTimes = runs(end).Time(peakRows);
+end
+markFrames = unique(max(1, round(markTimes/frameStep) + 1))';
+% The largest distance between any two models at the same moment
+numRows = min(arrayfun(@(run) numel(run.X), runs));
+largestGap = 0;
+for ith_model = 2:numel(runs)
+	largestGap = max(largestGap, max(hypot(runs(ith_model).X(1:numRows) - runs(1).X(1:numRows), ...
+		runs(ith_model).Y(1:numRows) - runs(1).Y(1:numRows))));
+end
 
 %% The panels: one per step of the story
 drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
 numFrames = numel(sceneData.FrameTimes);
-animationPanel = fcn_INTERNAL_makePanel({sprintf(['The drive: %.0f s at %g m/s. The camera rests on each road, then climbs to the ' ...
-	'next; the blue ticks below mark each arrival. Wheel and slip angles are drawn %gx; 1 m of arrow is 1000 N ' ...
-	'(green drives, red brakes, purple pushes sideways).'], endTime, speed, angleDrawGain)}, ...
+if flagClimbs
+	cameraText = 'The camera rests on each road, then climbs to the next; the blue ticks below mark each arrival.';
+else
+	cameraText = 'The camera follows the models, every road in view; the blue ticks below mark the middle of each bend.';
+end
+animationPanel = fcn_INTERNAL_makePanel({sprintf(['The drive: %.0f s at %g m/s. %s Wheel and slip angles are drawn %gx; ' ...
+	'1 m of arrow is 1000 N (green drives, red brakes, purple pushes sideways).'], endTime, speed, cameraText, angleDrawGain)}, ...
 	numFrames, frameStep, drawStage(3));
-animationPanel.Marks = arrivalFrames;
+animationPanel.Marks = markFrames;
+setupLines = {sprintf(['Setup: one road (%s), copied %g m apart, one copy per model (%s); the same driver ' ...
+	'(looks %.0f m ahead) steers each.'], roadInfo.Name, roadSpacing, strjoin(sceneData.Labels, ', '), ...
+	driver.Parameters.LookAheadDistance)};
+if any(ismember(modelNames, ["st5dof" "dt7dof"]))
+	setupLines{1} = [setupLines{1} sprintf(' st5dof and dt7dof hold %g m/s with a speed controller.', speed)];
+end
+setupLines{end+1} = 'Bends tighten along the road: the sideways acceleration they need grows from about 2 to about 7 m/s^2.';
+steeringText = strjoin(arrayfun(@(k) sprintf('%s %.1f deg', sceneData.Labels(k), peakSteering(k)), 1:numel(modelNames), ...
+	'UniformOutput', false), ', ');
+if all(ismember(modelNames, ["kinematicPointMass" "kinematicBicycle"]))
+	noticeText = ['Notice: the two are one model said two ways: the point mass turns at the yaw rate the bicycle''s ' ...
+		'steering makes, so they drive the same path.'];
+else
+	noticeText = ['Notice: the kinematic wheels roll where they point; every tire model must slip to push, so it ' ...
+		'needs more steering for the same bend.'];
+end
 panels = [ ...
-	fcn_INTERNAL_makePanel({'Goal: see what each step up the model ladder adds, with all five models driving the same winding road side by side.'}, ...
+	fcn_INTERNAL_makePanel({sprintf(['Goal: see what each step up the model ladder adds, with %d models driving the same ' ...
+	'winding road side by side.'], numel(modelNames))}, ...
 	1, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel({sprintf(['Setup: one road (%s), copied %g m apart, one copy per model; the same driver ' ...
-	'(looks %.0f m ahead) steers each; st5dof and dt7dof hold %g m/s with a speed controller.'], ...
-	roadInfo.Name, roadSpacing, driver.Parameters.LookAheadDistance, speed); ...
-	'Bends tighten along the road: the sideways acceleration they need grows from about 2 to about 7 m/s^2.'}, ...
-	1, secondsPerStep, drawStage(2)); ...
+	fcn_INTERNAL_makePanel(setupLines, 1, secondsPerStep, drawStage(2)); ...
 	animationPanel; ...
-	fcn_INTERNAL_makePanel({sprintf(['Summary: every model stays on its road (largest error %.2f to %.2f m), but they get there ' ...
-	'differently: peak steering %.1f deg for the kinematic models, %.1f for st2dof, %.1f and %.1f for st5dof and dt7dof.'], ...
-	min(roadErrors), max(roadErrors), peakSteering(2), peakSteering(3), peakSteering(4), peakSteering(5)); ...
-	'Notice: the kinematic wheels roll where they point; every tire model must slip to push, so it needs more steering for the same bend.'; ...
+	fcn_INTERNAL_makePanel({sprintf(['Summary: every model stays within %.2f m of its road; at the same moment they are at ' ...
+	'most %.2f m apart. Peak steering: %s.'], max(roadErrors), largestGap, steeringText); ...
+	noticeText; ...
 	['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
 	1, secondsPerStep, drawStage(4))];
 
@@ -190,10 +246,18 @@ switch stage
 		fcn_INTERNAL_drawStart(demoAxes, sceneData);
 	case 3
 		timeNow = sceneData.FrameTimes(stepIndex);
-		climb = fcn_INTERNAL_climb(timeNow, sceneData.EndTime, numel(sceneData.Runs));
+		% climb: the lowest road in view, 0 = road 1; it moves only when
+		% there are more roads than the view holds
+		numClimbs = numel(sceneData.Runs) - sceneData.RoadsInView;
+		if numClimbs > 0
+			climb = fcn_INTERNAL_climb(timeNow, sceneData.EndTime, numClimbs + 1);
+		else
+			climb = 0;
+		end
 		fcn_INTERNAL_drawFrame(demoAxes, sceneData, timeNow, climb);
-		[~, nearestRoad] = min(abs((0:numel(sceneData.Runs)-1) - climb));
-		stepLines = {sprintf('t = %.1f s; the camera is on road %d, %s', timeNow, nearestRoad, sceneData.Labels(nearestRoad))};
+		inView = (1:sceneData.RoadsInView) + round(climb);
+		inView = inView(inView <= numel(sceneData.Runs));
+		stepLines = {sprintf('t = %.1f s; in view: %s', timeNow, strjoin(sceneData.Labels(inView), ', '))};
 	case 4
 		fcn_INTERNAL_drawSteering(demoAxes, sceneData);
 end
@@ -216,8 +280,9 @@ end % Ends fcn_INTERNAL_drawOverview
 function fcn_INTERNAL_drawStart(demoAxes, sceneData)
 % The first frame, zoomed out to every road, with a legend of what the
 % drawing shows (the animation's own frames have none: Templates rule 10)
-fcn_INTERNAL_drawFrame(demoAxes, sceneData, 0, (numel(sceneData.Runs)-1)/2, ...
-	2.4*sceneData.Spacing*numel(sceneData.Runs));
+zoomedOut = sceneData;
+zoomedOut.RoadsInView = numel(sceneData.Runs);   % every road in view
+fcn_INTERNAL_drawFrame(demoAxes, zoomedOut, 0, 0, max(2.4*sceneData.Spacing*numel(sceneData.Runs), 40));
 plot(demoAxes, NaN, NaN, '-', 'Color', [0 0.80 0], 'LineWidth', 2, 'DisplayName', 'tire force along the wheel: drives');
 plot(demoAxes, NaN, NaN, '-', 'Color', [0.90 0 0], 'LineWidth', 2, 'DisplayName', 'along the wheel: brakes');
 plot(demoAxes, NaN, NaN, '-', 'Color', [0.55 0 0.55], 'LineWidth', 2, 'DisplayName', 'across the wheel: cornering');
@@ -243,36 +308,36 @@ end % Ends fcn_INTERNAL_drawSteering
 
 %% fcn_INTERNAL_drawFrame
 function fcn_INTERNAL_drawFrame(demoAxes, sceneData, timeNow, climb, viewWidth)
-% One frame of the drive: the view centered between the roads at height
-% climb (0 = road 1), following the vehicle on the road it is over
-% (blended between two roads while it climbs), which sits two thirds of
-% the way across, so its trace shows behind it (W073's style). The
-% vehicles are not quite level (st5dof and dt7dof end about 6 m behind),
-% so following their mean would push the upper ones out of the view.
-% viewWidth (optional) zooms out.
-if nargin < 5
-	viewWidth = sceneData.ViewWidth;
+% One frame of the drive. The view holds RoadsInView roads, from road
+% climb+1 up (climb 0 = road 1; between two whole numbers while it
+% climbs): its height is those roads plus a margin, and its width follows
+% from the plot box's shape, but never less than ViewWidth. It follows
+% the models in view (the mean of their X), two thirds of the way across,
+% so their traces show behind them (W073's style). A fifth input,
+% viewWidth, zooms out (the start, with the road ahead).
+plotBox = get(demoAxes, 'Position');
+figurePixels = getpixelposition(ancestor(demoAxes, 'figure'));
+aspect = (plotBox(4)*figurePixels(4))/(plotBox(3)*figurePixels(3));
+flagZoomedOut = nargin >= 5;
+if ~flagZoomedOut
+	viewHeight = sceneData.Spacing*(sceneData.RoadsInView - 1) + 9;   % 4.5 m beyond the outer roads' centers (room for the names)
+	viewWidth = max(sceneData.ViewWidth, viewHeight/aspect);
 end
+viewHeight = viewWidth*aspect;
 hold(demoAxes, 'on'); axis(demoAxes, 'equal');
 set(demoAxes, 'XTick', [], 'YTick', [], 'Box', 'on', 'Color', [0.93 0.96 0.90]);
 runs = sceneData.Runs;
 row = min(round(timeNow/0.01) + 1, numel(runs(1).Time));
-lowerRoad = min(floor(climb) + 1, numel(runs));
-upperRoad = min(lowerRoad + 1, numel(runs));
-blend = climb - (lowerRoad - 1);
-lowerX = runs(lowerRoad).X(min(row, numel(runs(lowerRoad).X)));
-upperX = runs(upperRoad).X(min(row, numel(runs(upperRoad).X)));
-vehiclesX = (1 - blend)*lowerX + blend*upperX;
-if nargin < 5 || isempty(viewWidth) || viewWidth == sceneData.ViewWidth
-	centerX = vehiclesX - viewWidth/6;   % the drive: two thirds across, the trace behind
-else
+lowestInView = min(floor(climb) + 1, numel(runs));
+inView = lowestInView:min(lowestInView + sceneData.RoadsInView, numel(runs));
+vehiclesX = mean(arrayfun(@(run) run.X(min(row, numel(run.X))), runs(inView)));
+if flagZoomedOut
 	centerX = vehiclesX + viewWidth/4;   % zoomed out at the start: a quarter across, the road ahead
+else
+	centerX = vehiclesX - viewWidth/6;   % the drive: two thirds across, the traces behind
 end
-centerY = interp1(sceneData.Road(:,1), sceneData.Road(:,2), vehiclesX) + sceneData.Spacing*climb;
-plotBox = get(demoAxes, 'Position');
-figurePixels = getpixelposition(ancestor(demoAxes, 'figure'));
-aspect = (plotBox(4)*figurePixels(4))/(plotBox(3)*figurePixels(3));
-viewHeight = viewWidth*aspect;
+centerY = interp1(sceneData.Road(:,1), sceneData.Road(:,2), vehiclesX) ...
+	+ sceneData.Spacing*(climb + (sceneData.RoadsInView - 1)/2);
 xlim(demoAxes, centerX + viewWidth/2*[-1 1]); ylim(demoAxes, centerY + viewHeight/2*[-1 1]);
 
 % Roads: light grey 12 ft bands, only the part near the view
@@ -329,11 +394,12 @@ for ith_road = 1:numel(runs)
 		'BodyHeading', thisRun.Phi(k));
 	stickHandles = fcn_VD_plotVehicleStickFigure(sceneData.VehicleParameters, states, PlotDetails=details);
 	set(struct2array(rmfield(stickHandles, 'Axes')), 'HandleVisibility', 'off');
-	% The model's name, at the left edge of the view, above its road
-	labelX = centerX - viewWidth/2 + 0.02*viewWidth;
-	labelY = interp1(sceneData.Road(:,1), sceneData.Road(:,2), labelX) + shift + sceneData.LaneWidth/2 + 0.3;
-	text(demoAxes, labelX, labelY, sceneData.Labels(ith_road), 'Color', sceneData.Colors(ith_road,:)*0.8, ...
-		'FontWeight', 'bold', 'FontSize', 9, 'Clipping', 'on', 'VerticalAlignment', 'bottom');
+	% The model's name next to its own vehicle, just above the road's edge
+	% (2026-12-17: at the view's left edge it fell outside the view on a
+	% sloping road, and the vehicle had no name)
+	text(demoAxes, thisRun.X(k), thisRun.Y(k) + shift + sceneData.LaneWidth/2 + 0.4, sceneData.Labels(ith_road), ...
+		'Color', sceneData.Colors(ith_road,:)*0.8, 'FontWeight', 'bold', 'FontSize', 10, 'Clipping', 'on', ...
+		'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'BackgroundColor', [1 1 1 0.7], 'Margin', 1);
 end
 end % Ends fcn_INTERNAL_drawFrame
 
