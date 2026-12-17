@@ -1,4 +1,14 @@
 # Handoff — 2026-12-08 01:51 ET
+Update 2026-12-17 07:36 ET (END OF THE LADDER RUN: Sean's live review 3:27 to 6:44 AM, then unattended, D169)
+Was doing: the animated model ladder (W070), with Sean live, then unattended to finish it. Done and committed: four-zone road with a 12 degree icy downgrade (D163, D167), shoulders and the crash rule (D166), US lane markings (D165), zoom strip mockup (W112), driver choice with the new lookAheadPCurvature (W118), ghost marks (W117), one speed plan for every rung (W116, fcn_VD_simulateModel SpeedProfile), RoadSurface and Grade passed to st5dof/dt7dof (W115 MATLAB part), all five rungs with a camera that climbs a road per zone. Q186 closed (D168).
+Review: `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W070_ladder_review_2026-12-17.md` (pictures, choices made unattended, what was checked).
+Files touched (uncommitted): none of Claude's after the last commit; `DemoScripts/script_demo_VD_osmRouteDrive.m` still shows as modified by line endings only.
+Branch: `claude/2026-12-12-release-notes`, pushed at the end of this run (see the git log).
+Running now: nothing.
+Next step: Sean judges demo 2 (W070, W116, W117, W118); W112's go (Templates request, now with the zoom strip and the navigator's 110 ms per step); W115's Simulink side if wanted; a grade test in each solver's own test script (W115).
+Gotchas found this session: L026 (arrays a demo fills in the base workspace start empty); the frame profiler is `scratch\claudeRun_W070_profileFrames.m`; a hidden check's "drawing one step" varies 80 to 200 ms run to run; a drive's run-out after the last curve is needed for the look-ahead driver to finish it.
+Context not carried over: none known.
+
 Update 2026-12-17 03:25 ET (END OF THE OVERNIGHT RUN, D157; first session in the organizational account)
 Was doing: Sean's overnight order (D157): the ladder's maneuver (D160), every demo into Templates' v1.6 panel form (W109), then the cards in order. Done and committed: the figure menu and navigator (`fcn_VD_demoMenu`, `fcn_VD_demoPanels`, `fcn_VD_demoIcon`); 15 of 16 menu demos as panels, each checked by Claude alone; the new animated ladder demo (W070); W107 finished; W095 road and one-driver closed loop; W075 doc drafted; W079 Dugoff tire. The menu list's own test passes (two runs, under the shell's 10-minute limit).
 Memory incident (2:17 AM, D161, L025): up to five batch MATLABs at once (Claude plus four forks) and one map-animation check passed 12 GB; Sean paused the run. Since then one batch MATLAB at a time; one holds about 4.1 GB. osmRouteDrive stays in its old form (fork D's attempt in `Project_VDClass\scratch\W109\_forkD\`). NOT CHECKED: whether a MATLAB.exe from a stopped or cut-off task is still running (Sean declined the process listing at 2:18 AM).

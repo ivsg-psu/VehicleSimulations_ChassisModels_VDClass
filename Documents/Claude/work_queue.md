@@ -69,12 +69,12 @@
 - **How:** from W095's road and driver, the stick figures, the v1.6 navigator.
 - **Then:** the side-by-side model doc (W075) uses its pictures; after Sean's look, the GIF goes in the README.
 - **Next by:** Sean
-- **Next:** built and committed (1281d47, check PASS); Sean runs it from the menu (demo 2) and answers Q181.
+- **Next:** (2026-12-17 07:35, after the unattended run D169) all five rungs on the four-zone ladder road: one speed plan, the curvature driver, shoulders and the crash rule, ghost marks, ice friction and the 12 degree downgrade for st5dof and dt7dof, a camera that climbs a road per zone. Q181 answered by D162. Sean reads `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W070_ladder_review_2026-12-17.md` and runs demo 2.
 - **Sean's part:** Light: judge the look (about 10 min).
-- **Duration:** Claude done; after Q181 about 30 min (the view, the README GIF); Sean 10 min
+- **Duration:** Claude done; the README GIF after Sean's look, about 30 min
 - **Can start:** now
-- **Waits on:** Sean's look, Q181
-- **As of:** 2026-12-17 03:24
+- **Waits on:** Sean's look
+- **As of:** 2026-12-17 07:35
 - **ID:** W070
 
 ### #4 The five models are documented side by side
@@ -721,7 +721,7 @@
 *Five limits met by the forks on 2026-12-17, each worked around inside the demos; the fix belongs in Templates' `fcn_Templates_demoPanels`.*
 - **Status:** Now
 - **Goal:** G5
-- **What:** a change request to Templates: (1) the axes' look (limits, scaling, ticks, color, labels) carries from one step to the next; (2) the axes' title is blanked after each draw; (3) the legend band holds only about 3 rows, a 4th overlaps the x label; (4) a click near a mark lands on the mark, so a test's click cannot reach a still panel just before an animation (Claude's check takes the marks off); (5) one batch MATLAB holds about 4 GB, so a demo check must run alone (L025). Added 2026-12-17 05:38: (6) an OPTIONAL animation strip, off by default (Sean, 5:35 AM: "I don't think the zoom in, zoom out buttons should go with the template, always ... the vast, vast majority of these do not have animations. we might simply suggest another subpanel that is specific for an animation type ... turned on with an optional flag input. How about we mock this up here so that that idea is a little more clear when we pass it along to template."). The mockup is `fcn_INTERNAL_animationStrip` in `DemoScripts/script_demo_VD_modelLadderAnimated.m`: zoom -, zoom +, the zoom shown, on the animation's panel only. What the navigator would need: a flag (e.g. AnimationControls=true), and a public "redraw this step" call (the mockup reads the navigator's private state to redraw); (7) the axes' limits are set by each frame, so a reader's scroll-wheel zoom is undone at the next frame (the mockup keeps it).
+- **What:** a change request to Templates: (1) the axes' look (limits, scaling, ticks, color, labels) carries from one step to the next; (2) the axes' title is blanked after each draw; (3) the legend band holds only about 3 rows, a 4th overlaps the x label; (4) a click near a mark lands on the mark, so a test's click cannot reach a still panel just before an animation (Claude's check takes the marks off); (5) one batch MATLAB holds about 4 GB, so a demo check must run alone (L025). Added 2026-12-17 05:38: (6) an OPTIONAL animation strip, off by default (Sean, 5:35 AM: "I don't think the zoom in, zoom out buttons should go with the template, always ... the vast, vast majority of these do not have animations. we might simply suggest another subpanel that is specific for an animation type ... turned on with an optional flag input. How about we mock this up here so that that idea is a little more clear when we pass it along to template."). The mockup is `fcn_INTERNAL_animationStrip` in `DemoScripts/script_demo_VD_modelLadderAnimated.m`: zoom -, zoom +, the zoom shown, on the animation's panel only. What the navigator would need: a flag (e.g. AnimationControls=true), and a public "redraw this step" call (the mockup reads the navigator's private state to redraw); (7) the axes' limits are set by each frame, so a reader's scroll-wheel zoom is undone at the next frame (the mockup keeps it). Added 2026-12-17 07:35: (8) the navigator's own work per step (narration text box, progress bar, legend placement, screen update) took about 110 ms of a 170 ms step in the five-model ladder (profile, hidden run), more than the demo's own drawing (57 ms): the narration is rewritten each step even when unchanged.
 - **Why:** every repo that copies the navigator meets the same limits.
 - **How:** skill change-requests: `REQ_VDClass_W112.md` in Templates' mailbox.
 - **Then:** Templates answers with a receipt; VDClass copies the fixed navigator.

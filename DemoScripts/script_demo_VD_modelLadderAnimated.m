@@ -53,6 +53,11 @@
 % - Ghost marks (W117, D168): where a grip-free model first asks more than
 %   % the road's grip, in each stretch where it does, a dashed body outline
 %   % "would have slid here" stays on the road; circles in the summary
+% - Unattended, D169 (6:44 to 7:35 AM): one speed plan for every model
+%   % (speedChoice, W116; dry grip, 80%); all five rungs; the ice's
+%   % friction and the road's grade reach st5dof and dt7dof (W115); the
+%   % camera climbs one road at each new zone and follows cars that slid
+%   % off; only roads and cars in view are drawn; shorter summary
 
 % TO-DO:
 %
@@ -675,6 +680,16 @@ else
 end
 centerY = interp1(sceneData.Road(:,1), sceneData.Road(:,2), vehiclesX) ...
 	+ sceneData.Spacing*(climb + (sceneData.RoadsInView - 1)/2);
+% Cars that slid off their roads (on the ice) went beyond the view's edge:
+% the view follows their mean offset from their roads, at most 4 m (about
+% 0 while they drive on the road, so the view does not move then)
+offRoad = zeros(1, numel(inView));
+for ith_view = 1:numel(inView)
+	thisRun = runs(inView(ith_view));
+	kNow = min([row, numel(thisRun.X), sceneData.CrashRows(inView(ith_view))]);
+	offRoad(ith_view) = thisRun.Y(kNow) - interp1(sceneData.Road(:,1), sceneData.Road(:,2), thisRun.X(kNow), 'linear', 'extrap');
+end
+centerY = centerY + min(max(mean(offRoad), -4), 4);
 xlim(demoAxes, centerX + viewWidth/2*[-1 1]); ylim(demoAxes, centerY + viewHeight/2*[-1 1]);
 % Only the roads that reach the view are drawn (five roads and their cars
 % took 300 ms a frame, 2026-12-17): a road is drawn when some part of it
@@ -873,9 +888,17 @@ for ith_road = drawnRoads
 		plot(demoAxes, thisRun.X(k) + 3*cos(ringAngles), thisRun.Y(k) + shift + 3*sin(ringAngles), '-', ...
 			'Color', [0.85 0.10 0.10], 'LineWidth', 2, 'HandleVisibility', 'off');
 	end
-	text(demoAxes, thisRun.X(k), thisRun.Y(k) + shift + sceneData.LaneWidth/2 + sceneData.ShoulderWidth + 0.2, thisLabel, ...
+	% Above the car; a crashed car's label goes below its ring (it slid off
+	% the outside of a bend, toward the view's edge)
+	labelY = thisRun.Y(k) + shift + sceneData.LaneWidth/2 + sceneData.ShoulderWidth + 0.2;
+	labelAlignment = 'bottom';
+	if flagCrashed
+		labelY = thisRun.Y(k) + shift - 3.2;
+		labelAlignment = 'top';
+	end
+	text(demoAxes, thisRun.X(k), labelY, thisLabel, ...
 		'Color', sceneData.Colors(ith_road,:)*0.8, 'FontWeight', 'bold', 'FontSize', 10, 'Clipping', 'on', ...
-		'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'BackgroundColor', [1 1 1 0.7], 'Margin', 1);
+		'HorizontalAlignment', 'center', 'VerticalAlignment', labelAlignment, 'BackgroundColor', [1 1 1 0.7], 'Margin', 1);
 end
 end % Ends fcn_INTERNAL_drawFrame
 
