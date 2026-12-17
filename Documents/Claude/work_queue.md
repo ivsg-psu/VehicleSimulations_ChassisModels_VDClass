@@ -372,7 +372,7 @@
 - **ID:** W078
 
 ### #23 The Dugoff and LuGre tires are on the template plot
-*Completes the list of tire models Sean named (2026-12-09).*
+*Completes the list of tire models Sean named (2026-12-09). Dugoff coded 2026-12-17 (`fcn_VD_tireDugoff`, test PASS): the brush tire's slope at zero slip (0.09% apart at 0.0002 rad) and its limit mu Fz (2.7% apart at 0.6 rad), but not its shape between (the brush force leaves the line at once; Dugoff only past half the limit).*
 - **Status:** Now
 - **Goal:** G3
 - **What:** code Dugoff and LuGre, each matched to the brush model at small slip and at the peak, with tests, and put them on the plot.
@@ -380,11 +380,11 @@
 - **How:** LuGre carries internal states, so it also needs the interface decision in `Documentation_VDClass_TireModels.md` (Q023, Q024; W016).
 - **Then:** they join the tire demo (W076).
 - **Next by:** Claude
-- **Next:** code Dugoff with its test.
-- **Sean's part:** Unattended: nothing.
-- **Duration:** Claude 2 h, LuGre 4–6 h more
+- **Next:** put Dugoff on the template plot (`Documentation_VDClass_DemoExplanation_TireCurves.md`); LuGre after Q023 and Q024.
+- **Sean's part:** Unattended: nothing until LuGre's interface.
+- **Duration:** Claude 30 min for the plot; LuGre 4–6 h
 - **Can start:** now
-- **As of:** 2026-12-15 01:58
+- **As of:** 2026-12-17 03:23
 - **ID:** W079
 
 ### #24 Every tire model lives in `Functions/TireModels/`
