@@ -60,22 +60,6 @@
 - **As of:** 2026-12-17 02:57
 - **ID:** W075
 
-### #3 The demos' story lines fit their figures, legends leave the data clear, and demos use the stick figures
-*Seen while writing the demo explanations (2026-12-11). Sean (2026-12-12) wants the stick figures in the other demos too.*
-- **Status:** Now
-- **Goal:** G1
-- **What:** story lines run past the figure's right edge in six demos (workflow 1 and 2, rk4VsSimulink, maneuvers, tires, assessment); legends cover data in the plotting demo; the other demos switch to `fcn_VD_plotVehicleStickFigure`.
-- **Why:** text cut off at the edge cannot be read; wrapping adds lines to the story strip, so the look is Sean's call.
-- **How:** wrap or shorten the lines, move the legends, swap in the stick figures.
-- **Then:** Sean judges before-and-after pictures.
-- **Next by:** Claude
-- **Next:** Q177 B (D158): wrap the lines. The wrapping and the legends (the v1.6 navigator puts legends under the plot) are done inside W109; what is left here is the switch to the stick figures, after W109.
-- **Sean's part:** Light: judge the pictures (about 10 min).
-- **Duration:** Claude 1 h, plus the stick-figure switch (not yet estimated); Sean 10 min
-- **Can start:** after W109
-- **As of:** 2026-12-17 01:25
-- **ID:** W093
-
 ### #4 Every MATLAB/Simulink model pair that can be compared is compared
 *The st5dof and dt7dof open loops and the dt7dof path-following closed loop match Simulink to 1E-10. Two pieces need Sean's route.*
 - **Status:** Now
@@ -957,6 +941,7 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- W093 FINISHED 2026-12-17 11:01 AM (on `claude/2026-12-17-cards`): story lines wrap and legends sit under the plot (done inside W109, D158); the two demos that drew their own cars now draw the library's stick figure (`fcn_VD_plotVehicleStickFigure`, double track, as the dt7dof they drive): `script_demo_VD_trackOneSetting` (was a body box and the older `fcn_VD_plotStickFigure2DOFBicycleModel`) and `script_demo_VD_workZoneGravel` (was colored body boxes; each run now keeps its steering). Both demos' hidden panel checks PASS; one drive frame of each looked at. Pictures: `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W109\script_demo_VD_trackOneSetting\script_demo_VD_trackOneSetting_panel03.png`, `...\script_demo_VD_workZoneGravel\script_demo_VD_workZoneGravel_panel03.png`.
 - W070 FINISHED 2026-12-17 9:55 AM (merged in abf80c9, PR #12; Sean: "Keep both choices; finish the W070 card", D170): `script_demo_VD_modelLadderAnimated`, all five rungs on the four-zone ladder road, one driver and one speed plan (80% of dry grip, read by station), shoulders and crash rule, ghost marks, ice and grade for st5dof and dt7dof, a camera that climbs a road per zone. The README GIF it also named was made right after (L027, Sean 9:58 AM: "Just please finish this demo item"): `Images/README_modelLadderAnimated.gif` (58 frames, 723 x 330 px, 1.2 MB), in README "About The Project". Found while making it, and fixed: after a crash the camera followed the crashed cars' later (unshown) positions away from them.
 - W118 FINISHED 2026-12-17 (merged in abf80c9, PR #12): the driver is one setting of the ladder demo (`driverChoice`), defaulting to the new `lookAheadPCurvature` in `fcn_VD_controllerDriverPath` (look-ahead shortens in tight bends; TEST 20013: 9.11 m on a 20 m bend, 9.13 by hand). The kinematic models' largest offset on the iced curve fell from 2.36 m to 0.43 m, so only grip-limited models fail there. Known limit: steering jitter 0.08 deg rms (0.04 before). The side-by-side drivers demo is W119 (Someday). Sean's look of the result: W070's card.
 - W117 FINISHED 2026-12-17 (merged in abf80c9, PR #12): ghost marks in the ladder demo, one at the first moment of each stretch where a grip-free model asks more than the road's grip (Sean, 6:43 AM: "One per stretch"): a dashed body outline, "would have slid here", and a circle in the summary. Sean's look: W070's card.

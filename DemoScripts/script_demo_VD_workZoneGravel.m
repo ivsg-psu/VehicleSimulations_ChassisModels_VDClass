@@ -78,6 +78,10 @@
 %   % (it wraps, D158). fcn_VD_demoFigure and demoPauseSeconds are no
 %   % longer used. The variables zone and headline (the last step's)
 %   % stay in the workspace, as before.
+% - The two cars in the drives are the library's stick figure,
+%   % fcn_VD_plotVehicleStickFigure (double track, front wheels at their
+%   % true angle), in place of colored body boxes; each run keeps its
+%   % steering for it (W093)
 
 % TO-DO:
 %
@@ -147,6 +151,7 @@ zone.LW = laneWidth;
 zone.Body = struct('Front', vehicleParameters.DistancesWheelbase - vehicleParameters.DistancesCGFromRearAxle + vehicleParameters.DistancesFrontOverhang, ...
 	'Rear', vehicleParameters.DistancesCGFromRearAxle + vehicleParameters.DistancesRearOverhang, 'Width', vehicleParameters.DistancesWidth);
 zone.LaneMargin = (laneWidth - zone.Body.Width)/2;   % how far the CG can move before a tire leaves the lane
+zone.VehicleParameters = vehicleParameters;          % the car's sizes, for its stick figure (W093)
 zone.Tapers = [mutcdInfo.TaperLength shorterTapers];
 zone.LookAhead = workZoneSpeed*lookAheadTimes;
 zone.Gains = proportionalGains;
@@ -454,7 +459,7 @@ function run = fcn_INTERNAL_simulate(zone, referencePath, pathInfo, roadSurface,
 controller = struct('Type', 'lookAheadP', 'ReferencePath', referencePath, 'Parameters', ...
 	struct('LookAheadDistance', zone.LookAhead(driver), 'ProportionalGain', zone.Gains(driver), 'MaxSteeringAngle', 30*pi/180));
 endTime = (pathInfo.Corners(4,1) + 100)/zone.Speed + 0.5;
-[states, timeHistory, ~, results] = fcn_VD_dt7dofRK4([zone.Speed 0 0 0 0 0], 0.01, [0 endTime], ...
+[states, timeHistory, inputsUsed, results] = fcn_VD_dt7dofRK4([zone.Speed 0 0 0 0 0], 0.01, [0 endTime], ...
 	[0 0 0; endTime 0 0], vehicleParameters, SteeringController=controller, TorqueController=speedController, ...
 	RoadSurface=roadSurface, StiffnessReferenceFriction=stiffnessReference, FigNum=-1);
 numPoints = min([size(states,1), numel(timeHistory), size(results.FrictionAtWheels,1), size(results.Acceleration,1)]);
@@ -474,6 +479,7 @@ run.PeakUtilization = max(utilization);
 keep = 1:5:numPoints;
 run.X = vehicle.X(keep); run.Y = vehicle.Y(keep); run.Yaw = vehicle.Phi(keep); run.T = timeHistory(keep);
 run.Error = cgErrors(keep); run.Utilization = utilization(keep);
+run.Steering = inputsUsed(keep, 1);   % road-wheel angle, rad, for the stick figure's front wheels
 end % Ends fcn_INTERNAL_simulate
 
 %% fcn_INTERNAL_stateForStep
@@ -882,15 +888,17 @@ end % Ends fcn_INTERNAL_drawDriveFrame
 
 %% fcn_INTERNAL_drawCars
 function fcn_INTERNAL_drawCars(roadAxes, zone, runs, row, densePath)
-% Each car's body, its look-ahead point, and that point's offset from the path
+% Each car as the library's stick figure (W093: double track, as the dt7dof
+% it drives, front wheels at their true angle, in its driver's color), its
+% look-ahead point, and that point's offset from the path
 for c = 1:2
 	run = runs{c};
 	position = [run.X(row) run.Y(row)];
 	heading = run.Yaw(row);
-	corner = [zone.Body.Front zone.Body.Width/2; -zone.Body.Rear zone.Body.Width/2; -zone.Body.Rear -zone.Body.Width/2; zone.Body.Front -zone.Body.Width/2];
-	rotation = [cos(heading) -sin(heading); sin(heading) cos(heading)];
-	corner = (rotation*corner')' + position;
-	patch(roadAxes, corner(:,1), corner(:,2), zone.Colors{c}, 'FaceAlpha', 0.45, 'EdgeColor', zone.Colors{c}, 'LineWidth', 1.5, 'HandleVisibility', 'off');
+	carStates = struct('X', position(1), 'Y', position(2), 'Phi', heading, 'SteeringAngles', [run.Steering(row) 0]);
+	carDetails = struct('BodyType', "doubleTrack", 'Color', zone.Colors{c}, 'AxesHandle', roadAxes, 'BodyHeading', heading);
+	stickHandles = fcn_VD_plotVehicleStickFigure(zone.VehicleParameters, carStates, PlotDetails=carDetails);
+	set(struct2array(rmfield(stickHandles, 'Axes')), 'HandleVisibility', 'off');
 	fcn_INTERNAL_drawAim(roadAxes, zone, c, position, heading, densePath, c==1);
 end
 end % Ends fcn_INTERNAL_drawCars
