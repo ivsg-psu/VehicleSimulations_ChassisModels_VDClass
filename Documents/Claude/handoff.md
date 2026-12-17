@@ -1,4 +1,7 @@
 # Handoff — 2026-12-08 01:51 ET
+Update 2026-12-17 13:23 ET (REBOOT: Sean restarts the computer; the session ends here)
+State at shutdown: nothing running (no batch MATLAB of Claude's open), nothing uncommitted. Main has PR #14 (`d162dd6`, cards #1 to #4). Checked out: `claude/2026-12-17-records2` (pushed, `bd88746`, records only: the note below that PR #14 merged; goes in with the next batch, no merge request, L028).
+Next session: start a new `claude/` branch from origin/main (stack on records2 if its note is wanted first), then card #5 (steering lag, W010; D175 Q198 A: a first-order actuator as option `SteeringSubsystem=` in the st2dof, st5dof and dt7dof closed-loop solvers, off by default). Sean's open items: run the menu (#1), read the model doc (#2), judge demo 7 (#4), Q196 C (#3 a), yes/no on card #46 (W129).
 Update 2026-12-17 12:52 ET (END OF THE D176 BATCH: cards #1 to #4, unattended; one merge request)
 Was doing: cards #1 to #4 (D176). All four done and checked hidden; each now waits on Sean's look.
 - Card #1 (W128): MF1, MF2, MF3 to MF7, MF11 to MF13, MF16 done; MF18 demo 18 kept (it is real). Unattended choices on the card (pair buttons for neighbors only; signs beside the roads in view; the "In view" line refreshes at the next frame). Times: `scratch\W128_demoTimes.txt`.
