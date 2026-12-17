@@ -844,3 +844,8 @@ Affects: W095, W070.
 ## D161 · 2026-12-17 about 2:19 AM ET · Sean Brennan  ← Q182 (A), after his PAUSE at 2:17 AM
 The overnight run goes on with one batch MATLAB at a time and no MATLAB-running forks; animations are checked by sampled frames. osmRouteDrive stays in its old form for tonight (fork D's attempt kept in scratch). Why: Sean, 2:18 AM, the system warned that more than 12 GB of memory were in use (L025).
 Affects: W109, the rest of tonight's run.
+
+## D162 · 2026-12-17 3:36 to 4:44 AM ET · Sean Brennan  (the animated ladder's layout; answers Q181 for two models)
+Sean, 3:36 AM, on the 15 m view (one model in view at a time, no name on it, a slow start): "Let's perhaps mock this up with just 2 vehicles side-side first, and not add 3rd until layout is ready. Let's do the easy ones: point-mass vs kinematic". On the mockup (both roads in view, the view about 30 m wide, each name beside its vehicle), 4:44 AM: "the visuals look much better, and the position of the camera looks good in terms of fitting the vehicles together."
+So: the view is sized to hold the roads in view (setting roadsInView, now 2), its width following from the plot box, not fixed at 15 m (replaces D145's width for this demo); the third model waits until the layout is settled.
+Affects: W070, W095, Q181.

@@ -111,6 +111,10 @@ driver = struct('Type', 'lookAheadP', 'ReferencePath', roadPath, 'Parameters', .
 	struct('LookAheadDistance', 0.75*speed, 'ProportionalGain', 10^(-1.25), 'MaxSteeringAngle', 30*pi/180));
 endTime = floor((roadInfo.PathLength - 30)/speed);
 modelNames = modelsShown;
+% Start empty: the demo runs in the base workspace, so a runs left by an
+% earlier run (with more models) would otherwise keep its extra elements
+% (Sean, 2026-12-17 4:43 AM: an error, and the player stopped)
+clear runs
 for ith_model = 1:numel(modelNames)
 	runs(ith_model) = fcn_VD_simulateModel(modelNames(ith_model), [0 0 0; endTime 0 0], vehicleParameters, speed, ...
 		DeltaT=0.01, SteeringController=driver, HoldSpeed=true, FigNum=-1); %#ok<SAGROW>
