@@ -1,4 +1,16 @@
 # Handoff — 2026-12-08 01:51 ET
+Update 2026-12-17 03:25 ET (END OF THE OVERNIGHT RUN, D157; first session in the organizational account)
+Was doing: Sean's overnight order (D157): the ladder's maneuver (D160), every demo into Templates' v1.6 panel form (W109), then the cards in order. Done and committed: the figure menu and navigator (`fcn_VD_demoMenu`, `fcn_VD_demoPanels`, `fcn_VD_demoIcon`); 15 of 16 menu demos as panels, each checked by Claude alone; the new animated ladder demo (W070); W107 finished; W095 road and one-driver closed loop; W075 doc drafted; W079 Dugoff tire. The menu list's own test passes (two runs, under the shell's 10-minute limit).
+Memory incident (2:17 AM, D161, L025): up to five batch MATLABs at once (Claude plus four forks) and one map-animation check passed 12 GB; Sean paused the run. Since then one batch MATLAB at a time; one holds about 4.1 GB. osmRouteDrive stays in its old form (fork D's attempt in `Project_VDClass\scratch\W109\_forkD\`). NOT CHECKED: whether a MATLAB.exe from a stopped or cut-off task is still running (Sean declined the process listing at 2:18 AM).
+Files touched (uncommitted): `DemoScripts/script_demo_VD_osmRouteDrive.m` shows as modified only by line endings (content equal to the commit; leave it or let git normalize it).
+Branch: `claude/2026-12-12-release-notes`, commits 2373568 to the last one of tonight; pushed at the end of the run if the push went through (see the git log).
+Running now: nothing.
+Next step: Sean reads the review sheet `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W109_overnight_review_2026-12-17.md` and runs a few demos from the menu; then Q181 (the ladder's view), W110 (where the one-moment map drawing goes), W111 (archive or remove `fcn_VD_demoFigure`), W112 (send the navigator's limits to Templates), the maneuvers plot fix (review sheet item 8).
+Open questions: Q181 (new), Q176.
+Waiting on the user: Q181; W110, W111, W112; W075 (read the model-ladder doc); W109 (the look); skipped tonight for Sean's word: W100 (bootstrap v1.6 now, not v1.4; the check runs the installer), W002 (downloads), W085 (which LargeData files).
+Gotchas found this session: L025 (one batch MATLAB at a time; one holds about 4 GB); a shell command is stopped at 10 minutes (exit 127, no output): split long MATLAB runs; the navigator keeps the axes' look between steps, so each drawing stage resets it; a click near a progress-bar mark lands on the mark (the check takes the marks off).
+Commit message ready: `C:\Users\snb10\Desktop\Claude\Project_VDClass\commits\VDClass\commit_message_VDClass_2026_12_17_0325_PASTE_THIS.txt` (the records).
+Context not carried over: none known.
 Update 2026-12-16 05:35 ET (SHUTDOWN: account move, D156; demo work ON HOLD, D155)
 Was doing: nothing started. Sean's goal (2026-12-15 11:55 PM): "quickly finish up cards 1-5, and maybe 6". At 4:20 AM Sean put it on hold: Templates is updating its demo example with new functions that will help debug the demos here (D155).
 Account move (D156): from now on, Claude's sessions for VDClass run under Sean's organizational account, not his personal one. This session was the last one under the personal account.
