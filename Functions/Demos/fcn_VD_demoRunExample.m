@@ -116,6 +116,8 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   %   computing and its steps' Seconds together (MF2, W128); demo 2's
 %   %   and the work zone's texts follow their changes; rk4VsSimulink
 %   %   now covers all five models (W069)
+%   % * Steering controller example 4 (tuneLookAhead) loads its stored
+%   %   search: about 35 s of play, no wait before it (MF27, W128)
 
 % TO-DO:
 %
@@ -273,9 +275,9 @@ examples(end+1).Name = 'tuneLookAhead';
 examples(end).Group = "newUsers";
 examples(end).Title = 'Steering controller example 4: tune the look-ahead controller: the trade-off plane and its Pareto front';
 examples(end).Description = ['The run of steering controller example 3, repeated for 65 settings of look-ahead and gain (the search ' ...
-	'runs live). Each run is a dot on the trade-off plane, the limits are shaded zones, and the Pareto front ' ...
+	'is stored after its first run, so it starts quickly). Each run is a dot on the trade-off plane, the limits are shaded zones, and the Pareto front ' ...
 	'shows the best settings (D078, W055).'];
-examples(end).RunTime = 'about 1 min';
+examples(end).RunTime = 'about 35 s';
 examples(end).Script = 'script_demo_VD_tuneLookAhead';
 
 examples(end+1).Name = 'rk4VsSimulink';

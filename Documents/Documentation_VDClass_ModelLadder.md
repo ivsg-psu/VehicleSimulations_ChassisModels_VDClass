@@ -108,7 +108,9 @@ dt7dof's own states and outputs list the wheels FL FR RL RR, not C5's FL RL RR F
 
 ### 4.5 Two places for the CG
 
-![A side view of the wheelbase, to scale: the CG where DistancesCGFromRearAxle puts it, 1.63 m ahead of the rear axle, which the models use; and where the axle masses put it, 1.50 m](../Images/ModelLadder_cgPlace.svg)
+![A side view of a car, wheelbase to scale: the CG where DistancesCGFromRearAxle puts it, 1.63 m ahead of the rear axle, which the models use; and where the axle masses put it, 1.50 m; each distance drawn from the rear axle with its arrow in the positive direction, rearward](../Images/ModelLadder_cgPlace.png)
+
+*The car is a hatchback rendered in IVSG's CarMesh3D repo from a free-use mesh, scaled so its wheelbase is the parameter file's 2.70 m; the CG height is drawn for illustration only. Made by `scratch\claudeRun_W075_cgSideView.m` (D180).*
 
 The parameter file gives the CG's place twice, and the two disagree: its axle masses put the CG 1.50 m ahead of the rear axle, its `DistancesCGFromRearAxle` 1.63 m. The models use 1.63 m (bug B005, D055). A student who computes axle loads from the masses gets a different front-rear split from the models'.
 

@@ -61,6 +61,9 @@
 %   % navigator owns the figure, so fcn_VD_demoFigure is no longer
 %   % called; the legend sits under the plane (W093); the counts are told
 %   % in the last panel, not printed.
+% - The search's results are stored in Data/demoData_tuneLookAhead.mat the
+%   % first time and loaded after that, with the settings they were made
+%   % with; any change of setting or car searches again (W128, MF27)
 
 % TO-DO:
 %
@@ -114,6 +117,34 @@ referencePath = [referencePath; referencePath(end,:) + 120*[1 0]];   % straight 
 searchTimes = reshape(timeGrid', [], 1);   % time by time, gain rising within each
 searchGains = reshape(gainGrid', [], 1);
 numSettings = numel(searchTimes);
+% The search's results are stored in Data/demoData_tuneLookAhead.mat the
+% first time and loaded after that (MF27, Sean 2026-12-17 2:12 PM: "Demo 6
+% is still taking a very long time to load ... can we pre-generate the
+% data file for this", as demo 16 does). The file keeps the settings its
+% results were made with; if any setting, the car, or searchVersion
+% differs, the search runs again and the file is rewritten. Change
+% searchVersion when the search below changes what it measures.
+searchVersion = 1;
+runsFile = fullfile('Data', 'demoData_tuneLookAhead.mat');
+searchSettings = struct('SearchVersion', searchVersion, 'Speed', speed, 'LaneChangeLength', laneChangeLength, ...
+	'LookAheadTimes', lookAheadTimes, 'ProportionalGains', proportionalGains, 'DeltaT', deltaT, 'EndTime', endTime, ...
+	'VehicleParameters', vehicleParameters);
+flagSearchLoaded = false;
+if isfile(runsFile)
+	storedSearch = load(runsFile, 'searchSettings', 'peakErrors', 'peakRates', 'flagFinished', 'searchSeconds');
+	if isfield(storedSearch, 'searchSettings') && isequaln(storedSearch.searchSettings, searchSettings)
+		peakErrors = storedSearch.peakErrors;
+		peakRates = storedSearch.peakRates;
+		flagFinished = storedSearch.flagFinished;
+		searchSeconds = storedSearch.searchSeconds;
+		flagSearchLoaded = true;
+		fprintf(1, 'Loaded the stored search of %d settings from %s.\n', numSettings, runsFile);
+	else
+		fprintf(1, 'The stored search in %s was made with other settings: searching again.\n', runsFile);
+	end
+	clear storedSearch
+end
+if ~flagSearchLoaded
 peakErrors = nan(numSettings, 1);
 peakRates = nan(numSettings, 1);
 flagFinished = false(numSettings, 1);
@@ -135,6 +166,9 @@ for ith_setting = 1:numSettings
 	end
 end
 searchSeconds = toc(searchTimer);
+save(runsFile, 'searchSettings', 'peakErrors', 'peakRates', 'flagFinished', 'searchSeconds');
+fprintf(1, 'Stored the search in %s, for next time.\n', runsFile);
+end % Ends the search, when it was not stored
 % Only runs that finished (no spin-out) are drawn
 shownSettings = find(flagFinished);
 

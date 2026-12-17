@@ -106,6 +106,28 @@ The demo plots the cube, the vehicle's box at the moment of contact from several
 2. Grown size: matches hand calculation from width, a, b and overhangs (to 1E-12), and is off center by (b + rear overhang) - (a + front overhang).
 3. Point of no return, straight-line braking only: equals the textbook stopping distance U^2/(2 mu g) plus the CG-to-front-bumper distance.
 
+### 7.6 The no-maneuver zone (W049)
+The point of no return (7.4) answers the question for one path. The **no-maneuver zone** answers it for every start position at once: it is the set of places where a car driving straight ahead at speed U can no longer avoid the obstacle, neither by steering (every maneuver of the envelope hits the grown obstacle) nor by braking straight ahead at the friction limit. `fcn_VD_maneuverEnvelopesNoManeuverZone` computes it.
+
+![The no-maneuver zone at 55 mph (24.6 m/s), friction 0.75, 41 maneuvers, behind the 10 in cube at X = 80 m: start positions in green can still steer around it; in red, nothing works; the red outline is pointed toward the approaching car](../Images/ManeuverEnvelopes_noManeuverZone.png)
+
+*The vertical scale is stretched so the zone's shape shows; the zone is about 1.5 m wide and 18 m long. Made by `scratch\claudeRun_W049_zoneFigure.m`, with the setup of the DEMO case in `script_test_fcn_VD_maneuverEnvelopesNoManeuverZone`.*
+
+**How it is found without new simulations.** The envelope is simulated once, in the vehicle frame (section 2). Every start in the grid has the same heading (straight along +X), so moving the car by (x0, y0) is the same as moving the grown obstacle by (−x0, −y0). The obstacle is grown once (7.2), then shifted for each start, and the same vectorized point-in-rectangle check (7.4 step 3) runs at each start. No rotation and no new simulation are needed for each start.
+
+**What the picture says** (55 mph, friction 0.75, the Prius, the 10 in cube at X = 80 m):
+1. **Steering, not braking, sets the zone at highway speed.** Braking straight ahead needs 41.1 m (U²/2μg), so braking already fails over a large area; steering still gets around the cube until about 13 m before the grown obstacle's near edge (the zone starts at X = 64.5 m on the centerline; the grown obstacle starts at 77.9 m). Every start in the zone is one where steering fails; braking fails at about three times as many starts.
+2. **The zone is pointed toward the approaching car.** A car lined up with the cube's center needs the most sideways movement to miss it, so it runs out of options first; a car a little to one side needs less, and keeps its options longer.
+3. **It is narrower than the grown obstacle's width** only because the grid of start positions is coarse (0.25 m); the zone cannot be wider than the grown box (a test checks this).
+4. **Slower, the zone is shorter.** At 35 mph (15.6 m/s), braking needs only 16.6 m and the zone starts at X = 69.0 m on the centerline, 4.5 m later than at 55 mph (a test checks that the slower zone is shorter).
+
+**What it assumes, and what is left out** (the function's TO-DO):
+- The car starts driving straight, with no lateral velocity and no yaw rate. A car already turning needs its own envelope for each start state.
+- Steering and braking are tried separately, as in 7.4's "either". Braking and steering at once (st5dof envelopes) can only shrink the zone.
+- The obstacle's growth is fixed in the starting heading (7.2).
+
+**Code tests** (`script_test_fcn_VD_maneuverEnvelopesNoManeuverZone`): each row of the zone equals the point of no return along a straight path at that Y (`fcn_VD_maneuverEnvelopesPointOfNoReturn`); a start whose CG is already inside the grown obstacle is in the zone; far to the side, nothing is blocked; the zone is no wider than the grown box; the slower zone is shorter; bad inputs stop with an error; fast mode gives the same answer.
+
 ## 8. Plan
 
 1. Sean agrees this note (Q043, Q044, Q048: answered 13:03, D044).
@@ -135,6 +157,8 @@ Key: see `Documentation_VDClass_template.md`.
   - **Q043.** Which model does the first envelope use? A *Recommended*: kinematic bicycle (the transform shortcut is exact; envelope indexed only by speed and present steering). B: st2dof (more physical, but needs a table over lateral velocity and yaw rate too). **Answer:** "option A of using the kinematic bicycle model is a good start. That said, option B is a good one, and a typical assumption when doing that on the highway is that the lateral velocity and yaw rate are 0. So it would be good to do that particular case as well."
   - **Q044.** How should the solver take many trajectories at once? A *Recommended*: extend `fcn_VD_simulateRungeKutta` so `initialStates` may be n x K (K = 1 as today; output N x n x K); callers listed and tested first. B: a new sibling function. **Answer:** "I agree. And this extension should be documented as well in the README. So let's go with option A."
   - **Q048.** How are body width and length added? A *Recommended*: `Width`, `FrontOverhang`, `RearOverhang`. B: `Width` and `Length` only. **Answer:** use the existing fields (front and rear overhang from each axle to its bumper, overall width); "you can pass in these to the function itself and just guess some defaults." Claude found them as `Distances...` fields in the student-vehicle structure, with Prius values saved.
+
+- 2026-12-17 3:07 PM, Claude: section 7.6 (the no-maneuver zone, W049, card #7) added after Sean's DONE EDITING (D182, Q209 A), with its figure `Images/ManeuverEnvelopes_noManeuverZone.png`; nothing else changed.
 
 ## Sources
 

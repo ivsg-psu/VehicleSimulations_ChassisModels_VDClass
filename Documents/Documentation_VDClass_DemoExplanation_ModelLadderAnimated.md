@@ -1,14 +1,14 @@
 # Demo: the model ladder animated, five models on one winding road
 
-*`DemoScripts/script_demo_VD_modelLadderAnimated.m` (menu: "The model ladder animated"); it shows `fcn_VD_simulateModel` (one call for any model, here with one path-following driver for all), `fcn_VD_fillStandardReferencePath('windingRoad')` and `fcn_VD_plotVehicleStickFigure`. A demo explanation (D114). The design and its decisions are in `Documentation_VDClass_DemoModelLadderAnimated.md`.*
+*`DemoScripts/script_demo_VD_modelLadderAnimated.m` (menu: demo 2, "The model ladder animated"); it shows `fcn_VD_simulateModel` (one call for any model, here with one path-following driver and one speed plan for all), `fcn_VD_fillStandardReferencePath('ladderRoad')`, `fcn_VD_planSpeedFrictionLimited` and `fcn_VD_plotVehicleStickFigure`. A demo explanation (D114). The design and its decisions are in `Documentation_VDClass_DemoModelLadderAnimated.md`.*
 
-**Status:** DRAFT, 2026-12-17, Sean Brennan (drafted with Claude, W070, W095). Built unattended; the look waits for Sean (Q181: how many roads the view shows).
+**Status:** DRAFT 2, 2026-12-17, Sean Brennan (drafted with Claude, W070, W095, W128). Redone after Sean's two looks at the menu (D171 to D173; D178, MF19 to MF26).
 
 ## Review now
-- **(Claude to user)** Q181: at the 15 m view of D145, in the demo's wide plot box, the view holds one road and slivers of its neighbours; D147 expected up to three models in view. The view width and road spacing are the first two settings of the script.
+- **(Claude to user)** After MF19 to MF26: do the zone shading on panel 2, the comparison choices along the bottom of the drive, the zoom strip in the top-right corner, and the column of signs read as intended?
 
 ## How to run it
-First run `script_demo_VD` from the repo root, then choose the demo from its menu, or type:
+First run `script_demo_VD` from the repo root, then choose demo 2 from its menu, or type:
 ```matlab
 script_demo_VD_modelLadderAnimated
 ```
@@ -16,71 +16,84 @@ To open it at the drive itself:
 ```matlab
 demoStartPanel = 3; script_demo_VD_modelLadderAnimated
 ```
-The drive is one panel of about 115 steps (0.4 s of driving each). The blue ticks on the progress bar mark where each zone of the road begins, where the camera climbs to the next pair of models; a click near one lands on it. The buttons under the drive ("1&2" to "4&5") jump the camera to two neighboring models, also while paused; "auto" gives it back to the zones.
+The drive is one panel of about 115 steps (0.4 s of driving each). The blue ticks on the progress bar mark where each zone of the road begins, where the camera climbs to the next pair of models. On the drive panel:
+- **Camera on:** check boxes along the bottom of the plot, one per pair of neighboring models ("point mass vs kinematic bicycle" up to "st5dof vs dt7dof"), and "auto (follows the zones)". The ticked one is where the camera is; a choice works while paused too.
+- **Zoom:** the strip in the plot's top-right corner, where MATLAB's own axes toolbar would appear (that toolbar is hidden on the drive panel). Zoom out goes as far as showing all five roads at once; the scroll wheel works too, and the zoom is kept from frame to frame.
 
 ## Panel by panel
-*(Redone 2026-12-17 after Sean's menu review, D171; the numbers in the narration come from the run.)*
+*(The numbers in the narration come from the run.)*
 
 | Panel | What it shows | What to notice |
 |---|---|---|
 | 1 of 8 | The goal; every model at the start, zoomed out, with the legend of the drawing | Green arrows drive, red brake, purple push sideways; 1 m of arrow is 1000 N. |
-| 2 of 8 | The setup; the whole road and its five copies | One road, copied 10 m apart, one copy per model, simplest at the bottom; four zones. |
-| 3 of 8 | The drive | A sharp-curve sign where the danger bend begins, a slippery-road sign where the ice begins, beside the bottom and top roads in view. Dashed outlines ("would have slid here") mark where a model with no grip limit asked more than the road's grip. |
+| 2 of 8 | The setup; the whole road and its five copies, the Danger Bend shaded grey and the Icy Downslope shaded blue | One road, copied 10 m apart, one copy per model, simplest at the bottom; four zones, the two special ones visible before the drive starts. |
+| 3 of 8 | The drive | About 1 s of driving before the Danger Bend, a column of sharp-curve signs, from the right of the lowest road to the left of the highest, one in each gap between roads; before the Icy Downslope, slippery-road signs. Dashed outlines ("would have slid here") mark where a model with no grip limit asked more than the road's grip. |
 | 4 of 8 | Summary: lateral acceleration and steering against the station, the whole road | The dashed line is the grip the road has; dotted bars mark crashes. |
 | 5 of 8 | Focus 1, gentle bends | Nearly all the models agree. |
 | 6 of 8 | Focus 2, tighter bends | The models with more degrees of freedom show higher lateral acceleration, more overshoot, and more steering. |
-| 7 of 8 | Focus 3, the danger bend | Passable only by braking first; any crash here is named at its bar. |
-| 8 of 8 | Focus 4, the ice | No real vehicle can make it: st5dof and dt7dof slide off; the three models with no grip limit pass through, which is wrong. |
+| 7 of 8 | Focus 3, the Danger Bend | Passable only by braking first; any crash here is named at its bar. |
+| 8 of 8 | Focus 4, the Icy Downslope | No real vehicle can make it: st5dof and dt7dof slide off (about 852 m); the three models with no grip limit drive on beyond that station, ignoring the limits that turning on ice imposes, so they are clearly wrong. |
 
 ## The idea
-Every model gets the same road and the same driver; only the model changes, so any difference on screen comes from the model. The call, for one model, as a student would type it:
+Every model gets the same road, the same driver and the same speed plan; only the model changes, so any difference on screen comes from the model. The call, for one model, as a student would type it:
 ```matlab
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
-[roadPath, roadInfo] = fcn_VD_fillStandardReferencePath('windingRoad', FigNum=-1);
-driver = struct('Type', 'lookAheadP', 'ReferencePath', roadPath, 'Parameters', ...
-    struct('LookAheadDistance', 15, 'ProportionalGain', 10^(-1.25), 'MaxSteeringAngle', 30*pi/180));
-st2dofRun = fcn_VD_simulateModel("st2dof", [0 0; 40 0], vehicleParameters, 20, ...
+[roadPath, roadInfo] = fcn_VD_fillStandardReferencePath('ladderRoad', FigNum=-1);
+driver = struct('Type', 'lookAheadPCurvature', 'ReferencePath', roadPath, 'Parameters', ...
+    struct('LookAheadDistance', 15, 'MinLookAheadDistance', 4, 'ProportionalGain', 10^(-1.25), 'MaxSteeringAngle', 30*pi/180));
+st2dofRun = fcn_VD_simulateModel("st2dof", [0 0 0; 40 0 0], vehicleParameters, 20, ...
     SteeringController=driver, FigNum=-1);
 ```
 `st2dofRun.TireForces`, `.SlipAngles` and `.SteeringAngles` are what the stick figure draws.
 
+## The road: four zones
+`fcn_VD_fillStandardReferencePath('ladderRoad')` (D163, D167) gives one road of about 914 m in four zones, each with its lesson:
+1. **Gentle bends** (about 355 m): no tire near its grip, so every model drives them alike.
+2. **Tighter bends** (about 273 m): the tire models lag and need more steering.
+3. **The Danger Bend**: a 36 m radius bend that asks more than dry grip at 20 m/s; passable only by braking first. The speed plan (80% of dry grip, D168) does brake for it.
+4. **The Icy Downslope**: ice (friction 0.15) on a 12° downgrade into a 20 m curve. On that slope even a fully braked car speeds up, so no driver could make the curve: a test of realism, not of the driver.
+
 ## The last panel
-![The animated ladder's last panel: the road-wheel steering of the five models along the winding road; the tire models steer more than the kinematic ones for the same bends.](../Images/DemoExplanation_ModelLadderAnimated_lastPanel.png)
+![The animated ladder's last panel, Focus 4 on the Icy Downslope: lateral acceleration and steering against the station; st5dof and dt7dof crash at about 852 m while the three models with no grip limit drive on past the grip line](../Images/DemoExplanation_ModelLadderAnimated_lastPanel.png)
 
 ## Design questions and choices
 1. **Why one road copied, not five different roads?** Copies moved straight sideways have the same shape and length, so the models stay level with each other. Roads offset along the road's normal would be longer on the outside of every bend.
-2. **Why does the road's heading stay within 35°?** So copies 8 m apart never come closer than 6.5 m: a 12 ft road and a strip of trees always fit between them.
-3. **Why hold st5dof's and dt7dof's speed?** Cornering scrubs speed off real tires; without a speed controller the two upper models fell 25 m behind the others in 40 s, out of the 15 m view. With a stiff hold (0.25 s) they end about 6 m behind.
+2. **Why two roads in view, the camera climbing?** At a view about 15 m wide (D145) the cars and their arrows can be seen; two roads fit in it. At each new zone the camera climbs one road, so each zone shows the two models it is about. Zooming out shows all five at once, with smaller cars.
+3. **Why one speed plan for all?** A plan made for dry grip (D168, W116) is the same input for every model; st5dof and dt7dof reach it through a speed controller (wheel torque), the others take it as their speed.
 4. **Why does the point mass's body not turn?** A point mass has no heading of its own (W072, D148); it is drawn along its direction of travel.
 5. **Why draw angles 3 times larger?** At 20 m/s the slip angles are a degree or two: drawn true, the gap between a wheel and its direction of travel cannot be seen (D142).
+6. **Why the names Danger Bend and Icy Downslope everywhere?** One name per place, in the plots, the signs and the narration (MF20), so a reader never wonders whether two words mean one place.
 
 **Left out on purpose:**
-- **The ladder at the limit:** the bends ask at most about 7 m/s², below the tires' grip; past it the dynamic models would slide while the kinematic ones cannot.
-- **Braking:** the speed is held; braking and swerving are in the brake-and-swerve demo.
+- **ABS:** braking hard on a wet stretch, with and without ABS, is its own demo (card #43), once the ABS controller exists.
+- **Grade for the models without forces:** the point mass and the kinematic bicycle cannot feel the downgrade; only st5dof and dt7dof have a grade term (W115).
 
 ## Try this
-- Set `viewWidth = 30;` in the script's settings: more roads in view, smaller cars.
+- Set `roadsInView = 3;` in the script's settings: three roads in view, smaller cars.
+- Set `speedChoice = "constant";`: every model holds 20 m/s, and the Danger Bend catches the grip-limited ones too.
 - Set `roadSeed = 2;`: another road, with other bends.
 
 ## Where it is tested
-`script_test_fcn_VD_simulateModel` (TEST 20008: every model follows a lane change with one driver, speed held), `script_test_fcn_VD_fillStandardReferencePath` (TEST 20011: the road's shape), `script_test_fcn_VD_plotVehicleStickFigure`. The demo itself: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
+`script_test_fcn_VD_simulateModel` (TEST 20008: every model follows a lane change with one driver; TEST 20011: the icy slope), `script_test_fcn_VD_fillStandardReferencePath` (the road's shape and zones), `script_test_fcn_VD_plotVehicleStickFigure`. The demo itself: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m` (its check C3 expects a "Press the x" closing line, which this demo no longer has, MF26), and `scratch\claudeRun_MF19_ladderCheck.m` (the signs, the zoom-out showing all five, the comparison choices).
 
 ## Plan
 1. ~~The road and one driver for every model (W095).~~ 2026-12-17.
-2. ~~The demo (W070).~~ Draft 2026-12-17.
-3. Sean's look (Q181), then the GIF for the README (G1).
+2. ~~The demo (W070).~~ 2026-12-17.
+3. ~~Sean's menu reviews (D171, D178).~~ MF3 to MF6 and MF19 to MF26 done 2026-12-17.
+4. Sean's next look.
 
 ## Tests for the user
-(none: the look is judged in the overnight review sheet)
+(none: the look is judged in the menu)
 
 ## Open questions
 
 ### Question list
-- Q181 (2026-12-17): the view's size against the number of roads in view; see "Review now".
+(none open)
 
 ## Change log
 - 2026-12-17, Claude (W070, W095, unattended, D157): first write.
-- 2026-12-17, Claude (W128, D176): "How to run it" and "Panel by panel" redone for the 8 panels after Sean's menu review (MF3 to MF6). The rest of this file still describes the first version (8 m spacing, the winding road, speed held) and needs a pass of its own.
+- 2026-12-17, Claude (W128, D176): "How to run it" and "Panel by panel" redone for the 8 panels after Sean's menu review (MF3 to MF6).
+- 2026-12-17, Claude (W128, D178): the whole file redone for the current demo (the ladder road, two roads in view, the speed plan) and MF19 to MF26. Q181 (the view's size against the number of roads in view) closed: the setting `roadsInView = 2` came from Sean's 3:36 AM look, and zoom out now reaches all five roads (Claude's reading of the record; Sean may reopen it).
 
 ## Sources
-- `DemoScripts/script_demo_VD_modelLadderAnimated.m` and the preview run `scratch\claudeRun_W095_ladderPreview.m` (2026-12-17).
+- `DemoScripts/script_demo_VD_modelLadderAnimated.m`; the hidden runs `scratch\claudeRun_W109_panelCheck.m` and `scratch\claudeRun_MF19_ladderCheck.m` (2026-12-17).

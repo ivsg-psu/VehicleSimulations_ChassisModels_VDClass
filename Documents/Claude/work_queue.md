@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q202 · S001 · W130 · D177 · T001 · B015 · L030 · R001**
+**ID ledger: next Q220 · S001 · W131 · D187 · T004 · B015 · L030 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -35,7 +35,7 @@
 - **How:** in the demos and the menu (our copy of Templates' menu: any change there is also reported to Templates, W112).
 - **Then:** Sean runs the menu again.
 - **Next by:** Sean
-- **Next:** done 2026-12-17 12:52 (D176 batch), each checked hidden: MF1 the menu as wide as its longest row (at most the screen; test 20010); MF2 every demo re-timed at speed 1 (`scratch\W128_demoTimes.txt`; demo 8's "about 2 min" is an estimate: its live play cannot be timed hidden); MF7/MF11 a "starting" window with a moving bar from the click until the demo's figure opens, for every demo (in the menu; `fcn_VD_demoPanels` and demo 8 close it); MF16 demo 16's 168 runs stored in `Data/demoData_workZoneGravel.mat` (3.0 MB), loaded when the settings match, so it plays in about 1 min 45 s (was about 5 min); MF12 demo 8 draws in figures 8001-8003, never the menu's (checked with a stand-in menu in figure 1); MF13 its toy car's wheels drawn 4x (`fcn_VD_plotDriveOnMap` option SteeringDrawGain, test 20003); demo 2: MF3 panels 1 and 2 swapped, MF4 comparison buttons "1&2" to "4&5" and "auto", MF5 warning signs at the danger bend and the ice, MF6 lateral acceleration against station and four focus panels (8 panels now; panel check PASS). Unattended choices for Sean's look: MF4 neighboring pairs only (the view holds two roads); MF5 the signs beside the bottom and top roads IN VIEW, so they show while driving; the pair buttons do not refresh the narration's "In view" line until the next frame. MF18: demo 18 kept (a working demo, not a placeholder). The menu and navigator changes go to Templates with W112. Then: Sean runs the menu.
+- **Next:** done 2026-12-17 12:52 (D176 batch), each checked hidden: MF1 the menu as wide as its longest row (at most the screen; test 20010); MF2 every demo re-timed at speed 1 (`scratch\W128_demoTimes.txt`; demo 8's "about 2 min" is an estimate: its live play cannot be timed hidden); MF7/MF11 a "starting" window with a moving bar from the click until the demo's figure opens, for every demo (in the menu; `fcn_VD_demoPanels` and demo 8 close it); MF16 demo 16's 168 runs stored in `Data/demoData_workZoneGravel.mat` (3.0 MB), loaded when the settings match, so it plays in about 1 min 45 s (was about 5 min); MF12 demo 8 draws in figures 8001-8003, never the menu's (checked with a stand-in menu in figure 1); MF13 its toy car's wheels drawn 4x (`fcn_VD_plotDriveOnMap` option SteeringDrawGain, test 20003); demo 2: MF3 panels 1 and 2 swapped, MF4 comparison buttons "1&2" to "4&5" and "auto", MF5 warning signs at the danger bend and the ice, MF6 lateral acceleration against station and four focus panels (8 panels now; panel check PASS). Unattended choices for Sean's look: MF4 neighboring pairs only (the view holds two roads); MF5 the signs beside the bottom and top roads IN VIEW, so they show while driving; the pair buttons do not refresh the narration's "In view" line until the next frame. MF18: demo 18 kept (a working demo, not a placeholder). The menu and navigator changes go to Templates with W112. Then: Sean runs the menu. 2026-12-17 2:07 PM (D178): T001 passes (MF1, MF2); the wait bar helped (MF7). T002 gave MF19 to MF26 for demo 2 (patches on panel 2's road plot; one wording "Danger Bend"/"Icy Downslope"; all five cars visible at widest zoom; pair buttons inside the drive panel with meaning text and a checkmark; zoom strip above the figure's zoom corner; signs 2x, a wall on both sides, 1 s of travel ahead of each patch; panel 8's new line and no "Press the x button" line): Claude's to fix in this batch. 2:12 PM (D179): T003 passes for MF7, MF11, MF12, MF13, MF16; MF27 demo 6 loads stored runs (as demo 16), Claude's in this batch; demo 17's empty first plot added to W125 (Someday).
 - **Sean's part:** Light: run the menu after (about 15 min).
 - **Duration:** Claude about 3-4 h
 - **Can start:** now
@@ -249,7 +249,7 @@
 - **How:** plan in `Documentation_VDClass_DemoExplanation_TireCurves.md`; grow `script_demo_VD_tires.m` onto the template.
 - **Then:** the load stages (W086) follow it (D118).
 - **Next by:** Sean
-- **Next:** after the THINK round (W092), Claude builds it; Sean judges.
+- **Next:** after the THINK round (W092), Claude builds it; Sean judges. Sean, 2026-12-17 (D186, Q218 A): it waits for the tire work; nothing built before.
 - **Sean's part:** Light: judge the look (about 10 min).
 - **Duration:** Claude 1–2 h, Sean 10 min
 - **Can start:** after W092
@@ -524,11 +524,12 @@
 - **How:** Sean writes it; each repo takes it in its own session.
 - **Then:** VDClass takes the wording.
 - **Next by:** Sean
-- **Next:** Sean rewords C2.
-- **Sean's part:** Light: 15 min.
-- **Duration:** Sean 15 min
-- **Can start:** now
-- **As of:** 2026-12-15 01:58
+- **Next:** done in VDClass 2026-12-17 (D182, Q210 A); Waiting on VDCore: REQ_VDClass_W034 (Sean, Q211: VDClass and VDCore only, not 2026Fall). Closes on VDCore's Done receipt.
+- **Sean's part:** none left.
+- **Duration:** done here
+- **Can start:** done
+- **Waits on:** VDCore's receipt for REQ_VDClass_W034
+- **As of:** 2026-12-17 15:04
 - **ID:** W034
 
 ### #32 The tire-model homework is built
@@ -724,7 +725,7 @@
 - **How:** first move the ladder's road-scene drawing (roads, zone tints, shading, snow, trees) out of the demo into one plotting function in `Functions/VD_plot` with its test, so both demos call it; a wet zone is one more surface tint; the ABS controller (planned) on the wheel torques.
 - **Then:** Sean judges the demo.
 - **Next by:** Sean
-- **Next:** the ladder's look settled (W070), then the ABS controller (not yet a card: Sean's "planning to add soon").
+- **Next:** the ladder's look settled (W070), then the ABS controller (not yet a card: Sean's "planning to add soon"). Sean, 2026-12-17 (D186, Q218 A): it waits for the ABS work, the shared scene function included.
 - **Sean's part:** Light: judge the look (about 10 min).
 - **Duration:** Claude about 1 h for the shared scene function, 2–3 h for the demo once ABS exists
 - **Can start:** after W070's look and the ABS controller
@@ -757,11 +758,11 @@
 - **How:** a uifigure form built from the parameter structure's fields; hidden in test mode (`'Visible','off'`, matlab-from-claude §5); a test that the form reads and writes every field.
 - **Then:** Sean tries it.
 - **Next by:** Claude
-- **Next:** a sketch of the window's layout for Sean, before building.
-- **Sean's part:** Light: judge the sketch, then the window (about 15 min).
-- **Duration:** Claude about 3 h
-- **Can start:** now
-- **As of:** 2026-12-17 11:28
+- **Next:** layout agreed 2026-12-17 4:10 PM (D185: PW1 table per step, PW8 steps by parameter group, PW4 drawing; Q217: a drawing per step, a Check-and-save step, clickable steps). Claude builds it: new GUI code, so in a session of its own (D176).
+- **Sean's part:** Light: try the window (about 15 min).
+- **Duration:** Claude about 4 h (E: a drawing per step adds to the first 3 h)
+- **Can start:** next session
+- **As of:** 2026-12-17 16:10
 - **ID:** W127
 
 ### #46 The public st5dof and dt7dof solvers can take inputs at each Runge-Kutta stage, as Simulink does
@@ -780,13 +781,28 @@
 - **As of:** 2026-12-17 12:52
 - **ID:** W129
 
+### #47 The code's path errors follow README C2's new signs
+*Sean rewrote C2 on 2026-12-17 (D182); its heading error and its lateral-error example have the opposite sign to the code's. Sean, Q214 B (D184): the code follows the new C2.*
+- **Status:** Now
+- **Goal:** G2
+- **What:** heading error = path heading at the projected point minus vehicle heading (now vehicle minus path in `fcn_VD_controllerDriverPath`, `fcn_VD_controllerDriverPathLookAhead`); lateral error e = r - y, positive when the vehicle is right of the path (now positive left in `fcn_VD_pathTrackingError`); C2's "lateral offset positive left" (`fcn_VD_pathLateralOffset`) stays as it is.
+- **Why:** README C2 is the repo's rule, shared with VDCore (REQ_VDClass_W034); code and rule must agree.
+- **How:** list every caller of the four functions and every place that uses their sign (controller gains, closed-loop solvers' stored errors, plots, demos, tests); flip the signs and the gains together, so every closed-loop path is unchanged (a test compares paths before and after to round-off).
+- **Then:** VDCore hears of it with the C2 receipt.
+- **Next by:** Claude
+- **Next:** the caller list, in a session of its own (new code, D176).
+- **Sean's part:** Unattended: none until the result.
+- **Duration:** Claude about 2-3 h (E)
+- **Can start:** next session
+- **As of:** 2026-12-17 15:19
+- **ID:** W130
+
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
 - Q176 (2026-12-15 3:20 AM): the kit's start-up text for VDClass is cut after 12 of 41 cards, which the session-handoff skill says must never happen; moving sections below "Item notes" cannot fix it, since the cards alone are too long. A: Claude sends a request to the kit (_Kit mailbox) to show fewer fields per card, or only Now cards; B: Claude moves the lowest cards (about #13 to #41) to "Parked / Someday" until it fits; C: accept the cut.
 - Goals G1, G2 and G6 still carry "(draft)", and G5 and G6 have no done-when (D154): to settle at the next session.
 - The THINK round on the load-sensitive tire (Q136 C) is W092, now medium to low (D139).
-- Q089 (2026-12-08, W059): the old `script_demo_VD_steeringControllers.m` and `Data/steeringControllerTuning_st2dof.mat`, off the menu? A: move to `Archive/` (git mv); B: keep as is; C: remove (git rm in a commit Sean reviews).
 - Q023, Q024 (tire stiffness vs load; where tire parameters live): `Documents/Documentation_VDClass_TireModels.md`, "Open questions". Q025 (friction layer in the road structure): `Documents/Documentation_VDClass_RoadSurface.md`. Not urgent.
 - Action for Sean (D002 ← Q003 A): add `C:\Users\snb10\Desktop\Claude\Project_VDCore\scratch\VDClass_baseline\` (read only, for W001) to `CLAUDE.local.md` "Approved folders". Claude does not read it until the line is there.
 ### Looks and reviews
@@ -795,7 +811,6 @@
 - DONE EDITING for the design files Claude must update: DemoBrakeAndSwerve, DemoLowFrictionPatch, DemoFlow, and old names in TireModels, RoadSurface, ThinkReversedFlow, ManeuverEnvelopes.
 - B005 needs Sean: which Prius value is right.
 ### Tests to run
-- 
 
 ## Item notes
 *Longer records by ID. The start-up text stops here.*
@@ -949,7 +964,7 @@
 - W122 (Sean, 2026-12-17 11:28 AM, D173, someday): demo 12, panel 4 as 3D animations of vehicles making an offset maneuver with an open-loop steering input, from the AnimateCar3D repo (in development); "hold our edits on this particular demo item until that repo is ready".
 - W123 (Sean, 2026-12-17 11:28 AM, D173, someday): demo 13 (assessment) redone from panel 3: lateral error and arrival time as complementary goals; arrival time against time (an ideal 45-degree line, its error a lower and upper bound, in green); a time-space plot (arrival-time error x, lateral error y, time z): a green square tube moving up, the measurement a blue string that should stay inside it (and leaves it, as in panel 6). "a lot of iteration": not to hold up the release.
 - W124 (Sean, 2026-12-17 11:28 AM, D173, someday): demo 15 (low-friction patches) polished once the library has a model with dynamic weight transfer from suspension travel, which would change its results.
-- W125 (Sean, 2026-12-17 11:28 AM, D173, someday): demo 17 (maneuver envelopes) opens with a splash page: a clear diagram of the vehicle situation and of what "point of no return" means, before any results plot.
+- W125 (Sean, 2026-12-17 11:28 AM, D173, someday): demo 17 (maneuver envelopes) opens with a splash page: a clear diagram of the vehicle situation and of what "point of no return" means, before any results plot. Sean, 2:12 PM (D179): "17 was a bit slow but tolerable. And empty plot at the start, though, really does not give a cognitive improvement. We need to work on this later (someday item)."
 - W120 (Sean, 2026-12-17 11:06 AM, D171 MF10, someday): "a helper function that utilizes the stick figure diagrams of the vehicle to overlay the physical meaning of the look ahead point. We've done this already for a few of the animations, but having an explicit helper function that overlays on top of the stick figure plots of each of the vehicles, that would be very helpful." Where it is done now: `fcn_INTERNAL_drawAim` in `script_demo_VD_workZoneGravel`, the look-ahead lines in `fcn_INTERNAL_drawCar` of `script_demo_VD_trackOneSetting`.
 - W119 (Sean, 2026-12-17 6:20 AM, on Q193, D168, someday): "It would be good, later, to allow side-by-side comparisons (this one, essentially) that are the SAME model, but DIFFERENT drivers." A demo in the ladder's style: one model on several roads, each with its own driver (lookAheadP, lookAheadPCurvature, PID, state feedback), the mirror image of the model ladder. The driver is already one setting (W118).
 - W046 (Sean 2026-12-05 09:29, someday): "a formal method for tuning the controller gains. In that note, please mention that an easy way to do this would be to analyze the eigenvalues of the closed loop system and use pole placement. Another option is to use LQR methods." Why: the `stateFeedback` gains in `script_demo_VD_brakeAndSwerve.m` step 4 and the dt7dof/st5dof tests 20006–20007 (L 5 m, Kp 0.05, Kh 0.5) were set by hand (Claude 2026-12-05 09:26). Ways: (a) pole placement: linearize the st2dof bicycle model plus the look-ahead error at a speed, close the loop, place the eigenvalues; (b) LQR: choose state and steering weights, get the gains from the Riccati equation. Either way the gains depend on speed (a gain schedule). Related: W028 (tune on simple models, evaluate on fuller ones), `fcn_VD_tuneSteeringController` (today's grid search).
