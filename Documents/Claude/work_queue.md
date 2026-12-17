@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q183 · S001 · W110 · D162 · T001 · B015 · L026 · R001**
+**ID ledger: next Q183 · S001 · W113 · D162 · T001 · B015 · L026 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -27,19 +27,20 @@
 *Ranks keep the old list's order (High, Medium, Medium to low, Low), for Sean to re-rank. Someday items stay in "Parked / Someday" below. The old text of every item is under "Item notes". Branch: `claude/2026-12-12-release-notes`.*
 
 ### #1 Every menu demo plays as panels (play, pause, step, jump) from one figure menu, in Templates' v1.6 form
-*Templates released v1.6 (Templates_2026_12_16): demos play as panels through a navigator and are chosen from a figure menu. Sean's order for the night of 2026-12-17 (D157): convert all of VDClass's demos to it, then the other cards.*
-- **Status:** Now
+*Built 2026-12-17 (commits 9d6e818 to b26a02b): the figure menu and the navigator copied from Templates v1.6; 15 of the menu's 16 demos as panels, each with its explanation file and last-panel picture, each passing Claude's hidden panel check run alone (L025); the menu driven end to end. Left as they were: osmRouteDrive (its conversion is W110), vehicleParameters (an interactive Command Window menu). Left: Sean's look; the menu list's own test (running at 2:55 AM).*
+- **Status:** Waiting
 - **Goal:** G1
-- **What:** copy `fcn_Templates_demoPanels`, `fcn_Templates_demoMenu`, `fcn_Templates_demoIcon` and their tests into `Functions/` as `fcn_VD_...`; replace the DebugTools menu at the end of `script_demo_VD.m` with the figure menu; rewrite each menu demo in `DemoScripts/` as goal, setup, steps, summary panels; story lines wrapped (D158); one `Documentation_VDClass_DemoExplanation_<topic>.md` per demo, updated or new.
+- **What:** every menu demo in `DemoScripts/` played as goal, setup, steps, summary panels through `fcn_VD_demoPanels`, chosen from the figure menu `fcn_VD_demoMenu`; story lines wrapped (D158); one explanation file per demo.
 - **Why:** the reader can pause, step back and jump to any panel, and every IVSG repo's demos look and work the same (Templates, Documentation_Templates_DemoScripts.md).
-- **How:** one demo end to end first (menu, navigator, the demo, its hidden test), then the rest one by one; Claude's hidden check plays every demo through every panel, as Templates' `claudeRun_testPanelDemosTemplates` does.
-- **Then:** Sean judges the look from the morning review file; the ladder work (W095) builds its demo in this form.
-- **Next by:** Claude
-- **Next:** read the copied navigator and menu, then convert the menu and the first demo.
-- **Sean's part:** Light: judge the review file (about 20 min); choices made on defaults overnight are listed there (D159).
-- **Duration:** Claude about 6–8 h (estimate: 18 demos), Sean 20 min
+- **How:** done; the look choices made on defaults (D159) are in the review sheet.
+- **Then:** Sean's changes, if any; the navigator's limits go to Templates (W112).
+- **Next by:** Sean
+- **Next:** Sean reads `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W109_overnight_review_2026-12-17.md` and runs a few demos from the menu.
+- **Sean's part:** Light: judge the review sheet and a few demos (about 20 min).
+- **Duration:** Claude done (about 1.5 h, with four forks); Sean 20 min
 - **Can start:** now
-- **As of:** 2026-12-17 01:25
+- **Waits on:** Sean's look
+- **As of:** 2026-12-17 02:55
 - **ID:** W109
 
 ### #2 The animated ladder's maneuver and climbing camera are drawn with the stick figures
@@ -76,19 +77,20 @@
 - **ID:** W070
 
 ### #5 The five models are documented side by side
-*Follows the animated ladder (W070), whose pictures it uses (D140).*
-- **Status:** Now
+*Drafted 2026-12-17 (unattended): `Documents/Documentation_VDClass_ModelLadder.md`, with the stick-figure sheet and the animated ladder's numbers.*
+- **Status:** Waiting
 - **Goal:** G1
 - **What:** `Documents/Documentation_VDClass_ModelLadder.md`: per model, its states, inputs, parameters and where each comes from, its assumptions, what it adds over the one below, and the mismatches a student can trip on.
 - **Why:** the models have never been documented side by side, and a student comparing them needs one place (Sean, 2026-12-08).
-- **How:** from the code, the stick figures and W070's pictures.
-- **Then:** Sean reads it.
+- **How:** done, from the code, the stick figures and W070's run.
+- **Then:** Sean reads it; his changes.
 - **Next by:** Sean
-- **Next:** after W070, Claude writes the doc; Sean reads it.
+- **Next:** Sean reads the draft (its "Review now" asks one thing: what students trip on that is missing).
 - **Sean's part:** Light: read the doc (about 20 min).
-- **Duration:** Claude about 2 h, Sean 20 min
-- **Can start:** after W070
-- **As of:** 2026-12-15 01:58
+- **Duration:** Claude done (about 30 min); Sean 20 min
+- **Can start:** now
+- **Waits on:** Sean's reading
+- **As of:** 2026-12-17 02:57
 - **ID:** W075
 
 ### #6 The demos' story lines fit their figures, legends leave the data clear, and demos use the stick figures
@@ -681,6 +683,54 @@
 - **Waits on:** Sean saying the mailbox system is ready
 - **As of:** 2026-12-15 01:58
 - **ID:** W060
+
+### #42 The map-to-drive demo plays as panels without running out of memory
+*The last menu demo not in panel form. Fork D's attempt (2026-12-17) read the drive's map GIFs into memory and its check passed 12 GB (L025); it is kept in `scratch\W109\_forkD\`, and the committed script is unchanged (D161).*
+- **Status:** Now
+- **Goal:** G1
+- **What:** `script_demo_VD_osmRouteDrive` in the v1.6 panel form.
+- **Why:** every menu demo should play, pause, step and jump the same way (W109).
+- **How:** first let `fcn_VD_plotDriveOnMap` draw one moment into axes it is given (a PlotRoad-bound function, D131: check with Sean where that change belongs), so the drive is drawn live in the panel with few map tiles, not from GIF frames; check memory at each step.
+- **Then:** Sean judges the drive panel.
+- **Next by:** Sean
+- **Next:** Sean says whether the one-moment drawing goes into `fcn_VD_plotDriveOnMap` here or waits for its move to PlotRoad (W097).
+- **Sean's part:** Light: one answer, then a look (about 10 min).
+- **Duration:** Claude about 2 h; Sean 10 min
+- **Can start:** on Sean's answer
+- **As of:** 2026-12-17 02:55
+- **ID:** W110
+
+### #43 `fcn_VD_demoFigure` is retired, now that no demo calls it
+*The navigator owns each demo's figure since 2026-12-17 (W109); only its own test calls it.*
+- **Status:** Now
+- **Goal:** G4
+- **What:** move `Functions/Demos/fcn_VD_demoFigure.m` and its test out of the path (to `Archive/`, git mv), or remove them (git rm in a commit Sean reviews).
+- **Why:** a function no one calls still costs a test run and a reader's time.
+- **How:** check once more that nothing calls it (osmRouteDrive's old form opens its windows another way); then Sean's choice.
+- **Then:** done.
+- **Next by:** Sean
+- **Next:** Sean picks archive or remove.
+- **Sean's part:** Light: one answer.
+- **Duration:** Claude 10 min
+- **Can start:** now
+- **As of:** 2026-12-17 02:55
+- **ID:** W111
+
+### #44 Templates hears the navigator's limits found while converting VDClass's demos
+*Five limits met by the forks on 2026-12-17, each worked around inside the demos; the fix belongs in Templates' `fcn_Templates_demoPanels`.*
+- **Status:** Now
+- **Goal:** G5
+- **What:** a change request to Templates: (1) the axes' look (limits, scaling, ticks, color, labels) carries from one step to the next; (2) the axes' title is blanked after each draw; (3) the legend band holds only about 3 rows, a 4th overlaps the x label; (4) a click near a mark lands on the mark, so a test's click cannot reach a still panel just before an animation (Claude's check takes the marks off); (5) one batch MATLAB holds about 4 GB, so a demo check must run alone (L025).
+- **Why:** every repo that copies the navigator meets the same limits.
+- **How:** skill change-requests: `REQ_VDClass_W112.md` in Templates' mailbox.
+- **Then:** Templates answers with a receipt; VDClass copies the fixed navigator.
+- **Next by:** Sean
+- **Next:** Sean says go to send it (it goes to another repo's mailbox).
+- **Sean's part:** Light: one word.
+- **Duration:** Claude 20 min
+- **Can start:** on Sean's go
+- **As of:** 2026-12-17 02:55
+- **ID:** W112
 
 ## Waiting on the user
 *Only what is still undecided or untested.*
