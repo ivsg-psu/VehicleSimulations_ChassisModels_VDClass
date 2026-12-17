@@ -48,6 +48,8 @@
 %   % rule, a crashed model stopping where it left the shoulder (D166);
 %   % crash bars in the summary; an optional animation strip with zoom
 %   % buttons, a mockup for Templates (W112)
+% - The icy 12 deg downgrade drawn (D167); the driver is one setting,
+%   % driverChoice, defaulting to lookAheadPCurvature (W118, D168)
 
 % TO-DO:
 %
@@ -66,6 +68,8 @@ viewWidth = 15;              % m, the narrowest the view may be (D145)
 roadSpacing = 10;            % m, from one model's road to the next (a 12 ft lane, 4 ft shoulders, then trees)
 shoulderWidth = 4*0.3048;    % m, the paved shoulder on each side of the lane (D166: 4 ft)
 roadSeed = 1;                % the winding road's seed (fcn_VD_fillStandardReferencePath)
+driverChoice = "lookAheadPCurvature";   % the one driver every model gets (D149, D168): "lookAheadPCurvature" shortens
+                             % its look-ahead in tight bends; "lookAheadP" keeps it at 0.75 s (it cuts the iced curve)
 frameStep = 0.4;             % s of driving per frame (0.1 drew too many frames to play quickly, Sean 5:27 AM; 0.3 "maybe a bit slow", Sean 5:48 AM; one frame takes about 0.1 s to draw)
 angleDrawGain = 3;           % wheel and slip angles are drawn this many times larger
 secondsPerStep = 3;          % how long each still panel shows while playing
@@ -119,8 +123,18 @@ vehicleParameters = loadedVehicle.vehicleParameters;
 speed = roadInfo.U;
 % One driver for every model (D149): looks 0.75 s ahead, steers toward
 % the road (the same setting as Workflow 3a)
-driver = struct('Type', 'lookAheadP', 'ReferencePath', roadPath, 'Parameters', ...
-	struct('LookAheadDistance', 0.75*speed, 'ProportionalGain', 10^(-1.25), 'MaxSteeringAngle', 30*pi/180));
+driverParameters = struct('LookAheadDistance', 0.75*speed, 'ProportionalGain', 10^(-1.25), 'MaxSteeringAngle', 30*pi/180);
+switch driverChoice
+	case "lookAheadP"
+		driverText = sprintf('looks %.0f m ahead', driverParameters.LookAheadDistance);
+	case "lookAheadPCurvature"
+		% The look-ahead shortens where the road curves, never below 4 m
+		driverParameters.MinLookAheadDistance = 4;
+		driverText = sprintf('looks %.0f m ahead, less in tight bends', driverParameters.LookAheadDistance);
+	otherwise
+		error('driverChoice must be "lookAheadP" or "lookAheadPCurvature".');
+end
+driver = struct('Type', char(driverChoice), 'ReferencePath', roadPath, 'Parameters', driverParameters);
 % The drive stops where the driver's look-ahead would pass the road's end
 endTime = floor((roadInfo.PathLength - driver.Parameters.LookAheadDistance)/speed);
 modelNames = modelsShown;
@@ -222,8 +236,7 @@ animationPanel = fcn_INTERNAL_makePanel({sprintf(['The drive: %.0f s at %g m/s. 
 	numFrames, frameStep, drawStage(3));
 animationPanel.Marks = markFrames;
 setupLines = {sprintf(['Setup: one road (%s), copied %g m apart, one copy per model (%s); the same driver ' ...
-	'(looks %.0f m ahead) steers each.'], roadInfo.Name, roadSpacing, strjoin(sceneData.Labels, ', '), ...
-	driver.Parameters.LookAheadDistance)};
+	'(%s: %s) steers each.'], roadInfo.Name, roadSpacing, strjoin(sceneData.Labels, ', '), driverChoice, driverText)};
 if any(ismember(modelNames, ["st5dof" "dt7dof"]))
 	setupLines{1} = [setupLines{1} sprintf(' st5dof and dt7dof hold %g m/s with a speed controller.', speed)];
 end
@@ -246,9 +259,12 @@ for ith_model = 1:numel(modelNames)
 	end
 end
 crashText = strjoin(endTexts, '; ');
+if any(isfinite(crashRows))
+	crashText = crashText + " (dotted bars)";
+end
 if all(ismember(modelNames, ["kinematicPointMass" "kinematicBicycle"]))
 	noticeText = ['Notice: one model said two ways, so one path. Neither knows grip: both take the shaded stretches ' ...
-		'at full speed, past what the road holds; a crash here is the driver cutting the bend, not tires sliding.'];
+		'at full speed, where a real car would slide; any crash of theirs is the driver, not the tires.'];
 else
 	noticeText = ['Notice: the kinematic wheels roll where they point; every tire model must slip to push, so it ' ...
 		'needs more steering for the same bend.'];
@@ -259,7 +275,7 @@ panels = [ ...
 	1, secondsPerStep, drawStage(1)); ...
 	fcn_INTERNAL_makePanel(setupLines, 1, secondsPerStep, drawStage(2)); ...
 	animationPanel; ...
-	fcn_INTERNAL_makePanel({sprintf('Summary: %s (dotted bars). Peak steering: %s; at most %.2f m apart.', ...
+	fcn_INTERNAL_makePanel({sprintf('Summary: %s. Peak steering: %s; at most %.2f m apart.', ...
 	crashText, steeringText, largestGap); ...
 	noticeText; ...
 	['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...

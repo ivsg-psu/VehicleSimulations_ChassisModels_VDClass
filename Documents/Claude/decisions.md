@@ -878,3 +878,9 @@ Sean, 6:01 AM, on the 2-D models not knowing grade: "it doesn't matter because w
 Sean, 6:03 AM, correcting Claude's option text ("steeper than real design limits"): "16 is the % grade of the federal limit, but that's for highways. For non-highways, it could be very large numbers, and even 20 degrees has been measured." So 12 degrees is a real (non-highway) grade, not a made-up one.
 Sean, 6:04 AM: "the value of friction that we have for ice is a bit high. Wet ice that Sean measured earlier this year on an open highway got down to about 0.05." Then, 6:05 AM: "We can leave everything as it is, no need to recalculate. The 0.1 value is pretty extreme already." So the ice stays at mu 0.15 (D163); Claude read "0.1" as the current value.
 Affects: W070, W095, W115.
+
+## D168 · 2026-12-17 6:20 AM ET · Sean Brennan  (how models behave past their limit; closes Q186 ← Q191, Q192, Q193)
+Q191 A: one friction-limited speed plan (dry grip) for every model, so the models differ, not their inputs; the point mass, kinematic bicycle and st2dof take a speed over time U(t) (W116).
+Q192 A: where a grip-free model (point mass, kinematic bicycle, linear st2dof) first asks more than the road's grip (U^2 k > mu g), a hollow ghost mark in its color, "would have slid here", stays on the road; the model drives on (W117).
+Q193, Sean: "Can we program the sim with driver choice as a variable, and default to B? It would be good, later, to allow side-by-side comparisons (this one, essentially) that are the SAME model, but DIFFERENT drivers. Make sense?" So the driver is a setting of the simulation, defaulting to B: a look-ahead that shortens in tight bends (today's is already 0.75 s x speed), so the kinematic models follow the iced curve and only grip-limited models fail there; later, a demo of one model with several drivers side by side (W118).
+Affects: W070, W095, W113, W116, W117, W118; D149 (one driver for all stays within one ladder run).

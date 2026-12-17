@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q191 · S001 · W116 · D168 · T001 · B015 · L027 · R001**
+**ID ledger: next Q194 · S001 · W119 · D169 · T001 · B015 · L027 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -783,10 +783,53 @@
 - **As of:** 2026-12-17 05:19
 - **ID:** W114
 
+### #45 Every model on the ladder drives one speed plan
+*D168, Q191 A: the danger bend is passable only by braking first, and every model brakes alike.*
+- **Status:** Next
+- **Goal:** G1
+- **What:** one friction-limited speed plan (dry grip) along the ladder road for all models; the point mass, kinematic bicycle and st2dof take a speed over time U(t) in `fcn_VD_simulateModel`; st5dof and dt7dof follow it with their speed controller.
+- **Why:** so the models differ, not their inputs.
+- **How:** `fcn_VD_planSpeedFrictionLimited` (exists) for the plan; a test per model that a given U(t) is driven.
+- **Next by:** Claude
+- **Next:** after W118 (the driver setting), since both change `fcn_VD_simulateModel`'s options.
+- **Sean's part:** None until the demo.
+- **Duration:** Claude about 2 h
+- **Can start:** now
+- **As of:** 2026-12-17 06:20
+- **ID:** W116
+
+### #46 Grip-free models show where a real car would have slid
+*D168, Q192 A.*
+- **Status:** Next
+- **Goal:** G1
+- **What:** in the ladder demo, the first moment a grip-free model (point mass, kinematic bicycle, linear st2dof) asks more than the road's grip (U^2 k > mu g), a hollow marker in its color, "would have slid here", stays on the road; the model drives on.
+- **Why:** the physics is shown without the demo judging for the model.
+- **Next by:** Claude
+- **Next:** after W118, so the kinematic models reach the ice.
+- **Sean's part:** Light: judge the look.
+- **Duration:** Claude 30 min
+- **Can start:** now
+- **As of:** 2026-12-17 06:20
+- **ID:** W117
+
+### #47 The driver is a setting of the simulation
+*D168, Sean on Q193: "Can we program the sim with driver choice as a variable, and default to B? It would be good, later, to allow side-by-side comparisons (this one, essentially) that are the SAME model, but DIFFERENT drivers."*
+- **Goal:** G1, G6
+- **What:** the ladder demo's driver chosen by one setting; the default (B) a look-ahead that shortens in tight bends (from the curvature ahead), so the kinematic models follow the iced curve and only grip-limited models fail there; the old fixed 0.75 s look-ahead kept as a choice. Later: a demo of one model with several drivers side by side, the ladder's mirror image.
+- **Why:** the road's meaning must not hang on one driver (D167); and model against driver is a comparison the library should make easy.
+- **How:** the driver's options in `fcn_VD_simulateModel`'s SteeringController; first find every caller of the look-ahead driver; a test that the kinematic bicycle stays on the 20 m curve with the default driver.
+- **Status:** Waiting (2026-12-17 06:31): built: controller type `lookAheadPCurvature` in `fcn_VD_controllerDriverPath` (TEST 20013: 9.11 m look-ahead on a 20 m bend, 9.13 by hand) and `driverChoice` in the ladder demo, default lookAheadPCurvature. On the ladder road the kinematic bicycle's largest CG offset on the iced curve fell from 2.36 m to 0.43 m; neither kinematic model crashes. Known limit: steering jitter 0.08 deg rms, 0.84 deg at most (0.04 and 0.31 before), probably the curvature estimate stepping between path segments. Left for later: the demo of one model with several drivers side by side.
+- **Next by:** Sean
+- **Next:** Sean runs demo 2 and judges it.
+- **Sean's part:** Light: judge the ladder.
+- **Duration:** Claude about 1.5 h (done); the side-by-side drivers demo later
+- **Can start:** now
+- **As of:** 2026-12-17 06:31
+- **ID:** W118
+
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- Q186 (2026-12-17 5:13 AM, Sean chose "discuss first"): on the ladder road, how each model behaves past its limit. Claude's reading: st5dof and dt7dof follow a dry-road speed plan, brake and make the danger bend, then slide off on the ice; point mass, kinematic bicycle and st2dof (linear) hold one speed, cannot brake, and never leave the road (no friction limit). Open: whether the simple models are drawn as "failed" where the demand passes the grip (the demo would judge it for them), and what the nonlinear st2dof (W113) will show.
 - Q176 (2026-12-15 3:20 AM): the kit's start-up text for VDClass is cut after 12 of 41 cards, which the session-handoff skill says must never happen; moving sections below "Item notes" cannot fix it, since the cards alone are too long. A: Claude sends a request to the kit (_Kit mailbox) to show fewer fields per card, or only Now cards; B: Claude moves the lowest cards (about #13 to #41) to "Parked / Someday" until it fits; C: accept the cut.
 - Goals G1, G2 and G6 still carry "(draft)", and G5 and G6 have no done-when (D154): to settle at the next session.
 - The THINK round on the load-sensitive tire (Q136 C) is W092, now medium to low (D139).
