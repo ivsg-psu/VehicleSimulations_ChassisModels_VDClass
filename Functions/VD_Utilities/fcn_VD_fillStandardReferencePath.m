@@ -77,7 +77,8 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 % INPUTS:
 %
 %      pathName: one of the standard path names (text): 'laneChange',
-%      'intersectionCorner', 'intersectionCornerEased' or 'workZoneShift'.
+%      'intersectionCorner', 'intersectionCornerEased', 'workZoneShift' or
+%      'windingRoad'.
 %
 %      (OPTIONAL INPUTS, as Name=Value)
 %
@@ -109,6 +110,14 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 %
 %      ConeSpacing: for 'workZoneShift', the distance between cones along
 %      the path, in m. Default 20 ft (6.096 m).
+%
+%      RoadLength: for 'windingRoad', its length along the path, in m.
+%      Default 800 (40 s at its 20 m/s).
+%
+%      RoadSeed: for 'windingRoad', the seed of its random choices (which
+%      way each bend turns, how long each piece is). The same seed always
+%      gives the same road; MATLAB's own random numbers are not touched.
+%      Default 1.
 %
 %      PointSpacing: the largest distance between path points, in m.
 %      Default 0.25 (on a 7 m arc the straight lines between points are
@@ -209,6 +218,17 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 %   %   WorkZoneSpeed, TaperLength, WorkLength, ConeSpacing; new pathInfo
 %   %   fields TaperLength, WorkLength, Corners, Cones, ConeSpacing (empty
 %   %   or NaN for the other paths). The other paths are unchanged.
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_fillStandardReferencePath
+%   % * New path 'windingRoad' (W095, D160), for the animated model
+%   %   ladder: a road that never runs straight for long, whose bends
+%   %   tighten along it (at its 20 m/s, peak sideways acceleration rising
+%   %   from about 2 to about 7 m/s^2), turning left or right and of
+%   %   lengths chosen at random from a fixed seed, every bend entered and
+%   %   left on a spiral (clothoid). Its heading stays within 35 degrees of
+%   %   +X, so copies of it moved sideways never cross. New options
+%   %   RoadLength and RoadSeed. The other paths are unchanged.
 
 % TO-DO:
 %
@@ -224,6 +244,8 @@ arguments
 	options.TaperLength (1,1) double = NaN
 	options.WorkLength (1,1) double = 150
 	options.ConeSpacing (1,1) double = 20*0.3048
+	options.RoadLength (1,1) double = 800
+	options.RoadSeed (1,1) double = 1
 	options.PointSpacing (1,1) double = 0.25
 	options.FigNum = []
 end
@@ -250,13 +272,16 @@ end
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % EDIT HERE: the standard reference paths (the one list, README D1)
-allPathNames = {'laneChange','intersectionCorner','intersectionCornerEased','workZoneShift'};
+allPathNames = {'laneChange','intersectionCorner','intersectionCornerEased','workZoneShift','windingRoad'};
 laneWidth = 12*0.3048;         % one lane, 12 ft, in m (= 3.6576 m)
 straightLength = 50;           % straight approach and exit, in m
 workZoneApproach = 100;        % straight before the work zone's first taper, in m
 workZoneExit = 200;            % straight after its second taper, in m (a driver looking ahead never runs out of path)
 laneChangeSpeed = 20;          % standard speed for the lane change, in m/s
 cornerSpeed = 6;               % standard speed for the corner, in m/s (D009: about 0.5 g on 7 m)
+windingRoadSpeed = 20;         % standard speed for the winding road, in m/s (D160)
+windingAccelerations = [2 7];  % its peak sideways acceleration at the start and the end, m/s^2 (D160)
+windingMaxHeading = 35*pi/180; % how far its heading may turn from +X, rad (copies moved sideways never cross)
 vehicleFileName = 'vehicleParameters_2013ToyotaPriusFour.mat';
 % End of EDIT HERE
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -292,6 +317,12 @@ if flag_check_inputs
 	end
 	if ~(isfinite(options.ConeSpacing) && options.ConeSpacing > 0)
 		error('fcn_VD_fillStandardReferencePath:badConeSpacing', 'ConeSpacing must be a finite number > 0.');
+	end
+	if ~(isfinite(options.RoadLength) && options.RoadLength >= 100)
+		error('fcn_VD_fillStandardReferencePath:badRoadLength', 'RoadLength must be a finite number, at least 100 (m).');
+	end
+	if ~(isfinite(options.RoadSeed) && options.RoadSeed >= 0 && options.RoadSeed == round(options.RoadSeed))
+		error('fcn_VD_fillStandardReferencePath:badSeed', 'RoadSeed must be a whole number, 0 or more.');
 	end
 end
 
@@ -496,6 +527,31 @@ switch pathName
 		cornerRadius = NaN;
 		laneChangeLength = NaN;
 
+	case 'windingRoad'
+		% The road, described by its curvature along the distance driven
+		% (fcn_INTERNAL_windingCurvature), then integrated to a heading and
+		% a position, as for the eased corner
+		standardSpeed = windingRoadSpeed;
+		[stationKnots, curvatureKnots] = fcn_INTERNAL_windingCurvature(options.RoadLength, options.RoadSeed, ...
+			windingRoadSpeed, windingAccelerations, windingMaxHeading);
+		roadLength = stationKnots(end);
+		% Fine steps (100 per output gap), then every 100th point is kept.
+		% The curvature is piecewise straight between knots, so the
+		% trapezoid rule on a fine grid that holds every knot is exact for
+		% the heading.
+		numRoadGaps = max(1, ceil(roadLength/pointSpacing - 1E-9));
+		sFine = unique([linspace(0, roadLength, 100*numRoadGaps + 1)'; stationKnots(:)]);
+		curvature = interp1(stationKnots, curvatureKnots, sFine);
+		heading = cumtrapz(sFine, curvature);
+		roadX = cumtrapz(sFine, cos(heading));
+		roadY = cumtrapz(sFine, sin(heading));
+		sKeep = linspace(0, roadLength, numRoadGaps + 1)';
+		referencePath = [interp1(sFine, roadX, sKeep), interp1(sFine, roadY, sKeep)];
+
+		pathLabel = sprintf('%s, %.0f m, seed %.0f', pathName, roadLength, options.RoadSeed);
+		cornerRadius = 1/max(abs(curvatureKnots));   % the tightest bend
+		laneChangeLength = NaN;
+
 	otherwise
 		error('fcn_VD_fillStandardReferencePath:unknownPath', 'Unknown pathName ''%s''.', pathName);
 end
@@ -570,6 +626,79 @@ stateHistory = fcn_VD_kinematicBicycleRK4([0 0 0], deltaT, timeInterval, ...
 	steeringInputsVsTime, kinematicParameters, -1);
 finalShift = stateHistory(end,2);
 end % Ends fcn_INTERNAL_laneChangeShift
+
+function [stationKnots, curvatureKnots] = fcn_INTERNAL_windingCurvature(roadLength, roadSeed, speed, ...
+	accelerationRange, maxHeading)
+% The winding road's curvature k (1/radius, positive turns left) at its
+% knots: k changes in straight lines between knots, so every bend is
+% entered and left on a spiral (a clothoid: k grows evenly with distance).
+% Built bend by bend from a short lead-in to roadLength:
+%   - the bend's peak curvature gives the peak sideways acceleration
+%     speed^2 x k, rising along the road from accelerationRange(1) to
+%     accelerationRange(2) (times a random 0.85 to 1);
+%   - the bend turns the heading to a new heading chosen at random within
+%     maxHeading of +X, on the other side of +X from where it is when it
+%     is more than 10 degrees off (so the road weaves, and its sideways
+%     copies never cross);
+%   - the spirals in and out are 15 to 35 m long, the arc between them
+%     what is left of the turn (none, if the spirals alone make it);
+%   - between bends, a short straight of 0 to 12 m (none, 40% of the
+%     time: the road swings straight from one bend into the next).
+% A private random stream with the seed gives the choices, so the same
+% seed always gives the same road and MATLAB's own random numbers are not
+% touched.
+randomStream = RandStream('mt19937ar', 'Seed', roadSeed);
+leadInLength = 15;
+stationKnots = [0; leadInLength];
+curvatureKnots = [0; 0];
+heading = 0;
+while stationKnots(end) < roadLength
+	progress = stationKnots(end)/roadLength;
+	peakAcceleration = (accelerationRange(1) + progress*diff(accelerationRange))*(0.85 + 0.15*rand(randomStream));
+	peakCurvature = peakAcceleration/speed^2;
+
+	% The heading to turn to
+	headingSize = (0.4 + 0.6*rand(randomStream))*maxHeading;
+	if heading > 10*pi/180
+		newHeading = -headingSize;
+	elseif heading < -10*pi/180
+		newHeading = headingSize;
+	elseif rand(randomStream) < 0.5
+		newHeading = -headingSize;
+	else
+		newHeading = headingSize;
+	end
+	turnAngle = newHeading - heading;
+	bendCurvature = sign(turnAngle)*peakCurvature;
+
+	% Spirals and arc: the heading turns by peak curvature x (arc + one
+	% spiral length), since the two spirals together turn as much as one
+	% spiral length of arc
+	spiralLength = 15 + 20*rand(randomStream);
+	arcLength = abs(turnAngle)/peakCurvature - spiralLength;
+	if arcLength < 0
+		% The spirals alone turn too far: shorten them, no arc
+		spiralLength = abs(turnAngle)/peakCurvature;
+		arcLength = 0;
+	end
+	bendStations = stationKnots(end) + cumsum([spiralLength; arcLength; spiralLength]);
+	stationKnots = [stationKnots; bendStations]; %#ok<AGROW>
+	curvatureKnots = [curvatureKnots; bendCurvature; bendCurvature; 0]; %#ok<AGROW>
+	heading = newHeading;
+
+	% A short straight before the next bend, sometimes none
+	if rand(randomStream) > 0.4
+		stationKnots(end+1,1) = stationKnots(end) + 12*rand(randomStream); %#ok<AGROW>
+		curvatureKnots(end+1,1) = 0; %#ok<AGROW>
+	end
+end
+% Ends on a straight run-out, so the last bend is finished
+stationKnots(end+1,1) = stationKnots(end) + leadInLength;
+curvatureKnots(end+1,1) = 0;
+% Knots at the same station (an arc of length 0) are merged
+[stationKnots, uniqueRows] = unique(stationKnots, 'last');
+curvatureKnots = curvatureKnots(uniqueRows);
+end % Ends fcn_INTERNAL_windingCurvature
 
 function values = fcn_INTERNAL_evenPoints(startValue, endValue, maxSpacing)
 % Evenly spaced values from startValue to endValue (both included, as a

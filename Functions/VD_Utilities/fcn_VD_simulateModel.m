@@ -57,6 +57,26 @@ function modelRun = fcn_VD_simulateModel(modelName, inputsVsTime, vehicleParamet
 %      FrictionCoefficient: tire-road friction, used by st5dof and dt7dof.
 %      Default 0.75 (dry).
 %
+%      SteeringController: [] (default: open loop, the steering column of
+%      inputsVsTime) or a driver that follows a path, the same for every
+%      rung, so the rungs can be compared on one road (W095, D149): a
+%      structure with
+%          Type          : the controller's name (fcn_VD_controllerDriverPath)
+%          ReferencePath : N x 2 [X Y] path to follow, m
+%          Parameters    : the controller's parameters
+%          InitialStates : (optional) its starting states
+%      Called once per DeltaT, from the vehicle's pose then; the steering
+%      column of inputsVsTime is then ignored (its times still set the
+%      TimeInterval default).
+%
+%      HoldSpeed: false (default) or true: st5dof and dt7dof keep the given
+%      speed with a driver speed controller
+%      (fcn_VD_controllerDriverSpeedProportional, its defaults for this
+%      vehicle with a stiff time constant of 0.25 s), so they stay level
+%      with the constant-speed rungs; the
+%      torque column of inputsVsTime is then ignored. The first three rungs
+%      hold the speed anyway.
+%
 %      FigNum: a figure number to plot the path and the speed. If -1,
 %      skips input checks and plotting (fast mode). Default [].
 %
@@ -136,12 +156,14 @@ function modelRun = fcn_VD_simulateModel(modelName, inputsVsTime, vehicleParamet
 %   %   frame): st5dof and dt7dof give the forces their solvers used
 %   %   (their results.TireForcesLongitudinal and ...Lateral), st2dof its
 %   %   linear lateral forces (W107)
+%   % * New options SteeringController (one path-following driver for
+%   %   every rung, including the kinematic ones) and HoldSpeed (st5dof
+%   %   and dt7dof keep the speed), for the animated ladder on its winding
+%   %   road (W095, D149). Calls without them are unchanged.
 
 % TO-DO:
 %
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu
-% - Closed-loop driving (a SteeringController for every rung) once the
-%   ladder demo needs it (W070).
 % - A Simulink=true option to run each rung's Simulink twin instead
 %   (W069).
 
@@ -153,6 +175,8 @@ arguments
 	options.DeltaT = 0.01
 	options.TimeInterval = []
 	options.FrictionCoefficient = 0.75
+	options.SteeringController = []
+	options.HoldSpeed = false
 	options.FigNum = []
 end
 
@@ -200,6 +224,13 @@ if flag_check_inputs
 			|| ~(options.TimeInterval(2) > options.TimeInterval(1)))
 		error('fcn_VD_simulateModel:timeInterval', 'TimeInterval must be [startTime endTime] with endTime after startTime.');
 	end
+	if ~isempty(options.SteeringController) && (~isstruct(options.SteeringController) || ...
+			~all(isfield(options.SteeringController, {'Type','ReferencePath','Parameters'})))
+		error('fcn_VD_simulateModel:steeringController', 'SteeringController must be [] or a structure with Type, ReferencePath and Parameters.');
+	end
+	if ~(islogical(options.HoldSpeed) || isnumeric(options.HoldSpeed)) || ~isscalar(options.HoldSpeed)
+		error('fcn_VD_simulateModel:holdSpeed', 'HoldSpeed must be true or false.');
+	end
 end
 
 flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
@@ -220,21 +251,46 @@ end
 flagTorqueGiven = any(torqueVsTime(:,2) ~= 0);
 wheelbase = vehicleParameters.DistancesWheelbase;
 
+% Closed loop (optional): one path-following driver for every rung
+steeringController = options.SteeringController;
+flagClosedLoop = ~isempty(steeringController);
+% st5dof and dt7dof: the solvers' own closed-loop options
+solverOptions = {};
+if flagClosedLoop
+	solverOptions = [solverOptions, {'SteeringController', steeringController}];
+end
+flagHoldSpeed = logical(options.HoldSpeed) && any(modelName == ["st5dof" "dt7dof"]);
+if flagHoldSpeed
+	% A stiff hold (time constant 0.25 s, not the default 2 s): cornering
+	% scrubs speed off the tires, and with the default the upper rungs fell
+	% 25 m behind the constant-speed rungs over 40 s of winding road (W095)
+	speedParameters = fcn_VD_controllerDriverSpeedProportional("defaults", vehicleParameters, TimeConstant=0.25);
+	speedParameters.TargetSpeed = speed;
+	solverOptions = [solverOptions, {'TorqueController', struct('Function', @fcn_VD_controllerDriverSpeedProportional, ...
+		'Parameters', speedParameters)}];
+end
+
 uses = {};
 ignores = {};
 derives = {};
 switch modelName
 	case "kinematicPointMass"
 		% No steering: the yaw rate a kinematic bicycle would have
-		yawRateVsTime = [steeringVsTime(:,1), speed*tan(steeringVsTime(:,2))/wheelbase];
-		[states, timeVector] = fcn_VD_kinematicPointMassRK4([0 0 0], deltaT, timeInterval, ...
-			yawRateVsTime, struct('U', speed), -1);
+		if flagClosedLoop
+			[states, timeVector, steeringUsed] = fcn_INTERNAL_kinematicClosedLoop(modelName, speed, wheelbase, ...
+				deltaT, timeInterval, steeringController);
+			r = speed*tan(steeringUsed(:))/wheelbase;
+		else
+			yawRateVsTime = [steeringVsTime(:,1), speed*tan(steeringVsTime(:,2))/wheelbase];
+			[states, timeVector] = fcn_VD_kinematicPointMassRK4([0 0 0], deltaT, timeInterval, ...
+				yawRateVsTime, struct('U', speed), -1);
+			steeringUsed = interp1(steeringVsTime(:,1), steeringVsTime(:,2), timeVector, 'linear', 0);
+			r = interp1(yawRateVsTime(:,1), yawRateVsTime(:,2), timeVector, 'linear', 0);
+		end
 		named = fcn_VD_statesToStruct(states, 'kinematicPointMass', FigNum=-1);
-		steeringUsed = interp1(steeringVsTime(:,1), steeringVsTime(:,2), timeVector, 'linear', 0);
 		numberOfRows = numel(timeVector);
 		U = speed*ones(numberOfRows,1);
 		V = zeros(numberOfRows,1);
-		r = interp1(yawRateVsTime(:,1), yawRateVsTime(:,2), timeVector, 'linear', 0);
 		slipAngles = nan(numberOfRows,4);
 		wheelTorques = zeros(numberOfRows,4);
 		tireForces = nan(numberOfRows,4,2);
@@ -244,8 +300,13 @@ switch modelName
 		flagConstantSpeed = true;
 
 	case "kinematicBicycle"
-		[states, timeVector, steeringUsed] = fcn_VD_kinematicBicycleRK4([0 0 0], deltaT, timeInterval, ...
-			steeringVsTime, struct('U', speed, 'L', wheelbase), -1);
+		if flagClosedLoop
+			[states, timeVector, steeringUsed] = fcn_INTERNAL_kinematicClosedLoop(modelName, speed, wheelbase, ...
+				deltaT, timeInterval, steeringController);
+		else
+			[states, timeVector, steeringUsed] = fcn_VD_kinematicBicycleRK4([0 0 0], deltaT, timeInterval, ...
+				steeringVsTime, struct('U', speed, 'L', wheelbase), -1);
+		end
 		named = fcn_VD_statesToStruct(states, 'kinematicBicycle', FigNum=-1);
 		numberOfRows = numel(timeVector);
 		U = speed*ones(numberOfRows,1);
@@ -259,8 +320,19 @@ switch modelName
 		flagConstantSpeed = true;
 
 	case "st2dof"
-		[states, timeVector, steeringUsed] = fcn_VD_st2dofRK4([0 0 0 0 0], deltaT, timeInterval, ...
-			steeringVsTime, vehicleParameters, speed, -1);
+		if flagClosedLoop
+			% The st2dof closed loop of the library, with the same driver
+			closedLoopOptions = {};
+			if isfield(steeringController, 'InitialStates') && ~isempty(steeringController.InitialStates)
+				closedLoopOptions = {'InitialControllerStates', steeringController.InitialStates};
+			end
+			[states, ~, timeVector, steeringUsed] = fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], deltaT, timeInterval, ...
+				steeringController.Type, steeringController.ReferencePath, steeringController.Parameters, ...
+				vehicleParameters, speed, closedLoopOptions{:}, 'FigNum', -1);
+		else
+			[states, timeVector, steeringUsed] = fcn_VD_st2dofRK4([0 0 0 0 0], deltaT, timeInterval, ...
+				steeringVsTime, vehicleParameters, speed, -1);
+		end
 		named = fcn_VD_statesToStruct(states, 'st2dof', FigNum=-1);
 		numberOfRows = numel(timeVector);
 		U = speed*ones(numberOfRows,1);
@@ -285,7 +357,8 @@ switch modelName
 
 	case "st5dof"
 		[states, timeVector, inputsUsed, results] = fcn_VD_st5dofRK4([speed 0 0 0 0 0], deltaT, timeInterval, ...
-			[steeringVsTime torqueVsTime(:,2)], vehicleParameters, FrictionCoefficient=options.FrictionCoefficient, FigNum=-1);
+			[steeringVsTime torqueVsTime(:,2)], vehicleParameters, 'FrictionCoefficient', options.FrictionCoefficient, ...
+			solverOptions{:}, 'FigNum', -1);
 		named = fcn_VD_statesToStruct(states, 'st5dof', FigNum=-1);
 		numberOfRows = numel(timeVector);
 		steeringUsed = inputsUsed(:,1);
@@ -308,7 +381,8 @@ switch modelName
 
 	case "dt7dof"
 		[states, timeVector, inputsUsed, results] = fcn_VD_dt7dofRK4([speed 0 0 0 0 0], deltaT, timeInterval, ...
-			[steeringVsTime torqueVsTime(:,2)], vehicleParameters, FrictionCoefficient=options.FrictionCoefficient, FigNum=-1);
+			[steeringVsTime torqueVsTime(:,2)], vehicleParameters, 'FrictionCoefficient', options.FrictionCoefficient, ...
+			solverOptions{:}, 'FigNum', -1);
 		named = fcn_VD_statesToStruct(states, 'dt7dof', FigNum=-1);
 		numberOfRows = numel(timeVector);
 		steeringUsed = inputsUsed(:,1);
@@ -336,6 +410,14 @@ if flagConstantSpeed && flagTorqueGiven
 end
 if flagConstantSpeed
 	ignores{end+1} = 'FrictionCoefficient';
+end
+if flagClosedLoop
+	uses{end+1} = sprintf('a path-following driver (%s) for the steering', steeringController.Type);
+	ignores{end+1} = 'the steering column of inputsVsTime (the driver steers)';
+end
+if flagHoldSpeed
+	uses{end+1} = 'a driver speed controller that holds the given speed';
+	ignores{end+1} = 'the torque column of inputsVsTime (the speed controller sets the torque)';
 end
 
 modelRun = struct( ...
@@ -385,6 +467,48 @@ end % Ends main function
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_kinematicClosedLoop
+function [states, timeVector, steeringUsed] = fcn_INTERNAL_kinematicClosedLoop(modelName, speed, wheelbase, ...
+	deltaT, timeInterval, steeringController)
+% Drives a kinematic rung (point mass or bicycle) with a path-following
+% driver: once per deltaT the driver sees the pose and sets the steering,
+% held for the step; each step is one step of the rung's own RK4 solver,
+% so the model is exactly the library's. The point mass is given the yaw
+% rate that steering would make: speed x tan(steering) / wheelbase.
+timeVector = (timeInterval(1):deltaT:timeInterval(2))';
+numberOfRows = numel(timeVector);
+states = zeros(numberOfRows, 3);   % [X Y Phi]
+steeringUsed = zeros(numberOfRows, 1);
+if isfield(steeringController, 'InitialStates') && ~isempty(steeringController.InitialStates)
+	controllerStates = reshape(steeringController.InitialStates, 1, []);
+else
+	controllerInfo = fcn_VD_controllerDriverPath(steeringController.Type);
+	controllerStates = controllerInfo.InitialStates;
+end
+for ith_row = 1:numberOfRows
+	thisState = states(ith_row,:);
+	vehicleState = struct('U', speed, 'V', 0, 'r', 0, 'X', thisState(1), 'Y', thisState(2), 'Phi', thisState(3));
+	if ith_row > 1
+		vehicleState.r = speed*tan(steeringUsed(ith_row-1))/wheelbase;
+	end
+	[steeringUsed(ith_row), controllerStates] = fcn_VD_controllerDriverPath(steeringController.Type, vehicleState, ...
+		controllerStates, steeringController.ReferencePath, steeringController.Parameters, deltaT, FigNum=-1);
+	if ith_row == numberOfRows
+		break
+	end
+	% One step of the rung's own solver, with the steering held
+	stepInputs = [0 steeringUsed(ith_row); deltaT steeringUsed(ith_row)];
+	if modelName == "kinematicPointMass"
+		stepInputs(:,2) = speed*tan(stepInputs(:,2))/wheelbase;
+		stepStates = fcn_VD_kinematicPointMassRK4(thisState, deltaT, [0 deltaT], stepInputs, struct('U', speed), -1);
+	else
+		stepStates = fcn_VD_kinematicBicycleRK4(thisState, deltaT, [0 deltaT], stepInputs, ...
+			struct('U', speed, 'L', wheelbase), -1);
+	end
+	states(ith_row+1,:) = stepStates(end,:);
+end
+end % Ends fcn_INTERNAL_kinematicClosedLoop
 
 %% fcn_INTERNAL_derivedNames
 function derives = fcn_INTERNAL_derivedNames(brushVehicle)

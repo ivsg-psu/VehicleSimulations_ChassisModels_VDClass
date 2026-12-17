@@ -15,6 +15,8 @@
 %   % * Per-wheel values in README C5's order, FL RL RR FR (W107): the
 %   %   st2dof axle check follows it; new cases for the order (against
 %   %   dt7dof's own FL FR RL RR) and for TireForces
+%   % * New case 20008: SteeringController and HoldSpeed, all five rungs
+%   %   on the lane change (W095)
 
 % TO-DO:
 %
@@ -261,6 +263,36 @@ for modelName = ["st5dof" "dt7dof"]
 	assert(all(abs(thisRun.TireForces(:,:,2)) < 1, 'all'));   % straight: no sideways force
 end
 
+%% TEST case: one path-following driver for every rung (SteeringController)
+figNum = 20008;
+titleString = sprintf('TEST case: closed loop for all five rungs, speed held');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The standard lane change, then a straight; the same look-ahead driver
+% steers every rung; st5dof and dt7dof hold 20 m/s (HoldSpeed)
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+referencePath = fcn_VD_fillStandardReferencePath('laneChange', FigNum=-1);
+referencePath = [referencePath; referencePath(end,:) + [100 0]];
+controller = struct('Type', 'lookAheadP', 'ReferencePath', referencePath, 'Parameters', ...
+	struct('LookAheadDistance', 15, 'ProportionalGain', 10^(-1.25), 'MaxSteeringAngle', 30*pi/180));
+modelNames = ["kinematicPointMass" "kinematicBicycle" "st2dof" "st5dof" "dt7dof"];
+for ith_model = 1:numel(modelNames)
+	thisRun = fcn_VD_simulateModel(modelNames(ith_model), [0 0; 10 0], vehicleParameters, 20, ...
+		SteeringController=controller, HoldSpeed=true, FigNum=-1);
+	pathErrors = fcn_VD_pathTrackingError([thisRun.X thisRun.Y], referencePath, FigNum=-1);
+	fprintf(1,'   %-18s largest error %.2f m, ends %.3f m off, speed %.2f to %.2f m/s\n', modelNames(ith_model), ...
+		max(abs(pathErrors)), abs(pathErrors(end)), min(thisRun.U), max(thisRun.U));
+	assert(max(abs(pathErrors)) < 1.5);              % follows the lane change
+	assert(abs(pathErrors(end)) < 0.1);              % and settles on the new lane
+	assert(min(thisRun.U) > 19.5);                    % the speed is held
+	assert(any(contains(thisRun.Parameters.Uses, 'path-following driver')));
+	assert(any(thisRun.SteeringAngles(:,1) > 0) && any(thisRun.SteeringAngles(:,1) < 0));   % it steered both ways
+end
+% The point mass and the kinematic bicycle are the same model here too
+pointMassRun = fcn_VD_simulateModel("kinematicPointMass", [0 0; 10 0], vehicleParameters, 20, SteeringController=controller, FigNum=-1);
+bicycleRun = fcn_VD_simulateModel("kinematicBicycle", [0 0; 10 0], vehicleParameters, 20, SteeringController=controller, FigNum=-1);
+assert(max(abs([pointMassRun.X - bicycleRun.X; pointMassRun.Y - bicycleRun.Y])) < 0.01);
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -339,6 +371,9 @@ if 1==0
 
 	%% An end time before the start
 	fcn_VD_simulateModel("st2dof", [0 0; 1 0], vehicleParameters, 20, TimeInterval=[2 1]);
+
+	%% A steering controller without a path
+	fcn_VD_simulateModel("st2dof", [0 0; 1 0], vehicleParameters, 20, SteeringController=struct('Type','lookAheadP'));
 end
 
 
