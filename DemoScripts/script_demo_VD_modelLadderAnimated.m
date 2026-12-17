@@ -605,7 +605,12 @@ end
 for ith_road = 1:numel(runs)
 	shift = [0 sceneData.Spacing*(ith_road-1)];
 	for ith_piece = 1:size(roadPieces, 1)
-		pieceRows = find(roadPieces{ith_piece,1});
+	% Each connected stretch is its own polygon: the road turns back on
+	% itself, so two stretches far apart along it can both be in view, and
+	% one polygon through both drew a false straight band between them
+	% (Sean, 5:48 AM: "The road redraws itself weirdly at the ice portion")
+	for pieceRowsCell = fcn_INTERNAL_stretches(roadPieces{ith_piece,1})
+		pieceRows = pieceRowsCell{1};
 		if numel(pieceRows) < 2
 			continue
 		end
@@ -620,14 +625,21 @@ for ith_road = 1:numel(runs)
 		rightEdge = sceneData.Road(pieceRows,:) - sceneData.LaneWidth/2*sceneData.Normals(pieceRows,:) + shift;
 		patch(demoAxes, [leftEdge(:,1); flipud(rightEdge(:,1))], [leftEdge(:,2); flipud(rightEdge(:,2))], roadPieces{ith_piece,2}, ...
 			'EdgeColor', roadPieces{ith_piece,3}, 'HandleVisibility', 'off');
-	end
+	end % Ends the loop over connected stretches
+	end % Ends the loop over road pieces
 	% The lane's markings (Sean, Q188): one 12 ft lane, so no center
 	% stripe; solid edge lines, yellow on the driver's (left) side, white
 	% on the passenger's (right) side, as US roads mark them. The normals
-	% point to the road's left.
+	% point to the road's left. A NaN row between connected stretches keeps
+	% a line from jumping across from one stretch to the next.
 	lineInset = 0.15;   % m, the lines' centers inside the lane's edges
-	leftLine = sceneData.Road(nearView,:) + (sceneData.LaneWidth/2 - lineInset)*sceneData.Normals(nearView,:) + shift;
-	rightLine = sceneData.Road(nearView,:) - (sceneData.LaneWidth/2 - lineInset)*sceneData.Normals(nearView,:) + shift;
+	lineRows = fcn_INTERNAL_stretches(nearView);
+	leftLine = zeros(0, 2); rightLine = zeros(0, 2);
+	for ith_stretch = 1:numel(lineRows)
+		theseRows = lineRows{ith_stretch};
+		leftLine = [leftLine; sceneData.Road(theseRows,:) + (sceneData.LaneWidth/2 - lineInset)*sceneData.Normals(theseRows,:) + shift; NaN NaN]; %#ok<AGROW>
+		rightLine = [rightLine; sceneData.Road(theseRows,:) - (sceneData.LaneWidth/2 - lineInset)*sceneData.Normals(theseRows,:) + shift; NaN NaN]; %#ok<AGROW>
+	end
 	plot(demoAxes, leftLine(:,1), leftLine(:,2), '-', 'Color', [0.95 0.75 0.10], 'LineWidth', 1.5, 'HandleVisibility', 'off');
 	plot(demoAxes, rightLine(:,1), rightLine(:,2), '-', 'Color', [1 1 1], 'LineWidth', 1.5, 'HandleVisibility', 'off');
 end
@@ -697,6 +709,16 @@ for ith_road = 1:numel(runs)
 		'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', 'BackgroundColor', [1 1 1 0.7], 'Margin', 1);
 end
 end % Ends fcn_INTERNAL_drawFrame
+
+%% fcn_INTERNAL_stretches
+function stretches = fcn_INTERNAL_stretches(rowMask)
+% The connected runs of true rows in a logical column, each as a list of
+% row numbers: [1 1 0 0 1 1 1] gives {[1 2], [5 6 7]}
+rowMask = rowMask(:);
+startRows = find(diff([false; rowMask]) == 1);
+endRows = find(diff([rowMask; false]) == -1);
+stretches = arrayfun(@(a, b) (a:b)', startRows, endRows, 'UniformOutput', false)';
+end % Ends fcn_INTERNAL_stretches
 
 %% fcn_INTERNAL_climb
 function climb = fcn_INTERNAL_climb(timeNow, endTime, numRoads)
