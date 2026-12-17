@@ -48,6 +48,13 @@
 %   % wheel torque colors). Inputs in three groups: the vehicle's
 %   % constants, its states, the plot details (W072, D142 to D144)
 %
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The demo menu is a figure, fcn_VD_demoMenu, copied from Templates
+%   % (template v1.6, release Templates_2026_12_16); it replaces the
+%   % DebugTools Command Window menu. Every demo plays as panels through
+%   % fcn_VD_demoPanels: play, pause, step back and forward, jump to a
+%   % panel (W109, D157). The path clean-up lines print before the menu.
+%
 % TO-DO:
 %
 % 2026_11_12 by Sean Brennan, sbrennan@psu.edu
@@ -226,15 +233,19 @@ vehicleParameters = fcn_VD_getStudentVehicle(vehicleParametersFile, -1);
 % See also: https://github.com/ivsg-psu/VehicleSimulations_ParameterSets_AveragePassengerVehicleChassisParameters
 
 %% The demo menu
-% A menu, in the Command Window, of what can be demonstrated (W033, D029):
-% type an option's number and press Enter. Each option says about how
-% long it takes. Each demo is a script: the menu prints the line or two
-% that run it, so they can be copied and pasted, then runs them here, so
-% their results are in this workspace afterward. Options marked
-% "(coming)" are planned and run nothing yet; they are listed after the
-% ones that run. q leaves the menu; s clears
-% the "shown" marks. The menu remembers which demos were shown in
-% Data/answersSoFar_VD_demo.mat (git-ignored).
+% A menu, in its own figure, of the demos in the DemoScripts folder
+% (fcn_VD_demoMenu, in Functions/Demos; Templates' v1.6 menu, W109): click
+% a demo, or type its number. Each says about how long it takes. Each demo
+% is one script that plays its work as panels in one figure (play, pause,
+% step back and forward, jump to a panel; fcn_VD_demoPanels). The menu
+% runs it in the base workspace, so its results are there afterward, then
+% prints the one line that runs it outside the menu, so it can be copied.
+% Enter runs the next demo not yet shown; "Play all" runs every demo not
+% yet shown; "Start over" clears the "shown" marks; "Close" (or q) closes
+% the menu. The menu remembers which demos were shown in
+% Data/answersSoFar_VD_demo.mat (git-ignored). It needs a person, so it is
+% skipped when MATLAB was started with -batch, unless a test gives it
+% answers in advance (see below).
 % The list of demos lives in one place: the EDIT HERE block of
 % Functions/Demos/fcn_VD_demoRunExample.m.
 % EDIT HERE: false skips the menu (for example, to only install)
@@ -242,38 +253,20 @@ flagShowDemoMenu = true;
 
 if flagShowDemoMenu
 	demoExamples = fcn_VD_demoRunExample('examples');
-	% Demos that run come first, in list order; the "coming" ones after them
-	demoExamples = [demoExamples([demoExamples.IsBuilt]) demoExamples(~[demoExamples.IsBuilt])];
-	clear demoMenu
+	% Only demos that are built go on the menu, new users' first (D029)
+	demoExamples = demoExamples([demoExamples.IsBuilt]);
+	demoList = cell(numel(demoExamples), 3);
 	for ith_example = 1:numel(demoExamples)
 		if demoExamples(ith_example).Group == "newUsers"
-			groupText = 'NEW USERS';
+			groupText = 'New users';
 		else
-			groupText = 'PROGRAMMERS';
+			groupText = 'Programmers';
 		end
-		demoMenu(ith_example).MenuChar = sprintf('%.0f', ith_example); %#ok<SAGROW>
-		demoMenu(ith_example).Text = sprintf('%s: %s (%s)', groupText, demoExamples(ith_example).Title, ...
-			demoExamples(ith_example).RunTime);
-		% (runs the demo, prints its few lines again, since the demo's own
-		% output scrolls them away, marks it shown, and waits before the
-		% menu returns; the menu passes this text through sprintf, so it
-		% holds no % or \)
-		demoMenu(ith_example).FunctionSubmission = sprintf(['fcn_VD_demoRunExample(''%s''); fcn_VD_demoRunExample(''last''); ' ...
-			'answers{%.0f} = ''shown''; disp(''The lines that ran this demo are printed just above. Press any key to return to the menu.''); pause;'], ...
-			demoExamples(ith_example).Name, ith_example);
+		demoList(ith_example,:) = {demoExamples(ith_example).Script, ...
+			sprintf('%s: %s', groupText, demoExamples(ith_example).Title), demoExamples(ith_example).RunTime};
 	end
-	demoMenu(end+1).MenuChar = 's';
-	demoMenu(end).Text = 'Start over: clear the "shown" marks';
-	demoMenu(end).FunctionSubmission = 'answers = cell(size(answers));';
-	demoMenu(end+1).MenuChar = 'q';
-	demoMenu(end).Text = 'Quit the menu (the lines that ran the last demo are printed again)';
-	demoMenu(end).FunctionSubmission = 'flag_exitMain = 1;';
-	[demoMenu.AnswerDefault] = deal(' ');
-	[demoMenu.FunctionMore] = deal('');
-	[demoMenu.isAllowableMenuOption] = deal(true);
-	[demoMenu.AssignmentString] = deal('VD_demo');
 
-	% Above the table: what the path clean-up did. Another repo's folders
+	% Before the menu: what the path clean-up did. Another repo's folders
 	% are shown as one line, by the last three parts of the repo's name. At
 	% most 8 lines are shown; every folder is in foldersTakenOff
 	pathNow = strsplit(path, pathsep);
@@ -299,12 +292,25 @@ if flagShowDemoMenu
 		end
 	end
 	pathCleanUpLines{end+1} = sprintf('%d folder(s) outside this repo stay: in no other repo, no function names in common (see foldersKept).', numel(foldersKept));
-	demoMenu(1).MenuHeader = [pathCleanUpLines, {''}];
+	fprintf(1, '%s\n', pathCleanUpLines{:});
 
-	fcn_DebugTools_menuManageSelections(demoMenu);
-
-	% Leaving the menu: the last demo's commands again, to copy
-	fcn_VD_demoRunExample('last');
+	% Under matlab -batch no one can click, so the menu is skipped, unless
+	% a test has given the answers in MATLABFLAG_VD_DEMO_MENU_RESPONSES
+	% (for example '3|q': run demo 3, then close; '' between two bars is
+	% Enter). Answers given that way never read or write the memory file,
+	% so a test leaves a person's marks as they were.
+	menuResponses = getenv('MATLABFLAG_VD_DEMO_MENU_RESPONSES');
+	if batchStartupOptionUsed && isempty(menuResponses)
+		fprintf(1,'The demo menu is skipped: MATLAB was started with -batch, so no one can answer it.\n');
+	else
+		if isempty(menuResponses)
+			menuMemoryFile = fullfile(filepath, 'Data', 'answersSoFar_VD_demo.mat');
+		else
+			menuMemoryFile = '';
+		end
+		fcn_VD_demoMenu(demoList, MenuTitle=sprintf('%s demos', repoSettings.RepoShortName), ...
+			MemoryFile=menuMemoryFile, Responses=menuResponses);
+	end
 end
 
 

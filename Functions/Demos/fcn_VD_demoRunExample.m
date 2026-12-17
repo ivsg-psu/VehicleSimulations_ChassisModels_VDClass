@@ -107,6 +107,11 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   % * osmRouteDrive added, the last of the new users' demos
 %   %   (script_demo_VD_osmRouteDrive, W096, D132); later the same day its
 %   %   text and run time changed, as the drive is now played live (W105)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * The list now feeds the figure menu, fcn_VD_demoMenu (W109, D157);
+%   %   run times updated as each demo moved to the panel form
 
 % TO-DO:
 %
@@ -219,7 +224,7 @@ examples(end).Title = 'Models from simple to detailed: the same steering into po
 examples(end).Description = ['The same open-loop steering and speed go into three models of growing detail ' ...
 	'(D030), one at a time, on one figure: the point mass and the kinematic bicycle lie on top of each other; ' ...
 	'st2dof, whose tires must slip, turns later and less.'];
-examples(end).RunTime = 'about 10 s';
+examples(end).RunTime = 'about 25 s';
 examples(end).Script = 'script_demo_VD_modelLadder';
 
 examples(end+1).Name = 'workflowOpenLoop';
