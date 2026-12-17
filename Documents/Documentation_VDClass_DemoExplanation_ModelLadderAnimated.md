@@ -16,15 +16,21 @@ To open it at the drive itself:
 ```matlab
 demoStartPanel = 3; script_demo_VD_modelLadderAnimated
 ```
-The drive is one panel of about 420 steps (0.1 s of driving each). The blue ticks on the progress bar mark the moments the camera arrives on each model's road; a click near one lands on it.
+The drive is one panel of about 115 steps (0.4 s of driving each). The blue ticks on the progress bar mark where each zone of the road begins, where the camera climbs to the next pair of models; a click near one lands on it. The buttons under the drive ("1&2" to "4&5") jump the camera to two neighboring models, also while paused; "auto" gives it back to the zones.
 
 ## Panel by panel
+*(Redone 2026-12-17 after Sean's menu review, D171; the numbers in the narration come from the run.)*
+
 | Panel | What it shows | What to notice |
 |---|---|---|
-| 1 of 4 | The goal; the whole road and its five copies | One road, copied 8 m apart, one copy per model, simplest at the bottom. |
-| 2 of 4 | The setup: every model at the start, zoomed out, with the legend of the drawing | Green arrows drive, red brake, purple push sideways; 1 m of arrow is 1000 N. |
-| 3 of 4 | The drive | The camera rests on each road, then climbs to the next. The kinematic models' wheels point exactly where they go; st2dof's tires slip and push sideways (purple only); st5dof's tires also drive (green) to hold the speed; dt7dof's four tires each carry their own load, so the outer wheels push harder in a bend. |
-| 4 of 4 | Summary: each model's steering along the road | The tire models need more steering for the same bend: about 2.4° for the kinematic models, 3.5° for st2dof, 4.4° and 5.5° for st5dof and dt7dof at the tightest bends. |
+| 1 of 8 | The goal; every model at the start, zoomed out, with the legend of the drawing | Green arrows drive, red brake, purple push sideways; 1 m of arrow is 1000 N. |
+| 2 of 8 | The setup; the whole road and its five copies | One road, copied 10 m apart, one copy per model, simplest at the bottom; four zones. |
+| 3 of 8 | The drive | A sharp-curve sign where the danger bend begins, a slippery-road sign where the ice begins, beside the bottom and top roads in view. Dashed outlines ("would have slid here") mark where a model with no grip limit asked more than the road's grip. |
+| 4 of 8 | Summary: lateral acceleration and steering against the station, the whole road | The dashed line is the grip the road has; dotted bars mark crashes. |
+| 5 of 8 | Focus 1, gentle bends | Nearly all the models agree. |
+| 6 of 8 | Focus 2, tighter bends | The models with more degrees of freedom show higher lateral acceleration, more overshoot, and more steering. |
+| 7 of 8 | Focus 3, the danger bend | Passable only by braking first; any crash here is named at its bar. |
+| 8 of 8 | Focus 4, the ice | No real vehicle can make it: st5dof and dt7dof slide off; the three models with no grip limit pass through, which is wrong. |
 
 ## The idea
 Every model gets the same road and the same driver; only the model changes, so any difference on screen comes from the model. The call, for one model, as a student would type it:
@@ -74,6 +80,7 @@ st2dofRun = fcn_VD_simulateModel("st2dof", [0 0; 40 0], vehicleParameters, 20, .
 
 ## Change log
 - 2026-12-17, Claude (W070, W095, unattended, D157): first write.
+- 2026-12-17, Claude (W128, D176): "How to run it" and "Panel by panel" redone for the 8 panels after Sean's menu review (MF3 to MF6). The rest of this file still describes the first version (8 m spacing, the winding road, speed held) and needs a pass of its own.
 
 ## Sources
 - `DemoScripts/script_demo_VD_modelLadderAnimated.m` and the preview run `scratch\claudeRun_W095_ladderPreview.m` (2026-12-17).

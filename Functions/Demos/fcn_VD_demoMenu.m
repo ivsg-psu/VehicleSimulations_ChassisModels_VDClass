@@ -129,6 +129,11 @@ function menuResult = fcn_VD_demoMenu(demoList, options)
 %   % replaces the DebugTools Command Window menu in script_demo_VD
 %   % (VDClass W109, D157). Otherwise unchanged; fixes go to Templates
 %   % first.
+% - the menu is as wide as its longest row, so no title is cut off (at
+%   % most the screen's width; MF1); a small "starting" window, whose bar
+%   % moves, shows from the click until the demo's figure opens (MF7,
+%   % MF11) (VDClass W128, Sean's review D171 to D173; to be reported to
+%   % Templates, W112)
 
 % TO-DO:
 %
@@ -373,11 +378,29 @@ function fcn_INTERNAL_makeControls(menuFigure, demoList, menuTitle)
 %   - the status line in bold, then the instructions under it.
 numDemos = size(demoList,1);
 rowHeight = 34;
-figureWidth = 620;
 bottomHeight = 136;
+% The width: wide enough for the longest row's words, whole (MF1, Sean
+% 2026-12-17: titles were cut off), at least 620 pixels and at most the
+% screen's width less a margin. The words are measured in a hidden text
+% control of the same font, then it is deleted.
+rowTexts = arrayfun(@(ith_demo) sprintf('Demo %.0f: %s (%s)', ith_demo, demoList{ith_demo,2}, demoList{ith_demo,3}), ...
+    (1:numDemos)', 'UniformOutput', false);
+measureText = uicontrol(menuFigure, 'Style', 'text', 'Units', 'pixels', 'Visible', 'off', 'FontSize', 10, 'FontWeight', 'bold');
+textWidths = zeros(numDemos,1);
+for ith_demo = 1:numDemos
+    set(measureText, 'String', rowTexts{ith_demo});
+    textExtent = get(measureText, 'Extent');
+    textWidths(ith_demo) = textExtent(3);
+end
+delete(measureText);
+screenSize = get(groot, 'ScreenSize');
+% The row's words sit in 97% of a frame that starts 48 pixels in and ends
+% 15 pixels before the edge; 20 pixels spare for the frame's border
+figureWidth = round(max(620, min(screenSize(3) - 40, 48 + 15 + (max(textWidths) + 20)/0.97)));
 figureHeight = 52 + rowHeight*numDemos + 10 + bottomHeight;
 oldPosition = get(menuFigure, 'Position');
-set(menuFigure, 'Position', [oldPosition(1) oldPosition(2)+oldPosition(4)-figureHeight figureWidth figureHeight], ...
+leftEdge = max(10, min(oldPosition(1), screenSize(3) - figureWidth - 10)); % kept on the screen
+set(menuFigure, 'Position', [leftEdge oldPosition(2)+oldPosition(4)-figureHeight figureWidth figureHeight], ...
     'Name', menuTitle, 'NumberTitle', 'off', 'MenuBar', 'none', 'ToolBar', 'none', 'Resize', 'off');
 backgroundColor = get(menuFigure, 'Color');
 buttonColor = [0.97 0.97 0.97];
@@ -398,7 +421,7 @@ for ith_demo = 1:numDemos
         'BorderType', 'line', 'BorderWidth', 1, 'HighlightColor', [0.53 0.53 0.53], ...
         'BackgroundColor', [1 1 1], 'Tag', sprintf('demoMenu_row%.0f', ith_demo));
     uicontrol(rowFrame, 'Style', 'text', 'Units', 'normalized', 'Position', [0.015 0.12 0.97 0.72], ...
-        'String', sprintf('Demo %.0f: %s (%s)', ith_demo, demoList{ith_demo,2}, demoList{ith_demo,3}), ...
+        'String', rowTexts{ith_demo}, ...
         'HorizontalAlignment', 'left', 'FontSize', 10, 'Enable', 'inactive', 'BackgroundColor', [1 1 1], ...
         'Tag', sprintf('demoMenu_demo%.0f', ith_demo), ...
         'TooltipString', sprintf('Runs %s (key %.0f)', demoList{ith_demo,1}, ith_demo), ...
@@ -541,6 +564,20 @@ blinkTimer = timer('ExecutionMode', 'fixedSpacing', 'Period', 0.5, 'Name', 'demo
     'TimerFcn', @(~, ~) fcn_INTERNAL_blink(markHandle, getappdata(menuFigure, 'demoMenuMarkIcons')));
 stopBlinking = onCleanup(@() fcn_INTERNAL_stopTimer(blinkTimer));
 start(blinkTimer);
+
+% A small "starting" window, so the reader sees the click was received
+% while a demo computes before its own window opens (MF7, MF11; Sean,
+% 2026-12-17: "Without this wait bar, it very much seems like the
+% demonstration has somehow locked up"). It has the Tag
+% 'demoMenu_loading'; fcn_VD_demoPanels deletes it when the demo's
+% figure opens, and it is deleted here when the demo returns, whichever
+% comes first. Only when the menu is on screen (hidden in tests).
+loadingWindow = [];
+if strcmp(get(menuFigure, 'Visible'), 'on') && ~batchStartupOptionUsed
+    loadingWindow = waitbar(0, sprintf('Demo %.0f is starting (%s in all).\nIts window opens when its runs are computed.', ...
+        demoNumber, state.DemoList{demoNumber,3}), 'Name', sprintf('Starting demo %.0f', demoNumber), 'Tag', 'demoMenu_loading');
+end
+removeLoading = onCleanup(@() fcn_INTERNAL_deleteIfThere(loadingWindow));
 drawnow;
 
 % The demo names its figure "Demo <n>: ..." from demoMenuChoice, and
@@ -551,7 +588,7 @@ try
 catch demoError
     fprintf(1, 'Demo %.0f (%s) stopped with an error:\n%s\n', demoNumber, scriptName, demoError.message);
 end
-clear stopBlinking % stops and deletes the timer now
+clear stopBlinking removeLoading % stops and deletes the timer and the starting window now
 demosRun{end+1} = scriptName;
 fprintf(1, ' \nThe previous demonstration can be run outside the menu via the following command:\n    %s\n \n', scriptName);
 
@@ -692,6 +729,18 @@ if isequal(get(markHandle, 'CData'), markIcons.run)
 else
     set(markHandle, 'CData', markIcons.run);
 end
+% The starting window's bar moves too, round and round, so it never looks
+% stuck (it moves whenever MATLAB draws, which a computing demo does now
+% and then)
+loadingWindow = findall(groot, 'Type', 'figure', 'Tag', 'demoMenu_loading');
+if ~isempty(loadingWindow)
+    barPatch = findall(loadingWindow(1), 'Type', 'patch');
+    if ~isempty(barPatch)
+        oldX = get(barPatch(1), 'XData');
+        newFraction = mod(max(oldX(:))/100 + 0.05, 1.05);
+        waitbar(newFraction, loadingWindow(1));
+    end
+end
 end % Ends fcn_INTERNAL_blink
 
 %% fcn_INTERNAL_removeSessionSpeed
@@ -702,6 +751,14 @@ if isappdata(groot, 'demoPanelsSessionSpeed')
     rmappdata(groot, 'demoPanelsSessionSpeed');
 end
 end % Ends fcn_INTERNAL_removeSessionSpeed
+
+%% fcn_INTERNAL_deleteIfThere
+function fcn_INTERNAL_deleteIfThere(graphicsHandle)
+% Deletes a window if it is still open (the demo may have closed it)
+if ~isempty(graphicsHandle) && ishghandle(graphicsHandle)
+    delete(graphicsHandle);
+end
+end % Ends fcn_INTERNAL_deleteIfThere
 
 %% fcn_INTERNAL_stopTimer
 function fcn_INTERNAL_stopTimer(thisTimer)

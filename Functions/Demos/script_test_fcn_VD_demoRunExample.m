@@ -47,6 +47,9 @@
 %   % * The demos play as panels (W109): the maneuvers case checks the
 %   %   paths and cases the demo keeps, not lines in axes it no longer
 %   %   leaves; the plotting case walks the panels to find its 17 tiles
+%   % * TEST 20002 allows a demo's own stored runs, one save to
+%   %   Data/demoData_<topic>.mat, and nothing else (W128, MF16)
+%   % * TEST 20010 checks all five models of the RK4-vs-Simulink demo (W069)
 
 % TO-DO:
 %
@@ -141,10 +144,16 @@ assert(thisExample.IsInteractive);
 assert(contains(allCommands, 'tempdir') && contains(allCommands, 'copyfile'));
 assert(contains(allCommands, 'fcn_VD_getStudentVehicle(demoVehicleFile'));
 % No demo script saves anything, except the controller demo's save switch,
-% which is off unless someone turns it on (for the repo owner)
+% which is off unless someone turns it on (for the repo owner), and a
+% demo's own stored runs: one save to runsFile, which is
+% Data/demoData_<topic>.mat (Sean, 2026-12-17, MF16: store the runs and
+% load them, simulating only when the file is missing)
 for ith_example = find([examples.IsBuilt])
 	scriptText = fileread(fullfile('DemoScripts', [examples(ith_example).Script '.m']));
-	assert(~contains(scriptText, 'save(') || contains(scriptText, 'if flag_saveThisRun'), ...
+	numSaves = numel(strfind(scriptText, 'save('));
+	flagOwnRunsOnly = numSaves == 1 && contains(scriptText, 'save(runsFile,') ...
+		&& ~isempty(regexp(scriptText, 'runsFile = fullfile\(''Data'', ''demoData_\w+\.mat''\)', 'once'));
+	assert(numSaves == 0 || contains(scriptText, 'if flag_saveThisRun') || flagOwnRunsOnly, ...
 		'Demo %s saves a file', examples(ith_example).Name);
 	assert(~any(contains(examples(ith_example).Setup, 'flag_saveTuning')));
 end
@@ -261,8 +270,15 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('rk4VsSimulink');
 evalin('base', 'clear demoPauseSeconds');
-assert(evalin('base', 'maxDifferenceSimulink') < 1E-6);     % as in script_test_fcn_VD_st2dofSimulink
+% All five models (W069): every pair agrees within the tolerance
+demoComparisons = evalin('base', 'comparisons');
+assert(numel(demoComparisons) == 5);
+assert(all([demoComparisons.MaxDifference] < fcn_VD_getTestTolerances('MATLABvsSimulink')));
 assert(evalin('base', 'maxDifferenceCoarse') > 1E-3);        % the coarse step really differs
+% st5dof and dt7dof: the public solvers, inputs held per step, differ
+% visibly but by less than 0.1 (W066 b)
+heldDifferences = [demoComparisons(4:5).HeldMaxDifference];
+assert(all(heldDifferences > 1E-3 & heldDifferences < 0.1));
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close(1);
 bdclose('all');
@@ -486,8 +502,8 @@ assert(driveHere.Time(end) > planHere.PlanTime && driveHere.Time(end) < 1.3*plan
 gapToPath = arrayfun(@(x, y) min(hypot(planHere.Path(:,1) - x, planHere.Path(:,2) - y)), driveHere.X, driveHere.Y);
 assert(max(gapToPath) < 1.5);
 % Three windows, each with a name; run again, they stay where the user put
-% them (B014)
-windowNumbers = [1 2 3];
+% them (B014). Figures 8001 to 8003, never the menu's own (MF12)
+windowNumbers = [8001 8002 8003];
 assert(isequal(sort([findall(groot, 'Type', 'figure').Number]), windowNumbers));
 placesBefore = zeros(3,4);
 for ith_window = 1:3

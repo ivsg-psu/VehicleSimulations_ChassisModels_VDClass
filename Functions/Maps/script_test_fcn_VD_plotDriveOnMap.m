@@ -18,6 +18,10 @@
 %   %   (distance labels, names, color schemes) (W105), and BUG case 90002:
 %   %   an open figure keeps its place when drawn again (B014). 90002 fails
 %   %   on the code before the fix.
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - TEST 20003: the follow view's front wheels drawn at SteeringDrawGain
+%   % times their angle, the text still giving the true angle (W128, MF13)
 
 % TO-DO:
 %
@@ -158,6 +162,31 @@ assert(abs(max(get(findall(speedAxes, 'Type', 'scatter'), 'XData')) - 560) <= 1)
 % No labels when none are asked for
 fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="speed", SpeedPlan=speedPlan, StationStep=0, Basemap="none", FigNum=figNum);
 assert(isempty(findall(fig, 'Tag', 'stationLabel')));
+
+%% TEST case: the front wheels drawn at SteeringDrawGain times their angle (MF13)
+figNum = 20003;
+titleString = sprintf('TEST case: the front wheels drawn at 4x their steering angle');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+times = (0:0.1:4)';
+% Driving north (heading pi/2) with a steady 0.05 rad of steering
+drive = struct('Time', times, 'X', zeros(41,1), 'Y', 14*times, 'Phi', pi/2*ones(41,1), 'U', 14*ones(41,1), 'SteeringAngles', 0.05*ones(41,1));
+fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="follow", VehicleParameters=vehicleParameters, Basemap="none", ...
+	SteeringDrawGain=4, FigNum=figNum);
+fig = findall(groot, 'Type', 'figure', 'Number', figNum);
+% The wheels: one line, 4 segments of two points with NaN between; the
+% first is a front wheel. Its direction, in meters east and north
+wheelLine = findall(fig, 'Type', 'line', 'LineWidth', 6);
+wheelLat = get(wheelLine(1), 'LatitudeData'); wheelLon = get(wheelLine(1), 'LongitudeData');
+northMeters = (wheelLat(2) - wheelLat(1))*111320;
+eastMeters = (wheelLon(2) - wheelLon(1))*111320*cosd(40.793427);
+frontWheelAngle = atan2(northMeters, eastMeters);
+assert(abs(frontWheelAngle - (pi/2 + 4*0.05)) < 0.01, 'the front wheel is drawn at %.3f rad, not %.3f', frontWheelAngle, pi/2 + 0.2);
+% The text still gives the true angle, and says the wheels are drawn larger
+infoText = get(findall(fig, 'Type', 'textboxshape'), 'String');
+infoText = strjoin(cellstr(infoText), ' ');
+assert(contains(infoText, '2.9 deg') && contains(infoText, 'wheels drawn 4x'));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

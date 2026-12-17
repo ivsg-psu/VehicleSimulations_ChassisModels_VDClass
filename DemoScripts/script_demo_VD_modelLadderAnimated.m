@@ -58,6 +58,14 @@
 %   % friction and the road's grade reach st5dof and dt7dof (W115); the
 %   % camera climbs one road at each new zone and follows cars that slid
 %   % off; only roads and cars in view are drawn; shorter summary
+% - Sean's menu review (D171, W128): panels 1 and 2 swap pictures, the
+%   % start first, then the whole road (MF3); buttons under the drive jump
+%   % the camera to any two neighboring models, "auto" gives it back to the
+%   % zones (MF4); sharp-curve and slippery-road signs where the danger
+%   % bend and the ice begin, at the bottom and top of the roads in view
+%   % (MF5); the summary's top tile is the lateral acceleration against
+%   % the station, and four focus panels follow, one per zone, the crashes
+%   % named where they happened (MF6)
 
 % TO-DO:
 %
@@ -345,16 +353,45 @@ else
 	noticeText = ['Notice: models with no grip limit follow every bend, ice too (ghost marks: a real car slides there); ' ...
 		'st5dof and dt7dof brake to make the danger bend, then, speeding up down the icy slope, slide off the ice.'];
 end
+% The summary's four focus areas, one per zone of the road (MF6, Sean
+% 2026-12-17 11:06 AM), each a panel of its own after the whole-road summary
+zoneRanges = [[roadInfo.Zones.StationStart]' [roadInfo.Zones.StationEnd]'];
+gripFreeShown = sceneData.Labels(ismember(modelNames, gripFreeModels));
+passedIce = sceneData.Labels(stayedOn);
+crashedInZone = @(zoneIndex) sceneData.Labels(sceneData.CrashStations >= zoneRanges(zoneIndex,1) & sceneData.CrashStations <= zoneRanges(zoneIndex,2));
+if isempty(crashedInZone(3))
+	dangerCrashText = 'no model crashed here';
+else
+	dangerCrashText = sprintf('crashed here: %s, at the dotted bars', fcn_INTERNAL_listOrNone(crashedInZone(3)));
+end
+focusLines = { ...
+	sprintf(['Focus 1, gentle bends (%.0f to %.0f m): nearly all the models agree. At this pace no tire is near its ' ...
+	'grip, so what the simpler models leave out hardly matters.'], zoneRanges(1,:)); ...
+	sprintf(['Focus 2, tighter bends (%.0f to %.0f m): the models differ. The models with more degrees of freedom ' ...
+	'predict higher lateral accelerations, with a larger overshoot for the same curve, and need more steering.'], zoneRanges(2,:)); ...
+	sprintf(['Focus 3, the danger bend (%.0f to %.0f m): a bend tighter than dry grip allows at full speed, made ' ...
+	'passable by braking first; %s.'], zoneRanges(3,:), dangerCrashText); ...
+	sprintf(['Focus 4, the ice (%.0f to %.0f m): made so that no real vehicle can make it, a test of realism. ' ...
+	'Crashed here: %s. Passed through: %s; they are clearly wrong here, as models with no grip limit (%s) cannot slide.'], ...
+	zoneRanges(4,:), fcn_INTERNAL_listOrNone(crashedInZone(4)), fcn_INTERNAL_listOrNone(passedIce), strjoin(gripFreeShown, ', '))};
+closingLine = ['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.'];
+focusPanels = [];
+for ith_focus = 1:4
+	focusPanels = [focusPanels; fcn_INTERNAL_makePanel(focusLines(ith_focus), 1, secondsPerStep, drawStage(4 + ith_focus))]; %#ok<AGROW>
+end
+focusPanels(end).Lines{end+1} = closingLine;
+% Panels 1 and 2 show the start (every model on its road) and then the
+% whole road (MF3, Sean: "logically they seem to work better that way")
 panels = [ ...
 	fcn_INTERNAL_makePanel({sprintf(['Goal: see what each step up the model ladder adds, with %d models driving the same ' ...
 	'winding road side by side.'], numel(modelNames))}, ...
-	1, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel(setupLines, 1, secondsPerStep, drawStage(2)); ...
+	1, secondsPerStep, drawStage(2)); ...
+	fcn_INTERNAL_makePanel(setupLines, 1, secondsPerStep, drawStage(1)); ...
 	animationPanel; ...
 	fcn_INTERNAL_makePanel({sprintf('Summary: %s. Peak steering: %s.', crashText, steeringText); ...
-	noticeText; ...
-	['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
-	1, secondsPerStep, drawStage(4))];
+	noticeText}, ...
+	1, secondsPerStep, drawStage(4)); ...
+	focusPanels];
 
 %% Play the panels
 fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_modelLadderAnimated', StartPanel=startPanel);
@@ -382,6 +419,16 @@ panel.DrawFcn = drawFunction;
 panel.Marks = [];
 end % Ends fcn_INTERNAL_makePanel
 
+%% fcn_INTERNAL_listOrNone
+function listText = fcn_INTERNAL_listOrNone(labels)
+% The labels joined with commas, or "none"
+if isempty(labels)
+	listText = 'none';
+else
+	listText = char(strjoin(labels, ', '));
+end
+end % Ends fcn_INTERNAL_listOrNone
+
 %% fcn_INTERNAL_drawScene
 function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex)
 % Draws a stage into cleared axes: 1 the goal (the whole road, five
@@ -395,9 +442,10 @@ stepLines = {};
 % the ratio becomes the zoom factor, kept between 0.5x and 3x, and every
 % later frame uses it. It starts at 1x on the first panel.
 demoFigure = ancestor(demoAxes, 'figure');
-if stage == 1 || ~isappdata(demoFigure, 'ladderZoom')
+if stage <= 2 || ~isappdata(demoFigure, 'ladderZoom')
 	setappdata(demoFigure, 'ladderZoom', 1);
 	setappdata(demoFigure, 'ladderViewWidth', []);
+	setappdata(demoFigure, 'ladderPairChoice', 0);   % the camera follows the zones (MF4)
 end
 % Only between two drive frames: coming from another panel, the axes hold
 % that panel's limits, not a zoom
@@ -413,6 +461,8 @@ setappdata(demoFigure, 'ladderLastStage', stage);
 if sceneData.FlagAnimationStrip
 	fcn_INTERNAL_animationStrip(demoFigure, stage == 3);
 end
+% The pairwise-comparison buttons (MF4), on the drive panel only
+fcn_INTERNAL_pairButtons(demoFigure, stage == 3, sceneData);
 % The navigator clears the axes' contents but keeps their look between
 % steps (limits, scaling, ticks, color, labels), so each stage starts from
 % MATLAB's defaults
@@ -431,7 +481,14 @@ switch stage
 		% climb: the lowest road in view, 0 = road 1; it moves only when
 		% there are more roads than the view holds
 		numClimbs = numel(sceneData.Runs) - sceneData.RoadsInView;
-		if numClimbs > 0
+		pairChoice = 0;
+		if isappdata(demoFigure, 'ladderPairChoice')
+			pairChoice = getappdata(demoFigure, 'ladderPairChoice');
+		end
+		if numClimbs > 0 && pairChoice > 0
+			% The reader chose a pair to compare (MF4): the view jumps to it
+			climb = min(pairChoice - 1, numClimbs);
+		elseif numClimbs > 0
 			climb = fcn_INTERNAL_climbByZone(timeNow, sceneData.ZoneStartTimes, numClimbs);
 		else
 			climb = 0;
@@ -447,7 +504,10 @@ switch stage
 		stepLines = {sprintf('Now: %s. In view: %s', sceneData.Zones(zoneNow).Description, ...
 			strjoin(sceneData.Labels(inView), ', '))};
 	case 4
-		fcn_INTERNAL_drawSummary(demoAxes, sceneData);
+		fcn_INTERNAL_drawSummary(demoAxes, sceneData, 0);
+	otherwise
+		% 5 to 8: the summary, zoomed to one zone of the road (MF6)
+		fcn_INTERNAL_drawSummary(demoAxes, sceneData, stage - 4);
 end
 end % Ends fcn_INTERNAL_drawScene
 
@@ -490,6 +550,80 @@ else
 	set(stripHandle, 'Visible', 'off');
 end
 end % Ends fcn_INTERNAL_animationStrip
+
+%% fcn_INTERNAL_pairButtons
+function fcn_INTERNAL_pairButtons(demoFigure, flagShow, sceneData)
+% Buttons along the bottom, one per pair of neighboring rungs ("1 & 2" is
+% point mass and kinematic bicycle), and "auto" (MF4, Sean 2026-12-17:
+% "if they click any of these buttons while the animation is taking place,
+% would cause the camera to jump to the view that allows that
+% comparison"). A press keeps the camera on that pair, also while paused,
+% until "auto" gives it back to the zones. Only neighboring rungs: the
+% view holds two roads, and a step up the ladder is the comparison the
+% demo is about. Made the first time they are needed, in the left part of
+% the navigator's control strip, above the zoom strip; shown only on the
+% drive panel, and only when there are more roads than the view holds.
+numRoads = numel(sceneData.Runs);
+if numRoads <= sceneData.RoadsInView
+	return
+end
+pairPanel = findobj(demoFigure, 'Tag', 'demoAnimation_pairs');
+if isempty(pairPanel)
+	navigatorStrip = findobj(demoFigure, 'Tag', 'demoPanels_strip');
+	if isempty(navigatorStrip)
+		return
+	end
+	stripColor = get(navigatorStrip, 'BackgroundColor');
+	buttonWidth = 34;
+	panelWidth = 8 + buttonWidth*numRoads + 4*(numRoads - 1) + 8;
+	pairPanel = uipanel(navigatorStrip, 'Units', 'pixels', 'Position', [12 46 panelWidth 52], 'BorderType', 'line', ...
+		'Title', '', 'BackgroundColor', stripColor, 'Tag', 'demoAnimation_pairs');
+	uicontrol(pairPanel, 'Style', 'text', 'Units', 'pixels', 'Position', [4 32 panelWidth-10 16], ...
+		'String', 'Compare rungs:', 'FontSize', 8, 'HorizontalAlignment', 'left', 'BackgroundColor', stripColor);
+	for ith_pair = 0:numRoads-1
+		if ith_pair == 0
+			buttonText = 'auto';
+			tipText = 'The camera follows the zones: each zone shows the two rungs it is about';
+		else
+			buttonText = sprintf('%d&%d', ith_pair, ith_pair + 1);
+			tipText = sprintf('Compare %s with %s', sceneData.Labels(ith_pair), sceneData.Labels(ith_pair + 1));
+		end
+		uicontrol(pairPanel, 'Style', 'pushbutton', 'Units', 'pixels', 'Position', [8 + (buttonWidth + 4)*ith_pair 4 buttonWidth 26], ...
+			'String', buttonText, 'FontSize', 8, 'TooltipString', tipText, 'UserData', ith_pair, ...
+			'Tag', sprintf('demoAnimation_pair%d', ith_pair), 'Callback', @(~,~) fcn_INTERNAL_pairPressed(demoFigure, ith_pair));
+	end
+end
+if flagShow
+	set(pairPanel, 'Visible', 'on');
+	% The chosen button in bold, the others plain
+	pairChoice = 0;
+	if isappdata(demoFigure, 'ladderPairChoice')
+		pairChoice = getappdata(demoFigure, 'ladderPairChoice');
+	end
+	pairButtons = findobj(pairPanel, '-regexp', 'Tag', '^demoAnimation_pair\d+$');
+	for ith_button = 1:numel(pairButtons)
+		if get(pairButtons(ith_button), 'UserData') == pairChoice
+			set(pairButtons(ith_button), 'FontWeight', 'bold', 'ForegroundColor', [0.05 0.27 0.49]);
+		else
+			set(pairButtons(ith_button), 'FontWeight', 'normal', 'ForegroundColor', [0 0 0]);
+		end
+	end
+else
+	set(pairPanel, 'Visible', 'off');
+end
+end % Ends fcn_INTERNAL_pairButtons
+
+%% fcn_INTERNAL_pairPressed
+function fcn_INTERNAL_pairPressed(demoFigure, pairChoice)
+% One press of a comparison button: the camera's pair (0 = auto), then
+% the frame shown is drawn again at once (also while paused)
+setappdata(demoFigure, 'ladderPairChoice', pairChoice);
+state = getappdata(demoFigure, 'demoPanelsState');
+delete(allchild(state.Axes));
+hold(state.Axes, 'on');
+state.Panels(state.Panel).DrawFcn(state.Axes, state.Step);
+drawnow;
+end % Ends fcn_INTERNAL_pairPressed
 
 %% fcn_INTERNAL_zoomPressed
 function fcn_INTERNAL_zoomPressed(demoFigure, widthFactor)
@@ -538,12 +672,15 @@ legendHandle.String = legendHandle.String(end-3:end);
 end % Ends fcn_INTERNAL_drawStart
 
 %% fcn_INTERNAL_drawSummary
-function fcn_INTERNAL_drawSummary(demoAxes, sceneData)
-% Two tiles against the distance along the road: on top, the sideways
-% acceleration each model drove (U x r) against the grip the road has
-% (mu g: dry, then ice), with the danger and ice stretches shaded; below,
-% each model's steering. The navigator deletes the tiles before the next
-% step and shows its own axes again.
+function fcn_INTERNAL_drawSummary(demoAxes, sceneData, focusIndex)
+% Two tiles against the station (the distance along the road): on top,
+% the lateral acceleration each model drove (U x r) against the grip the
+% road has (mu g: dry, then ice), with the danger and ice stretches
+% shaded; below, each model's steering. focusIndex 0 shows the whole road;
+% 1 to 4 zoom both tiles to that zone of the road (MF6), and in a zone
+% where a model crashed, its name is written at its crash bar. The
+% navigator deletes the tiles before the next step and shows its own axes
+% again.
 demoFigure = ancestor(demoAxes, 'figure');
 set(demoAxes, 'Units', 'normalized');
 plotBox = get(demoAxes, 'InnerPosition');
@@ -618,20 +755,42 @@ for ith_model = find(isfinite(sceneData.CrashStations))
 	plot(steeringAxes, crashAt*[1 1], [-1000 1000], ':', 'Color', sceneData.Colors(ith_model,:), 'LineWidth', 3, ...
 		'HandleVisibility', 'off');
 end
-xlim(demandAxes, [0 roadEnd]); xlim(steeringAxes, [0 roadEnd]);
-% The limits from the rows kept (before the crashes)
+% The stations shown: the whole road, or one zone (MF6)
+if focusIndex == 0
+	stationRange = [0 roadEnd];
+else
+	stationRange = [sceneData.Zones(focusIndex).StationStart min(sceneData.Zones(focusIndex).StationEnd, roadEnd)];
+end
+xlim(demandAxes, stationRange); xlim(steeringAxes, stationRange);
+% The limits from the rows kept (before the crashes), within the stations
+% shown
 keptDemand = zeros(0,1); allSteering = zeros(0,1);
 for ith_model = 1:numel(sceneData.Runs)
 	thisRun = sceneData.Runs(ith_model);
 	keptRows = 1:min(numel(thisRun.X), sceneData.CrashRows(ith_model));
+	distance = [0; cumsum(hypot(diff(thisRun.X(keptRows)), diff(thisRun.Y(keptRows))))];
+	keptRows = keptRows(distance >= stationRange(1) & distance <= stationRange(2));
 	keptDemand = [keptDemand; abs(thisRun.U(keptRows).*thisRun.r(keptRows))]; %#ok<AGROW>
 	allSteering = [allSteering; thisRun.SteeringAngles(keptRows,1)*180/pi]; %#ok<AGROW>
 end
 ylim(demandAxes, [0 1.1*max([keptDemand; 9.81*0.75])]);
-ylim(steeringAxes, 1.1*max(abs(allSteering))*[-1 1]);
-ylabel(demandAxes, 'Sideways accel. [m/s^2]');
+ylim(steeringAxes, 1.1*max([abs(allSteering); 1])*[-1 1]);
+% (MF6: the top tile is the lateral acceleration, against the station)
+ylabel(demandAxes, 'Lateral accel. [m/s^2]');
 ylabel(steeringAxes, 'Steering [deg]');
-xlabel(steeringAxes, 'Distance along the road [m]');
+xlabel(steeringAxes, 'Station along the road [m]');
+% In a zoomed zone, each crash bar inside it carries its model's name
+if focusIndex > 0
+	demandLimits = ylim(demandAxes);
+	crashedHere = find(sceneData.CrashStations >= stationRange(1) & sceneData.CrashStations <= stationRange(2));
+	for ith_label = 1:numel(crashedHere)
+		ith_model = crashedHere(ith_label);
+		text(demandAxes, sceneData.CrashStations(ith_model), demandLimits(2)*(0.95 - 0.12*(ith_label-1)), ...
+			sprintf(' %s crashed', sceneData.Labels(ith_model)), 'Color', sceneData.Colors(ith_model,:)*0.8, ...
+			'FontWeight', 'bold', 'FontSize', 9, 'VerticalAlignment', 'top', 'BackgroundColor', [1 1 1 0.7], ...
+			'Margin', 1, 'HandleVisibility', 'off');
+	end
+end
 % The legend to the right of the top tile; the tile keeps its width, so
 % both tiles' distance axes stay lined up (an 'eastoutside' legend shrank
 % the top one)
@@ -822,6 +981,31 @@ for ith_kind = 1:size(itemKinds, 1)
 		'FaceColor', itemKinds{ith_kind,2}, 'FaceAlpha', itemKinds{ith_kind,3}, 'EdgeColor', itemKinds{ith_kind,4}, ...
 		'HandleVisibility', 'off');
 end
+% Warning signs (MF5, Sean 2026-12-17): where the danger bend begins, a
+% sharp-curve sign; where the ice begins, a slippery-road sign; each at the
+% bottom of the stack of roads drawn (beside the lowest road, on its
+% right) and at its top (beside the highest road, on its left)
+if ~isempty(drawnRoads)
+	signKinds = {'danger', 'sharpCurve'; 'ice', 'slippery'};
+	signOffset = sceneData.LaneWidth/2 + sceneData.ShoulderWidth + 1.6;   % m from the road's center to the sign's
+	for ith_sign = 1:size(signKinds, 1)
+		signZone = sceneData.Zones(strcmp({sceneData.Zones.Name}, signKinds{ith_sign,1}));
+		signBase = interp1(sceneData.Stations, sceneData.Road, signZone.StationStart);
+		if abs(signBase(1) - centerX) > viewWidth
+			continue
+		end
+		signNormal = interp1(sceneData.Stations, sceneData.Normals, signZone.StationStart);
+		% The roads whose center at the sign's place is inside the view
+		signRoads = drawnRoads(abs(signBase(2) + sceneData.Spacing*(drawnRoads - 1) - centerY) < viewHeight/2);
+		if isempty(signRoads)
+			continue
+		end
+		lowCenter = signBase + [0 sceneData.Spacing*(min(signRoads) - 1)] - signOffset*signNormal;
+		highCenter = signBase + [0 sceneData.Spacing*(max(signRoads) - 1)] + signOffset*signNormal;
+		fcn_INTERNAL_drawSign(demoAxes, lowCenter, signKinds{ith_sign,2});
+		fcn_INTERNAL_drawSign(demoAxes, highCenter, signKinds{ith_sign,2});
+	end
+end
 % Ghost marks (D168, W117): where a grip-free model first asked more than
 % the road's grip, its body outline, dashed and hollow in its color, stays
 % on the road once it has passed, with "would have slid here"
@@ -903,6 +1087,36 @@ for ith_road = drawnRoads
 		'HorizontalAlignment', 'center', 'VerticalAlignment', labelAlignment, 'BackgroundColor', [1 1 1 0.7], 'Margin', 1);
 end
 end % Ends fcn_INTERNAL_drawFrame
+
+%% fcn_INTERNAL_drawSign
+function fcn_INTERNAL_drawSign(demoAxes, signCenter, signKind)
+% A yellow diamond warning sign, about 2.4 m across, centered at
+% signCenter [X Y], upright on the screen: 'sharpCurve' shows an arrow
+% that bends sharply right; 'slippery' shows a car with two wavy skid
+% marks behind it (the US signs W1-1 and W8-5, simplified)
+halfSize = 1.2;
+diamondX = signCenter(1) + halfSize*[0 1 0 -1];
+diamondY = signCenter(2) + halfSize*[1 0 -1 0];
+patch(demoAxes, diamondX, diamondY, [1.00 0.82 0.10], 'EdgeColor', [0 0 0], 'LineWidth', 1.5, 'HandleVisibility', 'off');
+switch signKind
+	case 'sharpCurve'
+		% The shaft up, then a sharp bend right, with an arrow head
+		shaft = signCenter + halfSize*[-0.15 -0.55; -0.15 0.05; 0.30 0.35];
+		head = signCenter + halfSize*[0.12 0.45; 0.30 0.35; 0.22 0.17];
+		plot(demoAxes, shaft(:,1), shaft(:,2), 'k-', 'LineWidth', 2.5, 'HandleVisibility', 'off');
+		patch(demoAxes, head(:,1), head(:,2), [0 0 0], 'EdgeColor', [0 0 0], 'HandleVisibility', 'off');
+	case 'slippery'
+		% A small car body, then two wavy marks below it
+		carX = signCenter(1) + halfSize*[-0.22 0.22 0.22 -0.22];
+		carY = signCenter(2) + halfSize*[0.05 0.05 0.40 0.40];
+		patch(demoAxes, carX, carY, [0 0 0], 'EdgeColor', 'none', 'HandleVisibility', 'off');
+		waveY = linspace(-0.55, 0, 20);
+		for waveSide = [-0.12 0.12]
+			plot(demoAxes, signCenter(1) + halfSize*(waveSide + 0.10*sin(waveY*4*pi/0.55)), signCenter(2) + halfSize*waveY, ...
+				'k-', 'LineWidth', 1.5, 'HandleVisibility', 'off');
+		end
+end
+end % Ends fcn_INTERNAL_drawSign
 
 %% fcn_INTERNAL_stretches
 function stretches = fcn_INTERNAL_stretches(rowMask)

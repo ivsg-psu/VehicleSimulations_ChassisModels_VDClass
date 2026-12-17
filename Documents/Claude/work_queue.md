@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q196 · S001 · W129 · D174 · T001 · B015 · L030 · R001**
+**ID ledger: next Q202 · S001 · W130 · D177 · T001 · B015 · L030 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -34,12 +34,12 @@
 - **Why:** Sean's words, D171 to D173: titles cut off, demos that look locked up while loading, a menu that loses track when a demo runs long.
 - **How:** in the demos and the menu (our copy of Templates' menu: any change there is also reported to Templates, W112).
 - **Then:** Sean runs the menu again.
-- **Next by:** Claude
-- **Next:** in the fresh session: MF1 (menu width) and MF2's display of each demo's time on its row (the list's RunTime field exists: re-time every demo at speed 1, one batch MATLAB at a time); then MF7/MF11 loading messages, MF16 demo 16's stored runs, MF12/MF13 demo 8, MF3/MF5/MF4/MF6 demo 2; re-run the panel check of every changed demo.
+- **Next by:** Sean
+- **Next:** done 2026-12-17 12:52 (D176 batch), each checked hidden: MF1 the menu as wide as its longest row (at most the screen; test 20010); MF2 every demo re-timed at speed 1 (`scratch\W128_demoTimes.txt`; demo 8's "about 2 min" is an estimate: its live play cannot be timed hidden); MF7/MF11 a "starting" window with a moving bar from the click until the demo's figure opens, for every demo (in the menu; `fcn_VD_demoPanels` and demo 8 close it); MF16 demo 16's 168 runs stored in `Data/demoData_workZoneGravel.mat` (3.0 MB), loaded when the settings match, so it plays in about 1 min 45 s (was about 5 min); MF12 demo 8 draws in figures 8001-8003, never the menu's (checked with a stand-in menu in figure 1); MF13 its toy car's wheels drawn 4x (`fcn_VD_plotDriveOnMap` option SteeringDrawGain, test 20003); demo 2: MF3 panels 1 and 2 swapped, MF4 comparison buttons "1&2" to "4&5" and "auto", MF5 warning signs at the danger bend and the ice, MF6 lateral acceleration against station and four focus panels (8 panels now; panel check PASS). Unattended choices for Sean's look: MF4 neighboring pairs only (the view holds two roads); MF5 the signs beside the bottom and top roads IN VIEW, so they show while driving; the pair buttons do not refresh the narration's "In view" line until the next frame. MF18: demo 18 kept (a working demo, not a placeholder). The menu and navigator changes go to Templates with W112. Then: Sean runs the menu.
 - **Sean's part:** Light: run the menu after (about 15 min).
 - **Duration:** Claude about 3-4 h
 - **Can start:** now
-- **As of:** 2026-12-17 11:50
+- **As of:** 2026-12-17 12:52
 - **ID:** W128
 
 ### #2 The five models are documented side by side, with a diagram beside every idea
@@ -50,12 +50,12 @@
 - **Why:** Sean: the diagrams and the words are "cognitively separated", and specifics without context mislead.
 - **How:** figures made by MATLAB scripts (the stick-figure function, the tire functions) and saved in `Images/` named after their use; the flowchart and block diagrams as SVG (the README's style); text rewritten.
 - **Then:** Sean reads it again.
-- **Next by:** Claude
-- **Next:** waits for the unattended queue's ranking.
+- **Next by:** Sean
+- **Next:** draft 2 written 2026-12-17 12:40 (D176 batch): "rung" replaced by "model", "ladder" explained at the top; section 2 one picture per model and no example-bound numbers; section 3 general findings (the run's numbers stay in the demo's explanation file); section 4 as 4.1 to 4.6, each with its diagram (four SVGs drawn, checked in the browser); section 5 a flowchart. The eight PNG figures made by `scratch\claudeRun_W075_docFigures.m` (illustrative states, not a simulation) and in `Images/` as `ModelLadder_*.png`. Then Sean reads it again.
 - **Sean's part:** Light: read it again (about 15 min).
-- **Duration:** Claude about 3 h
-- **Can start:** after the queue is ranked
-- **As of:** 2026-12-17 11:41
+- **Duration:** Sean about 15 min
+- **Can start:** now
+- **As of:** 2026-12-17 12:52
 - **ID:** W075
 
 ### #3 Every MATLAB/Simulink model pair that can be compared is compared
@@ -66,12 +66,12 @@
 - **Why:** the comparisons are how the repo shows that its Simulink and Runge-Kutta versions match (Sean, 2026-12-08).
 - **How:** (a) find the S-function, strip the estimation, or move the models to old code; (b) decide what to match.
 - **Then:** the MATLAB = Simulink demo (W069) shows the agreed pair.
-- **Next by:** Claude
-- **Next:** routes chosen (D175): (b) Q197 A, compare st5dof and dt7dof with drag and rolling resistance off and the brake split matched (Claude, about 1 h, unattended); (a) Q196 C, Sean says where `sfcn_estimateFrictionForce` lives, then a change request brings it in.
+- **Next by:** Sean
+- **Next:** (b) done 2026-12-17 12:52: `script_compare_brushModelSolvers_MATvsSIM` (PASS). With drag and rolling resistance off and the torque per axle or wheel, the public solvers' equations match Simulink to 7E-14 in all 5 load-transfer cases; with no steering the public solvers match to 2E-13; with the sine steer they differ by about 3 cm, because they hold each input for the whole step while Simulink takes it at each Runge-Kutta stage (`Documentation_VDClass_RK4vsSimulink.md` section 6). An option to sample inputs at each stage is card W129 (not built). (a) still waits: Sean says where `sfcn_estimateFrictionForce` lives (Q196 C).
 - **Sean's part:** Light: where the S-function lives (one line).
-- **Duration:** Claude about 1 h for (b); (a) after Sean's answer
-- **Can start:** now for (b)
-- **As of:** 2026-12-17 11:45
+- **Duration:** (a) after Sean's answer
+- **Can start:** (a) after Sean's answer
+- **As of:** 2026-12-17 12:52
 - **ID:** W066
 
 ### #4 A menu demo shows MATLAB and Simulink give the same answers for all five models
@@ -82,12 +82,12 @@
 - **Why:** students may know only one of the two tools; showing that the choice costs no accuracy helps them (Sean, 2026-12-08).
 - **How:** for st5dof and dt7dof, the pair shown follows W066's decision (b).
 - **Then:** Sean judges.
-- **Next by:** Claude
-- **Next:** after W066 (b) (D175: compared with drag and rolling resistance off), Claude builds it.
+- **Next by:** Sean
+- **Next:** built 2026-12-17 12:52: `script_demo_VD_rk4VsSimulink` now shows all five models, a panel each (paths overlaid, the largest state difference against the 1E-6 tolerance), and a summary of bars; all five agree to 1E-14 or better. For st5dof and dt7dof the matching line steps their own equations with the steering taken at each stage, and the public solvers' 3 cm (inputs held) is drawn dotted beside it, with a sentence saying why (W066 b). Panel check PASS; explanation file redone. Sean judges it (its "Review now" asks whether that is the story for students).
 - **Sean's part:** Light: judge the demo (about 10 min).
-- **Duration:** Claude 1.5–2 h, Sean 10 min
-- **Can start:** after W066 (b)
-- **As of:** 2026-12-17 11:45
+- **Duration:** Sean 10 min
+- **Can start:** now
+- **As of:** 2026-12-17 12:52
 - **ID:** W069
 
 ### #5 Steering lag is an opt-in state of the closed-loop solvers
@@ -763,6 +763,22 @@
 - **Can start:** now
 - **As of:** 2026-12-17 11:28
 - **ID:** W127
+
+### #46 The public st5dof and dt7dof solvers can take inputs at each Runge-Kutta stage, as Simulink does
+*Found 2026-12-17 by W066 (b): their equations match Simulink to 7E-14, but holding each input for the whole 0.01 s step moves the car about 3 cm on a 3 s sine steer.*
+- **Status:** Someday
+- **Goal:** G2
+- **What:** an option (for example `InputSampling="stage"`) in `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4` that takes open-loop inputs at t, t + dt/2 and t + dt; the default stays "held" (controllers are called once per step either way).
+- **Why:** then the public solvers match Simulink to round-off with steering too, and the comparison script can assert it.
+- **How:** the loop is already written out in `script_compare_brushModelSolvers_MATvsSIM` (fcn_INTERNAL_rk4Stages); new solver code, for a session of its own (D176).
+- **Then:** case 2 of that script asserted within the tolerance.
+- **Next by:** Sean
+- **Next:** Sean decides whether it is wanted.
+- **Sean's part:** Light: yes or no.
+- **Duration:** Claude about 1 h
+- **Can start:** after Sean's yes
+- **As of:** 2026-12-17 12:52
+- **ID:** W129
 
 ## Waiting on the user
 *Only what is still undecided or untested.*

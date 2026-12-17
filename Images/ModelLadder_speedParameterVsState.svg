@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="430" viewBox="0 0 680 430" role="img" font-family="Arial, Helvetica, sans-serif">
+<title>Speed as a parameter, and speed as a state</title>
+<desc>Two block diagrams. Top: st2dof, like the point mass and the kinematic bicycle, takes steering as an input from the left; its speed U and its vehicle parameters come in from the top as dotted arrows, fixed for the whole run; its states V, r, X, Y and Phi come out on the right. Bottom: st5dof, like dt7dof, takes steering and wheel torque as inputs from the left; only its vehicle parameters come in from the top; the speed U comes out on the right as one of its states. A speed controller, dashed, can turn a desired speed into wheel torque, using the speed the model returns. Drawn 2026-12-17 for W075 (D174).</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="0" y="0" width="680" height="430" fill="#FFFFFF"/>
+<!-- Diagram A: speed as a parameter -->
+<text x="20" y="24" font-size="14" font-weight="bold" fill="#3C3489">A. Speed as a parameter: point mass, kinematic bicycle, st2dof</text>
+<rect x="250" y="96" width="180" height="64" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="340" y="122" font-size="14" font-weight="bold" fill="#3C3489" text-anchor="middle">st2dof</text>
+<text x="340" y="142" font-size="12" fill="#534AB7" text-anchor="middle">equations of motion</text>
+<g fill="none" stroke="#5F5E5A" stroke-width="1.2">
+<line x1="110" y1="128" x2="248" y2="128" marker-end="url(#arrow)"/>
+<line x1="430" y1="128" x2="560" y2="128" marker-end="url(#arrow)"/>
+<line x1="295" y1="56" x2="295" y2="94" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+<line x1="385" y1="56" x2="385" y2="94" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+</g>
+<g font-size="12" fill="#444441">
+<text x="20" y="124">steering δ(t)</text>
+<text x="565" y="124">states:</text>
+<text x="565" y="140">V, r, X, Y, Φ</text>
+<text x="288" y="48" text-anchor="end"><tspan font-weight="bold" fill="#993C1D">speed U</tspan></text>
+<text x="392" y="48" text-anchor="start">vehicle parameters</text>
+</g>
+<text x="288" y="64" font-size="11" fill="#444441" text-anchor="end">fixed for the whole run</text>
+<text x="392" y="64" font-size="11" fill="#444441" text-anchor="start">m, Izz, a, b, Cα</text>
+<!-- Diagram B: speed as a state -->
+<line x1="20" y1="200" x2="660" y2="200" stroke="#D3D1C7" stroke-width="1"/>
+<text x="20" y="230" font-size="14" font-weight="bold" fill="#3C3489">B. Speed as a state: st5dof, dt7dof</text>
+<rect x="250" y="292" width="180" height="76" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="340" y="324" font-size="14" font-weight="bold" fill="#3C3489" text-anchor="middle">st5dof</text>
+<text x="340" y="344" font-size="12" fill="#534AB7" text-anchor="middle">equations of motion</text>
+<rect x="100" y="330" width="80" height="44" rx="8" fill="#FFFFFF" stroke="#534AB7" stroke-width="0.8" stroke-dasharray="4 3"/>
+<text x="140" y="349" font-size="12" fill="#534AB7" text-anchor="middle">speed</text>
+<text x="140" y="364" font-size="12" fill="#534AB7" text-anchor="middle">controller</text>
+<g fill="none" stroke="#5F5E5A" stroke-width="1.2">
+<line x1="110" y1="310" x2="248" y2="310" marker-end="url(#arrow)"/>
+<line x1="180" y1="352" x2="248" y2="352" marker-end="url(#arrow)"/>
+<line x1="20" y1="352" x2="98" y2="352" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+<line x1="430" y1="330" x2="560" y2="330" marker-end="url(#arrow)"/>
+<line x1="340" y1="258" x2="340" y2="290" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+<path d="M500 330 L500 404 L140 404 L140 376" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+</g>
+<g font-size="12" fill="#444441">
+<text x="20" y="306">steering δ(t)</text>
+<text x="185" y="346" font-size="11">torque T(t)</text>
+<text x="20" y="344" font-size="11">desired</text>
+<text x="20" y="368" font-size="11">speed</text>
+<text x="565" y="326">states: <tspan font-weight="bold" fill="#993C1D">U</tspan>, V, r,</text>
+<text x="565" y="342">ω, X, Y, Φ</text>
+<text x="340" y="250" text-anchor="middle">vehicle parameters (m, Izz, a, b, tires, μ): no speed</text>
+<text x="330" y="420" font-size="11" text-anchor="middle">the speed the model returns, fed back (dashed: optional)</text>
+</g>
+</svg>

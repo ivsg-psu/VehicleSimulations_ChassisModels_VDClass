@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="560" viewBox="0 0 680 560" role="img" font-family="Arial, Helvetica, sans-serif">
+<title>Choosing a model: a flowchart</title>
+<desc>Four questions, asked in order from the top; a yes leads right to a model, a no leads down to the next question. 1: Is the vehicle a point at the scale studied, such as a route on a map or a schedule? Yes: the point mass. 2: Is the speed low, or is only the path's shape wanted? Yes: the kinematic bicycle. 3: Is the speed constant, and do the tires stay well within their grip? Yes: st2dof. 4: Does load moving side to side matter, or one wheel on a different surface, or braking per wheel? Yes: dt7dof. No: st5dof. Drawn 2026-12-17 for W075 (D174).</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="0" y="0" width="680" height="560" fill="#FFFFFF"/>
+<text x="20" y="28" font-size="14" font-weight="bold" fill="#3C3489">Start at the top: yes goes right to a model, no goes down</text>
+<g fill="#FAFAF7" stroke="#5F5E5A" stroke-width="1">
+<rect x="20" y="50" width="400" height="70" rx="10"/>
+<rect x="20" y="160" width="400" height="70" rx="10"/>
+<rect x="20" y="270" width="400" height="84" rx="10"/>
+<rect x="20" y="394" width="400" height="84" rx="10"/>
+</g>
+<g fill="#EEEDFE" stroke="#534AB7" stroke-width="1">
+<rect x="480" y="60" width="180" height="50" rx="8"/>
+<rect x="480" y="170" width="180" height="50" rx="8"/>
+<rect x="480" y="287" width="180" height="50" rx="8"/>
+<rect x="480" y="411" width="180" height="50" rx="8"/>
+<rect x="130" y="506" width="180" height="44" rx="8"/>
+</g>
+<g font-size="13" fill="#2C2C2A">
+<text x="34" y="78">1. Is the vehicle a point at the scale you study?</text>
+<text x="34" y="98" font-size="12" fill="#5F5E5A">(a route on a map, a schedule, traffic)</text>
+<text x="34" y="188">2. Is the speed low, or only the path's shape wanted?</text>
+<text x="34" y="208" font-size="12" fill="#5F5E5A">(parking, the geometry of a planned path)</text>
+<text x="34" y="296">3. Is the speed constant, and do the tires stay</text>
+<text x="34" y="314">well within their grip?</text>
+<text x="34" y="334" font-size="12" fill="#5F5E5A">(no: braking, accelerating, a slippery road, a hard turn)</text>
+<text x="34" y="420">4. Does load moving side to side matter, or one wheel</text>
+<text x="34" y="438">on a different surface, or braking per wheel?</text>
+<text x="34" y="458" font-size="12" fill="#5F5E5A">(rollover tendency, split friction, stability control)</text>
+</g>
+<g font-size="14" font-weight="bold" fill="#3C3489" text-anchor="middle" dominant-baseline="central">
+<text x="570" y="85">point mass</text>
+<text x="570" y="195">kinematic bicycle</text>
+<text x="570" y="312">st2dof</text>
+<text x="570" y="436">dt7dof</text>
+<text x="220" y="528">st5dof</text>
+</g>
+<g fill="none" stroke="#5F5E5A" stroke-width="1.2">
+<line x1="420" y1="85" x2="478" y2="85" marker-end="url(#arrow)"/>
+<line x1="420" y1="195" x2="478" y2="195" marker-end="url(#arrow)"/>
+<line x1="420" y1="312" x2="478" y2="312" marker-end="url(#arrow)"/>
+<line x1="420" y1="436" x2="478" y2="436" marker-end="url(#arrow)"/>
+<line x1="220" y1="120" x2="220" y2="158" marker-end="url(#arrow)"/>
+<line x1="220" y1="230" x2="220" y2="268" marker-end="url(#arrow)"/>
+<line x1="220" y1="354" x2="220" y2="392" marker-end="url(#arrow)"/>
+<line x1="220" y1="478" x2="220" y2="504" marker-end="url(#arrow)"/>
+</g>
+<g font-size="12" font-weight="bold" fill="#5F5E5A">
+<text x="436" y="78">yes</text><text x="436" y="188">yes</text><text x="436" y="305">yes</text><text x="436" y="429">yes</text>
+<text x="228" y="144">no</text><text x="228" y="254">no</text><text x="228" y="378">no</text><text x="228" y="496">no</text>
+</g>
+</svg>
