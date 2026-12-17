@@ -87,6 +87,12 @@ function modelRun = fcn_VD_simulateModel(modelName, inputsVsTime, vehicleParamet
 %      last station, the end speeds hold. The speed input is then the
 %      starting speed of st5dof and dt7dof only.
 %
+%      RoadSurface: [] (default: friction from FrictionCoefficient) or a
+%      road structure (fcn_VD_fillStandardRoadSurface, fcn_VD_roadSurface):
+%      st5dof and dt7dof read the friction under each tire from it, each
+%      step (their solvers' RoadSurface option); FrictionCoefficient is then
+%      ignored. The first three rungs have no friction and ignore it.
+%
 %      FigNum: a figure number to plot the path and the speed. If -1,
 %      skips input checks and plotting (fast mode). Default [].
 %
@@ -175,6 +181,9 @@ function modelRun = fcn_VD_simulateModel(modelName, inputsVsTime, vehicleParamet
 %   %   drive it exactly (each sample's speed from the vehicle's station;
 %   %   st2dof then stepped one sample at a time), st5dof and dt7dof follow
 %   %   it with the HoldSpeed controller. Calls without it are unchanged.
+%   % * New option RoadSurface: passed to st5dof's and dt7dof's solvers,
+%   %   which read the friction under each tire from it (the ladder road's
+%   %   ice). Calls without it are unchanged.
 
 % TO-DO:
 %
@@ -193,6 +202,7 @@ arguments
 	options.SteeringController = []
 	options.HoldSpeed = false
 	options.SpeedProfile = []
+	options.RoadSurface = []
 	options.FigNum = []
 end
 
@@ -282,6 +292,10 @@ flagClosedLoop = ~isempty(steeringController);
 solverOptions = {};
 if flagClosedLoop
 	solverOptions = [solverOptions, {'SteeringController', steeringController}];
+end
+% Friction from a road surface (optional): only st5dof and dt7dof have it
+if ~isempty(options.RoadSurface)
+	solverOptions = [solverOptions, {'RoadSurface', options.RoadSurface}];
 end
 % One speed plan for every rung (optional, W116): the plan, and the
 % stations along the driver's path that it is read against
@@ -462,6 +476,12 @@ if flagConstantSpeed && flagTorqueGiven
 end
 if flagConstantSpeed
 	ignores{end+1} = 'FrictionCoefficient';
+	if ~isempty(options.RoadSurface)
+		ignores{end+1} = 'RoadSurface (no friction in this rung)';
+	end
+elseif ~isempty(options.RoadSurface)
+	uses{end+1} = 'friction under each tire from RoadSurface';
+	ignores{end+1} = 'FrictionCoefficient (RoadSurface gives the friction)';
 end
 if flagClosedLoop
 	uses{end+1} = sprintf('a path-following driver (%s) for the steering', steeringController.Type);

@@ -62,10 +62,13 @@
 
 
 %% Settings for this demo (EDIT HERE)
-% The models on the ladder, simplest first. A mockup of two first, the
-% layout settled before a third is added (Sean, 2026-12-17 3:36 AM). All
-% five: ["kinematicPointMass" "kinematicBicycle" "st2dof" "st5dof" "dt7dof"]
-modelsShown = ["kinematicPointMass" "kinematicBicycle"];
+% The models on the ladder, simplest first. A mockup of two came first,
+% the layout settled before more were added (Sean, 2026-12-17 3:36 AM);
+% all five since 2026-12-17 7:00 AM (D169). With two roads in view, the
+% camera climbs one road at each new zone, so each zone shows the two
+% rungs it is about. Any subset works, e.g.
+% ["kinematicPointMass" "kinematicBicycle"]
+modelsShown = ["kinematicPointMass" "kinematicBicycle" "st2dof" "st5dof" "dt7dof"];
 roadsInView = 2;             % how many roads the view holds at once (its height follows)
 viewWidth = 15;              % m, the narrowest the view may be (D145)
 roadSpacing = 10;            % m, from one model's road to the next (a 12 ft lane, 4 ft shoulders, then trees)
@@ -140,8 +143,10 @@ switch driverChoice
 		error('driverChoice must be "lookAheadP" or "lookAheadPCurvature".');
 end
 driver = struct('Type', char(driverChoice), 'ReferencePath', roadPath, 'Parameters', driverParameters);
-% The speed (D168, W116): one plan for every model, made for DRY grip (90%
-% of mu g, mu 0.75), at most the cruise speed: it slows for the danger
+% The speed (D168, W116): one plan for every model, made for DRY grip (80%
+% of mu g, mu 0.75; at 90% dt7dof left the road in the danger bend, at 80%
+% every grip-limited model makes it, Claude's probe 2026-12-17 6:58 AM),
+% at most the cruise speed: it slows for the danger
 % bend, which braking makes passable, and before the iced curve, which no
 % plan can make passable (the ice and the downgrade are not in it, D167).
 % The planner rounds the path's corners slightly, so its stations are
@@ -149,13 +154,13 @@ driver = struct('Type', char(driverChoice), 'ReferencePath', roadPath, 'Paramete
 endStation = roadInfo.PathLength - driver.Parameters.LookAheadDistance;   % where the look-ahead would pass the road's end
 switch speedChoice
 	case "plan"
-		plannedSpeed = fcn_VD_planSpeedFrictionLimited(roadPath, vehicleParameters, MaxSpeed=speed, FrictionUse=0.9, ...
+		plannedSpeed = fcn_VD_planSpeedFrictionLimited(roadPath, vehicleParameters, MaxSpeed=speed, FrictionUse=0.8, ...
 			StartSpeed=speed, EndSpeed=speed, FigNum=-1);
 		speedOptions = {'SpeedProfile', [plannedSpeed.Station plannedSpeed.Speed]};
 		endTime = floor(interp1(plannedSpeed.Station, plannedSpeed.Time, endStation));
 		zoneSpeed = @(zoneName) min(plannedSpeed.Speed(plannedSpeed.Station >= roadInfo.Zones(strcmp({roadInfo.Zones.Name}, zoneName)).StationStart - 40 ...
 			& plannedSpeed.Station <= roadInfo.Zones(strcmp({roadInfo.Zones.Name}, zoneName)).StationEnd));
-		speedText = sprintf('one speed plan for every model: %g m/s, slowing to %.1f m/s for the danger bend and %.1f m/s for the iced curve', ...
+		speedText = sprintf('one speed plan for all: %g m/s, %.1f for the danger bend, %.1f for the iced curve', ...
 			speed, zoneSpeed('danger'), zoneSpeed('ice'));
 	case "constant"
 		speedOptions = {'HoldSpeed', true};
@@ -164,6 +169,12 @@ switch speedChoice
 	otherwise
 		error('speedChoice must be "plan" or "constant".');
 end
+% The ice for the models that have friction (st5dof, dt7dof): the road's
+% friction, dry except one box across the whole width over the ice zone
+iceZone = roadInfo.Zones(strcmp({roadInfo.Zones.Name}, 'ice'));
+roadSurface = struct('Type', 'flat', 'ReferencePath', roadPath, 'Friction', struct('Type', 'stRegions', ...
+	'Regions', [iceZone.StationStart iceZone.StationEnd -Inf Inf iceZone.Friction], 'DefaultValue', 0.75));
+speedOptions = [speedOptions, {'RoadSurface', roadSurface}];
 modelNames = modelsShown;
 % Start empty: the demo runs in the base workspace, so a runs left by an
 % earlier run (with more models) would otherwise keep its extra elements
@@ -266,6 +277,7 @@ sceneData.DriveStation = [0; cumsum(hypot(diff(runs(1).X), diff(runs(1).Y)))];
 % The marks: where each zone after the first begins (the camera's climbs,
 % when there are more roads than the view holds, follow their own clock)
 zoneStartTimes = interp1(sceneData.DriveStation, runs(1).Time, [roadInfo.Zones(2:end).StationStart], 'linear', 'extrap');
+sceneData.ZoneStartTimes = zoneStartTimes;   % when each zone after the first begins: the camera climbs then
 markTimes = zoneStartTimes(zoneStartTimes <= endTime);
 markFrames = unique(max(1, round(markTimes/frameStep) + 1));
 % The largest distance between any two models at the same moment
@@ -280,13 +292,13 @@ end
 drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
 numFrames = numel(sceneData.FrameTimes);
 if flagClimbs
-	cameraText = 'The camera rests on each road, then climbs to the next; the blue ticks below mark each arrival.';
+	cameraText = 'At each new zone the camera climbs to the next pair of rungs.';
 else
 	cameraText = 'The camera follows the models, every road in view.';
 end
-animationPanel = fcn_INTERNAL_makePanel({sprintf(['The drive: %.0f s, %s. %s The blue ticks below mark where the ' ...
-	'tighter bends, the danger bend (shaded grey) and the ice (white-blue road, snow) begin. Wheel and slip angles are drawn %gx; ' ...
-	'1 m of arrow is 1000 N (green drives, red brakes, purple pushes sideways).'], endTime, speedText, cameraText, angleDrawGain)}, ...
+animationPanel = fcn_INTERNAL_makePanel({sprintf(['The drive: %.0f s, %s. %s Ticks below: where each zone begins. ' ...
+	'Angles drawn %gx; 1 m of arrow is 1000 N (green drives, red brakes, purple sideways).'], ...
+	endTime, speedText, cameraText, angleDrawGain)}, ...
 	numFrames, frameStep, drawStage(3));
 animationPanel.Marks = markFrames;
 setupLines = {sprintf(['Setup: one road (%s), copied %g m apart, one copy per model (%s); the same driver ' ...
@@ -299,29 +311,31 @@ setupLines{end+1} = sprintf(['Four zones: gentle bends (%.0f m), tighter bends (
 	'dead man''s curve: on that slope even a fully braked car speeds up, so no driver could make the curve.'], ...
 	diff([roadInfo.Zones(1).StationStart roadInfo.Zones(1).StationEnd]), ...
 	diff([roadInfo.Zones(2).StationStart roadInfo.Zones(2).StationEnd]), speed, roadInfo.Zones(4).Friction);
-steeringText = strjoin(arrayfun(@(k) sprintf('%s %.1f deg', sceneData.Labels(k), peakSteering(k)), 1:numel(modelNames), ...
-	'UniformOutput', false), ', ');
-% Where each model's run ended (D166): crashed, in which zone, or the end
-endTexts = strings(1, numel(modelNames));
-for ith_model = 1:numel(modelNames)
-	if isfinite(crashRows(ith_model))
-		crashZone = find(sceneData.CrashStations(ith_model) >= [roadInfo.Zones.StationStart], 1, 'last');
-		endTexts(ith_model) = sprintf('%s crashed at %.0f m (%s)', sceneData.Labels(ith_model), ...
-			sceneData.CrashStations(ith_model), roadInfo.Zones(crashZone).Name);
-	else
-		endTexts(ith_model) = sprintf('%s stayed on its road (within %.2f m)', sceneData.Labels(ith_model), roadErrors(ith_model));
-	end
+steeringText = [strjoin(arrayfun(@(k) sprintf('%.1f', peakSteering(k)), 1:numel(modelNames), ...
+	'UniformOutput', false), ', ') ' deg, in ladder order'];
+% Where each model's run ended (D166): the ones that stayed on their roads,
+% then each crash with its place, in one short sentence (with five models
+% a sentence per model ran the narration over the plot, 2026-12-17)
+stayedOn = ~isfinite(crashRows);
+crashText = "";
+if any(stayedOn)
+	crashText = string(sprintf('%s stayed on the road (within %.2f m)', strjoin(sceneData.Labels(stayedOn), ', '), max(roadErrors(stayedOn))));
 end
-crashText = strjoin(endTexts, '; ');
-if any(isfinite(crashRows))
+for ith_model = find(~stayedOn)
+	crashZone = find(sceneData.CrashStations(ith_model) >= [roadInfo.Zones.StationStart], 1, 'last');
+	crashText = crashText + sprintf('; %s crashed at %.0f m (%s)', sceneData.Labels(ith_model), ...
+		sceneData.CrashStations(ith_model), roadInfo.Zones(crashZone).Name);
+end
+crashText = regexprep(crashText, '^; ', '');
+if any(~stayedOn)
 	crashText = crashText + " (dotted bars)";
 end
 if all(ismember(modelNames, ["kinematicPointMass" "kinematicBicycle"]))
 	noticeText = ['Notice: one model said two ways, so one path. Neither knows grip: where they ask more than the road ' ...
 		'holds (the ghost marks), a real car would slide; any crash of theirs is the driver, not the tires.'];
 else
-	noticeText = ['Notice: the kinematic wheels roll where they point; every tire model must slip to push, so it ' ...
-		'needs more steering for the same bend.'];
+	noticeText = ['Notice: models with no grip limit follow every bend, ice too (ghost marks: a real car slides there); ' ...
+		'st5dof and dt7dof brake to make the danger bend, then slide off the ice. No model feels the grade yet (W115).'];
 end
 panels = [ ...
 	fcn_INTERNAL_makePanel({sprintf(['Goal: see what each step up the model ladder adds, with %d models driving the same ' ...
@@ -329,8 +343,7 @@ panels = [ ...
 	1, secondsPerStep, drawStage(1)); ...
 	fcn_INTERNAL_makePanel(setupLines, 1, secondsPerStep, drawStage(2)); ...
 	animationPanel; ...
-	fcn_INTERNAL_makePanel({sprintf('Summary: %s. Peak steering: %s; at most %.2f m apart.', ...
-	crashText, steeringText, largestGap); ...
+	fcn_INTERNAL_makePanel({sprintf('Summary: %s. Peak steering: %s.', crashText, steeringText); ...
 	noticeText; ...
 	['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
 	1, secondsPerStep, drawStage(4))];
@@ -411,7 +424,7 @@ switch stage
 		% there are more roads than the view holds
 		numClimbs = numel(sceneData.Runs) - sceneData.RoadsInView;
 		if numClimbs > 0
-			climb = fcn_INTERNAL_climb(timeNow, sceneData.EndTime, numClimbs + 1);
+			climb = fcn_INTERNAL_climbByZone(timeNow, sceneData.ZoneStartTimes, numClimbs);
 		else
 			climb = 0;
 		end
@@ -546,7 +559,7 @@ for theseAxes = [demandAxes steeringAxes]
 		end
 		xRange = [sceneData.Zones(ith_zone).StationStart min(sceneData.Zones(ith_zone).StationEnd, roadEnd)];
 		patch(theseAxes, xRange([1 2 2 1]), [-100 -100 100 100], zoneColor, 'FaceAlpha', 0.5, 'EdgeColor', 'none', ...
-			'DisplayName', sceneData.Zones(ith_zone).Name);
+			'HandleVisibility', 'off');   % named in the narration, not the legend (it grew taller than the plot)
 	end
 end
 % The grip the road has: mu g, dry until the ice, then the ice's
@@ -585,10 +598,15 @@ for ith_model = 1:numel(sceneData.Runs)
 end
 % Where each crashed model's run ended: a vertical bar in its own color,
 % in both tiles (Sean, 5:33 AM); dotted, so two bars at one place both show
+flagCrashLegend = true;
 for ith_model = find(isfinite(sceneData.CrashStations))
 	crashAt = sceneData.CrashStations(ith_model);
-	plot(demandAxes, crashAt*[1 1], [0 1000], ':', 'Color', sceneData.Colors(ith_model,:), 'LineWidth', 3, ...
-		'DisplayName', sceneData.Labels(ith_model) + " crashed");
+	crashHandle = plot(demandAxes, crashAt*[1 1], [0 1000], ':', 'Color', sceneData.Colors(ith_model,:), 'LineWidth', 3, ...
+		'DisplayName', 'crashed');
+	if ~flagCrashLegend
+		set(crashHandle, 'HandleVisibility', 'off');   % one legend entry for every crash bar
+	end
+	flagCrashLegend = false;
 	plot(steeringAxes, crashAt*[1 1], [-1000 1000], ':', 'Color', sceneData.Colors(ith_model,:), 'LineWidth', 3, ...
 		'HandleVisibility', 'off');
 end
@@ -655,6 +673,18 @@ end
 centerY = interp1(sceneData.Road(:,1), sceneData.Road(:,2), vehiclesX) ...
 	+ sceneData.Spacing*(climb + (sceneData.RoadsInView - 1)/2);
 xlim(demoAxes, centerX + viewWidth/2*[-1 1]); ylim(demoAxes, centerY + viewHeight/2*[-1 1]);
+% Only the roads that reach the view are drawn (five roads and their cars
+% took 300 ms a frame, 2026-12-17): a road is drawn when some part of it
+% across the view's width comes within the view's height, plus 4 m for
+% its shoulders and its label
+acrossView = abs(sceneData.Road(:,1) - centerX) < viewWidth/2;
+roadYsAcross = sceneData.Road(acrossView, 2);
+drawnRoads = [];
+for ith_road = 1:numel(runs)
+	if any(abs(roadYsAcross + sceneData.Spacing*(ith_road - 1) - centerY) < viewHeight/2 + 4)
+		drawnRoads(end+1) = ith_road; %#ok<AGROW>
+	end
+end
 if ~flagZoomedOut
 	% The width set, so the next frame can tell whether the reader zoomed
 	setappdata(ancestor(demoAxes, 'figure'), 'ladderViewWidth', viewWidth);
@@ -692,7 +722,7 @@ if ~isempty(snowNear)
 	patch(demoAxes, 'Vertices', [blobX(:) blobY(:)], 'Faces', reshape(1:numel(blobX), 12, [])', ...
 		'FaceColor', [1 1 1], 'FaceAlpha', 0.75, 'EdgeColor', 'none', 'HandleVisibility', 'off');
 end
-for ith_road = 1:numel(runs)
+for ith_road = drawnRoads
 	shift = [0 sceneData.Spacing*(ith_road-1)];
 	for ith_piece = 1:size(roadPieces, 1)
 	% Each connected stretch is its own polygon: the road turns back on
@@ -775,7 +805,7 @@ end
 % Ghost marks (D168, W117): where a grip-free model first asked more than
 % the road's grip, its body outline, dashed and hollow in its color, stays
 % on the road once it has passed, with "would have slid here"
-for ith_road = 1:numel(runs)
+for ith_road = drawnRoads
 	thisRun = runs(ith_road);
 	shift = sceneData.Spacing*(ith_road-1);
 	for ghostRow = sceneData.GhostRows{ith_road}(sceneData.GhostRows{ith_road} <= row)
@@ -794,7 +824,7 @@ for ith_road = 1:numel(runs)
 end
 % The vehicles: each a stick figure suited to its model (W072), with the
 % trace of the last 3 s behind it
-for ith_road = 1:numel(runs)
+for ith_road = drawnRoads
 	thisRun = runs(ith_road);
 	% A crashed model stays where it crashed (D166)
 	flagCrashed = row >= sceneData.CrashRows(ith_road);
@@ -803,6 +833,10 @@ for ith_road = 1:numel(runs)
 	traceRows = max(1, k-300):k;
 	plot(demoAxes, thisRun.X(traceRows), thisRun.Y(traceRows) + shift, '-', 'Color', sceneData.Colors(ith_road,:), ...
 		'LineWidth', 1, 'HandleVisibility', 'off');
+	% The car itself (the slowest part to draw) only when it is in view
+	if abs(thisRun.X(k) - centerX) > viewWidth/2 + 3 || abs(thisRun.Y(k) + shift - centerY) > viewHeight/2 + 3
+		continue
+	end
 	states = struct('X', thisRun.X(k), 'Y', thisRun.Y(k) + shift, 'Phi', thisRun.Phi(k), ...
 		'SteeringAngles', thisRun.SteeringAngles(k,:));
 	switch sceneData.SlipDisplays(ith_road)
@@ -852,18 +886,23 @@ endRows = find(diff([rowMask; false]) == -1);
 stretches = arrayfun(@(a, b) (a:b)', startRows, endRows, 'UniformOutput', false)';
 end % Ends fcn_INTERNAL_stretches
 
-%% fcn_INTERNAL_climb
-function climb = fcn_INTERNAL_climb(timeNow, endTime, numRoads)
-% Which road the view is centered on, 0 (road 1) to numRoads-1: it rests
-% on each road for 60% of its share of the time, then glides up to the
-% next, smoothly (a cosine step)
-dwellShare = 0.6;
-segmentTime = endTime/numRoads;
-segment = min(floor(timeNow/segmentTime), numRoads-1);
-withinSegment = (timeNow - segment*segmentTime)/segmentTime;
-glide = max(0, (withinSegment - dwellShare)/(1 - dwellShare));
-climb = segment + (segment < numRoads-1)*(1 - cos(pi*glide))/2;
-end % Ends fcn_INTERNAL_climb
+%% fcn_INTERNAL_climbByZone
+function climb = fcn_INTERNAL_climbByZone(timeNow, zoneStartTimes, numClimbs)
+% Which road the view starts from, 0 (road 1) to numClimbs: it climbs at
+% each new zone, spread evenly over the zones (with five roads and two in
+% view, one road per zone: each zone shows the two rungs it is about),
+% gliding over 3 s (a cosine step) from the zone's start
+glideTime = 3;
+numZones = numel(zoneStartTimes) + 1;
+targets = (0:numZones-1)/(numZones-1)*numClimbs;   % the climb in each zone
+zoneIndex = sum(timeNow >= zoneStartTimes) + 1;
+if zoneIndex == 1
+	climb = 0;
+	return
+end
+glide = min(1, (timeNow - zoneStartTimes(zoneIndex-1))/glideTime);
+climb = targets(zoneIndex-1) + (targets(zoneIndex) - targets(zoneIndex-1))*(1 - cos(pi*glide))/2;
+end % Ends fcn_INTERNAL_climbByZone
 
 %% fcn_INTERNAL_scenery
 function sceneData = fcn_INTERNAL_scenery(roadPath, roadInfo, numRoads, roadSpacing, shoulderWidth)

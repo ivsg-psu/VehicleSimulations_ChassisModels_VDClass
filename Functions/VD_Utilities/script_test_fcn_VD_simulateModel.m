@@ -19,6 +19,8 @@
 %   %   on the lane change (W095)
 %   % * New case 20009: SpeedProfile, one speed plan for all five rungs
 %   %   (W116)
+%   % * New case 20010: RoadSurface reaches st5dof and dt7dof (ice brakes
+%   %   less); the kinematic rungs say they ignore it
 
 % TO-DO:
 %
@@ -340,6 +342,28 @@ catch thisError
 	errorID = thisError.identifier;
 end
 assert(strcmp(errorID, 'fcn_VD_simulateModel:speedProfileNeedsPath'));
+
+%% TEST case: st5dof and dt7dof take their friction from a road surface
+figNum = 20010;
+titleString = sprintf('TEST case: RoadSurface reaches the upper rungs');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The same braking run on dry road, then on a road whose friction box
+% (0.15, ice) covers everything: on ice the brakes can stop the car only
+% slowly, so it is still fast at the end. The first three rungs ignore it.
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+icyRoad = struct('Type', 'flat', 'ReferencePath', [0 0; 1000 0], 'Friction', struct('Type', 'stRegions', ...
+	'Regions', [-Inf Inf -Inf Inf 0.15], 'DefaultValue', 0.75));
+brakingInputs = [0 0 -2000; 3 0 -2000];
+for modelName = ["st5dof" "dt7dof"]
+	dryRun = fcn_VD_simulateModel(modelName, brakingInputs, vehicleParameters, 20, FigNum=-1);
+	icyRun = fcn_VD_simulateModel(modelName, brakingInputs, vehicleParameters, 20, RoadSurface=icyRoad, FigNum=-1);
+	fprintf(1,'   %-7s speed after 3 s of braking: %.1f m/s dry, %.1f m/s on ice\n', modelName, dryRun.U(end), icyRun.U(end));
+	assert(icyRun.U(end) > dryRun.U(end) + 2);
+	assert(any(contains(icyRun.Parameters.Uses, 'RoadSurface')));
+end
+bicycleRun = fcn_VD_simulateModel("kinematicBicycle", brakingInputs, vehicleParameters, 20, RoadSurface=icyRoad, FigNum=-1);
+assert(any(contains(bicycleRun.Parameters.Ignores, 'RoadSurface')));
 
 
 %% Fast Mode Tests
