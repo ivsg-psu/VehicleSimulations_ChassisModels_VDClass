@@ -97,6 +97,10 @@ A user, or anyone learning vehicle dynamics, can start with the simplest model o
 * Double-track model: dt7dof (four wheels, load transfer, brush tire model).
 * A first-order engine model.
 
+The model ladder, animated (`DemoScripts/script_demo_VD_modelLadderAnimated.m`, demo 2 of the menu): all five models on copies of one road, with one driver and one speed plan. Where the road asks more grip than it has, the models without a grip limit (point mass, kinematic bicycle, linear st2dof) drive on and leave a dashed "would have slid here" mark; on the last stretch, an icy downgrade into a tight curve that no driver could make, st5dof and dt7dof slide off the road.
+
+![The animated model ladder: five vehicle models on copies of one winding road, the camera climbing from one pair of models to the next; at the end st5dof and dt7dof slide off an icy curve](Images/README_modelLadderAnimated.gif)
+
 Most models exist in MATLAB and in Simulink, and the two versions are tested against each other. Around the models are the parts they use, each tested on its own: tire models, path-tracking (steering) controllers with closed-loop simulations, reference paths for standard maneuvers (lane change, intersection corner), and plotting tools.
 
 * Inputs: a vehicle's parameters (mass, inertia, axle distances, tire stiffness, ...), its starting state, and its inputs over time (steering, wheel torques) or a controller and a reference path to follow.

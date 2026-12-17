@@ -672,7 +672,9 @@ runs = sceneData.Runs;
 row = min(round(timeNow/0.01) + 1, numel(runs(1).Time));
 lowestInView = min(floor(climb) + 1, numel(runs));
 inView = lowestInView:min(lowestInView + sceneData.RoadsInView, numel(runs));
-vehiclesX = mean(arrayfun(@(run) run.X(min(row, numel(run.X))), runs(inView)));
+% Where the cars in view are drawn: a crashed car where it crashed (the
+% run's later rows slide on, and the camera followed them away, 2026-12-17)
+vehiclesX = mean(arrayfun(@(k) runs(k).X(min([row, numel(runs(k).X), sceneData.CrashRows(k)])), inView));
 if flagZoomedOut
 	centerX = vehiclesX + viewWidth/4;   % zoomed out at the start: a quarter across, the road ahead
 else
