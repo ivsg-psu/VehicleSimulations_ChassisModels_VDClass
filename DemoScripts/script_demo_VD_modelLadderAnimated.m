@@ -50,6 +50,9 @@
 %   % buttons, a mockup for Templates (W112)
 % - The icy 12 deg downgrade drawn (D167); the driver is one setting,
 %   % driverChoice, defaulting to lookAheadPCurvature (W118, D168)
+% - Ghost marks (W117, D168): where a grip-free model first asks more than
+%   % the road's grip, in each stretch where it does, a dashed body outline
+%   % "would have slid here" stays on the road; circles in the summary
 
 % TO-DO:
 %
@@ -174,6 +177,31 @@ for ith_model = 1:numel(runs)
 		crashRows(ith_model) = firstOut;
 	end
 end
+% Ghost marks (D168, W117): a model with no grip limit (point mass,
+% kinematic bicycle, linear st2dof) can ask more sideways acceleration than
+% the road's grip, mu g. Where it first does so, in each stretch where it
+% does, a real car would have slid; those rows are marked. The road's
+% friction comes from its zones (dry 0.75 where a zone gives none).
+dryFriction = 0.75;
+gripFreeModels = ["kinematicPointMass" "kinematicBicycle" "st2dof"];
+ghostRows = cell(1, numel(runs));
+for ith_model = 1:numel(runs)
+	if ~ismember(modelNames(ith_model), gripFreeModels)
+		continue
+	end
+	thisRun = runs(ith_model);
+	travelled = [0; cumsum(hypot(diff(thisRun.X), diff(thisRun.Y)))];
+	friction = dryFriction*ones(size(travelled));
+	for ith_zone = 1:numel(roadInfo.Zones)
+		if ~isnan(roadInfo.Zones(ith_zone).Friction)
+			inZone = travelled >= roadInfo.Zones(ith_zone).StationStart & travelled <= roadInfo.Zones(ith_zone).StationEnd;
+			friction(inZone) = roadInfo.Zones(ith_zone).Friction;
+		end
+	end
+	pastGrip = abs(thisRun.U.*thisRun.r) > friction*9.81;
+	pastGrip(min(crashRows(ith_model), end):end) = false;   % nothing after a crash
+	ghostRows{ith_model} = find(diff([false; pastGrip]) == 1)';   % the first row of each stretch
+end
 % Peak steering, up to each model's crash, if any
 peakSteering = zeros(1, numel(runs));
 for ith_model = 1:numel(runs)
@@ -187,6 +215,8 @@ sceneData = fcn_INTERNAL_scenery(roadPath, roadInfo, numel(modelNames), roadSpac
 sceneData.Runs = runs;
 sceneData.CrashRows = crashRows;
 sceneData.FlagAnimationStrip = flagAnimationStrip;
+sceneData.GhostRows = ghostRows;
+sceneData.BodyCorners = cornerOffsets;   % [forward left] of the body box's corners from the CG, m
 sceneData.CrashStations = nan(1, numel(runs));
 for ith_model = find(isfinite(crashRows))
 	travelled = [0; cumsum(hypot(diff(runs(ith_model).X), diff(runs(ith_model).Y)))];
@@ -511,6 +541,24 @@ for ith_model = 1:numel(sceneData.Runs)
 	plot(steeringAxes, distance, thisRun.SteeringAngles(keptRows,1)*180/pi, '-', 'Color', sceneData.Colors(ith_model,:), ...
 		'LineWidth', lineWidth, 'HandleVisibility', 'off');
 end
+% Where each grip-free model first asked more than the grip, in each
+% stretch: a hollow circle on its line, in its color (W117); one legend
+% entry for all of them, so the legend stays narrow
+flagGhostLegend = true;
+for ith_model = 1:numel(sceneData.Runs)
+	theseRows = sceneData.GhostRows{ith_model};
+	if isempty(theseRows)
+		continue
+	end
+	thisRun = sceneData.Runs(ith_model);
+	distance = [0; cumsum(hypot(diff(thisRun.X), diff(thisRun.Y)))];
+	ghostHandle = plot(demandAxes, distance(theseRows), abs(thisRun.U(theseRows).*thisRun.r(theseRows)), 'o', 'MarkerSize', 9, ...
+		'LineWidth', 2, 'Color', sceneData.Colors(ith_model,:), 'MarkerFaceColor', 'none', 'DisplayName', 'would have slid');
+	if ~flagGhostLegend
+		set(ghostHandle, 'HandleVisibility', 'off');
+	end
+	flagGhostLegend = false;
+end
 % Where each crashed model's run ended: a vertical bar in its own color,
 % in both tiles (Sean, 5:33 AM); dotted, so two bars at one place both show
 for ith_model = find(isfinite(sceneData.CrashStations))
@@ -699,6 +747,26 @@ for ith_kind = 1:size(itemKinds, 1)
 	patch(demoAxes, 'Vertices', [cornerX(:) cornerY(:)], 'Faces', reshape(1:numel(cornerX), 4, [])', ...
 		'FaceColor', itemKinds{ith_kind,2}, 'FaceAlpha', itemKinds{ith_kind,3}, 'EdgeColor', itemKinds{ith_kind,4}, ...
 		'HandleVisibility', 'off');
+end
+% Ghost marks (D168, W117): where a grip-free model first asked more than
+% the road's grip, its body outline, dashed and hollow in its color, stays
+% on the road once it has passed, with "would have slid here"
+for ith_road = 1:numel(runs)
+	thisRun = runs(ith_road);
+	shift = sceneData.Spacing*(ith_road-1);
+	for ghostRow = sceneData.GhostRows{ith_road}(sceneData.GhostRows{ith_road} <= row)
+		if abs(thisRun.X(ghostRow) - centerX) > viewWidth
+			continue
+		end
+		ghostPhi = thisRun.Phi(ghostRow);
+		cornerX = thisRun.X(ghostRow) + sceneData.BodyCorners(:,1)*cos(ghostPhi) - sceneData.BodyCorners(:,2)*sin(ghostPhi);
+		cornerY = thisRun.Y(ghostRow) + shift + sceneData.BodyCorners(:,1)*sin(ghostPhi) + sceneData.BodyCorners(:,2)*cos(ghostPhi);
+		plot(demoAxes, cornerX([1:end 1]), cornerY([1:end 1]), '--', 'Color', sceneData.Colors(ith_road,:), 'LineWidth', 2, ...
+			'HandleVisibility', 'off');
+		text(demoAxes, thisRun.X(ghostRow), thisRun.Y(ghostRow) + shift - sceneData.LaneWidth/2 - 0.3, 'would have slid here', ...
+			'Color', sceneData.Colors(ith_road,:)*0.8, 'FontSize', 8, 'FontAngle', 'italic', 'HorizontalAlignment', 'center', ...
+			'VerticalAlignment', 'top', 'Clipping', 'on', 'BackgroundColor', [1 1 1 0.6], 'Margin', 1, 'HandleVisibility', 'off');
+	end
 end
 % The vehicles: each a stick figure suited to its model (W072), with the
 % trace of the last 3 s behind it

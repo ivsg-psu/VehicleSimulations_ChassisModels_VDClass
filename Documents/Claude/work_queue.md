@@ -800,16 +800,16 @@
 
 ### #46 Grip-free models show where a real car would have slid
 *D168, Q192 A.*
-- **Status:** Next
+- **Status:** Waiting (2026-12-17 06:40): built. Claude's reading, to confirm: one mark at the first moment of EACH stretch past grip (here the danger bend and the ice), not only the first overall, which would leave the ice unmarked. The drive shows a dashed body outline and "would have slid here"; the summary a circle on each model's line.
 - **Goal:** G1
 - **What:** in the ladder demo, the first moment a grip-free model (point mass, kinematic bicycle, linear st2dof) asks more than the road's grip (U^2 k > mu g), a hollow marker in its color, "would have slid here", stays on the road; the model drives on.
 - **Why:** the physics is shown without the demo judging for the model.
-- **Next by:** Claude
-- **Next:** after W118, so the kinematic models reach the ice.
+- **Next by:** Sean
+- **Next:** Sean runs demo 2 and judges the marks.
 - **Sean's part:** Light: judge the look.
-- **Duration:** Claude 30 min
+- **Duration:** Claude 30 min (done)
 - **Can start:** now
-- **As of:** 2026-12-17 06:20
+- **As of:** 2026-12-17 06:40
 - **ID:** W117
 
 ### #47 The driver is a setting of the simulation
