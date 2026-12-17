@@ -175,6 +175,9 @@ iceZone = roadInfo.Zones(strcmp({roadInfo.Zones.Name}, 'ice'));
 roadSurface = struct('Type', 'flat', 'ReferencePath', roadPath, 'Friction', struct('Type', 'stRegions', ...
 	'Regions', [iceZone.StationStart iceZone.StationEnd -Inf Inf iceZone.Friction], 'DefaultValue', 0.75));
 speedOptions = [speedOptions, {'RoadSurface', roadSurface}];
+% ... and the road's grade, the icy downgrade (W115, D167): only st5dof
+% and dt7dof have a grade term
+speedOptions = [speedOptions, {'Grade', struct('ReferencePath', roadPath, 'Profile', roadInfo.GradeProfile)}];
 modelNames = modelsShown;
 % Start empty: the demo runs in the base workspace, so a runs left by an
 % earlier run (with more models) would otherwise keep its extra elements
@@ -335,7 +338,7 @@ if all(ismember(modelNames, ["kinematicPointMass" "kinematicBicycle"]))
 		'holds (the ghost marks), a real car would slide; any crash of theirs is the driver, not the tires.'];
 else
 	noticeText = ['Notice: models with no grip limit follow every bend, ice too (ghost marks: a real car slides there); ' ...
-		'st5dof and dt7dof brake to make the danger bend, then slide off the ice. No model feels the grade yet (W115).'];
+		'st5dof and dt7dof brake to make the danger bend, then, speeding up down the icy slope, slide off the ice.'];
 end
 panels = [ ...
 	fcn_INTERNAL_makePanel({sprintf(['Goal: see what each step up the model ladder adds, with %d models driving the same ' ...

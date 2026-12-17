@@ -67,6 +67,12 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %      Default 0.75 (dry; see fcn_VD_roadFrictionCoefficient).
 %
 %      Grade, BankAngle: road grade and bank, in radians. Default 0, 0.
+%      Grade may instead change along a road (W115, D167): a structure
+%      with ReferencePath (N x 2 [X Y], m) and Profile (K x 3 rows
+%      [station start, station end, grade in rad], as pathInfo.GradeProfile
+%      of fcn_VD_fillStandardReferencePath; level between rows). Once per
+%      deltaT the CG's station on ReferencePath gives the grade, held for
+%      that step. Positive grade is uphill.
 %
 %      LoadTransfer: "longitudinal" (default) or "none".
 %
@@ -200,6 +206,9 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %   % * results.TireForcesLongitudinal and results.TireForcesLateral: the
 %   %   tire forces at each output time, from the same derivative call that
 %   %   records the acceleration (W107). Nothing else changes.
+%   % * Grade may be a grade that changes along a road (a structure with
+%   %   ReferencePath and Profile), looked up at the CG each step (W115,
+%   %   D167). A number works as before.
 %
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_st5dofRK4
@@ -302,7 +311,15 @@ else
 end
 g = 9.81;
 rollingRadius = vehicle.Re(:).*ones(2,1);
-roadProperties = struct('grade', options.Grade, 'bank_angle', options.BankAngle);
+% A grade that changes along a road (optional, W115): looked up each step
+flagGradeAlongRoad = isstruct(options.Grade);
+if flagGradeAlongRoad
+	gradeRoad = options.Grade;
+	gradeRoad.Stations = [0; cumsum(sqrt(sum(diff(gradeRoad.ReferencePath).^2, 2)))];
+	roadProperties = struct('grade', 0, 'bank_angle', options.BankAngle);
+else
+	roadProperties = struct('grade', options.Grade, 'bank_angle', options.BankAngle);
+end
 mu = options.FrictionCoefficient(:).*ones(2,1);
 loadTransfer = char(options.LoadTransfer);
 
@@ -413,6 +430,11 @@ for ith_time = 1:Ntimes
 		axlePositionsXY = currentStates(6:7)' + axleOffsetsBody*rotation';
 		[~, ~, mu] = fcn_VD_roadSurface(options.RoadSurface, axlePositionsXY, FigNum=-1);
 		frictionHistory(ith_time,:) = mu';
+	end
+
+	% The grade under the CG, held for this step (W115)
+	if flagGradeAlongRoad
+		roadProperties.grade = fcn_INTERNAL_gradeAt(currentStates(6:7)', gradeRoad);
 	end
 
 	% The acceleration at the start of this step: recorded, and used as the
@@ -542,3 +564,19 @@ end % Ends main function
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_gradeAt
+function grade = fcn_INTERNAL_gradeAt(position, gradeRoad)
+% The grade at a position: its station is that of the nearest point on the
+% road's reference path (segment k joins path rows k and k+1); the grade is
+% the row of the profile holding that station, 0 (level) if none
+[~, closestPoint, ~, segmentIndex] = fcn_VD_pathLateralOffset(position, gradeRoad.ReferencePath, FigNum=-1);
+station = gradeRoad.Stations(segmentIndex) + norm(closestPoint - gradeRoad.ReferencePath(segmentIndex,:));
+grade = 0;
+for ith_row = 1:size(gradeRoad.Profile, 1)
+	if station >= gradeRoad.Profile(ith_row,1) && station <= gradeRoad.Profile(ith_row,2)
+		grade = gradeRoad.Profile(ith_row,3);
+		return
+	end
+end
+end % Ends fcn_INTERNAL_gradeAt

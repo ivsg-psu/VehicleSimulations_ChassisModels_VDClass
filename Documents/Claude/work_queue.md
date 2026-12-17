@@ -734,19 +734,19 @@
 - **ID:** W112
 
 ### #44 The models feel a road grade that changes along the road
-*The ladder road's last stretch is a 12 degree icy downgrade (D167); st5dof and dt7dof take only one grade per run today.*
-- **Status:** Next
+*The ladder road's last stretch is a 12 degree icy downgrade (D167); st5dof and dt7dof took only one grade per run.*
+- **Status:** Waiting (2026-12-17 07:28): MATLAB part built. `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4`: Grade may be a structure {ReferencePath, Profile}, looked up at the CG each step; `fcn_VD_simulateModel` option Grade passes it. TEST 20011: braked on ice, both slow at 1.60 m/s^2 level and speed up at 0.47 m/s^2 on the 12 degree downgrade (0.60 would be fully locked wheels; the brush tire gives a little more than mu while slipping). Both solvers' own tests PASS. The ladder demo passes the road's grade. Left: the Simulink models (not touched); a test case in each solver's own test script (the grade is tested only through fcn_VD_simulateModel's).
 - **Goal:** G1, G2
 - **What:** st5dof and dt7dof (MATLAB RK4s, then Simulink) read the grade at the vehicle's station from a grade profile (`pathInfo.GradeProfile`, rows [station start, station end, grade in rad]) instead of one fixed `road_properties.grade`; `fcn_VD_simulateModel` passes it. The point mass and kinematic models have no forces, so they cannot feel grade; the demo says so.
 - **Why:** Sean, 6:01 AM: "we need to add it if it isn't there now, especially for the higher-dof models".
 - **How:** the force and normal-load equations already have the grade term; only where its value comes from changes. A test: a car on a 12 degree icy slope, fully braked, gains 0.60 m/s^2.
 - **Then:** st5dof and dt7dof on the ladder road slide down the downgrade into the curve.
 - **Next by:** Claude
-- **Next:** after the ladder road's downgrade is drawn, and before st5dof joins the ladder.
+- **Next:** a grade test in each solver's own test script; then the Simulink side, if Sean wants it there.
 - **Sean's part:** None until the result.
-- **Duration:** Claude 2 h
+- **Duration:** Claude 2 h (MATLAB part done in about 40 min)
 - **Can start:** now
-- **As of:** 2026-12-17 06:02
+- **As of:** 2026-12-17 07:28
 - **ID:** W115
 
 ### #44 A nonlinear st2dof rung shows what a saturating lateral tire adds

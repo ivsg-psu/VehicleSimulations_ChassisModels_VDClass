@@ -93,6 +93,12 @@ function modelRun = fcn_VD_simulateModel(modelName, inputsVsTime, vehicleParamet
 %      step (their solvers' RoadSurface option); FrictionCoefficient is then
 %      ignored. The first three rungs have no friction and ignore it.
 %
+%      Grade: [] (default: level) or the road's grade for st5dof and
+%      dt7dof, as their solvers take it: a number (rad, positive uphill)
+%      or a structure with ReferencePath and Profile ([station start,
+%      station end, grade] rows) for a grade that changes along the road
+%      (W115). The first three rungs have no grade term and ignore it.
+%
 %      FigNum: a figure number to plot the path and the speed. If -1,
 %      skips input checks and plotting (fast mode). Default [].
 %
@@ -184,6 +190,8 @@ function modelRun = fcn_VD_simulateModel(modelName, inputsVsTime, vehicleParamet
 %   % * New option RoadSurface: passed to st5dof's and dt7dof's solvers,
 %   %   which read the friction under each tire from it (the ladder road's
 %   %   ice). Calls without it are unchanged.
+%   % * New option Grade (W115): passed to st5dof's and dt7dof's solvers, a
+%   %   number or a grade along the road. Calls without it are unchanged.
 
 % TO-DO:
 %
@@ -203,6 +211,7 @@ arguments
 	options.HoldSpeed = false
 	options.SpeedProfile = []
 	options.RoadSurface = []
+	options.Grade = []
 	options.FigNum = []
 end
 
@@ -296,6 +305,10 @@ end
 % Friction from a road surface (optional): only st5dof and dt7dof have it
 if ~isempty(options.RoadSurface)
 	solverOptions = [solverOptions, {'RoadSurface', options.RoadSurface}];
+end
+% The road's grade (optional, W115): only st5dof and dt7dof have it
+if ~isempty(options.Grade)
+	solverOptions = [solverOptions, {'Grade', options.Grade}];
 end
 % One speed plan for every rung (optional, W116): the plan, and the
 % stations along the driver's path that it is read against
@@ -482,6 +495,13 @@ if flagConstantSpeed
 elseif ~isempty(options.RoadSurface)
 	uses{end+1} = 'friction under each tire from RoadSurface';
 	ignores{end+1} = 'FrictionCoefficient (RoadSurface gives the friction)';
+end
+if ~isempty(options.Grade)
+	if flagConstantSpeed
+		ignores{end+1} = 'Grade (no grade term in this rung)';
+	else
+		uses{end+1} = 'the road''s Grade';
+	end
 end
 if flagClosedLoop
 	uses{end+1} = sprintf('a path-following driver (%s) for the steering', steeringController.Type);

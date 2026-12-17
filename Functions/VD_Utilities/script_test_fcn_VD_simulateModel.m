@@ -21,6 +21,8 @@
 %   %   (W116)
 %   % * New case 20010: RoadSurface reaches st5dof and dt7dof (ice brakes
 %   %   less); the kinematic rungs say they ignore it
+%   % * New case 20011: a grade along the road (W115): fully braked on a 12
+%   %   degree icy downgrade, st5dof and dt7dof still speed up (D167)
 
 % TO-DO:
 %
@@ -364,6 +366,39 @@ for modelName = ["st5dof" "dt7dof"]
 end
 bicycleRun = fcn_VD_simulateModel("kinematicBicycle", brakingInputs, vehicleParameters, 20, RoadSurface=icyRoad, FigNum=-1);
 assert(any(contains(bicycleRun.Parameters.Ignores, 'RoadSurface')));
+
+%% TEST case: a grade along the road; on a steep icy downgrade braking cannot slow the car
+figNum = 20011;
+titleString = sprintf('TEST case: Grade along the road (W115, D167)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% A straight road, level for 20 m, then a 12 degree downgrade on ice
+% (friction 0.15). Braked hard all the way, from 10 m/s: on the level ice
+% it slows; on the slope it speeds up, as D167 says: by at most
+% g(sin 12 - 0.15 cos 12) = 0.60 m/s^2 with the wheels locked (the brush
+% tire gives a little more than mu while slipping: measured about 0.49).
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+straightRoad = [(0:1:300)' zeros(301,1)];
+slopeGrade = struct('ReferencePath', straightRoad, 'Profile', [20 300 -12*pi/180]);
+icyRoad = struct('Type', 'flat', 'ReferencePath', straightRoad, 'Friction', struct('Type', 'stRegions', ...
+	'Regions', [-Inf Inf -Inf Inf 0.15], 'DefaultValue', 0.75));
+hardBraking = [0 0 -6000; 8 0 -6000];
+for modelName = ["st5dof" "dt7dof"]
+	slopeRun = fcn_VD_simulateModel(modelName, hardBraking, vehicleParameters, 10, RoadSurface=icyRoad, Grade=slopeGrade, FigNum=-1);
+	onLevel = slopeRun.X < 15;
+	onSlope = slopeRun.X > 25;
+	levelRate = mean(diff(slopeRun.U(onLevel)))/0.01;
+	slopeRate = mean(diff(slopeRun.U(onSlope)))/0.01;
+	fprintf(1,'   %-7s braked on ice: %.2f m/s^2 level, %+.2f m/s^2 on the 12 deg downgrade (about +0.60 locked)\n', ...
+		modelName, levelRate, slopeRate);
+	assert(levelRate < 0);                              % slows on the level
+	assert(slopeRate > 0.3 && slopeRate < 0.9);         % speeds up on the slope, fully braked
+	assert(any(contains(slopeRun.Parameters.Uses, 'Grade')));
+end
+% A level road (no grade given) is unchanged: the same run without Grade
+% slows throughout
+levelRun = fcn_VD_simulateModel("st5dof", hardBraking, vehicleParameters, 10, RoadSurface=icyRoad, FigNum=-1);
+assert(all(diff(levelRun.U) <= 1E-9));
 
 
 %% Fast Mode Tests
