@@ -22,6 +22,8 @@
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - TEST 20003: the follow view's front wheels drawn at SteeringDrawGain
 %   % times their angle, the text still giving the true angle (W128, MF13)
+% - DEMO 10004 and TEST 20004: one moment drawn in given axes (option
+%   % Axes), the views made once and kept between calls (W110)
 
 % TO-DO:
 %
@@ -88,6 +90,24 @@ assert(isequal(get(gcf,'Number'),figNum));
 assert(strcmp(get(gcf,'Name'), 'A short drive'));
 assert(numel(findall(gcf, 'Type', 'geoaxes')) == 2 && isscalar(findall(gcf, 'Type', 'axes')));
 assert(isscalar(findall(gcf, 'Type', 'colorbar')));   % the two maps share it
+
+%% DEMO case: one moment of the drive, drawn in axes of your own
+figNum = 10004;
+titleString = sprintf('DEMO case: one moment (t = 5 s) of the drive, in the place of axes given to it');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+times = (0:0.05:10)';
+drive = struct('Time', times, 'X', 2*times, 'Y', 3*times.^2/2 + 5*times, 'Phi', atan2(3*times+5, 2), 'U', hypot(2, 3*times+5), ...
+	'SteeringAngles', 0.1*sin(times));
+fig = figure(figNum); clf(fig);
+myAxes = axes(fig, 'Position', [0.05 0.05 0.9 0.9]);
+% Axes: the views are drawn in the place of myAxes (which is hidden);
+% ShowTime: the moment to show, s. Calling again with another ShowTime
+% only moves the car.
+plotInfo = fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420], View="all", VehicleParameters=vehicleParameters, Axes=myAxes, ShowTime=5);
+assert(numel(plotInfo.Axes) == 3 && strcmp(get(myAxes, 'Visible'), 'off'));
+assert(isequal(get(gcf,'Number'),figNum));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -187,6 +207,75 @@ assert(abs(frontWheelAngle - (pi/2 + 4*0.05)) < 0.01, 'the front wheel is drawn 
 infoText = get(findall(fig, 'Type', 'textboxshape'), 'String');
 infoText = strjoin(cellstr(infoText), ' ');
 assert(contains(infoText, '2.9 deg') && contains(infoText, 'wheels drawn 4x'));
+
+%% TEST case: one moment at a time in given axes; the views are made once and kept (W110)
+figNum = 20004;
+titleString = sprintf('TEST case: Axes mode, one moment per call, views kept between calls');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+times = (0:0.1:40)';
+station = (0:1:600)';
+speedPlan = struct('Path', [zeros(601,1) station], 'Station', station, 'Speed', 15*ones(601,1));
+drive = struct('Time', times, 'X', zeros(401,1), 'Y', 14*times, 'Phi', pi/2*ones(401,1), 'U', 14*ones(401,1), 'SteeringAngles', 0.05*ones(401,1));
+fig = figure(figNum); clf(fig);
+givenAxes = axes(fig, 'Position', [0.1 0.3 0.8 0.5]);
+region = [0.01 0.25 0.98 0.55];
+% The first moment makes the views: two maps and the speed panel, in the region, tagged
+firstInfo = fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="all", VehicleParameters=vehicleParameters, SpeedPlan=speedPlan, ...
+	Basemap="none", Axes=givenAxes, Region=region, ShowTime=10);
+madeViews = findall(fig, 'Tag', 'fcn_VD_plotDriveOnMap_view');
+assert(numel(madeViews) == 3 && numel(findall(fig, 'Type', 'geoaxes')) == 2);
+assert(fcn_INTERNAL_sameHandles(madeViews, firstInfo.Axes));
+assert(strcmp(get(givenAxes, 'Visible'), 'off'));
+assert(isempty(findall(fig, 'Type', 'textboxshape')));   % no text boxes: nothing is left behind when the views are deleted
+assert(firstInfo.ShowRow == 101 && abs(firstInfo.DriveStation(101) - 140) <= 0.5 + 1E-9);
+for ith_view = 1:3   % every view inside the region
+	viewPosition = get(madeViews(ith_view), 'Position');
+	assert(viewPosition(1) >= region(1) - 1E-9 && viewPosition(2) >= region(2) - 1E-9 && ...
+		viewPosition(1) + viewPosition(3) <= region(1) + region(3) + 1E-9 && viewPosition(2) + viewPosition(4) <= region(2) + region(4) + 1E-9);
+end
+speedAxes = findall(fig, 'Type', 'axes', 'Tag', 'fcn_VD_plotDriveOnMap_view');
+carMarker = findall(speedAxes, 'Type', 'line', 'Marker', 'o');
+assert(abs(get(carMarker, 'XData') - 140) <= 0.5 + 1E-9);
+% Later moments: the same axes, the car moved, quickly
+momentTimes = 11:30;
+drawSeconds = zeros(size(momentTimes));
+for ith_moment = 1:numel(momentTimes)
+	drawStart = tic;
+	laterInfo = fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="all", VehicleParameters=vehicleParameters, SpeedPlan=speedPlan, ...
+		Basemap="none", Axes=givenAxes, Region=region, ShowTime=momentTimes(ith_moment));
+	drawnow;
+	drawSeconds(ith_moment) = toc(drawStart);
+end
+fprintf(1,'   a later moment draws in %.0f ms on average (hidden)\n', 1000*mean(drawSeconds));
+assert(fcn_INTERNAL_sameHandles(laterInfo.Axes, firstInfo.Axes));   % kept, not made again
+assert(fcn_INTERNAL_sameHandles(findall(fig, 'Tag', 'fcn_VD_plotDriveOnMap_view'), madeViews));
+assert(abs(get(carMarker, 'XData') - 14*30) <= 0.5 + 1E-9);
+% Back to an earlier moment: the trace is cut back too
+fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="all", VehicleParameters=vehicleParameters, SpeedPlan=speedPlan, ...
+	Basemap="none", Axes=givenAxes, Region=region, ShowTime=2);
+speedDots = findall(speedAxes, 'Type', 'scatter');
+assert(max(get(speedDots, 'XData')) <= 14*2 + 0.5 + 1E-9);
+% Another color scheme: recolored, still the same axes
+blueInfo = fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="all", VehicleParameters=vehicleParameters, SpeedPlan=speedPlan, ...
+	Basemap="none", Axes=givenAxes, Region=region, ColorScheme="blue", ShowTime=2);
+assert(fcn_INTERNAL_sameHandles(blueInfo.Axes, firstInfo.Axes));
+for ith_view = 1:3
+	colorsHere = colormap(madeViews(ith_view));
+	assert(all(colorsHere(:,3) >= colorsHere(:,1)));
+end
+% The caller deletes the views (to show something else); the next moment makes them again
+delete(findall(fig, 'Tag', 'fcn_VD_plotDriveOnMap_view'));
+againInfo = fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="all", VehicleParameters=vehicleParameters, SpeedPlan=speedPlan, ...
+	Basemap="none", Axes=givenAxes, Region=region, ShowTime=5);
+assert(numel(againInfo.Axes) == 3 && all(isgraphics(againInfo.Axes)));
+assert(numel(findall(fig, 'Tag', 'fcn_VD_plotDriveOnMap_view')) == 3);
+% Another drive in the same axes: the old views go, new ones come
+otherDrive = drive; otherDrive.U = 12*ones(401,1);
+otherInfo = fcn_VD_plotDriveOnMap(otherDrive, [40.793427 -77.864420 0], View="speed", Basemap="none", Axes=givenAxes, Region=region);
+assert(numel(otherInfo.Axes) == 2 && numel(findall(fig, 'Tag', 'fcn_VD_plotDriveOnMap_view')) == 2);
+assert(otherInfo.ShowRow == 401);   % no ShowTime: the end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -309,6 +398,9 @@ if 1==0
 
 	%% A view that does not exist
 	fcn_VD_plotDriveOnMap(drive, [40.79 -77.86 0], View="side");
+
+	%% One moment in given axes cannot also be animated
+	fcn_VD_plotDriveOnMap(drive, [40.79 -77.86 0], Axes=axes(figure), Animate=true);
 end
 
 
@@ -322,3 +414,10 @@ end
 %  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_sameHandles
+function isSame = fcn_INTERNAL_sameHandles(firstHandles, secondHandles)
+% True if the two lists hold the same graphics objects, in any order
+isSame = numel(firstHandles) == numel(secondHandles) && ...
+	all(arrayfun(@(oneHandle) any(oneHandle == secondHandles(:)), firstHandles(:)));
+end % Ends fcn_INTERNAL_sameHandles

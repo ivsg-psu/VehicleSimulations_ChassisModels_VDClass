@@ -2,7 +2,8 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 %% fcn_VD_plotDriveOnMap
 % Draws a simulated drive on a map (MATLAB geographic axes, a street or
 % satellite map behind), in one of three views, as a still picture, an
-% animated GIF, or played live in the figure:
+% animated GIF, played live in the figure, or one moment at a time in
+% axes the caller gives (Axes=, for a demo's panels):
 %
 %   View = "speed"  : the whole route seen from above, the vehicle's trace
 %                     colored by its speed (red slow to green fast, or one
@@ -36,7 +37,7 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 %          (ShowTime=...), (TitleString=...), (GifFile=...), ...
 %          (PngFile=...), (Animate=...), (PlaySpeed=...), ...
 %          (StationStep=...), (WindowName=...), (Visible=...), ...
-%          (FigNum=...))
+%          (Axes=...), (Region=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -128,6 +129,23 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 %      WindowName: the name on the figure's window, in place of "Figure 3".
 %      Default "": not changed.
 %
+%      Axes: [] (default) or an axes handle. Draws ONE moment of the drive
+%      (ShowTime; default the end) in the place of these axes, which are
+%      hidden, in their figure: no figure of its own, no animation, no
+%      file. The views are made at the first call and kept (in the axes'
+%      application data); a later call with the same drive, view and
+%      place only moves the vehicle and recolors, so the map pictures are
+%      fetched once, not at every moment, and a moment draws quickly. This
+%      is how a demo's panels play the drive one step per frame
+%      (fcn_VD_demoPanels; script_demo_VD_osmRouteDrive). Every axes made
+%      has the Tag 'fcn_VD_plotDriveOnMap_view': delete them, for example
+%      delete(findall(fig, 'Tag', 'fcn_VD_plotDriveOnMap_view')), to show
+%      something else there. Not with Animate, GifFile or PngFile.
+%
+%      Region: with Axes, the place to draw in, [left bottom width height]
+%      in the normalized units of the axes' parent. Default []: the axes'
+%      own plot box (InnerPosition).
+%
 %      Visible: true to show the figure while drawing. Default: true when
 %      FigNum is given, unless figures are hidden by default
 %      (DefaultFigureVisible 'off', as in hidden test runs).
@@ -147,6 +165,9 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 %          FrameTimes   : F x 1 times drawn into the GIF, s ([] if none)
 %          FrameCount   : F
 %          GifFile, PngFile : the files written ("" if none)
+%          Axes         : with Axes, the axes it made (maps and speed
+%                         panel); otherwise []
+%          ShowRow      : the row of the drive drawn last
 %
 % DEPENDENCIES:
 %
@@ -195,6 +216,10 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 %   %   multiple of their true angle, so the steering can be seen (W128,
 %   %   MF13, Sean 2026-12-17: "it would be nice to be able to see the
 %   %   wheels change direction")
+%   % * Options Axes and Region: one moment of the drive drawn in the place
+%   %   of axes the caller gives, the views made once and kept, so a
+%   %   demo's panels can play it one step per frame without reading GIF
+%   %   frames into memory (W110, D190, Q226 A; L025)
 
 % TO-DO:
 %
@@ -232,6 +257,8 @@ arguments
 	options.SteeringDrawGain = 1
 	options.WindowName = ""
 	options.Visible = []
+	options.Axes = []
+	options.Region = []
 	options.FigNum = []
 end
 
@@ -281,11 +308,36 @@ if flag_check_inputs
 	if ~isempty(options.SpeedPlan) && (~isstruct(options.SpeedPlan) || ~all(isfield(options.SpeedPlan, {'Path','Station','Speed'})))
 		error('fcn_VD_plotDriveOnMap:speedPlan', 'SpeedPlan must be the structure from fcn_VD_planSpeedFrictionLimited (Path, Station, Speed), or [].');
 	end
+	if ~isempty(options.Axes) && (~isscalar(options.Axes) || ~isgraphics(options.Axes, 'axes'))
+		error('fcn_VD_plotDriveOnMap:axes', 'Axes must be one axes handle, or [].');
+	end
+	if ~isempty(options.Axes) && (options.Animate || strlength(string(options.GifFile)) > 0 || strlength(string(options.PngFile)) > 0)
+		error('fcn_VD_plotDriveOnMap:axesMoment', 'Axes draws one moment: give it without Animate, GifFile or PngFile.');
+	end
+	if ~isempty(options.Region) && (~isnumeric(options.Region) || numel(options.Region) ~= 4)
+		error('fcn_VD_plotDriveOnMap:region', 'Region must be [left bottom width height] (normalized), or [].');
+	end
 end
 
 %% Main code starts here
 metersPerSecondPerMph = 0.44704;
 referenceLLA = [reshape(referenceLLA(1:2),1,2) 0];
+
+% One moment in axes the caller gives: if the views are already there,
+% for this drive, only the vehicle moves (fast, no new map pictures)
+flagAxesMode = ~isempty(options.Axes);
+if flagAxesMode
+	sceneKey = fcn_INTERNAL_sceneKey(drive, view, options);
+	storedScene = getappdata(options.Axes, 'fcn_VD_plotDriveOnMap_scene');
+	if ~isempty(storedScene) && isequal(storedScene.Key, sceneKey) && all(isgraphics(storedScene.Handles))
+		colorSchemes = lower(string(options.ColorScheme));
+		plotInfo = fcn_INTERNAL_showMoment(options.Axes, storedScene, options.ShowTime, colorSchemes(1));
+		if flag_do_debug
+			fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
+		end
+		return;
+	end
+end
 timeHistory = drive.Time(:);
 numberOfRows = numel(timeHistory);
 driveLLA = fcn_GPS_enu2lla([drive.X(:) drive.Y(:) zeros(numberOfRows,1)], referenceLLA);
@@ -334,6 +386,19 @@ end
 gifFile = string(options.GifFile);
 pngFile = string(options.PngFile);
 
+% One moment in axes the caller gives: the views made here and kept, then
+% moved to the moment
+if flagAxesMode
+	storedScene = fcn_INTERNAL_buildMomentScene(options.Axes, sceneKey, view, drive, driveLatLon, speedMph, driveStation, steering, ...
+		timeHistory, options, routeBasemap, followBasemap, speedColormap, speedRange, creditText, referenceLLA);
+	setappdata(options.Axes, 'fcn_VD_plotDriveOnMap_scene', storedScene);
+	plotInfo = fcn_INTERNAL_showMoment(options.Axes, storedScene, options.ShowTime, colorSchemes(1));
+	if flag_do_debug
+		fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
+	end
+	return;
+end
+
 % The figure, hidden unless asked for
 flagOwnFigure = isempty(options.FigNum) || flag_max_speed;
 flagVisible = options.Visible;
@@ -353,10 +418,7 @@ end
 % Draw the view once, then move it to each time
 % (layout: where the axes go, as shares of the figure; with "all" the two
 % maps share one colorbar, one time and one credit line)
-layout = struct('Route', [0.09 0.36 0.78 0.58], 'Panel', [0.09 0.08 0.78 0.2], 'Follow', [0.2 0.1 0.62 0.8], 'Shared', false);
-if view == "all"
-	layout = struct('Route', [0.075 0.43 0.39 0.5], 'Panel', [0.075 0.035 0.845 0.31], 'Follow', [0.55 0.43 0.37 0.5], 'Shared', true);
-end
+layout = fcn_INTERNAL_layout(view, []);
 if view ~= "follow"
 	scene.Speed = fcn_INTERNAL_speedScene(figHandle, driveLatLon, speedMph, driveStation, options, routeBasemap, ...
 		speedColormap, speedRange, creditText, timeHistory, layout, referenceLLA);
@@ -421,7 +483,7 @@ if flagOwnFigure
 end
 
 plotInfo = struct('DriveLatLon', driveLatLon, 'DriveStation', driveStation, 'FrameTimes', frameTimes, ...
-	'FrameCount', numel(frameTimes), 'GifFile', gifFile, 'PngFile', pngFile);
+	'FrameCount', numel(frameTimes), 'GifFile', gifFile, 'PngFile', pngFile, 'Axes', [], 'ShowRow', showRow);
 
 %% Plot the results (for debugging)?
 % (This function's purpose is the plot; there is nothing more to draw.)
@@ -478,6 +540,109 @@ end
 set(figHandle, 'Color', [1 1 1]);
 end % Ends fcn_INTERNAL_figure
 
+%% fcn_INTERNAL_layout
+function layout = fcn_INTERNAL_layout(view, region)
+% Where the axes go, as shares of the figure; with "all" the two maps
+% share one colorbar, one time and one credit line. With a region (Axes
+% mode), the same places as shares of that region, in its parent's
+% normalized units, a little tighter, since the caller's axes are often
+% smaller than a figure of its own.
+if isempty(region)
+	layout = struct('Route', [0.09 0.36 0.78 0.58], 'Panel', [0.09 0.08 0.78 0.2], 'Follow', [0.2 0.1 0.62 0.8], 'Shared', false);
+	if view == "all"
+		layout = struct('Route', [0.075 0.43 0.39 0.5], 'Panel', [0.075 0.035 0.845 0.31], 'Follow', [0.55 0.43 0.37 0.5], 'Shared', true);
+	end
+	layout.AxesMode = false;
+	layout.Tag = '';
+	return;
+end
+layout = struct('Route', [0.08 0.42 0.80 0.52], 'Panel', [0.08 0.12 0.80 0.2], 'Follow', [0.1 0.08 0.75 0.84], 'Shared', false);
+if view == "all"
+	layout = struct('Route', [0.085 0.42 0.37 0.52], 'Panel', [0.06 0.13 0.88 0.18], 'Follow', [0.56 0.42 0.35 0.52], 'Shared', true);
+end
+inRegion = @(share) [region(1) + share(1)*region(3), region(2) + share(2)*region(4), share(3)*region(3), share(4)*region(4)];
+layout.Route = inRegion(layout.Route);
+layout.Panel = inRegion(layout.Panel);
+layout.Follow = inRegion(layout.Follow);
+layout.AxesMode = true;
+layout.Tag = 'fcn_VD_plotDriveOnMap_view';
+end % Ends fcn_INTERNAL_layout
+
+%% fcn_INTERNAL_sceneKey
+function sceneKey = fcn_INTERNAL_sceneKey(drive, view, options)
+% What the kept views depend on (Axes mode): the drive (a fingerprint of
+% its values), the view, the place, and the options that shape the
+% drawing. The color scheme is not in it: a new one only recolors.
+givenAxes = options.Axes;
+region = options.Region;
+if isempty(region)
+	set(givenAxes, 'Units', 'normalized');
+	region = get(givenAxes, 'InnerPosition');
+end
+driveFingerprint = round([numel(drive.Time) drive.Time(end) drive.X(end) drive.Y(end) sum(drive.U(:)) sum(drive.X(:))], 6);
+sceneKey = {view, driveFingerprint, reshape(double(region),1,4), string(options.Basemap), options.WindowSize, ...
+	options.SteeringDrawGain, options.StationStep, numel(options.SpeedPlan), numel(options.RouteLatLon), string(options.TitleString)};
+end % Ends fcn_INTERNAL_sceneKey
+
+%% fcn_INTERNAL_buildMomentScene
+function storedScene = fcn_INTERNAL_buildMomentScene(givenAxes, sceneKey, view, drive, driveLatLon, speedMph, driveStation, steering, ...
+	timeHistory, options, routeBasemap, followBasemap, speedColormap, speedRange, creditText, referenceLLA)
+% The views for Axes mode, made once in the place of the given axes (any
+% made for it earlier are deleted first), and what a later call needs to
+% move them to another moment
+oldScene = getappdata(givenAxes, 'fcn_VD_plotDriveOnMap_scene');
+if ~isempty(oldScene)
+	delete(oldScene.Handles(isgraphics(oldScene.Handles)));
+end
+parentHandle = get(givenAxes, 'Parent');
+layout = fcn_INTERNAL_layout(view, sceneKey{3});
+scene = struct();
+handles = gobjects(0,1);
+if view ~= "follow"
+	scene.Speed = fcn_INTERNAL_speedScene(parentHandle, driveLatLon, speedMph, driveStation, options, routeBasemap, ...
+		speedColormap, speedRange, creditText, timeHistory, layout, referenceLLA);
+	handles = [handles; scene.Speed.GeoAxes; scene.Speed.Axes];
+end
+vehicle = [];
+if view ~= "speed"
+	scene.Follow = fcn_INTERNAL_followScene(parentHandle, options, followBasemap, speedColormap, speedRange, creditText, speedMph, driveLatLon, layout);
+	handles = [handles; scene.Follow.GeoAxes];
+	vehicle = fcn_VD_brushModelParameters(options.VehicleParameters, Model="dt7dof", FigNum=-1);
+	vehicle.SteeringDrawGain = options.SteeringDrawGain;
+end
+storedScene.Key = sceneKey;
+storedScene.Handles = handles;
+storedScene.ColorScheme = "";   % none yet: the first moment sets the colors
+storedScene.TimeHistory = timeHistory;
+storedScene.DriveLatLon = driveLatLon;
+storedScene.DriveStation = driveStation;
+storedScene.DrawRow = @(row) fcn_INTERNAL_drawRow(scene, view, row, drive, driveLatLon, speedMph, driveStation, steering, ...
+	timeHistory, vehicle, referenceLLA, options.WindowSize);
+end % Ends fcn_INTERNAL_buildMomentScene
+
+%% fcn_INTERNAL_showMoment
+function plotInfo = fcn_INTERNAL_showMoment(givenAxes, storedScene, showTime, colorScheme)
+% Axes mode: hides the given axes, sets the colors if they changed, and
+% moves the kept views to the moment showTime (the end if empty)
+set(givenAxes, 'Visible', 'off');
+if storedScene.ColorScheme ~= colorScheme
+	speedColormap = fcn_INTERNAL_speedColormap(colorScheme);
+	for ith_axes = 1:numel(storedScene.Handles)
+		colormap(storedScene.Handles(ith_axes), speedColormap);
+	end
+	storedScene.ColorScheme = colorScheme;
+	setappdata(givenAxes, 'fcn_VD_plotDriveOnMap_scene', storedScene);
+end
+timeHistory = storedScene.TimeHistory;
+if isempty(showTime)
+	showTime = timeHistory(end);
+end
+showRow = find(timeHistory <= min(max(showTime, timeHistory(1)), timeHistory(end)) + 1E-9, 1, 'last');
+storedScene.DrawRow(showRow);
+plotInfo = struct('DriveLatLon', storedScene.DriveLatLon, 'DriveStation', storedScene.DriveStation, 'FrameTimes', [], ...
+	'FrameCount', 0, 'GifFile', "", 'PngFile', "", 'Axes', storedScene.Handles, 'ShowRow', showRow);
+end % Ends fcn_INTERNAL_showMoment
+
 %% fcn_INTERNAL_stationAlong
 function driveStation = fcn_INTERNAL_stationAlong(pathPoints, pathStation, positions)
 % Distance along the path of each position: the nearest path point,
@@ -498,7 +663,7 @@ function scene = fcn_INTERNAL_speedScene(figHandle, driveLatLon, speedMph, drive
 	speedColormap, speedRange, creditText, timeHistory, layout, referenceLLA)
 % The whole route on a map, and the speed panel
 metersPerSecondPerMph = 0.44704;
-geoAxes = geoaxes(figHandle, 'Position', layout.Route);
+geoAxes = geoaxes(figHandle, 'Position', layout.Route, 'Tag', layout.Tag);
 geobasemap(geoAxes, basemapName);
 hold(geoAxes, 'on');
 allLatLon = [driveLatLon; options.RouteLatLon];
@@ -543,10 +708,19 @@ geoAxes.LongitudeAxis.TickLabelFormat = 'dd';
 titleString = string(options.TitleString);
 if strlength(titleString) == 0
 	titleString = sprintf('Vehicle speed along the route: %.1f s, top %.0f mph', timeHistory(end) - timeHistory(1), max(speedMph));
+	if layout.AxesMode   % shorter, beside the camera's line
+		titleString = sprintf('The whole route: %.1f s, top %.0f mph', timeHistory(end) - timeHistory(1), max(speedMph));
+	end
 end
-title(geoAxes, titleString, 'FontSize', 10);
+title(geoAxes, titleString, 'FontSize', 10 - 2*layout.AxesMode);
+if layout.AxesMode
+	% No "Latitude" and "Longitude" names: the degrees say it, and the
+	% names would reach into the map beside it
+	geoAxes.LatitudeLabel.String = '';
+	geoAxes.LongitudeLabel.String = '';
+end
 
-speedAxes = axes(figHandle, 'Position', layout.Panel);
+speedAxes = axes(figHandle, 'Position', layout.Panel, 'Tag', layout.Tag);
 hold(speedAxes, 'on'); grid(speedAxes, 'on'); box(speedAxes, 'on');
 legendNames = {};
 if isempty(driveStation)
@@ -582,22 +756,33 @@ ylabel(speedAxes, 'Speed (mph)');
 if ~isempty(stationMarks)
 	xticks(speedAxes, stationMarks);
 end
-legend(speedAxes, legendNames, 'Location', 'southoutside', 'Orientation', 'horizontal', 'AutoUpdate', 'off');
+if layout.AxesMode
+	% In the caller's axes: the legend inside the panel's top (there is room
+	% above the curve), and the map credit under the distance label, since
+	% no text box is made outside the axes
+	legend(speedAxes, legendNames, 'Location', 'north', 'Orientation', 'horizontal', 'AutoUpdate', 'off', 'FontSize', 7);
+	xlabel(speedAxes, {get(get(speedAxes, 'XLabel'), 'String'), creditText});
+else
+	legend(speedAxes, legendNames, 'Location', 'southoutside', 'Orientation', 'horizontal', 'AutoUpdate', 'off');
+end
 scene.TimeText = text(speedAxes, 0.01, 0.9, '', 'Units', 'normalized', 'FontSize', 10, 'FontWeight', 'bold', 'Color', '#191919');
 if layout.Shared
 	set(scene.TimeText, 'Visible', 'off');   % the camera view's line shows the time
 end
-annotation(figHandle, 'textbox', [0.01 0.0 0.98 0.025], 'String', creditText, 'EdgeColor', 'none', 'FontSize', 8, 'HorizontalAlignment', 'left');
+if ~layout.AxesMode
+	annotation(figHandle, 'textbox', [0.01 0.0 0.98 0.025], 'String', creditText, 'EdgeColor', 'none', 'FontSize', 8, 'HorizontalAlignment', 'left');
+end
 % Every 5th row is close enough to read as a line
 scene.TraceRows = (1:5:numel(speedMph))';
 scene.GeoAxes = geoAxes;
+scene.Axes = speedAxes;
 end % Ends fcn_INTERNAL_speedScene
 
 %% fcn_INTERNAL_followScene
 function scene = fcn_INTERNAL_followScene(figHandle, options, basemapName, speedColormap, speedRange, creditText, speedMph, driveLatLon, layout)
 % The follow view: the camera window, the vehicle, its trail
 mapPosition = layout.Follow;
-geoAxes = geoaxes(figHandle, 'Position', mapPosition);
+geoAxes = geoaxes(figHandle, 'Position', mapPosition, 'Tag', layout.Tag);
 geobasemap(geoAxes, basemapName);
 hold(geoAxes, 'on');
 if ~isempty(options.RouteLatLon)
@@ -617,10 +802,21 @@ geoAxes.InnerPosition = mapPosition;
 scene.Body =geoplot(geoAxes, NaN, NaN, '-', 'Color', '#191919', 'LineWidth', 5);
 scene.BodyFill = geoplot(geoAxes, NaN, NaN, '-', 'Color', '#f2a600', 'LineWidth', 3);
 scene.Wheels = geoplot(geoAxes, NaN, NaN, '-', 'Color', '#191919', 'LineWidth', 6);
-% Lined up on the left, so the title does not slide as its numbers change
-scene.Info = annotation(figHandle, 'textbox', [mapPosition(1)-0.02 mapPosition(2)+mapPosition(4)+0.005 min(0.8, 1-mapPosition(1)) 0.05], 'String', string(options.TitleString), 'EdgeColor', 'none', ...
-	'FontSize', 11, 'FontWeight', 'bold', 'HorizontalAlignment', 'left', 'VerticalAlignment', 'bottom');
-if ~layout.Shared   % with "all", the route map has written the credit
+if layout.AxesMode
+	% In the caller's axes: the map's own title (a text box would stay
+	% behind when the caller deletes the axes)
+	scene.Info = title(geoAxes, string(options.TitleString), 'FontSize', 8, 'FontWeight', 'bold');
+	geoAxes.LatitudeLabel.String = '';
+	geoAxes.LongitudeLabel.String = '';
+	if ~layout.Shared   % alone, the credit goes under the map
+		geoAxes.LongitudeLabel.String = creditText;
+	end
+else
+	% Lined up on the left, so the title does not slide as its numbers change
+	scene.Info = annotation(figHandle, 'textbox', [mapPosition(1)-0.02 mapPosition(2)+mapPosition(4)+0.005 min(0.8, 1-mapPosition(1)) 0.05], 'String', string(options.TitleString), 'EdgeColor', 'none', ...
+		'FontSize', 11, 'FontWeight', 'bold', 'HorizontalAlignment', 'left', 'VerticalAlignment', 'bottom');
+end
+if ~layout.Shared && ~layout.AxesMode   % with "all", the route map has written the credit
 	annotation(figHandle, 'textbox', [0.01 0.0 0.98 0.03], 'String', creditText, 'EdgeColor', 'none', 'FontSize', 8, 'HorizontalAlignment', 'left');
 end
 scene.TrailRows = (1:3:numel(speedMph))';

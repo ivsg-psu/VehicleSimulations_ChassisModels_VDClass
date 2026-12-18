@@ -50,6 +50,10 @@
 %   % * TEST 20002 allows a demo's own stored runs, one save to
 %   %   Data/demoData_<topic>.mat, and nothing else (W128, MF16)
 %   % * TEST 20010 checks all five models of the RK4-vs-Simulink demo (W069)
+%   % * TEST 20018: the map-to-drive demo is now panels in one figure, the
+%   %   navigator's, reused on a second run, not three windows (W110);
+%   %   every map panel shows its map picture, the others none (Sean,
+%   %   T006: "the maps are missing"; fcn_INTERNAL_mapDrawnShare)
 
 % TO-DO:
 %
@@ -501,22 +505,50 @@ assert(driveHere.Time(end) > planHere.PlanTime && driveHere.Time(end) < 1.3*plan
 % Within 1.5 m of the path everywhere (its points are 1 m apart)
 gapToPath = arrayfun(@(x, y) min(hypot(planHere.Path(:,1) - x, planHere.Path(:,2) - y)), driveHere.X, driveHere.Y);
 assert(max(gapToPath) < 1.5);
-% Three windows, each with a name; run again, they stay where the user put
-% them (B014). Figures 8001 to 8003, never the menu's own (MF12)
-windowNumbers = [8001 8002 8003];
-assert(isequal(sort([findall(groot, 'Type', 'figure').Number]), windowNumbers));
-placesBefore = zeros(3,4);
-for ith_window = 1:3
-	thisWindow = findall(groot, 'Type', 'figure', 'Number', windowNumbers(ith_window));
-	assert(~isempty(get(thisWindow, 'Name')) && strcmp(get(thisWindow, 'NumberTitle'), 'off'));
-	set(thisWindow, 'Position', [50*ith_window 100+20*ith_window 600+30*ith_window 400+10*ith_window]);
-	drawnow;
-	placesBefore(ith_window,:) = get(thisWindow, 'Position');
+% One figure, the panel navigator's, never the menu's own (MF12); the drive
+% is drawn in it, its two maps and speed panel kept between steps (W110).
+% Run again, the same figure is used, where the user put it (B014)
+demoWindow = findall(groot, 'Type', 'figure');
+assert(isscalar(demoWindow) && strcmp(get(demoWindow, 'Tag'), 'script_demo_VD_osmRouteDrive'));
+assert(isappdata(demoWindow, 'demoPanelsState'));
+assert(numel(findall(demoWindow, 'Tag', 'fcn_VD_plotDriveOnMap_view')) == 3);   % it ends on the drive's last moment
+% Every map panel shows its map picture (Sean, T006, 2026-12-17: "the maps
+% are missing"): panels 1 to 3 (the route on a street map) and 6 to 8 (the
+% drive); the others have no map. A map counts as drawn when most of its
+% plot box changes once its picture is taken away. Needs the internet.
+panelState = getappdata(demoWindow, 'demoPanelsState');
+previousPanelButton = findall(demoWindow, 'Tag', 'demoPanels_previousPanel');
+nextPanelButton = findall(demoWindow, 'Tag', 'demoPanels_nextPanel');
+pressPreviousPanel = get(previousPanelButton, 'Callback');
+pressNextPanel = get(nextPanelButton, 'Callback');
+for ith_press = 1:numel(panelState.Panels)
+	pressPreviousPanel(previousPanelButton, []);
 end
+mapPanels = [1 2 3 6 7 8];
+for ith_panel = 1:numel(panelState.Panels)
+	if ith_panel > 1
+		pressNextPanel(nextPanelButton, []);
+	end
+	assert(getappdata(demoWindow, 'demoPanelsState').Panel == ith_panel);
+	mapAxes = findall(demoWindow, 'Type', 'geoaxes');
+	if ismember(ith_panel, mapPanels)
+		assert(~isempty(mapAxes), 'panel %d should show a map, and has none', ith_panel);
+		for ith_map = 1:numel(mapAxes)
+			changedShare = fcn_INTERNAL_mapDrawnShare(mapAxes(ith_map));
+			fprintf(1, '   panel %d, map %d (%s): %.0f%% of its box is map picture\n', ith_panel, ith_map, ...
+				string(mapAxes(ith_map).Basemap), 100*changedShare);
+			assert(changedShare > 0.3, 'panel %d: the map picture is missing (%.0f%% of the box)', ith_panel, 100*changedShare);
+		end
+	else
+		assert(isempty(mapAxes), 'panel %d should have no map', ith_panel);
+	end
+end
+set(demoWindow, 'Position', [80 90 780 730]);
+drawnow;
+placeBefore = get(demoWindow, 'Position');
 fcn_VD_demoRunExample('osmRouteDrive');
-for ith_window = 1:3
-	assert(isequal(get(findall(groot, 'Type', 'figure', 'Number', windowNumbers(ith_window)), 'Position'), placesBefore(ith_window,:)));
-end
+assert(isscalar(findall(groot, 'Type', 'figure')) && isequal(findall(groot, 'Type', 'figure'), demoWindow));
+assert(isequal(get(demoWindow, 'Position'), placeBefore));
 close all
 
 % (The other demo scripts are not run here; each is run as a whole in the
@@ -561,3 +593,29 @@ if 1==0
 end
 
 %% Functions follow
+
+%% fcn_INTERNAL_mapDrawnShare
+function changedShare = fcn_INTERNAL_mapDrawnShare(mapAxes)
+% The share of a map's plot box that is map picture: a copy of the map is
+% printed in a hidden figure, then printed again with its picture taken
+% away (basemap "none"); the pixels that change are the picture. Near 1
+% for a satellite or street map, near 0 when the picture is missing.
+% (MATLAB shows no image objects for the map's tiles, so the pixels are
+% what can be checked; measured 2026-12-17, W110.)
+sourceFigure = ancestor(mapAxes, 'figure');
+copyFigure = figure('Visible', 'off', 'Units', 'pixels', 'Position', getpixelposition(sourceFigure), 'Color', [1 1 1]);
+cleanCopy = onCleanup(@() delete(copyFigure)); %#ok<NASGU>
+mapCopy = copyobj(mapAxes, copyFigure);
+drawnow; pause(2); drawnow;   % time for the map's tiles to arrive
+withPicture = print(copyFigure, '-RGBImage', '-r0');
+geobasemap(mapCopy, 'none');
+drawnow;
+withoutPicture = print(copyFigure, '-RGBImage', '-r0');
+set(mapCopy, 'Units', 'pixels');
+boxPixels = get(mapCopy, 'InnerPosition');
+imageHeight = size(withPicture, 1);
+rows = max(round(imageHeight - (boxPixels(2) + boxPixels(4))) + 3, 1) : min(round(imageHeight - boxPixels(2)) - 3, imageHeight);
+columns = max(round(boxPixels(1)) + 3, 1) : min(round(boxPixels(1) + boxPixels(3)) - 3, size(withPicture, 2));
+pixelChange = abs(double(withPicture(rows, columns, :)) - double(withoutPicture(rows, columns, :)));
+changedShare = mean(any(pixelChange > 3, 3), 'all');
+end % Ends fcn_INTERNAL_mapDrawnShare
