@@ -54,6 +54,12 @@
 %   % step (D197, D198, D203); their aligning moments; the load rule at
 %   % three loads. Parameters from vehicleParameters.TireFront (D205 (b))
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_tires
+%   % * Follows the anchors of D209: cornering coefficients from the
+%   %   file (8 and 11), rated load 5690 N, peak at 0.16 rad
+
 % TO-DO:
 %
 % (none)
@@ -150,7 +156,7 @@ tenPercentAngleDegrees = positiveAngleList(find(forceRatio < 0.9, 1));
 % 5. The tire library: the five models of fcn_VD_tireModel, ONE front
 % tire (half the axle) at its static load, every model given the same
 % anchors (vehicleParameters.TireFront; D198): its slope, peak (1.15 x
-% sliding) at 0.11 rad, sliding friction, trail. What still differs
+% sliding) at 0.16 rad, sliding friction, trail. What still differs
 % between the curves is the models' form (D197).
 tireFront = vehicleParameters.TireFront;
 tireLoad = frontAxleLoad/2;

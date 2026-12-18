@@ -11,7 +11,7 @@ function anchors = fcn_VD_tireAnchors(vehicleParameters, normalForces, axles, op
 %   1. Zero slip gives zero Fx, Fy and Mz.
 %   2. The slope of the lateral force at zero slip angle is the cornering
 %      stiffness, C_alpha = (cornering coefficient) x Fz. The coefficient
-%      is the parameter file's value (10.2 front, 14.2 rear, 1/rad) at
+%      is the parameter file's value (8 front, 11 rear, 1/rad, D209) at
 %      low loads ("ratiometric 1:1"), and falls linearly to 0.8 of that
 %      at the tire's rated load (load sensitivity; Sean, D197):
 %
@@ -25,9 +25,10 @@ function anchors = fcn_VD_tireAnchors(vehicleParameters, normalForces, axles, op
 %      longitudinal stiffness, C_x = 22.9 x Fz (no load sensitivity given).
 %   4. Sliding force = mu Fz, with mu = 0.75 (sliding friction).
 %   5. Peak force = 1.15 x sliding force (lateral and longitudinal).
-%   6. The lateral force peaks at slip angle 0.11 rad.
+%   6. The lateral force peaks at slip angle 0.16 rad (D209).
 %   7. The longitudinal force peaks at slip ratio 0.12.
-%   8. The aligning moment crosses zero at slip angle 0.11 rad.
+%   8. The aligning moment crosses zero at slip angle 0.16 rad (moved
+%      with the peak; Claude's assumption, D209).
 %   9. Near zero slip, Mz = -Fy x (pneumatic trail), trail 0.030 m from
 %      the parameter file (fields TireFrontPneumaticTrail,
 %      TireRearPneumaticTrail). About the steering (kingpin) axis the
@@ -62,8 +63,8 @@ function anchors = fcn_VD_tireAnchors(vehicleParameters, normalForces, axles, op
 %
 %      (OPTIONAL INPUTS, Name=Value; defaults are D198's values)
 %
-%      RatedLoad: the tire's rated load, in N. Default 6033 (load index
-%      91, assumed in D198; see the note on the sidewall below).
+%      RatedLoad: the tire's rated load, in N. Default 5690 (load index
+%      89, from the sidewall, D209).
 %
 %      RatedLoadFraction: the cornering coefficient at the rated load, as
 %      a fraction of the low-load value. Default 0.8.
@@ -76,11 +77,11 @@ function anchors = fcn_VD_tireAnchors(vehicleParameters, normalForces, axles, op
 %
 %      PeakOverSliding: peak force over sliding force. Default 1.15.
 %
-%      SlipAngleAtPeak: rad. Default 0.11.
+%      SlipAngleAtPeak: rad. Default 0.16.
 %
 %      SlipRatioAtPeak: Default 0.12.
 %
-%      MomentZeroCrossing: rad. Default 0.11.
+%      MomentZeroCrossing: rad. Default 0.16.
 %
 %      LongitudinalStiffnessCoefficient: C_x/Fz, front and rear. Default
 %      22.9.
@@ -113,15 +114,15 @@ function anchors = fcn_VD_tireAnchors(vehicleParameters, normalForces, axles, op
 % EXAMPLES:
 %
 %      load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
-%      anchors = fcn_VD_tireAnchors(vehicleParameters, [3757; 6033], "front", FigNum=1);
-%      anchors(2).CorneringCoefficient   % 0.8 x 10.2 = 8.16 1/rad at the rated load
+%      anchors = fcn_VD_tireAnchors(vehicleParameters, [3757; 5690], "front", FigNum=1);
+%      anchors(2).CorneringCoefficient   % 0.8 x 8 = 6.4 1/rad at the rated load
 %
 %     See the script: script_test_fcn_VD_tireAnchors
 %     for a full test suite.
 %
 % NOTE: the Prius file's sidewall is "P195/65R15 89S": load index 89 is
 % 580 kg = 5690 N, not the 6033 N (index 91) assumed in D198. The default
-% follows D198; pass RatedLoad=5690 for the sidewall's value.
+% follows the sidewall since D209 (Sean, Q249 default).
 %
 % This function was written on 2026_12_17 by S. Brennan, drafted with Claude
 % Questions or comments? sbrennan@psu.edu
@@ -135,6 +136,12 @@ function anchors = fcn_VD_tireAnchors(vehicleParameters, normalForces, axles, op
 %   % * First write (card #2, D197, D198): the anchors every tire model
 %   %   is fitted to
 %   % * The load rule now lives in fcn_VD_tireLoadSensitivity (D204)
+
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireAnchors
+%   % * Anchors moved per D209: rated load 5690 N (load index 89),
+%   %   slip angle at peak 0.16 rad, aligning-moment zero crossing 0.16 rad
 
 % TO-DO:
 %
@@ -151,14 +158,14 @@ arguments
 	vehicleParameters
 	normalForces
 	axles
-	options.RatedLoad = 6033
+	options.RatedLoad = 5690
 	options.RatedLoadFraction = 0.8
 	options.LoadSensitivityStart = []
 	options.FrictionSliding = 0.75
 	options.PeakOverSliding = 1.15
-	options.SlipAngleAtPeak = 0.11
+	options.SlipAngleAtPeak = 0.16
 	options.SlipRatioAtPeak = 0.12
-	options.MomentZeroCrossing = 0.11
+	options.MomentZeroCrossing = 0.16
 	options.LongitudinalStiffnessCoefficient = 22.9
 	options.FigNum = []
 end

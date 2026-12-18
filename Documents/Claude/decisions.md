@@ -1101,3 +1101,8 @@ Q247 (card #3, the friction grid in fcn_VD_roadSurface): "A Station-transverse".
 Built (Claude, 12:53 AM): friction type `stGrid` (Stations 1 x S, Transverse 1 x T, Mu T x S; Method linear or nearest; off the grid the nearest edge value with one warning, none in fast mode). Tests 20009 to 20012 PASS; a 5 km x 20 m road at 1 m x 0.5 m is 1.6 MB.
 Note: Q244 was given twice tonight (the 15-minute friction check, then this question); this one is Q247. IDs are not reused.
 Affects: W030.
+
+## D209 · 2026-12-18 01:01 ET · Sean Brennan  ← Q248 (B, superseded), Q251 (A)
+Sean, 1:00 AM, with a search summary (economy/touring sedans 8.0 to 9.7 per rad; rear above front for understeer, 1.5 to 4 deg/g): "Based on this query result, I am leaning toward B" (Q248 B: lower the front cornering coefficient). Claude checked and found its own Q248 options wrong: a tire curve lies below its starting slope, so it reaches peak force only past peak/stiffness (0.8625 Fz / 8 = 0.108 rad at a coefficient of 8); a peak at 0.11 rad is then impossible, and moving the peak slip down (Q248 A) fails the same way. Q251 A: front coefficient 8 per rad, rear 11 (about 1.9 deg/g understeer); slip angle at peak 0.16 rad (about 1.5 to 2 times the straight-line crossing). Replaces D198 anchors 2 and 7. The search summary is an AI overview; its sources were not checked.
+Q249 (load index 89 vs 91) and Q250 (C2 signs overnight) were closed by Sean's message before an answer: Claude goes on the recommended defaults, both reversible: rated load from the sidewall, index 89 (5690 N); W130 on its own branch, nothing merged before Sean reviews.
+Affects: W092 (tire anchors), W130, the tire demo.

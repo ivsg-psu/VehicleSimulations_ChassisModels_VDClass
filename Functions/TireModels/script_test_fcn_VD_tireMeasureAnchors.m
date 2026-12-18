@@ -15,6 +15,12 @@
 %   % * First write (card #2, D197, D198)
 %   % * Sean's final scope (D203): the kept table for his five models
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireMeasureAnchors
+%   % * Follows the anchors of D209: cornering coefficients from the
+%   %   file (8 and 11), rated load 5690 N, peak at 0.16 rad
+
 % TO-DO:
 %
 % (none)
@@ -62,10 +68,11 @@ assert(all(isfield(results, {'Anchor','Units','Target','Measured','RelativeError
 
 % Check variable values: the brush tire has one friction coefficient, so
 % its peak IS its sliding force (misses 1.15), and it reaches it at
-% tan(alpha) = 3 mu Fz / C_alpha (about 0.22 rad, twice the anchor's 0.11)
+% tan(alpha) = 3 mu Fz / C_alpha (about 0.27 rad at 8 per rad, past the
+% anchor's 0.16)
 verdicts = [results.Verdict];
 assert(verdicts(2) == "meets" && verdicts(4) == "misses" && verdicts(5) == "misses" && verdicts(6) == "meets");
-assert(abs(results(5).Measured - atan(3*0.75/10.2)) < 0.002);
+assert(abs(results(5).Measured - atan(3*0.75/anchor.CorneringCoefficient)) < 0.002);
 
 % Make sure plot opened up
 assert(~isempty(findall(groot,'Type','figure','Number',figNum)));
@@ -95,8 +102,8 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
 slipAngles = [0; 1E-5; (0.0005:0.0005:1.2)'];
 slipRatios = [0; -1E-5; (-0.0005:-0.0005:-0.99)'];
-anchors = [fcn_VD_tireAnchors(vehicleParameters, [2043; 4086; 6033], "front"); ...
-	fcn_VD_tireAnchors(vehicleParameters, [1341; 2682; 6033], "rear")];
+anchors = [fcn_VD_tireAnchors(vehicleParameters, [2043; 4086; 5690], "front"); ...
+	fcn_VD_tireAnchors(vehicleParameters, [1341; 2682; 5690], "rear")];
 for ith_anchor = 1:numel(anchors)
 	curves = fcn_VD_tireFromAnchors(anchors(ith_anchor), "mfSimple", slipAngles, slipRatios);
 	results = fcn_VD_tireMeasureAnchors(anchors(ith_anchor), curves);
@@ -140,7 +147,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 curves = fcn_VD_tireFromAnchors(anchor, "mfSimple", slipAngles, slipRatios);
 results = fcn_VD_tireMeasureAnchors(anchor, curves);
-assert(abs(results(2).Measured - 10.2) < 1E-3);
+assert(abs(results(2).Measured - anchor.CorneringCoefficient) < 1E-3);
 assert(abs(results(10).Measured - 0.030) < 1E-5);
 assert(abs(results(12).Measured - (0.030 + vehicleParameters.SteeringMechanicalTrail)) < 1E-5);   % pneumatic + mechanical
 % The same curves with the lateral force 10 percent too large: the slope

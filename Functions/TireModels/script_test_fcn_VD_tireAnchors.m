@@ -11,6 +11,12 @@
 % - In script_test_fcn_VD_tireAnchors
 %   % * First write (card #2, D197, D198)
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireAnchors
+%   % * Follows the anchors of D209: cornering coefficients from the
+%   %   file (8 and 11), rated load 5690 N, peak at 0.16 rad
+
 % TO-DO:
 %
 % (none)
@@ -39,14 +45,17 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
 %% DEMO case: the anchors of the Prius's front tire, at its static and rated loads
 figNum = 10001;
-titleString = sprintf('DEMO case: front tire anchors at 4086 N and 6033 N');
+titleString = sprintf('DEMO case: front tire anchors at 4086 N and 5690 N');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 % The Prius's parameters (cornering coefficients, trails, mass, CG)
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+cFront = vehicleParameters.TireFrontCorneringCoefficient;   % the file's values (8 and 11 since D209)
+cRear = vehicleParameters.TireRearCorneringCoefficient;
+ratedLoad = 5690;   % the default rated load: load index 89 (D209)
 % Inputs: the parameters; the normal force on each tire, in N; which
 % axle the tires are on; the figure to draw the load curve in
-anchors = fcn_VD_tireAnchors(vehicleParameters, [4086; 6033], "front", FigNum=figNum);
+anchors = fcn_VD_tireAnchors(vehicleParameters, [4086; ratedLoad], "front", FigNum=figNum);
 
 % Check variable types and sizes
 assert(isstruct(anchors));
@@ -54,11 +63,11 @@ assert(isequal(size(anchors), [2 1]));
 assert(all(isfield(anchors, {'CorneringStiffness','LongitudinalStiffness','PeakForce','SlidingForce', ...
 	'SlipAngleAtPeak','SlipRatioAtPeak','MomentZeroCrossing','PneumaticTrail','SteeringTrail','CorneringCoefficientOfLoad'})));
 
-% Check variable values: at the static load the file's 10.2; at the rated
+% Check variable values: at the static load the file's coefficient; at the rated
 % load 0.8 of it (D198); the forces follow from mu 0.75 and 1.15
-assert(abs(anchors(1).CorneringCoefficient - 10.2) < 1E-12);
-assert(abs(anchors(2).CorneringCoefficient - 0.8*10.2) < 1E-12);
-assert(abs(anchors(2).CorneringStiffness - 0.8*10.2*6033) < 1E-8);
+assert(abs(anchors(1).CorneringCoefficient - cFront) < 1E-12);
+assert(abs(anchors(2).CorneringCoefficient - 0.8*cFront) < 1E-12);
+assert(abs(anchors(2).CorneringStiffness - 0.8*cFront*ratedLoad) < 1E-8);
 assert(abs(anchors(1).SlidingForce - 0.75*4086) < 1E-9);
 assert(abs(anchors(1).PeakForce - 1.15*0.75*4086) < 1E-9);
 assert(abs(anchors(1).LongitudinalStiffness - 22.9*4086) < 1E-8);
@@ -89,23 +98,26 @@ titleString = sprintf('TEST case: the load sensitivity, front and rear');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+cFront = vehicleParameters.TireFrontCorneringCoefficient;   % the file's values (8 and 11 since D209)
+cRear = vehicleParameters.TireRearCorneringCoefficient;
+ratedLoad = 5690;   % the default rated load: load index 89 (D209)
 g = 9.81;
 staticFront = vehicleParameters.Mass*g*vehicleParameters.DistancesCGFromRearAxle/vehicleParameters.DistancesWheelbase/2;
 staticRear = vehicleParameters.Mass*g*(vehicleParameters.DistancesWheelbase - vehicleParameters.DistancesCGFromRearAxle)/vehicleParameters.DistancesWheelbase/2;
-anchors = fcn_VD_tireAnchors(vehicleParameters, [1000; staticFront; 1000; staticRear; 6033], ...
+anchors = fcn_VD_tireAnchors(vehicleParameters, [1000; staticFront; 1000; staticRear; ratedLoad], ...
 	["front"; "front"; "rear"; "rear"; "rear"]);
-assert(abs(anchors(1).CorneringCoefficient - 10.2) < 1E-12);   % low load: the file's value
-assert(abs(anchors(2).CorneringCoefficient - 10.2) < 1E-12);   % static: still the file's value
-assert(abs(anchors(3).CorneringCoefficient - 14.2) < 1E-12);
-assert(abs(anchors(4).CorneringCoefficient - 14.2) < 1E-12);
-assert(abs(anchors(5).CorneringCoefficient - 0.8*14.2) < 1E-12);   % rated: 0.8 of it
+assert(abs(anchors(1).CorneringCoefficient - cFront) < 1E-12);   % low load: the file's value
+assert(abs(anchors(2).CorneringCoefficient - cFront) < 1E-12);   % static: still the file's value
+assert(abs(anchors(3).CorneringCoefficient - cRear) < 1E-12);
+assert(abs(anchors(4).CorneringCoefficient - cRear) < 1E-12);
+assert(abs(anchors(5).CorneringCoefficient - 0.8*cRear) < 1E-12);   % rated: 0.8 of it
 assert(abs(anchors(2).StaticLoad - staticFront) < 1E-9 && abs(anchors(4).StaticLoad - staticRear) < 1E-9);
 % Halfway between static and rated, halfway down (a straight line)
-midLoad = (staticFront + 6033)/2;
+midLoad = (staticFront + ratedLoad)/2;
 midAnchor = fcn_VD_tireAnchors(vehicleParameters, midLoad, "front");
-assert(abs(midAnchor.CorneringCoefficient - 0.9*10.2) < 1E-12);
+assert(abs(midAnchor.CorneringCoefficient - 0.9*cFront) < 1E-12);
 % The handle gives the same line
-assert(abs(midAnchor.CorneringCoefficientOfLoad(6033) - 0.8*10.2) < 1E-12);
+assert(abs(midAnchor.CorneringCoefficientOfLoad(ratedLoad) - 0.8*cFront) < 1E-12);
 
 %% TEST case: the trails: pneumatic for the tire, pneumatic + mechanical for steering
 figNum = 20002;
@@ -125,19 +137,19 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 % The sidewall's own load index 89: 5690 N
 anchors = fcn_VD_tireAnchors(vehicleParameters, 5690, "front", RatedLoad=5690);
-assert(abs(anchors.CorneringCoefficient - 0.8*10.2) < 1E-12);
+assert(abs(anchors.CorneringCoefficient - 0.8*cFront) < 1E-12);
 % A wet road: the forces scale, the stiffnesses do not
 anchorsWet = fcn_VD_tireAnchors(vehicleParameters, 4000, "front", FrictionSliding=0.4);
 anchorsDry = fcn_VD_tireAnchors(vehicleParameters, 4000, "front");
 assert(abs(anchorsWet.PeakForce/anchorsDry.PeakForce - 0.4/0.75) < 1E-12);
 assert(anchorsWet.CorneringStiffness == anchorsDry.CorneringStiffness);
 % The drop starting at zero load: at the rated load still 0.8
-anchors = fcn_VD_tireAnchors(vehicleParameters, [3016.5; 6033], "front", LoadSensitivityStart=0);
-assert(abs(anchors(1).CorneringCoefficient - 0.9*10.2) < 1E-12);
-assert(abs(anchors(2).CorneringCoefficient - 0.8*10.2) < 1E-12);
+anchors = fcn_VD_tireAnchors(vehicleParameters, [ratedLoad/2; ratedLoad], "front", LoadSensitivityStart=0);
+assert(abs(anchors(1).CorneringCoefficient - 0.9*cFront) < 1E-12);
+assert(abs(anchors(2).CorneringCoefficient - 0.8*cFront) < 1E-12);
 % A start at or above the rated load: no load sensitivity at all
 anchors = fcn_VD_tireAnchors(vehicleParameters, 8000, "front", LoadSensitivityStart=7000);
-assert(abs(anchors.CorneringCoefficient - 10.2) < 1E-12);
+assert(abs(anchors.CorneringCoefficient - cFront) < 1E-12);
 
 
 %% Fast Mode Tests
