@@ -61,6 +61,14 @@
 %   % navigator owns the figure, so fcn_VD_demoFigure is no longer
 %   % called; the legend sits under the plane (W093); the counts are told
 %   % in the last panel, not printed.
+% - The search's results are stored in Data/demoData_tuneLookAhead.mat the
+%   % first time and loaded after that, with the settings they were made
+%   % with; any change of setting or car searches again (W128, MF27)
+
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Angles plotted in radians, the same values in degrees on a second
+%   % axis by fcn_VD_plotAddDegreeAxis (card #44, D187, Q220 C); no "Press
+%   % the x button" closing line (Q222 A)
 
 % TO-DO:
 %
@@ -114,6 +122,34 @@ referencePath = [referencePath; referencePath(end,:) + 120*[1 0]];   % straight 
 searchTimes = reshape(timeGrid', [], 1);   % time by time, gain rising within each
 searchGains = reshape(gainGrid', [], 1);
 numSettings = numel(searchTimes);
+% The search's results are stored in Data/demoData_tuneLookAhead.mat the
+% first time and loaded after that (MF27, Sean 2026-12-17 2:12 PM: "Demo 6
+% is still taking a very long time to load ... can we pre-generate the
+% data file for this", as demo 16 does). The file keeps the settings its
+% results were made with; if any setting, the car, or searchVersion
+% differs, the search runs again and the file is rewritten. Change
+% searchVersion when the search below changes what it measures.
+searchVersion = 1;
+runsFile = fullfile('Data', 'demoData_tuneLookAhead.mat');
+searchSettings = struct('SearchVersion', searchVersion, 'Speed', speed, 'LaneChangeLength', laneChangeLength, ...
+	'LookAheadTimes', lookAheadTimes, 'ProportionalGains', proportionalGains, 'DeltaT', deltaT, 'EndTime', endTime, ...
+	'VehicleParameters', vehicleParameters);
+flagSearchLoaded = false;
+if isfile(runsFile)
+	storedSearch = load(runsFile, 'searchSettings', 'peakErrors', 'peakRates', 'flagFinished', 'searchSeconds');
+	if isfield(storedSearch, 'searchSettings') && isequaln(storedSearch.searchSettings, searchSettings)
+		peakErrors = storedSearch.peakErrors;
+		peakRates = storedSearch.peakRates;
+		flagFinished = storedSearch.flagFinished;
+		searchSeconds = storedSearch.searchSeconds;
+		flagSearchLoaded = true;
+		fprintf(1, 'Loaded the stored search of %d settings from %s.\n', numSettings, runsFile);
+	else
+		fprintf(1, 'The stored search in %s was made with other settings: searching again.\n', runsFile);
+	end
+	clear storedSearch
+end
+if ~flagSearchLoaded
 peakErrors = nan(numSettings, 1);
 peakRates = nan(numSettings, 1);
 flagFinished = false(numSettings, 1);
@@ -135,6 +171,9 @@ for ith_setting = 1:numSettings
 	end
 end
 searchSeconds = toc(searchTimer);
+save(runsFile, 'searchSettings', 'peakErrors', 'peakRates', 'flagFinished', 'searchSeconds');
+fprintf(1, 'Stored the search in %s, for next time.\n', runsFile);
+end % Ends the search, when it was not stored
 % Only runs that finished (no spin-out) are drawn
 shownSettings = find(flagFinished);
 
@@ -161,15 +200,18 @@ sceneData.Speed = speed;
 sceneData.LookAheadTimes = lookAheadTimes;
 sceneData.SearchTimes = searchTimes;
 sceneData.PeakErrors = peakErrors;
-sceneData.PeakRates = peakRates;
+% The rates are searched and stored in deg/s (the limit is set in deg/s, a
+% test robot's unit); the plane draws them in rad/s, with deg/s on the
+% right (card #44, D187)
+sceneData.PeakRates = peakRates*pi/180;      % rad/s
 sceneData.ShownSettings = shownSettings;
 sceneData.PickError = pickError;
-sceneData.PickRate = pickRate;
+sceneData.PickRate = pickRate*pi/180;        % rad/s
 sceneData.MaxErrorLimit = maxErrorLimit;
-sceneData.MaxRateLimit = maxRateLimit;
+sceneData.MaxRateLimit = maxRateLimit*pi/180;   % rad/s
 % Look and feel (D077)
 sceneData.PlaneXLimits = [0.1 3];      % m: 3 m puts the car out of its lane
-sceneData.PlaneYLimits = [1 100];      % deg/s: the best a test steering robot can do
+sceneData.PlaneYLimits = [1 100]*pi/180;   % rad/s (1 to 100 deg/s): the best a test steering robot can do
 sceneData.ErrorColor = [0.9 0.15 0.15];
 sceneData.RateColor = [0.15 0.35 0.95];
 sceneData.FrontColor = [0 0.6 0.3];
@@ -206,8 +248,7 @@ panels = [ ...
 	fcn_INTERNAL_makePanel({sprintf(['Summary: the results show that certain settings give the best trade-offs, but the exact ' ...
 	'setting to use depends on preference. %d settings searched; %d finished, %d pass both limits; the front has %d ' ...
 	'points, %d of them passing.'], numSettings, numel(shownSettings), numPassing, numel(frontErrors), numel(passingFront)); ...
-	'Notice: tuning is not finding THE answer; it is finding the front, then choosing on it.'; ...
-	['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
+	'Notice: tuning is not finding THE answer; it is finding the front, then choosing on it.'}, ...
 	1, secondsPerStep, drawStage(7))];
 
 %% Play the panels
@@ -274,11 +315,11 @@ stepLines = {};
 xLimits = sceneData.PlaneXLimits;
 yLimits = sceneData.PlaneYLimits;
 set(demoAxes, 'XScale', 'log', 'YScale', 'log', 'XLim', xLimits, 'YLim', yLimits, ...
-	'Layer', 'top', 'XTick', [0.1 0.2 0.3 0.5 1 2 3], 'YTick', [1 2 3 5 10 20 30 50 100]);
+	'Layer', 'top', 'XTick', [0.1 0.2 0.3 0.5 1 2 3], 'YTick', [0.02 0.05 0.1 0.2 0.5 1]);
 set(demoAxes, 'XTickLabel', compose('%g', get(demoAxes, 'XTick')), 'YTickLabel', compose('%g', get(demoAxes, 'YTick')));
 grid(demoAxes, 'on'); box(demoAxes, 'on');
 xlabel(demoAxes, 'Peak |lateral error| at CG [m]');
-ylabel(demoAxes, 'Peak |steering rate| [deg/s]');
+ylabel(demoAxes, 'Peak |steering rate| [rad/s]');
 legendItems = gobjects(1, 0);
 
 % Stage 2: the limits, as shaded zones
@@ -288,7 +329,7 @@ if stage >= 2
 		'DisplayName', sprintf('error over %g m', sceneData.MaxErrorLimit));
 	legendItems(end+1) = patch(demoAxes, xLimits([1 2 2 1]), [sceneData.MaxRateLimit sceneData.MaxRateLimit yLimits(2) yLimits(2)], ...
 		sceneData.RateColor, 'FaceAlpha', sceneData.ZoneAlpha, 'EdgeColor', 'none', ...
-		'DisplayName', sprintf('rate over %g deg/s', sceneData.MaxRateLimit));
+		'DisplayName', sprintf('rate over %.2f rad/s (%g deg/s)', sceneData.MaxRateLimit, sceneData.MaxRateLimit*180/pi));
 end
 
 % Which runs are drawn: one look-ahead time, all of them, or (at stage 6)
@@ -344,6 +385,9 @@ end
 if ~isempty(legendItems) && 6 ~= stage
 	legend(demoAxes, legendItems, 'AutoUpdate', 'off');
 end
+% deg/s on the right, with the ticks the plane had in deg/s (card #44)
+degreeAxes = fcn_VD_plotAddDegreeAxis(demoAxes, FigNum=-1);
+set(degreeAxes, 'YTick', [1 2 3 5 10 20 30 50 100]);
 end % Ends fcn_INTERNAL_drawScene
 
 %% fcn_INTERNAL_paretoFront

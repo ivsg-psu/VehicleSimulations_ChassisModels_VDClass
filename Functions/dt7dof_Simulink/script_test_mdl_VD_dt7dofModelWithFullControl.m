@@ -1,18 +1,9 @@
 % script_test_mdl_VD_dt7dofModelWithFullControl.m
-% tests the Simulink model mdl_VD_dt7dofModelWithFullControl
-%
-% PLACEHOLDER (W038): this script only checks that the code can be
-% found. Real DEMO, TEST and FAST cases are still to be written; see
-% the TO-DO list.
-%
-% WHY IT IS STILL A PLACEHOLDER (2026-12-11, W001, W066): the model cannot
-% run. Its friction estimator calls a Level-2 MATLAB S-function,
-% sfcn_estimateFrictionForce, that has never been in this repository (only
-% the st5dof version, sfcn_estimateFrictionForce_Bicycle, is). With the
-% path-following inputs, sim stops with "Level-2 MATLAB S-function
-% 'sfcn_estimateFrictionForce' does not exist". The route (find the
-% S-function, remove the estimator, or move the model to old code) is
-% Sean's call (W066).
+% tests the Simulink model mdl_VD_dt7dofModelWithFullControl: dt7dof
+% following a path with a steering controller and a speed controller,
+% with a friction estimator on each tire (sfcn_estimateFrictionForce, the
+% aligning-moment estimator). Every variable is passed with
+% Simulink.SimulationInput (nothing read from the base workspace).
 
 % REVISION HISTORY:
 %
@@ -26,13 +17,19 @@
 % - In script_test_mdl_VD_dt7dofModelWithFullControl
 %   % * Says why it stays a placeholder: the model calls a missing
 %   %   S-function (W001, W066)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModelWithFullControl
+%   % * Real cases: the model runs with the per-wheel friction estimator
+%   %   sfcn_estimateFrictionForce (W066, D207); the front tires' friction
+%   %   estimate against the true friction; the speed held near desired_U
 
 % TO-DO:
 %
-% 2026_12_02 by Sean Brennan, sbrennan@psu.edu
-% - Write real test cases once the model runs (W066): a basic call, the
-%   path-following inputs of script_test_mdl_VD_dt7dofModelPathFollowing,
-%   and the friction estimate checked against the true friction.
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu
+% - The rear tires (unsteered) carry almost no aligning moment on this
+%   path, so their estimate is not checked; a case with rear-axle
+%   cornering would check it
 
 
 %% Set up the workspace
@@ -56,15 +53,33 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: the code can be found (placeholder)
+%% DEMO case: follow the path at 25 m/s for 4 s, estimating each tire's friction
 figNum = 10001;
-titleString = sprintf('DEMO case: the code can be found (placeholder)');
+titleString = sprintf('DEMO case: follow the path, estimate the friction (true 0.9)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% The model must exist on the path. It has only one copy so far (no
-% per-release copies, _R20xxx_SLX, yet)
-modelFile = which('mdl_VD_dt7dofModelWithFullControl.slx');
-assert(~isempty(modelFile), 'mdl_VD_dt7dofModelWithFullControl.slx not found');
+modelVariables = fcn_INTERNAL_variables();
+simulationOutput = fcn_INTERNAL_runModel(modelVariables, 4);
+timeHistory = simulationOutput.get('time');
+frictionEstimate = simulationOutput.get('friction_coefficients_estimate');   % one column per tire
+
+% Check variable types and sizes
+assert(isnumeric(frictionEstimate));
+assert(size(frictionEstimate,2) == 4);
+assert(size(frictionEstimate,1) == numel(timeHistory));
+
+figHandle = figure(figNum); clf;
+axesHandle = axes(figHandle);
+hold(axesHandle, 'on'); grid(axesHandle, 'on');
+plot(axesHandle, timeHistory, frictionEstimate(:,1:2), 'LineWidth', 1.5);
+yline(axesHandle, modelVariables.friction_coefficient(1), 'k--', 'true friction');
+ylim(axesHandle, [0 1.5]);
+xlabel(axesHandle, 'Time [s]'); ylabel(axesHandle, 'Friction estimate [-]');
+legend(axesHandle, {'front left', 'front right'}, 'Location', 'southeast');
+title(axesHandle, titleString);
+
+% Make sure plot opened up
+assert(isequal(get(gcf,'Number'),figNum));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -86,7 +101,31 @@ assert(~isempty(modelFile), 'mdl_VD_dt7dofModelWithFullControl.slx not found');
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-% (none yet: placeholder, W038)
+%% TEST case: the front tires' estimate is within 5% of the true friction while cornering
+figNum = 20001;
+titleString = sprintf('TEST case: front friction estimate within 5%%');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+modelVariables = fcn_INTERNAL_variables();
+simulationOutput = fcn_INTERNAL_runModel(modelVariables, 4);
+timeHistory = simulationOutput.get('time');
+frictionEstimate = simulationOutput.get('friction_coefficients_estimate');
+% The last second, front tires (steered, so cornering): the median, as the
+% estimate is noisy where the slip angle crosses zero
+lastSecond = timeHistory >= timeHistory(end) - 1;
+frontEstimates = frictionEstimate(lastSecond, 1:2);
+frontMedian = median(frontEstimates(isfinite(frontEstimates)));
+fprintf(1, '   front estimate (median, last second): %.3f; true %.3f\n', frontMedian, modelVariables.friction_coefficient(1));
+assert(abs(frontMedian - modelVariables.friction_coefficient(1)) < 0.05*modelVariables.friction_coefficient(1));
+
+%% TEST case: the speed controller holds the speed near desired_U
+figNum = 20002;
+titleString = sprintf('TEST case: the speed is held');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+states = simulationOutput.get('States');   % first column: longitudinal speed U
+fprintf(1, '   speed from %.2f to %.2f m/s (desired %.2f)\n', min(states(:,1)), max(states(:,1)), modelVariables.desired_U);
+assert(all(abs(states(:,1) - modelVariables.desired_U) < 1));
 
 
 %% Fast Mode Tests
@@ -107,7 +146,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% (none yet: placeholder, W038)
+% (none: a Simulink model has no fast mode)
 
 
 %% BUG cases
@@ -145,3 +184,63 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_variables
+function modelVariables = fcn_INTERNAL_variables()
+% The path-following test's vehicle and path
+% (script_test_mdl_VD_dt7dofModelPathFollowing), plus the friction
+% estimator's patch length and the speed controller's settings
+vehicle.m   = 1600; % mass (kg)
+vehicle.Izz = 2500; % mass moment of inertia (kg m^2)
+vehicle.Iw  = 1.2;  % mass moment of inertia of a wheel (kg m^2)
+vehicle.Re  = 0.32; % effective radius of a wheel (m)
+vehicle.a   = 1.3;  % length from front axle to CG (m)
+vehicle.L   = 2.6;  % wheelbase (m)
+vehicle.b   = 1.3;  % length from rear axle to CG (m)
+vehicle.d   = 1.5;  % track width (m)
+vehicle.h_cg = 0.42; % height of the cg (m)
+vehicle.Ca  = [95000; 95000; 110000; 110000]; % wheel cornering stiffnesses
+vehicle.Cx  = [65000; 65000; 65000; 65000];   % longitudinal stiffnesses
+vehicle.contact_patch_length = 0.15; % m
+vehicle.friction_ratio = 1;
+
+loadedTraversal = load(fullfile(pwd,'Data','reference_traversal.mat'),'reference_traversal');
+referenceTraversal = loadedTraversal.reference_traversal;
+inputTrajectory = [referenceTraversal.X, referenceTraversal.Y, referenceTraversal.Yaw, referenceTraversal.Station];
+
+vdParam.fieldsTrajectory = struct('east',1,'north',2,'yaw',3,'station',4);
+vdParam.searchDistance = 4; % m
+vdParam.trajectorySize = size(inputTrajectory);
+vdParam.sampling_time_gps = 0.01; % s
+vdParam.sampling_time_imu = 0.01; % s
+vdParam.longitudinalTransfer = 1;
+vdParam.lateralTransfer = 1;
+
+modelVariables = struct;
+modelVariables.vehicle = vehicle;
+% The speed controller (a discrete PID on the rear wheels' torque): its
+% gains (Claude's choice, 2026-12-17: they hold 25 m/s within 1 m/s here)
+modelVariables.controller = struct('look_ahead_distance', 20, 'steering_Pgain', 0.1, ...
+	'velocity_Pgain', 200, 'velocity_Igain', 0, 'velocity_Dgain', 0, 'velocity_Ngain', 100);
+modelVariables.desired_U = 25; % m/s
+modelVariables.inputTrajectory = inputTrajectory;
+modelVariables.vdParam = vdParam;
+modelVariables.initial = struct('longitudinalSpeed', 25, 'wheelSpeeds', 25*ones(1,4)/vehicle.Re, ...
+	'east', 0, 'north', 0, 'heading', 0);
+modelVariables.road_properties = struct('grade', 0, 'bank_angle', 0);
+modelVariables.friction_coefficient = [0.9, 0.9, 0.9, 0.9];
+modelVariables.deltaT = 0.01; % s
+end % Ends fcn_INTERNAL_variables
+
+%% fcn_INTERNAL_runModel
+function simulationOutput = fcn_INTERNAL_runModel(modelVariables, totalTime)
+% Runs the model with every variable passed by setVariable
+simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofModelWithFullControl');
+variableNames = fieldnames(modelVariables);
+for ith_variable = 1:numel(variableNames)
+	simulationInput = simulationInput.setVariable(variableNames{ith_variable}, modelVariables.(variableNames{ith_variable}));
+end
+simulationInput = simulationInput.setModelParameter('StopTime', num2str(totalTime, 17));
+fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
+simulationOutput = sim(simulationInput);
+end % Ends fcn_INTERNAL_runModel

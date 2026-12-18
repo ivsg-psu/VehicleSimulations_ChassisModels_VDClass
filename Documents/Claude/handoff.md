@@ -1,4 +1,28 @@
 # Handoff — 2026-12-08 01:51 ET
+Update 2026-12-17 23:58 ET (NIGHT'S STATE: Sean away; three branches to merge in the morning)
+For Sean in the morning (also the card list's "Agents working now" table, work_queue.md top):
+- Merge: ONE merge request holding three branches; Sean asked for none until the night is nearly done (9:06 PM). Branches: `claude/2026-12-17-closeout` (this session: records, radians, README, kingpin/trail, friction estimator), `claude/2026-12-17-demo8-panels-a9c7fe` (demo 8 as panels, maps on panels 1-3 in 97688ee), `claude/2026-12-17-tire-anchors-9fd68f` (tire anchors and five models; the Prius .mat and fcn_VD_getStudentVehicle changed only there, 6d5424b). Plan: merge the two session branches into closeout, check, then one merge request. Then apply the "Tires" menu text in fcn_VD_demoRunExample (card #2).
+- Sean's looks: demo 8 panels 1 to 3 (`clear functions; demoStartPanel = 1; script_demo_VD_osmRouteDrive`, from the demo8 worktree); the tire comparison plot and per-model anchor table (results doc on the tire branch).
+- Card #3 done tonight: the per-wheel friction estimator; both friction models' tests real and passing (D207).
+- Decisions tonight: D177 to D207. Theme cards (D192, D194); the ranking rule (D195); the tire anchors and scope (D197 to D205).
+- Tire session finished (11:57 PM, all pushed, 16 tests PASS, tire demo panel check PASS). Its findings for Sean: (1) the front tire's lateral anchors nearly contradict (the anchor stiffness reaches the peak force by 0.085 rad, the peak is anchored at 0.11 rad; Magic simple needs E = -7 to -14); (2) the "45.8" rear Cx comes from fcn_VD_brushModelParameters (Cx = C_alpha x patch width/length), whose short patches also give half to a third of the 0.030 m trail; (3) the sidewall gives load index 89 (5690 N), not the 91 assumed (D198); (4) the load-rule curve has a kink at the static load; (5) brush = LuGre holds only as a family, the curves differ. Not checked: the student-vehicle menu (interactive) no longer asks about the tires.
+Running now: nothing.
+Context not carried over: none known.
+Update 2026-12-17 17:17 ET (END OF THE CLOSE-OUT BATCH, D177 to D187; one merge request)
+Was doing: Sean's close-out list (1:47 PM). Branch `claude/2026-12-17-closeout` (stacked on records2; holds both). Commit 1 `3e9fe6c` pushed; commit 2 (card #44 radians, the closing lines) follows the panel checks.
+- Finished (now under Finished): model doc (W075), demo 7 (W069), no-maneuver zone 7.6 (W049), libraries current (W002), README About (W014), old steering demo and fcn_VD_demoFigure archived (W059, W111). Cards renumbered 47 to 40.
+- Card #1 (W128): MF19 to MF27 built (demo 2 per D178; demo 6 stores its search). Waits on Sean's next look.
+- Card #37 (W126, radians): `fcn_VD_plotAddDegreeAxis` + 8 functions + 11 demos (D187, Q220 C). Narration numbers in four demos still degrees only. Waits on Sean's look.
+- Every demo's "Press the x button" closing line removed (Q222 A); Claude's panel check no longer asks for it.
+- Card #25 (W015): layout rule drafted in README; Sean reviews. Card #26 (W034): C2 is Sean's; REQ_VDClass_W034 to VDCore (waiting). Card #40 (W130, new): the code follows C2's new signs (Q214 B), a session of its own.
+- Card #38 (W127, demo 9 window): layout agreed (D185, Q217): PW1 table per step, PW8 steps by parameter group, a drawing per step, Check-and-save step, clickable steps; built in a session of its own.
+- Cards #11 (tire demo) and #36 (ABS demo) wait for the tire and ABS work (D186).
+Next step: Sean merges the batch; then fresh sessions for card #3 (steering lag), #38 (demo 9 window), #40 (C2 signs).
+Open questions: Q196 C (where `sfcn_estimateFrictionForce` lives; cards #2, #19).
+Context not carried over: none known.
+Update 2026-12-17 13:23 ET (REBOOT: Sean restarts the computer; the session ends here)
+State at shutdown: nothing running (no batch MATLAB of Claude's open), nothing uncommitted. Main has PR #14 (`d162dd6`, cards #1 to #4). Checked out: `claude/2026-12-17-records2` (pushed, `bd88746`, records only: the note below that PR #14 merged; goes in with the next batch, no merge request, L028).
+Next session: start a new `claude/` branch from origin/main (stack on records2 if its note is wanted first), then card #5 (steering lag, W010; D175 Q198 A: a first-order actuator as option `SteeringSubsystem=` in the st2dof, st5dof and dt7dof closed-loop solvers, off by default). Sean's open items: run the menu (#1), read the model doc (#2), judge demo 7 (#4), Q196 C (#3 a), yes/no on card #46 (W129).
 Update 2026-12-17 12:52 ET (END OF THE D176 BATCH: cards #1 to #4, unattended; one merge request)
 Was doing: cards #1 to #4 (D176). All four done and checked hidden; each now waits on Sean's look.
 - Card #1 (W128): MF1, MF2, MF3 to MF7, MF11 to MF13, MF16 done; MF18 demo 18 kept (it is real). Unattended choices on the card (pair buttons for neighbors only; signs beside the roads in view; the "In view" line refreshes at the next frame). Times: `scratch\W128_demoTimes.txt`.
@@ -6,8 +30,8 @@ Was doing: cards #1 to #4 (D176). All four done and checked hidden; each now wai
 - Card #3 (W066 b): the public st5dof/dt7dof solvers' equations match Simulink to 7E-14; holding inputs per step makes 3 cm (`script_compare_brushModelSolvers_MATvsSIM`; doc section 6). New card #46 (W129, Someday): an input-sampling option. (a) still waits on Sean (Q196 C).
 - Card #4 (W069): `script_demo_VD_rk4VsSimulink` shows all five models.
 Not done: `Documentation_VDClass_DemoExplanation_ModelLadderAnimated.md` beyond its panel table still describes the first version; its last-panel image in `Images/` is the old one (the demo's last panel is now Focus 4). W112: report the menu width, the starting window and the navigator's loading-window close to Templates.
-Branch: `claude/2026-12-17-cards`. Files touched: see the merge request.
-Running now: nothing (the end-of-batch test run, `scratch\claudeRun_W128_final.m`, reported in the chat).
+Branch: `claude/2026-12-17-cards` merged into main by Sean (MRG007, PR #14, `d162dd6`, 2026-12-17 before 1:20 PM). This note on `claude/2026-12-17-records2` (records only, from main).
+Running now: nothing. End-of-batch tests all PASS (demoMenu, demoPanels, demoRunExample, plotDriveOnMap, every changed demo's panel check, the new comparison script).
 Next step: Sean runs the menu (card #1), reads the model doc (#2), judges demo 7 (#4), answers Q196 C (#3 a); card #5 (steering lag, W010) in a fresh session (D176).
 Gotchas: a hidden demo run plays every step at its Seconds, so a hidden run's time is already the play time; `getframe` refuses under -noFigureWindows (copy the axes, as the panel check does).
 Context not carried over: none known.

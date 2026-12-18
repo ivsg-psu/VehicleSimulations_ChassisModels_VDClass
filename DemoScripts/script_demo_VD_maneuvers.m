@@ -45,6 +45,11 @@
 %   % chosen panel. Each path is labeled at its end, so no legend covers
 %   % the paths; the steering legend sits outside its plot (W093).
 
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Angles plotted in radians, the same values in degrees on a second
+%   % axis by fcn_VD_plotAddDegreeAxis (card #44, D187, Q220 C); no "Press
+%   % the x button" closing line (Q222 A)
+
 % TO-DO:
 %
 % 2026_12_06 by Sean Brennan, sbrennan@psu.edu
@@ -126,8 +131,7 @@ panels = [ ...
 	1, secondsPerStep, drawStage(4)); ...
 	fcn_INTERNAL_makePanel({sprintf(['Summary: %d paths and %d steering cases, %d calls in all: every demo and test in VDClass ' ...
 	'starts from one of them; to try a new case, change the name.'], numPaths, numCases, numPaths+numCases); ...
-	'Notice: a path tests the vehicle AND a driver; steering given in advance tests the vehicle alone.'; ...
-	['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
+	'Notice: a path tests the vehicle AND a driver; steering given in advance tests the vehicle alone.'}, ...
 	1, secondsPerStep, drawStage(4))];
 
 %% Play the panels
@@ -166,7 +170,7 @@ numPaths = numel(sceneData.PathNames);
 numCases = numel(sceneData.CaseNames);
 [pathAxes, steeringAxes] = fcn_INTERNAL_makeTiles(demoAxes);
 xlabel(pathAxes, 'X [m]'); ylabel(pathAxes, 'Y [m]');
-xlabel(steeringAxes, 'Time [s]'); ylabel(steeringAxes, 'Road-wheel steering [deg]');
+xlabel(steeringAxes, 'Time [s]'); ylabel(steeringAxes, 'Road-wheel steering [rad]');   % degrees on the right (card #44, D187)
 title(pathAxes, 'Reference paths, for a driver to follow (closed loop)', 'FontSize', 9);
 title(steeringAxes, 'Steering inputs, given in advance (open loop)', 'FontSize', 9);
 
@@ -179,7 +183,7 @@ xlim(pathAxes, [min(allPathXY(:,1)) max(allPathXY(:,1))] + spanX*[-0.02 0.15]);
 ylim(pathAxes, [min(allPathXY(:,2)) max(allPathXY(:,2))] + 0.15*spanY*[-1 1]);
 endTimes = cellfun(@(c) c.SteeringInputsVsTime(end,1), sceneData.TestCases);
 xlim(steeringAxes, [0 max(endTimes)]);
-ylim(steeringAxes, 1.3*sceneData.SteeringAmplitudeDegrees*[-1 1]);
+ylim(steeringAxes, 1.3*sceneData.SteeringAmplitudeDegrees*pi/180*[-1 1]);
 
 % Stage 2: the paths, each labeled at its end with its name
 if stage >= 2
@@ -220,7 +224,7 @@ if stage >= 3
 	end
 	for ith_case = 1:numCasesShown
 		steeringVsTime = sceneData.TestCases{ith_case}.SteeringInputsVsTime;
-		plot(steeringAxes, steeringVsTime(:,1), steeringVsTime(:,2)*180/pi, '-', 'Color', sceneData.CaseColors(ith_case,:), ...
+		plot(steeringAxes, steeringVsTime(:,1), steeringVsTime(:,2), '-', 'Color', sceneData.CaseColors(ith_case,:), ...
 			'LineWidth', 1.5, 'DisplayName', sceneData.CaseNames{ith_case});
 	end
 	legend(steeringAxes, 'Location', 'eastoutside', 'Interpreter', 'none', 'FontSize', 8);
@@ -229,6 +233,9 @@ if stage >= 3
 			sceneData.CaseNames{numCasesShown}, sceneData.SteeringAmplitudeDegrees)};
 	end
 end
+% The steering in degrees on the right, last, after the legend has set the
+% tile's size (card #44, D187)
+fcn_VD_plotAddDegreeAxis(steeringAxes, FigNum=-1);
 end % Ends fcn_INTERNAL_drawScene
 
 %% fcn_INTERNAL_makeTiles

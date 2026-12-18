@@ -86,6 +86,10 @@
 %   % time and loaded after that, with the settings they were made with;
 %   % any change of setting or car simulates them again (W128, MF16)
 
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - No "Press the x button" closing line: the navigation is plain
+%   % enough without it (Sean, D187, Q222 A, as MF26 for demo 2)
+
 % TO-DO:
 %
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu
@@ -412,7 +416,6 @@ realTimeFactor = 0.25/secondsPerFrame;
 drawState = @(thisState) @(demoAxes, stepIndex) fcn_INTERNAL_render(demoAxes, zone, thisState);
 drawStates = @(theseStates) @(demoAxes, stepIndex) fcn_INTERNAL_render(demoAxes, zone, theseStates{stepIndex});
 drawDrive = @(drive, text) @(demoAxes, stepIndex) fcn_INTERNAL_drawDriveFrame(demoAxes, zone, drive, stepIndex, text);
-closingLine = ['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.'];
 panels = [ ...
 	fcn_INTERNAL_makePanel({['Goal: ' zone.Goal]; [headline1{1} ' ' headline1{2}]}, ...
 	1, secondsPerStep, drawState(state1)); ...
@@ -434,8 +437,7 @@ panels = [ ...
 	fcn_INTERNAL_makePanel(headline9', 1, secondsPerStep, drawState(state9)); ...
 	fcn_INTERNAL_makePanel(headline10', 1, secondsPerStep, drawState(state10)); ...
 	fcn_INTERNAL_makePanel({['Summary: ' headline10{1}(5:end)]; ...
-	'Notice: a driver tuned on pavement is fine on gravel until the road asks for more grip than gravel has; then the driver that kept a margin (the gentle one) copes.'; ...
-	closingLine}, 1, secondsPerStep, drawState(state10))];
+	'Notice: a driver tuned on pavement is fine on gravel until the road asks for more grip than gravel has; then the driver that kept a margin (the gentle one) copes.'}, 1, secondsPerStep, drawState(state10))];
 
 %% Play the panels
 fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_workZoneGravel', StartPanel=startPanel);

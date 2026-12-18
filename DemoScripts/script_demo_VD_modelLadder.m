@@ -49,6 +49,11 @@
 %   % and demoPauseSeconds are gone (the navigator's speed buttons replace
 %   % them); the narration wraps to the figure's width (D158).
 
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Angles plotted in radians, the same values in degrees on a second
+%   % axis by fcn_VD_plotAddDegreeAxis (card #44, D187, Q220 C); no "Press
+%   % the x button" closing line (Q222 A)
+
 % TO-DO:
 %
 % 2026_12_06 by Sean Brennan, sbrennan@psu.edu
@@ -174,8 +179,7 @@ panels = [ ...
 	fcn_INTERNAL_makePanel({sprintf(['Summary: at %g m/s the two kinematic models are the same model said two ways; ' ...
 	'the first real difference, %.2f m sideways, comes from tires and inertia (%.2f m at %g m/s).'], ...
 	speed, abs(endGap), abs(endGapLow), speedLow); ...
-	'Notice: the st2dof yaw rate lags and is smaller: a tire must slip before it pushes.'; ...
-	['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
+	'Notice: the st2dof yaw rate lags and is smaller: a tire must slip before it pushes.'}, ...
 	1, secondsPerStep, drawStage(5))];
 
 %% Play the panels
@@ -213,7 +217,7 @@ stepLines = {};
 modelColors = sceneData.ModelColors;
 [pathAxes, yawAxes] = fcn_INTERNAL_makeTiles(demoAxes);
 xlabel(pathAxes, 'X [m]'); ylabel(pathAxes, 'Y [m]  (stretched)');
-xlabel(yawAxes, 'Time [s]'); ylabel(yawAxes, 'Yaw rate [deg/s]');
+xlabel(yawAxes, 'Time [s]'); ylabel(yawAxes, 'Yaw rate [rad/s]');   % degrees on the right (card #44, D187)
 
 if stage >= 6
 	% The low-speed runs travel a quarter as far and turn more gently, so
@@ -222,20 +226,21 @@ if stage >= 6
 		'DisplayName', sprintf('kinematic bicycle, %g m/s', sceneData.SpeedLow));
 	plot(pathAxes, sceneData.St2dofLow.X, sceneData.St2dofLow.Y, '-', 'Color', modelColors{3}, 'LineWidth', 2, ...
 		'DisplayName', sprintf('st2dof, %g m/s', sceneData.SpeedLow));
-	plot(yawAxes, sceneData.TimeBicycle, sceneData.YawRateBicycleLow*180/pi, '--', 'Color', modelColors{2}, ...
+	plot(yawAxes, sceneData.TimeBicycle, sceneData.YawRateBicycleLow, '--', 'Color', modelColors{2}, ...
 		'LineWidth', 2, 'DisplayName', sprintf('kinematic bicycle, %g m/s', sceneData.SpeedLow));
-	plot(yawAxes, sceneData.TimeSt2dof, sceneData.St2dofLow.r*180/pi, '-', 'Color', modelColors{3}, 'LineWidth', 2, ...
+	plot(yawAxes, sceneData.TimeSt2dof, sceneData.St2dofLow.r, '-', 'Color', modelColors{3}, 'LineWidth', 2, ...
 		'DisplayName', sprintf('st2dof, %g m/s', sceneData.SpeedLow));
 	xlim(pathAxes, [0 max(sceneData.BicycleLow.X)]);
 	xlim(yawAxes, sceneData.Steering([1 end],1)');
 	legend(pathAxes, 'Location', 'northwest', 'FontSize', 8);
 	legend(yawAxes, 'Location', 'southwest', 'FontSize', 8);
+	fcn_VD_plotAddDegreeAxis(yawAxes, FigNum=-1);
 	return
 end
 xlim(pathAxes, [0 max(sceneData.PointMass.X)]);
 ylim(pathAxes, [-1 1.15*max(abs([sceneData.PointMass.Y; sceneData.St2dof.Y]))+0.5]);
 xlim(yawAxes, sceneData.Steering([1 end],1)');
-peakYawRate = 180/pi*max(abs(sceneData.YawRateBicycle));
+peakYawRate = max(abs(sceneData.YawRateBicycle));
 ylim(yawAxes, 1.2*peakYawRate*[-1 1]);
 
 % Stages 1 and 2: the steering every model gets, drawn faintly on the yaw
@@ -247,19 +252,19 @@ plot(yawAxes, sceneData.Steering(:,1), steeringScaled, ':', 'Color', [0.3 0.3 0.
 if stage >= 3
 	plot(pathAxes, sceneData.PointMass.X, sceneData.PointMass.Y, '-', 'Color', modelColors{1}, 'LineWidth', 5, ...
 		'DisplayName', '1. point mass');
-	plot(yawAxes, sceneData.YawRatePointMass(:,1), sceneData.YawRatePointMass(:,2)*180/pi, '-', 'Color', modelColors{1}, ...
+	plot(yawAxes, sceneData.YawRatePointMass(:,1), sceneData.YawRatePointMass(:,2), '-', 'Color', modelColors{1}, ...
 		'LineWidth', 5, 'DisplayName', '1. point mass (yaw rate given)');
 end
 if stage >= 4
 	plot(pathAxes, sceneData.Bicycle.X, sceneData.Bicycle.Y, '--', 'Color', modelColors{2}, 'LineWidth', 2, ...
 		'DisplayName', '2. kinematic bicycle');
-	plot(yawAxes, sceneData.TimeBicycle, sceneData.YawRateBicycle*180/pi, '--', 'Color', modelColors{2}, ...
+	plot(yawAxes, sceneData.TimeBicycle, sceneData.YawRateBicycle, '--', 'Color', modelColors{2}, ...
 		'LineWidth', 2, 'DisplayName', '2. kinematic bicycle');
 end
 if stage >= 5
 	plot(pathAxes, sceneData.St2dof.X, sceneData.St2dof.Y, '-', 'Color', modelColors{3}, 'LineWidth', 2, ...
 		'DisplayName', '3. st2dof');
-	plot(yawAxes, sceneData.TimeSt2dof, sceneData.St2dof.r*180/pi, '-', 'Color', modelColors{3}, 'LineWidth', 2, ...
+	plot(yawAxes, sceneData.TimeSt2dof, sceneData.St2dof.r, '-', 'Color', modelColors{3}, 'LineWidth', 2, ...
 		'DisplayName', '3. st2dof');
 end
 if stage >= 3
@@ -267,6 +272,7 @@ if stage >= 3
 end
 % (lower left: the yaw rates are still zero there, so no curve is hidden)
 legend(yawAxes, 'Location', 'southwest', 'FontSize', 8);
+fcn_VD_plotAddDegreeAxis(yawAxes, FigNum=-1);
 end % Ends fcn_INTERNAL_drawScene
 
 %% fcn_INTERNAL_makeTiles

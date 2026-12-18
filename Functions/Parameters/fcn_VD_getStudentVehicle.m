@@ -32,6 +32,7 @@ function vehicleParameters = fcn_VD_getStudentVehicle(varargin)
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
+%      fcn_VD_tireDefaultParameters
 %
 % EXAMPLES:
 %
@@ -64,6 +65,19 @@ function vehicleParameters = fcn_VD_getStudentVehicle(varargin)
 % - In fcn_VD_getStudentVehicle
 %   % * BUG fix (B004): the front overhang is measured from the front
 %   %   axle, not the rear axle, in DistancesFrontOverhang_Text
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_getStudentVehicle
+%   % * New fields, needed by the tire work (W078): the front and rear
+%   %   pneumatic trails, and the front kingpin axis (inclination, caster,
+%   %   scrub radius, mechanical trail); angles in rad (D187)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_getStudentVehicle
+%   % * TireFront and TireRear: structures for fcn_VD_tireModel (Q024 A,
+%   %   D205), not asked; filled by fcn_VD_tireDefaultParameters when the
+%   %   vehicle is saved, and for an older file that lacks them. The
+%   %   question loop skips structures
 
 % TO-DO:
 % 
@@ -220,7 +234,8 @@ else
 	fieldsToFill = fieldnames(vehicleParametersTemplate);
 	for ith_field = 1:length(fieldsToFill)
 		thisField = fieldsToFill{ith_field};
-		if ~contains(thisField,'_')
+		% Structures (the tires) are filled, not asked
+		if ~contains(thisField,'_') && ~isstruct(vehicleParametersTemplate.(thisField))
 			numQuestions = numQuestions+1;
 			selections = fcn_INTERNAL_queryField(selections, thisName, thisField, vehicleParameters, numQuestions);
 		end
@@ -275,10 +290,17 @@ else
 	end
 
 
+	% The tires, from the answers (derived each time, so they follow the
+	% cornering coefficients and trails just entered)
+	vehicleParameters = fcn_INTERNAL_fillTires(vehicleParameters, true);
+
 	% Process the data
 	fprintf(1,'Saving data to file: \n\t%s\n',vehicleParametersFile);
 	save(vehicleParametersFile,'vehicleParameters');
 end
+
+% An older file without the tires gets them (nothing else changes)
+vehicleParameters = fcn_INTERNAL_fillTires(vehicleParameters, false);
 
 
 %% Plot the results (for debugging)?
@@ -376,6 +398,25 @@ end
 
 
 end % Ends fcn_INTERNAL_queryField
+
+%% fcn_INTERNAL_fillTires
+function vehicleParameters = fcn_INTERNAL_fillTires(vehicleParameters, flagAlways)
+% vehicleParameters.TireFront and .TireRear from fcn_VD_tireDefaultParameters
+% (Q024 A, D205): always (flagAlways true, after the questions), or only
+% when missing or empty (an older file). Nothing is done if the fields the
+% defaults need are not filled in yet.
+neededFields = {'Mass','DistancesWheelbase','DistancesCGFromRearAxle', ...
+	'TireFrontCorneringCoefficient','TireRearCorneringCoefficient'};
+if ~isstruct(vehicleParameters) || ~all(isfield(vehicleParameters, neededFields)) ...
+		|| any(cellfun(@(name) isempty(vehicleParameters.(name)), neededFields))
+	return
+end
+isMissing = ~isfield(vehicleParameters, 'TireFront') || ~isfield(vehicleParameters, 'TireRear') ...
+	|| isempty(fieldnames(vehicleParameters.TireFront)) || isempty(fieldnames(vehicleParameters.TireRear));
+if flagAlways || isMissing
+	[vehicleParameters.TireFront, vehicleParameters.TireRear] = fcn_VD_tireDefaultParameters(vehicleParameters, FigNum=-1);
+end
+end % Ends fcn_INTERNAL_fillTires
 
 %% fcn_INTERNAL_fillTemplate
 function vehicleParameters = fcn_INTERNAL_fillTemplate
@@ -583,6 +624,61 @@ vehicleParameters.TireRearCorneringCoefficient_Text = 'the rear tire cornering c
 vehicleParameters.TireRearCorneringCoefficient_PrintFormat = '%.3f';
 vehicleParameters.TireRearCorneringCoefficient_AllowableRange = [0.01 90];
 vehicleParameters.TireRearCorneringCoefficient_Units = '1/rad';
+
+% Pneumatic trail (W078, Sean 2026-12-17 10:23 PM: needed before the tire
+% work). How far behind the contact patch's center the lateral force acts
+% at small slip; aligning moment = -lateral force x trail
+vehicleParameters.TireFrontPneumaticTrail = [];
+vehicleParameters.TireFrontPneumaticTrail_Text = 'the front tire pneumatic trail at small slip, in m (typical 0.025 to 0.035 m; about the contact-patch length / 6 in the brush model)';
+vehicleParameters.TireFrontPneumaticTrail_PrintFormat = '%.4f';
+vehicleParameters.TireFrontPneumaticTrail_AllowableRange = [0 0.2];
+vehicleParameters.TireFrontPneumaticTrail_Units = 'm';
+
+vehicleParameters.TireRearPneumaticTrail = [];
+vehicleParameters.TireRearPneumaticTrail_Text = 'the rear tire pneumatic trail at small slip, in m (typical 0.025 to 0.035 m; about the contact-patch length / 6 in the brush model)';
+vehicleParameters.TireRearPneumaticTrail_PrintFormat = '%.4f';
+vehicleParameters.TireRearPneumaticTrail_AllowableRange = [0 0.2];
+vehicleParameters.TireRearPneumaticTrail_Units = 'm';
+
+% Kingpin (steering) axis of the front wheels (W078): the line the wheel
+% steers about. Seen from the front it leans inward (inclination); seen
+% from the side it leans back (caster). Where it meets the ground sets the
+% scrub radius (sideways, from the patch's center) and the mechanical
+% trail (ahead of the patch's center)
+vehicleParameters.SteeringAxisInclination = [];
+vehicleParameters.SteeringAxisInclination_Text = 'the kingpin (steering) axis inclination seen from the front, top leaning inward, in rad (typical 0.17 to 0.26 rad, 10 to 15 deg)';
+vehicleParameters.SteeringAxisInclination_PrintFormat = '%.4f';
+vehicleParameters.SteeringAxisInclination_AllowableRange = [0 0.5];
+vehicleParameters.SteeringAxisInclination_Units = 'rad';
+
+vehicleParameters.SteeringCasterAngle = [];
+vehicleParameters.SteeringCasterAngle_Text = 'the caster angle, the kingpin axis seen from the side, top leaning rearward, in rad (typical 0.03 to 0.12 rad, 2 to 7 deg)';
+vehicleParameters.SteeringCasterAngle_PrintFormat = '%.4f';
+vehicleParameters.SteeringCasterAngle_AllowableRange = [-0.2 0.3];
+vehicleParameters.SteeringCasterAngle_Units = 'rad';
+
+vehicleParameters.SteeringScrubRadius = [];
+vehicleParameters.SteeringScrubRadius_Text = 'the scrub radius, how far the kingpin axis meets the ground inboard (+) or outboard (-) of the contact patch''s center, in m (typical -0.02 to 0.05 m)';
+vehicleParameters.SteeringScrubRadius_PrintFormat = '%.4f';
+vehicleParameters.SteeringScrubRadius_AllowableRange = [-0.1 0.1];
+vehicleParameters.SteeringScrubRadius_Units = 'm';
+
+vehicleParameters.SteeringMechanicalTrail = [];
+vehicleParameters.SteeringMechanicalTrail_Text = 'the mechanical (caster) trail, how far the kingpin axis meets the ground ahead of the contact patch''s center, in m (about the loaded radius x tan(caster); typical 0.01 to 0.04 m)';
+vehicleParameters.SteeringMechanicalTrail_PrintFormat = '%.4f';
+vehicleParameters.SteeringMechanicalTrail_AllowableRange = [-0.05 0.1];
+vehicleParameters.SteeringMechanicalTrail_Units = 'm';
+
+% Tires, for the tire models' one interface (fcn_VD_tireModel; Q024 A,
+% D205). Structures, not asked: filled from the fields above by
+% fcn_VD_tireDefaultParameters each time the vehicle is saved.
+vehicleParameters.TireFront = struct();
+vehicleParameters.TireFront_Text = 'the front tire''s parameters for fcn_VD_tireModel (a structure, filled from the fields above by fcn_VD_tireDefaultParameters; not asked)';
+vehicleParameters.TireFront_Units = [];
+
+vehicleParameters.TireRear = struct();
+vehicleParameters.TireRear_Text = 'the rear tire''s parameters for fcn_VD_tireModel (a structure, filled from the fields above by fcn_VD_tireDefaultParameters; not asked)';
+vehicleParameters.TireRear_Units = [];
 
 % Turn Radius
 vehicleParameters.MinimumTurnRadius = [];

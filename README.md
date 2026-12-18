@@ -37,44 +37,80 @@ Search for this, and you will find!
 <!-- TABLE OF CONTENTS -->
 <details open="open">
   <summary><h2 style="display: inline-block">Table of Contents</h2></summary>
+  <!-- Every ## and ### heading below, in order, with GitHub's anchors (lower case, punctuation dropped, spaces as hyphens). Made from the headings themselves on 2026-12-17 (Sean, D191): when a heading changes, change its line here too. -->
   <ol>
-    <li>
-      <a href="#about-the-project">About the Project</a>
+    <li><a href="#about-the-project">About The Project</a></li>
+    <li><a href="#how-a-simulation-works">How a simulation works</a>
+      <ul>
+        <li><a href="#inside-a-chassis-model-one-time-step">Inside a chassis model: one time step</a></li>
+      </ul>
     </li>
-    <li>
-      <a href="#how-a-simulation-works">How a Simulation Works</a>
+    <li><a href="#running-the-arrows-backward-other-uses-of-these-tools">Running the arrows backward: other uses of these tools</a>
+      <ul>
+        <li><a href="#1-assessment--chassis-from-the-measured-motion-what-vehicle-and-road-was-this">1. Assessment → Chassis: from the measured motion, what vehicle and road was this?</a></li>
+        <li><a href="#2-chassis--driver-from-the-motion-what-were-the-commands">2. Chassis → Driver: from the motion, what were the commands?</a></li>
+        <li><a href="#3-driver--maneuvers-from-what-the-driver-did-what-were-they-trying-to-do">3. Driver → Maneuvers: from what the driver did, what were they trying to do?</a></li>
+        <li><a href="#4-chassis--maneuvers-what-maneuvers-can-this-vehicle-make-at-all">4. Chassis → Maneuvers: what maneuvers can this vehicle make at all?</a></li>
+        <li><a href="#5-states-from-outside-the-model-the-model-as-a-digital-twin">5. States from outside the model: the model as a digital twin</a></li>
+        <li><a href="#6-driver--assessment-given-a-controller-which-tests-would-break-it">6. Driver → Assessment: given a controller, which tests would break it?</a></li>
+        <li><a href="#7-reversing-time-where-could-the-vehicle-still-get-to-or-get-away-from">7. Reversing time: where could the vehicle still get to, or get away from?</a></li>
+        <li><a href="#8-what-this-means-for-how-vdclass-is-built">8. What this means for how VDClass is built</a></li>
+        <li><a href="#9-beyond-cars">9. Beyond cars</a></li>
+      </ul>
     </li>
-    <li>
-      <a href="#running-the-arrows-backward-other-uses-of-these-tools">Running the Arrows Backward: Other Uses of These Tools</a>
+    <li><a href="#code-development-guidelines">Code development guidelines</a>
+      <ul>
+        <li><a href="#a-priorities-most-important-first">A. Priorities, most important first</a></li>
+        <li><a href="#b-tie-breakers-when-two-guidelines-pull-apart">B. Tie-breakers when two guidelines pull apart</a></li>
+        <li><a href="#c-conventions">C. Conventions</a></li>
+        <li><a href="#d-testing">D. Testing</a></li>
+        <li><a href="#e-how-changes-are-made">E. How changes are made</a></li>
+      </ul>
     </li>
-    <li>
-      <a href="#getting-started">Getting Started</a>
+    <li><a href="#how-the-simulation-code-is-organized">How the simulation code is organized</a>
+      <ul>
+        <li><a href="#where-files-go-and-how-they-are-named">Where files go, and how they are named</a></li>
+      </ul>
+    </li>
+    <li><a href="#getting-started">Getting Started</a>
       <ul>
         <li><a href="#installation">Installation</a></li>
+        <li><a href="#directories">Directories</a></li>
+        <li><a href="#dependencies">Dependencies</a></li>
       </ul>
     </li>
-    <li><a href="structure">Repo Structure</a>
+    <li><a href="#functions">Functions</a>
       <ul>
-        <li><a href="#directories">Top-Level Directories</li>
-        <li><a href="#dependencies">Dependencies</li>
+        <li><a href="#chassis-models">Chassis Models</a></li>
+        <li><a href="#path-tracking-controllers">Path-Tracking Controllers</a>
+          <ul>
+            <li><a href="#tuning-a-controller-the-trade-off-plane">Tuning a controller: the trade-off plane</a></li>
+          </ul>
+        </li>
+        <li><a href="#speed-keeping-driver-controllers">Speed Keeping (driver controllers)</a></li>
+        <li><a href="#routes-from-a-map-openstreetmap">Routes from a Map (OpenStreetMap)</a></li>
+        <li><a href="#assessing-path-and-trajectory-tracking">Assessing Path and Trajectory Tracking</a></li>
+        <li><a href="#support-functions">Support Functions</a></li>
+        <li><a href="#old-and-deprecated-code">OLD and DEPRECATED Code</a></li>
       </ul>
     </li>
-    <li><a href="#functions">Functions</li>
+    <li><a href="#vehicle-and-road-parameters-values-choices-and-sources">Vehicle and road parameters: values, choices and sources</a>
       <ul>
-        <li><a href="#chassis-models">Chassis Models</li>
-        <li><a href="#path-tracking-controllers">Path-Tracking Controllers</li>
-        <li><a href="#assessing-path-and-trajectory-tracking">Assessing Path and Trajectory Tracking</li>
-        <li><a href="#support-functions">Support Functions</li>
-        <li><a href="#old-and-deprecated-code">OLD and DEPRECATED Code</li>
+        <li><a href="#a-body-mass-inertia-and-dimensions-in-the-parameter-file">A. Body: mass, inertia and dimensions (in the parameter file)</a></li>
+        <li><a href="#b-tires-and-wheels">B. Tires and wheels</a></li>
+        <li><a href="#c-brakes-drag-and-rolling-resistance">C. Brakes, drag and rolling resistance</a></li>
+        <li><a href="#d-road-inputs-not-vehicle-parameters">D. Road inputs (not vehicle parameters)</a></li>
       </ul>
-    <li><a href="#vehicle-and-road-parameters-values-choices-and-sources">Vehicle and Road Parameters: Values, Choices and Sources</a></li>
-    <li><a href="#usage">Usage</a></li>
-     <ul>
-     <li><a href="#general-usage">General Usage</li>
-     <li><a href="#examples">Examples</li>
-     </ul>
+    </li>
+    <li><a href="#usage">Usage</a>
+      <ul>
+        <li><a href="#general-usage">General Usage</a></li>
+        <li><a href="#examples">Examples</a></li>
+      </ul>
+    </li>
     <li><a href="#license">License</a></li>
-    <li><a href="#release-notes">Release Notes</a></li>
+    <li><a href="#major-release-versions">Major release versions</a></li>
+    <li><a href="#release-notes">Release notes</a></li>
     <li><a href="#contact">Contact</a></li>
   </ol>
 </details>
@@ -86,9 +122,9 @@ Search for this, and you will find!
 
 <!--[![Product Name Screen Shot][product-screenshot]](https://example.com)-->
 
-VDClass ("vehicle dynamics, class") is a vehicle simulation library used mainly for research. It is the bottom layer that other vehicle-dynamics repos build on, and it depends on none of them. So the question that guides its design is: **what makes it easier for people who need tools to simulate a vehicle (and, to a small extent here, to automate one) to use?**
+VDClass ("vehicle dynamics, class") is a vehicle simulation library used mainly for research and teaching engineers about simplified models for chassis behavior. This code set is often the bottom layer that other vehicle-dynamics repos build on, and it intentionally seeks to depend on no others, for simplicity. The question that guides its design is: **what makes it easier for people who need tools to simulate a vehicle at a level that predicts accurate general motion of a vehicle for low and high speeds, for collision avoidance, and to predict behavior under driver steering and brake inputs, and to a small extent here understand  algorithm-to-vehicle interactions within an automation framework?**
 
-What this repo does **not** try to be: a library of advanced steering control. Other IVSG repos go deeply into that (model predictive control, speed- and friction-aware path planning, and more). The controllers here, and the tools to assess and tune them, are kept simple on purpose. They are there so that the simulation tools can be exercised properly in closed loop, not to develop controllers.
+What this repo does **not** try to be: a library of advanced steering control, fine engine or powertrain control, or fine-scale tire behavior for any motions faster than 5 cycles per second. Other IVSG repos go deeply into that (model predictive control, speed- and friction-aware path planning, and more). The controllers here, and the tools to assess and tune them, are kept simple on purpose, to run quickly with very obvious and clear dependence on external parameters and inputs. They are there so that the simulation tools can be exercised properly in closed loop, not to develop controllers.
 
 A user, or anyone learning vehicle dynamics, can start with the simplest model of a car and step up to more detailed ones, each written so that its equations can be read in the code:
 
@@ -97,11 +133,11 @@ A user, or anyone learning vehicle dynamics, can start with the simplest model o
 * Double-track model: dt7dof (four wheels, load transfer, brush tire model).
 * A first-order engine model.
 
-The model ladder, animated (`DemoScripts/script_demo_VD_modelLadderAnimated.m`, demo 2 of the menu): all five models on copies of one road, with one driver and one speed plan. Where the road asks more grip than it has, the models without a grip limit (point mass, kinematic bicycle, linear st2dof) drive on and leave a dashed "would have slid here" mark; on the last stretch, an icy downgrade into a tight curve that no driver could make, st5dof and dt7dof slide off the road.
+The intent is to present vehicle motion models in layers of increasing complexity so that users can "climb the model ladder" into higher levels of prediction, but with higher cost of simulation difficulty. Animation tools are also provided to help understanding; see, for example, the animated model ladder (`DemoScripts/script_demo_VD_modelLadderAnimated.m`, demo 2 of the menu). This demo illustrates many key features of this code set: all five models operate on side-by-side copies of one road, with one driver and one speed plan. The road friction varies in a particular location, and where the road asks more grip than it has, the models without a grip limit (point mass, kinematic bicycle, linear st2dof) drive on and leave a dashed "would have slid here" mark; on the last stretch, an icy downgrade into a tight curve that no driver could make, st5dof and dt7dof slide off the road.
 
 ![The animated model ladder: five vehicle models on copies of one winding road, the camera climbing from one pair of models to the next; at the end st5dof and dt7dof slide off an icy curve](Images/README_modelLadderAnimated.gif)
 
-Most models exist in MATLAB and in Simulink, and the two versions are tested against each other. Around the models are the parts they use, each tested on its own: tire models, path-tracking (steering) controllers with closed-loop simulations, reference paths for standard maneuvers (lane change, intersection corner), and plotting tools.
+Most models exist in MATLAB and in Simulink, and where possible, the two versions are tested against each other. Around the models are the parts they use, each tested on its own: tire models, path-tracking (steering) controllers with closed-loop simulations, reference paths for standard maneuvers (lane change, intersection corner), and plotting tools. Additional subsystem toolsets - ABS systems, suspension behavior, and steering actuators, for example - are in development.
 
 * Inputs: a vehicle's parameters (mass, inertia, axle distances, tire stiffness, ...), its starting state, and its inputs over time (steering, wheel torques) or a controller and a reference path to follow.
 * Outputs: the vehicle's states over time (speeds, yaw rate, position and heading), tire forces, and tracking errors, with plots of each.
@@ -222,7 +258,7 @@ The design is in `Documents/Documentation_VDClass_ManeuverEnvelopes.md`; the dem
 
 The Runge-Kutta solver runs just as well with negative time steps. Run backward from a place, the tools answer: *from where could the vehicle still reach this place, or still avoid it?*
 
-* **Points of no return:** the last place a vehicle can still avoid an obstacle, by steering or braking. Beyond it a collision cannot be avoided, whatever the driver does. This is what automatic emergency braking and obstacle-avoidance planners need.
+* **Points of no return:** the last place a vehicle can still avoid an obstacle, by steering or braking. Beyond it a collision cannot be avoided, whatever the driver does. This keep-out zone defines an exclusion area that automatic emergency braking and obstacle-avoidance planners need.
 * **Traffic-signal timing:** a driver who sees a yellow light is either close enough to stop or far enough to clear the intersection; between them is a "dilemma zone" where they can do neither. Its size comes from the vehicle's braking and speed limits run backward from the stop line, and it changes as vehicles change (heavier electric vehicles, trucks, automated vehicles).
 * **Railway and pedestrian crossings:** warning times from the backward envelopes of the slowest and fastest vehicles that use them.
 
@@ -280,7 +316,7 @@ These guidelines apply to VDCore, VDClass, and the semester repo (now 2026Fall).
 ### C. Conventions
 
 - C1. **Axes and units.** Vehicle body axes: ISO (x forward, y left, z up). Map and track plots: ENU (east, north, up), origin at the Test Track base station. Units: SI (meters, kilograms, seconds); angles in radians inside code, degrees only in labels and printed text.
-- C2. **Signs and path errors.** Steering angle is positive to the left; yaw angle and yaw rate are positive counterclockwise seen from above. Errors are measured of the vehicle relative to the reference path, not the reverse: the lateral offset is positive when the vehicle is to the left of the path, and the heading error is the vehicle's heading minus the path's heading at the projected point. The projected point is found by orthogonal projection from the reference path to a chosen point on the vehicle (use the Path library's projection functions; a path can give more than one candidate). Three vehicle points are common: the center of the rear axle (the research community's default, used almost exclusively below 5 m/s), the center of gravity (CG), and a look-ahead point ahead of the vehicle along its longitudinal axis, whose distance is measured from the rear axle (most common) or from the CG (common alternative). **In this repo and its homework, all projections and look-ahead distances use the CG**, as taught in the lectures, for every model.
+- C2. **Signs and path errors.** Steering angle is positive to the left; yaw angle and yaw rate are positive counterclockwise seen from above. Errors are measured of the vehicle relative to the reference path (e.g. a positive error, e = r - y, means the vehicle is right of the road centerline, if the centerline is the reference path r). The lateral offset is positive when the vehicle is to the left of the reference path, and the heading error is the path's heading at the projected point minus the vehicle's heading (e.g. e_yaw = yaw_pathRef - yaw_vehicle). The projected point is found by orthogonal projection from the reference path to a chosen point on the vehicle (use the Path library's projection functions; a path can give more than one candidate). Three vehicle points are common: the center of the rear axle (the research community's default, used almost exclusively below 5 m/s), the center of gravity (CG), and a look-ahead point ahead of the vehicle along its longitudinal axis, whose distance is measured from the rear axle (most common) or from the CG (common alternative). **In this repo and its homework, all projections and look-ahead distances use the CG**, as taught in the lectures, for every model.
 - C3. **Data layout.** States and other long variables are columns. A single state is an n x 1 column; a time history is N x n (one row per time step, one column per state or signal). New states or signals are added as trailing columns.
 - C4. **State order** for all models: global position and heading first `[X Y Phi]`, then body-fixed velocities `[U V r]`, then wheel speeds `[omegaFL omegaRL omegaRR omegaFR]` (wheels 1 to 4, C5), then other states (to be set as models are added). A model without one of these states skips it and keeps the order of the rest (for example, a model with constant U has `[X Y Phi V r]`). Existing models with another order keep working until rebuilt (B1). Model names count degrees of freedom without the pose, as is usual in the field: `[X Y Phi]` comes from a separate step that integrates the body velocities into global coordinates (so dt7dof = `U V r` + 4 wheel speeds; st5dof = `U V r` + front and rear wheel speeds).
 - C5. **Wheel numbering and letters:** 1 = FL (front left), 2 = RL (rear left), 3 = RR (rear right), 4 = FR (front right). Wherever wheels are listed, in text, names or columns, they go in this order: FL RL RR FR. Code whose own variables use another order still names each wheel by its letters; reordering such code to match is a cleanup, not a requirement.
@@ -344,6 +380,39 @@ Rules:
 
 A subsystem's fine-scale simulation (a very small time step, without the chassis) is the reference its coarse approximations are fitted to and tested against; the approximations are what a chassis model uses at its normal time step. Every name, test scripts included, stays within MATLAB's 63 characters.
 
+### Where files go, and how they are named
+
+*DRAFT for Sean's review (2026-12-17, card #29, W015): the decisions already made (D061, D064, D065, D066, D083, D114, L024), gathered into one rule.*
+
+**Folders.** `Functions/` has one level of subfolders, of two kinds:
+1. **Model folders**, one per model and tool: `<model>_MATLAB`, `<model>_Simulink` (and `<model>_Python` for a port). The model stems are `KinematicPointMass`, `KinematicBicycle`, `st2dof`, `st5dof`, `dt7dof`, `FirstOrderEngineModel`. Every file in a model folder carries its model's stem: `fcn_VD_dt7dofRK4`, `fcn_VD_st2dofClosedLoopRK4` (D065).
+2. **Topic folders**, one per component family or job: `TireModels`, `RoadSurfaces`, `ControllersDriver`, `ControllersSubsystem`, `ManeuverEnvelopes`, `Assessment`, `Parameters`, `VD_plot`, `VD_Utilities`, `Demos`, `ComparisonScripts`. A family's files all start with the family's stem, so a sorted listing keeps the family together and the name tells the folder: `fcn_VD_maneuverEnvelopes<Thing>` (D061), `fcn_VD_controller<Role><Topic><Variant>` (D083). A folder that is not a family (`VD_Utilities`, `Parameters`) keeps plain verb-noun names (D065).
+
+**Names.**
+- Functions are `fcn_VD_<verbNoun>`, built from the general to the specific (D083); each has its test script beside it, `script_test_fcn_VD_<same>` (guideline D).
+- Quantities given per wheel are plural in every model: `SlipAngles`, `WheelVelocities`, `TireForces`, `NormalForces` (D064).
+- A time-free series is a `...Path`; a series with time first is a `...Trajectory` (guideline C8).
+- Every name, test scripts included, stays within MATLAB's 63 characters.
+
+**Scripts.**
+- The main demo `script_demo_VD.m` stays at the repo root; every other demo is `DemoScripts/script_demo_VD_<topic>.m`, with its explanation in `Documents/Documentation_VDClass_DemoExplanation_<topic>.md` (D114).
+- MATLAB-versus-Simulink checks are `Functions/ComparisonScripts/script_compare_<what>_MATvsSIM.m`.
+
+**Data, pictures, documents.**
+- `Data/`: data the functions and demos use; a demo's stored runs are `Data/demoData_<topic>.mat` (MF16, MF27). Files over 20 MB go to `LargeData/`, which is never committed.
+- `Images/`: only pictures a README or document uses, each named after that use (L024).
+- `Documents/`: `Documentation_VDClass_<topic>.md`.
+
+**Old code.**
+- A renamed function leaves a thin wrapper under its old name in `Functions/DEPRECATED/`, which warns and points to the new name (D066); `Documents/Documentation_VDClass_Renames.md` lists every rename.
+- Older code still to be brought in waits in `ToAddFromOld/` (and `Functions/ComparisonScripts/ToAddFromOld/`).
+- Retired code, kept for reference, is in `Archive/`, off the path (D177).
+
+**Not yet following this rule** (found 2026-12-17; each needs its own decision):
+- Two scripts loose at the top of `Functions/`: `script_VD_reproduceGaoChapter5Figs.m`, `script_test_rotations.m`.
+- Topic folders that are neither a family nor a plain-name folder yet: `BodyMotion`, `Maps`, `Parking` (to the maneuver repo, card #35), `SpeedPlannerCodes`, `VD_Utilities_Bicycle`.
+- `Functions/TireModels/`: tire models still live in the model folders (card #20); single- and double-track duplicates (card #26).
+
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
 ***
@@ -375,7 +444,9 @@ To get a local copy up and running follow these simple steps.
 
 The following are the top level directories within the repository:
 <ul>
- <li>/Functions folder: all of the library's code, one subfolder per model or topic (see Functions below). Every function has its test script beside it.</li>
+ <li>/Functions folder: all of the library's code, one subfolder per model or topic (see "Where files go, and how they are named"). Every function has its test script beside it.</li>
+ <li>/DemoScripts folder: every demo except the main <code>script_demo_VD.m</code>, which stays at the root.</li>
+ <li>/Archive folder: retired code kept for reference, off the MATLAB path.</li>
  <li>/Data folder: data files the functions and demos use.</li>
  <li>/Documents folder: descriptions of the code and its design, and (in Documents/Claude) the project's work queue and decisions.</li>
  <li>/Images folder: pictures used in this README.</li>
@@ -475,7 +546,7 @@ Renamed on 2026-12-08 (W064). The old names no longer run, so change any code th
 | `fcn_VD_tuneSteeringController` | `fcn_VD_controllerDriverPathTune` |
 | `fcn_VD_pathLateralOffset` | `fcn_VD_pathLateralOffset` (moved, name unchanged) |
 
-The script `DemoScripts/script_demo_VD_steeringControllers.m` runs each controller type on a lane change and plots the paths and the errors. It is no longer on the demo menu; the two demos below replace it there.
+The old script `Archive/script_demo_VD_steeringControllers.m` ran each controller type on a lane change and plotted the paths and the errors. It is archived (off the path, kept for reference); the two demos below replace it.
 
 #### Tuning a controller: the trade-off plane
 
@@ -614,6 +685,11 @@ All values can change with the load in the car (passengers, fuel, cargo). They a
 | Inflation pressure | 35 psi front, 33 psi rear (241, 228 kPa) | E, D054 | The door-placard values as Claude recalls them; not yet checked against a source. |
 | Contact-patch length | front 87 mm, rear 61 mm | S, D049 | Sean's first approximation: patch area = wheel load / inflation pressure; the patch width is the section width from the sidewall; so length = area / width. This gives a smaller patch than a real tire's, because the carcass also carries some load and the tread is narrower than the section width (an option will allow a tread-width fraction). |
 | Loaded radius | front 0.314 m, rear 0.316 m | C, D049 | The radius at which a circle of radius R0 cuts a chord as long as the patch: sqrt(R0^2 - (l/2)^2). |
+| `TireFrontPneumaticTrail`, `TireRearPneumaticTrail` | 0.030 m, 0.030 m | S, W078 | Sean, 2026-12-17: "For my research work, we typically find values of about 3 cm", the middle of the 0.025 to 0.035 m usually quoted for a 195/65R15 tire at small slip. No maker publishes it: it is an operating value, largest near zero slip angle and shrinking toward zero as the tire nears its grip limit. (The brush model's own value, patch length / 6 with the first-approximation patch above, would be 0.015 m front and 0.010 m rear: that patch is short, row above.) |
+| `SteeringAxisInclination` (kingpin inclination) | 0.2124 rad (12.17 deg) | P, W078 | Sean, 2026-12-17: about 12.17 deg, from an alignment-specification table for the Toyota (EUR) Prius, 17 inch wheels ([jltechno.com](http://www.jltechno.com/en/alignment_specs.php?brand=TOYOTA(EUR)&ModelName=Prius,17%20Inch&ModelID=105159)); a European variant, taken as close to the US car's (not checked). |
+| `SteeringCasterAngle` | 0.052 rad (3 deg) | E, W078 | Typical 2 to 7 deg; to check against Toyota's alignment specification. |
+| `SteeringScrubRadius` | 0.010 m | E, W078 | Small and positive (the axis meets the ground just inboard of the patch's center) is common; front-drive cars are often near zero or negative. To check. |
+| `SteeringMechanicalTrail` | 0.0165 m | C, W078 | Loaded radius (front) x tan(caster), for a kingpin axis through the wheel's center. |
 | Effective rolling radius `Re` | front 0.3163 m, rear 0.3168 m | E | R0 - deflection/3, where deflection = R0 - loaded radius: a common textbook approximation (a rolling tire travels farther per turn than its loaded radius suggests). Chosen by Claude while building W036; not yet confirmed by Sean. |
 | Wheel-plus-tire mass | 36.5 lb = 16.56 kg | S, D048 | Sean: published values are 31 to 48 lb across Prius variants; 36 to 37 lb for this tire. |
 | Wheel spin inertia `Iw` | 0.83 kg-m^2 | S, D048 | A solid disk: 1/2 m R0^2. A real wheel carries more mass at the rim, so this is a little low; it mainly affects how fast wheel slip builds, not stopping distance. The single-track model (st5dof) lumps both wheels of an axle into one, so it uses twice this value per axle (and twice `Ca` and `Cx`). |

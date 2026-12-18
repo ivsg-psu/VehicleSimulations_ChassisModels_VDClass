@@ -132,6 +132,11 @@ function capability = fcn_VD_maneuverEnvelopesCapability(vehicleParameters, spee
 %   %   output fields Model and UndersteerGradient. Calls without Model
 %   %   give the same numbers as before.
 
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_maneuverEnvelopesCapability
+%   % * The plot's title gives the steering limit in radians, degrees
+%   %   beside it (card #44, D187)
+
 % TO-DO:
 %
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu
@@ -277,8 +282,8 @@ if flag_do_plots
 	set(axesHandle, 'YScale', 'log');
 	xlabel(axesHandle, 'Speed (m/s)');
 	ylabel(axesHandle, 'Largest curvature (1/m)');
-	title(axesHandle, sprintf('Turning capability (%s): wheelbase %.2f m, %.0f deg steering, \\mu = %.2f', ...
-		options.Model, wheelbase, options.MaxSteeringAngle*180/pi, options.FrictionCoefficient));
+	title(axesHandle, sprintf('Turning capability (%s): wheelbase %.2f m, %.3f rad (%.0f deg) steering, \\mu = %.2f', ...
+		options.Model, wheelbase, options.MaxSteeringAngle, options.MaxSteeringAngle*180/pi, options.FrictionCoefficient));
 	legend(axesHandle, 'Location', 'best');
 end
 

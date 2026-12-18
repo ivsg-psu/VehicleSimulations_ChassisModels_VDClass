@@ -1,0 +1,11 @@
+# Archive
+
+Code and data kept for reference that no current demo, function or test uses. This folder is **not on the MATLAB path** (`script_demo_VD.m` adds only the folders in `ProjectFolders`), so nothing here runs by accident. Files arrived here by `git mv`, so their history is kept.
+
+| File | Was | Why archived |
+|---|---|---|
+| `script_demo_VD_steeringControllers.m` | `DemoScripts/` | The old steering-controllers demo, replaced on the menu by "Steering controller example 1" to "4" (D177, Q089 A) |
+| `steeringControllerTuning_st2dof.mat` | `Data/` | Its stored tuning data (D177, Q089 A) |
+| `fcn_VD_demoFigure.m` | `Functions/Demos/` | The demo window maker; the panel navigator owns each demo's figure since 2026-12-17 (D177, Q202 A) |
+| `script_test_fcn_VD_demoFigure.m` | `Functions/Demos/` | Its test (D177, Q202 A) |
+| `script_simulateFrictionUtilization.m` | `Functions/dt7dof_Simulink/` | Ran a model and data not in the repo, queried a road database and added another person's folders to the path (D189, Q224 A) |

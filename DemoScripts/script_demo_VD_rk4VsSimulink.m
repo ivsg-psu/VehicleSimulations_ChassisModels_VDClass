@@ -62,6 +62,11 @@
 %   % solvers with drag and rolling resistance off and the torque per
 %   % axle or wheel (W066 part b).
 
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Angles plotted in radians, the same values in degrees on a second
+%   % axis by fcn_VD_plotAddDegreeAxis (card #44, D187, Q220 C); no "Press
+%   % the x button" closing line (Q222 A)
+
 % TO-DO:
 %
 % 2026_12_06 by Sean Brennan, sbrennan@psu.edu
@@ -177,8 +182,7 @@ else
 	verdictText = sprintf('Not all agree within %.0g: see the red bars.', tolerance);
 end
 panels(end+1) = fcn_INTERNAL_makePanel({['Summary: ' verdictText ' The tool does not matter here; the time step does, and so does how an input is sampled within a step. ' ...
-	'RK4 in MATLAB is plain code that can be read, changed and run for many vehicles at once (fcn_VD_simulateRungeKutta).']; ...
-	['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
+	'RK4 in MATLAB is plain code that can be read, changed and run for many vehicles at once (fcn_VD_simulateRungeKutta).']}, ...
 	1, secondsPerStep, drawPanel("summary", 0));
 
 %% Play the panels
@@ -322,6 +326,7 @@ switch panelKind
 	case "maneuver"
 		plot(topAxes, steeringInputsVsTime(:,1), steeringInputsVsTime(:,2), 'k-', 'LineWidth', 2);
 		xlabel(topAxes, 'Time [s]'); ylabel(topAxes, 'Steering [rad]');
+		fcn_VD_plotAddDegreeAxis(topAxes, FigNum=-1);   % degrees on the right (card #44, D187)
 		set(bottomAxes, 'Visible', 'off');
 	case "model"
 		thisComparison = comparisons(modelIndex);

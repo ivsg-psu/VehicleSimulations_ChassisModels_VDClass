@@ -1,8 +1,11 @@
 %% script_demo_VD_tires
 % Demo: the tire models side by side. The same slip angles and the same
 % load go into the LINEAR tire (st2dof) and the BRUSH tire (st5dof,
-% dt7dof); then braking while turning on the friction circle; and it ends
-% on the money plot: where the linear tire stops being right.
+% dt7dof); then braking while turning on the friction circle; then where
+% the linear tire stops being right; then the five tire models of the tire
+% library (fcn_VD_tireModel), every one held to the same physics anchors
+% (D197: what differs between them is modeling error), their aligning
+% moments, and the load rule.
 %
 % Everything is for the Prius's FRONT AXLE (both front tires together),
 % at its static load: the single-track models treat an axle as one tire.
@@ -40,10 +43,20 @@
 %   % demoStartPanel opens it at a chosen panel. The story strip and
 %   % demoPauseSeconds are gone; the narration wraps (D158).
 
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Angles plotted in radians, the same values in degrees on a second
+%   % axis by fcn_VD_plotAddDegreeAxis (card #44, D187, Q220 C); no "Press
+%   % the x button" closing line (Q222 A)
+
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Three panels before the summary (W076, D205 (d)): the five tire
+%   % models of fcn_VD_tireModel held to the same anchors, one model per
+%   % step (D197, D198, D203); their aligning moments; the load rule at
+%   % three loads. Parameters from vehicleParameters.TireFront (D205 (b))
+
 % TO-DO:
 %
-% 2026_12_06 by Sean Brennan, sbrennan@psu.edu
-% - Add the tire models of W032 when they exist
+% (none)
 
 
 %% Settings for this demo (EDIT HERE)
@@ -51,11 +64,13 @@ slipAnglesDegrees = (-20:0.1:20)';     % the sweep of slip angles (wide enough f
 frictionCoefficients = [1.0 0.5];      % dry, then wet, for the brush tire
 combinedSlipAngleDegrees = 4;          % slip angle held while braking
 wheelSlips = (0:-0.005:-0.3)';         % braking wheel slip, 0 to 30 percent
+anchorSlipAngles = (-0.4:0.002:0.4)';  % rad, for the tire library panels (one front tire)
+anchorFriction = 0.75;                 % the anchors' sliding friction (D198)
 secondsPerStep = 3;                    % how long each step shows while playing
 
 %% Check that this repo is set up
 % Demo scripts use the repo's functions, so the path must be set first.
-if ~exist('fcn_VD_st5dofTireForcesBrush','file') || ~exist('fcn_VD_demoPanels','file')
+if ~exist('fcn_VD_st5dofTireForcesBrush','file') || ~exist('fcn_VD_demoPanels','file') || ~exist('fcn_VD_tireModel','file')
 	error('Run script_demo_VD first, from the repo root: it puts this repo''s folders on the path.');
 end
 
@@ -132,6 +147,43 @@ forceRatio = abs(brushForces(positiveAngles, 1))./abs(linearForces(positiveAngle
 positiveAngleList = slipAnglesDegrees(positiveAngles);
 tenPercentAngleDegrees = positiveAngleList(find(forceRatio < 0.9, 1));
 
+% 5. The tire library: the five models of fcn_VD_tireModel, ONE front
+% tire (half the axle) at its static load, every model given the same
+% anchors (vehicleParameters.TireFront; D198): its slope, peak (1.15 x
+% sliding) at 0.11 rad, sliding friction, trail. What still differs
+% between the curves is the models' form (D197).
+tireFront = vehicleParameters.TireFront;
+tireLoad = frontAxleLoad/2;
+libraryModels = fcn_VD_tireModel('list');
+patchLength = 6*tireFront.PneumaticTrail;   % the brush tire's patch with that trail (a/3 = t)
+numberOfAnchorAngles = numel(anchorSlipAngles);
+libraryFyOverFz = zeros(numberOfAnchorAngles, numel(libraryModels));
+libraryMzOverFzLp = zeros(numberOfAnchorAngles, numel(libraryModels));
+libraryPeaks = zeros(numel(libraryModels), 2);   % [largest |Fy|/Fz, slip angle there]
+for ith_model = 1:numel(libraryModels)
+	tireForces = fcn_VD_tireModel(libraryModels{ith_model}, [anchorSlipAngles zeros(numberOfAnchorAngles, 1)], ...
+		tireLoad*ones(numberOfAnchorAngles, 1), anchorFriction, tireFront, FigNum=-1);
+	libraryFyOverFz(:, ith_model) = tireForces(:,2)/tireLoad;
+	libraryMzOverFzLp(:, ith_model) = tireForces(:,3)/(tireLoad*patchLength);
+	positiveSide = anchorSlipAngles > 0;
+	[largestForce, largestIndex] = max(-libraryFyOverFz(positiveSide, ith_model));
+	positiveAnchorAngles = anchorSlipAngles(positiveSide);
+	libraryPeaks(ith_model, :) = [largestForce positiveAnchorAngles(largestIndex)];
+end
+
+% 6. The load rule: the simple Magic Formula at half, static and rated
+% load: per newton of load, the curve is the same below the static load
+% and shallower above it (C_alpha/Fz falls to 0.8 at the rated load)
+ruleLoads = [tireLoad/2; tireLoad; tireFront.RatedLoad];
+ruleFyOverFz = zeros(numberOfAnchorAngles, numel(ruleLoads));
+for ith_load = 1:numel(ruleLoads)
+	tireForces = fcn_VD_tireModel('magicFormula', [anchorSlipAngles zeros(numberOfAnchorAngles, 1)], ...
+		ruleLoads(ith_load)*ones(numberOfAnchorAngles, 1), anchorFriction, tireFront, FigNum=-1);
+	ruleFyOverFz(:, ith_load) = tireForces(:,2)/ruleLoads(ith_load);
+end
+ruleCoefficients = fcn_VD_tireLoadSensitivity(tireFront.CorneringCoefficient, ruleLoads, tireFront.LoadSensitivityStart, ...
+	tireFront.RatedLoad, tireFront.RatedLoadFraction, FigNum=-1);
+
 % What the drawing function needs, in one structure
 sceneData.SlipAnglesDegrees = slipAnglesDegrees;
 sceneData.LinearForces = linearForces;
@@ -143,6 +195,33 @@ sceneData.CombinedForces = combinedForces;
 sceneData.CombinedSlipAngleDegrees = combinedSlipAngleDegrees;
 sceneData.WheelSlips = wheelSlips;
 sceneData.TenPercentAngleDegrees = tenPercentAngleDegrees;
+sceneData.AnchorSlipAngles = anchorSlipAngles;
+sceneData.LibraryModels = libraryModels;
+sceneData.LibraryFyOverFz = libraryFyOverFz;
+sceneData.LibraryMzOverFzLp = libraryMzOverFzLp;
+sceneData.TireFront = tireFront;
+sceneData.AnchorFriction = anchorFriction;
+sceneData.PatchLength = patchLength;
+sceneData.RuleLoads = ruleLoads;
+sceneData.RuleFyOverFz = ruleFyOverFz;
+sceneData.RuleCoefficients = ruleCoefficients;
+
+% One line per library model, for the steps of the library panel (what it
+% meets and misses of the anchors; Documents/Documentation_VDClass_TireAnchors.md)
+anchorPeak = tireFront.PeakOverSliding*anchorFriction;
+libraryNotes = dictionary( ...
+	["linear", "saturatedLinear", "dugoff", "magicFormula", "brush"], [ ...
+	"no friction limit", ...
+	"peak early, never slides", ...
+	"peak low and late", ...
+	"meets every target", ...
+	"peak = sliding, reached late"]);
+libraryStepLines = cell(numel(libraryModels), 1);
+for ith_model = 1:numel(libraryModels)
+	libraryStepLines{ith_model} = sprintf('%s: largest force %.2f Fz at %.3f rad: %s.', ...
+		libraryModels{ith_model}, libraryPeaks(ith_model,1), libraryPeaks(ith_model,2), libraryNotes(string(libraryModels{ith_model})));
+end
+sceneData.LibraryStepLines = libraryStepLines;
 
 %% The panels: one per step of the story
 % Each panel's drawing function draws the whole scene up to that panel
@@ -155,26 +234,38 @@ panels = [ ...
 	'%.0f kN/rad (%.2f kN per degree). Left: lateral force against slip angle; right: braking while turning.'], ...
 	frontAxleLoad/1000, frontCorneringStiffness/1000, frontCorneringStiffness/1000*pi/180)}, ...
 	1, secondsPerStep, drawStage(2)); ...
-	fcn_INTERNAL_makePanel({sprintf(['1. Linear (st2dof, fcn_VD_st2dofTireForcesLinear): force = -(cornering stiffness) x (slip angle). At %g deg it gives %.1f kN, ' ...
-	'%.1f times the axle''s load: no road can push that hard.'], slipAnglesDegrees(end), ...
+	fcn_INTERNAL_makePanel({sprintf(['1. Linear (st2dof, fcn_VD_st2dofTireForcesLinear): force = -(cornering stiffness) x (slip angle). At %.3f rad (%g deg) it gives %.1f kN, ' ...
+	'%.1f times the axle''s load: no road can push that hard.'], slipAnglesDegrees(end)*pi/180, slipAnglesDegrees(end), ...
 	linearForceAtMax/1000, linearForceAtMax/frontAxleLoad)}, ...
 	1, secondsPerStep, drawStage(3)); ...
 	fcn_INTERNAL_makePanel({'2. Brush (st5dof, dt7dof, fcn_VD_st5dofTireForcesBrush): the same slope at small angles, then it levels off at friction x load.'}, ...
 	numberOfFrictions, secondsPerStep, drawStage(4)); ...
-	fcn_INTERNAL_makePanel({sprintf(['3. Braking at %g deg slip angle (right): as the wheels slip 0 to %.0f%%, braking force grows ' ...
+	fcn_INTERNAL_makePanel({sprintf(['3. Braking at %.3f rad (%g deg) slip angle (right): as the wheels slip 0 to %.0f%%, braking force grows ' ...
 	'to %.1f kN and the lateral force, %.1f kN unbraked, ends at %.1f kN (%.0f%% kept). The total stays inside the circle.'], ...
-	combinedSlipAngleDegrees, 100*abs(wheelSlips(end)), abs(combinedForces(end,1))/1000, ...
+	combinedSlipAngleDegrees*pi/180, combinedSlipAngleDegrees, 100*abs(wheelSlips(end)), abs(combinedForces(end,1))/1000, ...
 	abs(combinedForces(1,2))/1000, abs(combinedForces(end,2))/1000, lateralKeptPercent)}, ...
 	1, secondsPerStep, drawStage(5)); ...
-	fcn_INTERNAL_makePanel({sprintf(['4. The linear tire is within 10%% of the brush tire (dry) only below %.1f deg (shaded): ' ...
-	'fine for gentle driving, wrong near the limit.'], tenPercentAngleDegrees)}, ...
+	fcn_INTERNAL_makePanel({sprintf(['4. The linear tire is within 10%% of the brush tire (dry) only below %.3f rad (%.1f deg, shaded): ' ...
+	'fine for gentle driving, wrong near the limit.'], tenPercentAngleDegrees*pi/180, tenPercentAngleDegrees)}, ...
 	1, secondsPerStep, drawStage(6)); ...
-	fcn_INTERNAL_makePanel({sprintf(['Summary: the linear tire is right only below about %.1f deg of slip angle (dry); it never levels off, ' ...
-	'and it knows nothing of braking. Near the limit, on a slippery road, or braking while turning, use st5dof or dt7dof.'], ...
-	tenPercentAngleDegrees); ...
-	'Notice: on the wet road (friction 0.5) the brush curve leaves the straight line much sooner.'; ...
-	['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
-	1, secondsPerStep, drawStage(6))];
+	fcn_INTERNAL_makePanel({sprintf(['5. The tire library (fcn_VD_tireModel): five models, one front tire (%.1f kN, friction %.2f), ' ...
+	'all given the same anchors (black: slope, peak %.2f at %.2f rad). What still differs is their form.'], ...
+	tireLoad/1000, anchorFriction, anchorPeak, tireFront.SlipAngleAtPeak)}, ...
+	numel(libraryModels), secondsPerStep, drawStage(7)); ...
+	fcn_INTERNAL_makePanel({sprintf(['6. Aligning moment (right): the same trail %.3f m at small slip for all five; it should come back ' ...
+	'through zero at %.2f rad (black x). Only the Magic Formula does it on time; the brush tire''s comes back late; ' ...
+	'linear, saturated linear and Dugoff keep the trail fixed, so theirs never comes back (D203).'], ...
+	tireFront.PneumaticTrail, tireFront.MomentZeroCrossing)}, ...
+	1, secondsPerStep, drawStage(8)); ...
+	fcn_INTERNAL_makePanel({sprintf(['7. Load (right): the Magic Formula at %.1f, %.1f and %.1f kN, force per newton of load. ' ...
+	'Up to the static load the slope per newton stays %.1f per rad; at the rated load it falls to %.2f (0.8 of it): ' ...
+	'a heavier tire grips less per newton.'], ruleLoads/1000, ruleCoefficients(1), ruleCoefficients(3))}, ...
+	1, secondsPerStep, drawStage(9)); ...
+	fcn_INTERNAL_makePanel({sprintf(['Summary: the linear tire is right only below about %.3f rad (%.1f deg, dry). Near the limit, ' ...
+	'on a slippery road or braking while turning, use st5dof or dt7dof.'], ...
+	tenPercentAngleDegrees*pi/180, tenPercentAngleDegrees); ...
+	'Given the same anchors, the five models still differ: that is modeling error.'}, ...
+	1, secondsPerStep, drawStage(10))];
 
 %% Play the panels
 fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_tires', StartPanel=startPanel);
@@ -207,19 +298,24 @@ function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepInde
 % tire, 4 the brush tire, one friction per step, 5 braking on the friction
 % circle, 6 the range where the linear tire is right) into two tiles that
 % take the place of demoAxes: force against slip angle on the left, the
-% friction circle on the right.
+% friction circle on the right. Stages 7 to 10 are the tire library
+% (fcn_INTERNAL_drawLibrary).
 stepLines = {};
 [forceAxes, circleAxes] = fcn_INTERNAL_makeTiles(demoAxes);
+if stage >= 7
+	stepLines = fcn_INTERNAL_drawLibrary(forceAxes, circleAxes, sceneData, stage, stepIndex);
+	return
+end
 frontAxleLoad = sceneData.FrontAxleLoad;
-slipAnglesDegrees = sceneData.SlipAnglesDegrees;
+slipAngles = sceneData.SlipAnglesDegrees*pi/180;   % rad, degrees on top (card #44, D187)
 forceLimit = 1.6*frontAxleLoad/1000;
-xlabel(forceAxes, 'Slip angle [deg]'); ylabel(forceAxes, 'Lateral force, front axle [kN]');
+xlabel(forceAxes, 'Slip angle [rad]'); ylabel(forceAxes, 'Lateral force, front axle [kN]');
 title(forceAxes, 'Lateral force against slip angle', 'Interpreter', 'none');
-xlim(forceAxes, slipAnglesDegrees([1 end])');
+xlim(forceAxes, slipAngles([1 end])');
 ylim(forceAxes, forceLimit*[-1 1]);
 frictionLimit = sceneData.FrictionCoefficients(1)*frontAxleLoad/1000;
 xlabel(circleAxes, 'Longitudinal force [kN]'); ylabel(circleAxes, 'Lateral force [kN]');
-title(circleAxes, sprintf('Braking at %g deg slip angle', sceneData.CombinedSlipAngleDegrees), 'Interpreter', 'none');
+title(circleAxes, sprintf('Braking at %.3f rad (%g deg) slip angle', sceneData.CombinedSlipAngleDegrees*pi/180, sceneData.CombinedSlipAngleDegrees), 'Interpreter', 'none');
 axis(circleAxes, 'equal');
 xlim(circleAxes, 1.15*frictionLimit*[-1 1]);
 ylim(circleAxes, 1.15*frictionLimit*[-1 1]);
@@ -227,13 +323,13 @@ ylim(circleAxes, 1.15*frictionLimit*[-1 1]);
 % Stage 6: the range where the linear tire is within 10 percent (behind
 % the curves, so drawn first)
 if stage >= 6
-	tenPercentAngle = sceneData.TenPercentAngleDegrees;
+	tenPercentAngle = sceneData.TenPercentAngleDegrees*pi/180;   % rad
 	fill(forceAxes, tenPercentAngle*[-1 1 1 -1], forceLimit*[-1 -1 1 1], [0.85 0.95 0.85], 'EdgeColor', 'none', ...
-		'DisplayName', sprintf('Linear within 10%%: < %.1f deg', tenPercentAngle));
+		'DisplayName', sprintf('Linear within 10%%: < %.3f rad (%.1f deg)', tenPercentAngle, tenPercentAngle*180/pi));
 	xline(forceAxes, tenPercentAngle*[-1 1], ':', 'LineWidth', 1.5, 'HandleVisibility', 'off');
 end
 if stage >= 3
-	plot(forceAxes, slipAnglesDegrees, sceneData.LinearForces/1000, 'k--', 'LineWidth', 1.5, ...
+	plot(forceAxes, slipAngles, sceneData.LinearForces/1000, 'k--', 'LineWidth', 1.5, ...
 		'DisplayName', 'Linear (st2dof)');
 end
 if stage >= 4
@@ -244,7 +340,7 @@ if stage >= 4
 	end
 	frictionColors = {[0 0.45 0.74], [0.47 0.67 0.19]};
 	for ith_friction = 1:numFrictionsShown
-		plot(forceAxes, slipAnglesDegrees, sceneData.BrushForces(:, ith_friction)/1000, 'LineWidth', 2, ...
+		plot(forceAxes, slipAngles, sceneData.BrushForces(:, ith_friction)/1000, 'LineWidth', 2, ...
 			'Color', frictionColors{ith_friction}, ...
 			'DisplayName', sprintf('Brush, friction %.1f', sceneData.FrictionCoefficients(ith_friction)));
 	end
@@ -252,8 +348,8 @@ if stage >= 4
 		% The whole contact patch slides once tan(slip angle) = 3 mu Fz / Ca
 		mu = sceneData.FrictionCoefficients(stepIndex);
 		peakForce = max(abs(sceneData.BrushForces(:, stepIndex)));
-		stepLines = {sprintf('Friction %.1f: it levels off at %.1f kN (friction x load), reached from about %.1f deg.', ...
-			mu, peakForce/1000, sceneData.SaturationAnglesDegrees(stepIndex))};
+		stepLines = {sprintf('Friction %.1f: it levels off at %.1f kN (friction x load), reached from about %.3f rad (%.1f deg).', ...
+			mu, peakForce/1000, sceneData.SaturationAnglesDegrees(stepIndex)*pi/180, sceneData.SaturationAnglesDegrees(stepIndex))};
 		if mu < 1
 			stepLines{end+1} = 'On the wet road the curve bends away from the straight line much sooner.';
 		end
@@ -277,7 +373,84 @@ if stage >= 5
 		'Color', [0.85 0.33 0.10], 'MarkerFaceColor', [0.85 0.33 0.10], 'DisplayName', 'No braking');
 	legend(circleAxes, 'Location', 'southoutside', 'Interpreter', 'none', 'FontSize', 8);
 end
+fcn_VD_plotAddDegreeAxis(forceAxes, Axis='x', FigNum=-1);
 end % Ends fcn_INTERNAL_drawScene
+
+%% fcn_INTERNAL_drawLibrary
+function stepLines = fcn_INTERNAL_drawLibrary(forceAxes, momentAxes, sceneData, stage, stepIndex)
+% The tire library panels, for ONE front tire, every curve per newton of
+% load: left, lateral force Fy/Fz against slip angle for the five models
+% (stage 7: one more model per step), with the anchors as black targets;
+% right, the aligning moment Mz/(Fz Lp) (stages 7, 8, 10), with its
+% targets from stage 8; or (stage 9) the load rule: the Magic Formula at
+% three loads.
+stepLines = {};
+slipAngles = sceneData.AnchorSlipAngles;
+tireFront = sceneData.TireFront;
+peak = tireFront.PeakOverSliding*sceneData.AnchorFriction;
+sliding = sceneData.AnchorFriction;
+modelColors = lines(numel(sceneData.LibraryModels));
+if stage == 7
+	numberShown = stepIndex;
+	stepLines = sceneData.LibraryStepLines(stepIndex);
+else
+	numberShown = numel(sceneData.LibraryModels);
+end
+
+% Left: lateral force per newton, with the targets
+for limitValue = [peak sliding]
+	yline(forceAxes, limitValue*[-1 1], ':', 'Color', [0.5 0.5 0.5], 'HandleVisibility', 'off');
+end
+for ith_model = 1:numberShown
+	plot(forceAxes, slipAngles, sceneData.LibraryFyOverFz(:, ith_model), 'LineWidth', 2, 'Color', modelColors(ith_model,:), ...
+		'DisplayName', sceneData.LibraryModels{ith_model});
+end
+plot(forceAxes, tireFront.SlipAngleAtPeak*[1 -1], peak*[-1 1], 'kx', 'MarkerSize', 12, 'LineWidth', 2.5, ...
+	'DisplayName', 'anchors (targets)');
+slopeAngles = [-0.06 0.06];
+plot(forceAxes, slopeAngles, -tireFront.CorneringCoefficient*slopeAngles, 'k:', 'LineWidth', 2.5, 'HandleVisibility', 'off');
+xlim(forceAxes, slipAngles([1 end])');
+ylim(forceAxes, 1.6*peak*[-1 1]);
+xlabel(forceAxes, 'Slip angle [rad]');
+ylabel(forceAxes, 'F_y / F_z');
+title(forceAxes, sprintf('Lateral force, one front tire (gray: peak %.2f, sliding %.2f)', peak, sliding), 'Interpreter', 'tex');
+legend(forceAxes, 'Location', 'southwest', 'Interpreter', 'none', 'FontSize', 8);
+fcn_VD_plotAddDegreeAxis(forceAxes, Axis='x', FigNum=-1);
+
+if stage == 9
+	% Right: the load rule, the Magic Formula at three loads
+	ruleStyles = {'--', '-', ':'};
+	for ith_load = 1:numel(sceneData.RuleLoads)
+		plot(momentAxes, slipAngles, sceneData.RuleFyOverFz(:, ith_load), ruleStyles{ith_load}, 'LineWidth', 2, ...
+			'Color', [0.49 0.18 0.56], 'DisplayName', sprintf('%.1f kN: %.2f per rad', sceneData.RuleLoads(ith_load)/1000, ...
+			sceneData.RuleCoefficients(ith_load)));
+	end
+	xlim(momentAxes, [-0.15 0.15]);
+	ylim(momentAxes, 1.2*peak*[-1 1]);
+	xlabel(momentAxes, 'Slip angle [rad]');
+	ylabel(momentAxes, 'F_y / F_z');
+	title(momentAxes, 'Magic Formula at three loads', 'Interpreter', 'none');
+	legend(momentAxes, 'Location', 'southwest', 'Interpreter', 'none', 'FontSize', 8);
+else
+	% Right: the aligning moment per newton and per patch length
+	for ith_model = 1:numberShown
+		plot(momentAxes, slipAngles, sceneData.LibraryMzOverFzLp(:, ith_model), 'LineWidth', 2, 'Color', modelColors(ith_model,:), ...
+			'HandleVisibility', 'off');
+	end
+	if stage >= 8
+		plot(momentAxes, tireFront.MomentZeroCrossing*[-1 1], [0 0], 'kx', 'MarkerSize', 12, 'LineWidth', 2.5, 'HandleVisibility', 'off');
+		trailSlope = tireFront.PneumaticTrail*tireFront.CorneringCoefficient/sceneData.PatchLength;
+		plot(momentAxes, [-0.04 0.04], trailSlope*[-0.04 0.04], 'k:', 'LineWidth', 2.5, 'HandleVisibility', 'off');
+	end
+	xlim(momentAxes, slipAngles([1 end])');
+	ylim(momentAxes, 0.16*[-1 1]);
+	xlabel(momentAxes, 'Slip angle [rad]');
+	ylabel(momentAxes, 'M_z / (F_z L_p)');
+	title(momentAxes, sprintf('Aligning moment (L_p = %.2f m)', sceneData.PatchLength), 'Interpreter', 'tex');
+end
+yline(momentAxes, 0, 'k-', 'HandleVisibility', 'off');
+fcn_VD_plotAddDegreeAxis(momentAxes, Axis='x', FigNum=-1);
+end % Ends fcn_INTERNAL_drawLibrary
 
 %% fcn_INTERNAL_makeTiles
 function [forceAxes, circleAxes] = fcn_INTERNAL_makeTiles(demoAxes)

@@ -116,6 +116,11 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   %   computing and its steps' Seconds together (MF2, W128); demo 2's
 %   %   and the work zone's texts follow their changes; rk4VsSimulink
 %   %   now covers all five models (W069)
+%   % * Steering controller example 4 (tuneLookAhead) loads its stored
+%   %   search: about 35 s of play, no wait before it (MF27, W128)
+%   % * osmRouteDrive in the panel form: its text, and its run time
+%   %   re-timed (about 1 min of work, measured hidden, then about 70 s
+%   %   of panels at speed 1) (W110)
 
 % TO-DO:
 %
@@ -273,9 +278,9 @@ examples(end+1).Name = 'tuneLookAhead';
 examples(end).Group = "newUsers";
 examples(end).Title = 'Steering controller example 4: tune the look-ahead controller: the trade-off plane and its Pareto front';
 examples(end).Description = ['The run of steering controller example 3, repeated for 65 settings of look-ahead and gain (the search ' ...
-	'runs live). Each run is a dot on the trade-off plane, the limits are shaded zones, and the Pareto front ' ...
+	'is stored after its first run, so it starts quickly). Each run is a dot on the trade-off plane, the limits are shaded zones, and the Pareto front ' ...
 	'shows the best settings (D078, W055).'];
-examples(end).RunTime = 'about 1 min';
+examples(end).RunTime = 'about 35 s';
 examples(end).Script = 'script_demo_VD_tuneLookAhead';
 
 examples(end+1).Name = 'rk4VsSimulink';
@@ -291,10 +296,10 @@ examples(end+1).Name = 'osmRouteDrive';
 examples(end).Group = "newUsers";
 examples(end).Title = 'From a map to a drive: across the Penn State campus as fast as the tires allow';
 examples(end).Description = ['OpenStreetMap data gives the road route from the Reber Building to the Berkey ' ...
-	'Creamery and its speed limits; a speed plan keeps within the tires'' grip; dt7dof drives it. The drive is played live in ' ...
-	'one window, three ways at once: along the route, from above the car, and as speed against distance (W096, W105). ' ...
+	'Creamery and its speed limits; a speed plan keeps within the tires'' grip; dt7dof drives it. The drive is played as ' ...
+	'panels, three ways at once: along the route, from above the car, and as speed against distance (W096, W105, W110). ' ...
 	'The map pictures need the internet.'];
-examples(end).RunTime = 'about 2 min';
+examples(end).RunTime = 'about 2 min 10 s';
 examples(end).Script = 'script_demo_VD_osmRouteDrive';
 
 % ---- For programmers: one per group ----
