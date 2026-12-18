@@ -1,4 +1,12 @@
 # Handoff — 2026-12-08 01:51 ET
+Update 2026-12-17 23:58 ET (NIGHT'S STATE: Sean away; three branches to merge in the morning)
+For Sean in the morning (also the card list's "Agents working now" table, work_queue.md top):
+- Merge: ONE merge request holding three branches; Sean asked for none until the night is nearly done (9:06 PM). Branches: `claude/2026-12-17-closeout` (this session: records, radians, README, kingpin/trail, friction estimator), `claude/2026-12-17-demo8-panels-a9c7fe` (demo 8 as panels, maps on panels 1-3 in 97688ee), `claude/2026-12-17-tire-anchors-9fd68f` (tire anchors and five models; the Prius .mat and fcn_VD_getStudentVehicle changed only there, 6d5424b). Plan: merge the two session branches into closeout, check, then one merge request. Then apply the "Tires" menu text in fcn_VD_demoRunExample (card #2).
+- Sean's looks: demo 8 panels 1 to 3 (`clear functions; demoStartPanel = 1; script_demo_VD_osmRouteDrive`, from the demo8 worktree); the tire comparison plot and per-model anchor table (results doc on the tire branch).
+- Card #3 done tonight: the per-wheel friction estimator; both friction models' tests real and passing (D207).
+- Decisions tonight: D177 to D207. Theme cards (D192, D194); the ranking rule (D195); the tire anchors and scope (D197 to D205).
+Running now: the `tire-anchors` session may still be finishing; nothing else.
+Context not carried over: none known.
 Update 2026-12-17 17:17 ET (END OF THE CLOSE-OUT BATCH, D177 to D187; one merge request)
 Was doing: Sean's close-out list (1:47 PM). Branch `claude/2026-12-17-closeout` (stacked on records2; holds both). Commit 1 `3e9fe6c` pushed; commit 2 (card #44 radians, the closing lines) follows the panel checks.
 - Finished (now under Finished): model doc (W075), demo 7 (W069), no-maneuver zone 7.6 (W049), libraries current (W002), README About (W014), old steering demo and fcn_VD_demoFigure archived (W059, W111). Cards renumbered 47 to 40.

@@ -29,7 +29,7 @@
 
 | Agent (session) | Card | Doing now | Branch | Files it alone may change |
 |---|---|---|---|---|
-| main (this session, with Sean) | all | records; card #3's friction work next (unattended) | `claude/2026-12-17-closeout` | records, the friction estimator, the two friction models' tests |
+| main (this session, with Sean) | all | records; card #3's friction estimator done (11:58 PM); idle | `claude/2026-12-17-closeout` | records, the friction estimator, the two friction models' tests |
 | `demo8-panels` | #1 | demo 8: map behind panels 1 to 3 (Sean's T006) | `claude/2026-12-17-demo8-panels-a9c7fe` | demo 8, `fcn_VD_plotDriveOnMap`, the menu list `fcn_VD_demoRunExample` |
 | `tire-anchors` | #2 | five tire models held to the anchors; then interface, folder, tire demo, tire parameters | `claude/2026-12-17-tire-anchors-9fd68f` | `Functions/TireModels/`, `script_demo_VD_tires`, `fcn_VD_getStudentVehicle`, the Prius `.mat` |
 
@@ -53,19 +53,19 @@ At the night's end: one merge request holding all three branches (the two sessio
 - **What:** five tire models held to one set of physics anchors (D197 to D203): linear, saturated linear, Dugoff, Magic simple, brush (LuGre stand-in); one interface, one folder, tire parameters in the vehicle file, the tire demo (D204, D205). Someday: Magic hard, LuGre forms.
 - **Why:** every model above st2dof rests on its tires; the differences between models are modeling error, which is what is taught (D197).
 - **Next by:** Claude (`tire-anchors`)
-- **Next:** the anchor fits and checks, then the interface, folder, tire demo and parameters; then Sean looks at the comparison plot.
+- **Next:** all of (a) to (d) pushed on `claude/2026-12-17-tire-anchors-9fd68f` (9a55af4, 40cfa72, 6d5424b, 7612d36; the Prius .mat and fcn_VD_getStudentVehicle changed in 6d5424b only). After the merges: the menu text of "Tires" in fcn_VD_demoRunExample (new description, RunTime about 45 s, as the tire session proposed 11:55 PM). Then Sean looks at the comparison plot.
 - **Sean's part:** a look at the comparison plot and table (the decisions are made: D197 to D205).
 - **Waits on:** the `tire-anchors` session
 - **As of:** 2026-12-17 23:43
 - **ID:** W092, W076, W086, W085, W089, W078, W079, W084, W077, W032, W023, W113
 
 ### #3 Friction and road surfaces
-- **Status:** Now
+- **Status:** Later
 - **Goal:** G2, G3
 - **What:** the two dt7dof friction-estimation Simulink models run with the per-wheel estimator and are tested (D207); roads' friction layer gets its grid type (low).
 - **Why:** the estimation models were broken (a missing S-function) and their tests checked nothing.
 - **Next by:** Claude (main session, unattended)
-- **Next:** (unattended) the per-wheel friction estimator into the repo; the two dt7dof friction-estimation models tested (one already runs: front estimates within 2%, D207); then the grid friction type (low).
+- **Next:** DONE 2026-12-17 11:58 PM: the per-wheel estimator `sfcn_estimateFrictionForce` is in the repo and both dt7dof friction-estimation models pass real tests (front estimate 0.900 vs true 0.900; it inverts the same tire the car uses, so this shows consistency, not real-world accuracy). Left, low: the grid friction type; a rear-axle cornering case.
 - **Sean's part:** none until the results.
 - **Waits on:** nothing
 - **As of:** 2026-12-17 23:43
