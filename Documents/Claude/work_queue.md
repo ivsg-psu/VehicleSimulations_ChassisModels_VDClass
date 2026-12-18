@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q237 · S001 · W131 · D197 · T006 · B015 · L030 · R001**
+**ID ledger: next Q242 · S001 · W132 · D201 · T006 · B015 · L030 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -52,7 +52,7 @@
 ### #2 Tire modeling: one family, physically justified, compared on one plot
 - **Status:** Next
 - **Goal:** G3
-- **What:** the tire models (brush, Magic Formula, Dugoff, LuGre, linear) share one interface and one folder, are checked against published data, and are compared in one menu demo; a nonlinear st2dof rung follows.
+- **What:** five tire models held to one set of physics anchors (D197 to D203): linear, saturated linear, Dugoff, Magic simple, brush (LuGre stand-in); compared on one plot. Someday: Magic hard, LuGre forms.
 - **Why:** every model above st2dof rests on its tires; Sean's research needs a truth model.
 - **Next by:** Sean and Claude
 - **Next:** the physics anchors (D197, D198) and each tire model fitted to them, running in its own session (`tire-anchors`); then Sean looks at the comparison plot.
@@ -83,7 +83,7 @@
 - **Sean's part:** Unattended until the result.
 - **Waits on:** nothing
 - **As of:** 2026-12-17 22:10
-- **ID:** W010, W114, the ABS controller (not yet a W-item)
+- **ID:** W010, W114, the ABS controller (not yet a W-item), W131 (tire relaxation length as a subsystem switch, D203)
 
 ### #5 Models and solvers: MATLAB = Simulink, signs, wheel order
 - **Status:** Later
