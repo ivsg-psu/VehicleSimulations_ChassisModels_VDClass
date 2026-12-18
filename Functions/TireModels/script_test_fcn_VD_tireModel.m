@@ -14,6 +14,12 @@
 % - In script_test_fcn_VD_tireModel
 %   % * First write (card #2, W032, D204)
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireModel
+%   % * Expected values moved with the cornering coefficients of D209
+%   %   (8 front, 11 rear; Q252 A: the whole vehicle)
+
 % TO-DO:
 %
 % (none)
@@ -178,7 +184,8 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
 anchorNames = {'linear', 'saturatedLinear', 'dugoff', 'mfSimple', 'brush'};
-for loadHere = [2043 4086 6033]
+tireFront = vehicleParameters.TireFront;   % the file's front tire, as the anchors use it (D209)
+for loadHere = [2043 4086 5690]
 	anchor = fcn_VD_tireAnchors(vehicleParameters, loadHere, "front");
 	slipAngles = (0:0.01:0.5)';
 	slipRatios = (-0.5:0.01:0)';
@@ -194,7 +201,7 @@ end
 % The brush family is the vehicle models' brush code (with combined slip)
 slips = [0.03 -0.05; -0.08 0.1];
 tireForces = fcn_VD_tireModel('brush', slips, [4086; 3000], [0.75; 0.6], tireFront);
-direct = fcn_VD_tireBrush(slips, 10.2*[4086; 3000], 22.9*[4086; 3000], [0.75; 0.6], [4086; 3000], PatchLengths=0.18);
+direct = fcn_VD_tireBrush(slips, tireFront.CorneringCoefficient*[4086; 3000], tireFront.LongitudinalStiffnessCoefficient*[4086; 3000], [0.75; 0.6], [4086; 3000], PatchLengths=0.18);
 assert(max(abs(tireForces - direct), [], 'all') < 1E-9);
 
 %% TEST case: a wheel in the air; N = 1, 2 and 4; parameters per tire (design tests 7, 8)

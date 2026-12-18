@@ -11,6 +11,12 @@
 % - In script_test_fcn_VD_tireDefaultParameters
 %   % * First write (card #2, Q024 A, D205 (b))
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireDefaultParameters
+%   % * Follows the anchors of D209: cornering coefficients from the
+%   %   file (8 and 11), rated load 5690 N, peak at 0.16 rad
+
 % TO-DO:
 %
 % (none)
@@ -65,7 +71,7 @@ L = vehicleParameters.DistancesWheelbase;
 b = vehicleParameters.DistancesCGFromRearAxle;
 assert(abs(tireFront.LoadSensitivityStart - vehicleParameters.Mass*g*b/L/2) < 1E-9);
 assert(abs(tireRear.LoadSensitivityStart - vehicleParameters.Mass*g*(L - b)/L/2) < 1E-9);
-assert(tireFront.PeakOverSliding == 1.15 && tireFront.RatedLoad == 6033 && tireRear.SlipRatioAtPeak == 0.12);
+assert(tireFront.PeakOverSliding == 1.15 && tireFront.RatedLoad == 5690 && tireRear.SlipRatioAtPeak == 0.12);
 
 
 %% Test cases start here. These are very simple, usually trivial

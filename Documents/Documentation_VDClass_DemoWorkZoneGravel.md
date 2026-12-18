@@ -139,7 +139,7 @@ The end of step 3: both traces, and under them, lined up with the map, how far e
 
 ![Step 6 animation: both cars on the 20.6 m taper, gravel shoulder, camera following with look-ahead points](../Images/script_demo_VD_workZoneGravel_step6.gif)
 
-The end of step 6, the stack along the road: the tuned car's friction use passes the limit just after the end of the first taper (circled), and its error peaks a few meters later (1.31 m, circled), where the map circles its worst moment. The gentle car stays below the limit and inside the lane.
+The end of step 6, the stack along the road: the tuned car's friction use passes the limit just after the end of the first taper (circled), and its error peaks a few meters later (1.30 m, circled), where the map circles its worst moment. The gentle car stays below the limit and inside the lane.
 
 ![Step 6: the tuned car's worst moment circled on the map, in its error and in its friction use](../Images/script_demo_VD_workZoneGravel_step6.png)
 
@@ -159,7 +159,7 @@ The end of step 6, the stack along the road: the tuned car's friction use passes
 
 ![Step 9: the gentle driver with grip-only and with softer tires, along the road](../Images/script_demo_VD_workZoneGravel_step9.png)
 
-**Step 10. What it means.** Back to taper length: the two cases that leave the lane (tuned on gravel; gentle on gravel with softer tires). Every case simulated stays in its lane at 25 m and longer; shorter is shaded. The figure that stays on screen.
+**Step 10. What it means.** Back to taper length: the two cases that leave the lane (tuned on gravel; gentle on gravel with softer tires). Every case simulated stays in its lane at 30 m and longer (25 m before D209's softer tires); shorter is shaded. The figure that stays on screen.
 
 ![Step 10: the two lane-leaving cases by taper length, short tapers shaded](../Images/script_demo_VD_workZoneGravel_step10.png)
 
@@ -211,7 +211,7 @@ About 168 runs at 0.71 s each (median of 58 runs; slowest 1.26 s; measured 2026-
     | 41 m | friction only | 0.078 to 0.134 m | a taper corner | 0.93 (57 places) |
     | 41 m | stiffness scaled | 0.078 to 0.233 m | the first corner (X 90–110) | 0.87 |
     | 20.6 m | friction only | 0.48 to 1.29 m | X 110–130, the first taper's end | 0.81 (29 places) |
-    | 20.6 m | stiffness scaled | 0.48 to 1.31 m | X 110–130 | 0.85 |
+    | 20.6 m | stiffness scaled | 0.48 to 1.30 m (the 0.48 not rerun since D209) | X 110–130 | 0.85 |
 
     At 20.6 m the tuned car already uses 95% of the grip on an all-paved road, so its friction use is pinned near the limit (0.95 to 1.10) while the error swings from 0.48 to 1.29 m. There the patch still decides whether the car leaves its lane (it does, with the patch on either end of the first taper), but "error follows friction use" is weaker. At 41 m, where gravel just starts to matter, the two curves move together. Round 1 used 41 m (D092); round 2 moved it to 20.6 m (D093, replacing D092), so the patch step follows the worst case with only the gravel changed. Its headline therefore claims where the gravel matters, not "error follows friction use". Rerun every 5 m (scratch `claudeRun_W061_patchShort.m`): 0.48 to 1.41 m, past the lane at 6 of 57 places, every one covering the end of a taper; r = 0.82. The gentle driver on the same 20.6 m taper (step 8, D096; scratch `claudeRun_W061_patchShortGentle.m`): 0.73 to 0.80 m, never past the lane; friction use 0.41 to 0.73; r = 0.74. (The r = 0.93 agreement at 41 m above was the tuned driver's, not the gentle driver's.)
 11. **7.11 Tire model:** friction only for the story, then a twist step with softer tires (step 9; D090).
@@ -224,7 +224,7 @@ About 168 runs at 0.71 s each (median of 58 runs; slowest 1.26 s; measured 2026-
 
     Round 3's step 9 claim ("every driver is hurt, even on the standard taper: 0.045 → 0.083 m") was true but invisible: 4 cm on a chart scaled to 1.5 m. Its point, that softer tires make things worse, shows plainly only at the short taper, where it decides whether the gentle driver stays in its lane.
 14. **7.14 What the sign shows** (round 5, D100). Numbers from the saved runs (scratch `claudeRun_W061_storyboard.m`, 2026-12-08 approx. 4:10 PM; the patch runs' signed error recomputed from their saved X, Y, and checked against a stored error trace: largest difference 0.0000 m):
-    - **Gravel shoulder, 20.6 m taper (steps 5, 6, 9, 10): every lane departure is toward the shoulder.** Tuned −1.31 m, gentle with softer tires −1.11 m. Toward the cones: tuned +0.64 m, gentle +0.73 m, gentle with softer tires +0.74 m, all inside the 0.96 m line.
+    - **Gravel shoulder, 20.6 m taper (steps 5, 6, 9, 10): every lane departure is toward the shoulder.** Tuned −1.30 m, gentle with softer tires about −1.34 m (rerun 2026-12-18 with D209's cornering coefficients; the numbers toward the cones, below, are from before D209 and not yet rerun). Toward the cones: tuned +0.64 m, gentle +0.73 m, gentle with softer tires +0.74 m, all inside the 0.96 m line.
     - **The gentle driver cuts toward the cones.** Looking 15 m ahead, it turns early at the end of the first taper and comes within +0.73 m of its path on the cone side (0.23 m from the cone line); the tuned driver comes within +0.64 m there.
     - **The patch (step 7) sends the tuned driver over both lines:** 3 patch places toward the shoulder (to −1.41 m, the first taper), 3 toward the cones (to +1.38 m, the patch at X 280–310 m, the end of the second taper). The cone-side peaks are at car X 304.6–306.5 m, **past the last cone (X 288.1 m)**: the car crosses into the open left lane after the work zone, not into the cones. Rough cone clearance (distance from the CG to the nearest cone, less half the car's width; yaw and cone size ignored): at least 0.11 m in every patch run, 0.67 m with no patch.
     - **The gentle driver on the patch (step 8)** stays inside both lines: +0.79 / −0.77 m (no patch +0.73 / −0.71 m).

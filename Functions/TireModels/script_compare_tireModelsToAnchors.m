@@ -8,9 +8,9 @@
 %
 % Run from the repo root (the data is loaded as Data/...).
 %
-% The anchors drawn (black): x at the peaks (lateral: +/-0.11 rad;
+% The anchors drawn (black): x at the peaks (lateral: +/-0.16 rad;
 % longitudinal: slip ratio -0.12 braking and +0.12 traction) and at the
-% aligning moment's zero crossings (+/-0.11 rad); short dotted lines
+% aligning moment's zero crossings (+/-0.16 rad); short dotted lines
 % through zero with the anchor slopes (cornering stiffness, longitudinal
 % stiffness, pneumatic trail x cornering stiffness). The gray lines are
 % the peak (solid) and sliding (dashed) friction.
@@ -28,6 +28,12 @@
 %   %   1989 overlay and the LuGre figure taken out (the LuGre figure in
 %   %   Images/ was made by commit be0815c's version of this script)
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_tireModelsToAnchors
+%   % * Follows the anchors of D209: cornering coefficients from the
+%   %   file (8 and 11), rated load 5690 N, peak at 0.16 rad
+
 % TO-DO:
 %
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu
@@ -42,7 +48,7 @@ load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParame
 g = 9.81;
 staticFront = vehicleParameters.Mass*g*vehicleParameters.DistancesCGFromRearAxle/vehicleParameters.DistancesWheelbase/2;
 staticRear = vehicleParameters.Mass*g*(vehicleParameters.DistancesWheelbase - vehicleParameters.DistancesCGFromRearAxle)/vehicleParameters.DistancesWheelbase/2;
-ratedLoad = 6033;
+ratedLoad = 5690;   % load index 89, from the sidewall (D209)
 
 % The front tire at half its static load, static, rated; the rear at static
 loadCases = struct('Name', {"Front, half static load", "Front, static load", "Front, rated load", "Rear, static load"}, ...

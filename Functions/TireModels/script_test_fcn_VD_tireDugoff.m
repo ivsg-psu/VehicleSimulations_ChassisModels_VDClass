@@ -17,6 +17,12 @@
 %   % * TEST case 20006: options FrictionSliding and PneumaticTrail
 %   %   (D201 (c), D203)
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireDugoff
+%   % * Expected values moved with the cornering coefficients of D209
+%   %   (8 front, 11 rear; Q252 A: the whole vehicle)
+
 % TO-DO:
 %
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu
@@ -157,7 +163,7 @@ end
 relativeGap = abs(dugoffLateral' - brushLateral)./brushLateral;
 fprintf(1,'   Dugoff against brush at %.4f, %.4f, %.1f rad: %.2f%%, %.2f%%, %.2f%% apart\n', testAngles, 100*relativeGap);
 assert(all(relativeGap(1:2) < 0.005));   % the same slope at zero slip
-assert(relativeGap(3) < 0.03);           % both near mu Fz at large slip
+assert(relativeGap(3) < 0.04);           % both near mu Fz at large slip (3.4 percent at 8 per rad, D209)
 assert(abs(brushLateral(3) - mu*axleLoad) < 1E-6*axleLoad);   % the brush tire has fully slid
 
 %% TEST case: odd in the slip angle; one slip ratio for every angle

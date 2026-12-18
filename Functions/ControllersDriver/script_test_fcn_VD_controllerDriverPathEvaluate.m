@@ -14,6 +14,12 @@
 % - In script_test_fcn_VD_controllerDriverPathEvaluate
 %   % * Renamed from script_test_fcn_VD_evaluateSteeringController and moved from Functions/Controllers to Functions/ControllersDriver (W064, D087, D102)
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_controllerDriverPathEvaluate
+%   % * Expected values moved with the cornering coefficients of D209
+%   %   (8 front, 11 rear; Q252 A: the whole vehicle)
+
 % TO-DO:
 %
 % 2026_12_03 by Sean Brennan, sbrennan@psu.edu
@@ -105,9 +111,9 @@ warningState = warning('off', 'fcn_VD_controllerDriverPathEvaluate:unrealisticSc
 	vehicleParameters, structScenarios);
 warning(warningState);
 assert(flagPass);
-assert(abs(worstError - 0.244) < 0.005);   % sweep v3: 0.244 m, worst on the corner
+assert(abs(worstError - 0.328) < 0.005);   % sweep v3: 0.328 m (0.244 m, on the corner, before D209's softer tires)
 assert(isequal(size(structScenarioResults), [3 1]));
-assert(worstError == structScenarioResults(2).MaxAbsLateralError);
+assert(worstError == max([structScenarioResults.MaxAbsLateralError]));   % the worst of the three scenarios
 
 %% TEST case: a setting that keeps oscillating fails the settling test
 figNum = 20002;

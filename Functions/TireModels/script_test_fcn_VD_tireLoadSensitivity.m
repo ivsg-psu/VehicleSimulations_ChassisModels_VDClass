@@ -9,6 +9,12 @@
 % - In script_test_fcn_VD_tireLoadSensitivity
 %   % * First write (card #2, D198, D204)
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireLoadSensitivity
+%   % * Expected values moved with the cornering coefficients of D209
+%   %   (8 front, 11 rear; Q252 A: the whole vehicle)
+
 % TO-DO:
 %
 % (none)
@@ -95,9 +101,9 @@ titleString = sprintf('TEST case: fcn_VD_tireAnchors gives the same coefficients
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
-loads = [1000; 4086; 5000; 6033; 7000];
+loads = [1000; 4086; 5000; 5690; 7000];
 anchors = fcn_VD_tireAnchors(vehicleParameters, loads, "front");
-c = fcn_VD_tireLoadSensitivity(10.2, loads, anchors(1).StaticLoad, 6033, 0.8);
+c = fcn_VD_tireLoadSensitivity(vehicleParameters.TireFrontCorneringCoefficient, loads, anchors(1).StaticLoad, anchors(1).RatedLoad, 0.8);
 assert(max(abs(c - [anchors.CorneringCoefficient]')) < 1E-12);
 
 

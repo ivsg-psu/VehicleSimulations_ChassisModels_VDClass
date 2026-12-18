@@ -13,10 +13,11 @@ function [tireFront, tireRear] = fcn_VD_tireDefaultParameters(vehicleParameters,
 %   LoadSensitivityStart    the axle's static load per tire [N], from Mass
 %                           and DistancesCGFromRearAxle (where the file's
 %                           cornering coefficient is measured, D052)
-%   LongitudinalStiffnessCoefficient 22.9, RatedLoad 6033 N (load index 91,
-%   assumed in D198), RatedLoadFraction 0.8, PeakOverSliding 1.15,
-%   SlipAngleAtPeak 0.11 rad, SlipRatioAtPeak 0.12, MomentZeroCrossing
-%   0.11 rad: the anchors of D198, the same for both axles.
+%   LongitudinalStiffnessCoefficient 22.9, RatedLoad 5690 N (load index 89,
+%   from the sidewall, D209), RatedLoadFraction 0.8, PeakOverSliding 1.15,
+%   SlipAngleAtPeak 0.16 rad (D209), SlipRatioAtPeak 0.12, MomentZeroCrossing
+%   0.16 rad (moved with the peak, Claude's assumption, D209): the anchors
+%   of D198 as changed by D209, the same for both axles.
 %
 % FORMAT:
 %
@@ -65,6 +66,12 @@ function [tireFront, tireRear] = fcn_VD_tireDefaultParameters(vehicleParameters,
 %   % * First write (card #2, Q024 A, D205 (b)): the one home of the
 %   %   default tire parameters (used by fcn_VD_getStudentVehicle and to
 %   %   fill the Prius file)
+
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireDefaultParameters
+%   % * Anchors moved per D209: rated load 5690 N (load index 89),
+%   %   slip angle at peak 0.16 rad, aligning-moment zero crossing 0.16 rad
 
 % TO-DO:
 %
@@ -125,9 +132,9 @@ wheelbase = vehicleParameters.DistancesWheelbase;
 cgFromRear = vehicleParameters.DistancesCGFromRearAxle;
 staticLoads = vehicleParameters.Mass*g*[cgFromRear; wheelbase - cgFromRear]/wheelbase/2;
 
-% The anchors of D198 (the same for both axles)
-anchors = struct('LongitudinalStiffnessCoefficient', 22.9, 'RatedLoad', 6033, 'RatedLoadFraction', 0.8, ...
-	'PeakOverSliding', 1.15, 'SlipAngleAtPeak', 0.11, 'SlipRatioAtPeak', 0.12, 'MomentZeroCrossing', 0.11);
+% The anchors of D198 as changed by D209 (the same for both axles)
+anchors = struct('LongitudinalStiffnessCoefficient', 22.9, 'RatedLoad', 5690, 'RatedLoadFraction', 0.8, ...
+	'PeakOverSliding', 1.15, 'SlipAngleAtPeak', 0.16, 'SlipRatioAtPeak', 0.12, 'MomentZeroCrossing', 0.16);
 
 tireFront = fcn_INTERNAL_oneTire(vehicleParameters.TireFrontCorneringCoefficient, ...
 	fcn_INTERNAL_trail(vehicleParameters, 'TireFrontPneumaticTrail'), staticLoads(1), anchors);

@@ -55,6 +55,12 @@
 %   %   every map panel shows its map picture, the others none (Sean,
 %   %   T006: "the maps are missing"; fcn_INTERNAL_mapDrawnShare)
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * Expected values moved with the cornering coefficients of D209
+%   %   (8 front, 11 rear; Q252 A: the whole vehicle)
+
 % TO-DO:
 %
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu
@@ -462,14 +468,16 @@ fprintf(1, '   workZoneGravel took %.0f s\n', toc(startTime));
 evalin('base', 'clear demoPauseSeconds');
 zoneHere = evalin('base', 'zone');
 % The study's numbers (2026-12-08, Claude's W061 study; the demo reran them to 0.0002 m):
-% 20.6 m taper, gravel shoulder: tuned 1.31 m, gentle 0.79 m, gentle with softer tires 1.12 m;
-% the MUTCD taper: tuned 0.04 m, gentle 0.10 m
-assert(abs(zoneHere.Sweep{end,1,2}.PeakError - 1.31) < 0.01);
-assert(abs(zoneHere.Sweep{end,2,2}.PeakError - 0.79) < 0.01);
-assert(abs(zoneHere.SweepSoft{end,2}.PeakError - 1.12) < 0.01);
-assert(zoneHere.Sweep{1,1,2}.PeakError < 0.06 && zoneHere.Sweep{1,2,2}.PeakError < 0.12);
-% Every case stays in its lane at 25 m and longer
-assert(abs(zoneHere.Tapers(zoneHere.SafeIndex) - 25) < 1E-9);
+% 20.6 m taper, gravel shoulder: tuned 1.30 m, gentle 0.91 m, gentle with softer tires 1.34 m;
+% the MUTCD taper: tuned 0.05 m, gentle 0.12 m. Rerun 2026-12-18 with the
+% cornering coefficients of D209 (8 / 11); before: 1.31, 0.79, 1.12, 0.04, 0.10 m.
+assert(abs(zoneHere.Sweep{end,1,2}.PeakError - 1.30) < 0.01);
+assert(abs(zoneHere.Sweep{end,2,2}.PeakError - 0.905) < 0.01);
+assert(abs(zoneHere.SweepSoft{end,2}.PeakError - 1.337) < 0.01);
+assert(zoneHere.Sweep{1,1,2}.PeakError < 0.06 && zoneHere.Sweep{1,2,2}.PeakError < 0.13);
+% Every case stays in its lane at 30 m and longer (25 m before D209's softer
+% tires: the gentle driver with softer tires now leaves its lane at 25 m)
+assert(abs(zoneHere.Tapers(zoneHere.SafeIndex) - 30) < 1E-9);
 % Signed error: the tuned car's worst moment on gravel is toward the shoulder (negative)
 assert(zoneHere.Sweep{end,1,2}.MaxRight < -zoneHere.LaneMargin);
 % The patch pushes the tuned driver over both lines; the gentle driver over neither

@@ -14,6 +14,12 @@
 % - In script_test_fcn_VD_maneuverEnvelopesSimulate
 %   % * Renamed from script_test_fcn_VD_maneuverEnvelope (W043, D066)
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_maneuverEnvelopesSimulate
+%   % * Expected values moved with the cornering coefficients of D209
+%   %   (8 front, 11 rear; Q252 A: the whole vehicle)
+
 % TO-DO:
 %
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu
@@ -176,10 +182,12 @@ envelopeKinematic = fcn_VD_maneuverEnvelopesSimulate(capabilityPrius, times, ste
 envelopeSt2dof = fcn_VD_maneuverEnvelopesSimulate(capabilityPrius, times, steeringHistories, Model="st2dof", VehicleParameters=vehicleParameters);
 fprintf(1,'   sideways reach in 2 s: kinematic %.2f m, st2dof %.2f m; area %.1f vs %.1f m^2\n', ...
 	max(envelopeKinematic.EndPoses(:,2)), max(envelopeSt2dof.EndPoses(:,2)), envelopeKinematic.SweptArea, envelopeSt2dof.SweptArea);
-% Same straight maneuver; mirror image; the tires change the reach by less than half
+% Same straight maneuver; mirror image; the tires cut the reach, to between
+% a third and all of the kinematic one (about 0.47 at 8 and 11 per rad, D209)
 assert(abs(envelopeSt2dof.EndPoses(11,2)) < 1E-12);
 assert(max(abs(envelopeSt2dof.EndPoses(:,2) + flipud(envelopeSt2dof.EndPoses(:,2)))) < 1E-9);
-assert(abs(max(envelopeSt2dof.EndPoses(:,2))/max(envelopeKinematic.EndPoses(:,2)) - 1) < 0.5);
+reachRatio = max(envelopeSt2dof.EndPoses(:,2))/max(envelopeKinematic.EndPoses(:,2));
+assert(reachRatio > 1/3 && reachRatio <= 1);
 
 %% TEST case: bad inputs stop with an error
 figNum = 20006;

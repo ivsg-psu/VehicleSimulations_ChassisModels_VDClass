@@ -121,6 +121,12 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   % * osmRouteDrive in the panel form: its text, and its run time
 %   %   re-timed (about 1 min of work, measured hidden, then about 70 s
 %   %   of panels at speed 1) (W110)
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * Tires: its text names the tire library's panels (the five models
+%   %   held to the anchors, their aligning moments, the load rule) and
+%   %   its run time is about 45 s (card #2)
 
 % TO-DO:
 %
@@ -325,9 +331,10 @@ examples(end+1).Name = 'tires';
 examples(end).Group = "programmers";
 examples(end).Title = 'Tires: the tire models side by side on the same slips and loads';
 examples(end).Description = ['The same slip angles into the linear tire (st2dof) and the brush tire (st5dof, ' ...
-	'dt7dof), dry and wet; braking while turning on the friction circle; and the slip angle where the linear ' ...
-	'tire stops being right. One figure fills in step by step.'];
-examples(end).RunTime = 'about 25 s';
+	'dt7dof), dry and wet; braking while turning on the friction circle; the slip angle where the linear ' ...
+	'tire stops being right; then the five models of the tire library held to the same anchors, their ' ...
+	'aligning moments, and the load rule.'];
+examples(end).RunTime = 'about 45 s';
 examples(end).Script = 'script_demo_VD_tires';
 
 examples(end+1).Name = 'brakeAndSwerve';
