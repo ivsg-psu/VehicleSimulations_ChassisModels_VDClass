@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q243 · S001 · W132 · D206 · T006 · B015 · L030 · R001**
+**ID ledger: next Q244 · S001 · W132 · D206 · T006 · B015 · L030 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -23,54 +23,52 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-17 22:10. Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Tonight: no merge request until Sean says the night is nearly done; work goes on `claude/2026-12-17-closeout`.*
+*As of: 2026-12-17 23:43. Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Tonight: no merge request until Sean says the night is nearly done (Sean, 9:06 PM).*
+
+**Agents working now (2026-12-17 23:43).** If the computer slows or memory runs short, pause from the bottom of this table up: each agent's MATLAB is a hidden `matlab -batch` (about 3 to 4.5 GB each); stopping a session in the app's sidebar stops its MATLAB too, and its committed work stays on its branch.
+
+| Agent (session) | Card | Doing now | Branch | Files it alone may change |
+|---|---|---|---|---|
+| main (this session, with Sean) | all | records; card #3's friction work next (unattended) | `claude/2026-12-17-closeout` | records, the friction estimator, the two friction models' tests |
+| `demo8-panels` | #1 | demo 8: map behind panels 1 to 3 (Sean's T006) | `claude/2026-12-17-demo8-panels-a9c7fe` | demo 8, `fcn_VD_plotDriveOnMap`, the menu list `fcn_VD_demoRunExample` |
+| `tire-anchors` | #2 | five tire models held to the anchors; then interface, folder, tire demo, tire parameters | `claude/2026-12-17-tire-anchors-9fd68f` | `Functions/TireModels/`, `script_demo_VD_tires`, `fcn_VD_getStudentVehicle`, the Prius `.mat` |
+
+At the night's end: one merge request holding all three branches (the two session branches merged into closeout first).
 
 ### #1 Menus, demos and plots read and run well
 - **Status:** Now
 - **Goal:** G1
-- **What:** the three items Sean ranked (D195, 10:23 PM): radians in the demos' narration (W126, done); the kingpin axis and pneumatic trail in the parameters (W078, done); demo 8 as panels (W110).
+- **What:** radians in the demos' narration (W126, done); the kingpin axis and pneumatic trail in the parameters (W078, done); demo 8 as panels (W110: Sean's look 11:27 PM passed but for panels 1 to 3's map).
 - **Why:** the demos are how students meet the library; the parameters unblock the tire work.
-- **Next by:** Claude
-- **Next:** demo 8 as panels, running in its own session (`demo8-panels`, its own branch); then card #1 closes.
-- **Sean's part:** a look at demo 8 when it is done.
+- **Next by:** Claude (`demo8-panels`)
+- **Next:** the map behind demo 8's panels 1 to 3; then card #1 closes.
+- **Sean's part:** a last glance at demo 8's first panels.
 - **Waits on:** the `demo8-panels` session
-- **As of:** 2026-12-17 22:29
+- **As of:** 2026-12-17 23:43
 - **ID:** W110; done 2026-12-17: W126, W078 (fields), W128
 
-### #8 Menus and demos: ideas for later (unattended)
-- **Status:** Someday
-- **Goal:** G1
-- **What:** demo 9's stepped parameter window (W127, layout agreed D185); the menu's reorganization (signal flow, a student path, one showcase per theme); demo 17's splash page (W125); same model with different drivers (W119); a look-ahead overlay helper (W120); demo notes W121 to W124.
-- **Why:** none is broken or blocking (D195: low).
-- **Next by:** Claude
-- **Next:** picked up when Sean is away, demo 9's window first.
-- **Sean's part:** looks at results.
-- **Waits on:** nothing
-- **As of:** 2026-12-17 22:29
-- **ID:** W127, W125, W119, W120, W121, W122, W123, W124
-
 ### #2 Tire modeling: one family, physically justified, compared on one plot
-- **Status:** Next
+- **Status:** Now
 - **Goal:** G3
-- **What:** five tire models held to one set of physics anchors (D197 to D203): linear, saturated linear, Dugoff, Magic simple, brush (LuGre stand-in); compared on one plot. Someday: Magic hard, LuGre forms.
-- **Why:** every model above st2dof rests on its tires; Sean's research needs a truth model.
-- **Next by:** Sean and Claude
-- **Next:** in the `tire-anchors` session: the five models fitted and checked against the anchors; then one interface, one folder, tire parameters in the vehicle file (Q024 A), and the tire demo (D204, D205). Then Sean looks.
-- **Sean's part:** heavy: the THINK round (30 to 60 min), then looks.
+- **What:** five tire models held to one set of physics anchors (D197 to D203): linear, saturated linear, Dugoff, Magic simple, brush (LuGre stand-in); one interface, one folder, tire parameters in the vehicle file, the tire demo (D204, D205). Someday: Magic hard, LuGre forms.
+- **Why:** every model above st2dof rests on its tires; the differences between models are modeling error, which is what is taught (D197).
+- **Next by:** Claude (`tire-anchors`)
+- **Next:** the anchor fits and checks, then the interface, folder, tire demo and parameters; then Sean looks at the comparison plot.
+- **Sean's part:** a look at the comparison plot and table (the decisions are made: D197 to D205).
 - **Waits on:** the `tire-anchors` session
-- **As of:** 2026-12-17 22:10
+- **As of:** 2026-12-17 23:43
 - **ID:** W092, W076, W086, W085, W089, W078, W079, W084, W077, W032, W023, W113
 
 ### #3 Friction and road surfaces
-- **Status:** Later
+- **Status:** Now
 - **Goal:** G2, G3
-- **What:** roads carry a friction layer the tires read; the two friction-estimation Simulink models run and are compared.
-- **Why:** friction is a property of the road, place by place, and the estimation models are untested.
-- **Next by:** Sean and Claude
-- **Next:** try Sean's S-function, `sfcn_estimateFrictionForce_Bicycle`, in the two dt7dof friction models (its ports may be per axle, the models per wheel; D189).
-- **Sean's part:** Light: answers about the friction layer (Q025) later.
-- **Waits on:** nothing for the next step
-- **As of:** 2026-12-17 22:10
+- **What:** the two dt7dof friction-estimation Simulink models run with the per-wheel estimator and are tested (D207); roads' friction layer gets its grid type (low).
+- **Why:** the estimation models were broken (a missing S-function) and their tests checked nothing.
+- **Next by:** Claude (main session, unattended)
+- **Next:** (unattended) the per-wheel friction estimator into the repo; the two dt7dof friction-estimation models tested (one already runs: front estimates within 2%, D207); then the grid friction type (low).
+- **Sean's part:** none until the results.
+- **Waits on:** nothing
+- **As of:** 2026-12-17 23:43
 - **ID:** W066 (part a), W030, W001 (its friction tests); W052 finished 2026-12-17
 
 ### #4 Subsystems: steering lag, ABS and actuators
@@ -120,6 +118,18 @@
 - **Waits on:** receipts from DebugTools, _Kit, PlotRoad, Templates, VDCore
 - **As of:** 2026-12-17 22:10
 - **ID:** W100, W102, W104, W097, W096, W060, W112, W034
+
+### #8 Menus and demos: ideas for later (unattended)
+- **Status:** Someday
+- **Goal:** G1
+- **What:** demo 9's stepped parameter window (W127, layout agreed D185); the menu's reorganization (signal flow, a student path, one showcase per theme); demo 17's splash page (W125); same model with different drivers (W119); a look-ahead overlay helper (W120); demo notes W121 to W124.
+- **Why:** none is broken or blocking (D195: low).
+- **Next by:** Claude
+- **Next:** picked up when Sean is away, demo 9's window first.
+- **Sean's part:** looks at results.
+- **Waits on:** nothing
+- **As of:** 2026-12-17 22:29
+- **ID:** W127, W125, W119, W120, W121, W122, W123, W124
 
 ## Waiting on the user
 *Only what is still undecided or untested.*
