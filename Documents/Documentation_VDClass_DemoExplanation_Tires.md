@@ -1,11 +1,11 @@
 # Demo: the tire models side by side, on the same slips and loads
 
-*`DemoScripts/script_demo_VD_tires.m` (menu: "Tires"); it shows `fcn_VD_st2dofTireForcesLinear` (the linear tire, st2dof) and `fcn_VD_st5dofTireForcesBrush` (the brush tire, st5dof and dt7dof). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The tire models are explained in `Documentation_VDClass_TireCurves.md` and `Documentation_VDClass_TireModels.md`; the newer three-panel comparison of every tire model is a separate demo, planned in `Documentation_VDClass_DemoExplanation_TireCurves.md` (W076, D117).*
+*`DemoScripts/script_demo_VD_tires.m` (menu: "Tires"); it shows `fcn_VD_st2dofTireForcesLinear` (the linear tire, st2dof) and `fcn_VD_st5dofTireForcesBrush` (the brush tire, st5dof and dt7dof), then the five tire models of the tire library, `fcn_VD_tireModel`, held to the same physics anchors (W076, D205 (d)). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The tire models are explained in `Documentation_VDClass_TireModels.md` and `Documentation_VDClass_TireAnchors.md` (the anchors, and which each model meets).*
 
 **Status:** DRAFT, 2026-12-17, Sean Brennan (drafted with Claude, W109). Rewritten for the panel form of the demo (Templates v1.6): the panels below are the figure's panels.
 
 ## Review now
-- **(Claude to user)** The legend of the left plot moved to its lower left, where no curve runs, and its entries are shorter; the function names are in the narration instead (W093). Nothing to decide.
+- **(Claude to user, 2026-12-17)** Three new panels (7, 8, 9 of 10) show the tire library: the five models held to the same anchors, their aligning moments, and the load rule; the summary (panel 10) now shows the five. To look at: whether the library panels read well after the per-axle story of panels 1 to 6 (they are per tire, per newton of load).
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:
@@ -23,13 +23,16 @@ The tire is the Prius front axle (both front tires as one, as st2dof treats it):
 
 | Panel | What it shows | What to notice |
 |---|---|---|
-| 1 of 7 | The goal; the empty axes | Where does the linear tire stop being right? |
-| 2 of 7 | The setup: the front axle's load and cornering stiffness | Every tire model gets the same slips and load. |
-| 3 of 7 | 1. The linear tire (dashed) | A straight line: at 20° it asks for 29 kN, 3.6 times the axle's load. No road can push that hard. |
-| 4 of 7, steps 1 and 2 | 2. The brush tire on a dry road (friction 1.0), then a wet one (0.5) | The same slope at small angles, then it levels off at friction × load: 8.2 kN from about 16° (dry), 4.1 kN from about 8° (wet). The wet curve leaves the line much sooner. |
-| 5 of 7 | 3. Braking at a fixed 4° slip angle (right) | As the wheel slip grows from 0 to 30 %, the braking force grows to 8.0 kN and the lateral force falls from 4.6 kN (dot) to 1.9 kN: only 41 % is kept. The total stays inside the friction circle (dotted, radius friction × load). |
-| 6 of 7 | 4. Where the linear tire is within 10 % of the dry brush tire (shaded) | Only below about 1.8° of slip angle. |
-| 7 of 7 | Summary | The linear tire is fine for gentle driving; near the limit, on a slippery road, or braking while turning, use st5dof or dt7dof. |
+| 1 of 10 | The goal; the empty axes | Where does the linear tire stop being right? |
+| 2 of 10 | The setup: the front axle's load and cornering stiffness | Every tire model gets the same slips and load. |
+| 3 of 10 | 1. The linear tire (dashed) | A straight line: at 20° it asks for 29 kN, 3.6 times the axle's load. No road can push that hard. |
+| 4 of 10, steps 1 and 2 | 2. The brush tire on a dry road (friction 1.0), then a wet one (0.5) | The same slope at small angles, then it levels off at friction × load: 8.2 kN from about 16° (dry), 4.1 kN from about 8° (wet). The wet curve leaves the line much sooner. |
+| 5 of 10 | 3. Braking at a fixed 4° slip angle (right) | As the wheel slip grows from 0 to 30 %, the braking force grows to 8.0 kN and the lateral force falls from 4.6 kN (dot) to 1.9 kN: only 41 % is kept. The total stays inside the friction circle (dotted, radius friction × load). |
+| 6 of 10 | 4. Where the linear tire is within 10 % of the dry brush tire (shaded) | Only below about 1.8° of slip angle. |
+| 7 of 10, steps 1 to 5 | 5. The tire library: one front tire (4.1 kN, friction 0.75), its lateral force per newton of load, one model per step (linear, saturated linear, Dugoff, Magic Formula, brush), with the anchors as black targets | All five start on the same slope and end near the same sliding line, yet bend over in very different places; only the Magic Formula passes through the peak target. |
+| 8 of 10 | 6. Their aligning moments (right), with the zero-crossing targets | The same trail at small slip; the Magic Formula comes back through zero on time, the brush tire late, and the three fixed-trail models never. |
+| 9 of 10 | 7. The load rule (right): the Magic Formula at 2.0, 4.1 and 6.0 kN, per newton of load | Up to the static load the slope per newton stays 10.2 per rad; at the rated load it falls to 8.16: a heavier tire grips less per newton. |
+| 10 of 10 | Summary, with the five models | The linear tire is fine for gentle driving; near the limit, use st5dof or dt7dof. Given the same anchors, the five models still differ: that is modeling error. |
 
 ## The idea
 Each tire model takes slips and a load and gives forces. The brush tire, as a student would type it, for one slip angle on both axles:
@@ -43,9 +46,17 @@ tireForces = fcn_VD_st5dofTireForcesBrush([slipAngle; slipAngle], [0; 0], axleLo
 ```
 
 ## The last panel
-![The Tires demo's last panel: lateral force on the Prius front axle against slip angle for the linear tire and the brush tire at friction 1.0 and 0.5, with the range where the linear tire is within 10 % shaded (left); braking at 4 degrees of slip angle on the friction circle (right).](../Images/DemoExplanation_Tires_lastPanel.png)
+![The Tires demo's last panel: the five library tire models (linear, saturated linear, Dugoff, Magic Formula, brush) for one Prius front tire, lateral force per newton of load against slip angle with the anchor targets (left), and their aligning moments with the zero-crossing targets (right).](../Images/DemoExplanation_Tires_lastPanel.png)
 
-**What to take away:** the linear tire is fine for gentle driving, and wrong near the limit, on a slippery road, or when braking and turning at once.
+**What to take away:** the linear tire is fine for gentle driving, and wrong near the limit, on a slippery road, or when braking and turning at once; and tire models given the same physics still differ in where they bend over, peak and slide.
+
+The library tire, as a student would type it (one front tire, the Prius's tire parameters):
+```matlab
+vehicleParameters = fcn_VD_getStudentVehicle(fullfile(pwd,'Data','vehicleParameters_2013ToyotaPriusFour.mat'), -1);
+tireSlips = [4*pi/180 0];   % [slip angle (rad), slip ratio]
+tireForces = fcn_VD_tireModel('magicFormula', tireSlips, 4086, 0.75, vehicleParameters.TireFront);
+% tireForces is [Fx Fy Mz]: N, N, N-m
+```
 
 ## Design questions and choices
 1. **Why ISO signs (a positive slip angle gives a negative force)?** Every VDClass model uses ISO body axes (README C1, C2; D105); the curves slope down for that reason.
@@ -54,16 +65,18 @@ tireForces = fcn_VD_st5dofTireForcesBrush([slipAngle; slipAngle], [0; 0], axleLo
 4. **Why 4° for the braking panel?** Large enough to make a clear lateral force, small enough that the tire is not already sliding.
 5. **Why are dry and wet two steps of one panel?** So the reader can step between them and see the wet curve bend away sooner.
 
+6. **Why do panels 7 to 10 show one tire, per newton of load, at friction 0.75?** They show the tire library as the anchors define it (one tire, D198's sliding friction), so the curves line up with the anchor targets; the earlier panels keep their per-axle, friction 1.0 story.
+
 **Left out on purpose:**
-- **The aligning moment and the Magic Formula:** in the newer three-panel comparison demo (W076).
-- **Load transfer:** the load is the static axle load; load-sensitive tires are W092's subject.
+- **Braking on the library models:** the friction circle stays the brush tire's (panel 5); the library's combined slip is tested in `script_test_fcn_VD_tireModel`.
+- **Load transfer:** the load is a static load; panel 9 shows only the load rule.
 
 ## Try this
 - Set `frictionCoefficients = [1.0 0.3];` (ice-like): the second curve levels off near 2.5 kN, from a few degrees.
 - Set `combinedSlipAngleDegrees = 8;`: braking now takes the lateral force down from a larger start.
 
 ## Where it is tested
-The tires: `script_test_fcn_VD_st2dofTireForcesLinear`, `script_test_fcn_VD_st5dofTireForcesBrush`. The demo itself: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m` (plays every panel, steps back through every step, checks the plot box stays put).
+The tires: `script_test_fcn_VD_st2dofTireForcesLinear`, `script_test_fcn_VD_st5dofTireForcesBrush`, `script_test_fcn_VD_tireModel`. The demo itself: Claude's hidden panel check, `scratch\claudeRun_TA_panelCheck.m` (plays every panel, steps back through every step, checks the plot box stays put; PASS 2026-12-17, 10 panels, 15 steps).
 
 ## Plan
 1. ~~The demo.~~ Done.
@@ -81,6 +94,7 @@ The tires: `script_test_fcn_VD_st2dofTireForcesLinear`, `script_test_fcn_VD_st5d
 ## Change log
 - 2026-12-11, Claude: first write (W082, D114), from the demo's own story lines and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; panel table, how to run it, the idea, try this; the brush tire's dry and wet curves are two steps of one panel; the left legend moved off the curves (W093); the picture is the new last panel, `..._lastPanel.png` (L024).
+- 2026-12-17, Claude (W076, D205 (d)): panels 7 to 9, the tire library held to the anchors, its moments, the load rule; the summary shows the five models; the last-panel picture redrawn.
 
 ## Sources
 - `DemoScripts/script_demo_VD_tires.m` and its panels (hidden run, 2026-12-17).

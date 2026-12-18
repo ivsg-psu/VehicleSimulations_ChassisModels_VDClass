@@ -163,14 +163,14 @@ With the same slope and the same friction (brush &mu; = 0.75; LuGre &mu;<sub>c</
 | `Functions/TireModels/fcn_VD_tireDugoff.m` (options added) | `FrictionSliding`, `SlidingSlip`, `PneumaticTrail`, third output; default off (D201 (c), D203) | its test: PASS, new case 20006; old cases unchanged |
 | `Functions/TireModels/fcn_VD_tireSaturatedLinear.m` | unchanged (D203: no falling trail) | its test: PASS |
 | `Functions/TireModels/script_compare_tireModelsToAnchors.m` (new) | the tables of section 3 and the four images it makes | ran hidden, 12 s; images saved only when their pixels change |
-| `Functions/TireModels/fcn_VD_tireRelaxation.m` and its test (new, commit `1f8a3ad`) | a relaxation-length lag, built before D203 moved it to the subsystems work; not used by anything | its test PASSed; keep or remove: Sean's call (asked of the main session) |
+| `Functions/TireModels/fcn_VD_tireRelaxation.m` and its test (new, commit `1f8a3ad`) | a relaxation-length lag, built before D203 moved it to the subsystems work; not used by anything | its test PASSes; kept as the subsystems work's starting point (Sean, Q243 A, 11:24 PM) |
 
 The five tests ran hidden in one `matlab -batch` (2026-12-17, about 11:25 PM). Not changed: the vehicle models, the menu demos, the Magic Formula functions, `fcn_VD_plotTireCurves`. Workaround in the comparison script: in the template plot's tiled layout, the degree axes that `fcn_VD_plotTireCurves` adds cannot be placed (MATLAB warns "Unable to set 'Position' ... TiledChartLayout") and the moment panel's lands on the lateral panel; the script removes them and puts the titles back. The fix belongs in `fcn_VD_plotTireCurves` / `fcn_VD_plotAddDegreeAxis` (card #44).
 
 ## Plan
 1. Sean answers the open questions below (6.1 matters most: it changes every smooth model's shape).
 2. Later: the relaxation length in the subsystems work (D203); Magic Formula hard and LuGre, Someday (D203); TMeasy, Fiala (W131).
-3. Card #11 (the tire demo) can use `fcn_VD_tireFromAnchors` and the target drawing of `script_compare_tireModelsToAnchors.m`.
+3. Done (D204, D205): the five models on one interface, `fcn_VD_tireModel` (with `fcn_VD_tireLinear`, `fcn_VD_tireBrush`, the load rule `fcn_VD_tireLoadSensitivity`); the tire parameters in the vehicle file (`TireFront`, `TireRear`, from `fcn_VD_tireDefaultParameters`); the tire demo's library panels (`Documentation_VDClass_DemoExplanation_Tires.md`).
 
 ## Tests for the user
 - T (number to be given by the main session): look at the three template plots in section 4. Do the curves' differences read as modeling differences (same start, same end, different bend)? Is the moment panel's scale useful?
@@ -183,7 +183,6 @@ Q numbers to be given by the main session (this file was written in a side sessi
 - An anchor for the aligning moment's peak (6.5)?
 - Which of the CG position and the axle masses is right (6.6)?
 - Keep Cx/Fz = 22.9, or a passenger-tire value (6.7)?
-- Keep or remove `fcn_VD_tireRelaxation` on this branch (section 7)?
 
 ## Change log
 - 2026-12-17 11:03 PM: first version (card #2, D197, D198), written unattended in a side session.
