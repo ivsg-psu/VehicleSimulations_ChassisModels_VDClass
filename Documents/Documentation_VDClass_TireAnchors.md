@@ -180,11 +180,25 @@ With the same slope and the same friction (the brush tire with &mu; = 0.75; LuGr
 | `Functions/TireModels/fcn_VD_tireDugoff.m` (options added) | `FrictionSliding`, `SlidingSlip`, `PneumaticTrail`, `TrailZeroCrossing`, third output; default off (D201 (b), (c)) | its test: PASS, new case 20006; old cases unchanged |
 | `Functions/TireModels/script_compare_tireModelsToAnchors.m` (new) | the tables of section 3 and the five images | ran hidden, 15 s; images saved only when their pixels change |
 
-All five tests ran hidden in one `matlab -batch` (2026-12-17, about 11:15 PM). Not changed: the vehicle models, the menu demos, the Magic Formula functions, `fcn_VD_plotTireCurves`. Workaround in the comparison script: in the template plot's tiled layout, the degree axes that `fcn_VD_plotTireCurves` adds cannot be placed (MATLAB warns "Unable to set 'Position' ... TiledChartLayout") and the moment panel's lands on the lateral panel; the script removes them and puts the titles back. The fix belongs in `fcn_VD_plotTireCurves` / `fcn_VD_plotAddDegreeAxis` (card #44).
+| `Functions/TireModels/fcn_VD_tireRelaxation.m` (new) | the relaxation-length layer (section 8) | `script_test_fcn_VD_tireRelaxation.m`: PASS (hidden, about 11:20 PM) |
+
+The first five tests ran hidden in one `matlab -batch` (2026-12-17, about 11:15 PM). Not changed: the vehicle models, the menu demos, the Magic Formula functions, `fcn_VD_plotTireCurves`. Workaround in the comparison script: in the template plot's tiled layout, the degree axes that `fcn_VD_plotTireCurves` adds cannot be placed (MATLAB warns "Unable to set 'Position' ... TiledChartLayout") and the moment panel's lands on the lateral panel; the script removes them and puts the titles back. The fix belongs in `fcn_VD_plotTireCurves` / `fcn_VD_plotAddDegreeAxis` (card #44).
+
+## 8. The relaxation length, as a layer on any model (D202)
+
+`Functions/TireModels/fcn_VD_tireRelaxation.m`: a real tire does not build its force the instant the slip changes; the patch has to roll about one relaxation length &sigma; first. The function passes any tire model's steady force F<sub>ss</sub> (one column per channel: Fy, Mz, Fx, several tires) through
+
+&nbsp;&nbsp;&nbsp;&nbsp;dF/dt = (|V|/&sigma;) (F<sub>ss</sub> - F),
+
+so the lag is over **distance**: after one relaxation length of rolling, 63% of the way (1 - 1/e), at any speed; a wheel that does not roll keeps its force. &sigma; and V may change at every time step (&sigma; grows with C&alpha;, so with load). The step is exact when F<sub>ss</sub> changes linearly within a step, and stable at any step size.
+
+Checked (its test): the 63% point after 0.5 m at 20 m/s; exact against exp(-s/&sigma;) at time steps 0.1 ms to 0.1 s; a ramp trails by &sigma;/V seconds; zero speed freezes the force; varying &sigma; and V within 2% of a 1-&mu;s Euler solution; on the simple Magic Formula's Fy and Mz together.
+
+Not done, on purpose: it is not wired into the vehicle models (a subsystem switch, later, D202), and no relaxation length is chosen yet. A value from the anchors needs a carcass lateral stiffness k<sub>y</sub> (&sigma; = C&alpha;/k<sub>y</sub>); passenger-car values are commonly quoted in the 0.3 to 0.7 m range (Pacejka, chapter 5; not checked against a Prius tire).
 
 ## Plan
 1. Sean answers the open questions below (6.1 matters most: it changes every smooth model's shape).
-2. Later (W131, low priority, unattended): TMeasy, Fiala, a relaxation-length layer; MF 5.2's moment; a LuGre model with its dynamics.
+2. Later (W131, low priority, unattended): TMeasy, Fiala; MF 5.2's moment; a LuGre model with its dynamics (D202: not tonight; MF hard: Someday); the relaxation layer as a switch in the vehicle models.
 3. Card #11 (the tire demo) can use `fcn_VD_tireFromAnchors` and the target drawing of `script_compare_tireModelsToAnchors.m`.
 
 ## Tests for the user
@@ -198,7 +212,9 @@ Q numbers to be given by the main session (this file was written in a side sessi
 - An anchor for the aligning moment's peak (6.5)?
 - Which of the CG position and the axle masses is right (6.6)?
 - Keep Cx/Fz = 22.9, or a passenger-tire value (6.7)?
+- Which relaxation length (or carcass stiffness) for the Prius tire (section 8)?
 
 ## Change log
 - 2026-12-17 11:03 PM: first version (card #2, D197, D198), written unattended in a side session.
 - 2026-12-17 11:16 PM: Sean's model list (D199) and grid (D201): saturated linear clips at the peak; Dugoff and saturated linear get a falling trail, Dugoff a falling friction (options, default off); MF hard = the published sets with &lambda;<sub>&mu;</sub>; the steering trail checked; the brush = LuGre claim checked (section 5); the slopes measured as differences (a shifted curve is not zero at zero). Nothing in it reviewed yet.
+- 2026-12-17 11:21 PM: section 8, the relaxation-length layer (D202), standalone, not wired into the vehicle models.
