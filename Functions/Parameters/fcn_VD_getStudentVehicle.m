@@ -64,6 +64,12 @@ function vehicleParameters = fcn_VD_getStudentVehicle(varargin)
 % - In fcn_VD_getStudentVehicle
 %   % * BUG fix (B004): the front overhang is measured from the front
 %   %   axle, not the rear axle, in DistancesFrontOverhang_Text
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_getStudentVehicle
+%   % * New fields, needed by the tire work (W078): the front and rear
+%   %   pneumatic trails, and the front kingpin axis (inclination, caster,
+%   %   scrub radius, mechanical trail); angles in rad (D187)
 
 % TO-DO:
 % 
@@ -583,6 +589,50 @@ vehicleParameters.TireRearCorneringCoefficient_Text = 'the rear tire cornering c
 vehicleParameters.TireRearCorneringCoefficient_PrintFormat = '%.3f';
 vehicleParameters.TireRearCorneringCoefficient_AllowableRange = [0.01 90];
 vehicleParameters.TireRearCorneringCoefficient_Units = '1/rad';
+
+% Pneumatic trail (W078, Sean 2026-12-17 10:23 PM: needed before the tire
+% work). How far behind the contact patch's center the lateral force acts
+% at small slip; aligning moment = -lateral force x trail
+vehicleParameters.TireFrontPneumaticTrail = [];
+vehicleParameters.TireFrontPneumaticTrail_Text = 'the front tire pneumatic trail at small slip, in m (typical 0.025 to 0.035 m; about the contact-patch length / 6 in the brush model)';
+vehicleParameters.TireFrontPneumaticTrail_PrintFormat = '%.4f';
+vehicleParameters.TireFrontPneumaticTrail_AllowableRange = [0 0.2];
+vehicleParameters.TireFrontPneumaticTrail_Units = 'm';
+
+vehicleParameters.TireRearPneumaticTrail = [];
+vehicleParameters.TireRearPneumaticTrail_Text = 'the rear tire pneumatic trail at small slip, in m (typical 0.025 to 0.035 m; about the contact-patch length / 6 in the brush model)';
+vehicleParameters.TireRearPneumaticTrail_PrintFormat = '%.4f';
+vehicleParameters.TireRearPneumaticTrail_AllowableRange = [0 0.2];
+vehicleParameters.TireRearPneumaticTrail_Units = 'm';
+
+% Kingpin (steering) axis of the front wheels (W078): the line the wheel
+% steers about. Seen from the front it leans inward (inclination); seen
+% from the side it leans back (caster). Where it meets the ground sets the
+% scrub radius (sideways, from the patch's center) and the mechanical
+% trail (ahead of the patch's center)
+vehicleParameters.SteeringAxisInclination = [];
+vehicleParameters.SteeringAxisInclination_Text = 'the kingpin (steering) axis inclination seen from the front, top leaning inward, in rad (typical 0.17 to 0.26 rad, 10 to 15 deg)';
+vehicleParameters.SteeringAxisInclination_PrintFormat = '%.4f';
+vehicleParameters.SteeringAxisInclination_AllowableRange = [0 0.5];
+vehicleParameters.SteeringAxisInclination_Units = 'rad';
+
+vehicleParameters.SteeringCasterAngle = [];
+vehicleParameters.SteeringCasterAngle_Text = 'the caster angle, the kingpin axis seen from the side, top leaning rearward, in rad (typical 0.03 to 0.12 rad, 2 to 7 deg)';
+vehicleParameters.SteeringCasterAngle_PrintFormat = '%.4f';
+vehicleParameters.SteeringCasterAngle_AllowableRange = [-0.2 0.3];
+vehicleParameters.SteeringCasterAngle_Units = 'rad';
+
+vehicleParameters.SteeringScrubRadius = [];
+vehicleParameters.SteeringScrubRadius_Text = 'the scrub radius, how far the kingpin axis meets the ground inboard (+) or outboard (-) of the contact patch''s center, in m (typical -0.02 to 0.05 m)';
+vehicleParameters.SteeringScrubRadius_PrintFormat = '%.4f';
+vehicleParameters.SteeringScrubRadius_AllowableRange = [-0.1 0.1];
+vehicleParameters.SteeringScrubRadius_Units = 'm';
+
+vehicleParameters.SteeringMechanicalTrail = [];
+vehicleParameters.SteeringMechanicalTrail_Text = 'the mechanical (caster) trail, how far the kingpin axis meets the ground ahead of the contact patch''s center, in m (about the loaded radius x tan(caster); typical 0.01 to 0.04 m)';
+vehicleParameters.SteeringMechanicalTrail_PrintFormat = '%.4f';
+vehicleParameters.SteeringMechanicalTrail_AllowableRange = [-0.05 0.1];
+vehicleParameters.SteeringMechanicalTrail_Units = 'm';
 
 % Turn Radius
 vehicleParameters.MinimumTurnRadius = [];

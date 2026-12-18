@@ -1013,3 +1013,19 @@ Affects: W015, the work queue's card list (all cards).
 ## D192 · 2026-12-17 10:10 PM ET · Sean Brennan  (theme cards; ← Q230 A)
 Q230 A: the 40 cards become 7 theme cards, as Claude listed them: #1 menus, demos and plots; #2 tire modeling; #3 friction and road surfaces; #4 subsystems (steering lag, ABS, actuators); #5 models and solvers (MATLAB = Simulink, signs, wheel order); #6 code layout and organization; #7 other repos (the mailbox). Each card's What is 1 to 3 lines and its Next one line; the 40 detailed cards moved, unchanged, below "Item notes" as "The W-item listings" (headers "#### old #N"). Every W-ID of the 40 is named on one theme card (checked by Claude against the old list).
 Affects: the work queue's card list (all cards).
+
+## D193 · 2026-12-17 10:13 PM ET · Sean Brennan  (Claude orders the details; Sean works on whole themes; tires now)
+Sean: "Let's stop organizing details. This is not Sean's problem - Sean has to trust Claude to handle this. We need to sort entire groups. Sean needs to work on "Tires" now, not if parking code goes out before merge duplicates. The thinking here is too detail oriented, and it's killing our time that we should be working on actually big ideas." So: the order of work inside a theme card is Claude's call (card #6's included); questions to Sean are about whole themes; next, Sean works on card #2, tires. Q231 and Q232 withdrawn.
+Affects: all cards; W092.
+
+## D194 · 2026-12-17 10:15 PM ET · Sean Brennan  (the theme cards sorted, on Claude's sort board)
+Sean's order: 1 menus, demos and plots: Now, both; 2 tire modeling: Next, both; 3 friction and road surfaces: Later, both; 4 subsystems: Someday, Claude; 5 models and solvers: Later, Claude; 6 code layout: Later, Claude; 7 other repos (mailbox): Someday, both. Applied to the cards' Status and Next by.
+Affects: all theme cards.
+
+## D195 · 2026-12-17 10:20 PM ET · Sean Brennan  (how work is ranked, inside every card)
+Sean: "In the big picture, let's organize our work based off of the following concepts. One, is it broken code that others may be using or seeing? If yes, then that is highest priority. Two, is it code that is needed to where it is blocking activity, either in this repo or others? If yes, then that is high priority. Three, is it a logical extension of work that was just done? If yes, then that is ordinary priority. For, is it something that doesn't yet exist and is not yet essential? If yes, then it is low priority." Q235 (what the menu leads with) is set aside by this: the menu's reorganization is a new idea, not yet essential (low).
+Affects: all cards.
+
+## D196 · 2026-12-17 10:29 PM ET · Sean Brennan  (card #1's three items; the rest later)
+Sean, 10:23 PM: 1.1 the radians in narration "right now"; the parameter entry is "missing details about the kingpin axis and the pneumatic trail. So all we have to do right now is add those details immediately"; the map drive "has to go into our menu right now"; "Everything else is not essential and low priority. And after we finish these 3 things, we may pull everything else off and put it onto a new card so we can quickly move on to the card 2." 10:24 PM: demo 9's panel form "is both low priority and an unattended item ... It should just be tagged as something that can be picked up when Sean is not here." Q236 A: demo 8 as panels runs in its own session, "as long as separate session does not interfere with our interaction" (its own worktree and branch, `demo8-panels`). 10:29 PM: "The kingpin axis of a 2013 Toyota Prius ... is approximately 12.17 degrees according to this reference" (jltechno.com alignment specs, Toyota (EUR) Prius 17 inch; the page could not be fetched by Claude: self-signed certificate). So: SteeringAxisInclination = 12.17 deg = 0.2124 rad (P); the other card #1 items are card #8 (Someday, unattended).
+Affects: W126, W078, W110, W127, and card #8.

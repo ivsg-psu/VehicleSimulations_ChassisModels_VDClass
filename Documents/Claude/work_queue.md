@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q231 · S001 · W131 · D193 · T006 · B015 · L030 · R001**
+**ID ledger: next Q237 · S001 · W131 · D197 · T006 · B015 · L030 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -28,21 +28,33 @@
 ### #1 Menus, demos and plots read and run well
 - **Status:** Now
 - **Goal:** G1
-- **What:** the menu's demos play cleanly as panels; plots in radians with degrees beside; demo 9's parameter window; the map drive as panels.
-- **Why:** the demos are how students meet the library.
+- **What:** the three items Sean ranked (D195, 10:23 PM): radians in the demos' narration (W126, done); the kingpin axis and pneumatic trail in the parameters (W078, done); demo 8 as panels (W110).
+- **Why:** the demos are how students meet the library; the parameters unblock the tire work.
 - **Next by:** Claude
-- **Next:** build demo 9's stepped parameter window (W127, layout agreed D185), in a session of its own.
-- **Sean's part:** looks at the results.
+- **Next:** demo 8 as panels, running in its own session (`demo8-panels`, its own branch); then card #1 closes.
+- **Sean's part:** a look at demo 8 when it is done.
+- **Waits on:** the `demo8-panels` session
+- **As of:** 2026-12-17 22:29
+- **ID:** W110; done 2026-12-17: W126, W078 (fields), W128
+
+### #8 Menus and demos: ideas for later (unattended)
+- **Status:** Someday
+- **Goal:** G1
+- **What:** demo 9's stepped parameter window (W127, layout agreed D185); the menu's reorganization (signal flow, a student path, one showcase per theme); demo 17's splash page (W125); same model with different drivers (W119); a look-ahead overlay helper (W120); demo notes W121 to W124.
+- **Why:** none is broken or blocking (D195: low).
+- **Next by:** Claude
+- **Next:** picked up when Sean is away, demo 9's window first.
+- **Sean's part:** looks at results.
 - **Waits on:** nothing
-- **As of:** 2026-12-17 22:10
-- **ID:** W127, W110, W126, W125 (Someday notes); W128 finished 2026-12-17
+- **As of:** 2026-12-17 22:29
+- **ID:** W127, W125, W119, W120, W121, W122, W123, W124
 
 ### #2 Tire modeling: one family, physically justified, compared on one plot
-- **Status:** Now
+- **Status:** Next
 - **Goal:** G3
 - **What:** the tire models (brush, Magic Formula, Dugoff, LuGre, linear) share one interface and one folder, are checked against published data, and are compared in one menu demo; a nonlinear st2dof rung follows.
 - **Why:** every model above st2dof rests on its tires; Sean's research needs a truth model.
-- **Next by:** Sean
+- **Next by:** Sean and Claude
 - **Next:** the THINK round on the load-sensitive tire (W092), which gates the rest.
 - **Sean's part:** heavy: the THINK round (30 to 60 min), then looks.
 - **Waits on:** Sean's THINK round (his next several weeks, D139)
@@ -50,11 +62,11 @@
 - **ID:** W092, W076, W086, W085, W089, W078, W079, W084, W077, W032, W023, W113
 
 ### #3 Friction and road surfaces
-- **Status:** Now
+- **Status:** Later
 - **Goal:** G2, G3
 - **What:** roads carry a friction layer the tires read; the two friction-estimation Simulink models run and are compared.
 - **Why:** friction is a property of the road, place by place, and the estimation models are untested.
-- **Next by:** Claude
+- **Next by:** Sean and Claude
 - **Next:** try Sean's S-function, `sfcn_estimateFrictionForce_Bicycle`, in the two dt7dof friction models (its ports may be per axle, the models per wheel; D189).
 - **Sean's part:** Light: answers about the friction layer (Q025) later.
 - **Waits on:** nothing for the next step
@@ -62,7 +74,7 @@
 - **ID:** W066 (part a), W030, W001 (its friction tests); W052 finished 2026-12-17
 
 ### #4 Subsystems: steering lag, ABS and actuators
-- **Status:** Now
+- **Status:** Someday
 - **Goal:** G2
 - **What:** the steering actuator plugs into the closed-loop solvers as an option; an ABS controller, then the wet-road ABS demo.
 - **Why:** real steering lags and real brakes modulate; controllers tuned without them hide that.
@@ -74,7 +86,7 @@
 - **ID:** W010, W114, the ABS controller (not yet a W-item)
 
 ### #5 Models and solvers: MATLAB = Simulink, signs, wheel order
-- **Status:** Now
+- **Status:** Later
 - **Goal:** G2
 - **What:** Simulink models feel the road grade; the solvers can sample inputs per Runge-Kutta stage; the code's path errors follow C2's new signs; dt7dof's wheels follow the C5 order.
 - **Why:** one set of conventions, and MATLAB and Simulink giving the same answers.
@@ -86,23 +98,23 @@
 - **ID:** W130, W115, W129, W018
 
 ### #6 Code layout and organization
-- **Status:** Now
+- **Status:** Later
 - **Goal:** G4
 - **What:** the layout rule (accepted, D191) applied: component families in subfolders with one interface, single- and double-track duplicates merged, the old-code survey applied, the parking code moved out.
 - **Why:** a core utility other repos install must be easy to find one's way in.
-- **Next by:** Sean
-- **Next:** Sean picks which of these comes first.
-- **Sean's part:** Light: one choice, then reviews.
-- **Waits on:** Sean's choice
+- **Next by:** Claude
+- **Next:** Claude orders the work inside this theme (D193).
+- **Sean's part:** reviews of results.
+- **Waits on:** its turn (Later, D194)
 - **As of:** 2026-12-17 22:10
 - **ID:** W016, W017, W012, W039, W004 (RepoCensus, Blocked); W015 finished 2026-12-17
 
 ### #7 Other repos: requests waiting in the mailbox
-- **Status:** Waiting
+- **Status:** Someday
 - **Goal:** G5
 - **What:** fixes and moves that belong in other repos, sent as requests: DebugTools (path clean-up message, release check), the Kit (release notes step), PlotRoad (map drawing), the OSM route tools' own repo, Templates (held request; navigator limits), VDCore (C2).
 - **Why:** each fix belongs where every repo gets it.
-- **Next by:** other repos
+- **Next by:** Sean and Claude
 - **Next:** wait for receipts; take bootstrap v1.4 into the main demo (W100) when Claude is next in the demo.
 - **Sean's part:** the held Templates request (W060) waits on Sean's word; the OSM repo needs Sean to make it.
 - **Waits on:** receipts from DebugTools, _Kit, PlotRoad, Templates, VDCore
