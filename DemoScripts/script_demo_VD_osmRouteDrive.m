@@ -71,8 +71,10 @@
 %   % MATLAB past 12 GB, L025), with marks at the top speed and the most
 %   % steering; then a summary. Its figure is the navigator's, never the
 %   % demo menu's (MF12); the front wheels are still drawn at 4x (MF13).
-%   % The results are told in the panels, not printed. The route and the
-%   % speed plan are drawn in meters, from the same results.
+%   % The results are told in the panels, not printed. The route panels
+%   % (1 to 3) are drawn on a street map (Sean, T006, 11:27 PM: "the maps
+%   % are missing"; they were drawn in meters at first); the speed plan
+%   % panels are speed against distance.
 
 % TO-DO:
 %
@@ -189,6 +191,8 @@ if ~isempty(gifFolder)
 end
 
 % What the drawing functions need, in one structure
+referenceLatLon = fcn_GPS_enu2lla([referencePath zeros(size(referencePath,1),1)], [referenceLLA(1:2) 0]);
+sceneData.ReferenceLatLon = referenceLatLon(:,1:2);   % the reference path's points on the map
 sceneData.ReferencePath = referencePath;
 sceneData.SpeedLimits = speedLimits;
 sceneData.StartXY = speedPlan.Path(1,:);
@@ -223,7 +227,7 @@ panels = [ ...
 	1, secondsPerStep, drawStage(1), []); ...
 	fcn_INTERNAL_makePanel({sprintf(['1-3. The shortest route a car may drive (one-way streets and roads closed to cars respected): ' ...
 	'%.0f m, %s. A building''s middle is not on a road, so each end moves to the nearest road point: %.0f m from the start, ' ...
-	'%.0f m from the end. In meters, east and north, it is the reference path.'], ...
+	'%.0f m from the end. Turned into meters, east and north, it is the reference path the car will follow.'], ...
 	route.Length, route.RoadSummary, route.StartGap, route.EndGap)}, ...
 	1, secondsPerStep, drawStage(1), []); ...
 	fcn_INTERNAL_makePanel({fcn_INTERNAL_limitsLine(speedLimits*mphPerMps)}, ...
@@ -324,6 +328,7 @@ function stepLines = fcn_INTERNAL_drawDrive(demoAxes, sceneData, colorScheme, st
 % car; the still panels delete them (fcn_INTERNAL_drawScene).
 stepLines = {};
 demoFigure = ancestor(demoAxes, 'figure');
+delete(findall(demoFigure, 'Tag', 'script_demo_VD_osmRouteDrive_routeMap'));   % the still panels' street map, if shown before
 figurePixels = getpixelposition(demoFigure);
 bottomShare = (170 + 2 + 6)/figurePixels(4);   % just above the navigator's control strip and its line
 region = [0.01 bottomShare 0.98 0.78 - bottomShare];   % up to the narration at the top
@@ -336,42 +341,52 @@ end % Ends fcn_INTERNAL_drawDrive
 %% fcn_INTERNAL_drawScene
 function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, ~)
 % Draws one still step into cleared axes: 1 the route between the two
-% places; 2 the route colored by its speed limits; 3 the speed plan
-% against distance, with the cornering and posted limits; 4 the same, with
-% the speed dt7dof drove. The drive's maps, if a drive step left them,
-% are deleted first.
+% places, on a street map; 2 the route colored by its speed limits, on
+% the map; 3 the speed plan against distance, with the cornering and
+% posted limits; 4 the same, with the speed dt7dof drove. The drive's maps
+% and the street map, if an earlier step left them, are deleted first
+% (they are geographic axes, which the navigator does not delete).
 stepLines = {};
-delete(findall(ancestor(demoAxes, 'figure'), 'Tag', 'fcn_VD_plotDriveOnMap_view'));
+demoFigure = ancestor(demoAxes, 'figure');
+delete(findall(demoFigure, 'Tag', 'fcn_VD_plotDriveOnMap_view'));
+delete(findall(demoFigure, 'Tag', 'script_demo_VD_osmRouteDrive_routeMap'));
 grid(demoAxes, 'on');
 axis(demoAxes, 'normal');
 xlim(demoAxes, 'auto'); ylim(demoAxes, 'auto');
 switch stage
 	case {1, 2}
-		% The route in meters (east, north), with the two places
-		pathXY = sceneData.ReferencePath;
+		% The route on a street map, in the navigator's plot box (Sean,
+		% T006, 2026-12-17: "the maps are missing"). The navigator's own
+		% axes are hidden; they keep only empty lines named like the map's,
+		% so the navigator places their legend under the plot as usual.
+		set(demoAxes, 'Units', 'normalized');
+		mapAxes = geoaxes(demoFigure, 'Position', get(demoAxes, 'InnerPosition'), 'Tag', 'script_demo_VD_osmRouteDrive_routeMap');
+		geobasemap(mapAxes, 'streets-light');
+		hold(mapAxes, 'on');
+		set(demoAxes, 'Visible', 'off');
+		routeLatLon = sceneData.ReferenceLatLon;
 		if stage == 1
-			plot(demoAxes, pathXY(:,1), pathXY(:,2), '-', 'Color', [0.3 0.3 0.3], 'LineWidth', 2, 'DisplayName', 'the route');
+			fcn_INTERNAL_mapLine(mapAxes, demoAxes, routeLatLon, {'-', 'Color', [0.3 0.3 0.3], 'LineWidth', 3}, 'the route');
 		else
 			% Each piece colored by its posted limit, one legend entry per limit
 			limitsMph = round(sceneData.SpeedLimits*sceneData.MphPerMps);
 			uniqueLimits = unique(limitsMph(~isnan(limitsMph)));
 			limitColors = lines(max(numel(uniqueLimits),1));
 			for ith_limit = 1:numel(uniqueLimits)
-				isThisLimit = limitsMph == uniqueLimits(ith_limit);
-				pieceX = pathXY(:,1); pieceY = pathXY(:,2);
-				pieceX(~isThisLimit) = NaN; pieceY(~isThisLimit) = NaN;
-				plot(demoAxes, pieceX, pieceY, '-', 'Color', limitColors(ith_limit,:), 'LineWidth', 3, ...
-					'DisplayName', sprintf('posted limit %.0f mph', uniqueLimits(ith_limit)));
+				pieceLatLon = routeLatLon;
+				pieceLatLon(limitsMph ~= uniqueLimits(ith_limit),:) = NaN;
+				fcn_INTERNAL_mapLine(mapAxes, demoAxes, pieceLatLon, {'-', 'Color', limitColors(ith_limit,:), 'LineWidth', 4}, ...
+					sprintf('posted limit %.0f mph', uniqueLimits(ith_limit)));
 			end
 		end
-		plot(demoAxes, sceneData.StartXY(1), sceneData.StartXY(2), 'go', 'MarkerFaceColor', 'g', 'MarkerSize', 9, ...
-			'DisplayName', sprintf('start: %s', sceneData.StartName));
-		plot(demoAxes, sceneData.EndXY(1), sceneData.EndXY(2), 'rs', 'MarkerFaceColor', 'r', 'MarkerSize', 9, ...
-			'DisplayName', sprintf('end: %s', sceneData.EndName));
-		axis(demoAxes, 'equal');
-		xlabel(demoAxes, 'East (m)'); ylabel(demoAxes, 'North (m)');
-		text(demoAxes, 0.99, 0.02, sceneData.Credit, 'Units', 'normalized', 'HorizontalAlignment', 'right', ...
-			'VerticalAlignment', 'bottom', 'FontSize', 7, 'Color', [0.35 0.35 0.35]);
+		fcn_INTERNAL_mapLine(mapAxes, demoAxes, routeLatLon(1,:), {'o', 'Color', [0 0.5 0], 'MarkerFaceColor', 'g', 'MarkerSize', 9}, ...
+			sprintf('start: %s', sceneData.StartName));
+		fcn_INTERNAL_mapLine(mapAxes, demoAxes, routeLatLon(end,:), {'s', 'Color', [0.6 0 0], 'MarkerFaceColor', 'r', 'MarkerSize', 9}, ...
+			sprintf('end: %s', sceneData.EndName));
+		pad = 0.0008;   % degrees around the route
+		geolimits(mapAxes, [min(routeLatLon(:,1))-pad max(routeLatLon(:,1))+pad], [min(routeLatLon(:,2))-pad max(routeLatLon(:,2))+pad]);
+		mapAxes.LatitudeLabel.String = '';
+		mapAxes.LongitudeLabel.String = sceneData.Credit;
 	case {3, 4}
 		% Speed against distance along the plan's path
 		speedPlan = sceneData.SpeedPlan;
@@ -393,3 +408,11 @@ switch stage
 end
 legend(demoAxes); % fcn_VD_demoPanels places it under the plot, centered
 end % Ends fcn_INTERNAL_drawScene
+
+%% fcn_INTERNAL_mapLine
+function fcn_INTERNAL_mapLine(mapAxes, demoAxes, latLon, lineStyle, displayName)
+% A line (or marker) on the street map, and an empty line of the same
+% style and name in the navigator's hidden axes, for the legend
+geoplot(mapAxes, latLon(:,1), latLon(:,2), lineStyle{:});
+plot(demoAxes, NaN, NaN, lineStyle{:}, 'DisplayName', displayName);
+end % Ends fcn_INTERNAL_mapLine

@@ -26,8 +26,8 @@ It first prints one line while it reads the map, plans the speed and drives the 
 
 | Panel | What it shows | What to notice |
 |---|---|---|
-| 1 of 8 | The goal, the route in meters | The question, and the two places. |
-| 2 of 8 | The route (steps 1 to 3) | 1,476 m: North Burrowes Road, then Curtin Road, the shortest route a car may drive (one-way streets and roads closed to cars respected). A building's middle is not on a road, so each end moves to the nearest road point: 30 m from Reber, 31 m from the Creamery. |
+| 1 of 8 | The goal, the route on a street map | The question, and the two places. |
+| 2 of 8 | The route (steps 1 to 3), on the street map | 1,476 m: North Burrowes Road, then Curtin Road, the shortest route a car may drive (one-way streets and roads closed to cars respected). A building's middle is not on a road, so each end moves to the nearest road point: 30 m from Reber, 31 m from the Creamery. |
 | 3 of 8 | The route colored by its speed limits | The limits are the ones written in the map itself: 15 mph all the way on this route, so it has one color. |
 | 4 of 8 | The speed plan (step 4) | See 2.1. It takes 53.3 s, with a top speed of 100 mph. |
 | 5 of 8 | dt7dof's speed against the plan (step 5) | See 2.2. 59.2 s, top 91 mph; 220 s at the posted limits. |
@@ -84,7 +84,7 @@ script_demo_VD_osmRouteDrive
 
 7. **Why three views at once?** On the whole route the car is a dot; the camera that follows it shows the car, its steering and the road, but not where that road is; the speed panel shows why it speeds up and slows down. Side by side, and moving together, each explains the others (Sean, 2026-12-12).
 8. **Why is the drive drawn live, not played from pictures?** The first panel version read the drive's GIF frames into memory, and its check took MATLAB past 12 GB (L025). Now `fcn_VD_plotDriveOnMap` draws one moment at a time into the navigator's figure (its option `Axes`): the two maps and the speed panel are made once, at the first step, and each later step only moves the car (about 70 ms, measured hidden), so the map pictures are fetched once per view, not at every step. In the check of 2026-12-17, MATLAB held 4.4 GB at the end of the whole demo.
-9. **Why are the route and the speed plan drawn in meters, not on a map?** They are the steps before the drive, and plain axes keep them quick to step through; the maps come with the drive. The functions draw their own map pictures too, when asked (section 4).
+9. **Why is the route on a street map, and the speed plan not?** The route is where the car goes, so it is shown where it is (panels 1 to 3; Sean, T006, 2026-12-17: "the maps are missing", when the first panel version drew it in meters). The speed plan is speed against distance along the route, which no map can show. Every map panel is checked to show its map picture: `script_test_fcn_VD_demoRunExample`, TEST 20018, compares each map with and without its picture (it fails when less than 30 % of the map's box is picture; the maps measured 93 to 99 %, a map without its picture 0 %).
 
 **Left out on purpose:** lanes (the path follows the map's line for the road); hills (the path is flat); turn restrictions, traffic lights and stop signs; load transfer in the speed plan, which uses one friction circle for the whole car (dt7dof itself has each wheel's load).
 
@@ -128,6 +128,7 @@ The steps are numbered as in the demo script. The speed functions are in `Functi
 - (none open)
 
 ## Change log
+- 2026-12-17, Claude (W110, T006): the route panels 1 to 3 are drawn on a street map (Sean, 11:27 PM: "the maps are missing"; the first panel version drew them in meters, by choice, and no check looked for maps). TEST 20018 now fails when a map panel shows no map picture. Design question 9 rewritten.
 - 2026-12-17, Claude (W110, D190): rewritten for the panel form: one figure of 8 panels instead of three windows; the drive drawn live, one moment per step, by `fcn_VD_plotDriveOnMap`'s new option `Axes`; how to run it, the panel table, design question 8; the picture is the new last panel, `..._lastPanel.png` (L024). The route and plan pictures stay, as what their functions draw on their own.
 - 2026-12-12, Claude: the drive is played live, in one window with three linked views and both color schemes; windows have names and stay where they are put; distance labels on the route (W105, B014; Sean, 3:38 AM). Sections 2 and 3 rewritten to match.
 - 2026-12-12, Claude: renamed from `Documentation_VDClass_OSMRouteDrive.md` and reworked into a demo explanation (Sean, 2:22 AM: "shouldn't it have a _DemoExplanation_ in the name?"; D132).
