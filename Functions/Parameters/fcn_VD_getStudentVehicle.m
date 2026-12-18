@@ -32,6 +32,7 @@ function vehicleParameters = fcn_VD_getStudentVehicle(varargin)
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
+%      fcn_VD_tireDefaultParameters
 %
 % EXAMPLES:
 %
@@ -70,6 +71,13 @@ function vehicleParameters = fcn_VD_getStudentVehicle(varargin)
 %   % * New fields, needed by the tire work (W078): the front and rear
 %   %   pneumatic trails, and the front kingpin axis (inclination, caster,
 %   %   scrub radius, mechanical trail); angles in rad (D187)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_getStudentVehicle
+%   % * TireFront and TireRear: structures for fcn_VD_tireModel (Q024 A,
+%   %   D205), not asked; filled by fcn_VD_tireDefaultParameters when the
+%   %   vehicle is saved, and for an older file that lacks them. The
+%   %   question loop skips structures
 
 % TO-DO:
 % 
@@ -226,7 +234,8 @@ else
 	fieldsToFill = fieldnames(vehicleParametersTemplate);
 	for ith_field = 1:length(fieldsToFill)
 		thisField = fieldsToFill{ith_field};
-		if ~contains(thisField,'_')
+		% Structures (the tires) are filled, not asked
+		if ~contains(thisField,'_') && ~isstruct(vehicleParametersTemplate.(thisField))
 			numQuestions = numQuestions+1;
 			selections = fcn_INTERNAL_queryField(selections, thisName, thisField, vehicleParameters, numQuestions);
 		end
@@ -281,10 +290,17 @@ else
 	end
 
 
+	% The tires, from the answers (derived each time, so they follow the
+	% cornering coefficients and trails just entered)
+	vehicleParameters = fcn_INTERNAL_fillTires(vehicleParameters, true);
+
 	% Process the data
 	fprintf(1,'Saving data to file: \n\t%s\n',vehicleParametersFile);
 	save(vehicleParametersFile,'vehicleParameters');
 end
+
+% An older file without the tires gets them (nothing else changes)
+vehicleParameters = fcn_INTERNAL_fillTires(vehicleParameters, false);
 
 
 %% Plot the results (for debugging)?
@@ -382,6 +398,25 @@ end
 
 
 end % Ends fcn_INTERNAL_queryField
+
+%% fcn_INTERNAL_fillTires
+function vehicleParameters = fcn_INTERNAL_fillTires(vehicleParameters, flagAlways)
+% vehicleParameters.TireFront and .TireRear from fcn_VD_tireDefaultParameters
+% (Q024 A, D205): always (flagAlways true, after the questions), or only
+% when missing or empty (an older file). Nothing is done if the fields the
+% defaults need are not filled in yet.
+neededFields = {'Mass','DistancesWheelbase','DistancesCGFromRearAxle', ...
+	'TireFrontCorneringCoefficient','TireRearCorneringCoefficient'};
+if ~isstruct(vehicleParameters) || ~all(isfield(vehicleParameters, neededFields)) ...
+		|| any(cellfun(@(name) isempty(vehicleParameters.(name)), neededFields))
+	return
+end
+isMissing = ~isfield(vehicleParameters, 'TireFront') || ~isfield(vehicleParameters, 'TireRear') ...
+	|| isempty(fieldnames(vehicleParameters.TireFront)) || isempty(fieldnames(vehicleParameters.TireRear));
+if flagAlways || isMissing
+	[vehicleParameters.TireFront, vehicleParameters.TireRear] = fcn_VD_tireDefaultParameters(vehicleParameters, FigNum=-1);
+end
+end % Ends fcn_INTERNAL_fillTires
 
 %% fcn_INTERNAL_fillTemplate
 function vehicleParameters = fcn_INTERNAL_fillTemplate
@@ -633,6 +668,17 @@ vehicleParameters.SteeringMechanicalTrail_Text = 'the mechanical (caster) trail,
 vehicleParameters.SteeringMechanicalTrail_PrintFormat = '%.4f';
 vehicleParameters.SteeringMechanicalTrail_AllowableRange = [-0.05 0.1];
 vehicleParameters.SteeringMechanicalTrail_Units = 'm';
+
+% Tires, for the tire models' one interface (fcn_VD_tireModel; Q024 A,
+% D205). Structures, not asked: filled from the fields above by
+% fcn_VD_tireDefaultParameters each time the vehicle is saved.
+vehicleParameters.TireFront = struct();
+vehicleParameters.TireFront_Text = 'the front tire''s parameters for fcn_VD_tireModel (a structure, filled from the fields above by fcn_VD_tireDefaultParameters; not asked)';
+vehicleParameters.TireFront_Units = [];
+
+vehicleParameters.TireRear = struct();
+vehicleParameters.TireRear_Text = 'the rear tire''s parameters for fcn_VD_tireModel (a structure, filled from the fields above by fcn_VD_tireDefaultParameters; not asked)';
+vehicleParameters.TireRear_Units = [];
 
 % Turn Radius
 vehicleParameters.MinimumTurnRadius = [];
