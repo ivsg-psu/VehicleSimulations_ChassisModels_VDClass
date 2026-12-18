@@ -23,6 +23,10 @@
 %   % * Sean's grid (D201): the plots show his six models; the grid
 %   %   table (fit / check / na per model and anchor, with each cell's
 %   %   result); the brush tire against steady-state LuGre (D199)
+%   % * Sean's final scope (D203): his five models only; saturated
+%   %   linear's anchor 10 not applicable, Dugoff's a check; the fitted
+%   %   1989 overlay and the LuGre figure taken out (the LuGre figure in
+%   %   Images/ was made by commit be0815c's version of this script)
 
 % TO-DO:
 %
@@ -47,21 +51,19 @@ loadCases = struct('Name', {"Front, half static load", "Front, static load", "Fr
 	'ImageName', {"TireAnchors_frontHalfLoad.png", "TireAnchors_frontStatic.png", "TireAnchors_frontRated.png", ""});
 
 modelNames = fcn_VD_tireFromAnchors([], "list");
-% The plots show Sean's six models (D199, D201); the rest stay in the tables
-plotModels = ["linear", "saturatedLinear", "dugoff", "mfSimple", "mf52Published", "brush"];
-lineStyles = dictionary(plotModels, ["-", "-", "-", "--", "--", "-"]);
+% The plots show Sean's five models (D203)
+plotModels = modelNames;
+lineStyles = dictionary(plotModels, ["-", "-", "-", "--", "-"]);
 
-% Sean's grid (D201): for each of his six models and each of the 11
-% anchors, f: the anchor sets the model's parameters; c: a test must find
-% it met; na: not applicable
-gridModels = ["linear", "saturatedLinear", "dugoff", "mfSimple", "mf52Published", "mf1989Published", "brush"];
+% Sean's grid (D201, with D203's changes): for each of his five models and
+% each of the 11 anchors, f: the anchor sets the model's parameters;
+% c: a test must find it met; na: not applicable
+gridModels = modelNames;
 gridCodes = [ ...
 	"c f f f na na na na f na c"; ...   % linear
-	"c f f f na f f f f f c"; ...       % saturated linear
-	"c c f f f f c c f f c"; ...        % Dugoff
+	"c f f f na f f f f na c"; ...      % saturated linear (D203: fixed trail, 10 na)
+	"c c f f f f c c f c c"; ...        % Dugoff (D203: fixed trail, 10 a check)
 	"c f f f f f f f f f c"; ...        % Magic Formula simple
-	"c c c c c f c c c c c"; ...        % Magic Formula hard: MF 5.2 set
-	"c c c c c f c c c c c"; ...        % Magic Formula hard: 1989 set
 	"c c c c f c c c c c c"];           % brush (LuGre stand-in)
 gridAnchorNames = ["1 zero", "2 C&alpha;", "3 load sens.", "4 Cx", "5 sliding", "6 peak", ...
 	"7 &alpha; at peak", "8 &kappa; at peak", "9 trail", "10 Mz zero", "11 steering trail"];
@@ -180,70 +182,22 @@ for ith_case = 1:3
 	set(mainAxes, 'FontSize', 10);
 	xlim(plotHandles.AxesLateral, [-0.4 0.4]);
 	xlim(plotHandles.AxesMoment, [-0.4 0.4]);
-	% The moments of the models that bend over are small next to the
-	% straight lines of the linear tires: scale to them (the linear tires
-	% leave the view, as they do on the force panels)
-	ylim(plotHandles.AxesMoment, 0.08*[-1 1]);
+	% The linear tire's straight line leaves the view, as it does on the force panels
+	ylim(plotHandles.AxesMoment, 0.16*[-1 1]);   % the fixed-trail plateaus (t x peak / Lp = 0.144) in view
 
 	if flag_save_images
 		fcn_INTERNAL_saveIfChanged(figHandle, fullfile(imageFolder, loadCases(ith_case).ImageName));
 	end
 end
 
-%% Load sensitivity: the anchors' cornering coefficient against load, and the one-set mf1989 fit
+%% Load sensitivity: the anchors' cornering coefficient against load
 figNum = 1004;
 figHandle = figure(figNum);
 set(figHandle, 'Units', 'inches', 'Position', [1 1 6 4]);
 fcn_VD_tireAnchors(vehicleParameters, [staticFront; ratedLoad; staticRear; ratedLoad], ...
 	["front"; "front"; "rear"; "rear"], FigNum=figNum);
-axesHandle = findall(figHandle, 'Type', 'axes');
-hold(axesHandle, 'on');
-loadGrid = linspace(0.1, 1.2, 60)'*ratedLoad;
-axleNames = ["front", "rear"];
-fitStyles = {'-', '--'};
-for ith_axle = 1:2
-	measuredCoefficient = zeros(size(loadGrid));
-	for ith_load = 1:numel(loadGrid)
-		anchor = fcn_VD_tireAnchors(vehicleParameters, loadGrid(ith_load), axleNames(ith_axle), FigNum=-1);
-		curves = fcn_VD_tireFromAnchors(anchor, "mf1989Fitted", [0; 1E-6], 0, FigNum=-1);
-		measuredCoefficient(ith_load) = -curves.Fy(2)/1E-6/loadGrid(ith_load);
-	end
-	plot(axesHandle, loadGrid, measuredCoefficient, fitStyles{ith_axle}, 'Color', [0.85 0.33 0.10], 'LineWidth', 2, ...
-		'DisplayName', sprintf('%s: mf1989, one coefficient set', axleNames(ith_axle)));
-end
-title(axesHandle, 'C_\alpha/F_z against load: anchors and the mf1989 fit');
 if flag_save_images
 	fcn_INTERNAL_saveIfChanged(figHandle, fullfile(imageFolder, 'TireAnchors_loadSensitivity.png'));
-end
-
-%% The brush tire against steady-state LuGre (is the brush tire LuGre in steady state? D199)
-figNum = 1005;
-figHandle = figure(figNum);
-set(figHandle, 'Units', 'inches', 'Position', [1 1 6 4]);
-clf(figHandle);
-axesHandle = axes(figHandle);
-hold(axesHandle, 'on');
-grid(axesHandle, 'on');
-anchor = fcn_VD_tireAnchors(vehicleParameters, staticFront, "front");
-lugreAngles = (0:0.001:0.6)';
-brushCurves = fcn_VD_tireFromAnchors(anchor, "brush", lugreAngles, 0);
-plot(axesHandle, lugreAngles, -brushCurves.Fy/anchor.NormalForce, 'k-', 'LineWidth', 2.5, 'DisplayName', 'brush (repo, Svendenius form)');
-lugreCases = {Inf, 'LuGre, no Stribeck'; 20, 'LuGre, Stribeck, 20 m/s'; 5, 'LuGre, Stribeck, 5 m/s'; 1, 'LuGre, Stribeck, 1 m/s'};
-lugreStyles = {'-', '--', '-.', ':'};
-for ith_case = 1:size(lugreCases, 1)
-	lugreCurves = fcn_VD_tireFromAnchors(anchor, "lugreSteadyState", lugreAngles, 0, Speed=lugreCases{ith_case, 1});
-	plot(axesHandle, lugreAngles, -lugreCurves.Fy/anchor.NormalForce, lugreStyles{ith_case}, 'LineWidth', 2, ...
-		'Color', [0.85 0.33 0.10], 'DisplayName', lugreCases{ith_case, 2});
-end
-yline(axesHandle, anchor.FrictionSliding, 'k--', 'HandleVisibility', 'off');
-yline(axesHandle, anchor.FrictionPeak, 'k:', 'HandleVisibility', 'off');
-xlabel(axesHandle, 'Slip angle \alpha [rad]');
-ylabel(axesHandle, '-F_y / F_z');
-title(axesHandle, 'Same slope, same friction: brush vs steady-state LuGre');
-legend(axesHandle, 'Location', 'southeast');
-ylim(axesHandle, [0 1]);
-if flag_save_images
-	fcn_INTERNAL_saveIfChanged(figHandle, fullfile(imageFolder, 'TireAnchors_brushVsLuGre.png'));
 end
 
 %% Functions follow

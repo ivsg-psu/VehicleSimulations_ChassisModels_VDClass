@@ -15,7 +15,7 @@
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_tireDugoff
 %   % * TEST case 20006: options FrictionSliding and PneumaticTrail
-%   %   (D201 (b), (c))
+%   %   (D201 (c), D203)
 
 % TO-DO:
 %
@@ -174,7 +174,7 @@ assert(max(abs(Ypositive + Ynegative)) < 1E-9);
 assert(isequal(Xscalar, Xvector) && isequal(Yscalar, Yvector));
 assert(all(Xscalar < 0));   % braking: X negative
 
-%% TEST case: friction falling with slip, and a moment from a falling trail (D201 (b), (c))
+%% TEST case: friction falling with slip, and a moment from a fixed trail (D201 (c), D203)
 figNum = 20006;
 titleString = sprintf('TEST case: options FrictionSliding and PneumaticTrail');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
@@ -186,7 +186,6 @@ assert(isempty(Mplain));
 % Friction 0.8625 at zero slip, falling to 0.75 at tan(alpha) = 1
 [~, Yfalling] = fcn_VD_tireDugoff(anglesHere, 0, 41680, 93700, 0.8625, 4086, FrictionSliding=0.75);
 assert(abs(Yfalling(2)/0.001 - 41680) < 0.01*41680);            % the same slope at zero
-[~, index45] = min(abs(anglesHere - pi/4));
 assert(Yfalling(end) < 0.75*4086 && Yfalling(end) > 0.98*0.75*4086);  % at the sliding value beyond S = 1
 [peakFalling, peakIndex] = max(Yfalling);
 assert(peakIndex < numel(anglesHere) && peakFalling > Yfalling(end)); % now it has a peak
@@ -195,11 +194,10 @@ fprintf(1,'   falling friction: peak %.3f of Fz at %.3f rad, %.3f of Fz at 1.2 r
 % With FrictionSliding equal to the friction, nothing changes
 [~, Ysame] = fcn_VD_tireDugoff(anglesHere, 0, 41680, 93700, 0.75, 4086, FrictionSliding=0.75);
 assert(max(abs(Ysame - Yplain)) < 1E-9);
-% The moment: slope t*Ca at zero, zero at and beyond 0.11 rad
-[~, Ymoment, Mmoment] = fcn_VD_tireDugoff(anglesHere, 0, 41680, 93700, 0.75, 4086, ...
-	PneumaticTrail=0.03, TrailZeroCrossing=0.11);
-assert(abs(Mmoment(2)/Ymoment(2) - 0.03*(1 - 0.001/0.11)) < 1E-12);
-assert(all(Mmoment(anglesHere >= 0.11) == 0));
+% The moment: a fixed trail times Y everywhere (it never returns to zero, D203)
+[~, Ymoment, Mmoment] = fcn_VD_tireDugoff(anglesHere, 0, 41680, 93700, 0.75, 4086, PneumaticTrail=0.03);
+assert(max(abs(Mmoment - 0.03*Ymoment)) < 1E-12);
+assert(all(Mmoment(anglesHere > 0) > 0));
 assert(isequal(Xplain, fcn_VD_tireDugoff(anglesHere, 0, 41680, 93700, 0.75, 4086)));
 
 

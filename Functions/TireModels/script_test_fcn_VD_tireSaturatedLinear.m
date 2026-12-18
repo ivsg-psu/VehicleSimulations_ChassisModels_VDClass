@@ -12,10 +12,6 @@
 % 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_tireSaturatedLinear
 %   % * First write (W083)
-%
-% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - In script_test_fcn_VD_tireSaturatedLinear
-%   % * TEST case 20005: the TrailZeroCrossing option (D201 (b))
 
 % TO-DO:
 %
@@ -126,25 +122,6 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 assert(all(fcn_VD_tireSaturatedLinear((-0.1:0.01:0.1)', 10, 0) == 0));
 assert(all(fcn_VD_tireSaturatedLinear((-0.1:0.01:0.1)', 0, 1) == 0));
-
-%% TEST case: a trail that falls to zero at TrailZeroCrossing (D201 (b))
-figNum = 20005;
-titleString = sprintf('TEST case: the moment falls back to zero at 0.11 rad');
-fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-
-slipValues = (-0.3:0.001:0.3)';
-[curveValues, momentValues] = fcn_VD_tireSaturatedLinear(slipValues, 10.2, 0.8625, ...
-	PneumaticTrail=0.03, TrailZeroCrossing=0.11);
-[~, constantTrailMoment] = fcn_VD_tireSaturatedLinear(slipValues, 10.2, 0.8625, PneumaticTrail=0.03);
-% Near zero slip: the same slope as the constant trail
-[~, index001] = min(abs(slipValues - 0.001));
-assert(abs(momentValues(index001)/constantTrailMoment(index001) - (1 - 0.001/0.11)) < 1E-12);
-% Zero at and beyond 0.11 rad, odd in the slip, never negative for positive slip
-assert(all(momentValues(abs(slipValues) >= 0.11) == 0));
-assert(max(abs(momentValues + flipud(momentValues))) < 1E-12);
-assert(all(momentValues(slipValues > 0) >= 0));
-% The force is not changed by the option
-assert(isequal(curveValues, fcn_VD_tireSaturatedLinear(slipValues, 10.2, 0.8625)));
 
 
 %% Fast Mode Tests

@@ -21,22 +21,21 @@ function [longitudinalValues, lateralValues, momentValues] = fcn_VD_tireDugoff(s
 % textbooks do; option FrictionSliding puts it back in a speed-free form
 % (below).
 %
-% Two options, both off by default (D201 (b), (c); card #2):
+% Two options, both off by default (D201 (c), D203; card #2):
 %   FrictionSliding: mu becomes the friction at zero slip (the peak) and
 %      falls in a straight line with the slip magnitude
 %      S = sqrt(s^2 + tan(alpha)^2) to FrictionSliding at S = SlidingSlip,
 %      then stays there. This is the original paper's
 %      mu = mu0 (1 - As u S) at one forward speed u (As u = the drop per
 %      unit of S), the same form MSC Adams uses in its Fiala tire.
-%   PneumaticTrail (with TrailZeroCrossing): an aligning moment
-%      M = t(alpha) Y, the trail t falling in a straight line from
-%      PneumaticTrail at zero slip angle to zero at TrailZeroCrossing.
+%   PneumaticTrail: an aligning moment M = t Y with a fixed trail t, as
+%      the saturated linear tire has (the Dugoff tire has no moment of its
+%      own; this one never returns to zero, D203).
 %
 % With the same Ca, Cx, mu and Fz it starts exactly as the linear tire and
 % the brush tire do (the same slopes at zero slip), and levels off at the
 % same mu Fz, so it sits between the two in the comparison of tire models
-% (Documents/Documentation_VDClass_TireModels.md). It has no aligning
-% moment of its own.
+% (Documents/Documentation_VDClass_TireModels.md).
 %
 % Signs: like fcn_VD_tireMagicFormula and fcn_VD_tireSaturatedLinear,
 % this function returns X and Y with no sign convention: Y has the sign
@@ -49,8 +48,7 @@ function [longitudinalValues, lateralValues, momentValues] = fcn_VD_tireDugoff(s
 %      [longitudinalValues, lateralValues, momentValues] = fcn_VD_tireDugoff(slipAngles, ...
 %          slipRatios, corneringStiffness, longitudinalStiffness, ...
 %          frictionCoefficient, normalForce, (FrictionSliding=...), ...
-%          (SlidingSlip=...), (PneumaticTrail=...), (TrailZeroCrossing=...), ...
-%          (FigNum=...))
+%          (SlidingSlip=...), (PneumaticTrail=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -79,11 +77,8 @@ function [longitudinalValues, lateralValues, momentValues] = fcn_VD_tireDugoff(s
 %      SlidingSlip: the slip magnitude S at which mu has fallen to
 %      FrictionSliding. Default 1 (tan(alpha) = 1, or a locked wheel).
 %
-%      PneumaticTrail: the trail at zero slip angle, in m. Default []: no
-%      moment (momentValues is empty).
-%
-%      TrailZeroCrossing: the slip angle, in rad, at which the trail has
-%      fallen to zero. Default []: the trail stays PneumaticTrail.
+%      PneumaticTrail: the fixed trail t, in m. Default []: no moment
+%      (momentValues is empty).
 %
 %      FigNum: a figure number to plot X and Y against the slip angle. -1
 %      is fast mode: input checks are skipped and nothing is drawn.
@@ -95,7 +90,7 @@ function [longitudinalValues, lateralValues, momentValues] = fcn_VD_tireDugoff(s
 %
 %      lateralValues: N x 1, Y at each point, in N.
 %
-%      momentValues: N x 1, M = t(alpha) Y at each point, in N-m, with the
+%      momentValues: N x 1, M = t Y at each point, in N-m, with the
 %      sign of Y (ISO: Mz = +M); empty when no PneumaticTrail is given.
 %
 % DEPENDENCIES:
@@ -134,9 +129,9 @@ function [longitudinalValues, lateralValues, momentValues] = fcn_VD_tireDugoff(s
 % - In fcn_VD_tireDugoff
 %   % * Options FrictionSliding, SlidingSlip (friction falling with the
 %   %   slip, the original paper's reduction in a speed-free form) and
-%   %   PneumaticTrail, TrailZeroCrossing (an aligning moment from a
-%   %   trail falling with slip), a third output momentValues (D201 (b),
-%   %   (c), card #2); all off by default, old results unchanged
+%   %   PneumaticTrail (an aligning moment from a fixed trail), a third
+%   %   output momentValues (D201 (c), D203, card #2); all off by
+%   %   default, old results unchanged
 
 % TO-DO:
 %
@@ -160,7 +155,6 @@ arguments
 	options.FrictionSliding = []
 	options.SlidingSlip = 1
 	options.PneumaticTrail = []
-	options.TrailZeroCrossing = []
 	options.FigNum = []
 end
 
@@ -210,10 +204,9 @@ if flag_check_inputs
 	if ~isnumeric(options.SlidingSlip) || ~isscalar(options.SlidingSlip) || ~(options.SlidingSlip > 0)
 		error('fcn_VD_tireDugoff:badSlidingSlip', 'SlidingSlip must be one number more than 0.');
 	end
-	for oneOption = {options.PneumaticTrail, options.TrailZeroCrossing}
-		if ~isempty(oneOption{1}) && (~isnumeric(oneOption{1}) || ~isscalar(oneOption{1}) || ~(oneOption{1} > 0))
-			error('fcn_VD_tireDugoff:badTrail', 'PneumaticTrail and TrailZeroCrossing must each be one number more than 0.');
-		end
+	if ~isempty(options.PneumaticTrail) && (~isnumeric(options.PneumaticTrail) || ~isscalar(options.PneumaticTrail) ...
+			|| ~(options.PneumaticTrail > 0))
+		error('fcn_VD_tireDugoff:badTrail', 'PneumaticTrail must be one number more than 0.');
 	end
 end
 
@@ -243,15 +236,10 @@ reduction(isSaturating) = (2 - lambda(isSaturating)).*lambda(isSaturating);
 longitudinalValues = longitudinalStiffness*slipRatios./(1 - slipRatios).*reduction;
 lateralValues = corneringStiffness*tangentAlpha./(1 - slipRatios).*reduction;
 
-% The aligning moment (option): a trail times Y, the trail falling in a
-% straight line to zero at TrailZeroCrossing (or constant without it)
+% The aligning moment (option): a fixed trail times Y
 momentValues = [];
 if ~isempty(options.PneumaticTrail)
-	trailValues = options.PneumaticTrail*ones(size(slipAngles));
-	if ~isempty(options.TrailZeroCrossing)
-		trailValues = options.PneumaticTrail*max(1 - abs(slipAngles)/options.TrailZeroCrossing, 0);
-	end
-	momentValues = trailValues.*lateralValues;
+	momentValues = options.PneumaticTrail*lateralValues;
 end
 
 %% Plot the results
