@@ -23,7 +23,14 @@ function simulinkResults = fcn_VD_dt7dofSimulink(modelVariables, totalTime, opti
 %                               h_cg, Ca (4x1), Cx (4x1)
 %          initial              structure: longitudinalSpeed, wheelSpeeds
 %                               (1x4), east, north, heading
-%          road_properties      structure: grade, bank_angle
+%          road_properties      structure: grade, bank_angle (rad); for a
+%                               grade that changes along the road (W115)
+%                               also GradeReferencePath (N x 2 [X Y], m)
+%                               and GradeProfile (K x 3 rows [station
+%                               start, station end, grade in rad]): the
+%                               model looks up the grade at the CG's
+%                               station, level between rows, as
+%                               fcn_VD_dt7dofRK4 does
 %          friction_coefficient 1x4 road friction coefficient
 %          vdParam              structure: longitudinalTransfer and
 %                               lateralTransfer (1 = with that load
@@ -79,6 +86,12 @@ function simulinkResults = fcn_VD_dt7dofSimulink(modelVariables, totalTime, opti
 %   % * First write (W066), staged like fcn_VD_st2dofSimulink (Sean,
 %   %   2026-12-08 7:48 PM), so the model runs inside functions and under
 %   %   matlab -batch.
+
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofSimulink
+%   % * road_properties may carry a grade profile along the road; the
+%   %   model mdl_VD_dt7dofModel looks it up at the CG (W115, Q225 B)
 
 % TO-DO:
 %

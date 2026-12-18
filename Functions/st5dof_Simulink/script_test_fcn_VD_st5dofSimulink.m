@@ -10,6 +10,12 @@
 %   % * First write (W066). The model's settings are those of
 %   %   script_test_mdl_VD_st5dofModel.
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofSimulink
+%   % * TEST 20003: level for 50 m, then a 0.06 rad downgrade, looked up
+%   %   along the road (W115)
+
 % TO-DO:
 %
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu
@@ -107,6 +113,41 @@ solverUsed = get_param('mdl_VD_st5dofModel','Solver');
 close_system('mdl_VD_st5dofModel', 0);
 assert(strcmp(solverUsed, fcn_VD_getTestTolerances('SimulinkSolver')));
 
+
+%% TEST case: a grade that starts partway along the road (W115)
+figNum = 20003;
+titleString = sprintf('TEST case: level for 50 m, then a 0.06 rad downgrade');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The grade is looked up at the CG's station on GradeReferencePath, as in
+% the MATLAB solvers: level up to station 50 m, then 0.06 rad downhill
+% (negative grade). Before the slope the car matches a level road; on the
+% slope it speeds up as on a road that is downhill everywhere.
+modelVariables = fcn_INTERNAL_sineSteerVariables();
+modelVariables.steering_amplitude = 0;
+modelVariables.wheel_torque = 0*modelVariables.wheel_torque;
+gradeDown = -0.06;   % rad
+levelResults = fcn_VD_st5dofSimulink(modelVariables, 6, FigNum=[]);
+modelVariables.road_properties.grade = gradeDown;
+everywhereResults = fcn_VD_st5dofSimulink(modelVariables, 6, FigNum=[]);
+modelVariables.road_properties.grade = 0;
+modelVariables.road_properties.GradeReferencePath = [0 0; 1000 0];
+modelVariables.road_properties.GradeProfile = [50 1000 gradeDown];
+profileResults = fcn_VD_st5dofSimulink(modelVariables, 6, FigNum=[]);
+
+beforeSlope = profileResults.Pose(:,1) < 49;
+assert(max(abs(profileResults.States(beforeSlope,1) - levelResults.States(beforeSlope,1))) < 1E-9);
+% Speed-up on the slope, over the last second: the same as downhill everywhere,
+% and g sin(0.06) more than on a level road
+lastSecond = profileResults.Time >= profileResults.Time(end) - 1;
+slopeOf = @(results) polyfit(results.Time(lastSecond), results.States(lastSecond,1), 1);
+profileFit = slopeOf(profileResults);
+everywhereFit = slopeOf(everywhereResults);
+levelFit = slopeOf(levelResults);
+fprintf(1,'   speed-up on the slope %.4f m/s^2, downhill everywhere %.4f, level %.4f; g sin(0.06) = %.4f\n', ...
+	profileFit(1), everywhereFit(1), levelFit(1), 9.81*sin(-gradeDown));
+assert(abs(profileFit(1) - everywhereFit(1)) < 0.01*abs(everywhereFit(1)));
+assert(abs((everywhereFit(1) - levelFit(1)) - 9.81*sin(-gradeDown)) < 0.05*9.81*sin(-gradeDown));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
