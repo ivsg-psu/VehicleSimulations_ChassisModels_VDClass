@@ -15,6 +15,12 @@
 %   % * contact_patch_length is checked to be the patch's full length
 %   %   (B008, D119)
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_brushModelParameters
+%   % * Expected values moved with the cornering coefficients of D209
+%   %   (8 front, 11 rear; Q252 A: the whole vehicle)
+
 % TO-DO:
 %
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu
@@ -62,7 +68,7 @@ assert(isequal(size(vehicle.Iw), [2 1]));
 % Check variable values (README "Vehicle and road parameters" B and C)
 fprintf(1,'   Ca %.0f / %.0f N/rad; Cx %.0f / %.0f N; Iw %.3f / %.3f kg-m^2; Re %.4f / %.4f m; h %.4f m\n', ...
 	vehicle.Ca, vehicle.Cx, vehicle.Iw, vehicle.Re, vehicle.h_cg);
-assert(max(abs(vehicle.Ca/2 - [41680; 38090])) < 10);              % per wheel, README B
+assert(max(abs(vehicle.Ca/2 - [32691; 29507])) < 10);              % per wheel, README B (8 and 11 per rad since D209)
 assert(max(abs(vehicle.Cx./vehicle.Ca - 0.195./tireGeometry.ContactPatchLength)) < 1E-12);   % D054
 assert(max(abs(vehicle.Iw/2 - 0.833)) < 0.001);                     % D048
 assert(max(abs(vehicle.contact_patch_length - tireGeometry.ContactPatchLength)) < 1E-12);   % the FULL length (B008, D119)

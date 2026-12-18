@@ -26,15 +26,15 @@ The question (Sean, 2026-12-08): "for a controller that is fairly well tuned on 
 | 1 of 13 | The goal; step 1, the work zone | 45 mph; cones shift the lane one lane width over an 82.3 m taper, the MUTCD minimum. |
 | 2 of 13 | Step 2, the two drivers at one place, each with its look-ahead point | The tuned one steers by a point 5 m ahead, the gentle one by a point 15 m ahead; both were tuned on a paved shoulder and are never retuned. |
 | 3 of 13 | Step 3 driven: both cars on gravel, true scale, a camera following (animation) | Both stay close to their path on the standard taper. |
-| 4 of 13 | Step 3's charts along the road | Farthest from the path: tuned about 0.04 m, gentle about 0.10 m; a tire leaves the lane at 0.96 m. This panel teaches how to read the stack. |
+| 4 of 13 | Step 3's charts along the road | Farthest from the path: tuned about 0.04 m, gentle about 0.12 m; a tire leaves the lane at 0.96 m. This panel teaches how to read the stack. |
 | 5 of 13 | Step 4: the taper shortened one length at a time, tuned driver, paved vs gravel shoulder | On a paved shoulder it copes all the way to 20.6 m; on gravel it reaches the friction limit near 30 m and leaves its lane at 20.6 m. |
-| 6 of 13 | Step 5: tuned vs gentle on gravel, shortest taper circled | The gentle driver, on the same gravel, stays in its lane (about 0.79 m against the tuned driver's 1.31 m). |
+| 6 of 13 | Step 5: tuned vs gentle on gravel, shortest taper circled | The gentle driver, on the same gravel, stays in its lane (about 0.91 m against the tuned driver's 1.30 m). |
 | 7 of 13 | Step 6 driven: the shortest taper (animation) | The tuned car swings wide just past the end of a taper; the gentle car stays closer. |
 | 8 of 13 | Step 6's charts | Cause, then effect: the tuned car's friction use passes the limit, and its error peaks a few meters later (both circled). |
 | 9 of 13 | Step 7: one 20 m gravel patch moved along a paved road, tuned driver, one run per place | It pushes the tuned driver over the line, on both sides, only when it covers the end of a taper. |
 | 10 of 13 | Step 8: the same patch, gentle driver | It stays in its lane: it had grip to spare, so the patch cost it grip, not path. |
-| 11 of 13 | Step 9: gravel also softens the tires (cornering stiffness scaled with friction, D090) | Even the gentle driver leaves its lane toward the shoulder on the shortest taper (about 1.12 m). |
-| 12 of 13 | Step 10: what it means, by taper length | On standard tapers both drivers handle gravel; tapers shorter than 25 m (shaded) push them out, toward the shoulder edge, never toward the cones. |
+| 11 of 13 | Step 9: gravel also softens the tires (cornering stiffness scaled with friction, D090) | Even the gentle driver leaves its lane toward the shoulder on the shortest taper (about 1.34 m). |
+| 12 of 13 | Step 10: what it means, by taper length | On standard tapers both drivers handle gravel; tapers shorter than 30 m (shaded; 25 m before D209's softer tires) push them out, toward the shoulder edge, never toward the cones. |
 | 13 of 13 | Summary, on step 10's figure | A driver tuned on pavement is fine on gravel until the road asks for more grip than gravel has. |
 
 ## The idea
@@ -52,7 +52,7 @@ driver = struct('Type', 'lookAheadP', 'ReferencePath', referencePath, 'Parameter
 (The demo also holds the speed with a speed controller, `TorqueController`.)
 
 ## The last panel
-![The work-zone demo's last panel: how far the two worst cases go from their path, and their peak friction use, against taper length, with tapers shorter than 25 m shaded.](../Images/DemoExplanation_WorkZoneGravel_lastPanel.png)
+![The work-zone demo's last panel: how far the two worst cases go from their path, and their peak friction use, against taper length, with tapers shorter than 25 m shaded (drawn before D209; the demo now shades below 30 m).](../Images/DemoExplanation_WorkZoneGravel_lastPanel.png)
 
 **What to take away:** the driver that kept a margin (the gentle one) copes; how much margin is needed depends on the tire model, which is why VDClass's tire work matters (W092).
 

@@ -37,6 +37,12 @@
 %   %   everywhere equals the number; on an icy 12 degree downgrade a
 %   %   hard-braked car speeds up (D167)
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofRK4
+%   % * Expected values moved with the cornering coefficients of D209
+%   %   (8 front, 11 rear; Q252 A: the whole vehicle)
+
 % TO-DO:
 %
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu
@@ -394,12 +400,13 @@ load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParame
 vehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof");
 inputs = [0 0.5*pi/180 0; 4 0.5*pi/180 0];   % 0.5 deg of steady steering: the tires stay far from their limit
 
-% 1. Measured on the same friction as the road: nothing changes, bit for bit
+% 1. Measured on the same friction as the road: nothing changes (to
+% round-off: the stiffness is scaled by 0.6/0.6, D209)
 [statesPlain, ~, ~, resultsPlain] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 4], inputs, vehicleParameters, FrictionCoefficient=0.6, FigNum=-1);
 [statesSame, ~, ~, resultsSame] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 4], inputs, vehicleParameters, FrictionCoefficient=0.6, ...
 	StiffnessReferenceFriction=0.6, FigNum=-1);
-assert(isequal(statesPlain, statesSame));
-assert(all(resultsSame.CorneringStiffnessAtWheels == vehicle.Ca(:)', 'all'));
+assert(max(abs(statesPlain - statesSame), [], 'all') < 1E-9*max(abs(statesPlain), [], 'all'));
+assert(max(abs(resultsSame.CorneringStiffnessAtWheels - vehicle.Ca(:)'), [], 'all') < 1E-9*max(vehicle.Ca));
 assert(~isfield(resultsPlain, 'CorneringStiffnessAtWheels'));
 
 % 2. Gravel (mu 0.40) under a tire measured on dry (0.75) is the same as a

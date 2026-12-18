@@ -14,6 +14,12 @@
 % - In script_test_fcn_VD_controllerDriverPathTune
 %   % * Renamed from script_test_fcn_VD_tuneSteeringController and moved from Functions/Controllers to Functions/ControllersDriver (W064, D087, D102)
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_controllerDriverPathTune
+%   % * Expected values moved with the cornering coefficients of D209
+%   %   (8 front, 11 rear; Q252 A: the whole vehicle)
+
 % TO-DO:
 %
 % 2026_12_03 by Sean Brennan, sbrennan@psu.edu
@@ -90,7 +96,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-%% TEST case: finds the W019 sweep v3 answer (2 m look-ahead: Kp 1, 0.244 m)
+%% TEST case: finds the W019 sweep v3 answer (2 m look-ahead: Kp 1, 0.328 m since D209)
 figNum = 20001;
 titleString = sprintf('TEST case: sweep v3 regression');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
@@ -106,7 +112,7 @@ warningState = warning('off', 'fcn_VD_controllerDriverPathEvaluate:unrealisticSc
 	{'ProportionalGain'}, {logspace(-2, 2, 17)}, vehicleParameters, structScenarios);
 warning(warningState);
 assert(abs(bestParameters.ProportionalGain - 1) < 1E-12);
-assert(abs(bestWorstError - 0.244) < 0.005);
+assert(abs(bestWorstError - 0.328) < 0.005);   % 0.244 m before D209's softer tires
 
 %% TEST case: two searched fields give every combination
 figNum = 20002;

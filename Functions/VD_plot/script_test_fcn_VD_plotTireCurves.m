@@ -18,6 +18,12 @@
 %   %   a half the patch length, after the B008 fix (D119)
 %   % * The saturated linear tire added as a third curve (W083)
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotTireCurves
+%   % * Expected values moved with the cornering coefficients of D209
+%   %   (8 front, 11 rear; Q252 A: the whole vehicle)
+
 % TO-DO:
 %
 % 2026_12_09 by Sean Brennan, sbrennan@psu.edu
@@ -282,7 +288,7 @@ frontLoad = axleLoads(1);
 mu = frictionCoefficient*[1; 1];
 
 % The sweeps
-slipAngles = (-0.3:0.0025:0.3)';                       % rad
+slipAngles = (-0.45:0.0025:0.45)';                     % rad: past the brush tire's full slide at 8 per rad (tan = 3/8, D209)
 slipPercent = [(-100:1:-1)'; 0; (1:1:99)'];            % percent (traction stops at 99: 100 is infinite kappa)
 kappa = slipPercent/100;                               % braking: kappa = percent/100
 traction = slipPercent > 0;

@@ -8,6 +8,12 @@
 %   % * First write (VDClass W051). Each section makes its own inputs, so
 %   %   it passes when run alone.
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotTargetAxes
+%   % * The axes count allows the degree axes beside radian plots
+%   %   (fcn_VD_plotAddDegreeAxis, W126), which broke this test
+
 % TO-DO:
 %
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu
@@ -48,7 +54,9 @@ hRight = fcn_VD_plotTimeLateralAcceleration(time, cos(time), rightAxes);
 assert(isequal(hLeft.Parent, leftAxes));
 assert(isequal(hRight.Parent, rightAxes));
 assert(strcmp(get(figHandle, 'Name'), 'my story figure'));   % the figure is not renamed
-assert(numel(findall(figHandle, 'Type', 'axes')) == 2);       % nor cleared
+% nor cleared: its two axes, plus the degree axes beside the radian plots
+% (fcn_VD_plotAddDegreeAxis, W126), which take no clicks
+assert(numel(findall(figHandle, 'Type', 'axes')) == 2 + numel(findall(figHandle, 'Type', 'axes', 'HitTest', 'off')));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

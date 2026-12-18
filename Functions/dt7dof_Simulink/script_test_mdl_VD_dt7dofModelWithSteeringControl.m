@@ -24,13 +24,15 @@
 %   % * Real cases: the model runs with the per-wheel friction estimator
 %   %   sfcn_estimateFrictionForce (W066, D207); the front tires' friction
 %   %   estimate against the true friction
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModelWithSteeringControl
+%   % * TEST 20002: a 100 m circle, so the rear tires corner and their
+%   %   estimate is checked too (card #3)
 
 % TO-DO:
 %
-% 2026_12_17 by Sean Brennan, sbrennan@psu.edu
-% - The rear tires (unsteered) carry almost no aligning moment on this
-%   path, so their estimate is not checked; a case with rear-axle
-%   cornering would check it
+% (none)
 
 
 %% Set up the workspace
@@ -117,6 +119,32 @@ lastSecond = timeHistory >= timeHistory(end) - 1;
 frontEstimates = frictionEstimate(lastSecond, 1:2);
 frontMedian = median(frontEstimates(isfinite(frontEstimates)));
 fprintf(1, '   front estimate (median, last second): %.3f; true %.3f\n', frontMedian, modelVariables.friction_coefficient(1));
+assert(abs(frontMedian - modelVariables.friction_coefficient(1)) < 0.05*modelVariables.friction_coefficient(1));
+
+%% TEST case: on a steady 100 m circle the rear tires corner too, and their estimate holds
+figNum = 20002;
+titleString = sprintf('TEST case: rear friction estimate on a 100 m circle');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% A circle of radius 100 m, driven at 25 m/s: about 6 m/s^2 sideways, so
+% the unsteered rear tires carry a real slip angle (the straight-ish path
+% above gives them almost none, so their estimate there says nothing)
+modelVariables = fcn_INTERNAL_variables();
+circleRadius = 100;   % m
+circleStations = (0:0.5:2*pi*circleRadius)';
+circleAngles = circleStations/circleRadius;
+modelVariables.inputTrajectory = [circleRadius*sin(circleAngles), circleRadius*(1 - cos(circleAngles)), circleAngles, circleStations];
+modelVariables.vdParam.trajectorySize = size(modelVariables.inputTrajectory);
+simulationOutput = fcn_INTERNAL_runModel(modelVariables, 8);
+timeHistory = simulationOutput.get('time');
+frictionEstimate = simulationOutput.get('friction_coefficients_estimate');
+lastSeconds = timeHistory >= timeHistory(end) - 2;   % after the turn-in has settled
+rearEstimates = frictionEstimate(lastSeconds, 3:4);
+rearMedian = median(rearEstimates(isfinite(rearEstimates)));
+frontEstimates = frictionEstimate(lastSeconds, 1:2);
+frontMedian = median(frontEstimates(isfinite(frontEstimates)));
+fprintf(1, '   circle: front estimate %.3f, rear estimate %.3f; true %.3f\n', frontMedian, rearMedian, modelVariables.friction_coefficient(3));
+assert(abs(rearMedian - modelVariables.friction_coefficient(3)) < 0.05*modelVariables.friction_coefficient(3));
 assert(abs(frontMedian - modelVariables.friction_coefficient(1)) < 0.05*modelVariables.friction_coefficient(1));
 
 
