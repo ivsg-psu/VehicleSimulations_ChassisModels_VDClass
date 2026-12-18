@@ -43,7 +43,9 @@ At the night's end: one merge request holding all three branches (the two sessio
 - **Next by:** Claude (`demo8-panels`)
 - **Next:** the map behind demo 8's panels 1 to 3; then card #1 closes.
 - **Sean's part:** a last glance at demo 8's first panels.
-- **Waits on:** the `demo8-panels` session
+- **Waits on:** Sean's merge of PR #15 (demo 8) and a look at its panels 1 to 3
+- **Duration:** most of it done 2026-12-17; the rest a few hours
+- **Can start:** now
 - **As of:** 2026-12-17 23:43
 - **ID:** W110; done 2026-12-17: W126, W078 (fields), W128
 
@@ -55,12 +57,14 @@ At the night's end: one merge request holding all three branches (the two sessio
 - **Next by:** Claude (`tire-anchors`)
 - **Next:** all of (a) to (d) pushed on `claude/2026-12-17-tire-anchors-9fd68f` (9a55af4, 40cfa72, 6d5424b, 7612d36; the Prius .mat and fcn_VD_getStudentVehicle changed in 6d5424b only). After the merges: the menu text of "Tires" in fcn_VD_demoRunExample (new description, RunTime about 45 s, as the tire session proposed 11:55 PM). Then Sean looks at the comparison plot.
 - **Sean's part:** a look at the comparison plot and table (the decisions are made: D197 to D205).
-- **Waits on:** the `tire-anchors` session
+- **Waits on:** Sean's merge of PR #16 (tires) and a look at the anchor table and plot
+- **Duration:** most of it done 2026-12-17; the rest a few hours
+- **Can start:** now
 - **As of:** 2026-12-17 23:43
 - **ID:** W092, W076, W086, W085, W089, W078, W079, W084, W077, W032, W023, W113
 
 ### #3 Friction and road surfaces
-- **Status:** Later
+- **Status:** Now
 - **Goal:** G2, G3
 - **What:** the two dt7dof friction-estimation Simulink models run with the per-wheel estimator and are tested (D207); roads' friction layer gets its grid type (low).
 - **Why:** the estimation models were broken (a missing S-function) and their tests checked nothing.
@@ -68,6 +72,8 @@ At the night's end: one merge request holding all three branches (the two sessio
 - **Next:** DONE 2026-12-17 11:58 PM: the per-wheel estimator `sfcn_estimateFrictionForce` is in the repo and both dt7dof friction-estimation models pass real tests (front estimate 0.900 vs true 0.900; it inverts the same tire the car uses, so this shows consistency, not real-world accuracy). Left, low: the grid friction type; a rear-axle cornering case.
 - **Sean's part:** none until the results.
 - **Waits on:** nothing
+- **Duration:** most of it done 2026-12-17; the rest a few hours
+- **Can start:** now
 - **As of:** 2026-12-17 23:43
 - **ID:** W066 (part a), W030, W001 (its friction tests); W052 finished 2026-12-17
 
@@ -80,30 +86,36 @@ At the night's end: one merge request holding all three branches (the two sessio
 - **Next:** the steering lag as option `SteeringSubsystem=` (W010, D175), in a session of its own.
 - **Sean's part:** Unattended until the result.
 - **Waits on:** nothing
+- **Duration:** not estimated yet
+- **Can start:** someday, unattended
 - **As of:** 2026-12-17 22:10
 - **ID:** W010, W114, the ABS controller (not yet a W-item), W131 (tire relaxation length as a subsystem switch, D203)
 
 ### #5 Models and solvers: MATLAB = Simulink, signs, wheel order
-- **Status:** Later
+- **Status:** Waiting
 - **Goal:** G2
 - **What:** Simulink models feel the road grade; the solvers can sample inputs per Runge-Kutta stage; the code's path errors follow C2's new signs; dt7dof's wheels follow the C5 order.
 - **Why:** one set of conventions, and MATLAB and Simulink giving the same answers.
 - **Next by:** Claude
 - **Next:** the C2 sign change through the controller family (W130), in a session of its own.
 - **Sean's part:** Unattended until the results.
-- **Waits on:** nothing
+- **Waits on:** its turn: Later in Sean's sort (D194), after cards #1 to #3
+- **Duration:** not estimated yet
+- **Can start:** after cards #1 to #3
 - **As of:** 2026-12-17 22:10
 - **ID:** W130, W115, W129, W018
 
 ### #6 Code layout and organization
-- **Status:** Later
+- **Status:** Waiting
 - **Goal:** G4
 - **What:** the layout rule (accepted, D191) applied: component families in subfolders with one interface, single- and double-track duplicates merged, the old-code survey applied, the parking code moved out.
 - **Why:** a core utility other repos install must be easy to find one's way in.
 - **Next by:** Claude
 - **Next:** Claude orders the work inside this theme (D193).
 - **Sean's part:** reviews of results.
-- **Waits on:** its turn (Later, D194)
+- **Waits on:** its turn: Later in Sean's sort (D194), after cards #1 to #3
+- **Duration:** not estimated yet
+- **Can start:** after cards #1 to #3
 - **As of:** 2026-12-17 22:10
 - **ID:** W016, W017, W012, W039, W004 (RepoCensus, Blocked); W015 finished 2026-12-17
 
@@ -116,6 +128,8 @@ At the night's end: one merge request holding all three branches (the two sessio
 - **Next:** wait for receipts; take bootstrap v1.4 into the main demo (W100) when Claude is next in the demo.
 - **Sean's part:** the held Templates request (W060) waits on Sean's word; the OSM repo needs Sean to make it.
 - **Waits on:** receipts from DebugTools, _Kit, PlotRoad, Templates, VDCore
+- **Duration:** not estimated yet
+- **Can start:** someday, unattended
 - **As of:** 2026-12-17 22:10
 - **ID:** W100, W102, W104, W097, W096, W060, W112, W034
 
@@ -128,6 +142,8 @@ At the night's end: one merge request holding all three branches (the two sessio
 - **Next:** picked up when Sean is away, demo 9's window first.
 - **Sean's part:** looks at results.
 - **Waits on:** nothing
+- **Duration:** not estimated yet
+- **Can start:** someday, unattended
 - **As of:** 2026-12-17 22:29
 - **ID:** W127, W125, W119, W120, W121, W122, W123, W124
 
