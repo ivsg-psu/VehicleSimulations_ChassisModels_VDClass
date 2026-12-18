@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q242 · S001 · W132 · D201 · T006 · B015 · L030 · R001**
+**ID ledger: next Q243 · S001 · W132 · D206 · T006 · B015 · L030 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -55,7 +55,7 @@
 - **What:** five tire models held to one set of physics anchors (D197 to D203): linear, saturated linear, Dugoff, Magic simple, brush (LuGre stand-in); compared on one plot. Someday: Magic hard, LuGre forms.
 - **Why:** every model above st2dof rests on its tires; Sean's research needs a truth model.
 - **Next by:** Sean and Claude
-- **Next:** the physics anchors (D197, D198) and each tire model fitted to them, running in its own session (`tire-anchors`); then Sean looks at the comparison plot.
+- **Next:** in the `tire-anchors` session: the five models fitted and checked against the anchors; then one interface, one folder, tire parameters in the vehicle file (Q024 A), and the tire demo (D204, D205). Then Sean looks.
 - **Sean's part:** heavy: the THINK round (30 to 60 min), then looks.
 - **Waits on:** the `tire-anchors` session
 - **As of:** 2026-12-17 22:10
