@@ -30,8 +30,8 @@
 | Agent (session) | Card | Doing now | Branch | Files it alone may change |
 |---|---|---|---|---|
 | main (this session, with Sean) | all | records; card #3's friction estimator done (11:58 PM); idle | `claude/2026-12-17-closeout` | records, the friction estimator, the two friction models' tests |
-| `demo8-panels` | #1 | demo 8: map behind panels 1 to 3 (Sean's T006) | `claude/2026-12-17-demo8-panels-a9c7fe` | demo 8, `fcn_VD_plotDriveOnMap`, the menu list `fcn_VD_demoRunExample` |
-| `tire-anchors` | #2 | five tire models held to the anchors; then interface, folder, tire demo, tire parameters | `claude/2026-12-17-tire-anchors-9fd68f` | `Functions/TireModels/`, `script_demo_VD_tires`, `fcn_VD_getStudentVehicle`, the Prius `.mat` |
+| `demo8-panels` | #1 | done 11:44 PM (maps on panels 1 to 3); idle, waits on Sean's look | `claude/2026-12-17-demo8-panels-a9c7fe` | demo 8, `fcn_VD_plotDriveOnMap`, the menu list `fcn_VD_demoRunExample` |
+| `tire-anchors` | #2 | done 11:57 PM (all pushed; 16 tests PASS); idle | `claude/2026-12-17-tire-anchors-9fd68f` | `Functions/TireModels/`, `script_demo_VD_tires`, `fcn_VD_getStudentVehicle`, the Prius `.mat` |
 
 At the night's end: one merge request holding all three branches (the two session branches merged into closeout first).
 

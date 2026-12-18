@@ -5,7 +5,8 @@ For Sean in the morning (also the card list's "Agents working now" table, work_q
 - Sean's looks: demo 8 panels 1 to 3 (`clear functions; demoStartPanel = 1; script_demo_VD_osmRouteDrive`, from the demo8 worktree); the tire comparison plot and per-model anchor table (results doc on the tire branch).
 - Card #3 done tonight: the per-wheel friction estimator; both friction models' tests real and passing (D207).
 - Decisions tonight: D177 to D207. Theme cards (D192, D194); the ranking rule (D195); the tire anchors and scope (D197 to D205).
-Running now: the `tire-anchors` session may still be finishing; nothing else.
+- Tire session finished (11:57 PM, all pushed, 16 tests PASS, tire demo panel check PASS). Its findings for Sean: (1) the front tire's lateral anchors nearly contradict (the anchor stiffness reaches the peak force by 0.085 rad, the peak is anchored at 0.11 rad; Magic simple needs E = -7 to -14); (2) the "45.8" rear Cx comes from fcn_VD_brushModelParameters (Cx = C_alpha x patch width/length), whose short patches also give half to a third of the 0.030 m trail; (3) the sidewall gives load index 89 (5690 N), not the 91 assumed (D198); (4) the load-rule curve has a kink at the static load; (5) brush = LuGre holds only as a family, the curves differ. Not checked: the student-vehicle menu (interactive) no longer asks about the tires.
+Running now: nothing.
 Context not carried over: none known.
 Update 2026-12-17 17:17 ET (END OF THE CLOSE-OUT BATCH, D177 to D187; one merge request)
 Was doing: Sean's close-out list (1:47 PM). Branch `claude/2026-12-17-closeout` (stacked on records2; holds both). Commit 1 `3e9fe6c` pushed; commit 2 (card #44 radians, the closing lines) follows the panel checks.
