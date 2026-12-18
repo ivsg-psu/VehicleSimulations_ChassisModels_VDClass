@@ -12,6 +12,10 @@
 % - In script_test_fcn_VD_getStudentVehicle
 %   % * The two menu DEMO cases (10001, 10002) run only in an
 %   %   interactive MATLAB, so batch test runs do not hang (W062)
+%
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_getStudentVehicle
+%   % * TEST case 20001: TireFront and TireRear (Q024 A, D205)
 
 % TO-DO:
 % 
@@ -145,10 +149,35 @@ assert(isequal(size(vehicleParameters),[1 1]));
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Figures start with 2
-% 
-% close all;
-% fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
-% 
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
+
+%% TEST case: the tires: the Prius file has them; an older file gets them, nothing else changes
+figNum = 20001;
+titleString = sprintf('TEST case: TireFront and TireRear (Q024 A, D205)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+vehicleParametersFile = fullfile(pwd,'Data','vehicleParameters_2013ToyotaPriusFour.mat');
+vehicleParameters = fcn_VD_getStudentVehicle((vehicleParametersFile), (-1));
+[tireFront, tireRear] = fcn_VD_tireDefaultParameters(vehicleParameters);
+assert(isequal(vehicleParameters.TireFront, tireFront) && isequal(vehicleParameters.TireRear, tireRear));
+
+% An older file, without the tires, in a temporary folder (for automatic
+% testing only): loading it adds them and leaves every other field as it was
+olderVehicle = rmfield(vehicleParameters, {'TireFront', 'TireRear'});
+temporaryFolder = tempname;
+mkdir(temporaryFolder);
+olderFile = fullfile(temporaryFolder, 'olderVehicle.mat');
+vehicleParametersSaved = vehicleParameters;
+vehicleParameters = olderVehicle;
+save(olderFile, 'vehicleParameters');
+loadedVehicle = fcn_VD_getStudentVehicle((olderFile), (-1));
+assert(isequal(rmfield(loadedVehicle, {'TireFront', 'TireRear'}), olderVehicle));
+assert(isequal(loadedVehicle.TireFront, tireFront) && isequal(loadedVehicle.TireRear, tireRear));
+delete(olderFile);
+rmdir(temporaryFolder);
+vehicleParameters = vehicleParametersSaved;
 
 
 %% Fast Mode Tests
