@@ -50,6 +50,8 @@
 %   % * TEST 20002 allows a demo's own stored runs, one save to
 %   %   Data/demoData_<topic>.mat, and nothing else (W128, MF16)
 %   % * TEST 20010 checks all five models of the RK4-vs-Simulink demo (W069)
+%   % * TEST 20018: the map-to-drive demo is now panels in one figure, the
+%   %   navigator's, reused on a second run, not three windows (W110)
 
 % TO-DO:
 %
@@ -501,22 +503,19 @@ assert(driveHere.Time(end) > planHere.PlanTime && driveHere.Time(end) < 1.3*plan
 % Within 1.5 m of the path everywhere (its points are 1 m apart)
 gapToPath = arrayfun(@(x, y) min(hypot(planHere.Path(:,1) - x, planHere.Path(:,2) - y)), driveHere.X, driveHere.Y);
 assert(max(gapToPath) < 1.5);
-% Three windows, each with a name; run again, they stay where the user put
-% them (B014). Figures 8001 to 8003, never the menu's own (MF12)
-windowNumbers = [8001 8002 8003];
-assert(isequal(sort([findall(groot, 'Type', 'figure').Number]), windowNumbers));
-placesBefore = zeros(3,4);
-for ith_window = 1:3
-	thisWindow = findall(groot, 'Type', 'figure', 'Number', windowNumbers(ith_window));
-	assert(~isempty(get(thisWindow, 'Name')) && strcmp(get(thisWindow, 'NumberTitle'), 'off'));
-	set(thisWindow, 'Position', [50*ith_window 100+20*ith_window 600+30*ith_window 400+10*ith_window]);
-	drawnow;
-	placesBefore(ith_window,:) = get(thisWindow, 'Position');
-end
+% One figure, the panel navigator's, never the menu's own (MF12); the drive
+% is drawn in it, its two maps and speed panel kept between steps (W110).
+% Run again, the same figure is used, where the user put it (B014)
+demoWindow = findall(groot, 'Type', 'figure');
+assert(isscalar(demoWindow) && strcmp(get(demoWindow, 'Tag'), 'script_demo_VD_osmRouteDrive'));
+assert(isappdata(demoWindow, 'demoPanelsState'));
+assert(numel(findall(demoWindow, 'Tag', 'fcn_VD_plotDriveOnMap_view')) == 3);   % it ends on the drive's last moment
+set(demoWindow, 'Position', [80 90 780 730]);
+drawnow;
+placeBefore = get(demoWindow, 'Position');
 fcn_VD_demoRunExample('osmRouteDrive');
-for ith_window = 1:3
-	assert(isequal(get(findall(groot, 'Type', 'figure', 'Number', windowNumbers(ith_window)), 'Position'), placesBefore(ith_window,:)));
-end
+assert(isscalar(findall(groot, 'Type', 'figure')) && isequal(findall(groot, 'Type', 'figure'), demoWindow));
+assert(isequal(get(demoWindow, 'Position'), placeBefore));
 close all
 
 % (The other demo scripts are not run here; each is run as a whole in the
