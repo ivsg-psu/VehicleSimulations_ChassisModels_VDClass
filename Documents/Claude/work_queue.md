@@ -55,9 +55,9 @@
 - **What:** the tire models (brush, Magic Formula, Dugoff, LuGre, linear) share one interface and one folder, are checked against published data, and are compared in one menu demo; a nonlinear st2dof rung follows.
 - **Why:** every model above st2dof rests on its tires; Sean's research needs a truth model.
 - **Next by:** Sean and Claude
-- **Next:** the THINK round on the load-sensitive tire (W092), which gates the rest.
+- **Next:** the physics anchors (D197, D198) and each tire model fitted to them, running in its own session (`tire-anchors`); then Sean looks at the comparison plot.
 - **Sean's part:** heavy: the THINK round (30 to 60 min), then looks.
-- **Waits on:** Sean's THINK round (his next several weeks, D139)
+- **Waits on:** the `tire-anchors` session
 - **As of:** 2026-12-17 22:10
 - **ID:** W092, W076, W086, W085, W089, W078, W079, W084, W077, W032, W023, W113
 
