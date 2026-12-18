@@ -37,44 +37,80 @@ Search for this, and you will find!
 <!-- TABLE OF CONTENTS -->
 <details open="open">
   <summary><h2 style="display: inline-block">Table of Contents</h2></summary>
+  <!-- Every ## and ### heading below, in order, with GitHub's anchors (lower case, punctuation dropped, spaces as hyphens). Made from the headings themselves on 2026-12-17 (Sean, D191): when a heading changes, change its line here too. -->
   <ol>
-    <li>
-      <a href="#about-the-project">About the Project</a>
+    <li><a href="#about-the-project">About The Project</a></li>
+    <li><a href="#how-a-simulation-works">How a simulation works</a>
+      <ul>
+        <li><a href="#inside-a-chassis-model-one-time-step">Inside a chassis model: one time step</a></li>
+      </ul>
     </li>
-    <li>
-      <a href="#how-a-simulation-works">How a Simulation Works</a>
+    <li><a href="#running-the-arrows-backward-other-uses-of-these-tools">Running the arrows backward: other uses of these tools</a>
+      <ul>
+        <li><a href="#1-assessment--chassis-from-the-measured-motion-what-vehicle-and-road-was-this">1. Assessment → Chassis: from the measured motion, what vehicle and road was this?</a></li>
+        <li><a href="#2-chassis--driver-from-the-motion-what-were-the-commands">2. Chassis → Driver: from the motion, what were the commands?</a></li>
+        <li><a href="#3-driver--maneuvers-from-what-the-driver-did-what-were-they-trying-to-do">3. Driver → Maneuvers: from what the driver did, what were they trying to do?</a></li>
+        <li><a href="#4-chassis--maneuvers-what-maneuvers-can-this-vehicle-make-at-all">4. Chassis → Maneuvers: what maneuvers can this vehicle make at all?</a></li>
+        <li><a href="#5-states-from-outside-the-model-the-model-as-a-digital-twin">5. States from outside the model: the model as a digital twin</a></li>
+        <li><a href="#6-driver--assessment-given-a-controller-which-tests-would-break-it">6. Driver → Assessment: given a controller, which tests would break it?</a></li>
+        <li><a href="#7-reversing-time-where-could-the-vehicle-still-get-to-or-get-away-from">7. Reversing time: where could the vehicle still get to, or get away from?</a></li>
+        <li><a href="#8-what-this-means-for-how-vdclass-is-built">8. What this means for how VDClass is built</a></li>
+        <li><a href="#9-beyond-cars">9. Beyond cars</a></li>
+      </ul>
     </li>
-    <li>
-      <a href="#running-the-arrows-backward-other-uses-of-these-tools">Running the Arrows Backward: Other Uses of These Tools</a>
+    <li><a href="#code-development-guidelines">Code development guidelines</a>
+      <ul>
+        <li><a href="#a-priorities-most-important-first">A. Priorities, most important first</a></li>
+        <li><a href="#b-tie-breakers-when-two-guidelines-pull-apart">B. Tie-breakers when two guidelines pull apart</a></li>
+        <li><a href="#c-conventions">C. Conventions</a></li>
+        <li><a href="#d-testing">D. Testing</a></li>
+        <li><a href="#e-how-changes-are-made">E. How changes are made</a></li>
+      </ul>
     </li>
-    <li>
-      <a href="#getting-started">Getting Started</a>
+    <li><a href="#how-the-simulation-code-is-organized">How the simulation code is organized</a>
+      <ul>
+        <li><a href="#where-files-go-and-how-they-are-named">Where files go, and how they are named</a></li>
+      </ul>
+    </li>
+    <li><a href="#getting-started">Getting Started</a>
       <ul>
         <li><a href="#installation">Installation</a></li>
+        <li><a href="#directories">Directories</a></li>
+        <li><a href="#dependencies">Dependencies</a></li>
       </ul>
     </li>
-    <li><a href="structure">Repo Structure</a>
+    <li><a href="#functions">Functions</a>
       <ul>
-        <li><a href="#directories">Top-Level Directories</li>
-        <li><a href="#dependencies">Dependencies</li>
+        <li><a href="#chassis-models">Chassis Models</a></li>
+        <li><a href="#path-tracking-controllers">Path-Tracking Controllers</a>
+          <ul>
+            <li><a href="#tuning-a-controller-the-trade-off-plane">Tuning a controller: the trade-off plane</a></li>
+          </ul>
+        </li>
+        <li><a href="#speed-keeping-driver-controllers">Speed Keeping (driver controllers)</a></li>
+        <li><a href="#routes-from-a-map-openstreetmap">Routes from a Map (OpenStreetMap)</a></li>
+        <li><a href="#assessing-path-and-trajectory-tracking">Assessing Path and Trajectory Tracking</a></li>
+        <li><a href="#support-functions">Support Functions</a></li>
+        <li><a href="#old-and-deprecated-code">OLD and DEPRECATED Code</a></li>
       </ul>
     </li>
-    <li><a href="#functions">Functions</li>
+    <li><a href="#vehicle-and-road-parameters-values-choices-and-sources">Vehicle and road parameters: values, choices and sources</a>
       <ul>
-        <li><a href="#chassis-models">Chassis Models</li>
-        <li><a href="#path-tracking-controllers">Path-Tracking Controllers</li>
-        <li><a href="#assessing-path-and-trajectory-tracking">Assessing Path and Trajectory Tracking</li>
-        <li><a href="#support-functions">Support Functions</li>
-        <li><a href="#old-and-deprecated-code">OLD and DEPRECATED Code</li>
+        <li><a href="#a-body-mass-inertia-and-dimensions-in-the-parameter-file">A. Body: mass, inertia and dimensions (in the parameter file)</a></li>
+        <li><a href="#b-tires-and-wheels">B. Tires and wheels</a></li>
+        <li><a href="#c-brakes-drag-and-rolling-resistance">C. Brakes, drag and rolling resistance</a></li>
+        <li><a href="#d-road-inputs-not-vehicle-parameters">D. Road inputs (not vehicle parameters)</a></li>
       </ul>
-    <li><a href="#vehicle-and-road-parameters-values-choices-and-sources">Vehicle and Road Parameters: Values, Choices and Sources</a></li>
-    <li><a href="#usage">Usage</a></li>
-     <ul>
-     <li><a href="#general-usage">General Usage</li>
-     <li><a href="#examples">Examples</li>
-     </ul>
+    </li>
+    <li><a href="#usage">Usage</a>
+      <ul>
+        <li><a href="#general-usage">General Usage</a></li>
+        <li><a href="#examples">Examples</a></li>
+      </ul>
+    </li>
     <li><a href="#license">License</a></li>
-    <li><a href="#release-notes">Release Notes</a></li>
+    <li><a href="#major-release-versions">Major release versions</a></li>
+    <li><a href="#release-notes">Release notes</a></li>
     <li><a href="#contact">Contact</a></li>
   </ol>
 </details>

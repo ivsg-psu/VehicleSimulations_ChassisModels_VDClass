@@ -1116,13 +1116,23 @@ for ith_sign = 1:size(signKinds, 1)
 		continue
 	end
 	signNormal = interp1(sceneData.Stations, sceneData.Normals, signStation);
+	% Which way the zone's bend turns, so the sharp-curve arrow points that
+	% way (T004, Sean 2026-12-17 9:10 PM: the arrows pointed right, the
+	% bend turns left): the heading change from the zone's start to its end
+	% (the normals point left; the road's direction is [ny -nx])
+	normalsAcross = interp1(sceneData.Stations, sceneData.Normals, [signZone.StationStart; signZone.StationEnd]);
+	headingsAcross = atan2(-normalsAcross(:,1), normalsAcross(:,2));
+	turnSign = sign(angle(exp(1i*(headingsAcross(2) - headingsAcross(1)))));   % +1 left, -1 right
+	if turnSign == 0
+		turnSign = -1;   % a straight zone: the usual right-hand arrow
+	end
 	% The column: right of road 1, the gaps, left of the last road
 	signCenters = [signBase - signOffset*signNormal; ...
 		signBase + sceneData.Spacing*[zeros(numRoads-1,1) (0.5:1:numRoads-1.5)']; ...
 		signBase + [0 sceneData.Spacing*(numRoads-1)] + signOffset*signNormal];
 	signCenters = signCenters(abs(signCenters(:,2) - centerY) < viewHeight/2 + 3, :);
 	for ith_center = 1:size(signCenters, 1)
-		fcn_INTERNAL_drawSign(demoAxes, signCenters(ith_center,:), signKinds{ith_sign,2});
+		fcn_INTERNAL_drawSign(demoAxes, signCenters(ith_center,:), signKinds{ith_sign,2}, turnSign);
 	end
 end
 % Ghost marks (D168, W117): where a grip-free model first asked more than
@@ -1208,20 +1218,23 @@ end
 end % Ends fcn_INTERNAL_drawFrame
 
 %% fcn_INTERNAL_drawSign
-function fcn_INTERNAL_drawSign(demoAxes, signCenter, signKind)
+function fcn_INTERNAL_drawSign(demoAxes, signCenter, signKind, turnSign)
 % A yellow diamond warning sign, about 4.8 m across (2x, MF24), centered
 % at signCenter [X Y], upright on the screen: 'sharpCurve' shows an arrow
-% that bends sharply right; 'slippery' shows a car with two wavy skid
-% marks behind it (the US signs W1-1 and W8-5, simplified)
+% that bends sharply the way the bend turns (turnSign +1 left, -1 right);
+% 'slippery' shows a car with two wavy skid marks behind it (the US signs
+% W1-1 and W8-5, simplified)
 halfSize = 2.4;
 diamondX = signCenter(1) + halfSize*[0 1 0 -1];
 diamondY = signCenter(2) + halfSize*[1 0 -1 0];
 patch(demoAxes, diamondX, diamondY, [1.00 0.82 0.10], 'EdgeColor', [0 0 0], 'LineWidth', 1.5, 'HandleVisibility', 'off');
 switch signKind
 	case 'sharpCurve'
-		% The shaft up, then a sharp bend right, with an arrow head
-		shaft = signCenter + halfSize*[-0.15 -0.55; -0.15 0.05; 0.30 0.35];
-		head = signCenter + halfSize*[0.12 0.45; 0.30 0.35; 0.22 0.17];
+		% The shaft up, then a sharp bend toward the turn, with an arrow
+		% head (drawn for a right turn, mirrored for a left one)
+		mirror = [-turnSign 1];   % x flips when the bend turns left
+		shaft = signCenter + halfSize*[-0.15 -0.55; -0.15 0.05; 0.30 0.35].*mirror;
+		head = signCenter + halfSize*[0.12 0.45; 0.30 0.35; 0.22 0.17].*mirror;
 		plot(demoAxes, shaft(:,1), shaft(:,2), 'k-', 'LineWidth', 2.5, 'HandleVisibility', 'off');
 		patch(demoAxes, head(:,1), head(:,2), [0 0 0], 'EdgeColor', [0 0 0], 'HandleVisibility', 'off');
 	case 'slippery'

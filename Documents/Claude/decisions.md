@@ -991,3 +991,25 @@ Affects: W076, W114, W128, W002, W015, W126.
 ## D187 · 2026-12-17 5:00 PM ET · Sean Brennan  (radians everywhere, degrees beside every angle; no closing line; ← Q220, Q221, Q222)
 Q220 C: every angle plot is in radians on its own axis, with the same values in degrees on a second axis (right for y, top for x). Q221 B: built in this session (card #44). Q222 A: the "Press the x button (or q) to end the demo..." line comes out of every demo, as from demo 2 (MF26), and Claude's panel check drops its check C3 for it.
 Affects: W126, W128.
+
+## D188 · 2026-12-17 9:26 PM ET · Sean Brennan  (card #1 closes; T004, T005)
+T004 (demo 2): "A, except a very (very) minor edit: the signs on the danger bend area are warning with the wrong arrow direction, the arrows are pointing the wrong way for the curve (the arrows points up and then to right, and should be up and then to left)". Claude made the arrow follow the bend's own turn direction (read from the road); its hidden check was still running when Sean said (9:26 PM) "Let's move on - this is taking too long." T005 (demo 6) A. So card #1 (W128) closes; the arrow fix goes in with tonight's batch, its check result noted when it lands. Tonight: no merge requests until Sean says the night is nearly done (Sean, 9:06 PM, an instruction for tonight).
+Affects: W128.
+Later, 9:30 PM: the arrow fix checked hidden: demo 2 PASS (C1 to C7), all three Danger Bend arrows point left.
+
+## D189 · 2026-12-17 9:42 PM ET · Sean Brennan  (the missing S-function; friction-utilization script; Simulink grade; ← Q223, Q224, Q225)
+Q223 (Sean's own answer): "It is almost certainly this file, which was renamed: Functions\st5dof_Simulink\sfcn_estimateFrictionForce_Bicycle.m". Claude's check: that S-function has 5 input ports and 1 output port, each 2 wide (one value per axle); the two dt7dof models (WithSteeringControl, WithFullControl) are double-track, so they may need 4 wide (per wheel). Whether it fits is tested when card #2 resumes (a stand-in named `sfcn_estimateFrictionForce` that calls it, then a model update). Q224 A: `script_simulateFrictionUtilization.m` moves to `Archive/` (git mv). Q225 B: the Simulink st5dof and dt7dof models get the grade along the road too, compared against MATLAB (a session of its own).
+Affects: W066, W001, W052, W115.
+
+## D190 · 2026-12-17 9:45 PM ET · Sean Brennan  (← Q226, Q227, Q228)
+Q226 A: the one-moment drawing goes into VDClass's `fcn_VD_plotDriveOnMap` now (moving to PlotRoad later with the rest), so the map-to-drive demo can play as panels (card #32, W110; a session of its own, about 2 h). Q227 A: send Templates the navigator's limits (REQ_VDClass_W112), with tonight's placements. Q228 A: the stage-sampled input option for the public st5dof/dt7dof solvers is wanted (card #39, W129), in a session of its own.
+Affects: W110, W112, W129.
+
+## D191 · 2026-12-17 9:55 PM ET · Sean Brennan  (layout rule accepted; README contents; cards by theme; ← Q229, Q176)
+Q229 A (card #25): the layout and naming rule stands, "But a note: the README sections are not being linked correctly to the Table of Contents. There's many subheadings and sections that should be in the TOC, but aren't. The readme needs this quick update."
+Q176 (Sean's own answer): "Make the Cards more compact: less content in each. For example, the What and next items in Card #1 are entire pages of details. Sean isn't reading these when trying to sort cards, he's thinking about themes of work and whether one repo's work will slow/speed another's work. Save the details for W-item listings. What should be one line, maybe 2 or 3. Next should definitely be one line. Make the cards more general, less specific, so there's fewer. Group the work items into categories: tire modeling? currently spread across cards #10, #11, #12, #13, #15, #16, #17, #18, (etc) friction modeling? #4 friction utilization, #2 is a card that really is just stating a rule, but is really asking about friction estimation, Mailbox issues? * DebugTools messaging (#5, #6) * PlotRoad's general map drawing (#8) * OSM route tools moved to other repo (#9) subsystems? #3 on steering lag, ABS, etc About menus and demos and upkeep? #1, #14, #19, #20 (not even sure this is supposed to be here), #21, Etc."
+Affects: W015, the work queue's card list (all cards).
+
+## D192 · 2026-12-17 10:10 PM ET · Sean Brennan  (theme cards; ← Q230 A)
+Q230 A: the 40 cards become 7 theme cards, as Claude listed them: #1 menus, demos and plots; #2 tire modeling; #3 friction and road surfaces; #4 subsystems (steering lag, ABS, actuators); #5 models and solvers (MATLAB = Simulink, signs, wheel order); #6 code layout and organization; #7 other repos (the mailbox). Each card's What is 1 to 3 lines and its Next one line; the 40 detailed cards moved, unchanged, below "Item notes" as "The W-item listings" (headers "#### old #N"). Every W-ID of the 40 is named on one theme card (checked by Claude against the old list).
+Affects: the work queue's card list (all cards).
