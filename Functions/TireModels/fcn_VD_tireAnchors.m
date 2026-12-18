@@ -108,6 +108,7 @@ function anchors = fcn_VD_tireAnchors(vehicleParameters, normalForces, axles, op
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
+%      fcn_VD_tireLoadSensitivity
 %
 % EXAMPLES:
 %
@@ -133,6 +134,7 @@ function anchors = fcn_VD_tireAnchors(vehicleParameters, normalForces, axles, op
 % - In fcn_VD_tireAnchors
 %   % * First write (card #2, D197, D198): the anchors every tire model
 %   %   is fitted to
+%   % * The load rule now lives in fcn_VD_tireLoadSensitivity (D204)
 
 % TO-DO:
 %
@@ -330,13 +332,8 @@ end % Ends main function
 
 %% fcn_INTERNAL_coefficientOfLoad
 function coefficientOfLoad = fcn_INTERNAL_coefficientOfLoad(lowLoadCoefficient, loadStart, ratedLoad, ratedFraction)
-% c(Fz): constant up to loadStart, then a straight line down to
-% ratedFraction x the low-load value at the rated load, extended beyond.
-% If loadStart is at or above the rated load, the coefficient is constant.
-if loadStart >= ratedLoad
-	coefficientOfLoad = @(Fz) lowLoadCoefficient + 0*Fz;
-else
-	dropPerNewton = (1 - ratedFraction)/(ratedLoad - loadStart);
-	coefficientOfLoad = @(Fz) lowLoadCoefficient*(1 - dropPerNewton*max(Fz - loadStart, 0));
-end
+% c(Fz) as a function handle, by the one load rule
+% (fcn_VD_tireLoadSensitivity): constant up to loadStart, then a straight
+% line down to ratedFraction x the low-load value at the rated load
+coefficientOfLoad = @(Fz) fcn_VD_tireLoadSensitivity(lowLoadCoefficient, Fz(:), loadStart, ratedLoad, ratedFraction, FigNum=-1);
 end % Ends fcn_INTERNAL_coefficientOfLoad
