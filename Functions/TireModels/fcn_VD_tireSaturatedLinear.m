@@ -26,7 +26,8 @@ function [curveValues, momentValues] = fcn_VD_tireSaturatedLinear(slipValues, st
 % FORMAT:
 %
 %      [curveValues, momentValues] = fcn_VD_tireSaturatedLinear(slipValues, ...
-%          stiffness, saturationValue, (PneumaticTrail=...), (FigNum=...))
+%          stiffness, saturationValue, (PneumaticTrail=...), ...
+%          (TrailZeroCrossing=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -48,6 +49,13 @@ function [curveValues, momentValues] = fcn_VD_tireSaturatedLinear(slipValues, st
 %      brush tire's trail at zero slip is a/3, with a half the contact
 %      patch length (Documents/Documentation_VDClass_TireCurves.md).
 %      Default []: no moment is computed.
+%
+%      TrailZeroCrossing: a slip X0 (same units as X) at which the trail
+%      has fallen to zero: the trail is then t (1 - |X|/X0) up to X0 and 0
+%      beyond, so the moment rises, falls back and reaches zero at X0, as
+%      a real tire's does (D201 (b): how the anchors' moment zero crossing
+%      is met). Default []: the trail stays t (the moment saturates with
+%      the force).
 %
 %      FigNum: a figure number to plot Y (and M) against X in. -1 is fast
 %      mode: input checks are skipped and nothing is drawn. Default []: no
@@ -86,6 +94,11 @@ function [curveValues, momentValues] = fcn_VD_tireSaturatedLinear(slipValues, st
 %   %   The moment diagram would come simply from the multiplication of
 %   %   the lateral force times the pneumatic trail value.")
 
+% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireSaturatedLinear
+%   % * Option TrailZeroCrossing: a trail that falls linearly with slip
+%   %   to zero (D201 (b), card #2); default off, old results unchanged
+
 % TO-DO:
 %
 % (none)
@@ -95,6 +108,7 @@ arguments
 	stiffness
 	saturationValue
 	options.PneumaticTrail = []
+	options.TrailZeroCrossing = []
 	options.FigNum = []
 end
 
@@ -127,6 +141,12 @@ if flag_check_inputs
 	if ~isempty(options.PneumaticTrail)
 		fcn_DebugTools_checkInputsToFunctions(options.PneumaticTrail, 'positive_1column_of_numbers', 1);
 	end
+	if ~isempty(options.TrailZeroCrossing)
+		fcn_DebugTools_checkInputsToFunctions(options.TrailZeroCrossing, 'positive_1column_of_numbers', 1);
+		if ~(options.TrailZeroCrossing > 0)
+			error('fcn_VD_tireSaturatedLinear:badTrailZeroCrossing', 'TrailZeroCrossing must be more than 0.');
+		end
+	end
 end
 
 %% Main code starts here
@@ -140,6 +160,12 @@ if isempty(options.PneumaticTrail)
 	momentValues = [];
 else
 	momentValues = options.PneumaticTrail*curveValues;
+	if ~isempty(options.TrailZeroCrossing)
+		% The trail falls in a straight line to zero at TrailZeroCrossing
+		% and stays zero beyond it
+		trailFraction = max(1 - abs(slipValues)/options.TrailZeroCrossing, 0);
+		momentValues = momentValues.*trailFraction;
+	end
 end
 
 %% Plot the results

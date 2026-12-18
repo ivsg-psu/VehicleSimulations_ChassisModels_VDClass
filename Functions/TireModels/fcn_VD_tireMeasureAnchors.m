@@ -8,14 +8,14 @@ function results = fcn_VD_tireMeasureAnchors(anchor, curves, options)
 %
 % Measured on the positive slip angles (lateral force and moment) and the
 % braking slip ratios (longitudinal force), from the curves as given:
-%   slope at zero    from the smallest nonzero slip (so give a very small
+%   slope at zero    from zero to the smallest nonzero slip (so give a very small
 %                    one, e.g. 1E-5, next to the zero)
 %   peak             the largest |force| and its slip; when the largest
 %                    value is at the last slip the force is still rising:
 %                    "no peak" (measured NaN)
 %   sliding          the force at the largest slip given (so give slips
 %                    well past the peak, e.g. 1.2 rad and -0.99)
-%   pneumatic trail  -Mz/Fy at the smallest nonzero slip angle
+%   pneumatic trail  -dMz/dFy from zero to the smallest nonzero slip angle
 %   zero crossing    the first slip angle past which Mz is no longer
 %                    positive (the brush tire's moment reaches zero there
 %                    and stays at zero)
@@ -43,7 +43,7 @@ function results = fcn_VD_tireMeasureAnchors(anchor, curves, options)
 %
 % OUTPUTS:
 %
-%      results: 11 x 1 structure array, one per anchor, with fields
+%      results: 12 x 1 structure array, one per anchor, with fields
 %          Anchor (text), Units (text), Target, Measured, RelativeError
 %          ((Measured - Target)/Target; for the zero-slip anchor, the
 %          largest |force|/Fz or |moment|/(Fz x trail)), Verdict ("meets",
@@ -158,14 +158,14 @@ rows(end+1,:) = {"Zero slip gives zero Fx, Fy, Mz", "-", 0, zeroMeasured, zeroMe
 	fcn_INTERNAL_verdict(zeroMeasured <= 1E-9)};
 
 % 2. Cornering coefficient
-measured = lateralForce(2)/lateralSlip(2)/Fz;
+measured = (lateralForce(2) - lateralForce(1))/lateralSlip(2)/Fz;   % a difference: a shifted curve is not zero at zero
 rows(end+1,:) = fcn_INTERNAL_row("Cornering coefficient C_alpha/Fz", "1/rad", anchor.CorneringCoefficient, measured, tolerance);
 
 % 3. Longitudinal stiffness coefficient
 if isempty(longitudinalForce)
 	rows(end+1,:) = fcn_INTERNAL_notModeled("Longitudinal stiffness coefficient C_x/Fz", "-", anchor.LongitudinalStiffnessCoefficient);
 else
-	measured = longitudinalForce(2)/longitudinalSlip(2)/Fz;
+	measured = (longitudinalForce(2) - longitudinalForce(1))/longitudinalSlip(2)/Fz;
 	rows(end+1,:) = fcn_INTERNAL_row("Longitudinal stiffness coefficient C_x/Fz", "-", anchor.LongitudinalStiffnessCoefficient, measured, tolerance);
 end
 
@@ -188,7 +188,7 @@ if isempty(momentValues)
 	rows(end+1,:) = fcn_INTERNAL_notModeled("Pneumatic trail -Mz/Fy at zero slip", "m", anchor.PneumaticTrail);
 	rows(end+1,:) = fcn_INTERNAL_notModeled("Aligning moment zero crossing", "rad", anchor.MomentZeroCrossing);
 else
-	measured = momentValues(2)/lateralForce(2);
+	measured = (momentValues(2) - momentValues(1))/(lateralForce(2) - lateralForce(1));
 	rows(end+1,:) = fcn_INTERNAL_row("Pneumatic trail -Mz/Fy at zero slip", "m", anchor.PneumaticTrail, measured, tolerance);
 	crossingIndex = find(lateralSlip > 0 & momentValues <= 0, 1, 'first');
 	if isempty(crossingIndex)
@@ -200,6 +200,17 @@ else
 			*momentValues(previous)/(momentValues(previous) - momentValues(crossingIndex));
 		rows(end+1,:) = fcn_INTERNAL_row("Aligning moment zero crossing", "rad", anchor.MomentZeroCrossing, crossing, tolerance);
 	end
+end
+
+% 12. The steering moment about the kingpin axis near zero slip:
+% M_steer = Mz - Fy x (mechanical trail), so its trail is the pneumatic
+% trail plus the mechanical trail (D198, D201 anchor 11)
+if isempty(momentValues)
+	rows(end+1,:) = fcn_INTERNAL_notModeled("Steering trail (Mz - Fy t_m)/(-Fy) at zero slip", "m", anchor.SteeringTrail);
+else
+	steeringMoment = (momentValues(2) - momentValues(1)) + (lateralForce(2) - lateralForce(1))*anchor.MechanicalTrail;
+	rows(end+1,:) = fcn_INTERNAL_row("Steering trail (Mz - Fy t_m)/(-Fy) at zero slip", "m", anchor.SteeringTrail, ...
+		steeringMoment/(lateralForce(2) - lateralForce(1)), tolerance);
 end
 
 results = cell2struct(rows, {'Anchor','Units','Target','Measured','RelativeError','Verdict'}, 2);

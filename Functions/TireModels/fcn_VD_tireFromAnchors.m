@@ -7,41 +7,69 @@ function [curves, parameters] = fcn_VD_tireFromAnchors(anchor, modelName, slipAn
 % Every model gets the SAME anchors, so what differs between the curves
 % is the model's form, not its parameters (D197).
 %
-% How each model's parameters come from the anchors (each model is given
-% the anchors it has room for; the rest it misses, and
-% fcn_VD_tireMeasureAnchors says by how much):
+% How each model's parameters come from the anchors follows Sean's grid
+% (D201: per model, which anchors set its parameters, "fit", and which a
+% test must only find met, "check"); fcn_VD_tireMeasureAnchors measures
+% them all:
 %
 %   "linear"           Fy = -C_alpha alpha, Fx = C_x kappa,
 %                      Mz = t C_alpha alpha (t: pneumatic trail).
-%   "saturatedLinear"  the linear tire clipped at the SLIDING force mu Fz
-%                      (fcn_VD_tireSaturatedLinear), Mz = -t Fy.
+%   "saturatedLinear"  the linear tire clipped at the PEAK force
+%                      (fcn_VD_tireSaturatedLinear; D201 (a): with the
+%                      slope and the peak set, where it saturates follows,
+%                      1.15 mu / (C_alpha/Fz)); Mz = -t(alpha) Fy with the
+%                      trail falling to zero at the anchor's zero crossing
+%                      (D201 (b)).
+%   "dugoff"           fcn_VD_tireDugoff with C_alpha, C_x; friction the
+%                      PEAK at zero slip, falling with the slip magnitude
+%                      to the sliding friction at tan(alpha) = 1 (D201 (c),
+%                      the original paper's reduction); Mz from the same
+%                      falling trail as saturatedLinear (D201 (b)).
+%   "mfSimple"         Magic Formula, B C D E (stage 2 of
+%                      fcn_VD_tireMagicFormula), every coefficient from
+%                      the anchors: D = peak force; C from sliding/peak =
+%                      sin(C pi/2); B from the slope B C D = stiffness; E
+%                      so the peak is at the anchor's slip. Aligning
+%                      moment: C = 2.4 (typical, Lesson 26), B so that Mz
+%                      crosses zero at the anchor's angle, D from the slope
+%                      t C_alpha, E = 0.
+%   "mf52Published", "mf1989Published"
+%                      Magic Formula "hard": the load-dependent forms with
+%                      the coefficient sets the repo already holds (the same
+%                      sets as their test scripts; see
+%                      fcn_INTERNAL_publishedSets), NOT refitted. Only the
+%                      peak is set from the anchors (D201: MF hard fits
+%                      anchor 6), by a friction scaling lambda_mu at each
+%                      load: D is multiplied by lambda_mu and B divided by
+%                      it, so the stiffness B C D is unchanged. No moment.
 %   "brush"            the combined-slip brush tire of st5dof/dt7dof
 %                      (fcn_VD_st5dofTireForcesBrush,
 %                      fcn_VD_dt7dofAligningMomentsBrush) with C_alpha,
-%                      C_x, ONE friction coefficient (sliding mu) and a
-%                      contact patch of length 6 t, so its trail at zero
-%                      slip, a/3 with a the half length, is t.
-%   "dugoff"           fcn_VD_tireDugoff with C_alpha, C_x and sliding mu;
-%                      no aligning moment.
-%   "mfSine", "mfShape", "mfCurvature", "mfShifts"
-%                      the Magic Formula stages 0 to 3
-%                      (fcn_VD_tireMagicFormula). D = peak force; C from
-%                      sliding/peak = sin(C pi/2); B from the slope
-%                      B C D = stiffness; E (stage 2 and 3) so the peak is
-%                      at the anchor's slip; the shifts of stage 3 are 0
-%                      (any shift breaks the zero-slip anchor). Stage 0
-%                      uses only B and D. Aligning moment: C = 2.4
-%                      (typical, Lesson 26), B so that Mz crosses zero at
-%                      the anchor's angle, D from the slope t C_alpha;
-%                      E = 0 (stage 0: D sin(B alpha), B = pi/angle).
-%   "mf1989"           the 1989 load form of the lateral force
-%                      (fcn_VD_tireMagicFormulaCoefficients1989), ONE set
-%                      of coefficients a0..a8 for every load, fitted to
-%                      the anchors over loads 0.1 to 1.2 x rated: a0 = C,
-%                      a1 = 0 and a2 = peak friction (D = mu_peak Fz),
-%                      a3..a5 by least squares to C_alpha(Fz), a6..a8 by a
-%                      quadratic through the E each load needs. Lateral
-%                      force only.
+%                      C_x, ONE friction coefficient (sliding mu, D201: it
+%                      fits anchor 5 only) and a contact patch of length
+%                      6 t, so its trail at zero slip, a/3 with a the half
+%                      length, is t. It stands in for "LuGre brush type"
+%                      in steady state (D199).
+%   "lugreSteadyState" the distributed LuGre model in steady state
+%                      (Canudas de Wit, Tsiotras, Velenis, Basset and
+%                      Gissinger 2003), uniform pressure, no viscous term:
+%                      F/Fz = g (1 - (g/(theta s))(1 - exp(-theta s/g))),
+%                      theta = sigma0 L = 2 C/Fz (so the slope is C), and
+%                      the Stribeck friction
+%                      g = mu_c + (mu_s - mu_c) exp(-sqrt(V s / v_s)),
+%                      mu_s the peak, mu_c the sliding friction, V the
+%                      forward speed (option Speed), v_s = 3.5 m/s
+%                      (assumed). s = tan(alpha) across, |kappa| along.
+%                      Speed=Inf turns the Stribeck peak off. Here only to
+%                      check the claim that the brush tire is LuGre in
+%                      steady state (D199). No moment.
+%   Extras, for teaching: "mfSine", "mfShape", "mfShifts" (Magic Formula
+%   stages 0, 1 and 3 from the same anchors; stage 3's shifts are 0, as
+%   any shift breaks the zero-slip anchor) and "mf1989Fitted" (the 1989
+%   lateral form with ONE coefficient set a0..a8 fitted to the anchors over
+%   loads 0.1 to 1.2 x rated: a0 = C, a2 = peak friction, a3..a5 by least
+%   squares to C_alpha(Fz), a6..a8 a quadratic through the E each load
+%   needs).
 %
 % Signs: ISO (README C1, C2; D105): Fy = -C_alpha alpha and
 % Mz = +t C_alpha alpha near zero; Fx = +C_x kappa.
@@ -49,7 +77,7 @@ function [curves, parameters] = fcn_VD_tireFromAnchors(anchor, modelName, slipAn
 % FORMAT:
 %
 %      [curves, parameters] = fcn_VD_tireFromAnchors(anchor, modelName, ...
-%          slipAngles, slipRatios, (FigNum=...))
+%          slipAngles, slipRatios, (Speed=...), (FigNum=...))
 %
 %      modelNames = fcn_VD_tireFromAnchors([], "list")
 %
@@ -66,6 +94,10 @@ function [curves, parameters] = fcn_VD_tireFromAnchors(anchor, modelName, slipAn
 %      -1 (-1 is a locked wheel).
 %
 %      (OPTIONAL INPUTS, Name=Value)
+%
+%      Speed: the forward speed V in m/s, used only by "lugreSteadyState"
+%      (its friction depends on the sliding speed V s). Default 20. Inf:
+%      no Stribeck peak (the friction is the sliding friction).
 %
 %      FigNum: a figure number to draw the three curves in. -1 is fast
 %      mode: input checks are skipped and nothing is drawn. Default []:
@@ -89,13 +121,14 @@ function [curves, parameters] = fcn_VD_tireFromAnchors(anchor, modelName, slipAn
 %      fcn_DebugTools_checkInputsToFunctions
 %      fcn_VD_tireSaturatedLinear, fcn_VD_tireDugoff,
 %      fcn_VD_tireMagicFormula, fcn_VD_tireMagicFormulaCoefficients1989,
+%      fcn_VD_tireMagicFormulaCoefficientsMF52,
 %      fcn_VD_st5dofTireForcesBrush, fcn_VD_dt7dofAligningMomentsBrush
 %
 % EXAMPLES:
 %
 %      load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
 %      anchor = fcn_VD_tireAnchors(vehicleParameters, 3757, "front");
-%      curves = fcn_VD_tireFromAnchors(anchor, "mfCurvature", (0:0.005:0.6)', (-0.9:0.01:0)', FigNum=1);
+%      curves = fcn_VD_tireFromAnchors(anchor, "mfSimple", (0:0.005:0.6)', (-0.9:0.01:0)', FigNum=1);
 %
 %     See the script: script_test_fcn_VD_tireFromAnchors
 %     for a full test suite.
@@ -111,13 +144,21 @@ function [curves, parameters] = fcn_VD_tireFromAnchors(anchor, modelName, slipAn
 % - In fcn_VD_tireFromAnchors
 %   % * First write (card #2, D197, D198): every tire model in the repo
 %   %   with its parameters set from the same anchors
+%   % * The models and their fits follow Sean's grid (D199, D201):
+%   %   saturatedLinear saturates at the peak, with a falling trail;
+%   %   dugoff with friction falling with slip and a falling trail;
+%   %   mfCurvature renamed mfSimple; the published Magic Formula sets
+%   %   (mf52Published, mf1989Published) with a lambda_mu scaling;
+%   %   lugreSteadyState, to check the brush = LuGre claim; mf1989
+%   %   renamed mf1989Fitted
 
 % TO-DO:
 %
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu
-% - MF 5.2 (fcn_VD_tireMagicFormulaCoefficientsMF52) fitted to the
-%   % anchors, and the 1989 form's longitudinal force and moment
-% - LuGre, once the repo has a LuGre tire
+% - The published sets are copies of those in the coefficient functions'
+%   % test scripts: one home for them (a data file) once Sean picks the
+%   % sets to keep
+% - TMeasy, Fiala, a relaxation-length layer (W131, later)
 
 
 % Declare the inputs. This block only names the inputs and sets the
@@ -129,6 +170,7 @@ arguments
 	modelName
 	slipAngles = []
 	slipRatios = []
+	options.Speed = 20
 	options.FigNum = []
 end
 
@@ -201,13 +243,16 @@ switch char(modelName)
 		parameters = struct('CorneringStiffness', Ca, 'LongitudinalStiffness', Cx, 'PneumaticTrail', trail);
 
 	case 'saturatedLinear'
-		[lateralValues, momentValues] = fcn_VD_tireSaturatedLinear(slipAngles, Ca, muSliding*Fz, ...
-			PneumaticTrail=trail, FigNum=-1);
+		% Saturates at the PEAK (D201: it fits anchor 6); the slips where it
+		% saturates follow from the slopes (D201 (a))
+		peakForce = anchor.FrictionPeak*Fz;
+		[lateralValues, momentValues] = fcn_VD_tireSaturatedLinear(slipAngles, Ca, peakForce, ...
+			PneumaticTrail=trail, TrailZeroCrossing=anchor.MomentZeroCrossing, FigNum=-1);
 		curves.Fy = -lateralValues;
 		curves.Mz = momentValues;
-		curves.Fx = fcn_VD_tireSaturatedLinear(slipRatios, Cx, muSliding*Fz, FigNum=-1);
+		curves.Fx = fcn_VD_tireSaturatedLinear(slipRatios, Cx, peakForce, FigNum=-1);
 		parameters = struct('CorneringStiffness', Ca, 'LongitudinalStiffness', Cx, ...
-			'SaturationForce', muSliding*Fz, 'PneumaticTrail', trail);
+			'SaturationForce', peakForce, 'PneumaticTrail', trail, 'TrailZeroCrossing', anchor.MomentZeroCrossing);
 
 	case 'brush'
 		patchLength = 6*trail;
@@ -216,14 +261,29 @@ switch char(modelName)
 			'FrictionCoefficient', muSliding, 'ContactPatchLength', patchLength, 'FrictionRatio', 1);
 
 	case 'dugoff'
-		[~, lateralValues] = fcn_VD_tireDugoff(slipAngles, 0, Ca, Cx, muSliding, Fz, FigNum=-1);
-		longitudinalValues = fcn_VD_tireDugoff(zeros(size(slipRatios)), slipRatios, Ca, Cx, muSliding, Fz, FigNum=-1);
+		% Friction at the peak value at zero slip, falling to the sliding
+		% value at slip magnitude 1 (D201 (c)); the falling trail (D201 (b))
+		dugoffOptions = {'FrictionSliding', muSliding, 'SlidingSlip', 1, 'FigNum', -1};
+		[~, lateralValues, momentValues] = fcn_VD_tireDugoff(slipAngles, 0, Ca, Cx, anchor.FrictionPeak, Fz, ...
+			dugoffOptions{:}, 'PneumaticTrail', trail, 'TrailZeroCrossing', anchor.MomentZeroCrossing);
+		longitudinalValues = fcn_VD_tireDugoff(zeros(size(slipRatios)), slipRatios, Ca, Cx, anchor.FrictionPeak, Fz, dugoffOptions{:});
 		curves.Fy = -lateralValues;
+		curves.Mz = momentValues;
 		curves.Fx = longitudinalValues;
-		parameters = struct('CorneringStiffness', Ca, 'LongitudinalStiffness', Cx, 'FrictionCoefficient', muSliding);
+		parameters = struct('CorneringStiffness', Ca, 'LongitudinalStiffness', Cx, 'FrictionAtZeroSlip', anchor.FrictionPeak, ...
+			'FrictionSliding', muSliding, 'SlidingSlip', 1, 'PneumaticTrail', trail, 'TrailZeroCrossing', anchor.MomentZeroCrossing);
 
-	case {'mfSine','mfShape','mfCurvature','mfShifts'}
-		stage = find(strcmp(char(modelName), {'mfSine','mfShape','mfCurvature','mfShifts'})) - 1;
+	case {'mf52Published', 'mf1989Published'}
+		[curves.Fy, curves.Fx, parameters] = fcn_INTERNAL_published(modelName, anchor, slipAngles, slipRatios);
+
+	case 'lugreSteadyState'
+		curves.Fy = -fcn_INTERNAL_lugre(tan(slipAngles), anchor.CorneringCoefficient, anchor, options.Speed)*Fz;
+		curves.Fx = fcn_INTERNAL_lugre(slipRatios, anchor.LongitudinalStiffnessCoefficient, anchor, options.Speed)*Fz;
+		parameters = struct('Theta', 2*[anchor.CorneringCoefficient anchor.LongitudinalStiffnessCoefficient], ...
+			'FrictionStatic', anchor.FrictionPeak, 'FrictionCoulomb', muSliding, 'StribeckSpeed', 3.5, 'Speed', options.Speed);
+
+	case {'mfSine','mfShape','mfSimple','mfShifts'}
+		stage = find(strcmp(char(modelName), {'mfSine','mfShape','mfSimple','mfShifts'})) - 1;
 		lateralCoefficients = fcn_INTERNAL_mfForce(Ca, anchor.FrictionPeak*Fz, muSliding*Fz, anchor.SlipAngleAtPeak, stage);
 		longitudinalCoefficients = fcn_INTERNAL_mfForce(Cx, anchor.FrictionPeak*Fz, muSliding*Fz, anchor.SlipRatioAtPeak, stage);
 		momentCoefficients = fcn_INTERNAL_mfMoment(anchor.AligningStiffness, anchor.MomentZeroCrossing, stage);
@@ -233,7 +293,7 @@ switch char(modelName)
 		parameters = struct('Stage', stage, 'Lateral', lateralCoefficients, ...
 			'Longitudinal', longitudinalCoefficients, 'Moment', momentCoefficients);
 
-	case 'mf1989'
+	case 'mf1989Fitted'
 		loadCoefficients = fcn_INTERNAL_fit1989(anchor);
 		coefficients = fcn_VD_tireMagicFormulaCoefficients1989(Fz, loadCoefficients, "lateral", FigNum=-1);
 		% The 1989 form takes the slip angle in degrees
@@ -292,9 +352,90 @@ function modelNames = fcn_INTERNAL_modelNames()
 % The tire models this function knows, in the order they are compared.
 % EDIT HERE: one list in one place; a new model gets a name here and a
 % case in the main switch.
-modelNames = ["linear", "saturatedLinear", "brush", "dugoff", ...
-	"mfSine", "mfShape", "mfCurvature", "mfShifts", "mf1989"];
+% The six of Sean's grid first (D201), then the LuGre check, then the
+% teaching extras.
+modelNames = ["linear", "saturatedLinear", "dugoff", "mfSimple", "mf52Published", "mf1989Published", ...
+	"brush", "lugreSteadyState", "mfSine", "mfShape", "mfShifts", "mf1989Fitted"];
 end % Ends fcn_INTERNAL_modelNames
+
+%% fcn_INTERNAL_published
+function [Fy, Fx, parameters] = fcn_INTERNAL_published(modelName, anchor, slipAngles, slipRatios)
+% The load-dependent Magic Formula with a coefficient set the repo
+% already holds, at this tire's load, NOT refitted. Only the peak is set
+% from the anchors: lambda_mu scales D, and B is divided by it, so the
+% stiffness B C D stays the published one (D201: MF hard fits anchor 6).
+Fz = anchor.NormalForce;
+sets = fcn_INTERNAL_publishedSets();
+if modelName == "mf52Published"
+	lateral = fcn_VD_tireMagicFormulaCoefficientsMF52(Fz, sets.MF52Lateral, "lateral", FigNum=-1);
+	longitudinal = fcn_VD_tireMagicFormulaCoefficientsMF52(Fz, sets.MF52Longitudinal, "longitudinal", FigNum=-1);
+	lateralSlip = slipAngles;           % rad
+	longitudinalSlip = slipRatios;      % slip ratio
+	lateralSign = 1;                    % adapted ISO set (PKY1 < 0): Y is Fy
+else
+	lateral = fcn_VD_tireMagicFormulaCoefficients1989(Fz, sets.A1989, "lateral", FigNum=-1);
+	longitudinal = fcn_VD_tireMagicFormulaCoefficients1989(Fz, sets.B1989, "longitudinal", FigNum=-1);
+	lateralSlip = slipAngles*180/pi;    % the 1989 form: degrees
+	longitudinalSlip = 100*slipRatios;  % and percent
+	lateralSign = -1;                   % positive a3: Y has the sign of alpha, Fy = -Y
+end
+targetPeak = anchor.FrictionPeak*Fz;
+lambdaLateral = targetPeak/abs(lateral.D);
+lambdaLongitudinal = targetPeak/abs(longitudinal.D);
+lateral.D = lateral.D*lambdaLateral;
+lateral.B = lateral.B/lambdaLateral;
+longitudinal.D = longitudinal.D*lambdaLongitudinal;
+longitudinal.B = longitudinal.B/lambdaLongitudinal;
+Fy = lateralSign*fcn_VD_tireMagicFormula(lateralSlip, lateral, Stage=3, FigNum=-1);
+Fx = fcn_VD_tireMagicFormula(longitudinalSlip, longitudinal, Stage=3, FigNum=-1);
+parameters = struct('Lateral', lateral, 'Longitudinal', longitudinal, ...
+	'LambdaMuLateral', lambdaLateral, 'LambdaMuLongitudinal', lambdaLongitudinal);
+end % Ends fcn_INTERNAL_published
+
+%% fcn_INTERNAL_publishedSets
+function sets = fcn_INTERNAL_publishedSets()
+% The coefficient sets the repo holds, copied from the coefficient
+% functions' test scripts (their fcn_INTERNAL_exampleSets), where their
+% sources are given:
+%   MF 5.2 longitudinal: the fitted set of the TNO 2013 presentation
+%     (Schmeitz, "MF-Tyre/MF-Swift"); nominal load 4000 N.
+%   MF 5.2 lateral: the example extract on the Racer page (PCY1, PDY1,
+%     PKY1, PKY2); nominal load 4000 N assumed. An illustration.
+%   1989 longitudinal b0..b10: the Racer page's example (Genta's book, a
+%     Ferrari race tire).
+%   1989 lateral a0..a8: ILLUSTRATION values made for the Prius in
+%     script_test_fcn_VD_tireMagicFormulaCoefficients1989, not published.
+sets.MF52Longitudinal = struct('FNOMIN', 4000, ...
+	'PCX1', 1.5676, 'PDX1', 1.1887, 'PDX2', -0.0665, ...
+	'PEX1', 0.1620, 'PEX2', -0.1578, 'PEX3', 0.1532, ...
+	'PHX1', -0.0153, 'PHX2', -0.0024, ...
+	'PKX1', 21.13, 'PKX2', 0.3673);
+sets.MF52Lateral = struct('FNOMIN', 4000, 'PCY1', 1.34, 'PDY1', 1.04, 'PKY1', -25.0, 'PKY2', 2.71);
+sets.B1989 = [1.65 0 1688 0 229 0 0 0 -10 0 0];
+sets.A1989 = [1.3 0 1000 769 2 1/6 0 0 -1];
+end % Ends fcn_INTERNAL_publishedSets
+
+%% fcn_INTERNAL_lugre
+function forceOverLoad = fcn_INTERNAL_lugre(slip, stiffnessCoefficient, anchor, speed)
+% The distributed LuGre model in steady state, uniform pressure, no
+% viscous term (Canudas de Wit et al. 2003; Deur et al. 2004):
+%   F/Fz = g (1 - (g/(theta |s|)) (1 - exp(-theta |s|/g))) sign(s)
+% Near zero slip this is theta s/2, so theta = 2 x the stiffness
+% coefficient gives the anchor's slope. g is the Stribeck friction at the
+% sliding speed V |s|: the static (peak) friction at low sliding speed,
+% the Coulomb (sliding) friction at high.
+stribeckSpeed = 3.5;   % m/s, assumed (E): the order of published values
+theta = 2*stiffnessCoefficient;
+if isinf(speed)
+	g = anchor.FrictionSliding*ones(size(slip));
+else
+	g = anchor.FrictionSliding + (anchor.FrictionPeak - anchor.FrictionSliding)*exp(-sqrt(speed*abs(slip)/stribeckSpeed));
+end
+x = theta*abs(slip)./g;
+forceOverLoad = zeros(size(slip));
+hasSlip = x > 0;
+forceOverLoad(hasSlip) = sign(slip(hasSlip)).*g(hasSlip).*(1 - (1 - exp(-x(hasSlip)))./x(hasSlip));
+end % Ends fcn_INTERNAL_lugre
 
 %% fcn_INTERNAL_brush
 function [Fy, Mz, Fx] = fcn_INTERNAL_brush(slipAngles, slipRatios, Ca, Cx, mu, Fz, patchLength)

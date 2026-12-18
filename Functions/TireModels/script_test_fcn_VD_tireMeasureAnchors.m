@@ -56,7 +56,7 @@ curves = fcn_VD_tireFromAnchors(anchor, "brush", slipAngles, slipRatios);
 results = fcn_VD_tireMeasureAnchors(anchor, curves, FigNum=figNum);
 
 % Check variable types and sizes
-assert(isstruct(results) && isequal(size(results), [11 1]));
+assert(isstruct(results) && isequal(size(results), [12 1]));
 assert(all(isfield(results, {'Anchor','Units','Target','Measured','RelativeError','Verdict'})));
 
 % Check variable values: the brush tire has one friction coefficient, so
@@ -86,9 +86,9 @@ assert(~isempty(findall(groot,'Type','figure','Number',figNum)));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-%% TEST case: the Magic Formula with curvature meets every anchor, front and rear, three loads
+%% TEST case: the simple Magic Formula (B C D E) meets every anchor, front and rear, three loads
 figNum = 20001;
-titleString = sprintf('TEST case: mfCurvature meets all 11 anchors');
+titleString = sprintf('TEST case: mfSimple meets all 12 anchor checks');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
@@ -97,9 +97,9 @@ slipRatios = [0; -1E-5; (-0.0005:-0.0005:-0.99)'];
 anchors = [fcn_VD_tireAnchors(vehicleParameters, [2043; 4086; 6033], "front"); ...
 	fcn_VD_tireAnchors(vehicleParameters, [1341; 2682; 6033], "rear")];
 for ith_anchor = 1:numel(anchors)
-	curves = fcn_VD_tireFromAnchors(anchors(ith_anchor), "mfCurvature", slipAngles, slipRatios);
+	curves = fcn_VD_tireFromAnchors(anchors(ith_anchor), "mfSimple", slipAngles, slipRatios);
 	results = fcn_VD_tireMeasureAnchors(anchors(ith_anchor), curves);
-	assert(all([results.Verdict] == "meets"), 'mfCurvature misses an anchor at %.0f N', anchors(ith_anchor).NormalForce);
+	assert(all([results.Verdict] == "meets"), 'mfSimple misses an anchor at %.0f N', anchors(ith_anchor).NormalForce);
 end
 
 %% TEST case: the result: which anchors each model meets, front tire at its static load
@@ -107,23 +107,27 @@ figNum = 20002;
 titleString = sprintf('TEST case: the anchor table, every model, front tire, 4086 N');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% One row per model; the columns are the 11 anchors, in the order of
+% One row per model; the columns are the 12 checks, in the order of
 % fcn_VD_tireMeasureAnchors: zero, C_alpha, C_x, lateral peak, its slip,
 % lateral sliding, longitudinal peak, its slip, longitudinal sliding,
-% trail, moment zero crossing. m: meets; x: misses; p: no peak (still
-% rising at the largest slip); z: no zero crossing; n: not modeled.
+% trail, moment zero crossing, steering trail. m: meets; x: misses;
+% p: no peak (still rising at the largest slip); z: no zero crossing;
+% n: not modeled. The fits follow Sean's grid (D201).
 % If a model changes, this table changes; then the results file
 % (Documents/Documentation_VDClass_TireAnchors.md) must be redone too.
 expectedTable = [ ...
-	"linear",          "m m m p p x p p x m z"; ...
-	"saturatedLinear", "m m m x x m x x m m z"; ...
-	"brush",           "m m m x x m x x m m x"; ...
-	"dugoff",          "m m m p p m p p m n n"; ...
-	"mfSine",          "m m m m x x m x x m m"; ...
-	"mfShape",         "m m m m x x m m m m m"; ...
-	"mfCurvature",     "m m m m m m m m m m m"; ...
-	"mfShifts",        "m m m m m m m m m m m"; ...
-	"mf1989",          "m x n m m m n n n n n"];
+	"linear",           "m m m p p x p p x m z m"; ...
+	"saturatedLinear",  "m m m m x x m x x m m m"; ...
+	"dugoff",           "m m m x x m x x m m m m"; ...
+	"mfSimple",         "m m m m m m m m m m m m"; ...
+	"mf52Published",    "x x x m x m m x x n n n"; ...
+	"mf1989Published",  "m m m m x x m x x n n n"; ...
+	"brush",            "m m m x x m x x m m x m"; ...
+	"lugreSteadyState", "m m m p p m p p m n n n"; ...
+	"mfSine",           "m m m m x x m x x m m m"; ...
+	"mfShape",          "m m m m x x m m m m m m"; ...
+	"mfShifts",         "m m m m m m m m m m m m"; ...
+	"mf1989Fitted",     "m x n m m m n n n n n n"];
 verdictLetters = dictionary(["meets","misses","no peak","no zero crossing","not modeled"], ["m","x","p","z","n"]);
 anchor = fcn_VD_tireAnchors(vehicleParameters, 4086, "front");
 for ith_model = 1:size(expectedTable, 1)
@@ -140,10 +144,11 @@ figNum = 20003;
 titleString = sprintf('TEST case: the measurement itself');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-curves = fcn_VD_tireFromAnchors(anchor, "mfCurvature", slipAngles, slipRatios);
+curves = fcn_VD_tireFromAnchors(anchor, "mfSimple", slipAngles, slipRatios);
 results = fcn_VD_tireMeasureAnchors(anchor, curves);
 assert(abs(results(2).Measured - 10.2) < 1E-3);
 assert(abs(results(10).Measured - 0.030) < 1E-5);
+assert(abs(results(12).Measured - (0.030 + vehicleParameters.SteeringMechanicalTrail)) < 1E-5);   % pneumatic + mechanical
 % The same curves with the lateral force 10 percent too large: the slope
 % and the peak miss, the slips do not move
 curves.Fy = 1.10*curves.Fy;

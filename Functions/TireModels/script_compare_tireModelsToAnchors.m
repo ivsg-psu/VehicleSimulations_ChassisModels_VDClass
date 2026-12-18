@@ -20,6 +20,9 @@
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_compare_tireModelsToAnchors
 %   % * First write (card #2, D197, D198)
+%   % * Sean's grid (D201): the plots show his six models; the grid
+%   %   table (fit / check / na per model and anchor, with each cell's
+%   %   result); the brush tire against steady-state LuGre (D199)
 
 % TO-DO:
 %
@@ -44,12 +47,27 @@ loadCases = struct('Name', {"Front, half static load", "Front, static load", "Fr
 	'ImageName', {"TireAnchors_frontHalfLoad.png", "TireAnchors_frontStatic.png", "TireAnchors_frontRated.png", ""});
 
 modelNames = fcn_VD_tireFromAnchors([], "list");
-% Left off the plots (both stay in the tables): mfShifts with zero shifts
-% is the same curve as mfCurvature; mfSine, the plain sine, swings back
-% through zero again and again as the slip grows, which hides every other
-% curve on the longitudinal panel
-plotModels = modelNames(~ismember(modelNames, ["mfShifts", "mfSine"]));
-lineStyles = dictionary(modelNames, ["-", "-", "-", "-", "--", "--", "--", "--", ":"]);
+% The plots show Sean's six models (D199, D201); the rest stay in the tables
+plotModels = ["linear", "saturatedLinear", "dugoff", "mfSimple", "mf52Published", "brush"];
+lineStyles = dictionary(plotModels, ["-", "-", "-", "--", "--", "-"]);
+
+% Sean's grid (D201): for each of his six models and each of the 11
+% anchors, f: the anchor sets the model's parameters; c: a test must find
+% it met; na: not applicable
+gridModels = ["linear", "saturatedLinear", "dugoff", "mfSimple", "mf52Published", "mf1989Published", "brush"];
+gridCodes = [ ...
+	"c f f f na na na na f na c"; ...   % linear
+	"c f f f na f f f f f c"; ...       % saturated linear
+	"c c f f f f c c f f c"; ...        % Dugoff
+	"c f f f f f f f f f c"; ...        % Magic Formula simple
+	"c c c c c f c c c c c"; ...        % Magic Formula hard: MF 5.2 set
+	"c c c c c f c c c c c"; ...        % Magic Formula hard: 1989 set
+	"c c c c f c c c c c c"];           % brush (LuGre stand-in)
+gridAnchorNames = ["1 zero", "2 C&alpha;", "3 load sens.", "4 Cx", "5 sliding", "6 peak", ...
+	"7 &alpha; at peak", "8 &kappa; at peak", "9 trail", "10 Mz zero", "11 steering trail"];
+% Which measured rows each anchor is judged on (fcn_VD_tireMeasureAnchors's
+% order); anchor 3 is row 2 at the rated load
+gridRows = {1, 2, 2, 3, [6 9], [4 7], 5, 8, 10, 11, 12};
 
 % Slips for measuring (zero, a tiny one for the slopes, then past the peaks)
 measureAngles = [0; 1E-5; (0.0005:0.0005:1.2)'];
@@ -72,7 +90,33 @@ end
 
 %% Print the tables, in Markdown
 shortNames = ["Zero slip", "Ca/Fz [1/rad]", "Cx/Fz", "Fy peak/Fz", "alpha at Fy peak [rad]", ...
-	"Fy sliding/Fz", "Fx peak/Fz", "kappa at Fx peak", "Fx sliding/Fz", "Trail [m]", "Mz zero [rad]"];
+	"Fy sliding/Fz", "Fx peak/Fz", "kappa at Fx peak", "Fx sliding/Fz", "Trail [m]", "Mz zero [rad]", "Steering trail [m]"];
+
+% Sean's grid, each cell with its result: front tire at the static load
+% (case 2), anchor 3 at the rated load (case 3)
+fprintf(1, '\n#### Sean''s grid (D201), front tire, static load; anchor 3 at the rated load\n\n');
+fprintf(1, '| Model | %s |\n', strjoin(gridAnchorNames, ' | '));
+fprintf(1, '|---|%s\n', repmat('---|', 1, numel(gridAnchorNames)));
+for ith_model = 1:numel(gridModels)
+	modelIndex = find(modelNames == gridModels(ith_model));
+	codes = split(gridCodes(ith_model));
+	cells = strings(1, numel(codes));
+	for ith_anchor = 1:numel(codes)
+		if codes(ith_anchor) == "na"
+			cells(ith_anchor) = "na";
+			continue
+		end
+		caseIndex = 2 + (ith_anchor == 3);
+		results = allResults{caseIndex, modelIndex};
+		verdicts = [results(gridRows{ith_anchor}).Verdict];
+		if all(verdicts == "meets")
+			cells(ith_anchor) = codes(ith_anchor) + " ok";
+		else
+			cells(ith_anchor) = codes(ith_anchor) + " **" + strjoin(unique(verdicts(verdicts ~= "meets")), "/") + "**";
+		end
+	end
+	fprintf(1, '| %s | %s |\n', gridModels(ith_model), strjoin(cells, ' | '));
+end
 for ith_case = 1:numel(loadCases)
 	targets = [allResults{ith_case, 1}.Target];
 	fprintf(1, '\n#### %s (Fz = %.0f N)\n\n', loadCases(ith_case).Name, loadCases(ith_case).Load);
@@ -161,7 +205,7 @@ for ith_axle = 1:2
 	measuredCoefficient = zeros(size(loadGrid));
 	for ith_load = 1:numel(loadGrid)
 		anchor = fcn_VD_tireAnchors(vehicleParameters, loadGrid(ith_load), axleNames(ith_axle), FigNum=-1);
-		curves = fcn_VD_tireFromAnchors(anchor, "mf1989", [0; 1E-6], 0, FigNum=-1);
+		curves = fcn_VD_tireFromAnchors(anchor, "mf1989Fitted", [0; 1E-6], 0, FigNum=-1);
 		measuredCoefficient(ith_load) = -curves.Fy(2)/1E-6/loadGrid(ith_load);
 	end
 	plot(axesHandle, loadGrid, measuredCoefficient, fitStyles{ith_axle}, 'Color', [0.85 0.33 0.10], 'LineWidth', 2, ...
@@ -170,6 +214,36 @@ end
 title(axesHandle, 'C_\alpha/F_z against load: anchors and the mf1989 fit');
 if flag_save_images
 	fcn_INTERNAL_saveIfChanged(figHandle, fullfile(imageFolder, 'TireAnchors_loadSensitivity.png'));
+end
+
+%% The brush tire against steady-state LuGre (is the brush tire LuGre in steady state? D199)
+figNum = 1005;
+figHandle = figure(figNum);
+set(figHandle, 'Units', 'inches', 'Position', [1 1 6 4]);
+clf(figHandle);
+axesHandle = axes(figHandle);
+hold(axesHandle, 'on');
+grid(axesHandle, 'on');
+anchor = fcn_VD_tireAnchors(vehicleParameters, staticFront, "front");
+lugreAngles = (0:0.001:0.6)';
+brushCurves = fcn_VD_tireFromAnchors(anchor, "brush", lugreAngles, 0);
+plot(axesHandle, lugreAngles, -brushCurves.Fy/anchor.NormalForce, 'k-', 'LineWidth', 2.5, 'DisplayName', 'brush (repo, Svendenius form)');
+lugreCases = {Inf, 'LuGre, no Stribeck'; 20, 'LuGre, Stribeck, 20 m/s'; 5, 'LuGre, Stribeck, 5 m/s'; 1, 'LuGre, Stribeck, 1 m/s'};
+lugreStyles = {'-', '--', '-.', ':'};
+for ith_case = 1:size(lugreCases, 1)
+	lugreCurves = fcn_VD_tireFromAnchors(anchor, "lugreSteadyState", lugreAngles, 0, Speed=lugreCases{ith_case, 1});
+	plot(axesHandle, lugreAngles, -lugreCurves.Fy/anchor.NormalForce, lugreStyles{ith_case}, 'LineWidth', 2, ...
+		'Color', [0.85 0.33 0.10], 'DisplayName', lugreCases{ith_case, 2});
+end
+yline(axesHandle, anchor.FrictionSliding, 'k--', 'HandleVisibility', 'off');
+yline(axesHandle, anchor.FrictionPeak, 'k:', 'HandleVisibility', 'off');
+xlabel(axesHandle, 'Slip angle \alpha [rad]');
+ylabel(axesHandle, '-F_y / F_z');
+title(axesHandle, 'Same slope, same friction: brush vs steady-state LuGre');
+legend(axesHandle, 'Location', 'southeast');
+ylim(axesHandle, [0 1]);
+if flag_save_images
+	fcn_INTERNAL_saveIfChanged(figHandle, fullfile(imageFolder, 'TireAnchors_brushVsLuGre.png'));
 end
 
 %% Functions follow

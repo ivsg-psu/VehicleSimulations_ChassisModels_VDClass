@@ -50,7 +50,7 @@ slipAngles = (-0.6:0.002:0.6)';
 slipRatios = (-0.9:0.002:0.9)';
 % Inputs: one tire's anchors; the model's name; the slip angles [rad];
 % the slip ratios; the figure to draw in
-[curves, parameters] = fcn_VD_tireFromAnchors(anchor, "mfCurvature", slipAngles, slipRatios, FigNum=figNum);
+[curves, parameters] = fcn_VD_tireFromAnchors(anchor, "mfSimple", slipAngles, slipRatios, FigNum=figNum);
 
 % Check variable types and sizes
 assert(isstruct(curves) && isstruct(parameters));
@@ -91,25 +91,31 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
 anchor = fcn_VD_tireAnchors(vehicleParameters, 4086, "front");
 modelNames = fcn_VD_tireFromAnchors([], "list");
-assert(isstring(modelNames) && numel(modelNames) == 9);
+assert(isstring(modelNames) && numel(modelNames) == 12);
 slipAngles = [-0.1; -1E-6; 0; 1E-6; 0.1];
 slipRatios = [-0.1; -1E-6; 0; 1E-6; 0.1];
 for ith_model = 1:numel(modelNames)
-	curves = fcn_VD_tireFromAnchors(anchor, modelNames(ith_model), slipAngles, slipRatios);
+	thisModel = modelNames(ith_model);
+	curves = fcn_VD_tireFromAnchors(anchor, thisModel, slipAngles, slipRatios);
 	assert(isequal(size(curves.Fy), [5 1]));
 	assert(curves.Fy(3) == 0);
 	assert(curves.Fy(5) < 0 && curves.Fy(1) > 0);                      % ISO: Fy = -C_alpha alpha
 	assert(abs(curves.Fy(1) + curves.Fy(5)) < 1E-9*anchor.NormalForce);  % odd in the slip angle
 	smallSlope = -curves.Fy(4)/1E-6;
-	% mf1989 holds ONE coefficient set for every load, so its slope is a
-	% fit (within 10 percent here); the others are given the slope exactly
-	if modelNames(ith_model) == "mf1989"
+	% mf1989Fitted holds ONE coefficient set for every load, so its slope
+	% is a fit (within 10 percent here); the published sets keep their own
+	% stiffness (not checked here); the others are given the slope exactly
+	if thisModel == "mf1989Fitted"
 		assert(abs(smallSlope/anchor.CorneringStiffness - 1) < 0.10);
-	else
+	elseif ~endsWith(thisModel, "Published")
 		assert(abs(smallSlope/anchor.CorneringStiffness - 1) < 1E-4);
 	end
 	if ~isempty(curves.Fx)
-		assert(curves.Fx(3) == 0 && curves.Fx(5) > 0 && curves.Fx(1) < 0);   % traction positive
+		% The published MF 5.2 set has a horizontal shift: not zero at zero
+		if thisModel ~= "mf52Published"
+			assert(curves.Fx(3) == 0);
+		end
+		assert(curves.Fx(5) > 0 && curves.Fx(1) < 0);   % traction positive
 	end
 	if ~isempty(curves.Mz)
 		assert(curves.Mz(3) == 0 && curves.Mz(4) > 0);                       % ISO: Mz positive
@@ -138,10 +144,10 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 slipAngles = (0:0.001:0.6)';
 slipRatios = (-0.9:0.001:0)';
-curvesStage2 = fcn_VD_tireFromAnchors(anchor, "mfCurvature", slipAngles, slipRatios);
+curvesStage2 = fcn_VD_tireFromAnchors(anchor, "mfSimple", slipAngles, slipRatios);
 curvesStage3 = fcn_VD_tireFromAnchors(anchor, "mfShifts", slipAngles, slipRatios);
 assert(isequal(curvesStage2.Fy, curvesStage3.Fy) && isequal(curvesStage2.Fx, curvesStage3.Fx) && isequal(curvesStage2.Mz, curvesStage3.Mz));
-for stageName = ["mfSine", "mfShape", "mfCurvature"]
+for stageName = ["mfSine", "mfShape", "mfSimple"]
 	curves = fcn_VD_tireFromAnchors(anchor, stageName, slipAngles, slipRatios);
 	assert(abs(max(-curves.Fy) - anchor.PeakForce) < 1E-3*anchor.PeakForce);   % the same peak
 end
@@ -157,12 +163,69 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 loads = [2043; 4086; 6033];
 anchors = fcn_VD_tireAnchors(vehicleParameters, loads, "front");
 for ith_load = 1:numel(loads)
-	[curves, parameters] = fcn_VD_tireFromAnchors(anchors(ith_load), "mf1989", [0; 1E-6], 0);
+	[curves, parameters] = fcn_VD_tireFromAnchors(anchors(ith_load), "mf1989Fitted", [0; 1E-6], 0);
 	measuredCoefficient = -curves.Fy(2)/1E-6/loads(ith_load);
 	fprintf(1,'   %.0f N: cornering coefficient %.2f (anchor %.2f)\n', loads(ith_load), measuredCoefficient, anchors(ith_load).CorneringCoefficient);
 	assert(abs(measuredCoefficient/anchors(ith_load).CorneringCoefficient - 1) < 0.10);
 	assert(numel(parameters.LoadCoefficients) == 9);
 end
+
+%% TEST case: the published Magic Formula sets: only the peak is moved (lambda_mu)
+figNum = 20005;
+titleString = sprintf('TEST case: mf52Published and mf1989Published keep their stiffness, take the anchor peak');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+anchor = fcn_VD_tireAnchors(vehicleParameters, 4086, "front");
+slipAngles = (0:0.0005:0.6)';
+slipRatios = (-0.6:0.0005:0)';
+for modelName = ["mf52Published", "mf1989Published"]
+	[curves, parameters] = fcn_VD_tireFromAnchors(anchor, modelName, slipAngles, slipRatios);
+	assert(abs(max(-curves.Fy) - anchor.PeakForce) < 1E-3*anchor.PeakForce);
+	assert(abs(max(-curves.Fx) - anchor.PeakForce) < 1E-3*anchor.PeakForce);
+	% The slope at zero is the set's own B C D (per degree in the 1989
+	% form), not the anchor's: lambda_mu does not change it
+	setStiffness = abs(parameters.Lateral.B*parameters.Lateral.C*parameters.Lateral.D);
+	if modelName == "mf1989Published"
+		setStiffness = setStiffness*180/pi;
+	end
+	measuredStiffness = -(curves.Fy(2) - curves.Fy(1))/0.0005;
+	assert(abs(measuredStiffness/setStiffness - 1) < 0.01);
+	fprintf(1,'   %s: lambda_mu lateral %.3f, longitudinal %.3f; C_alpha/Fz %.2f\n', modelName, ...
+		parameters.LambdaMuLateral, parameters.LambdaMuLongitudinal, -(curves.Fy(2) - curves.Fy(1))/0.0005/anchor.NormalForce);
+end
+
+%% TEST case: steady-state LuGre: the anchor slope; a Stribeck peak only at a finite speed
+figNum = 20006;
+titleString = sprintf('TEST case: lugreSteadyState against the brush tire');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+slipAngles = [0; 1E-6; (0.001:0.001:1.2)'];
+lugreNoStribeck = fcn_VD_tireFromAnchors(anchor, "lugreSteadyState", slipAngles, 0, Speed=Inf);
+lugreStribeck = fcn_VD_tireFromAnchors(anchor, "lugreSteadyState", slipAngles, 0, Speed=20);
+brush = fcn_VD_tireFromAnchors(anchor, "brush", slipAngles, 0);
+% The same slope as the brush tire at zero
+assert(abs(-lugreNoStribeck.Fy(2)/1E-6/anchor.CorneringStiffness - 1) < 1E-4);
+% Without Stribeck: rising all the way, never above sliding
+assert(all(diff(-lugreNoStribeck.Fy) >= 0) && max(-lugreNoStribeck.Fy) < anchor.SlidingForce);
+% With Stribeck: never below the curve without it (g >= the sliding
+% friction); whether it peaks above the sliding force depends on the
+% speed (the Stribeck friction has decayed by the time the patch slides,
+% at highway speed): printed, for the results file
+assert(all(-lugreStribeck.Fy >= -lugreNoStribeck.Fy - 1E-9));
+for speed = [1 5 20]
+	lugreAtSpeed = fcn_VD_tireFromAnchors(anchor, "lugreSteadyState", slipAngles, 0, Speed=speed);
+	[peakValue, peakIndex] = max(-lugreAtSpeed.Fy);
+	fprintf(1,'   LuGre at %2.0f m/s: largest force %.3f of Fz at %.3f rad (sliding %.3f, peak anchor %.3f)\n', ...
+		speed, peakValue/anchor.NormalForce, slipAngles(peakIndex), anchor.FrictionSliding, anchor.FrictionPeak);
+end
+% Not the same curve as the brush tire: where the brush tire has just
+% fully slid (tan(alpha) = 3 mu Fz / C_alpha), LuGre without Stribeck is
+% at about 0.83 of mu Fz
+[~, fullSlideIndex] = min(abs(tan(slipAngles) - 3*anchor.SlidingForce/anchor.CorneringStiffness));
+fractionLuGre = -lugreNoStribeck.Fy(fullSlideIndex)/anchor.SlidingForce;
+fractionBrush = -brush.Fy(fullSlideIndex)/anchor.SlidingForce;
+fprintf(1,'   at the brush tire''s full slide: brush %.3f, LuGre %.3f of mu Fz\n', fractionBrush, fractionLuGre);
+assert(fractionBrush > 0.999 && abs(fractionLuGre - (1 - (1 - exp(-6))/6)) < 0.01);
 
 
 %% Fast Mode Tests
