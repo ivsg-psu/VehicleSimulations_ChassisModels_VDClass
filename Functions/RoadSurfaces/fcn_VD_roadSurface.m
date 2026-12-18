@@ -24,6 +24,18 @@ function [surfaceHeights, surfaceNormals, frictionCoefficients] = fcn_VD_roadSur
 %                              is not part of that comparison: a box may be
 %                              grippier than the default. Box edges may be
 %                              -Inf or Inf.
+%       .Type = 'stGrid'       a grid of mu values that bends with the road:
+%                              .Stations (1 x S, m, increasing) and
+%                              .Transverse (1 x T, m, increasing) along
+%                              roadSurface.ReferencePath, and .Mu (T x S),
+%                              one row per transverse position, one column
+%                              per station (as imagesc draws it). .Method
+%                              'linear' (default: mu blends between grid
+%                              points) or 'nearest' (sharp patch edges). A
+%                              point off the grid gets the nearest edge value,
+%                              with one warning per call (none in fast mode).
+%                              Only the road's strip is stored, so a long
+%                              winding road costs little memory (Sean, Q247 A).
 %
 % Why station-transverse: roads bend, but friction patches (a gravel
 % shoulder, a wet lane) keep their place across the road. A box
@@ -98,12 +110,17 @@ function [surfaceHeights, surfaceNormals, frictionCoefficients] = fcn_VD_roadSur
 %   %   (W048; D067 to D070; design note section 2 and 4)
 %   % * Plot colors look like the road, from fcn_VD_roadFrictionColormap
 %   %   (Sean's ASIDE 2026-12-05 14:03)
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_roadSurface
+%   % * New friction type 'stGrid': a grid of mu in station-transverse
+%   %   coordinates along the reference path (W030, Q247 A)
 
 % TO-DO:
 %
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu
 % - The other ground types of the design note (plane, step, bump, sine,
-%   grid) and grid friction (W030).
+%   grid) (W030).
 
 arguments
 	roadSurface
@@ -113,11 +130,12 @@ end
 
 %% The list of types (EDIT HERE: the one list, D015)
 typeList = struct( ...
-	'Layer',       {'ground', 'friction', 'friction'}, ...
-	'Name',        {'flat', 'constant', 'stRegions'}, ...
+	'Layer',       {'ground', 'friction', 'friction', 'friction'}, ...
+	'Name',        {'flat', 'constant', 'stRegions', 'stGrid'}, ...
 	'Description', {'flat ground at roadSurface.Height (default 0)', ...
 	'the same mu everywhere: Friction.Value (default: dry pavement)', ...
-	'boxes [sStart sEnd tLow tHigh mu] along roadSurface.ReferencePath; lowest mu wins; Friction.DefaultValue elsewhere (default: dry pavement)'});
+	'boxes [sStart sEnd tLow tHigh mu] along roadSurface.ReferencePath; lowest mu wins; Friction.DefaultValue elsewhere (default: dry pavement)', ...
+	'a grid Friction.Mu (T x S) at Friction.Transverse (1 x T) and Friction.Stations (1 x S) along roadSurface.ReferencePath; off the grid, the nearest edge value'});
 
 if ischar(roadSurface) || isstring(roadSurface)
 	if strcmpi(roadSurface, 'list')
@@ -204,6 +222,29 @@ switch lower(frictionLayer.Type)
 			frictionCoefficients(flagInAnyBox) = lowestBoxFriction(flagInAnyBox);
 		end
 
+	case 'stgrid'
+		frictionCoefficients = zeros(Npoints,1);
+		if Npoints > 0
+			stPoints = fcn_Path_convertXY2St(roadSurface.ReferencePath, tirePositionsXY, [], -1);
+			stations = real(stPoints(:,1));
+			transverse = real(stPoints(:,2));
+			interpolationMethod = fcn_INTERNAL_fieldOrDefault(frictionLayer, 'Method', 'linear');
+			% griddedInterpolant wants the grid as {first index, second index}:
+			% Mu's rows are transverse positions, its columns stations.
+			% 'nearest' extrapolation gives a point off the grid its nearest
+			% edge value, never NaN (design note section 6, test 9)
+			frictionInterpolant = griddedInterpolant({frictionLayer.Transverse(:), frictionLayer.Stations(:)}, ...
+				frictionLayer.Mu, interpolationMethod, 'nearest');
+			frictionCoefficients = frictionInterpolant(transverse, stations);
+			if ~flag_max_speed
+				flagOffGrid = stations < frictionLayer.Stations(1) | stations > frictionLayer.Stations(end) ...
+					| transverse < frictionLayer.Transverse(1) | transverse > frictionLayer.Transverse(end);
+				if any(flagOffGrid)
+					warning('fcn_VD_roadSurface:offGrid', '%d of %d points are off the friction grid; each gets the nearest edge value.', sum(flagOffGrid), Npoints);
+				end
+			end
+		end
+
 	otherwise
 		error('fcn_VD_roadSurface:badFrictionType', 'Unknown friction type ''%s''; see fcn_VD_roadSurface(''list'').', frictionLayer.Type);
 end
@@ -221,6 +262,9 @@ if flag_do_plots
 	end
 	if strcmpi(frictionLayer.Type,'stregions') && ~isempty(frictionLayer.Regions)
 		fcn_INTERNAL_plotBoxes(axesHandle, roadSurface.ReferencePath, frictionLayer.Regions, tirePositionsXY);
+	end
+	if strcmpi(frictionLayer.Type,'stgrid')
+		fcn_INTERNAL_plotGrid(axesHandle, roadSurface.ReferencePath, frictionLayer);
 	end
 	if Npoints > 0
 		% Grey edges, so almost-white (icy) points still show on white
@@ -240,7 +284,7 @@ if flag_do_plots
 	colorbarHandle.Label.String = 'friction coefficient \mu';
 	xlabel(axesHandle, 'X, east (m)');
 	ylabel(axesHandle, 'Y, north (m)');
-	title(axesHandle, 'Road friction: boxes along the road, points colored by \mu');
+	title(axesHandle, 'Road friction along the road, points colored by \mu');
 	legend(axesHandle, 'Location', 'best');
 end
 
@@ -280,6 +324,30 @@ if isfield(roadSurface,'Friction') && ~isempty(roadSurface.Friction)
 	frictionTypes = {typeList(strcmp({typeList.Layer},'friction')).Name};
 	if ~isstruct(frictionLayer) || ~isfield(frictionLayer,'Type') || ~any(strcmpi(frictionLayer.Type, frictionTypes))
 		error('fcn_VD_roadSurface:badFrictionType', 'roadSurface.Friction.Type must be one of: %s.', strjoin(frictionTypes, ', '));
+	end
+	if strcmpi(frictionLayer.Type,'stGrid')
+		if ~isfield(frictionLayer,'Stations') || ~isfield(frictionLayer,'Transverse') || ~isfield(frictionLayer,'Mu')
+			error('fcn_VD_roadSurface:badGrid', 'stGrid friction needs Friction.Stations, Friction.Transverse and Friction.Mu.');
+		end
+		gridStations = frictionLayer.Stations;
+		gridTransverse = frictionLayer.Transverse;
+		if ~isnumeric(gridStations) || ~isvector(gridStations) || numel(gridStations) < 2 || any(diff(gridStations(:)) <= 0) || any(~isfinite(gridStations(:))) ...
+				|| ~isnumeric(gridTransverse) || ~isvector(gridTransverse) || numel(gridTransverse) < 2 || any(diff(gridTransverse(:)) <= 0) || any(~isfinite(gridTransverse(:)))
+			error('fcn_VD_roadSurface:badGrid', 'Friction.Stations and Friction.Transverse must each be at least 2 finite values, strictly increasing.');
+		end
+		if ~isnumeric(frictionLayer.Mu) || ~isequal(size(frictionLayer.Mu), [numel(gridTransverse) numel(gridStations)])
+			error('fcn_VD_roadSurface:badGrid', 'Friction.Mu must be T x S: one row per transverse position (%d), one column per station (%d).', numel(gridTransverse), numel(gridStations));
+		end
+		if any(~isfinite(frictionLayer.Mu(:))) || any(frictionLayer.Mu(:) < 0)
+			error('fcn_VD_roadSurface:badGrid', 'Every Friction.Mu value must be finite and 0 or more.');
+		end
+		if isfield(frictionLayer,'Method') && ~isempty(frictionLayer.Method) && ~any(strcmpi(frictionLayer.Method, {'linear','nearest'}))
+			error('fcn_VD_roadSurface:badGrid', 'Friction.Method must be ''linear'' or ''nearest''.');
+		end
+		if ~isfield(roadSurface,'ReferencePath') || ~isnumeric(roadSurface.ReferencePath) || ...
+				size(roadSurface.ReferencePath,2) ~= 2 || size(roadSurface.ReferencePath,1) < 2
+			error('fcn_VD_roadSurface:badReferencePath', 'stGrid friction needs roadSurface.ReferencePath, M x 2 [X Y], M >= 2.');
+		end
 	end
 	if strcmpi(frictionLayer.Type,'stRegions')
 		if ~isfield(frictionLayer,'Regions') || ~isnumeric(frictionLayer.Regions) || ...
@@ -336,3 +404,28 @@ for ith_box = 1:size(regions,1)
 		'FaceAlpha', 0.7, 'EdgeColor', 'k', 'DisplayName', sprintf('box %d, \\mu = %.2f', ith_box, box(5)));
 end
 end % Ends fcn_INTERNAL_plotBoxes
+
+%% fcn_INTERNAL_plotGrid
+function fcn_INTERNAL_plotGrid(axesHandle, referencePath, frictionLayer)
+% Draws the friction grid as a colored sheet that bends with the road: each
+% grid point [s t] is moved to XY, then the sheet is drawn flat (z = 0)
+gridStations = frictionLayer.Stations(:)';
+gridTransverse = frictionLayer.Transverse(:)';
+frictionValues = frictionLayer.Mu;
+shadingMethod = 'interp';
+if isfield(frictionLayer,'Method') && strcmpi(frictionLayer.Method,'nearest')
+	% Each grid value owns the cell around it, out to halfway to its
+	% neighbors, as the lookup does: draw cells with those edges, each in its
+	% own value's color (flat shading colors a cell by its first corner)
+	shadingMethod = 'flat';
+	gridStations = [gridStations(1), (gridStations(1:end-1)+gridStations(2:end))/2, gridStations(end)];
+	gridTransverse = [gridTransverse(1), (gridTransverse(1:end-1)+gridTransverse(2:end))/2, gridTransverse(end)];
+	frictionValues = frictionValues([1:end end], [1:end end]);
+end
+[stationMesh, transverseMesh] = meshgrid(gridStations, gridTransverse);
+gridXY = fcn_Path_convertSt2XY(referencePath, [stationMesh(:) transverseMesh(:)], [], -1);
+gridX = reshape(real(gridXY(:,1)), size(stationMesh));
+gridY = reshape(real(gridXY(:,2)), size(stationMesh));
+surface(axesHandle, gridX, gridY, zeros(size(gridX)), frictionValues, ...
+	'EdgeColor', 'none', 'FaceColor', shadingMethod, 'FaceAlpha', 0.8, 'DisplayName', 'friction grid');
+end % Ends fcn_INTERNAL_plotGrid

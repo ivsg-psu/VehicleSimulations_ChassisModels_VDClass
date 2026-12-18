@@ -8,6 +8,10 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_roadSurface
 %   % * First write (W048; D069, D070)
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_roadSurface
+%   % * Cases 20009 to 20012 for the stGrid friction type (W030, Q247 A)
 
 % TO-DO:
 %
@@ -187,7 +191,71 @@ for ith_point = 1:20:1000   % one at a time gives the same answers
 end
 
 allTypes = fcn_VD_roadSurface('list');
-assert(isequal({allTypes.Name}, {'flat','constant','stRegions'}));
+assert(isequal({allTypes.Name}, {'flat','constant','stRegions','stGrid'}));
+
+%% TEST case: a friction grid along a straight road: grid points, between them, and t to the left
+figNum = 20009;
+titleString = sprintf('TEST case: stGrid values at and between grid points');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Path going +X, so s = X and t = Y. Rows of Mu are t = -2, 0, 2; columns
+% are s = 0, 10, 20
+gridFriction = struct('Type','stGrid', 'Stations', [0 10 20], 'Transverse', [-2 0 2], ...
+	'Mu', [0.2 0.4 0.6; 0.3 0.5 0.7; 0.4 0.6 0.8]);
+roadSurface = struct('Type','flat', 'ReferencePath', straightPath, 'Friction', gridFriction);
+[~, ~, frictionCoefficients] = fcn_VD_roadSurface(roadSurface, [0 -2; 10 0; 20 2; 5 0; 10 1; 15 -1]);
+assert(max(abs(frictionCoefficients - [0.2; 0.5; 0.8; 0.4; 0.55; 0.55])) < 1e-12);
+
+% 'nearest' keeps patch edges sharp: no blended values
+roadSurface.Friction.Method = 'nearest';
+[~, ~, frictionCoefficients] = fcn_VD_roadSurface(roadSurface, [6 0.9; 6 1.1]);
+assert(isequal(frictionCoefficients, [0.5; 0.6]));
+
+%% TEST case: a friction grid bends with an S-shaped road
+figNum = 20010;
+titleString = sprintf('TEST case: stGrid follows the bends of an S-shaped path');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% A wet strip left of the centerline (t from 1 to 4 m) for the whole road,
+% dry elsewhere; nearest, so the strip has sharp edges
+gridFriction = struct('Type','stGrid', 'Stations', 0:10:300, 'Transverse', [-6 -3 0 1 4 7], ...
+	'Mu', repmat([0.9; 0.9; 0.9; 0.5; 0.5; 0.9], 1, 31), 'Method', 'nearest');
+roadSurface = struct('Type','flat', 'ReferencePath', sPath, 'Friction', gridFriction);
+queryPoints = real(fcn_Path_convertSt2XY(sPath, [(15:20:275)' 2.5*ones(14,1); (15:20:275)' -4.5*ones(14,1)]));
+[~, ~, frictionCoefficients] = fcn_VD_roadSurface(roadSurface, queryPoints, FigNum=figNum);
+sgtitle(titleString, 'Interpreter','none');
+assert(all(frictionCoefficients(1:14) == 0.5));    % in the wet strip all along the bends
+assert(all(frictionCoefficients(15:28) == 0.9));   % on the right, dry
+
+%% TEST case: points off the grid get the nearest edge value, with one warning
+figNum = 20011;
+titleString = sprintf('TEST case: off the grid, the nearest edge value and a warning');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+gridFriction = struct('Type','stGrid', 'Stations', [0 10 20], 'Transverse', [-2 0 2], ...
+	'Mu', [0.2 0.4 0.6; 0.3 0.5 0.7; 0.4 0.6 0.8]);
+roadSurface = struct('Type','flat', 'ReferencePath', straightPath, 'Friction', gridFriction);
+lastwarn('');
+[~, ~, frictionCoefficients] = fcn_VD_roadSurface(roadSurface, [10 9; 10 -9; 50 0; 10 0]);
+assert(isequal(frictionCoefficients, [0.6; 0.4; 0.7; 0.5]));
+[~, warningID] = lastwarn;
+assert(strcmp(warningID, 'fcn_VD_roadSurface:offGrid'));
+assert(all(isfinite(frictionCoefficients)));
+
+%% TEST case: a long road's grid stays small
+figNum = 20012;
+titleString = sprintf('TEST case: memory of a long road''s grid');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% 5 km of winding road, 20 m wide, every 1 m along and 0.5 m across: the
+% grid holds only the road's strip (Q247 A)
+longStations = 0:1:5000;
+longTransverse = -10:0.5:10;
+gridFriction = struct('Type','stGrid', 'Stations', longStations, 'Transverse', longTransverse, ...
+	'Mu', 0.9*ones(numel(longTransverse), numel(longStations)));
+gridBytes = numel(gridFriction.Mu)*8;
+fprintf(1,'   grid of %d x %d values: %.1f MB\n', size(gridFriction.Mu,1), size(gridFriction.Mu,2), gridBytes/1e6);
+assert(gridBytes < 2e6);
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -247,6 +315,10 @@ if 1==0
 	fcn_VD_roadSurface(struct('Type','flat','ReferencePath',[0 0; 1 0],'Friction',struct('Type','stRegions','Regions',[10 5 -1 1 0.5])), [0 0]);
 	%% stRegions with no reference path
 	fcn_VD_roadSurface(struct('Type','flat','Friction',struct('Type','stRegions','Regions',[0 5 -1 1 0.5])), [0 0]);
+	%% stGrid with Mu the wrong size (S x T instead of T x S)
+	fcn_VD_roadSurface(struct('Type','flat','ReferencePath',[0 0; 1 0],'Friction',struct('Type','stGrid','Stations',[0 1 2],'Transverse',[-1 1],'Mu',ones(3,2))), [0 0]);
+	%% stGrid with stations not increasing
+	fcn_VD_roadSurface(struct('Type','flat','ReferencePath',[0 0; 1 0],'Friction',struct('Type','stGrid','Stations',[0 2 1],'Transverse',[-1 1],'Mu',ones(2,3))), [0 0]);
 end
 
 %% Functions follow
