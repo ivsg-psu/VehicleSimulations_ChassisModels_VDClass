@@ -13,6 +13,10 @@
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofDerivatives
 %   % * New case for the third output, tireForce (W107)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofDerivatives
+%   % * TEST 20007: 8-value inputs, a steering angle per wheel (W018)
 
 % TO-DO:
 %
@@ -226,6 +230,23 @@ assert(all(tireForce(:,2) < 0));   % sliding left, the tires push right
 	[0 -500 0 0 0], vehicle, [0; 0], 0.75, road, 'none');
 [~, mostBackward] = min(tireForce(:,1));
 assert(mostBackward == 1);
+
+%% TEST case: a steering angle per wheel (8-value inputs)
+figNum = 20007;
+titleString = sprintf('TEST case: 8-value inputs, a steering angle for each wheel (W018, D220)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The front wheels at one angle, the rear at none, in 8 values, is the
+% 5-value input bit for bit
+states = [20; 0.3; 0.05; (20./vehicle.Re(:)).*ones(4,1); 0; 0; 0];
+derivativeFive = fcn_VD_dt7dofDerivatives(states, [0.02 10 20 30 40], vehicle, [0; 0], 0.75, road, 'none');
+derivativeEight = fcn_VD_dt7dofDerivatives(states, [0.02 0.02 0 0 10 20 30 40], vehicle, [0; 0], 0.75, road, 'none');
+assert(isequal(derivativeFive, derivativeEight));
+% Steering the rear wheels left turns the car right (negative yaw
+% acceleration), as fcn_VD_dt7dofCheckWheelOrder uses
+rolling = [20; 0; 0; (20./vehicle.Re(:)).*ones(4,1); 0; 0; 0];
+[~, acceleration] = fcn_VD_dt7dofDerivatives(rolling, [0 0 0.01 0.01 0 0 0 0], vehicle, [0; 0], 0.75, road, 'none');
+assert(acceleration(2) > 0 && acceleration(3) < 0);
 
 
 %% Fast Mode Tests
