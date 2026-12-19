@@ -116,9 +116,10 @@ What `script_compare_brushModelSolvers_MATvsSIM` finds, for every load-transfer 
 
 So the equations of the public solvers are the Simulink models' equations; the whole difference is how an input that changes within a step is sampled. With the step of 0.01 s, holding the steering delays it by about half a step on average, which over the 3 s maneuver moves the car about 3 cm. The script asserts 1 and 3 within the tolerance, and that 2 stays below 0.1 m. The menu demo `script_demo_VD_rk4VsSimulink` shows both (W069).
 
-**For Sean (not decided):** the public solvers could take an option to sample the inputs at each stage (as Simulink does), which would make case 2 match too. Not built: new solver code, for a later session.
+4. **The public solvers with `InputSampling="stage"`** (W129, built 2026-12-19 on Sean's Q228 A): the option takes the open-loop inputs at each stage's time inside the public solvers themselves (a steering or speed controller is still called once per step). With it the public solvers match Simulink to 1E-13 to 3E-13 on the sine steer, every load-transfer case; the script asserts it, and that they equal the written-out loop of case 3 fed the same input table. The default stays `"held"`, so every existing run is unchanged bit for bit (`script_test_fcn_VD_st5dofRK4` TEST 20012, `script_test_fcn_VD_dt7dofRK4` TEST 20014).
 
 ## Change log
+- 2026-12-19 2:34 AM: section 6, case 4: the public solvers' `InputSampling="stage"` option (W129) matches Simulink to 3E-13 with steering; the open question about it closed (Claude, unattended batch).
 - 2026-12-17: section 6, the public solvers (W066 part b): equations match to 7E-14; the held inputs alone make a 3 cm difference (Claude, D176 batch).
 - 2026-12-11 3:08 AM: section 5, the dt7dof closed loop (path following) matches to 1E-10; the two friction-estimation models found unable to run (missing S-function) (Claude).
 - 2026-12-08 7:57 PM: first write, with the st5dof open-loop result and B007 (Claude).
