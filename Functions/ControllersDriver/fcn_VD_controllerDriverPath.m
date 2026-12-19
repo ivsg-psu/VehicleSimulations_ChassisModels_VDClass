@@ -14,8 +14,9 @@ function [steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_contr
 % (D016).
 %
 % The controllers (all measure the error at a LOOK-AHEAD point, a fixed
-% distance ahead of the CG along the vehicle's heading; the error e is the
-% point's offset from the path, positive when LEFT of the path, README C2):
+% distance ahead of the CG along the vehicle's heading; e here is the
+% point's lateral offset from the path, positive when LEFT of the path:
+% README C2's "lateral offset", the negative of C2's error r - y):
 %
 %   'lookAheadP'   : steering = -Kp*e
 %                    No states.
@@ -42,10 +43,11 @@ function [steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_contr
 %                    the error would push it further, the integral stops
 %                    growing (so it does not "wind up" and overshoot).
 %
-%   'stateFeedback': steering = -(Kp*e + Kh*headingError)
+%   'stateFeedback': steering = -Kp*e + Kh*headingError
 %                    A gain times each state: e, and the heading error
-%                    (vehicle heading minus the path's heading near the
-%                    look-ahead point). This is STATE FEEDBACK, not PD: PD
+%                    (the path's heading near the look-ahead point minus the
+%                    vehicle heading, README C2, so positive when the car is
+%                    turned right of the path). This is STATE FEEDBACK, not PD: PD
 %                    uses the derivative of e (Sean, 2026-12-03, D014).
 %                    No states.
 %
@@ -181,6 +183,13 @@ function [steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_contr
 %   % * New controller 'lookAheadPCurvature' (W118, D168): lookAheadP
 %   %   with a look-ahead that shortens where the road ahead curves (new
 %   %   parameter MinLookAheadDistance). The other controllers unchanged.
+
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerDriverPath
+%   % * stateFeedback: the heading error is the path's heading minus the
+%   %   vehicle's (README C2, D184, Q214 B, W130); its term in the steering
+%   %   law changes sign with it, so the steering is unchanged
 
 % TO-DO:
 %
@@ -345,12 +354,14 @@ switch controllerType
 		nextControllerStates = [integralOfError + integralStep, lookAheadPoint];
 
 	case 'stateFeedback'
-		% A gain times each measured state: the offset and the heading
-		% error (vehicle heading minus the path's heading near the
-		% look-ahead point, wrapped to +/- pi)
-		headingError = atan2(sin(heading - pathHeading), cos(heading - pathHeading));
-		unlimitedSteering = -( controllerParameters.ProportionalGain * lateralOffset ...
-			+ controllerParameters.HeadingGain * headingError );
+		% A gain times each measured state: the offset (positive when the
+		% look-ahead point is LEFT of the path) and the heading error (the
+		% path's heading near the look-ahead point minus the vehicle's
+		% heading, wrapped to +/- pi; README C2). A car left of the path,
+		% or turned left of it (heading error negative), steers right.
+		headingError = atan2(sin(pathHeading - heading), cos(pathHeading - heading));
+		unlimitedSteering = -controllerParameters.ProportionalGain * lateralOffset ...
+			+ controllerParameters.HeadingGain * headingError;
 		nextControllerStates = zeros(1,0);
 
 	case 'lookAheadPD'

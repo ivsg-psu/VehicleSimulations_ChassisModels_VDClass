@@ -90,6 +90,13 @@
 % - No "Press the x button" closing line: the navigation is plain
 %   % enough without it (Sean, D187, Q222 A, as MF26 for demo 2)
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_workZoneGravel
+%   % * Shows the CG's lateral offset (README C2: + to the LEFT), the
+%   %   negative of fcn_VD_pathTrackingError's error r - y, so its plots
+%   %   and numbers are unchanged (W130)
+
 % TO-DO:
 %
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu
@@ -449,7 +456,7 @@ fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_workZoneGrave
 %   fcn_VD_fillStandardReferencePath('workZoneShift', TaperLength=20.6, FigNum=2)
 % * Every run is kept in zone.Sweep{taper, driver, road} (road 1 paved, 2
 %   gravel), zone.SweepSoft{taper, driver} and zone.PatchRuns{driver}{place}:
-%   each has X, Y, Yaw, T, Error (signed, + toward the cones),
+%   each has X, Y, Yaw, T, Error (the lateral offset, README C2: + to the left, toward the cones),
 %   Utilization (friction use) and their peaks.
 % * Try a third driver between the two: look-ahead 0.5 s, gain 0.1.
 % * Try 55 mph: the MUTCD taper gets longer (WorkZoneSpeed=55*0.44704).
@@ -505,20 +512,21 @@ endTime = (pathInfo.Corners(4,1) + 100)/zone.Speed + 0.5;
 numPoints = min([size(states,1), numel(timeHistory), size(results.FrictionAtWheels,1), size(results.Acceleration,1)]);
 states = states(1:numPoints,:);
 vehicle = fcn_VD_statesToStruct(states, 'dt7dof', FigNum=-1);   % the states by name
-% Signed distance from the path: + to the left (toward the cones)
-cgErrors = fcn_VD_pathTrackingError([vehicle.X vehicle.Y], referencePath, FigNum=-1);
-cgErrors = cgErrors(1:numPoints);
+% The lateral offset from the path (README C2): + to the LEFT, toward the
+% cones; the negative of the tracking error r - y
+cgOffsets = -fcn_VD_pathTrackingError([vehicle.X vehicle.Y], referencePath, FigNum=-1);
+cgOffsets = cgOffsets(1:numPoints);
 % Friction use: how much of the grip under the car its acceleration needs (1 = all of it)
 utilization = sqrt(sum(results.Acceleration(1:numPoints,:).^2, 2))./(9.81*mean(results.FrictionAtWheels(1:numPoints,:), 2));
-[maxLeft, leftRow] = max(cgErrors);
-run.PeakError = max(abs(cgErrors));
+[maxLeft, leftRow] = max(cgOffsets);
+run.PeakError = max(abs(cgOffsets));
 run.MaxLeft = maxLeft;
 run.MaxLeftX = vehicle.X(leftRow);
-run.MaxRight = min(cgErrors);
+run.MaxRight = min(cgOffsets);
 run.PeakUtilization = max(utilization);
 keep = 1:5:numPoints;
 run.X = vehicle.X(keep); run.Y = vehicle.Y(keep); run.Yaw = vehicle.Phi(keep); run.T = timeHistory(keep);
-run.Error = cgErrors(keep); run.Utilization = utilization(keep);
+run.Error = cgOffsets(keep); run.Utilization = utilization(keep);
 run.Steering = inputsUsed(keep, 1);   % road-wheel angle, rad, for the stick figure's front wheels
 end % Ends fcn_INTERNAL_simulate
 

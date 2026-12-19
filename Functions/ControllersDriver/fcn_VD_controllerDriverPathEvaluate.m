@@ -78,7 +78,8 @@ function [flagPass, worstError, structScenarioResults] = fcn_VD_controllerDriver
 %      PathName, Speed, FlagPass, FlagFinished (false if the run stopped
 %      early), MaxAbsLateralError, TestResults (from
 %      fcn_VD_driverAssessment), Time, States ([V r X Y Phi]),
-%      SteeringAngle, Stations, LateralErrors, ReferencePath.
+%      SteeringAngle, Stations, LateralErrors (r - y, + = vehicle right of
+%      the path, README C2), ReferencePath.
 %
 % DEPENDENCIES:
 %
@@ -111,6 +112,12 @@ function [flagPass, worstError, structScenarioResults] = fcn_VD_controllerDriver
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_controllerDriverPathEvaluate
 %   % * Reads X and Y by name, not by column number (W006)
+
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerDriverPathEvaluate
+%   % * The lateral error plotted is r - y (README C2: + when the vehicle
+%   %   is RIGHT of the path; W130)
 
 % TO-DO:
 %
@@ -266,7 +273,7 @@ if flag_do_plots
 		grid(axesHandle, 'on');
 		plot(axesHandle, thisResult.Time, thisResult.LateralErrors, 'b-', 'LineWidth', 1.5);
 		xlabel(axesHandle, 'Time [s]');
-		ylabel(axesHandle, 'Lateral error [m] (+ = left)');
+		ylabel(axesHandle, 'Lateral error r - y [m] (+ = right)');
 		if thisResult.FlagPass
 			resultText = 'PASS';
 		elseif ~thisResult.FlagFinished

@@ -5,9 +5,9 @@ function [flagPass, timeOfFirstFail, maxAbsError, errorTime, errorValues] = fcn_
 % trajectories):
 %
 %   'lateralError' (default): WHERE the vehicle was. The signed sideways
-%   distance of each measured point from the reference path, in m (+ =
-%   left of the path, README C2). The reference may be a path or a
-%   trajectory.
+%   distance of each measured point from the reference path, in m: the
+%   error r - y of README C2, + when the vehicle is RIGHT of the path.
+%   The reference may be a path or a trajectory.
 %
 %   'arrivalTimeError': WHEN the vehicle got there. Needs a reference
 %   TRAJECTORY. Each measured point is projected onto the reference path,
@@ -89,6 +89,12 @@ function [flagPass, timeOfFirstFail, maxAbsError, errorTime, errorValues] = fcn_
 % - In fcn_VD_errorAssessment
 %   % * First write (VDClass W026, D017, D019): lateral error against a
 %   %   path or trajectory; arrival-time error against a trajectory.
+
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_errorAssessment
+%   % * The lateral error follows README C2 (r - y, + when RIGHT of the
+%   %   path; W130); pass and fail are unchanged (they judge its size)
 
 % TO-DO:
 %

@@ -11,7 +11,8 @@ function [lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError(driv
 % Every point is projected onto the path with fcn_VD_pathLateralOffset,
 % the same projection the steering controllers use, so the error a
 % controller sees and the error it is graded on are measured the same way
-% (README C2: positive when the vehicle is LEFT of the path, projections
+% (README C2: the error is e = r - y, positive when the vehicle is RIGHT of
+% the path, the negative of the lateral offset; projections
 % use the CG).
 %
 % FORMAT:
@@ -37,8 +38,9 @@ function [lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError(driv
 %
 % OUTPUTS:
 %
-%      lateralErrors: Mx1 signed distance of each driven point from the
-%      path, in m, positive when the point is left of the path.
+%      lateralErrors: Mx1 signed error of each driven point, e = r - y
+%      (README C2), in m: positive when the point is RIGHT of the path
+%      (the negative of fcn_VD_pathLateralOffset's offset).
 %
 %      stations: Mx1 distance along the path, in m, from the path's start
 %      to where each point projects onto it.
@@ -77,6 +79,13 @@ function [lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError(driv
 %   % * Input trajectoryXY renamed drivenPathXY: it has no time, so it is a
 %   %   path (README C8, VDClass D018, W027). Callers pass it by position,
 %   %   so none change.
+
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_pathTrackingError
+%   % * lateralErrors is the error r - y of README C2, positive when the
+%   %   vehicle is RIGHT of the path (D184, Q214 B, W130); MaxLeft and
+%   %   MaxRight still say how far left and right (both >= 0)
 
 % TO-DO:
 %
@@ -134,8 +143,11 @@ numPoints = size(drivenPathXY,1);
 lateralErrors = zeros(numPoints,1);
 stations = zeros(numPoints,1);
 for ith_point = 1:numPoints
-	[lateralErrors(ith_point), closestPoint, ~, segmentIndex] = ...
+	[lateralOffset, closestPoint, ~, segmentIndex] = ...
 		fcn_VD_pathLateralOffset(drivenPathXY(ith_point,:), referencePath, FigNum=-1);
+	% The error is the path minus the vehicle (README C2, e = r - y): the
+	% negative of the offset, which is positive when the point is LEFT
+	lateralErrors(ith_point) = -lateralOffset;
 	stations(ith_point) = stationAtSegmentStart(segmentIndex) ...
 		+ norm(closestPoint - referencePath(segmentIndex,:));
 end
@@ -150,8 +162,8 @@ end
 errorSummary = struct( ...
 	'RMS', sqrt(mean(countedErrors.^2)), ...
 	'MaxAbs', max(abs(countedErrors)), ...
-	'MaxLeft', max([0; countedErrors]), ...
-	'MaxRight', max([0; -countedErrors]), ...
+	'MaxLeft', max([0; -countedErrors]), ...
+	'MaxRight', max([0; countedErrors]), ...
 	'NumPoints', sum(isCounted), ...
 	'PathLength', pathLength);
 
@@ -180,7 +192,7 @@ if flag_do_plots
 	plot(axesHandle, stations, lateralErrors, 'b-', 'LineWidth', 1.5, 'DisplayName', 'Lateral error');
 	plot(axesHandle, stations(~isCounted), lateralErrors(~isCounted), 'r.', 'DisplayName', 'Past the path end (not counted)');
 	xlabel(axesHandle, 'Station along the path [m]');
-	ylabel(axesHandle, 'Lateral error [m] (+ = left)');
+	ylabel(axesHandle, 'Lateral error r - y [m] (+ = vehicle right of path)');
 	title(axesHandle, sprintf('Worst case %.3f m (left %.3f, right %.3f), RMS %.3f m', ...
 		errorSummary.MaxAbs, errorSummary.MaxLeft, errorSummary.MaxRight, errorSummary.RMS));
 	legend(axesHandle, 'Location', 'best');

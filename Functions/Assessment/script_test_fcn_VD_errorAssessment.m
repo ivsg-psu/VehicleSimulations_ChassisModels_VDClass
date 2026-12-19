@@ -10,6 +10,11 @@
 %   % * First write (VDClass W026). Each section makes its own inputs, so
 %   %   it passes when run alone.
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_errorAssessment
+%   % * The lateral error is r - y (README C2, W130)
+
 % TO-DO:
 %
 % 2026_12_03 by Sean Brennan, sbrennan@psu.edu
@@ -59,7 +64,7 @@ assert(isequal(size(errorValues), [91 1]));
 assert(flagPass);
 assert(isnan(timeOfFirstFail));
 assert(abs(maxAbsError - 0.3*exp(-3)) < 1E-9);
-assert(max(abs(errorValues - 0.3*exp(-measuredTime))) < 1E-9);
+assert(max(abs(errorValues + 0.3*exp(-measuredTime))) < 1E-9);   % left of the path: negative error (README C2)
 
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
