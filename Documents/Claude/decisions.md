@@ -1166,3 +1166,7 @@ Affects: tonight's batch.
 ## D222 · 2026-12-19 02:00 ET · Sean Brennan  ← Q267 (A)
 Q267 A "One branch, card commits": branch `claude/2026-12-19-batch` from `origin/main`, records first, then one commit (or more) per card, pushed. Cards end "ready for Sean's look" with one review file of pictures and numbers; they close on Sean's word. One merge request with its copy/paste box, naming its demo changes on their own line (L030).
 Affects: cards #1, #2, #4, B005.
+
+## D223 · 2026-12-19 12:48 ET · Sean Brennan  ← Q268 (B)
+Q268 B "Full reorder": every dt7dof array, MATLAB and Simulink (all 10 models' wiring), goes to the README C5 order FL RL RR FR; one order everywhere. A day or more, in stages. Every caller changes (553 references in 106 files, measured 2026-12-19). Claude had recommended A (C5 at the public entry points only); Sean chose B after Claude's 12:24 PM explanation of "public". The wrong-wheel test (D219) must find FL RL RR FR in slots 1 to 4, inside and at the entry points, after every stage. Sean then asked for a session restart before the work starts (12:49 PM), so the reorder begins in a fresh session from branch `claude/2026-12-19-W018-reorder`.
+Affects: W018, card #4, `Documentation_VDClass_WheelOrderC5.md`.

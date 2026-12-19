@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q269 · S001 · W134 · D223 · T009 · B015 · L032 · R001**
+**ID ledger: next Q269 · S001 · W134 · D224 · T009 · B015 · L032 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -25,7 +25,7 @@
 ## Priorities
 *As of: 2026-12-19 02:54. Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030).*
 
-**Agents working now:** none (2026-12-19 02:54). Branches: `claude/2026-12-19-batch` (cards #1, #2, #4, B005, the records), pushed, not merged.
+**Agents working now:** none (2026-12-19 12:50). Branches: `claude/2026-12-19-batch` merged by Sean (2026-12-19, before 12:24 PM); `claude/2026-12-19-W018-reorder` (D223's records; the reorder starts here after a session restart).
 
 ### #1 Demos and their documents say what the code does now
 *Done 2026-12-19 (unattended, branch `claude/2026-12-19-batch`): W132, the work-zone and tire demo documents rerun with D209's tires, both last-panel pictures redrawn. New finding in the work zone: on the gravel patch one cone-side crossing is beside the cones (about 0.20 m from one), not past the last cone as the doc said.*
@@ -74,17 +74,17 @@
 
 ### #4 Models and solvers: MATLAB = Simulink, wheel order
 *Done 2026-12-18: Simulink feels the road grade along the road (W115), and the code follows README C2's signs (W130). Done 2026-12-19 (unattended, branch `claude/2026-12-19-batch`): W129, the public solvers' InputSampling="stage" matches Simulink to 3E-13 with steering; W133, all 124 tests of VDCore's 2026-12-05 baseline still pass (42 under new names); W018's wrong-wheel test (D219) built and passing. Held: W018's reorder itself, for Q268.*
-- **Status:** Waiting
+- **Status:** Ready
 - **Goal:** G2
-- **What:** dt7dof's wheels in the README C5 order (W018): the way to do it is Sean's call (`Documentation_VDClass_WheelOrderC5.md`, Q268: C5 at the public entry points only, the full reorder, or leave it with the test as the guard).
-- **Why:** one set of conventions; but the reorder changes every caller's inputs and outputs (553 references in 106 files, 10 Simulink models, measured).
-- **Next by:** Sean
-- **Next:** answer Q268.
-- **Sean's part:** Light: one answer; then a review of the result.
-- **Waits on:** Q268
-- **Duration:** way 2 about 4 h (unattended), way 1 a day or more
-- **Can start:** after Q268
-- **As of:** 2026-12-19 02:44
+- **What:** dt7dof's wheels in the README C5 order (W018), the full reorder (Q268 B, D223): every dt7dof array, MATLAB and Simulink (all 10 models' wiring), in FL RL RR FR. Plan: `Documentation_VDClass_WheelOrderC5.md` sections 3 to 5.
+- **Why:** one set of conventions; the reorder changes every caller's inputs and outputs (553 references in 106 files, 10 Simulink models, measured).
+- **Next by:** Claude
+- **Next:** in a fresh session on branch `claude/2026-12-19-W018-reorder`: list the stages (MATLAB core, MATLAB callers, Simulink models one at a time, other-repo note) and agree them with Sean before the first code change; extend the wrong-wheel test to the public entry points first.
+- **Sean's part:** Light: agree the stages; review each stage's result.
+- **Waits on:** nothing
+- **Duration:** a day or more, in stages
+- **Can start:** now (after the restart)
+- **As of:** 2026-12-19 12:50
 - **ID:** W018; done 2026-12-19: W129, W133, W018 part 1 (the test); done 2026-12-18: W115, W130
 
 ### #5 Code layout and organization
@@ -137,8 +137,6 @@
 - Brake-and-swerve figures (W045) and low-friction patch figures (W048).
 ### Tests to run
 - T008 (2026-12-19, card #2): the three template plots of `Documentation_VDClass_TireAnchors.md` section 4: do the differences read as modeling differences; is the moment panel's scale useful; do the dotted anchor-12 lines help or clutter?
-### Questions (new 2026-12-19)
-- Q268 (card #4, W018): dt7dof's wheel order: (A) C5 at the public entry points only, (B) the full reorder, (C) leave it, the wrong-wheel test as the guard (`Documentation_VDClass_WheelOrderC5.md` section 6).
 
 ## Item notes
 

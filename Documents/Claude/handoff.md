@@ -1,11 +1,12 @@
-# Handoff — 2026-12-19 02:54 ET
-Was doing: the unattended batch of 2026-12-19 (Sean's GO, 2:09 AM; D217 to D222). Done on branch `claude/2026-12-19-batch` (pushed; merge request in the review sheet): card #2 (tire anchors settled, D217) with B005 (Prius file re-saved); card #1 (W132, work-zone and tire documents rerun, a new cone finding); card #4's W129 (InputSampling="stage", MATLAB = Simulink to 3E-13 with steering), W133 (all 124 baseline tests still pass), W018 part 1 (Sean's wrong-wheel test). Held: W018's reorder, for Q268 (`Documentation_VDClass_WheelOrderC5.md`).
-Review sheet for Sean: `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\batch_review_2026-12-19.md`.
+# Handoff — 2026-12-19 12:50 ET
+Was doing: closing the 2026-12-19 session for a restart (Sean's choice, 12:50 PM). The unattended batch (2:09 to 3:05 AM; D217 to D222) is merged into `main` by Sean: card #2 (tire anchors, D217), B005, card #1 (W132), W129, W133, W018 part 1 (the wrong-wheel test). Q268 answered at 12:48 PM: **B, the full reorder** (D223).
+Branch now: `claude/2026-12-19-W018-reorder` (from `origin/main` after the merge; holds only D223's records). The reorder starts on it.
+Review sheet of the batch (for T008 and the two pictures): `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\batch_review_2026-12-19.md`.
 Files touched (uncommitted): none after the records commit.
-Running now: nothing after the demo-menu test (started 2:55 AM).
-Next step: Sean's review (T008, Q268, the two pictures), then the merge; then W018 by Q268's answer.
-Open questions: Q268 (W018's way). G5 and G6 done-when wording is Sean's (Q260 B).
-Waiting on the user: T008, Q268, the merge of `claude/2026-12-19-batch`; W060 held on Sean's word.
+Running now: nothing.
+Next step (card #4, W018 full reorder): read `Documents/Documentation_VDClass_WheelOrderC5.md` (sections 2 to 5); recount the Simulink models (section 3 says 10, an older line said 8); propose the stages (wrong-wheel test on the public entry points first; MATLAB core; MATLAB callers; each Simulink model; release note for callers, index [1 3 4 2]) and agree them with Sean before the first code change. After every stage, `script_test_fcn_VD_dt7dofCheckWheelOrder` must find FL RL RR FR, and every MATLAB = Simulink comparison stays asserted.
+Open questions: none. G5 and G6 done-when wording is Sean's (Q260 B).
+Waiting on the user: T008 (tire plots) and a glance at the two redrawn demo pictures (cards #1, #2 stay Waiting until then); W060 held on Sean's word.
 Waiting on other repos: REQ_VDClass_W112 (Templates, navigator limits), REQ_VDClass_W034 (VDCore, C2 wording); no receipts yet.
 Commit message ready: none pending (all used).
 Context not carried over: none known.

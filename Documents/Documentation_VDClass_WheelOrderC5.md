@@ -3,7 +3,7 @@
 *Words: the **C5 order** is README guideline C5's: wherever wheels are listed, FL RL RR FR (1 front left, 2 rear left, 3 rear right, 4 front right). dt7dof lists its wheels [FL FR RL RR] (its **own order**). A **wrong-wheel bug** is a value meant for one wheel used for another.*
 
 ## Review now
-- **(Claude to Sean, 2026-12-19, written unattended)** Sean chose (Q264 C, D219) to make the reorder tonight, with a wrong-wheel test first. The test is built and passes (section 2). The reorder itself is **not** made: measured, it touches 553 places in 106 files and 8 Simulink models, and it changes dt7dof's inputs and outputs for every caller, in this repo and outside it (section 3). That is more than an unattended night can prove, which was the stop rule set before the batch started. Q268 (section 6) asks which way to go; the plan (section 5) is ready for either answer.
+- **(Claude to Sean, 2026-12-19 12:50 PM)** Sean chose way 1, the full reorder (Q268 B, D223). The wrong-wheel test is built and passes (section 2). Before the first code change, the next session lists the stages of section 5 and agrees them with Sean. The Simulink count needs a recount: section 3 says 10 models, an earlier line here said 8.
 
 ## 1. Where the order is today
 - README C5 (line 322): "Code whose own variables use another order still names each wheel by its letters; reordering such code to match is a cleanup, not a requirement."
@@ -49,7 +49,8 @@ Either way, a caller's code breaks quietly (a wrong wheel, not an error) unless 
 (none: the order is checked by code, section 2)
 
 ## Open questions
-- **Q268** (2026-12-19): dt7dof's wheel order: (A) way 2, C5 at the public entry points only (about 4 h, unattended, then Sean's review); (B) way 1, the full reorder, MATLAB and Simulink (a day or more, in stages); (C) leave the order as it is (README C5 allows it) and keep the wrong-wheel test as the guard. Claude recommends A.
+(none)
 
 ## Change log
 - 2026-12-19 2:44 AM (Claude, unattended batch, W018, D219, D220): first write; the wrong-wheel test built and passing; the reorder held for Q268 (scope measured in section 3).
+- 2026-12-19 12:50 PM (Claude): Q268 closed. Asked: (A) way 2, C5 at the public entry points only (about 4 h); (B) way 1, the full reorder, MATLAB and Simulink (a day or more, in stages); (C) leave the order, keep the wrong-wheel test as the guard. Claude recommended A and explained "public" at 12:24 PM (the functions outside code calls: `fcn_VD_dt7dofRK4`, `fcn_VD_dt7dofSimulink`, `fcn_VD_simulateModel(...,'dt7dof')`, the state names). Sean's answer, 12:48 PM: B (D223).
