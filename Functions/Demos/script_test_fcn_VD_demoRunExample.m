@@ -61,6 +61,11 @@
 %   % * Expected values moved with the cornering coefficients of D209
 %   %   (8 front, 11 rear; Q252 A: the whole vehicle)
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * TEST 20002: demo 9 hands its copy to fcn_VD_vehicleParameterWindow (W127)
+
 % TO-DO:
 %
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu
@@ -146,13 +151,13 @@ figNum = 20002;
 titleString = sprintf('TEST case: no demo writes to the committed vehicle file');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% The vehicle-parameter demo opens its menu on a copy in tempdir, and the
-% copy is what it hands to fcn_VD_getStudentVehicle (which saves its file)
+% The vehicle-parameter demo opens its window on a copy in tempdir, and the
+% copy is what it hands to fcn_VD_vehicleParameterWindow (whose Save writes it)
 thisExample = examples(strcmp(names, 'vehicleParameters'));
 allCommands = fileread(fullfile('DemoScripts', [thisExample.Script '.m']));
 assert(thisExample.IsInteractive);
 assert(contains(allCommands, 'tempdir') && contains(allCommands, 'copyfile'));
-assert(contains(allCommands, 'fcn_VD_getStudentVehicle(demoVehicleFile'));
+assert(contains(allCommands, 'fcn_VD_vehicleParameterWindow(demoVehicleFile'));
 % No demo script saves anything, except the controller demo's save switch,
 % which is off unless someone turns it on (for the repo owner), and a
 % demo's own stored runs: one save to runsFile, which is

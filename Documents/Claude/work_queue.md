@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q253 · S001 · W132 · D211 · T007 · B015 · L030 · R001**
+**ID ledger: next Q253 · S001 · W132 · D211 · T008 · B015 · L030 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -160,6 +160,7 @@ At the night's end: one merge request holding all three branches (the two sessio
 - DONE EDITING for the design files Claude must update: DemoBrakeAndSwerve, DemoLowFrictionPatch, DemoFlow, and old names in TireModels, RoadSurface, ThinkReversedFlow, ManeuverEnvelopes.
 - B005 needs Sean: which Prius value is right.
 ### Tests to run
+- T007 (W127, demo 9's window; 2026-12-18 10:50 PM): from the repo root, after script_demo_VD, run `script_demo_VD_vehicleParameters` (it opens the window on a copy of the Prius file). Judge: the order of the steps, the layout, whether each drawing helps you find the field you are editing, and how a refused value is shown. Pictures of each step's drawing: `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W127_step1.png` to `step7.png`.
 
 ## Item notes
 
@@ -718,9 +719,9 @@ At the night's end: one merge request holding all three branches (the two sessio
 - **How:** the force and normal-load equations already have the grade term; only where its value comes from changes. A test: a car on a 12 degree icy slope, fully braked, gains 0.60 m/s^2.
 - **Then:** st5dof and dt7dof on the ladder road slide down the downgrade into the curve.
 - **Next by:** Claude
-- **Next:** Sean, 2026-12-17 (D189, Q225 B): Simulink too: the st5dof and dt7dof Simulink models read the grade profile, compared against MATLAB; a session of its own.
+- **Next:** DONE 2026-12-18 10:04 AM: the Simulink st5dof and dt7dof models look up the grade profile too (the W115 note after D210 in decisions.md). Left: a direct MATLAB-vs-Simulink run on one grade profile.
 - **Sean's part:** Light: one decision.
-- **Duration:** Claude done for MATLAB; the Simulink side not yet estimated
+- **Duration:** done (MATLAB 2026-12-17, Simulink 2026-12-18)
 - **Can start:** now
 - **Waits on:** Sean's decision on the Simulink side
 - **As of:** 2026-12-17 10:47
@@ -785,7 +786,7 @@ At the night's end: one merge request holding all three branches (the two sessio
 - **How:** a uifigure form built from the parameter structure's fields; hidden in test mode (`'Visible','off'`, matlab-from-claude §5); a test that the form reads and writes every field.
 - **Then:** Sean tries it.
 - **Next by:** Claude
-- **Next:** layout agreed 2026-12-17 4:10 PM (D185: PW1 table per step, PW8 steps by parameter group, PW4 drawing; Q217: a drawing per step, a Check-and-save step, clickable steps). Claude builds it: new GUI code, so in a session of its own (D176).
+- **Next:** BUILT 2026-12-18 10:50 PM (fcn_VD_vehicleParameterWindow, fcn_VD_vehicleParameterTemplate; demo 9 opens it); waits on Sean's look, T007.
 - **Sean's part:** Light: try the window (about 15 min).
 - **Duration:** Claude about 4 h (E: a drawing per step adds to the first 3 h)
 - **Can start:** next session

@@ -128,6 +128,11 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   %   held to the anchors, their aligning moments, the load rule) and
 %   %   its run time is about 45 s (card #2)
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * vehicleParameters: its text names the stepped window (W127)
+
 % TO-DO:
 %
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu
@@ -311,8 +316,8 @@ examples(end).Script = 'script_demo_VD_osmRouteDrive';
 % ---- For programmers: one per group ----
 examples(end+1).Name = 'vehicleParameters';
 examples(end).Group = "programmers";
-examples(end).Title = 'Vehicle parameters: view and edit them in a menu (fcn_VD_getStudentVehicle), on a COPY';
-examples(end).Description = ['Opens the vehicle-parameter menu on a temporary copy of the Prius file, in the ' ...
+examples(end).Title = 'Vehicle parameters: view and edit them in a stepped window (fcn_VD_vehicleParameterWindow), on a COPY';
+examples(end).Description = ['Opens a window on a temporary copy of the Prius file: one group of fields per step (masses, lengths, inertia, tires and steering, engine), a drawing that redraws as values change, and a check-and-save step that lists the changes and warns where fields disagree. The copy is in the ' ...
 	'computer''s temporary folder, so the file in Data is never changed. To edit your own vehicle, ' ...
 	'give the function your own file instead of the copy.'];
 examples(end).RunTime = 'waits for your answers';
