@@ -100,6 +100,8 @@ function [vehicleParameters, windowFigure] = fcn_VD_vehicleParameterWindow(vehic
 %   % * First write (W127): the stepped window of D185 (Q215 to Q217):
 %   %   a table per parameter group, a drawing per step, a check-and-save
 %   %   step, clickable steps
+%   % * T007 (Sean, 2026-12-18 11:16 PM): "kingpin inclination angle"
+%   %   and "caster angle" in the tire drawing
 
 % TO-DO:
 %
@@ -864,7 +866,7 @@ axisTop = [scrubRadius - 2.4*tireRadius*tan(kingpinAngle), 2.4*tireRadius];
 [axisColor, axisWidth] = fcn_INTERNAL_style('SteeringAxisInclination', selectedField);
 plot(axesHandle, [scrubRadius axisTop(1)], [0 axisTop(2)], '-.', 'Color', axisColor, 'LineWidth', axisWidth, 'Tag', 'SteeringAxisInclination', ...
 	'ButtonDownFcn', @(~, ~) fcn_INTERNAL_selectField(windowFigure, 'SteeringAxisInclination'));
-text(axesHandle, axisTop(1), axisTop(2) + 0.04, sprintf('kingpin %.3f rad (%.1f deg)', kingpinAngle, kingpinAngle*180/pi), 'Color', axisColor, ...
+text(axesHandle, axisTop(1), axisTop(2) + 0.04, sprintf('kingpin inclination angle %.3f rad (%.1f deg)', kingpinAngle, kingpinAngle*180/pi), 'Color', axisColor, ...
 	'HorizontalAlignment', 'center', 'FontSize', 9, 'Tag', 'SteeringAxisInclination', 'ButtonDownFcn', @(~, ~) fcn_INTERNAL_selectField(windowFigure, 'SteeringAxisInclination'));
 fcn_INTERNAL_dimension(windowFigure, axesHandle, [0 -0.05], [scrubRadius -0.05], sprintf('scrub %.3f m', scrubRadius), 'SteeringScrubRadius', selectedField, [0.02 -0.05], 0.004);
 fcn_INTERNAL_dimension(windowFigure, axesHandle, [-tireWidth/2-0.06 0], [-tireWidth/2-0.06 2*tireRadius], ...
@@ -880,7 +882,7 @@ rectangle(axesHandle, 'Position', [sideCenter - rimRadius, tireRadius - rimRadiu
 groundPoint = sideCenter + mechanicalTrail;
 plot(axesHandle, [groundPoint groundPoint - 2.4*tireRadius*tan(casterAngle)], [0 2.4*tireRadius], '-.', 'Color', casterColor, 'LineWidth', casterWidth, ...
 	'Tag', 'SteeringCasterAngle', 'ButtonDownFcn', @(~, ~) fcn_INTERNAL_selectField(windowFigure, 'SteeringCasterAngle'));
-text(axesHandle, groundPoint - 2.4*tireRadius*tan(casterAngle), 2.4*tireRadius + 0.04, sprintf('caster %.3f rad (%.1f deg)', casterAngle, casterAngle*180/pi), ...
+text(axesHandle, groundPoint - 2.4*tireRadius*tan(casterAngle), 2.4*tireRadius + 0.04, sprintf('caster angle %.3f rad (%.1f deg)', casterAngle, casterAngle*180/pi), ...
 	'Color', casterColor, 'HorizontalAlignment', 'center', 'FontSize', 9, 'Tag', 'SteeringCasterAngle', ...
 	'ButtonDownFcn', @(~, ~) fcn_INTERNAL_selectField(windowFigure, 'SteeringCasterAngle'));
 fcn_INTERNAL_dimension(windowFigure, axesHandle, [sideCenter -0.05], [groundPoint -0.05], sprintf('mechanical trail %.4f m', mechanicalTrail), 'SteeringMechanicalTrail', selectedField, [0.1 -0.05], 0.006);

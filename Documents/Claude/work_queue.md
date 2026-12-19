@@ -160,7 +160,7 @@ At the night's end: one merge request holding all three branches (the two sessio
 - DONE EDITING for the design files Claude must update: DemoBrakeAndSwerve, DemoLowFrictionPatch, DemoFlow, and old names in TireModels, RoadSurface, ThinkReversedFlow, ManeuverEnvelopes.
 - B005 needs Sean: which Prius value is right.
 ### Tests to run
-- T007 (W127, demo 9's window; 2026-12-18 10:50 PM): from the repo root, after script_demo_VD, run `script_demo_VD_vehicleParameters` (it opens the window on a copy of the Prius file). Judge: the order of the steps, the layout, whether each drawing helps you find the field you are editing, and how a refused value is shown. Pictures of each step's drawing: `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W127_step1.png` to `step7.png`.
+- T007 (W127, demo 9's window; 2026-12-18 10:50 PM; Sean's first notes 11:16 PM: "kingpin inclination angle" and "caster angle" as labels, done): from the repo root, after script_demo_VD, run `script_demo_VD_vehicleParameters` (it opens the window on a copy of the Prius file). Judge: the order of the steps, the layout, whether each drawing helps you find the field you are editing, and how a refused value is shown. Pictures of each step's drawing: `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W127_step1.png` to `step7.png`.
 
 ## Item notes
 
