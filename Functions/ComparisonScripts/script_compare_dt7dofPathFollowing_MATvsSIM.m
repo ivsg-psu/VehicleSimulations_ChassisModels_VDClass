@@ -26,6 +26,15 @@
 %   %   script_test_dt7dofModelWithSteeringControl and the settings of
 %   %   script_test_dt7dofModelPathFollowing (Satya Prasad, 2021), without
 %   %   the friction estimation (it adds random noise).
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_dt7dofPathFollowing_MATvsSIM
+%   % * Wheels in README C5's order FL RL RR FR (W018 stage 3); a
+%   %   TEMPORARY reorder around the Simulink run until the model is
+%   %   rewired (stage 5, D225)
+%   % * The MATLAB twin clears the look-ahead controller's remembered
+%   %   steering angle before it starts (a run after
+%   %   script_test_fcn_VD_dt7dofLookAheadLatController started at 30 deg)
 
 % TO-DO:
 %
@@ -142,7 +151,7 @@ vehicle.L   = 2.6;  % wheelbase (m)
 vehicle.b   = 1.3;  % length from rear axle to CG (m)
 vehicle.d   = 1.5;  % track width (m)
 vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = [95000; 95000; 110000; 110000]; % wheel cornering stiffnesses
+vehicle.Ca  = [95000; 110000; 110000; 95000]; % wheel cornering stiffnesses, [FL; RL; RR; FR] (README C5)
 vehicle.Cx  = [65000; 65000; 65000; 65000];   % longitudinal stiffnesses
 vehicle.contact_patch_length = 0.15; % m
 vehicle.friction_ratio = 1;
@@ -182,14 +191,29 @@ modelVariables.vdParam = vdParam;
 modelVariables.initial = initial;
 modelVariables.road_properties = struct('grade', 0, 'bank_angle', 0);
 modelVariables.friction_coefficient = [0.9, 0.9, 0.9, 0.9];
-modelVariables.wheel_torque = [0, 0, 5, 5]; % N-m
+modelVariables.wheel_torque = [0, 5, 5, 0]; % N-m, [FL RL RR FR]: the rear wheels
 modelVariables.deltaT = 0.01; % s
 end % Ends fcn_INTERNAL_pathFollowingVariables
 
 %% fcn_INTERNAL_pathFollowingSimulink
 function resultsSIM = fcn_INTERNAL_pathFollowingSimulink(modelVariables, totalTime)
 % Runs mdl_VD_dt7dofModelPathFollowing with every variable passed by
-% setVariable (nothing from the base workspace), and collects its signals
+% setVariable (nothing from the base workspace), and collects its signals.
+% TEMPORARY (W018 stages 3 to 5, D226): modelVariables lists the wheels in
+% README C5's order FL RL RR FR, but the model's wiring still lists them
+% FL FR RL RR until Sean rewires it (D225); so the per-wheel inputs go in
+% the model's order and its per-wheel outputs come back in C5's order.
+% Remove when mdl_VD_dt7dofModelPathFollowing is rewired (stage 5).
+c5ToModel = [1 4 2 3];
+modelToC5 = [1 3 4 2];
+for fieldName = ["Iw" "Re" "Ca" "Cx" "contact_patch_length"]
+	if 4==numel(modelVariables.vehicle.(fieldName))
+		modelVariables.vehicle.(fieldName) = modelVariables.vehicle.(fieldName)(c5ToModel);
+	end
+end
+modelVariables.initial.wheelSpeeds = modelVariables.initial.wheelSpeeds(c5ToModel);
+modelVariables.friction_coefficient = modelVariables.friction_coefficient(c5ToModel);
+modelVariables.wheel_torque = modelVariables.wheel_torque(c5ToModel);
 simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofModelPathFollowing');
 variableNames = fieldnames(modelVariables);
 for ith_variable = 1:numel(variableNames)
@@ -202,6 +226,11 @@ resultsSIM = struct('Time', simulationOutput.get('time'), 'Pose', simulationOutp
 	'States', simulationOutput.get('States'), 'Alpha', simulationOutput.get('alpha'), ...
 	'Kappa', simulationOutput.get('kappa'), 'Fz', simulationOutput.get('Fz'), ...
 	'Fx', simulationOutput.get('Fx'), 'Fy', simulationOutput.get('Fy'));
+% TEMPORARY (W018, see above): the per-wheel outputs back in C5's order
+resultsSIM.States(:,4:7) = resultsSIM.States(:,3 + modelToC5);
+for perWheelSignal = ["Alpha" "Kappa" "Fz" "Fx" "Fy"]
+	resultsSIM.(perWheelSignal) = resultsSIM.(perWheelSignal)(:,modelToC5);
+end
 end % Ends fcn_INTERNAL_pathFollowingSimulink
 
 %% fcn_INTERNAL_pathFollowingMATLAB
@@ -209,6 +238,9 @@ function resultsMAT = fcn_INTERNAL_pathFollowingMATLAB(modelVariables, totalTime
 % The MATLAB twin of mdl_VD_dt7dofModelPathFollowing: a for loop over time;
 % the controller sets the steering at each step, then one Runge-Kutta step
 % (D103). Returns the same fields as fcn_INTERNAL_pathFollowingSimulink.
+% The controller remembers its last steering angle (a persistent
+% variable): start it fresh, so an earlier run cannot change this one
+clear fcn_VD_dt7dofLookAheadLatController
 vehicle = modelVariables.vehicle;
 controller = modelVariables.controller;
 referenceTraversal = modelVariables.reference_traversal;

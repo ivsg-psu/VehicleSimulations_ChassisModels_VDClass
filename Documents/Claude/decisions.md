@@ -1178,3 +1178,7 @@ Affects: W018, card #4, `Documentation_VDClass_WheelOrderC5.md` section 5.
 ## D225 · 2026-12-19 15:09 ET · Sean Brennan  ← Q270 (B)
 Q270 B "Sean, in the GUI": Sean rewires the 10 dt7dof Simulink models himself in Simulink. Claude posts, per model, the list of wheel-ordered blocks and their new indices, and runs the model's own test and the wrong-wheel test after each one. Claude does not edit `.slx` files by script for W018.
 Affects: W018 stage 5.
+
+## D226 · 2026-12-19 15:19 ET · Sean Brennan  ← Q271 (A)
+Q271 A "Merge into stage 3": D224's stage 2 (the vehicle structure's per-wheel order, `perWheel` in `fcn_VD_brushModelParameters`) lands in one commit with stage 3 (the MATLAB core), because changing it alone would give the front-right wheel the rear tire's values while the core still reads FL FR RL RR (MATLAB = Simulink and the one-wheel tests would not catch it). The temporary swap in `fcn_VD_dt7dofSimulink` then also swaps the vehicle's per-wheel fields. Found by Claude 3:17 PM: the Prius file keeps axle values only, so no re-save is needed.
+Affects: W018 stages 2 and 3.

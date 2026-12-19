@@ -22,6 +22,10 @@
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofLookAheadLatController
 %   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofLookAheadLatController
+%   % * Wheels in README C5's order FL RL RR FR (W018 stage 3)
 
 % TO-DO:
 %
@@ -69,7 +73,7 @@ steeringAngle1 = fcn_VD_dt7dofLookAheadLatController(pose, targetPose, controlle
 steeringAngle2 = fcn_VD_dt7dofLookAheadLatController(pose, targetPose, controller);
 steeringAngle3 = fcn_VD_dt7dofLookAheadLatController(pose, targetPose, controller);
 
-% Check variable types and sizes: [FL; FR; RL; RR]
+% Check variable types and sizes: [FL; RL; RR; FR] (README C5)
 assert(isnumeric(steeringAngle2));
 assert(isequal(size(steeringAngle2), [4 1]));
 
@@ -77,8 +81,8 @@ assert(isequal(size(steeringAngle2), [4 1]));
 % call moves halfway from the old angle to Kp*offset
 desiredAngle = 0.05*1;
 assert(isequal(steeringAngle1, zeros(4,1)));
-assert(max(abs(steeringAngle2 - [0.5*desiredAngle; 0.5*desiredAngle; 0; 0])) < 1E-15);
-assert(max(abs(steeringAngle3 - [0.75*desiredAngle; 0.75*desiredAngle; 0; 0])) < 1E-15);
+assert(max(abs(steeringAngle2 - [0.5*desiredAngle; 0; 0; 0.5*desiredAngle])) < 1E-15);
+assert(max(abs(steeringAngle3 - [0.75*desiredAngle; 0; 0; 0.75*desiredAngle])) < 1E-15);
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -124,8 +128,8 @@ clear fcn_VD_dt7dofLookAheadLatController
 controller = struct('steering_Pgain', 0.05, 'look_ahead_distance', 10);
 fcn_VD_dt7dofLookAheadLatController([0; 0; 0], [10; -2; 0], controller);
 steeringAngle = fcn_VD_dt7dofLookAheadLatController([0; 0; 0], [10; -2; 0], controller);
-assert(steeringAngle(1) < 0 && steeringAngle(1)==steeringAngle(2));
-assert(isequal(steeringAngle(3:4), [0; 0]));
+assert(steeringAngle(1) < 0 && steeringAngle(1)==steeringAngle(4));   % FL and FR
+assert(isequal(steeringAngle(2:3), [0; 0]));                             % RL and RR
 
 %% TEST case: the steering limit is 30 degrees
 figNum = 20003;
@@ -137,7 +141,7 @@ controller = struct('steering_Pgain', 5, 'look_ahead_distance', 10);
 for ith_call = 1:5
 	steeringAngle = fcn_VD_dt7dofLookAheadLatController([0; 0; 0], [10; 5; 0], controller);
 end
-assert(isequal(steeringAngle, [pi/6; pi/6; 0; 0]));
+assert(isequal(steeringAngle, [pi/6; 0; 0; pi/6]));   % [FL; RL; RR; FR]
 
 %% TEST case: bad inputs stop with an error
 figNum = 20004;

@@ -12,16 +12,16 @@ function dydt = fcn_VD_dt7dofStateEquation(~,y,acceleration)
 %
 %   y: A 7x1 vector of velocities in body coordinates.
 %   [longitudinal velocity; lateral velocity; yaw rate; wheel angular
-%   velocity[FL; FR; RL; RR]]
+%   velocity[FL; RL; RR; FR]]
 %   acceleration: A 7x1 vector of accelerations.
 %   [longitudinal acceleration; lateral acceleration; yaw acceleration;
-%   wheel angular acceleration[FL; FR; RL; RR]]
+%   wheel angular acceleration[FL; RL; RR; FR]]
 %
 % OUTPUTS:
 %
 %   dydt: A 7x1 vector of accelerations.
 %   [longitudinal acceleration; lateral acceleration; yaw acceleration;
-%   wheel angular acceleration[FL; FR; RL; RR]]
+%   wheel angular acceleration[FL; RL; RR; FR]]
 %
 % This function was written on 2021/05/21 by Satya Prasad
 % Questions or comments? szm888@psu.edu
@@ -40,6 +40,11 @@ function dydt = fcn_VD_dt7dofStateEquation(~,y,acceleration)
 %   % * Input checks can be switched off with the environment
 %   %   flags MATLABFLAG_VD_FLAG_CHECK_INPUTS and ..._DO_DEBUG, as in
 %   %   the IVSG template (Q121)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofStateEquation
+%   % * Wheels in README C5's order FL RL RR FR (W018, D223); the code
+%   %   works wheel by wheel, so only the header changed
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking

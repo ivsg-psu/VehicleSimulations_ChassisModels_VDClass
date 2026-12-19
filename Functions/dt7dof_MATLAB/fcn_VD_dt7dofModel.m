@@ -22,7 +22,7 @@ function dydt = fcn_VD_dt7dofModel(t,y,...
 %   vehicle: MATLAB structure containing vehicle properties.
 %   road_properties: MATLAB structure containing road properties.
 %   friction_coefficient: A 4x1 vector of friction coefficients.
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %   type_of_transfer: To decide type of load transfer.
 %       'both': both longitudinal and lateral weight transfer
 %       'longitudinal': Only longitudinal weight transfer
@@ -61,6 +61,11 @@ function dydt = fcn_VD_dt7dofModel(t,y,...
 %   % * Input checks can be switched off with the environment
 %   %   flags MATLABFLAG_VD_FLAG_CHECK_INPUTS and ..._DO_DEBUG, as in
 %   %   the IVSG template (Q121)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofModel
+%   % * Wheels in README C5's order FL RL RR FR (W018, D223): the built-in
+%   %   steering goes to slots 1 and 4
 
 % flag_update: A global variable to decide the value of acceleration at a
 % time-step 't'
@@ -129,7 +134,7 @@ pose  = y(8:10); % position and orientation of the vehicle
 
 %% Steering Input
 delta_f = (1-1*(0<t-Period))*steering_amplitude*sin((2*pi/Period)*t); % front steering angle [rad]
-steering_angle = [delta_f; delta_f; 0; 0];
+steering_angle = [delta_f; 0; 0; delta_f];   % [FL; RL; RR; FR] (README C5)
 
 %% Slips
 % Slip Angle/Lateral Slip

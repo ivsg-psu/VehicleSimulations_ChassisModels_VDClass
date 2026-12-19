@@ -18,6 +18,10 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofWheelVelocities
 %   % * Renamed from script_test_fcn_VD_dtWheelVelocity (W043, D066)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofWheelVelocities
+%   % * Wheels in README C5's order FL RL RR FR (W018 stage 3)
 
 % TO-DO:
 %
@@ -62,7 +66,7 @@ assert(isequal(size(wheelVelocity), [4 2]));
 
 % Check variable values: v = [U V] + r x (wheel position), positions in
 % the body frame (x forward, y left)
-wheelPositions = [vehicle.a vehicle.d/2; vehicle.a -vehicle.d/2; -vehicle.b vehicle.d/2; -vehicle.b -vehicle.d/2];
+wheelPositions = [vehicle.a vehicle.d/2; -vehicle.b vehicle.d/2; -vehicle.b -vehicle.d/2; vehicle.a -vehicle.d/2];   % [FL RL RR FR] (README C5)
 expected = [U - r*wheelPositions(:,2), V + r*wheelPositions(:,1)];
 assert(max(abs(wheelVelocity - expected), [], 'all') < 1E-12);
 
@@ -101,7 +105,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 vehicle = struct('a', 1.2, 'b', 1.4, 'd', 1.6);
 wheelVelocity = fcn_VD_dt7dofWheelVelocities(0, 0, 1, vehicle);
-assert(isequal(wheelVelocity, [-0.8 1.2; 0.8 1.2; -0.8 -1.4; 0.8 -1.4]));
+assert(isequal(wheelVelocity, [-0.8 1.2; -0.8 -1.4; 0.8 -1.4; 0.8 1.2]));   % [FL; RL; RR; FR]
 
 %% TEST case: bad inputs stop with an error
 figNum = 20003;

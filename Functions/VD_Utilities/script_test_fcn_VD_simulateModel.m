@@ -23,6 +23,11 @@
 %   %   less); the kinematic rungs say they ignore it
 %   % * New case 20011: a grade along the road (W115): fully braked on a 12
 %   %   degree icy downgrade, st5dof and dt7dof still speed up (D167)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_simulateModel
+%   % * dt7dof's own outputs are in README C5's order since W018, so they
+%   %   pass through unchanged (TEST 20006)
 
 % TO-DO:
 %
@@ -225,15 +230,15 @@ figNum = 20006;
 titleString = sprintf('TEST case: wheels in the C5 order FL RL RR FR');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% A left turn while braking: dt7dof's own outputs list the wheels FL FR
-% RL RR, so its columns [1 3 4 2] must be the run's [FL RL RR FR]
+% A left turn while braking: dt7dof's own outputs list the wheels in the
+% same C5 order since W018, so they pass through unchanged
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
 inputs = [0 2*pi/180 -800; 2 2*pi/180 -800];
 dt7dofRun = fcn_VD_simulateModel("dt7dof", inputs, vehicleParameters, 15, FigNum=-1);
 [~, ~, inputsUsed, results] = fcn_VD_dt7dofRK4([15 0 0 0 0 0], 0.01, [0 2], inputs, vehicleParameters, FigNum=-1);
-assert(isequal(dt7dofRun.WheelTorques, inputsUsed(:,[2 4 5 3])));
-assert(isequal(dt7dofRun.TireForces(:,:,1), results.TireForcesLongitudinal(:,[1 3 4 2])));
-assert(isequal(dt7dofRun.TireForces(:,:,2), results.TireForcesLateral(:,[1 3 4 2])));
+assert(isequal(dt7dofRun.WheelTorques, inputsUsed(:,2:5)));
+assert(isequal(dt7dofRun.TireForces(:,:,1), results.TireForcesLongitudinal));
+assert(isequal(dt7dofRun.TireForces(:,:,2), results.TireForcesLateral));
 % Turning left, the load moves to the right wheels, so the right front
 % (FR, column 4) pushes sideways harder than the left front (FL, column 1)
 assert(dt7dofRun.TireForces(end,4,2) > dt7dofRun.TireForces(end,1,2));

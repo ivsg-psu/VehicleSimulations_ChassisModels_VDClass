@@ -1,7 +1,7 @@
 function wheel_velocity = fcn_VD_dt7dofWheelVelocities(U,V,r,vehicle)
 %% fcn_VD_dt7dofWheelVelocities
-%   This function computes velocities for front left, front right,
-%   rear left and rear right wheels.
+%   This function computes velocities for front left, rear left,
+%   rear right and front right wheels (README C5's order).
 %   It uses double-track vehicle model.
 %
 %   Coordinate System: ISO
@@ -22,7 +22,7 @@ function wheel_velocity = fcn_VD_dt7dofWheelVelocities(U,V,r,vehicle)
 %   wheel_velocity: A 4x2 vector of wheel velocities [m/s]
 %   First column is along vehicle (X-Direction) and second column is
 %   perpendicular to vehicle (Y-Direction)
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %
 % This function was written on 2021/05/16 by Satya Prasad
 % Questions or comments? szm888@psu.edu
@@ -41,6 +41,11 @@ function wheel_velocity = fcn_VD_dt7dofWheelVelocities(U,V,r,vehicle)
 %   % * Input checks can be switched off with the environment
 %   %   flags MATLABFLAG_VD_FLAG_CHECK_INPUTS and ..._DO_DEBUG, as in
 %   %   the IVSG template (Q121)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofWheelVelocities
+%   % * Wheels in README C5's order FL RL RR FR (W018, D223): left wheels
+%   %   rows 1 and 2, front wheels rows 1 and 4
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -95,11 +100,12 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 wheel_velocity = nan(4,2); % Initialize a variable
 % Velocity of wheel along vehicle body (X-Direction)
-wheel_velocity([1,3],1) = U-0.5*vehicle.d*r; % Left tires
-wheel_velocity([2,4],1) = U+0.5*vehicle.d*r; % Right tires
+% (rows in README C5's order [FL; RL; RR; FR])
+wheel_velocity([1,2],1) = U-0.5*vehicle.d*r; % Left tires
+wheel_velocity([3,4],1) = U+0.5*vehicle.d*r; % Right tires
 % Velocity of wheel perpendicular to vehicle body (Y-Direction)
-wheel_velocity([1,2],2) = V+vehicle.a*r; % Front tires
-wheel_velocity([3,4],2) = V-vehicle.b*r; % Rear tires
+wheel_velocity([1,4],2) = V+vehicle.a*r; % Front tires
+wheel_velocity([2,3],2) = V-vehicle.b*r; % Rear tires
 
 %% Any debugging?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -13,20 +13,20 @@ function tire_force = fcn_VD_dt7dofTireForcesBrush(slip_angle,wheel_slip,...
 % INPUTS:
 %
 %   slip_angle: A 4x1 vector of slip-angles. [rad]
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %   wheel_slip: A 4x1 vector of wheel slip.
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %   normal_force: A 4x1 vector of normal forces. [N]
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %   friction_coefficient: A 4x1 vector of friction coefficients.
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %   vehicle: MATLAB structure containing vehicle properties
 %
 % OUTPUTS:
 %
 %   tire_force: A 4x2 matrix of tire forces. Column-1 is X-direction and
 %   Column-2 is Y-direction.
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %
 % This function was written on 2021/05/19 by Satya Prasad
 % Questions or comments? szm888@psu.edu
@@ -45,6 +45,11 @@ function tire_force = fcn_VD_dt7dofTireForcesBrush(slip_angle,wheel_slip,...
 %   % * Input checks can be switched off with the environment
 %   %   flags MATLABFLAG_VD_FLAG_CHECK_INPUTS and ..._DO_DEBUG, as in
 %   %   the IVSG template (Q121)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofTireForcesBrush
+%   % * Wheels in README C5's order FL RL RR FR (W018, D223); the code
+%   %   works wheel by wheel, so only the header changed
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking

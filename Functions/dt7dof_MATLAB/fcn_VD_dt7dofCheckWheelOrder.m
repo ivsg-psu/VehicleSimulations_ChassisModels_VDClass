@@ -57,7 +57,8 @@ function report = fcn_VD_dt7dofCheckWheelOrder(vehicleParameters, options)
 %      report: a structure with
 %          Source         "matlab", "rk4" or "simulink"
 %          ModelOrder     the model's own order of its wheels, as its
-%                         states list them: ["FL"; "FR"; "RL"; "RR"]
+%                         states list them: ["FL"; "RL"; "RR"; "FR"]
+%                         (README C5, since W018 stage 3)
 %          WheelLabels    4 x 1 string, the name found for each of the
 %                         model's wheel slots (fcn_VD_wheelLabelsFromForces)
 %          Signatures     4 x 1 string, the signs measured
@@ -107,6 +108,8 @@ function report = fcn_VD_dt7dofCheckWheelOrder(vehicleParameters, options)
 %   %   and "simulink" also check the slots of the reported forces and
 %   %   torques, of per-wheel friction and of the vehicle's per-wheel Cx;
 %   %   the expected order is set in one EDIT HERE line
+%   % * W018 stage 3 (D226): the EDIT HERE line now expects README C5's
+%   %   FL RL RR FR
 
 % TO-DO:
 %
@@ -170,7 +173,7 @@ end
 % EDIT HERE: the one place that says which wheel dt7dof keeps in each slot
 % of its states, inputs and outputs (W018 changes it to README C5's
 % FL RL RR FR, stage by stage; every check below follows this line)
-modelOrder = ["FL"; "FR"; "RL"; "RR"];
+modelOrder = ["FL"; "RL"; "RR"; "FR"];   % README C5 since W018 stage 3 (was FL FR RL RR)
 rollingRadius = vehicle.Re(:).*ones(4,1);
 speed = 20;   % m/s
 

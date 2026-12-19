@@ -14,6 +14,10 @@
 %   % * Real cases (VDClass W001): the built-in steering input is one sine
 %   %   period then zero, and the model gives the same answer as
 %   %   fcn_VD_dt7dofModelForController with that steering; bad inputs.
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofModel
+%   % * Wheels in README C5's order FL RL RR FR (W018 stage 3)
 
 % TO-DO:
 %
@@ -53,7 +57,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 [vehicle, road] = fcn_INTERNAL_vehicleAndRoad();
 steeringAmplitude = 2*pi/180; period = 2;
 y = [20; 0.3; 0.1; 67; 66; 68; 67.5; 1; 2; 0.2];
-wheelTorque = [0; 0; 50; 50];
+wheelTorque = [0; 50; 50; 0];   % rear wheels drive: [FL RL RR FR] (README C5)
 time = period/4;                           % sine at its peak
 
 fcn_INTERNAL_resetModel('fcn_VD_dt7dofModel');
@@ -66,7 +70,7 @@ assert(isequal(size(dydt), [10 1]));
 % Check variable values: the same as the controller version, front wheels
 % steered by the full amplitude
 fcn_INTERNAL_resetModel('fcn_VD_dt7dofModelForController');
-expected = fcn_VD_dt7dofModelForController(time, y, steeringAmplitude*[1; 1; 0; 0], wheelTorque, vehicle, road, 0.9*ones(4,1), 'both');
+expected = fcn_VD_dt7dofModelForController(time, y, steeringAmplitude*[1; 0; 0; 1], wheelTorque, vehicle, road, 0.9*ones(4,1), 'both');
 assert(max(abs(dydt - expected)) < 1E-9);
 clear global flag_update global_acceleration
 

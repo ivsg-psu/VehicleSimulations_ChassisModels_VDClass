@@ -18,15 +18,15 @@ function wheel_slip = fcn_VD_dt7dofWheelSlips(U,V,r,wheel_angular_velocity,...
 %   V: Lateral velocity [m/s]
 %   r: Yaw rate [rad/s]
 %   wheel_angular_velocity: A 4x1 vector of wheel angular velocities [rad/s]
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %   steering_angle: A 4x1 vector of steering angles [rad]
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %   vehicle: MATLAB structure containing vehicle properties
 %
 % OUTPUTS:
 %
 %   wheel_slip: A 4x1 vector of wheel slip [No Units]
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %
 % This function was written on 2021/05/16 by Satya Prasad
 % Questions or comments? szm888@psu.edu
@@ -45,6 +45,11 @@ function wheel_slip = fcn_VD_dt7dofWheelSlips(U,V,r,wheel_angular_velocity,...
 %   % * Input checks can be switched off with the environment
 %   %   flags MATLABFLAG_VD_FLAG_CHECK_INPUTS and ..._DO_DEBUG, as in
 %   %   the IVSG template (Q121)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofWheelSlips
+%   % * Wheels in README C5's order FL RL RR FR (W018, D223), through
+%   %   fcn_VD_dt7dofWheelVelocities; only the header changed here
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking

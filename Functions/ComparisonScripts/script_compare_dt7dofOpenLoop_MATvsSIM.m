@@ -19,6 +19,11 @@
 %   %   (Satya Prasad, 2021): current function names, Simulink run from
 %   %   inside a function (fcn_VD_dt7dofSimulink), and asserts in place of
 %   %   the retired fcn_VD_plotCompare... plots.
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_dt7dofOpenLoop_MATvsSIM
+%   % * Wheels in README C5's order FL RL RR FR (W018 stage 3);
+%   %   fcn_VD_dt7dofSimulink reorders for the model until it is rewired
 
 % TO-DO:
 %
@@ -146,7 +151,7 @@ vehicle.L   = 2.6;  % wheelbase (m)
 vehicle.b   = 1.3;  % length from rear axle to CG (m)
 vehicle.d   = 1.5;  % track width (m)
 vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = [95000; 95000; 110000; 110000]; % wheel cornering stiffnesses
+vehicle.Ca  = [95000; 110000; 110000; 95000]; % wheel cornering stiffnesses, [FL; RL; RR; FR] (README C5)
 vehicle.Cx  = [65000; 65000; 65000; 65000];   % longitudinal stiffnesses
 
 initial.longitudinalSpeed = 25; % m/s
@@ -163,7 +168,7 @@ modelVariables.friction_coefficient = [0.9, 0.9, 0.9, 0.9];
 modelVariables.vdParam = struct('longitudinalTransfer', longitudinalTransfer, 'lateralTransfer', lateralTransfer);
 modelVariables.steering_amplitude = 2*pi/180; % rad
 modelVariables.Period = 3; % s
-modelVariables.wheel_torque = [0, 0, 3, 3]; % N-m
+modelVariables.wheel_torque = [0, 3, 3, 0]; % N-m, [FL RL RR FR]: the rear wheels
 modelVariables.deltaT = 0.01; % s
 end % Ends fcn_INTERNAL_sineSteerVariables
 
@@ -202,7 +207,7 @@ for ith_time = 1:N_timeSteps
 	% Steering at time t: one period of sine on the front wheels, then
 	% straight wheels
 	frontSteering = (1-1*(0<t-period))*steeringAmplitude*sin((2*pi/period)*t);
-	steeringAngle = [frontSteering; frontSteering; 0; 0];
+	steeringAngle = [frontSteering; 0; 0; frontSteering];   % [FL; RL; RR; FR]
 
 	% Slips at time t
 	slipAngle = fcn_VD_dt7dofSlipAngles(U,V,r,steeringAngle,vehicle);

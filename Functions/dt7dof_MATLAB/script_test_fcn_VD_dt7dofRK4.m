@@ -46,6 +46,10 @@
 % 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofRK4
 %   % * Test 20014: InputSampling, held or at each stage (W129)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofRK4
+%   % * Wheels in README C5's order FL RL RR FR (W018 stage 3)
 
 % TO-DO:
 %
@@ -180,7 +184,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 % braked hard: the left tires pull harder, so the car turns left.
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
 [stateTrajectory, ~, ~, results] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 -3000; 1 0 -3000], vehicleParameters, ...
-	FrictionCoefficient=[0.75; 0.1; 0.75; 0.1], FigNum=-1);
+	FrictionCoefficient=[0.75; 0.75; 0.1; 0.1], FigNum=-1);   % [FL RL RR FR]: left dry, right ice
 vehicleRun = fcn_VD_statesToStruct(stateTrajectory, 'dt7dof', FigNum=-1);
 fprintf(1,'   heading at the end: %.1f deg (positive is left); ended: %s\n', vehicleRun.Phi(end)*180/pi, results.EndReason);
 assert(vehicleRun.Phi(end) > 0);
@@ -188,7 +192,7 @@ assert(all(isfinite(stateTrajectory), 'all'));
 % It spins: the forward speed drops while it still slides sideways, so
 % the run ends as "spun out", not "stopped"
 [~, ~, ~, results] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 10], [0 0 -4000; 10 0 -4000], vehicleParameters, ...
-	FrictionCoefficient=[0.75; 0.075; 0.75; 0.075], FigNum=-1);
+	FrictionCoefficient=[0.75; 0.75; 0.075; 0.075], FigNum=-1);   % [FL RL RR FR]
 assert(results.EndReason=="spun out" && ~results.FlagStopped && isnan(results.StopDistance));
 
 %% TEST case: six starting states roll the wheels freely
@@ -200,7 +204,7 @@ load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParame
 vehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof");
 stateTrajectory = fcn_VD_dt7dofRK4([20 0 0 1 2 0.3], 0.01, [0 0.1], [0 0 0; 1 0 0], vehicle, FigNum=-1);
 vehicleRun = fcn_VD_statesToStruct(stateTrajectory, 'dt7dof', FigNum=-1);
-assert(max(abs([vehicleRun.omegaFL(1) vehicleRun.omegaFR(1) vehicleRun.omegaRL(1) vehicleRun.omegaRR(1)] - 20./vehicle.Re')) < 1E-12);
+assert(max(abs([vehicleRun.omegaFL(1) vehicleRun.omegaRL(1) vehicleRun.omegaRR(1) vehicleRun.omegaFR(1)] - 20./vehicle.Re')) < 1E-12);   % vehicle.Re is [FL RL RR FR]
 assert(isequal([vehicleRun.X(1) vehicleRun.Y(1) vehicleRun.Phi(1)], [1 2 0.3]));
 
 %% TEST case: bad inputs stop with an error
@@ -322,14 +326,14 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 % The car is centered on the split line (fcn_VD_fillStandardRoadSurface
 % 'splitMu'): left wheels on ice, right wheels on dry road. While no wheel
 % has crossed the line, this is the same as FrictionCoefficient per wheel
-% [FL FR RL RR] = [low high low high], so the states must match exactly.
+% [FL RL RR FR] = [low low high high], so the states must match exactly.
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
 inputs = [0 0 -3000; 0.5 0 -3000];
 [statesOld, ~, ~, resultsOld] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 0.5], inputs, vehicleParameters, ...
-	FrictionCoefficient=[0.1; 0.9; 0.1; 0.9], FigNum=-1);
+	FrictionCoefficient=[0.1; 0.1; 0.9; 0.9], FigNum=-1);
 [statesRoad, ~, ~, resultsRoad] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 0.5], inputs, vehicleParameters, ...
 	RoadSurface=fcn_VD_fillStandardRoadSurface('split mu', LowFriction=0.1, HighFriction=0.9), FigNum=-1);
-assert(all(resultsRoad.FrictionAtWheels == [0.1 0.9 0.1 0.9], 'all'));
+assert(all(resultsRoad.FrictionAtWheels == [0.1 0.1 0.9 0.9], 'all'));
 assert(isequal(statesOld, statesRoad));
 assert(isequal(resultsOld.EndReason, resultsRoad.EndReason));
 roadRun = fcn_VD_statesToStruct(statesRoad, 'dt7dof', FigNum=-1);
@@ -353,7 +357,7 @@ fprintf(1,'   stops after %.1f m on dry road, %.1f m across the ice patch\n', re
 assert(resultsDry.FlagStopped && resultsIce.FlagStopped);
 assert(resultsIce.StopDistance > resultsDry.StopDistance + 1);
 firstRowOnIce = find(resultsIce.FrictionAtWheels(:,1) < 0.5, 1);          % FL
-firstRearRowOnIce = find(resultsIce.FrictionAtWheels(:,3) < 0.5, 1);      % RL
+firstRearRowOnIce = find(resultsIce.FrictionAtWheels(:,2) < 0.5, 1);      % RL (README C5 slot 2)
 assert(firstRowOnIce < firstRearRowOnIce);
 % Where the front wheels reach the ice, the CG is a (the CG-to-front-axle
 % distance) short of X = 15 m, to within one step's travel
@@ -392,7 +396,7 @@ fprintf(1,'   lowest speed: coasting %.2f m/s, with the speed controller %.2f m/
 assert(isequal(heldStates, ignoredStates));                                  % the torque column is ignored
 assert(min(coastRun.U) < speed - 1);
 assert(speed - min(heldRun.U) < 0.5*(speed - min(coastRun.U)));              % less than half the loss
-assert(all(heldInputs(:,4:5) == 0 | heldInputs(:,2) < 0, 'all'));            % drive only at the front wheels
+assert(all(heldInputs(:,3:4) == 0 | heldInputs(:,2) < 0, 'all'));            % drive only at the front wheels (rear RL RR: columns 3 and 4)
 assert(abs(heldRun.Y(end) - 12*0.3048) < 0.3);                               % still ends one lane over
 
 %% TEST case: StiffnessReferenceFriction: cornering stiffness follows the friction

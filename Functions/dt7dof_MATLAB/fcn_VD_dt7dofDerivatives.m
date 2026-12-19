@@ -23,7 +23,9 @@ function [dStatesDt, acceleration, tireForce] = fcn_VD_dt7dofDerivatives(states,
 % Both front wheels steer by the same angle (no Ackermann), as before,
 % unless a steering angle is given for each wheel (8-value inputs).
 %
-% Wheel order everywhere: [front left; front right; rear left; rear right].
+% Wheel order everywhere: README C5's [front left; rear left; rear right;
+% front right] (FL RL RR FR, W018, D223; before 2026-12-19 it was
+% FL FR RL RR: the old order is new([1 4 2 3]), the new is old([1 3 4 2])).
 %
 % The equations (Pacejka-style brush tire, double track, track width d):
 %   wheel velocity  x: U -/+ (d/2) r (left/right),  y: V + a r (front),
@@ -37,7 +39,7 @@ function [dStatesDt, acceleration, tireForce] = fcn_VD_dt7dofDerivatives(states,
 %   tire force      brush model with combined slip (fcn_VD_dt7dofTireForcesBrush)
 %   body            ax = sum(Fx_body)/m - g cos(bank) sin(grade) - drag/m
 %                   ay = sum(Fy_body)/m + g sin(bank)
-%                   dr/dt = [ (d/2)(-Fx_FL + Fx_FR - Fx_RL + Fx_RR)
+%                   dr/dt = [ (d/2)(-Fx_FL - Fx_RL + Fx_RR + Fx_FR)
 %                            + a (Fy_FL + Fy_FR) - b (Fy_RL + Fy_RR) ] / Izz
 %   wheels          domega_i/dt = (T_i - Re_i Fx_i) / Iw_i
 %   states          dU/dt = ax + r V,  dV/dt = ay - r U
@@ -50,28 +52,28 @@ function [dStatesDt, acceleration, tireForce] = fcn_VD_dt7dofDerivatives(states,
 %
 % INPUTS:
 %
-%      states: 10 x 1 column [U; V; r; omegaFL; omegaFR; omegaRL;
-%      omegaRR; X; Y; Phi], in m/s, m/s, rad/s, rad/s (x4), m, m, rad.
+%      states: 10 x 1 column [U; V; r; omegaFL; omegaRL; omegaRR;
+%      omegaFR; X; Y; Phi], in m/s, m/s, rad/s, rad/s (x4), m, m, rad.
 %
-%      inputs: 5 values [delta, torqueFL, torqueFR, torqueRL, torqueRR]:
+%      inputs: 5 values [delta, torqueFL, torqueRL, torqueRR, torqueFR]:
 %      the front road-wheel steering angle (rad) and the drive (+) or
 %      brake (-) torque on each wheel (N-m). Or 8 values [deltaFL,
-%      deltaFR, deltaRL, deltaRR, torqueFL, torqueFR, torqueRL, torqueRR]:
+%      deltaRL, deltaRR, deltaFR, torqueFL, torqueRL, torqueRR, torqueFR]:
 %      a steering angle for each wheel, rear wheels included (W018, D220;
 %      for example to steer one wheel alone, as
 %      fcn_VD_dt7dofCheckWheelOrder does).
 %
 %      vehicle: the dt7dof parameter structure (old field names), as made
 %      by fcn_VD_brushModelParameters(..., Model="dt7dof"): m, Izz, Iw,
-%      Re, a, b, L, d, h_cg, Ca, Cx (Iw, Re, Ca, Cx are 4 x 1 or 1 x 1, per
-%      wheel), and optionally AeroDragFactor (N per (m/s)^2) and
+%      Re, a, b, L, d, h_cg, Ca, Cx (Iw, Re, Ca, Cx are 4 x 1 [FL; RL; RR;
+%      FR] or 1 x 1, per wheel), and optionally AeroDragFactor (N per (m/s)^2) and
 %      RollingResistanceCoefficient.
 %
 %      delayedAcceleration: 2 x 1 [ax; ay] of the previous time step, in
 %      m/s^2, for the load transfer. Use [0; 0] at the start.
 %
-%      frictionCoefficient: 4 x 1 (or 1 x 1) tire-road friction, one per
-%      wheel.
+%      frictionCoefficient: 4 x 1 [FL; RL; RR; FR] (or 1 x 1) tire-road
+%      friction, one per wheel.
 %
 %      roadProperties: structure with grade and bank_angle, in radians.
 %
@@ -86,13 +88,13 @@ function [dStatesDt, acceleration, tireForce] = fcn_VD_dt7dofDerivatives(states,
 %
 %      dStatesDt: 10 x 1 column, the time derivative of the states.
 %
-%      acceleration: 7 x 1 [ax; ay; dr/dt; domegaFL/dt; domegaFR/dt;
-%      domegaRL/dt; domegaRR/dt], the same as the old model's
-%      global_acceleration; its first two values are the next step's
-%      delayedAcceleration.
+%      acceleration: 7 x 1 [ax; ay; dr/dt; domegaFL/dt; domegaRL/dt;
+%      domegaRR/dt; domegaFR/dt], as the old model's global_acceleration
+%      (whose wheels were FL FR RL RR); its first two values are the next
+%      step's delayedAcceleration.
 %
-%      tireForce: 4 x 2 [Fx Fy] per wheel, rows [FL; FR; RL; RR] (this
-%      model's own order, as its states), in N, in each wheel's own frame
+%      tireForce: 4 x 2 [Fx Fy] per wheel, rows [FL; RL; RR; FR] (the
+%      order of the states), in N, in each wheel's own frame
 %      (Fx along the wheel, forward; Fy to its left): the brush-tire forces
 %      these derivatives used.
 %
@@ -137,6 +139,12 @@ function [dStatesDt, acceleration, tireForce] = fcn_VD_dt7dofDerivatives(states,
 % - In fcn_VD_dt7dofDerivatives
 %   % * inputs may have 8 values: a steering angle per wheel, then the
 %   %   four torques (W018, D220). 5 values work exactly as before.
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofDerivatives
+%   % * Wheels in README C5's order FL RL RR FR everywhere: states,
+%   %   inputs, vehicle per-wheel values, friction, outputs (W018 stages
+%   %   2 and 3, D223, D226). Callers reorder with old(:,[1 3 4 2]).
 
 % TO-DO:
 %
@@ -172,10 +180,10 @@ end
 if 0==flag_max_speed && flag_check_inputs
 	narginchk(MAX_NARGIN-1, MAX_NARGIN);
 	if ~isnumeric(states) || ~isequal(size(states),[10 1])
-		error('fcn_VD_dt7dofDerivatives:states', 'states must be a 10 x 1 column [U; V; r; omegaFL; omegaFR; omegaRL; omegaRR; X; Y; Phi].');
+		error('fcn_VD_dt7dofDerivatives:states', 'states must be a 10 x 1 column [U; V; r; omegaFL; omegaRL; omegaRR; omegaFR; X; Y; Phi].');
 	end
 	if ~isnumeric(inputs) || ~any(numel(inputs)==[5 8])
-		error('fcn_VD_dt7dofDerivatives:inputs', 'inputs must have 5 values [delta, torqueFL, torqueFR, torqueRL, torqueRR] or 8 [deltaFL, deltaFR, deltaRL, deltaRR, torqueFL, torqueFR, torqueRL, torqueRR].');
+		error('fcn_VD_dt7dofDerivatives:inputs', 'inputs must have 5 values [delta, torqueFL, torqueRL, torqueRR, torqueFR] or 8 [deltaFL, deltaRL, deltaRR, deltaFR, torqueFL, torqueRL, torqueRR, torqueFR].');
 	end
 	requiredFields = {'m','Izz','Iw','Re','a','b','L','d','h_cg','Ca','Cx'};
 	missingFields = requiredFields(~isfield(vehicle, requiredFields));
@@ -205,17 +213,17 @@ if numel(inputs)==8
 else
 	delta = inputs(1);
 	wheelTorque = reshape(inputs(2:5), 4, 1);
-	steeringAngle = [delta; delta; 0; 0];
+	steeringAngle = [delta; 0; 0; delta];   % the front wheels: FL and FR
 end
 mu = frictionCoefficient(:).*ones(4,1);
 rollingRadius = vehicle.Re(:).*ones(4,1);    % one value per wheel
 
 % Velocity of each wheel, in the body frame: [x y] (fcn_VD_dt7dofWheelVelocities)
 halfTrack = 0.5*vehicle.d;
-wheelVelocity = [U - halfTrack*r, V + vehicle.a*r; ...
-	U + halfTrack*r, V + vehicle.a*r; ...
-	U - halfTrack*r, V - vehicle.b*r; ...
-	U + halfTrack*r, V - vehicle.b*r];
+wheelVelocity = [U - halfTrack*r, V + vehicle.a*r; ...   % front left
+	U - halfTrack*r, V - vehicle.b*r; ...                % rear left
+	U + halfTrack*r, V - vehicle.b*r; ...                % rear right
+	U + halfTrack*r, V + vehicle.a*r];                   % front right
 
 % Slip angles (fcn_VD_dt7dofSlipAngles)
 slipAngle = atan(wheelVelocity(:,2)./wheelVelocity(:,1)) - steeringAngle;
@@ -236,13 +244,14 @@ wheelSlip = min(max(wheelSlip, -0.99), 1);
 staticShare = 0.5*vehicle.m*g*cos(roadProperties.bank_angle)*cos(roadProperties.grade)/vehicle.L;
 frontStatic = staticShare*(vehicle.b - vehicle.h_cg*tan(roadProperties.grade));
 rearStatic  = staticShare*(vehicle.a + vehicle.h_cg*tan(roadProperties.grade));
-bankTransfer = vehicle.m*g*sin(roadProperties.bank_angle)*(vehicle.h_cg/vehicle.d)*([vehicle.b; -vehicle.b; vehicle.a; -vehicle.a]/vehicle.L);
-normalForce = [frontStatic; frontStatic; rearStatic; rearStatic] + bankTransfer;
+% (each column below is [FL; RL; RR; FR])
+bankTransfer = vehicle.m*g*sin(roadProperties.bank_angle)*(vehicle.h_cg/vehicle.d)*([vehicle.b; vehicle.a; -vehicle.a; -vehicle.b]/vehicle.L);
+normalForce = [frontStatic; rearStatic; rearStatic; frontStatic] + bankTransfer;
 if strcmpi(loadTransfer,'both') || strcmpi(loadTransfer,'longitudinal')
-	normalForce = normalForce + vehicle.m*delayedAcceleration(1)*(vehicle.h_cg/vehicle.L)*[-0.5; -0.5; 0.5; 0.5];
+	normalForce = normalForce + vehicle.m*delayedAcceleration(1)*(vehicle.h_cg/vehicle.L)*[-0.5; 0.5; 0.5; -0.5];
 end
 if strcmpi(loadTransfer,'both')
-	normalForce = normalForce + vehicle.m*delayedAcceleration(2)*(vehicle.h_cg/vehicle.d)*([-vehicle.b; vehicle.b; -vehicle.a; vehicle.a]/vehicle.L);
+	normalForce = normalForce + vehicle.m*delayedAcceleration(2)*(vehicle.h_cg/vehicle.d)*([-vehicle.b; -vehicle.a; vehicle.a; vehicle.b]/vehicle.L);
 end
 % A wheel cannot pull the road: below zero, it has lifted off
 normalForce = max(normalForce, 0);
@@ -277,8 +286,9 @@ end
 % Force and moment balance (fcn_VD_dt7dofForceEquation)
 ax = sum(bodyForce(:,1))/vehicle.m - g*cos(roadProperties.bank_angle)*sin(roadProperties.grade) - resistanceForce/vehicle.m;
 ay = sum(bodyForce(:,2))/vehicle.m + g*sin(roadProperties.bank_angle);
-dRdt = (halfTrack*(-bodyForce(1,1) + bodyForce(2,1) - bodyForce(3,1) + bodyForce(4,1)) ...
-	+ vehicle.a*sum(bodyForce(1:2,2)) - vehicle.b*sum(bodyForce(3:4,2)))/vehicle.Izz;
+% Rows [FL; RL; RR; FR]: left wheels 1 and 2, right 3 and 4; front 1 and 4
+dRdt = (halfTrack*(-bodyForce(1,1) - bodyForce(2,1) + bodyForce(3,1) + bodyForce(4,1)) ...
+	+ vehicle.a*(bodyForce(1,2) + bodyForce(4,2)) - vehicle.b*(bodyForce(2,2) + bodyForce(3,2)))/vehicle.Izz;
 dOmegaDt = (wheelTorque - rollingRadius.*tireForce(:,1))./vehicle.Iw(:);
 acceleration = [ax; ay; dRdt; dOmegaDt];
 
