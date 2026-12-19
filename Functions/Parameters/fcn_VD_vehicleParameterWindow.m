@@ -102,6 +102,8 @@ function [vehicleParameters, windowFigure] = fcn_VD_vehicleParameterWindow(vehic
 %   %   step, clickable steps
 %   % * T007 (Sean, 2026-12-18 11:16 PM): "kingpin inclination angle"
 %   %   and "caster angle" in the tire drawing
+%   % * Check step: gross mass below curb mass, and the mass used outside
+%   %   curb to gross, are warned (Sean, T007, 11:18 PM)
 
 % TO-DO:
 %
@@ -590,7 +592,16 @@ if abs(axleMassSum - curbMass) > 1
 	lines{end+1} = sprintf('  %s  The axle masses add to %.1f kg, the curb mass is %.1f kg.', char(9888), axleMassSum, curbMass);
 	numberOfWarnings = numberOfWarnings + 1;
 end
-lengthFromParts = wheelbase + fcn_INTERNAL_number(values, 'DistancesFrontOverhang', NaN) + fcn_INTERNAL_number(values, 'DistancesRearOverhang', NaN);
+grossMass = fcn_INTERNAL_number(values, 'MassGross', NaN);
+if grossMass < curbMass
+	lines{end+1} = sprintf('  %s  The gross mass, %.1f kg, is less than the curb mass, %.1f kg.', char(9888), grossMass, curbMass);
+	numberOfWarnings = numberOfWarnings + 1;
+end
+if mass < curbMass || mass > grossMass
+	lines{end+1} = sprintf('  %s  The mass used, %.1f kg, is outside curb to gross (%.1f to %.1f kg).', char(9888), mass, curbMass, grossMass);
+	numberOfWarnings = numberOfWarnings + 1;
+end
+lengthFromParts = wheelbase +fcn_INTERNAL_number(values, 'DistancesFrontOverhang', NaN) + fcn_INTERNAL_number(values, 'DistancesRearOverhang', NaN);
 vehicleLength = fcn_INTERNAL_number(values, 'DistancesLength', NaN);
 if abs(lengthFromParts - vehicleLength) > 0.05
 	lines{end+1} = sprintf('  %s  Wheelbase + overhangs = %.3f m, but the length is %.3f m.', char(9888), lengthFromParts, vehicleLength);

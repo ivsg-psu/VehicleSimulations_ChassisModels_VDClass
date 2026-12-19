@@ -138,6 +138,18 @@ assert(strcmp(windowActions.current().Make, 'Honda'));      % another step's cha
 warningLines = windowActions.messages();
 assert(any(contains(warningLines, 'B005')));
 assert(any(startsWith(strtrim(warningLines), char(9888))));
+% Masses that do not fit together: gross below curb, the mass used outside
+% curb to gross (Sean's T007 try: curb 101 kg, gross 200 kg, mass 1380 kg)
+assert(~any(contains(warningLines, 'gross mass')) && ~any(contains(warningLines, 'outside curb to gross')));
+windowActions.setValue('MassCurb', '101');
+windowActions.setValue('MassGross', '200');
+warningLines = windowActions.messages();
+assert(~any(contains(warningLines, 'is less than the curb mass')));   % 200 > 101: fine
+assert(any(contains(warningLines, 'outside curb to gross')));         % 1380 is not in 101 to 200
+windowActions.setValue('MassCurb', '150');   % in range, and above the gross mass
+windowActions.setValue('MassGross', '120');
+warningLines = windowActions.messages();
+assert(any(contains(warningLines, 'is less than the curb mass')));
 delete(windowFigure);
 
 %% TEST case: a click on a dimension selects its row; selecting a field of another step goes there
