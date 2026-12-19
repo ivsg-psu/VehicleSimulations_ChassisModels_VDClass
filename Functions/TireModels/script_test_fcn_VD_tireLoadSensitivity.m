@@ -14,6 +14,12 @@
 % - In script_test_fcn_VD_tireLoadSensitivity
 %   % * Expected values moved with the cornering coefficients of D209
 %   %   (8 front, 11 rear; Q252 A: the whole vehicle)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireLoadSensitivity
+%   % * The DEMO case shows the smooth corner (the new default, D217);
+%   %   the sharp-corner cases ask for Form="piecewise"; new TEST case
+%   %   20004 for the smooth corner
 
 % TO-DO:
 %
@@ -43,19 +49,22 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
 %% DEMO case: the Prius front tire's coefficient at three loads
 figNum = 10001;
-titleString = sprintf('DEMO case: 10.2 per rad, flat to 4086 N, 0.8 of it at 6033 N');
+titleString = sprintf('DEMO case: 8 per rad, flat to about 4087 N, 0.8 of it at 5690 N');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 % Inputs: the low-load coefficient [1/rad]; the normal force on each tire
 % [N]; where the drop starts [N]; the rated load [N]; the fraction left at
 % the rated load; the figure
-corneringCoefficients = fcn_VD_tireLoadSensitivity(10.2, [2000; 4086; 6033], 4086, 6033, 0.8, FigNum=figNum);
+corneringCoefficients = fcn_VD_tireLoadSensitivity(8, [2000; 4087; 5690], 4087, 5690, 0.8, FigNum=figNum);
 
 % Check variable types and sizes
 assert(isnumeric(corneringCoefficients) && isequal(size(corneringCoefficients), [3 1]));
 
-% Check variable values
-assert(max(abs(corneringCoefficients - [10.2; 10.2; 8.16])) < 1E-12);
+% Check variable values: on the line far from the corner; at the corner,
+% 0.2 x 0.05 x ln(2) = 0.69% below it (the rounding, D217)
+assert(abs(corneringCoefficients(1) - 8) < 1E-8);
+assert(abs(corneringCoefficients(2) - 8*(1 - 0.2*0.05*log(2))) < 1E-10);
+assert(abs(corneringCoefficients(3) - 6.4) < 1E-8);
 
 % Make sure plot opened up
 assert(~isempty(findall(groot,'Type','figure','Number',figNum)));
@@ -82,7 +91,7 @@ figNum = 20001;
 titleString = sprintf('TEST case: the line');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-c = fcn_VD_tireLoadSensitivity(10, [0; 3000; 4500; 6000; 7500], 3000, 6000, 0.8);
+c = fcn_VD_tireLoadSensitivity(10, [0; 3000; 4500; 6000; 7500], 3000, 6000, 0.8, Form="piecewise");
 assert(max(abs(c - [10; 10; 9; 8; 7])) < 1E-12);
 % The stiffness C_alpha = c Fz still rises with load here (degressive)
 assert(all(diff(c(2:4).*[3000; 4500; 6000]) > 0));
@@ -92,7 +101,7 @@ figNum = 20002;
 titleString = sprintf('TEST case: per-tire parameters');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-c = fcn_VD_tireLoadSensitivity([10.2; 14.2; 10.2], [6033; 6033; 6033], [4086; 2682; 7000], 6033, 0.8);
+c = fcn_VD_tireLoadSensitivity([10.2; 14.2; 10.2], [6033; 6033; 6033], [4086; 2682; 7000], 6033, 0.8, Form="piecewise");
 assert(abs(c(1) - 8.16) < 1E-12 && abs(c(2) - 0.8*14.2) < 1E-12 && c(3) == 10.2);
 
 %% TEST case: the same rule as fcn_VD_tireAnchors
@@ -105,6 +114,26 @@ loads = [1000; 4086; 5000; 5690; 7000];
 anchors = fcn_VD_tireAnchors(vehicleParameters, loads, "front");
 c = fcn_VD_tireLoadSensitivity(vehicleParameters.TireFrontCorneringCoefficient, loads, anchors(1).StaticLoad, anchors(1).RatedLoad, 0.8);
 assert(max(abs(c - [anchors.CorneringCoefficient]')) < 1E-12);
+
+%% TEST case: the smooth corner (D217) is smooth, close to the line, and the same far from the corner
+figNum = 20004;
+titleString = sprintf('TEST case: the smooth corner');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+loads = linspace(0, 8000, 8001)';
+smoothValues = fcn_VD_tireLoadSensitivity(10, loads, 3000, 6000, 0.8);
+sharpValues = fcn_VD_tireLoadSensitivity(10, loads, 3000, 6000, 0.8, Form="piecewise");
+% Never above the sharp rule, and at most 0.2 x 0.05 x ln(2) of c0 below it (at the corner)
+assert(all(smoothValues <= sharpValues + 1E-12));
+assert(max(sharpValues - smoothValues) <= 10*0.2*0.05*log(2) + 1E-12);
+% The same as the sharp rule at zero load and at the rated load
+assert(abs(smoothValues(1) - 10) < 1E-8 && abs(smoothValues(loads == 6000) - 8) < 1E-8);
+% Smooth: the slope changes by less than 1% of the line's slope between neighbors 1 N apart
+slopes = diff(smoothValues);
+assert(max(abs(diff(slopes))) < 0.01*(10*0.2/3000));
+% A larger blend width rounds more
+wideValues = fcn_VD_tireLoadSensitivity(10, 3000, 3000, 6000, 0.8, BlendWidthFraction=0.2);
+assert(abs(wideValues - 10*(1 - 0.2*0.2*log(2))) < 1E-10);
 
 
 %% Fast Mode Tests
@@ -196,6 +225,12 @@ if 1==0
 
 	%% A rated load of zero
 	fcn_VD_tireLoadSensitivity(10.2, 1000, 4086, 0, 0.8);
+
+	%% An unknown form
+	fcn_VD_tireLoadSensitivity(10.2, 1000, 4086, 6033, 0.8, Form="cubic");
+
+	%% A blend width of zero
+	fcn_VD_tireLoadSensitivity(10.2, 1000, 4086, 6033, 0.8, BlendWidthFraction=0);
 end
 
 

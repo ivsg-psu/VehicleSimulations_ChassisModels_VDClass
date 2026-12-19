@@ -20,6 +20,10 @@
 % - In script_test_fcn_VD_tireMeasureAnchors
 %   % * Follows the anchors of D209: cornering coefficients from the
 %   %   file (8 and 11), rated load 5690 N, peak at 0.16 rad
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireMeasureAnchors
+%   % * A 13th check, where the aligning moment peaks (D217)
 
 % TO-DO:
 %
@@ -63,7 +67,7 @@ curves = fcn_VD_tireFromAnchors(anchor, "brush", slipAngles, slipRatios);
 results = fcn_VD_tireMeasureAnchors(anchor, curves, FigNum=figNum);
 
 % Check variable types and sizes
-assert(isstruct(results) && isequal(size(results), [12 1]));
+assert(isstruct(results) && isequal(size(results), [13 1]));
 assert(all(isfield(results, {'Anchor','Units','Target','Measured','RelativeError','Verdict'})));
 
 % Check variable values: the brush tire has one friction coefficient, so
@@ -96,7 +100,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
 %% TEST case: the simple Magic Formula (B C D E) meets every anchor, front and rear, three loads
 figNum = 20001;
-titleString = sprintf('TEST case: mfSimple meets all 12 anchor checks');
+titleString = sprintf('TEST case: mfSimple meets all 13 anchor checks');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
@@ -115,20 +119,21 @@ figNum = 20002;
 titleString = sprintf('TEST case: the anchor table, every model, front tire, 4086 N');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% One row per model; the columns are the 12 checks, in the order of
+% One row per model; the columns are the 13 checks, in the order of
 % fcn_VD_tireMeasureAnchors: zero, C_alpha, C_x, lateral peak, its slip,
 % lateral sliding, longitudinal peak, its slip, longitudinal sliding,
-% trail, moment zero crossing, steering trail. m: meets; x: misses;
+% trail, moment zero crossing, steering trail, where the moment peaks
+% (D217). m: meets; x: misses;
 % p: no peak (still rising at the largest slip); z: no zero crossing;
 % n: not modeled. The models are Sean's five (D203), their fits his grid
 % (D201). If a model changes, this table changes; then the results file
 % (Documents/Documentation_VDClass_TireAnchors.md) must be redone too.
 expectedTable = [ ...
-	"linear",           "m m m p p x p p x m z m"; ...
-	"saturatedLinear",  "m m m m x x m x x m z m"; ...
-	"dugoff",           "m m m x x m x x m m z m"; ...
-	"mfSimple",         "m m m m m m m m m m m m"; ...
-	"brush",            "m m m x x m x x m m x m"];
+	"linear",           "m m m p p x p p x m z m p"; ...
+	"saturatedLinear",  "m m m m x x m x x m z m x"; ...
+	"dugoff",           "m m m x x m x x m m z m x"; ...
+	"mfSimple",         "m m m m m m m m m m m m m"; ...
+	"brush",            "m m m x x m x x m m x m x"];
 verdictLetters = dictionary(["meets","misses","no peak","no zero crossing","not modeled"], ["m","x","p","z","n"]);
 anchor = fcn_VD_tireAnchors(vehicleParameters, 4086, "front");
 for ith_model = 1:size(expectedTable, 1)

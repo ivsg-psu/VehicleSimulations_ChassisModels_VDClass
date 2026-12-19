@@ -13,11 +13,15 @@ function [tireFront, tireRear] = fcn_VD_tireDefaultParameters(vehicleParameters,
 %   LoadSensitivityStart    the axle's static load per tire [N], from Mass
 %                           and DistancesCGFromRearAxle (where the file's
 %                           cornering coefficient is measured, D052)
-%   LongitudinalStiffnessCoefficient 22.9, RatedLoad 5690 N (load index 89,
-%   from the sidewall, D209), RatedLoadFraction 0.8, PeakOverSliding 1.15,
-%   SlipAngleAtPeak 0.16 rad (D209), SlipRatioAtPeak 0.12, MomentZeroCrossing
-%   0.16 rad (moved with the peak, Claude's assumption, D209): the anchors
-%   of D198 as changed by D209, the same for both axles.
+%   LongitudinalStiffnessCoefficient  per axle, the cornering coefficient
+%                           x the contact patch's width / length (the
+%                           vehicle's own rule, D051, D054, D217; 22.9 for
+%                           a vehicle without a tire size)
+%   RatedLoad 5690 N (load index 89, from the sidewall, D209),
+%   RatedLoadFraction 0.8, PeakOverSliding 1.15, SlipAngleAtPeak 0.16 rad
+%   (D209), SlipRatioAtPeak 0.12, MomentZeroCrossing 0.16 rad (moved with
+%   the peak, Claude's assumption, D209): taken from fcn_VD_tireAnchors at
+%   each axle's static load, so the values have one home.
 %
 % FORMAT:
 %
@@ -44,7 +48,7 @@ function [tireFront, tireRear] = fcn_VD_tireDefaultParameters(vehicleParameters,
 %
 % DEPENDENCIES:
 %
-%      (none)
+%      fcn_VD_tireAnchors
 %
 % EXAMPLES:
 %
@@ -72,6 +76,11 @@ function [tireFront, tireRear] = fcn_VD_tireDefaultParameters(vehicleParameters,
 % - In fcn_VD_tireDefaultParameters
 %   % * Anchors moved per D209: rated load 5690 N (load index 89),
 %   %   slip angle at peak 0.16 rad, aligning-moment zero crossing 0.16 rad
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireDefaultParameters
+%   % * The anchor values now come from fcn_VD_tireAnchors (one home);
+%   %   the longitudinal coefficient is per axle by the patch rule (D217)
 
 % TO-DO:
 %
@@ -132,14 +141,21 @@ wheelbase = vehicleParameters.DistancesWheelbase;
 cgFromRear = vehicleParameters.DistancesCGFromRearAxle;
 staticLoads = vehicleParameters.Mass*g*[cgFromRear; wheelbase - cgFromRear]/wheelbase/2;
 
-% The anchors of D198 as changed by D209 (the same for both axles)
-anchors = struct('LongitudinalStiffnessCoefficient', 22.9, 'RatedLoad', 5690, 'RatedLoadFraction', 0.8, ...
-	'PeakOverSliding', 1.15, 'SlipAngleAtPeak', 0.16, 'SlipRatioAtPeak', 0.12, 'MomentZeroCrossing', 0.16);
+% The anchors at each axle's static load, from fcn_VD_tireAnchors (the one
+% home of the anchor values, D198, D209, D217). A vehicle without trails
+% yet gets 0.030 m (D196) and no mechanical trail, only for this call.
+anchorVehicle = vehicleParameters;
+anchorVehicle.TireFrontPneumaticTrail = fcn_INTERNAL_trail(vehicleParameters, 'TireFrontPneumaticTrail');
+anchorVehicle.TireRearPneumaticTrail = fcn_INTERNAL_trail(vehicleParameters, 'TireRearPneumaticTrail');
+if ~isfield(anchorVehicle, 'SteeringMechanicalTrail') || isempty(anchorVehicle.SteeringMechanicalTrail)
+	anchorVehicle.SteeringMechanicalTrail = 0;
+end
+anchors = fcn_VD_tireAnchors(anchorVehicle, staticLoads, ["front"; "rear"], FigNum=-1);
 
 tireFront = fcn_INTERNAL_oneTire(vehicleParameters.TireFrontCorneringCoefficient, ...
-	fcn_INTERNAL_trail(vehicleParameters, 'TireFrontPneumaticTrail'), staticLoads(1), anchors);
+	anchorVehicle.TireFrontPneumaticTrail, staticLoads(1), anchors(1));
 tireRear = fcn_INTERNAL_oneTire(vehicleParameters.TireRearCorneringCoefficient, ...
-	fcn_INTERNAL_trail(vehicleParameters, 'TireRearPneumaticTrail'), staticLoads(2), anchors);
+	anchorVehicle.TireRearPneumaticTrail, staticLoads(2), anchors(2));
 
 %% Plot the results
 % Nothing to plot

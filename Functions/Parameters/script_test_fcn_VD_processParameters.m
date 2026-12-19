@@ -16,6 +16,11 @@
 % - In script_test_fcn_VD_processParameters
 %   % * TEST 20001: overhangs plus wheelbase equal the length, and the
 %   %   front overhang's help text names the front axle (B004)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_processParameters
+%   % * TEST 20001 also checks the re-saved file's own text (B004)
+%   % * TEST 20002: the axle masses agree with the CG position (B005, D212)
 
 % TO-DO:
 % 
@@ -169,14 +174,30 @@ lengthFromParts = vehicleParametersProcessed.DistancesWheelbase + ...
     vehicleParametersProcessed.DistancesRearOverhang;
 assert(abs(lengthFromParts - vehicleParametersProcessed.DistancesLength) < 0.005);
 
-% The template's help text says so. (The saved Prius file still carries
-% the old text, "rear axle", in its own _Text field, which the function
-% keeps as given; so the template's text is checked on a struct without
-% that field.)
+% The template's help text says so, checked on a struct without the
+% file's own _Text field (the function keeps a given text)
 parametersNoText = rmfield(vehicleParameters, 'DistancesFrontOverhang_Text');
 parametersFromTemplate = fcn_VD_processParameters(parametersNoText, (-1));
 assert(contains(parametersFromTemplate.DistancesFrontOverhang_Text, 'front axle'));
 assert(contains(parametersFromTemplate.DistancesRearOverhang_Text, 'rear axle'));
+% The saved Prius file carries the corrected text too (re-saved 2026-12-19)
+assert(contains(vehicleParameters.DistancesFrontOverhang_Text, 'front axle'));
+
+%% TEST case: the axle masses agree with the CG position (B005)
+figNum = 20002;
+titleString = sprintf('TEST case: the axle masses agree with the CG position (B005)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The share of the mass on the front axle is the CG's distance from the
+% rear axle over the wheelbase; the file's axle masses must say the same
+% (D212: the CG, 1.63 m, is right; the masses were set to match)
+vehicleParametersFile = fullfile(pwd,'Data','vehicleParameters_2013ToyotaPriusFour.mat');
+loaded = load(vehicleParametersFile, 'vehicleParameters');
+savedVehicle = loaded.vehicleParameters;
+frontShareFromCG = savedVehicle.DistancesCGFromRearAxle/savedVehicle.DistancesWheelbase;
+frontShareFromMasses = savedVehicle.MassCurbFrontAxle/(savedVehicle.MassCurbFrontAxle + savedVehicle.MassCurbRearAxle);
+assert(abs(frontShareFromMasses - frontShareFromCG) < 0.001);
+assert(abs(savedVehicle.MassCurbFrontAxle + savedVehicle.MassCurbRearAxle - savedVehicle.Mass) < 0.1);
 
 
 %% Fast Mode Tests

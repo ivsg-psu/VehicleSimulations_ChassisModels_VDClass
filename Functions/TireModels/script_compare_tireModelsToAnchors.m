@@ -12,8 +12,9 @@
 % longitudinal: slip ratio -0.12 braking and +0.12 traction) and at the
 % aligning moment's zero crossings (+/-0.16 rad); short dotted lines
 % through zero with the anchor slopes (cornering stiffness, longitudinal
-% stiffness, pneumatic trail x cornering stiffness). The gray lines are
-% the peak (solid) and sliding (dashed) friction.
+% stiffness, pneumatic trail x cornering stiffness); thin dotted vertical
+% lines where the aligning moment should peak (+/-0.04 rad, D217). The
+% gray lines are the peak (solid) and sliding (dashed) friction.
 
 % REVISION HISTORY:
 %
@@ -33,6 +34,12 @@
 % - In script_compare_tireModelsToAnchors
 %   % * Follows the anchors of D209: cornering coefficients from the
 %   %   file (8 and 11), rated load 5690 N, peak at 0.16 rad
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_tireModelsToAnchors
+%   % * D217: a 12th anchor, where the aligning moment peaks (a 13th
+%   %   measured row and column; drawn as dotted lines on the moment
+%   %   panel); the longitudinal coefficient per axle
 
 % TO-DO:
 %
@@ -65,17 +72,20 @@ lineStyles = dictionary(plotModels, ["-", "-", "-", "--", "-"]);
 % each of the 11 anchors, f: the anchor sets the model's parameters;
 % c: a test must find it met; na: not applicable
 gridModels = modelNames;
+% Anchor 12 (where Mz peaks, D217) follows anchor 10's codes: not
+% applicable to the linear and saturated linear tires (no zero crossing
+% either), a check for Dugoff and the brush, fitted by the Magic Formula
 gridCodes = [ ...
-	"c f f f na na na na f na c"; ...   % linear
-	"c f f f na f f f f na c"; ...      % saturated linear (D203: fixed trail, 10 na)
-	"c c f f f f c c f c c"; ...        % Dugoff (D203: fixed trail, 10 a check)
-	"c f f f f f f f f f c"; ...        % Magic Formula simple
-	"c c c c f c c c c c c"];           % brush (LuGre stand-in)
+	"c f f f na na na na f na c na"; ...   % linear
+	"c f f f na f f f f na c na"; ...      % saturated linear (D203: fixed trail, 10 na)
+	"c c f f f f c c f c c c"; ...         % Dugoff (D203: fixed trail, 10 a check)
+	"c f f f f f f f f f c f"; ...         % Magic Formula simple
+	"c c c c f c c c c c c c"];            % brush (LuGre stand-in)
 gridAnchorNames = ["1 zero", "2 C&alpha;", "3 load sens.", "4 Cx", "5 sliding", "6 peak", ...
-	"7 &alpha; at peak", "8 &kappa; at peak", "9 trail", "10 Mz zero", "11 steering trail"];
+	"7 &alpha; at peak", "8 &kappa; at peak", "9 trail", "10 Mz zero", "11 steering trail", "12 Mz peak"];
 % Which measured rows each anchor is judged on (fcn_VD_tireMeasureAnchors's
 % order); anchor 3 is row 2 at the rated load
-gridRows = {1, 2, 2, 3, [6 9], [4 7], 5, 8, 10, 11, 12};
+gridRows = {1, 2, 2, 3, [6 9], [4 7], 5, 8, 10, 11, 12, 13};
 
 % Slips for measuring (zero, a tiny one for the slopes, then past the peaks)
 measureAngles = [0; 1E-5; (0.0005:0.0005:1.2)'];
@@ -98,7 +108,8 @@ end
 
 %% Print the tables, in Markdown
 shortNames = ["Zero slip", "Ca/Fz [1/rad]", "Cx/Fz", "Fy peak/Fz", "alpha at Fy peak [rad]", ...
-	"Fy sliding/Fz", "Fx peak/Fz", "kappa at Fx peak", "Fx sliding/Fz", "Trail [m]", "Mz zero [rad]", "Steering trail [m]"];
+	"Fy sliding/Fz", "Fx peak/Fz", "kappa at Fx peak", "Fx sliding/Fz", "Trail [m]", "Mz zero [rad]", "Steering trail [m]", ...
+	"alpha at Mz peak [rad]"];
 
 % Sean's grid, each cell with its result: front tire at the static load
 % (case 2), anchor 3 at the rated load (case 3)
@@ -272,6 +283,10 @@ plot(plotHandles.AxesLongitudinal, slopePercent, anchor.LongitudinalStiffnessCoe
 % Moment: zero crossings at +/- the anchor angle; the slope
 % t C_alpha/(Fz Lp) through zero
 plot(plotHandles.AxesMoment, anchor.MomentZeroCrossing*[-1 1], [0 0], targetSettings{:}, 'HandleVisibility', 'off');
+% Where the moment should peak (D217): thin dotted vertical lines
+for peakAngle = anchor.SlipAngleAtMomentPeak*[-1 1]
+	xline(plotHandles.AxesMoment, peakAngle, ':', 'Color', black, 'LineWidth', 1, 'HandleVisibility', 'off');
+end
 slopeAngles = [-0.04 0.04];
 plot(plotHandles.AxesMoment, slopeAngles, anchor.PneumaticTrail*c*slopeAngles/patchLength, slopeSettings{:});
 end % Ends fcn_INTERNAL_drawTargets

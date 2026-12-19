@@ -19,6 +19,10 @@
 % - In script_test_fcn_VD_tireModel
 %   % * Expected values moved with the cornering coefficients of D209
 %   %   (8 front, 11 rear; Q252 A: the whole vehicle)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireModel
+%   % * Expected stiffnesses follow the load rule's smooth corner (D217)
 
 % TO-DO:
 %
@@ -84,9 +88,11 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 assert(isequal(size(tireForces), [2 3]) && isequal(size(nextTireStates), [2 0]));
 assert(all(isfield(tireOutputs, {'CorneringStiffness', 'FrictionUsed', 'IsSliding'})));
 
-% Check variable values: ISO signs; the stiffness after the load rule
+% Check variable values: ISO signs; the stiffness after the load rule (at
+% each tire's start of the drop, rounded by 0.2 x 0.05 x ln 2 = 0.69%, D217)
+cornerFactor = 1 - 0.2*0.05*log(2);
 assert(all(tireForces(:,2) < 0) && all(tireForces(:,3) > 0));
-assert(max(abs(tireOutputs.CorneringStiffness - [10.2*4086; 14.2*2682])) < 1E-6);
+assert(max(abs(tireOutputs.CorneringStiffness - cornerFactor*[10.2*4086; 14.2*2682])) < 1E-6);
 
 % Make sure plot opened up
 assert(~isempty(findall(groot,'Type','figure','Number',figNum)));
@@ -171,7 +177,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 loads = [2000; 4086; 6033];
 [~, ~, tireOutputs] = fcn_VD_tireModel('linear', [0.01 0; 0.01 0; 0.01 0], loads, 0.75, tireFront);
-assert(max(abs(tireOutputs.CorneringStiffness./loads - [10.2; 10.2; 8.16])) < 1E-9);
+assert(max(abs(tireOutputs.CorneringStiffness./loads - [10.2; 10.2*(1 - 0.2*0.05*log(2)); 8.16])) < 1E-6);
 % Doubling the load above the start less than doubles C_alpha
 [~, ~, outputsLow] = fcn_VD_tireModel('linear', [0.01 0], 3000, 0.75, tireFront);
 [~, ~, outputsHigh] = fcn_VD_tireModel('linear', [0.01 0], 6000, 0.75, tireFront);
@@ -201,7 +207,10 @@ end
 % The brush family is the vehicle models' brush code (with combined slip)
 slips = [0.03 -0.05; -0.08 0.1];
 tireForces = fcn_VD_tireModel('brush', slips, [4086; 3000], [0.75; 0.6], tireFront);
-direct = fcn_VD_tireBrush(slips, tireFront.CorneringCoefficient*[4086; 3000], tireFront.LongitudinalStiffnessCoefficient*[4086; 3000], [0.75; 0.6], [4086; 3000], PatchLengths=0.18);
+directCoefficients = fcn_VD_tireLoadSensitivity(tireFront.CorneringCoefficient, [4086; 3000], tireFront.LoadSensitivityStart, ...
+	tireFront.RatedLoad, tireFront.RatedLoadFraction, FigNum=-1);
+direct = fcn_VD_tireBrush(slips, directCoefficients.*[4086; 3000], tireFront.LongitudinalStiffnessCoefficient*[4086; 3000], [0.75; 0.6], [4086; 3000], ...
+	PatchLengths=6*tireFront.PneumaticTrail);
 assert(max(abs(tireForces - direct), [], 'all') < 1E-9);
 
 %% TEST case: a wheel in the air; N = 1, 2 and 4; parameters per tire (design tests 7, 8)

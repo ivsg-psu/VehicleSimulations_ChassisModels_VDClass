@@ -22,13 +22,22 @@ function anchors = fcn_VD_tireAnchors(vehicleParameters, normalForces, axles, op
 %      the file's coefficient was set for, D052). Above the rated load the
 %      line is extended.
 %   3. The slope of the longitudinal force at zero slip is the
-%      longitudinal stiffness, C_x = 22.9 x Fz (no load sensitivity given).
+%      longitudinal stiffness, C_x = (longitudinal coefficient) x Fz (no
+%      load sensitivity given). The coefficient follows the vehicle's own
+%      rule (D051, D054; D217): the axle's cornering coefficient x the
+%      contact patch's width / length, as fcn_VD_brushModelParameters sets
+%      the brush tire of st5dof and dt7dof, so the tire library and the
+%      vehicle models agree (the Prius: 17.96 front, 35.48 rear). A
+%      vehicle without the fields that rule needs gets D198's 22.9.
 %   4. Sliding force = mu Fz, with mu = 0.75 (sliding friction).
 %   5. Peak force = 1.15 x sliding force (lateral and longitudinal).
 %   6. The lateral force peaks at slip angle 0.16 rad (D209).
 %   7. The longitudinal force peaks at slip ratio 0.12.
 %   8. The aligning moment crosses zero at slip angle 0.16 rad (moved
-%      with the peak; Claude's assumption, D209).
+%      with the peak; Claude's assumption, D209), and peaks at a quarter
+%      of that slip angle, 0.04 rad (D217: the brush tire's own result,
+%      Mz ~ s (1-s)^3 in the sliding fraction s, peaks at s = 1/4 of the
+%      zero crossing).
 %   9. Near zero slip, Mz = -Fy x (pneumatic trail), trail 0.030 m from
 %      the parameter file (fields TireFrontPneumaticTrail,
 %      TireRearPneumaticTrail). About the steering (kingpin) axis the
@@ -44,7 +53,8 @@ function anchors = fcn_VD_tireAnchors(vehicleParameters, normalForces, axles, op
 %          (RatedLoad=...), (RatedLoadFraction=...), (LoadSensitivityStart=...), ...
 %          (FrictionSliding=...), (PeakOverSliding=...), (SlipAngleAtPeak=...), ...
 %          (SlipRatioAtPeak=...), (MomentZeroCrossing=...), ...
-%          (LongitudinalStiffnessCoefficient=...), (FigNum=...))
+%          (MomentPeakFraction=...), (LongitudinalStiffnessCoefficient=...), ...
+%          (FigNum=...))
 %
 % INPUTS:
 %
@@ -83,8 +93,12 @@ function anchors = fcn_VD_tireAnchors(vehicleParameters, normalForces, axles, op
 %
 %      MomentZeroCrossing: rad. Default 0.16.
 %
-%      LongitudinalStiffnessCoefficient: C_x/Fz, front and rear. Default
-%      22.9.
+%      MomentPeakFraction: where the aligning moment peaks, as a fraction
+%      of MomentZeroCrossing, between 0 and 1. Default 0.25 (D217).
+%
+%      LongitudinalStiffnessCoefficient: C_x/Fz, one number for both axles.
+%      Default []: per axle, by the vehicle's patch rule (anchor 3), or
+%      22.9 when the vehicle lacks the fields that rule needs.
 %
 %      FigNum: a figure number to plot the cornering coefficient against
 %      the load, with the given tires marked. -1 is fast mode: input
@@ -94,12 +108,15 @@ function anchors = fcn_VD_tireAnchors(vehicleParameters, normalForces, axles, op
 %
 %      anchors: N x 1 structure array, one element per tire, with fields
 %          Axle, NormalForce [N], StaticLoad [N], RatedLoad [N],
+%          RatedLoadFraction [-],
 %          CorneringCoefficientLowLoad [1/rad], CorneringCoefficient
 %          [1/rad], CorneringStiffness [N/rad],
 %          LongitudinalStiffnessCoefficient [-], LongitudinalStiffness [N],
-%          FrictionSliding, FrictionPeak, SlidingForce [N], PeakForce [N],
+%          FrictionSliding, FrictionPeak, PeakOverSliding, SlidingForce
+%          [N], PeakForce [N],
 %          SlipAngleAtPeak [rad], SlipRatioAtPeak [-],
-%          MomentZeroCrossing [rad], PneumaticTrail [m],
+%          MomentZeroCrossing [rad], MomentPeakFraction [-],
+%          SlipAngleAtMomentPeak [rad], PneumaticTrail [m],
 %          MechanicalTrail [m], SteeringTrail [m] (pneumatic +
 %          mechanical), AligningStiffness [N-m/rad] (pneumatic trail x
 %          C_alpha), SteeringAxisStiffness [N-m/rad] (steering trail x
@@ -110,6 +127,7 @@ function anchors = fcn_VD_tireAnchors(vehicleParameters, normalForces, axles, op
 %
 %      fcn_DebugTools_checkInputsToFunctions
 %      fcn_VD_tireLoadSensitivity
+%      fcn_VD_brushModelParameters
 %
 % EXAMPLES:
 %
@@ -142,6 +160,16 @@ function anchors = fcn_VD_tireAnchors(vehicleParameters, normalForces, axles, op
 % - In fcn_VD_tireAnchors
 %   % * Anchors moved per D209: rated load 5690 N (load index 89),
 %   %   slip angle at peak 0.16 rad, aligning-moment zero crossing 0.16 rad
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireAnchors
+%   % * The longitudinal stiffness coefficient follows the vehicle's patch
+%   %   rule per axle (D051, D054), from fcn_VD_brushModelParameters, so
+%   %   the anchors and the vehicle models agree (D217, TireAnchors 6.2,
+%   %   6.7); 22.9 only for a vehicle without a tire size
+%   % * New anchor: the aligning moment peaks at MomentPeakFraction (0.25)
+%   %   of its zero crossing (D217, TireAnchors 6.5)
+%   % * The load rule's corner is now smooth (fcn_VD_tireLoadSensitivity)
 
 % TO-DO:
 %
@@ -166,7 +194,8 @@ arguments
 	options.SlipAngleAtPeak = 0.16
 	options.SlipRatioAtPeak = 0.12
 	options.MomentZeroCrossing = 0.16
-	options.LongitudinalStiffnessCoefficient = 22.9
+	options.MomentPeakFraction = 0.25
+	options.LongitudinalStiffnessCoefficient = []
 	options.FigNum = []
 end
 
@@ -209,7 +238,13 @@ if flag_check_inputs
 		error('fcn_VD_tireAnchors:badAxles', 'axles must be "front" or "rear", one for all tires or one per tire.');
 	end
 	positiveScalars = {'RatedLoad','FrictionSliding','PeakOverSliding','SlipAngleAtPeak', ...
-		'SlipRatioAtPeak','MomentZeroCrossing','LongitudinalStiffnessCoefficient','RatedLoadFraction'};
+		'SlipRatioAtPeak','MomentZeroCrossing','RatedLoadFraction','MomentPeakFraction'};
+	if ~isempty(options.LongitudinalStiffnessCoefficient)
+		positiveScalars{end+1} = 'LongitudinalStiffnessCoefficient';
+	end
+	if ~(options.MomentPeakFraction < 1)
+		error('fcn_VD_tireAnchors:badMomentPeak', 'MomentPeakFraction must be between 0 and 1 (the peak comes before the zero crossing).');
+	end
 	for ith_option = 1:numel(positiveScalars)
 		thisValue = options.(positiveScalars{ith_option});
 		if ~isnumeric(thisValue) || ~isscalar(thisValue) || ~(thisValue > 0) || ~isfinite(thisValue)
@@ -242,6 +277,14 @@ pneumaticTrail.front = vehicleParameters.TireFrontPneumaticTrail;
 pneumaticTrail.rear = vehicleParameters.TireRearPneumaticTrail;
 mechanicalTrail = vehicleParameters.SteeringMechanicalTrail;
 
+% The longitudinal stiffness coefficient of each axle (anchor 3)
+if isempty(options.LongitudinalStiffnessCoefficient)
+	longitudinalCoefficient = fcn_INTERNAL_longitudinalCoefficients(vehicleParameters);
+else
+	longitudinalCoefficient.front = options.LongitudinalStiffnessCoefficient;
+	longitudinalCoefficient.rear = options.LongitudinalStiffnessCoefficient;
+end
+
 frictionPeak = options.PeakOverSliding*options.FrictionSliding;
 
 anchors = struct([]);
@@ -262,18 +305,22 @@ for ith_tire = 1:numel(normalForces)
 	thisAnchor.NormalForce = Fz;
 	thisAnchor.StaticLoad = staticLoad.(thisAxle);
 	thisAnchor.RatedLoad = options.RatedLoad;
+	thisAnchor.RatedLoadFraction = options.RatedLoadFraction;
 	thisAnchor.CorneringCoefficientLowLoad = lowLoadCoefficient.(thisAxle);
 	thisAnchor.CorneringCoefficient = corneringCoefficient;
 	thisAnchor.CorneringStiffness = corneringCoefficient*Fz;
-	thisAnchor.LongitudinalStiffnessCoefficient = options.LongitudinalStiffnessCoefficient;
-	thisAnchor.LongitudinalStiffness = options.LongitudinalStiffnessCoefficient*Fz;
+	thisAnchor.LongitudinalStiffnessCoefficient = longitudinalCoefficient.(thisAxle);
+	thisAnchor.LongitudinalStiffness = longitudinalCoefficient.(thisAxle)*Fz;
 	thisAnchor.FrictionSliding = options.FrictionSliding;
 	thisAnchor.FrictionPeak = frictionPeak;
+	thisAnchor.PeakOverSliding = options.PeakOverSliding;
 	thisAnchor.SlidingForce = options.FrictionSliding*Fz;
 	thisAnchor.PeakForce = frictionPeak*Fz;
 	thisAnchor.SlipAngleAtPeak = options.SlipAngleAtPeak;
 	thisAnchor.SlipRatioAtPeak = options.SlipRatioAtPeak;
 	thisAnchor.MomentZeroCrossing = options.MomentZeroCrossing;
+	thisAnchor.MomentPeakFraction = options.MomentPeakFraction;
+	thisAnchor.SlipAngleAtMomentPeak = options.MomentPeakFraction*options.MomentZeroCrossing;
 	thisAnchor.PneumaticTrail = pneumaticTrail.(thisAxle);
 	thisAnchor.MechanicalTrail = mechanicalTrail;
 	thisAnchor.SteeringTrail = pneumaticTrail.(thisAxle) + mechanicalTrail;
@@ -344,3 +391,31 @@ function coefficientOfLoad = fcn_INTERNAL_coefficientOfLoad(lowLoadCoefficient, 
 % line down to ratedFraction x the low-load value at the rated load
 coefficientOfLoad = @(Fz) fcn_VD_tireLoadSensitivity(lowLoadCoefficient, Fz(:), loadStart, ratedLoad, ratedFraction, FigNum=-1);
 end % Ends fcn_INTERNAL_coefficientOfLoad
+
+%% fcn_INTERNAL_longitudinalCoefficients
+function longitudinalCoefficient = fcn_INTERNAL_longitudinalCoefficients(vehicleParameters)
+% C_x/Fz per axle by the vehicle's own rule (D051, D054): the cornering
+% coefficient x the contact patch's width / length. The rule lives in
+% fcn_VD_brushModelParameters (one home), so it is asked for the brush
+% tire's stiffnesses and their ratio is used. A vehicle without the
+% fields that function needs gets D198's 22.9 for both axles.
+brushFields = {'Mass','Izz','DistancesWheelbase','DistancesCGFromRearAxle','DistancesCGAboveGround', ...
+	'DistancesFrontTrack','DistancesRearTrack','TireSidewallMarkings', ...
+	'TireFrontCorneringCoefficient','TireRearCorneringCoefficient'};
+hasFields = all(isfield(vehicleParameters, brushFields));
+if hasFields
+	hasFields = ~isempty(vehicleParameters.TireSidewallMarkings) && ~isempty(vehicleParameters.Izz) ...
+		&& ~isempty(vehicleParameters.DistancesCGAboveGround) && ~isempty(vehicleParameters.DistancesFrontTrack) ...
+		&& ~isempty(vehicleParameters.DistancesRearTrack);
+end
+if hasFields
+	% st5dof: one "wheel" per axle, front then rear; Cx/Ca = width/length
+	brushVehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="st5dof", FigNum=-1);
+	patchRatio = brushVehicle.Cx(:)./brushVehicle.Ca(:);
+	longitudinalCoefficient.front = vehicleParameters.TireFrontCorneringCoefficient*patchRatio(1);
+	longitudinalCoefficient.rear = vehicleParameters.TireRearCorneringCoefficient*patchRatio(2);
+else
+	longitudinalCoefficient.front = 22.9;
+	longitudinalCoefficient.rear = 22.9;
+end
+end % Ends fcn_INTERNAL_longitudinalCoefficients
