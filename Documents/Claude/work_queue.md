@@ -1,15 +1,15 @@
 # Work queue: VDClass
-**ID ledger: next Q255 · S001 · W133 · D212 · T008 · B015 · L032 · R001**
+**ID ledger: next Q268 · S001 · W134 · D223 · T008 · B015 · L032 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
 ## Goals
-- **G1 (draft) Students and new users see, in the menu demos, how each vehicle model behaves and how it differs from the simpler one below it.** Done when: the animated model ladder plays from the menu with each model's stick figure, its GIF is in the README, the models are documented side by side, and Sean has judged the look.
-- **G2 (draft) Every model, solver and tool in the library runs, is checked and is explained, and MATLAB and Simulink give the same answers.** Done when: every model has an asserted MATLAB = Simulink comparison, no placeholder tests are left, and the pieces that cannot run either work or are retired.
+- **G1 Students and new users see, in the menu demos, how each vehicle model behaves and how it differs from the simpler one below it.** Done when: the animated model ladder plays from the menu with each model's stick figure, its GIF is in the README, the models are documented side by side, and Sean has judged the look.
+- **G2 Every model, solver and tool in the library runs, is checked and is explained, and MATLAB and Simulink give the same answers.** Done when: every model has an asserted MATLAB = Simulink comparison, no placeholder tests are left, and the pieces that cannot run either work or are retired.
 - **G3 Each tire model is cross-model consistent, physically justified, compared on one plot, and documented with its sources.** (Sean, 2026-12-15 3:31 AM, D154.) Done when (Claude's draft, carried over): every built tire model is on the template plot in the tire demo, each figure uses one tire in both directions, and Sean has judged it.
 - **G4 The repo installs well as a core utility for use within other IVSG repos: clear layout and names, code organized clearly within the repo, unrelated code moved out of this repo to the other repos where it belongs.** Done when: the Template v1.4 rules are met, the old-code moves are applied, and all functions and scripts reside in clearly designated folders with supporting demonstration scripts, comparison scripts, and documentation. (Sean, 2026-12-15 3:31 AM, D154.)
 - **G5 The repo has processes to stay tidy and responsive: shared release rules, internal mechanisms to rapidly respond to requests received, and an internal list of other repos that have or are likely to require coordination activities, documented in the README.** (Sean, 2026-12-15 3:31 AM, D154.) Done when: not set yet.
-- **G6 (draft) The backward direction, the repo's core: maneuver envelopes, transforms and the plainly exposed Runge-Kutta solver take motion back to inputs, capability and points of no return, and are shown and explained.** (Sean chose to add this goal, Q174 A, 2026-12-15; wording Claude's.) Done when: not set yet.
+- **G6 The backward direction, the repo's core: maneuver envelopes, transforms and the plainly exposed Runge-Kutta solver take motion back to inputs, capability and points of no return, and are shown and explained.** (Sean chose to add this goal, Q174 A, 2026-12-15; wording Claude's.) Done when: not set yet.
 
 ## Names
 - **The model ladder (rungs)**: VDClass's five vehicle models, simplest first: point mass, kinematic bicycle, st2dof, st5dof, dt7dof.
@@ -85,7 +85,7 @@
 - **Duration:** W129 about 1 h; W018 4 h or more (plan first)
 - **Can start:** after cards #1 and #2
 - **As of:** 2026-12-19 00:12
-- **ID:** W129, W018; done 2026-12-18: W115, W130
+- **ID:** W129, W018, W133 (new 2026-12-19, D216: compare VDCore's 2026-12-03 pass/fail table with today's results folder approved in CLAUDE.local.md 2026-12-19 12:54 AM; about 30 min); done 2026-12-18: W115, W130
 
 ### #5 Code layout and organization
 - **Status:** Waiting
@@ -131,13 +131,10 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- Goals G1, G2 and G6 still carry "(draft)", and G5 and G6 have no done-when (D154): to settle at the next session.
-- Action for Sean (D002 ← Q003 A): add `C:\Users\snb10\Desktop\Claude\Project_VDCore\scratch\VDClass_baseline\` (read only, for W001) to `CLAUDE.local.md` "Approved folders". Claude does not read it until the line is there.
+- G5 and G6 have no done-when (D154; G1, G2, G6 accepted as written, D214): Sean words them himself (Q260 B, D215).
 ### Looks and reviews
 - Demos 10, 12, 13 reworked to the L010 figure rules (W050): pictures `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W033c_script_demo_VD_<name>.png`.
 - Brake-and-swerve figures (W045) and low-friction patch figures (W048).
-- DONE EDITING for the design files Claude must update: DemoBrakeAndSwerve, DemoLowFrictionPatch, DemoFlow, and old names in TireModels, RoadSurface, ThinkReversedFlow, ManeuverEnvelopes.
-- B005 needs Sean: which Prius value is right (the CG position gives 60.4% on the front axle, the axle masses 55.5%; demo 9's window now warns about it).
 ### Tests to run
 (none)
 
@@ -864,7 +861,7 @@
 - W039 (Blocked: on Sean creating the maneuver repo) Move the parking code there · E about 1 h
 - W059 (Blocked: on Sean's Q089, one click) Old steering-controllers demo off the menu · E 5–10 min
 - W060 (Blocked: on Sean saying the mailbox system is ready) Change request to Templates · E 20 min
-- Bugs left: B005 (Blocked: on Sean's pick of the right Prius value; the same re-save also updates B004's old help text in the file)
+- Bugs left: B005 (unblocked 2026-12-19, D212: CG 1.63 m stays, axle masses set to match; the same re-save also updates B004's old help text in the file)
 ### Someday
 - W009, W021, W024, W028, W036 (b), W037, W038, W046 (Parked section)
 

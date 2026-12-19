@@ -1120,3 +1120,49 @@ W127 built (Claude, 2026-12-18 22:50 ET; D185 layout): `fcn_VD_vehicleParameterW
 ## D211 · 2026-12-18 23:45 ET · Sean Brennan  ← Q253 (A)
 Q253 A "Go ahead": W130, the code follows README C2 (D184, Q214 B), on its own branch, unmerged until Sean reviews it. What Claude found and did (23:28 to 23:45): C2 has two lateral quantities, the error e = r - y (+ when the vehicle is RIGHT of the path) and the lateral offset (+ when LEFT); heading error = path minus vehicle. `fcn_VD_pathLateralOffset` and the controllers' steering laws already use the offset, so they stay. Changed: `fcn_VD_pathTrackingError` returns r - y (MaxLeft and MaxRight still magnitudes); `fcn_VD_controllerDriverPath` stateFeedback and `fcn_VD_controllerDriverPathLookAhead` heading error = path minus vehicle, the stateFeedback law flipping its heading term with it. Proof that no car drives differently: closed-loop stateFeedback lane changes (st2dof, dt7dof) and two controller calls are bit for bit the same as before the change (`scratch\claudeRun_W130_baseline.m`). Plots that show an error now say "r - y (+ = right)" (assessment demo, closed-loop workflow demo, the evaluation's plot); the work-zone and track-one-setting demos show the CG's lateral offset (+ = left, toward the cones), so their pictures and quoted numbers do not change. No document stated a sign for the error or heading error.
 Affects: W130, card #5.
+
+## D212 · 2026-12-19 00:45 ET · Sean Brennan  ← Q255 (B)
+Q255 B "CG 1.63 m (60.4%)": B005 is settled for the CG. `DistancesCGFromRearAxle` = 1.63 m stays; the axle masses in `Data/vehicleParameters_2013ToyotaPriusFour.mat` are set to match (about 834 / 546 kg of 1380 kg). Source Sean gave (00:45, a screenshot of a web search summary, secondary): Consumer Reports' road test of the third-generation Prius, 60% front / 40% rear; a Japanese ZVW30 inspection sheet, 830 / 530 kg of 1360 kg (61.0% / 39.0%); wheelbase 2.700 m. Checked by Claude: 1.63 m / 2.70 m = 60.4%, between the two quoted splits. The primary sources were not opened (flag E).
+Affects: B005 (Claude re-saves the file, updates B004's old help text in it, adds a test that the axle masses and CG agree), demo 9's window warning, README "Vehicle and road parameters" A.
+
+## D213 · 2026-12-19 00:45 ET · Sean Brennan  ← Q256 (B)
+Q256 B "Keep holding": W060 (the Templates naming request, D085) stays held on Sean's word, even though the mailbox is in use.
+Affects: W060.
+
+## D214 · 2026-12-19 00:45 ET · Sean Brennan  ← Q257 (A)
+Q257 A "Accept all three": goals G1, G2 and G6 lose "(draft)", wording unchanged. G5's and G6's done-when lines are still to be set.
+Affects: work_queue.md Goals.
+
+## D215 · 2026-12-19 00:49 ET · Sean Brennan  ← Q258 (A)
+Q258 A "All closed": DONE EDITING for `Documentation_VDClass_DemoBrakeAndSwerve.md`, `_DemoLowFrictionPatch.md`, `_DemoFlow.md`, `_TireModels.md`, `_RoadSurface.md`, `_ThinkReversedFlow.md`, `_ManeuverEnvelopes.md`. Claude may update them as their cards come up.
+Also (Q260 B, 00:49): Sean will word G5's and G6's done-when himself; Claude's drafts are not used.
+Affects: those seven documents; work_queue.md Goals G5, G6.
+
+## D216 · 2026-12-19 00:50 ET · Sean Brennan  ← Q261 (B; replaces Q259)
+Q261 B "Approve for comparison": Sean adds `C:\Users\snb10\Desktop\Claude\Project_VDCore\scratch\VDClass_baseline\` (read only) to CLAUDE.local.md "Approved folders". Claude then compares VDCore's 2026-12-03 pass/fail table (`W043_results.tsv`, `W038_inventory.tsv`) with today's test results, to catch any test that passed then and fails now (W133). Claude reads the folder only once the line is there.
+Affects: W133 (new), W001, CLAUDE.local.md; replaces D002's purpose (copying the inventory for W001).
+
+## D217 · 2026-12-19 01:25 ET · Sean Brennan  ← Q262 (B)
+Q262 B "Claude decides each": in tonight's unattended batch Claude settles `Documentation_VDClass_TireAnchors.md` section 6's open items 6.2 (brush rear Cx/Fz 45.8 vs the 22.9 anchor), 6.4 (kink in the load-sensitivity curve at the static load), 6.5 (no anchor for the aligning moment's peak) and 6.7 (Cx/Fz = 22.9 likely a race tire's value), each with a source and its reason written in the document. Because the tire curves may change, card #2 runs before card #1's work-zone rerun.
+Affects: card #2 (W092), card #1 (W132) order, the vehicle file's tire parameters if an anchor moves.
+
+## D218 · 2026-12-19 01:25 ET · Sean Brennan  ← Q263 (A)
+Q263 A "Yes, tonight": B005 fixed in the batch: re-save `Data/vehicleParameters_2013ToyotaPriusFour.mat` with axle masses matching CG 1.63 m (about 834 / 546 kg of 1380 kg, D212), fix B004's old help text in the same file, add a test that the axle masses and CG agree; check that every other field is unchanged.
+Affects: B005, B004, demo 9's window warning.
+
+## D219 · 2026-12-19 01:25 ET · Sean Brennan  ← Q264 (C, with a test helper)
+Sean: "C, but let's create a helper function that tests for wrong-wheel bugs. Helper function can input one-tire steering and braking commands, keeping all other tire steering and braking values to zero. And helper function can ingest the net lateral, longitudinal, and moment forces on the body. Using this inject/measure approach, tire labeling is easy." His sign table, in order (F_lateral, F_longitudinal, Moment), B = braked, S = steered a small positive amount: FL B (0,-,+), S (+,0,+); RL B (0,-,+), S (+,0,-); RR B (0,-,-), S (+,0,-); FR B (0,-,-), S (+,0,+). "all forces produce moments, so no zero option on this".
+Meaning: card #4 tonight is W129, W133 and W018 with its code change; the wheel-order test helper is built first, run on today's code to record its signatures, and must pass after the reorder. Claude checked the table by hand in ISO body axes (x forward, y left, Mz = x Fy - y Fx): all eight rows hold, and the four wheels have four different (B, S) signatures.
+Affects: W018, W129, W133, card #4.
+
+## D220 · 2026-12-19 02:00 ET · Sean Brennan  ← Q265 (A)
+Q265 A "Per-wheel steer option": `fcn_VD_dt7dofDerivatives` gets an optional 4-value steering input (default unchanged: both front wheels by one angle, runs bit for bit the same). The wheel-order helper uses it; rear steering or Ackermann may later. Simulink takes one front angle only, so its check is the braking half plus "the braked wheel's own spin state slows".
+Affects: W018.
+
+## D221 · 2026-12-19 02:00 ET · Sean Brennan  ← Q266 (A)
+Q266 A "Claude keeps it awake": Claude turns on the desktop app's keep-awake for the batch and off at its end; every MATLAB run's log gets a start line.
+Affects: tonight's batch.
+
+## D222 · 2026-12-19 02:00 ET · Sean Brennan  ← Q267 (A)
+Q267 A "One branch, card commits": branch `claude/2026-12-19-batch` from `origin/main`, records first, then one commit (or more) per card, pushed. Cards end "ready for Sean's look" with one review file of pictures and numbers; they close on Sean's word. One merge request with its copy/paste box, naming its demo changes on their own line (L030).
+Affects: cards #1, #2, #4, B005.
