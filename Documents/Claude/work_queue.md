@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q253 · S001 · W132 · D211 · T007 · B015 · L030 · R001**
+**ID ledger: next Q253 · S001 · W132 · D211 · T008 · B015 · L031 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -160,6 +160,7 @@ At the night's end: one merge request holding all three branches (the two sessio
 - DONE EDITING for the design files Claude must update: DemoBrakeAndSwerve, DemoLowFrictionPatch, DemoFlow, and old names in TireModels, RoadSurface, ThinkReversedFlow, ManeuverEnvelopes.
 - B005 needs Sean: which Prius value is right.
 ### Tests to run
+- T007 (W127, demo 9's window; 2026-12-18 10:50 PM; Sean's first notes 11:16 PM: "kingpin inclination angle" and "caster angle" as labels, done): from the repo root, after script_demo_VD, run `script_demo_VD_vehicleParameters` (it opens the window on a copy of the Prius file). Judge: the order of the steps, the layout, whether each drawing helps you find the field you are editing, and how a refused value is shown. Pictures of each step's drawing: `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W127_step1.png` to `step7.png`.
 
 ## Item notes
 
@@ -718,9 +719,9 @@ At the night's end: one merge request holding all three branches (the two sessio
 - **How:** the force and normal-load equations already have the grade term; only where its value comes from changes. A test: a car on a 12 degree icy slope, fully braked, gains 0.60 m/s^2.
 - **Then:** st5dof and dt7dof on the ladder road slide down the downgrade into the curve.
 - **Next by:** Claude
-- **Next:** Sean, 2026-12-17 (D189, Q225 B): Simulink too: the st5dof and dt7dof Simulink models read the grade profile, compared against MATLAB; a session of its own.
+- **Next:** DONE 2026-12-18 10:04 AM: the Simulink st5dof and dt7dof models look up the grade profile too (the W115 note after D210 in decisions.md). Left: a direct MATLAB-vs-Simulink run on one grade profile.
 - **Sean's part:** Light: one decision.
-- **Duration:** Claude done for MATLAB; the Simulink side not yet estimated
+- **Duration:** done (MATLAB 2026-12-17, Simulink 2026-12-18)
 - **Can start:** now
 - **Waits on:** Sean's decision on the Simulink side
 - **As of:** 2026-12-17 10:47
@@ -785,7 +786,7 @@ At the night's end: one merge request holding all three branches (the two sessio
 - **How:** a uifigure form built from the parameter structure's fields; hidden in test mode (`'Visible','off'`, matlab-from-claude §5); a test that the form reads and writes every field.
 - **Then:** Sean tries it.
 - **Next by:** Claude
-- **Next:** layout agreed 2026-12-17 4:10 PM (D185: PW1 table per step, PW8 steps by parameter group, PW4 drawing; Q217: a drawing per step, a Check-and-save step, clickable steps). Claude builds it: new GUI code, so in a session of its own (D176).
+- **Next:** BUILT 2026-12-18 10:50 PM (fcn_VD_vehicleParameterWindow, fcn_VD_vehicleParameterTemplate; demo 9 opens it); waits on Sean's look, T007.
 - **Sean's part:** Light: try the window (about 15 min).
 - **Duration:** Claude about 4 h (E: a drawing per step adds to the first 3 h)
 - **Can start:** next session
@@ -996,6 +997,7 @@ At the night's end: one merge request holding all three branches (the two sessio
 - L022 (Sean, 2026-12-11 1:44 PM, Q144 A: "Yes, ODbL OK for OSM") OpenStreetMap data under the ODbL is an allowed download, beside CC0 and "Free Standard", with its conditions: a LICENSE note with the data, "© OpenStreetMap contributors" on every figure made from it, changed copies of the data kept ODbL (D130) → layer: skill asset-downloads rule 2.
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
 - L029 (Sean, 2026-12-17 11:47 AM) "Can you please repost the question 199 to me in terms of cards and not W items? It's extremely difficult to look up W item details ... This is not how humans think. Our context is based on generalities and not specifics, which is exactly the opposite of how Claude works ... The card system seems to work very well to summarize for me general themes and main points. And so if we can cast the question in terms of cards, that would be helpful. If we cannot, then please add some more context". Rule: a question names cards by their rank and plain title ("card #2, the model doc"), never by W-ID alone, and says in a few general words what each card is for; jargon such as "MATLAB = Simulink" is explained the first time. → proposed layer: global (Questions from Claude).
+- L030 (Sean, 2026-12-18 11:21 PM) "I'd like the demo updates to move in sync with the feature updates, so that anyone jumping into the repo can use the demo to know, at that moment, where development cycle has progressed." Rule: a branch that changes a feature a demo shows also brings that demo, its menu text and its demo explanation (Documentation_VDClass_DemoExplanation_<topic>.md) up to date before the merge request; the merge request lists them. → proposed layer: repo (CLAUDE.md Conventions), perhaps profile (matlab demos).
 - L028 (Sean, 2026-12-17 10:46 AM) "Please avoid merge requests for minor items. Typically, PRs should occur after major cards are completed, or roughly twice a day, usually at whichever is LESS frequent. Sometimes major cards are being completed very quickly and thus more PRs are needed. But renumbering, MD updates, record keeping, these details are fine to reside in commits rather than doing PRs constantly. The work other people need us to do now is to finish items quickly, and the PR process is slow." Rule: records, renumbering and doc updates stay as commits on the open `claude/` branch; a merge request only after major cards are done, about twice a day at most, whichever is less frequent. Builds on L019. → proposed layer: skill `git-workflow` §1 ("Merge or just commit?").
 - L027 (Sean, 2026-12-17 9:58 AM) "If a task of finishing a card is as simple as making the card, then please do not make a new card. Just please finish this demo item." Context: Claude asked whether to make a card for W070's README GIF, a 30-minute task. Rule: when what is left of an item takes about as long as writing its card (a GIF, a README line, a small test), Claude does it in the same turn instead of proposing a card or asking. → proposed layer: skill session-handoff (cards.md, rules).
 - L020 (Sean, 2026-12-11 1:36 AM) "Sean's time is very valuable, and roughly 50% of it is handling merge requests, permissions, and Q's thrown at him. Trying to streamline this so that real work gets done." Claude's practice from here: (1) merges only for large code updates (L019); (2) a question only when the answer changes the work and a wrong default would be costly to undo; otherwise proceed on the default and say so in one line of the report (safety rules, such as folder approval, still ask); (3) no shell command that is not pre-approved when Claude's own tools or a pre-approved form can do the job (this session caused one prompt with `sha256sum` and one denial with `git merge-base`); (4) items already put to Sean are not repeated in every status footer: listed once, then kept in the work queue. → proposed layer: global (Questions from Claude; Stop prompts before they happen).

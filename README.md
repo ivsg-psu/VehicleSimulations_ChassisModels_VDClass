@@ -502,7 +502,7 @@ The following are the top level directories within the repository:
 | dt7dof: double track, 7 DoF | `Functions/dt7dof_MATLAB/` (`fcn_VD_dt7dofDerivatives`, `fcn_VD_dt7dofRK4`; older: `fcn_VD_dt7dofModel`, `fcn_VD_dt7dofModelForController`) | `Functions/dt7dof_Simulink/` | U, V, r, four wheel speeds |
 | First-order engine | `Functions/FirstOrderEngineModel_MATLAB/` | `Functions/FirstOrderEngineModel_Simulink/` | motor speed |
 
-Vehicle parameters come from `Functions/Parameters/` (for example `fcn_VD_getStudentVehicle`). A st2dof version in Python is in `Functions/st2dof_Python/`.
+Vehicle parameters come from `Functions/Parameters/` (for example `fcn_VD_vehicleParameterWindow`, the stepped window of demo 9, or the older command-window menu `fcn_VD_getStudentVehicle`). A st2dof version in Python is in `Functions/st2dof_Python/`.
 
 **The 5- and 7-DOF models with brush tires** (*new; the inputs may still change*). `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4` are called like `fcn_VD_st2dofRK4`: starting states, a time step, a time interval, inputs over time (steering, and one total wheel torque or one torque per axle or wheel), and the standard vehicle parameter structure. Unlike st2dof, the speed is a state, so the vehicle can brake, stop, or spin out.
 * The brush-tire numbers the standard structure lacks (stiffnesses, wheel inertia, rolling radius, drag) are worked out by `fcn_VD_brushModelParameters`; the choices are in "Vehicle and road parameters" below. Road friction comes from `fcn_VD_roadFrictionCoefficient` (dry, wet, snow, ice).
@@ -644,7 +644,7 @@ This is a timing check on top of the position check.
 *Why each parameter has the value it has.* A simulation is only as believable as its numbers, and many of them cannot be looked up directly: they are worked out from other values or estimated. This section records, one parameter at a time, the value used for the reference vehicle (the 2013 Toyota Prius Four, `Data/vehicleParameters_2013ToyotaPriusFour.mat`), how it was chosen, and the source that supports it.
 
 Where things live (one fact, one home):
-* **What each field means and its units:** the `_Text` and `_Units` entries in `Functions/Parameters/fcn_VD_getStudentVehicle.m`.
+* **What each field means and its units:** the `_Text` and `_Units` entries in `Functions/Parameters/fcn_VD_vehicleParameterTemplate.m` (the one list of vehicle fields), shown step by step in demo 9's window.
 * **The values:** the parameter file in `Data/`.
 * **Why the value is what it is:** this section. Anyone who adds or changes a parameter value adds or updates its row here, with a source.
 
