@@ -1,7 +1,7 @@
 # Handoff — 2026-12-19 00:13 ET
 Was doing: a card review at Sean's request (00:11), before a session restart (Sean saw context drift: rules missed and not caught). All work of 2026-12-17/18 is merged into `main`; the cards in `work_queue.md` are updated; this record is on `claude/2026-12-19-records`.
 Files touched (uncommitted): none after this record's commit.
-Running now: nothing. No other sessions.
+Running now: nothing. No other sessions (the two sub-sessions of 2026-12-17 were archived 2026-12-19 12:22 AM, L031).
 Next step: card #1 (W132): run the work-zone demo hidden, update `Documentation_VDClass_DemoWorkZoneGravel.md` and its explanation (the numbers toward the cones and on the patch, marked "not yet rerun") and redraw `Images/DemoExplanation_WorkZoneGravel_lastPanel.png` (it still shades tapers below 25 m; the demo now shades below 30 m). Then card #2: rerun `script_compare_tireModelsToAnchors` with the D209 anchors and update `Documentation_VDClass_TireAnchors.md` (its tables and pictures still show the old 10.2 / 14.2 anchors).
 Open questions: none from Claude. Goals G1, G2, G6 still "(draft)" (D154).
 Waiting on the user: B005 (which Prius weight split is right); DONE EDITING for older design files (listed in the work queue); Templates request W060 held on Sean's word.
