@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q254 · S001 · W132 · D212 · T008 · B015 · L031 · R001**
+**ID ledger: next Q254 · S001 · W133 · D212 · T008 · B015 · L031 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -23,144 +23,123 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-17 23:43. Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Tonight: no merge request until Sean says the night is nearly done (Sean, 9:06 PM).*
+*As of: 2026-12-19 00:12. Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030).*
 
-**Agents working now (2026-12-17 23:43).** If the computer slows or memory runs short, pause from the bottom of this table up: each agent's MATLAB is a hidden `matlab -batch` (about 3 to 4.5 GB each); stopping a session in the app's sidebar stops its MATLAB too, and its committed work stays on its branch.
+**Agents working now:** none (2026-12-19 00:12). Branches: everything is merged into `main`; this record is on `claude/2026-12-19-records`.
 
-| Agent (session) | Card | Doing now | Branch | Files it alone may change |
-|---|---|---|---|---|
-| main (this session, with Sean) | all | records; card #3's friction estimator done (11:58 PM); idle | `claude/2026-12-17-closeout` | records, the friction estimator, the two friction models' tests |
-| `demo8-panels` | #1 | done 11:44 PM (maps on panels 1 to 3); idle, waits on Sean's look | `claude/2026-12-17-demo8-panels-a9c7fe` | demo 8, `fcn_VD_plotDriveOnMap`, the menu list `fcn_VD_demoRunExample` |
-| `tire-anchors` | #2 | done 11:57 PM (all pushed; 16 tests PASS); idle | `claude/2026-12-17-tire-anchors-9fd68f` | `Functions/TireModels/`, `script_demo_VD_tires`, `fcn_VD_getStudentVehicle`, the Prius `.mat` |
-
-At the night's end: one merge request holding all three branches (the two session branches merged into closeout first).
-
-### #1 Menus, demos and plots read and run well
+### #1 Demos and their documents say what the code does now
+*Card #1's menu, radians, parameter and demo 8 work is merged; demo 9's parameter window is merged (W127). What is left: documents whose numbers or pictures were made before the tires changed to 8 / 11 per rad (D210).*
 - **Status:** Now
 - **Goal:** G1
-- **What:** radians in the demos' narration (W126, done); the kingpin axis and pneumatic trail in the parameters (W078, done); demo 8 as panels (W110: Sean's look 11:27 PM passed but for panels 1 to 3's map).
-- **Why:** the demos are how students meet the library; the parameters unblock the tire work.
-- **Next by:** Claude (`demo8-panels`)
-- **Next:** the map behind demo 8's panels 1 to 3; then card #1 closes.
-- **Sean's part:** a last glance at demo 8's first panels.
-- **Waits on:** Sean's merge of PR #15 (demo 8) and a look at its panels 1 to 3
-- **Duration:** most of it done 2026-12-17; the rest a few hours
+- **What:** the work-zone document's numbers toward the cones and on the patch, and its last-panel picture (still shading tapers below 25 m; the demo now shades below 30 m), rerun and redrawn.
+- **Why:** L030: anyone opening the repo reads the demo documents as where development stands.
+- **How:** run the work-zone demo hidden, read its run fields, update `Documentation_VDClass_DemoWorkZoneGravel.md` and its explanation, redraw the picture with the panel check.
+- **Then:** card closes; the menu's reorganization stays on card #7.
+- **Next by:** Claude
+- **Next:** rerun the work-zone demo and update its two documents and picture (W132).
+- **Sean's part:** Unattended: a glance at the redrawn picture.
+- **Duration:** Claude about 1 h
 - **Can start:** now
-- **As of:** 2026-12-17 23:43
-- **ID:** W110; done 2026-12-17: W126, W078 (fields), W128
+- **As of:** 2026-12-19 00:12
+- **ID:** W132 (new); done 2026-12-17/18: W110, W126, W078, W128, W127
 
 ### #2 Tire modeling: one family, physically justified, compared on one plot
+*The five models, their one interface, the tire parameters in the vehicle file and the tire demo are merged; the anchors moved to front 8, rear 11 per rad, peak at 0.16 rad, rated load 5690 N (D209, D210). The anchor comparison document was measured with the old anchors.*
 - **Status:** Now
 - **Goal:** G3
-- **What:** five tire models held to one set of physics anchors (D197 to D203): linear, saturated linear, Dugoff, Magic simple, brush (LuGre stand-in); one interface, one folder, tire parameters in the vehicle file, the tire demo (D204, D205). Someday: Magic hard, LuGre forms.
-- **Why:** every model above st2dof rests on its tires; the differences between models are modeling error, which is what is taught (D197).
-- **Next by:** Claude (`tire-anchors`)
-- **Next:** all of (a) to (d) pushed on `claude/2026-12-17-tire-anchors-9fd68f` (9a55af4, 40cfa72, 6d5424b, 7612d36; the Prius .mat and fcn_VD_getStudentVehicle changed in 6d5424b only). After the merges: the menu text of "Tires" in fcn_VD_demoRunExample (new description, RunTime about 45 s, as the tire session proposed 11:55 PM). Then Sean looks at the comparison plot.
-- **Sean's part:** a look at the comparison plot and table (the decisions are made: D197 to D205).
-- **Waits on:** Sean's merge of PR #16 (tires) and a look at the anchor table and plot
-- **Duration:** most of it done 2026-12-17; the rest a few hours
+- **What:** the anchor comparison (`script_compare_tireModelsToAnchors`) rerun with the D209 anchors, and `Documentation_VDClass_TireAnchors.md`'s tables and pictures redrawn; then Sean's look.
+- **Why:** the comparison is the tire card's deliverable, and its tables still show the old 10.2 / 14.2 anchors and the old conflict at 0.11 rad.
+- **How:** run the comparison hidden, replace the tables and the four pictures, rewrite section 6 (the findings) for what still holds.
+- **Then:** Sean looks at the plot and table; Magic Formula hard and the LuGre forms stay Someday (D203).
+- **Next by:** Claude
+- **Next:** rerun the anchor comparison with the D209 anchors and update its document.
+- **Sean's part:** Light: about 15 min with the comparison plot and table.
+- **Duration:** Claude about 1.5 h, Sean 15 min
 - **Can start:** now
-- **As of:** 2026-12-17 23:43
-- **ID:** W092, W076, W086, W085, W089, W078, W079, W084, W077, W032, W023, W113
+- **As of:** 2026-12-19 00:12
+- **ID:** W092, W076, W086, W085, W089, W079, W084, W077, W032, W023, W113
 
-### #3 Friction and road surfaces
-- **Status:** Now
-- **Goal:** G2, G3
-- **What:** the two dt7dof friction-estimation Simulink models run with the per-wheel estimator and are tested (D207); the road's friction layer has its station-transverse grid, stGrid (D208).
-- **Why:** the estimation models were broken (a missing S-function) and their tests checked nothing.
-- **Next by:** Claude (main session, unattended)
-- **Next:** DONE 2026-12-18 9:39 AM: estimator (D207), stGrid (D208), rear-axle circle case (D210). Card closes at the merge.
-- **Sean's part:** none until the results.
-- **Waits on:** nothing
-- **Duration:** most of it done 2026-12-17; the rest a few hours
-- **Can start:** now
-- **As of:** 2026-12-17 23:43
-- **ID:** W066 (part a), W030, W001 (its friction tests); W052 finished 2026-12-17
-
-### #4 Subsystems: steering lag, ABS and actuators
+### #3 Subsystems: steering lag, ABS and actuators
 - **Status:** Someday
 - **Goal:** G2
-- **What:** the steering actuator plugs into the closed-loop solvers as an option; an ABS controller, then the wet-road ABS demo.
+- **What:** the steering actuator plugs into the closed-loop solvers as an option; an ABS controller, then the wet-road ABS demo; the tire relaxation length as a subsystem switch.
 - **Why:** real steering lags and real brakes modulate; controllers tuned without them hide that.
 - **Next by:** Claude
 - **Next:** the steering lag as option `SteeringSubsystem=` (W010, D175), in a session of its own.
 - **Sean's part:** Unattended until the result.
-- **Waits on:** nothing
 - **Duration:** not estimated yet
 - **Can start:** someday, unattended
-- **As of:** 2026-12-17 22:10
-- **ID:** W010, W114, the ABS controller (not yet a W-item), W131 (tire relaxation length as a subsystem switch, D203)
+- **As of:** 2026-12-19 00:12
+- **ID:** W010, W114, the ABS controller (not yet a W-item), W131 (relaxation length, D203; `fcn_VD_tireRelaxation` already built, unused)
 
-### #5 Models and solvers: MATLAB = Simulink, signs, wheel order
+### #4 Models and solvers: MATLAB = Simulink, wheel order
+*Done 2026-12-18: Simulink feels the road grade along the road (W115), and the code follows README C2's signs (W130). Left: two items Sean sorted as later.*
 - **Status:** Waiting
 - **Goal:** G2
-- **What:** Simulink models feel the road grade; the solvers can sample inputs per Runge-Kutta stage; the code's path errors follow C2's new signs; dt7dof's wheels follow the C5 order.
+- **What:** the public solvers can take inputs at each Runge-Kutta stage, as Simulink does, so they match it to round-off with steering (W129; today about 3 cm apart on a 3 s sine); dt7dof's wheels in the README C5 order (W018).
 - **Why:** one set of conventions, and MATLAB and Simulink giving the same answers.
 - **Next by:** Claude
-- **Next:** W130 DONE 2026-12-18 11:45 PM on its own branch (D211), waiting on Sean's review; W115 done (Simulink side 2026-12-18).
+- **Next:** W129, the stage-sampled inputs option (Q228 A: "yes, later"), in a session of its own.
 - **Sean's part:** Unattended until the results.
-- **Waits on:** its turn: Later in Sean's sort (D194), after cards #1 to #3
-- **Duration:** not estimated yet
-- **Can start:** after cards #1 to #3
-- **As of:** 2026-12-17 22:10
-- **ID:** W130, W115, W129, W018
+- **Waits on:** its turn: Later in Sean's sort (D194), after cards #1 and #2
+- **Duration:** W129 about 1 h; W018 4 h or more (plan first)
+- **Can start:** after cards #1 and #2
+- **As of:** 2026-12-19 00:12
+- **ID:** W129, W018; done 2026-12-18: W115, W130
 
-### #6 Code layout and organization
+### #5 Code layout and organization
 - **Status:** Waiting
 - **Goal:** G4
 - **What:** the layout rule (accepted, D191) applied: component families in subfolders with one interface, single- and double-track duplicates merged, the old-code survey applied, the parking code moved out.
 - **Why:** a core utility other repos install must be easy to find one's way in.
 - **Next by:** Claude
 - **Next:** Claude orders the work inside this theme (D193).
-- **Sean's part:** reviews of results.
-- **Waits on:** its turn: Later in Sean's sort (D194), after cards #1 to #3
+- **Sean's part:** Light: reviews of results.
+- **Waits on:** its turn: Later in Sean's sort (D194), after cards #1 and #2
 - **Duration:** not estimated yet
-- **Can start:** after cards #1 to #3
-- **As of:** 2026-12-17 22:10
-- **ID:** W016, W017, W012, W039, W004 (RepoCensus, Blocked); W015 finished 2026-12-17
+- **Can start:** after cards #1 and #2
+- **As of:** 2026-12-19 00:12
+- **ID:** W016, W017, W012, W039, W004 (RepoCensus, Blocked)
 
-### #7 Other repos: requests waiting in the mailbox
+### #6 Other repos: requests waiting in the mailbox
 - **Status:** Someday
 - **Goal:** G5
 - **What:** fixes and moves that belong in other repos, sent as requests: DebugTools (path clean-up message, release check), the Kit (release notes step), PlotRoad (map drawing), the OSM route tools' own repo, Templates (held request; navigator limits), VDCore (C2).
 - **Why:** each fix belongs where every repo gets it.
 - **Next by:** Sean and Claude
 - **Next:** wait for receipts; take bootstrap v1.4 into the main demo (W100) when Claude is next in the demo.
-- **Sean's part:** the held Templates request (W060) waits on Sean's word; the OSM repo needs Sean to make it.
-- **Waits on:** receipts from DebugTools, _Kit, PlotRoad, Templates, VDCore
+- **Sean's part:** Light: the held Templates request (W060) waits on Sean's word; the OSM repo needs Sean to make it.
+- **Waits on:** receipts from DebugTools, _Kit, PlotRoad, Templates (W112), VDCore (W034)
 - **Duration:** not estimated yet
 - **Can start:** someday, unattended
-- **As of:** 2026-12-17 22:10
+- **As of:** 2026-12-19 00:12
 - **ID:** W100, W102, W104, W097, W096, W060, W112, W034
 
-### #8 Menus and demos: ideas for later (unattended)
+### #7 Menus and demos: ideas for later (unattended)
 - **Status:** Someday
 - **Goal:** G1
-- **What:** demo 9's stepped parameter window (W127, layout agreed D185); the menu's reorganization (signal flow, a student path, one showcase per theme); demo 17's splash page (W125); same model with different drivers (W119); a look-ahead overlay helper (W120); demo notes W121 to W124.
+- **What:** the menu's reorganization (signal flow, a student path, one showcase per theme); demo 17's splash page (W125); same model with different drivers (W119); a look-ahead overlay helper (W120); demo notes W121 to W124.
 - **Why:** none is broken or blocking (D195: low).
 - **Next by:** Claude
-- **Next:** picked up when Sean is away, demo 9's window first.
-- **Sean's part:** looks at results.
-- **Waits on:** nothing
+- **Next:** picked up when Sean is away.
+- **Sean's part:** Light: looks at results.
 - **Duration:** not estimated yet
 - **Can start:** someday, unattended
-- **As of:** 2026-12-17 22:29
-- **ID:** W127, W125, W119, W120, W121, W122, W123, W124
+- **As of:** 2026-12-19 00:12
+- **ID:** W125, W119, W120, W121, W122, W123, W124
 
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
 - Goals G1, G2 and G6 still carry "(draft)", and G5 and G6 have no done-when (D154): to settle at the next session.
-- The THINK round on the load-sensitive tire (Q136 C) is W092, now medium to low (D139).
-- Q023, Q024 (tire stiffness vs load; where tire parameters live): `Documents/Documentation_VDClass_TireModels.md`, "Open questions". Q025 (friction layer in the road structure): `Documents/Documentation_VDClass_RoadSurface.md`. Not urgent.
 - Action for Sean (D002 ← Q003 A): add `C:\Users\snb10\Desktop\Claude\Project_VDCore\scratch\VDClass_baseline\` (read only, for W001) to `CLAUDE.local.md` "Approved folders". Claude does not read it until the line is there.
 ### Looks and reviews
 - Demos 10, 12, 13 reworked to the L010 figure rules (W050): pictures `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W033c_script_demo_VD_<name>.png`.
 - Brake-and-swerve figures (W045) and low-friction patch figures (W048).
 - DONE EDITING for the design files Claude must update: DemoBrakeAndSwerve, DemoLowFrictionPatch, DemoFlow, and old names in TireModels, RoadSurface, ThinkReversedFlow, ManeuverEnvelopes.
-- B005 needs Sean: which Prius value is right.
+- B005 needs Sean: which Prius value is right (the CG position gives 60.4% on the front axle, the axle masses 55.5%; demo 9's window now warns about it).
 ### Tests to run
-- T007 (W127, demo 9's window; 2026-12-18 10:50 PM; Sean's first notes 11:16 PM: "kingpin inclination angle" and "caster angle" as labels, done): from the repo root, after script_demo_VD, run `script_demo_VD_vehicleParameters` (it opens the window on a copy of the Prius file). Judge: the order of the steps, the layout, whether each drawing helps you find the field you are editing, and how a refused value is shown. Pictures of each step's drawing: `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W127_step1.png` to `step7.png`.
+(none)
 
 ## Item notes
 
@@ -1022,6 +1001,12 @@ At the night's end: one merge request holding all three branches (the two sessio
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- W130 FINISHED 2026-12-19 (card #4; D211, Q253 A; merged from claude/2026-12-18-c2Signs, d4767cc): the code follows README C2: tracking error r - y (+ right), heading error path minus vehicle; closed-loop runs bit for bit unchanged.
+- W127 FINISHED 2026-12-18 (old card #8; D185, T007; merged from claude/2026-12-18-demo9Window): demo 9's stepped parameter window, the one template of vehicle fields, demo 9's explanation rewritten (L030).
+- W115 FINISHED 2026-12-18 (card #4; Q225 B; merged from claude/2026-12-18-simulinkGrade, ada559a): the Simulink st5dof and dt7dof models read the grade along the road.
+- Card #3 friction FINISHED 2026-12-18 (W066 part a, W030 friction grid; D207, D208, D210; merged in PRs #17 and #18): the per-wheel friction estimator, both friction models' tests real (front and rear 0.900 vs 0.9), the station-transverse friction grid stGrid.
+- D209/D210 FINISHED 2026-12-18 (card #2; PR #18): the Prius tires at 8 / 11 per rad for the whole vehicle; every moved number updated (README B, work zone, steering tuning).
+- W110 FINISHED 2026-12-18 (card #1; T006; PR #15): demo 8, the map drive, as panels, maps on panels 1 to 3.
 - W015 FINISHED 2026-12-17 (old card #25; D191, Q229 A): the layout and naming rule in README "Where files go, and how they are named"; README contents list rebuilt from the headings.
 - W052 FINISHED 2026-12-17 (old card #4; D189, Q224 A): `script_simulateFrictionUtilization.m` moved to `Archive/`.
 - W128 FINISHED 2026-12-17 (old card #1; D188): Sean's menu review closed (T001 to T005); the Danger Bend arrow follows the bend (checked hidden).

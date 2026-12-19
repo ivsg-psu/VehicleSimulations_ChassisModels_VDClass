@@ -1,140 +1,29 @@
-# Handoff — 2026-12-08 01:51 ET
-Update 2026-12-17 23:58 ET (NIGHT'S STATE: Sean away; three branches to merge in the morning)
-For Sean in the morning (also the card list's "Agents working now" table, work_queue.md top):
-- Merge: ONE merge request holding three branches; Sean asked for none until the night is nearly done (9:06 PM). Branches: `claude/2026-12-17-closeout` (this session: records, radians, README, kingpin/trail, friction estimator), `claude/2026-12-17-demo8-panels-a9c7fe` (demo 8 as panels, maps on panels 1-3 in 97688ee), `claude/2026-12-17-tire-anchors-9fd68f` (tire anchors and five models; the Prius .mat and fcn_VD_getStudentVehicle changed only there, 6d5424b). Plan: merge the two session branches into closeout, check, then one merge request. Then apply the "Tires" menu text in fcn_VD_demoRunExample (card #2).
-- Sean's looks: demo 8 panels 1 to 3 (`clear functions; demoStartPanel = 1; script_demo_VD_osmRouteDrive`, from the demo8 worktree); the tire comparison plot and per-model anchor table (results doc on the tire branch).
-- Card #3 done tonight: the per-wheel friction estimator; both friction models' tests real and passing (D207).
-- Decisions tonight: D177 to D207. Theme cards (D192, D194); the ranking rule (D195); the tire anchors and scope (D197 to D205).
-- Tire session finished (11:57 PM, all pushed, 16 tests PASS, tire demo panel check PASS). Its findings for Sean: (1) the front tire's lateral anchors nearly contradict (the anchor stiffness reaches the peak force by 0.085 rad, the peak is anchored at 0.11 rad; Magic simple needs E = -7 to -14); (2) the "45.8" rear Cx comes from fcn_VD_brushModelParameters (Cx = C_alpha x patch width/length), whose short patches also give half to a third of the 0.030 m trail; (3) the sidewall gives load index 89 (5690 N), not the 91 assumed (D198); (4) the load-rule curve has a kink at the static load; (5) brush = LuGre holds only as a family, the curves differ. Not checked: the student-vehicle menu (interactive) no longer asks about the tires.
-Running now: nothing.
-Context not carried over: none known.
-Update 2026-12-17 17:17 ET (END OF THE CLOSE-OUT BATCH, D177 to D187; one merge request)
-Was doing: Sean's close-out list (1:47 PM). Branch `claude/2026-12-17-closeout` (stacked on records2; holds both). Commit 1 `3e9fe6c` pushed; commit 2 (card #44 radians, the closing lines) follows the panel checks.
-- Finished (now under Finished): model doc (W075), demo 7 (W069), no-maneuver zone 7.6 (W049), libraries current (W002), README About (W014), old steering demo and fcn_VD_demoFigure archived (W059, W111). Cards renumbered 47 to 40.
-- Card #1 (W128): MF19 to MF27 built (demo 2 per D178; demo 6 stores its search). Waits on Sean's next look.
-- Card #37 (W126, radians): `fcn_VD_plotAddDegreeAxis` + 8 functions + 11 demos (D187, Q220 C). Narration numbers in four demos still degrees only. Waits on Sean's look.
-- Every demo's "Press the x button" closing line removed (Q222 A); Claude's panel check no longer asks for it.
-- Card #25 (W015): layout rule drafted in README; Sean reviews. Card #26 (W034): C2 is Sean's; REQ_VDClass_W034 to VDCore (waiting). Card #40 (W130, new): the code follows C2's new signs (Q214 B), a session of its own.
-- Card #38 (W127, demo 9 window): layout agreed (D185, Q217): PW1 table per step, PW8 steps by parameter group, a drawing per step, Check-and-save step, clickable steps; built in a session of its own.
-- Cards #11 (tire demo) and #36 (ABS demo) wait for the tire and ABS work (D186).
-Next step: Sean merges the batch; then fresh sessions for card #3 (steering lag), #38 (demo 9 window), #40 (C2 signs).
-Open questions: Q196 C (where `sfcn_estimateFrictionForce` lives; cards #2, #19).
-Context not carried over: none known.
-Update 2026-12-17 13:23 ET (REBOOT: Sean restarts the computer; the session ends here)
-State at shutdown: nothing running (no batch MATLAB of Claude's open), nothing uncommitted. Main has PR #14 (`d162dd6`, cards #1 to #4). Checked out: `claude/2026-12-17-records2` (pushed, `bd88746`, records only: the note below that PR #14 merged; goes in with the next batch, no merge request, L028).
-Next session: start a new `claude/` branch from origin/main (stack on records2 if its note is wanted first), then card #5 (steering lag, W010; D175 Q198 A: a first-order actuator as option `SteeringSubsystem=` in the st2dof, st5dof and dt7dof closed-loop solvers, off by default). Sean's open items: run the menu (#1), read the model doc (#2), judge demo 7 (#4), Q196 C (#3 a), yes/no on card #46 (W129).
-Update 2026-12-17 12:52 ET (END OF THE D176 BATCH: cards #1 to #4, unattended; one merge request)
-Was doing: cards #1 to #4 (D176). All four done and checked hidden; each now waits on Sean's look.
-- Card #1 (W128): MF1, MF2, MF3 to MF7, MF11 to MF13, MF16 done; MF18 demo 18 kept (it is real). Unattended choices on the card (pair buttons for neighbors only; signs beside the roads in view; the "In view" line refreshes at the next frame). Times: `scratch\W128_demoTimes.txt`.
-- Card #2 (W075): model doc draft 2, eight PNGs and four SVGs in `Images/` (`ModelLadder_*`).
-- Card #3 (W066 b): the public st5dof/dt7dof solvers' equations match Simulink to 7E-14; holding inputs per step makes 3 cm (`script_compare_brushModelSolvers_MATvsSIM`; doc section 6). New card #46 (W129, Someday): an input-sampling option. (a) still waits on Sean (Q196 C).
-- Card #4 (W069): `script_demo_VD_rk4VsSimulink` shows all five models.
-Not done: `Documentation_VDClass_DemoExplanation_ModelLadderAnimated.md` beyond its panel table still describes the first version; its last-panel image in `Images/` is the old one (the demo's last panel is now Focus 4). W112: report the menu width, the starting window and the navigator's loading-window close to Templates.
-Branch: `claude/2026-12-17-cards` merged into main by Sean (MRG007, PR #14, `d162dd6`, 2026-12-17 before 1:20 PM). This note on `claude/2026-12-17-records2` (records only, from main).
-Running now: nothing. End-of-batch tests all PASS (demoMenu, demoPanels, demoRunExample, plotDriveOnMap, every changed demo's panel check, the new comparison script).
-Next step: Sean runs the menu (card #1), reads the model doc (#2), judges demo 7 (#4), answers Q196 C (#3 a); card #5 (steering lag, W010) in a fresh session (D176).
-Gotchas: a hidden demo run plays every step at its Seconds, so a hidden run's time is already the play time; `getframe` refuses under -noFigureWindows (copy the axes, as the panel check does).
-Context not carried over: none known.
-Update 2026-12-17 11:50 ET (SESSION REFRESH: Sean, context nearly full; start fresh on this batch)
-The batch for the fresh session (D176, Q201 A): cards #1 to #4, unattended, then ONE merge request (L028: no merge requests for records or small items) and a handoff; card #5 (steering lag, W010) onward is the session after (Sean: new code needs new context).
-- Card #1 (W128): Sean's menu and demo review, MF1 to MF18, in D171 to D173 (his words) and on the card. MF9 done. Demo 18 is real, not a placeholder: kept (tell Sean).
-- Card #2 (W075): the model doc, `Documents/Documentation_VDClass_ModelLadder.md`, redone with diagrams per Sean's review D174.
-- Card #3 (W066): part (b) per D175: compare st5dof/dt7dof MATLAB vs Simulink with drag and rolling resistance off and the brake split matched. Part (a) waits on Sean: where `sfcn_estimateFrictionForce` lives (Q196 C).
-- Card #4 (W069): the MATLAB vs Simulink demo for all five models, after card #3 (b).
-How Sean wants questions (L029): name cards by number and plain title, explain jargon; open a file for him with the side pane (show_pane), not only a link.
-Branch: `claude/2026-12-17-cards` (from main e4a86e4, pushed). Main has PR #12 and #13 merged.
-Files touched (uncommitted): none of Claude's; `DemoScripts/script_demo_VD_osmRouteDrive.m` shows as modified by line endings only.
-Running now: nothing.
-Next step: read card #1 (W128) and D171 to D173, then MF1 (menu width, `fcn_VD_demoMenu`, our copy of Templates' menu: report changes to Templates via W112).
-Gotchas: one batch MATLAB at a time (L025); renumber cards with `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\claudeRun_records_renumber.m`; demo checks are `scratch\claudeRun_W109_check_<demo>.m`.
+# Handoff — 2026-12-19 00:13 ET
+Was doing: a card review at Sean's request (00:11), before a session restart (Sean saw context drift: rules missed and not caught). All work of 2026-12-17/18 is merged into `main`; the cards in `work_queue.md` are updated; this record is on `claude/2026-12-19-records`.
+Files touched (uncommitted): none after this record's commit.
+Running now: nothing. No other sessions.
+Next step: card #1 (W132): run the work-zone demo hidden, update `Documentation_VDClass_DemoWorkZoneGravel.md` and its explanation (the numbers toward the cones and on the patch, marked "not yet rerun") and redraw `Images/DemoExplanation_WorkZoneGravel_lastPanel.png` (it still shades tapers below 25 m; the demo now shades below 30 m). Then card #2: rerun `script_compare_tireModelsToAnchors` with the D209 anchors and update `Documentation_VDClass_TireAnchors.md` (its tables and pictures still show the old 10.2 / 14.2 anchors).
+Open questions: none from Claude. Goals G1, G2, G6 still "(draft)" (D154).
+Waiting on the user: B005 (which Prius weight split is right); DONE EDITING for older design files (listed in the work queue); Templates request W060 held on Sean's word.
+Waiting on other repos: REQ_VDClass_W112 (Templates, navigator limits), REQ_VDClass_W034 (VDCore, C2 wording); no receipts yet.
+Commit message ready: none pending (all used).
 Context not carried over: none known.
 
-Update 2026-12-17 07:36 ET (END OF THE LADDER RUN: Sean's live review 3:27 to 6:44 AM, then unattended, D169)
-Was doing: the animated model ladder (W070), with Sean live, then unattended to finish it. Done and committed: four-zone road with a 12 degree icy downgrade (D163, D167), shoulders and the crash rule (D166), US lane markings (D165), zoom strip mockup (W112), driver choice with the new lookAheadPCurvature (W118), ghost marks (W117), one speed plan for every rung (W116, fcn_VD_simulateModel SpeedProfile), RoadSurface and Grade passed to st5dof/dt7dof (W115 MATLAB part), all five rungs with a camera that climbs a road per zone. Q186 closed (D168).
-Review: `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W070_ladder_review_2026-12-17.md` (pictures, choices made unattended, what was checked).
-Files touched (uncommitted): none of Claude's after the last commit; `DemoScripts/script_demo_VD_osmRouteDrive.m` still shows as modified by line endings only.
-Branch: `claude/2026-12-12-release-notes` merged into main by Sean (MRG006, PR #12, `abf80c9`, 2026-12-17 before 8:34 AM). Cards updated after the merge on `claude/2026-12-17-records` (W095, W116, W117, W118 finished; ranks renumbered 1 to 45; W119 Someday).
-Running now: nothing.
-Next step: Sean judges demo 2 (W070, W116, W117, W118); W112's go (Templates request, now with the zoom strip and the navigator's 110 ms per step); W115's Simulink side if wanted; a grade test in each solver's own test script (W115).
-Gotchas found this session: L026 (arrays a demo fills in the base workspace start empty); the frame profiler is `scratch\claudeRun_W070_profileFrames.m`; a hidden check's "drawing one step" varies 80 to 200 ms run to run; a drive's run-out after the last curve is needed for the look-ahead driver to finish it.
-Context not carried over: none known.
+## What happened 2026-12-17/18 (for orientation; details in decisions D177 to D211)
+- Cards became themes (D192, D194); the ranking rule (D195): broken code others see, blocking, the next step of work just done, new.
+- Tires: one family of five models held to physics anchors (D197 to D205); the anchors moved (D209) and the Prius file now has cornering coefficients 8 / 11 per rad for the whole vehicle (D210), with every quoted number updated (README B, work zone, steering tuning).
+- Friction: per-wheel estimator and real tests (D207); station-transverse friction grid stGrid (D208, Sean's Q247: st, not XY, for memory).
+- Simulink models read the grade along the road (W115); the code follows README C2's signs (W130, D211; runs bit for bit unchanged).
+- Demo 8 as panels (W110); demo 9's stepped parameter window (W127, D185, T007), with the vehicle-field template in its own function.
+- New rule L030 (Sean): demo updates move in sync with feature updates; a merge request names its demo changes.
 
-Update 2026-12-17 03:25 ET (END OF THE OVERNIGHT RUN, D157; first session in the organizational account)
-Was doing: Sean's overnight order (D157): the ladder's maneuver (D160), every demo into Templates' v1.6 panel form (W109), then the cards in order. Done and committed: the figure menu and navigator (`fcn_VD_demoMenu`, `fcn_VD_demoPanels`, `fcn_VD_demoIcon`); 15 of 16 menu demos as panels, each checked by Claude alone; the new animated ladder demo (W070); W107 finished; W095 road and one-driver closed loop; W075 doc drafted; W079 Dugoff tire. The menu list's own test passes (two runs, under the shell's 10-minute limit).
-Memory incident (2:17 AM, D161, L025): up to five batch MATLABs at once (Claude plus four forks) and one map-animation check passed 12 GB; Sean paused the run. Since then one batch MATLAB at a time; one holds about 4.1 GB. osmRouteDrive stays in its old form (fork D's attempt in `Project_VDClass\scratch\W109\_forkD\`). NOT CHECKED: whether a MATLAB.exe from a stopped or cut-off task is still running (Sean declined the process listing at 2:18 AM).
-Files touched (uncommitted): `DemoScripts/script_demo_VD_osmRouteDrive.m` shows as modified only by line endings (content equal to the commit; leave it or let git normalize it).
-Branch: `claude/2026-12-12-release-notes`, commits 2373568 to the last one of tonight; pushed at the end of the run if the push went through (see the git log).
-Running now: nothing.
-Next step: Sean reads the review sheet `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W109_overnight_review_2026-12-17.md` and runs a few demos from the menu; then Q181 (the ladder's view), W110 (where the one-moment map drawing goes), W111 (archive or remove `fcn_VD_demoFigure`), W112 (send the navigator's limits to Templates), the maneuvers plot fix (review sheet item 8).
-Open questions: Q181 (new), Q176.
-Waiting on the user: Q181; W110, W111, W112; W075 (read the model-ladder doc); W109 (the look); skipped tonight for Sean's word: W100 (bootstrap v1.6 now, not v1.4; the check runs the installer), W002 (downloads), W085 (which LargeData files).
-Gotchas found this session: L025 (one batch MATLAB at a time; one holds about 4 GB); a shell command is stopped at 10 minutes (exit 127, no output): split long MATLAB runs; the navigator keeps the axes' look between steps, so each drawing stage resets it; a click near a progress-bar mark lands on the mark (the check takes the marks off).
-Commit message ready: `C:\Users\snb10\Desktop\Claude\Project_VDClass\commits\VDClass\commit_message_VDClass_2026_12_17_0325_PASTE_THIS.txt` (the records).
-Context not carried over: none known.
-Update 2026-12-16 05:35 ET (SHUTDOWN: account move, D156; demo work ON HOLD, D155)
-Was doing: nothing started. Sean's goal (2026-12-15 11:55 PM): "quickly finish up cards 1-5, and maybe 6". At 4:20 AM Sean put it on hold: Templates is updating its demo example with new functions that will help debug the demos here (D155).
-Account move (D156): from now on, Claude's sessions for VDClass run under Sean's organizational account, not his personal one. This session was the last one under the personal account.
-Files touched (uncommitted): none after this session's commit (handoff.md, work_queue.md, decisions.md).
-Branch: `claude/2026-12-12-release-notes` (pushed, not merged; it goes out with the next release).
-Running now: nothing.
-Next step: first session in the new account: (1) check that the start-up hook still prints the kit start-up card, handoff and work queue; (2) check that `matlab -batch` still starts (two MATLAB releases were installed on 2026-12-15); (3) check Templates' mailbox for a receipt to REQ_VDClass_W108 and for news of the demo example release; (4) when Sean says go: W107 → W095 → W070 → W075.
-Open questions: Q176 (the start-up text is cut after 12 of 41 cards), Q177 (W093 story lines: A shorten, B wrap, C show both first; asked 2026-12-15 11:55 PM, not answered).
-Waiting on the user: Q176, Q177; the go once Templates' demo example is out.
-Waiting on Templates: REQ_VDClass_W108 (sent 2026-12-14, no receipt yet).
-Gotchas found this session: none.
-Commit message ready: `C:\Users\snb10\Desktop\Claude\Project_VDClass\commits\VDClass\commit_message_VDClass_2026_12_16_0535_PASTE_THIS.txt`
-Context not carried over: this conversation stays in the personal account. Everything needed is in these files. Claude's guess, not checked: files on this PC (`%USERPROFILE%\.claude` with the kit's settings, hooks, skills and memory; `Desktop\Claude\`) do not belong to an account, so they carry over. Things kept by the account do not carry over: Claude app projects and their instructions, published artifacts, scheduled tasks, connectors and plugins enabled on claude.ai. If the new session finds a skill or hook missing, that is the first thing to check.
-Update 2026-12-15 3:31 AM (shutdown: Sean is installing two MATLAB releases; agents quiet): the work queue's priorities are cards (commit a9cfbb7). The goals are rewritten (D154): Sean's G3, G4 and G5; a new G6 (draft) for the backward direction. G1, G2 and G6 keep "(draft)"; G5 and G6 have no done-when yet. Cards still name the goals set at 01:58 (W049 moved to G6); cards about release rules and requests may move to G5. Open: Q176 (the start-up text is cut after 12 of 41 cards). PlotRoad took W097 (seen.txt updated). Nothing running, nothing uncommitted after this commit. Next: Sean's answer to Q176; then W107, then W095 on Sean's GO. After the install, the batch MATLAB version may change: check `matlab -batch` still starts before the first run.
-Update 2026-12-14 11:28 PM: W072 finished: stick figures settled with Sean (D148, D150 to D153: drive arrows green, brake red, lateral purple, all 1 m = 1000 N, wheels plain gray); final sheet in the design doc section 4.3.1. Next: W107 (wheel order, and tire forces out of `fcn_VD_simulateModel`), then W095 on Sean's GO.
-Update 2026-12-14 7:26 PM: stick figures changed per Sean's look (D148), round 2 posted in the chat for his review. Ladder maneuver settled (D147: the camera climbs over at most three models on a road that never runs straight; D149: each model driven by the same path-following controller). Images renamed after their documents, unused parking GIF removed (L024, D149); the rule sent to Templates (W108).
-Update 2026-12-14 10:30 AM: back from the hold. Order now W072, then W095 (D141). W072's drawing function is built and tested, its call agreed with Sean first (D142 to D144); waiting on Sean's look at `Images/W072_stickFigures.png` (design doc section 4.3.1) and Q163. W107 (wheel order in `fcn_VD_simulateModel`) added. W100 unblocked.
-Update 2026-12-12 5:18 AM: ON HOLD until early next week (Sean: "let's hold it for later. There's work that needs to be done with other agents"). Then: the demo work in the High list, aimed at a new release. Start with W095, on Sean's GO, by asking what "a steady climb" means (`Documentation_VDClass_DemoModelLadderAnimated.md` section 4.2). Branch `claude/2026-12-12-release-notes` is pushed, not merged; it goes out with that release.
-Update 2026-12-12 5:12 AM: Sean reordered the priorities (D139): the animated ladder and stick figures (W095, W072, W070) come first, then the demo polish (W093); the tire truth model (W092) and everything that depends on it is now medium to low. W056, W031 and W074 closed; the side-by-side model document (W075) follows W070 (D140). W095 starts on Sean's GO.
-Update 2026-12-12 4:55 AM: MRG004 merged (PR #11) and VDClass_2026_12_12 released. W101 is done on `claude/2026-12-12-release-notes`: the history of past releases is in `Documents/Documentation_VDClass_ReleaseNotes.md`. Not worth a merge alone (L019); next on this branch: W100, once Templates' bootstrap v1.4 is released.
-Update 2026-12-12 4:39 AM: Sean has approved demo 7. W106 and W099 are done on the same branch and the 11 unused pictures removed (D138); MRG004 goes to Sean as a "Squash and merge", then the release. After it: W101 on a new branch from the new `main`.
-Update 2026-12-12 3:55 AM: demo 7 now plays the drive live in one window with three linked views (W105, D137), and its windows stay where Sean puts them (B014); waiting on Sean's look. The same window rule for three other demos is W106. DebugTools_2026_12_12 is out: W099 (stopgap removal) can be done once `script_demo_VD.m` has installed it; W100 waits on Templates' bootstrap. MRG004 not merged yet.
-Update 2026-12-12 3:32 AM: Sean is testing the demos on `claude/2026-12-11-routes`; no edits to scripts meanwhile. Next after MRG004: shorten the main demo's history, full notes into their own file (W101, D135). Requests sent to DebugTools, Templates and the kit for the same rule (W102 to W104).
-Update 2026-12-12 2:42 AM: `script_demo_VD.m` now cleans the path (W098, bootstrap v1.3 from Templates); the library list is in `dependencies.json`. Same branch; MRG004 updated, not merged yet. 2:54 AM: the clean-up now takes off every other git repo too, and the menu shows the result (B013, D133); DebugTools asked to take it over (W099), with all messages coming from its verbose mode (W100, D134). Waiting on Sean's look at his own path.
-Update 2026-12-12 2:09 AM: B012 fixed (the follow-camera view jumped from frame to frame; Sean 1:57 AM), animation redrawn, on the same branch. MRG004 posted, not merged yet. 2:30 AM: the route demo is menu item 7 (new users), its doc is now `Documentation_VDClass_DemoExplanation_OSMRouteDrive.md` (D132), and PlotRoad was asked to take the map drawing (D131, W097).
-Update 2026-12-11 7:48 PM: MRG003 merged, release VDClass_2026_12_11b out. W096 (routes from OpenStreetMap, Reber to the Creamery, driven by dt7dof) is built as library functions on `claude/2026-12-11-routes`, with tests, a demo and its doc (renamed 2026-12-12, above). MRG004 goes to Sean next. Open on W096: Sean's look, the demo menu, the overlap with `fcn_VD_computeSpeedProfile`, the export (D129). Then W092 (THINK).
-Update 2026-12-11 1:21 PM: overnight batch ended at 4:02 AM (the session then sat paused until 1:19 PM). Also done: W071 (`fcn_VD_simulateModel`) and W073 (`fcn_VD_plotAnimateLanes`, Sean's 1:25 PM review in `Documentation_VDClass_DemoModelLadderAnimated.md` section 4: D128, next W095 then W072, medium-low priority). Branch pushed through the records commit after `d0390c1`; MRG003 (119 files) and a release (W094) posted for Sean. Unattended items left: W079 (after W076/W086), W085 (needs web lookups), W002 (network check).
-Update 2026-12-11 3:49 AM: W006 finished on the same branch (states read by name in demos, solvers, tests, controllers; pushed through `625d53e`). Also done since 3:20: W013 (release-copy exporter), W010's actuator (wiring waits on Sean's OK), W004 sent to DebugTools. W069 retagged Sean light (waits on W066 step 4). MRG003 still for the morning.
-Update 2026-12-11 3:20 AM (overnight batch, Sean 2:38 AM: unattended items, one large merge in the morning): on `claude/2026-12-11-tire-load`, pushed through `7fec0ed`: B002/B003/B004 fixed, W080, W082 (16 demo explanation docs), W045, W066 step 3 (dt7dof closed loop = Simulink to 1E-10), W094 (`.gitattributes` for AnimateCar3D's request; its receipt gets Done with the next release's name), W001 (8 Simulink tests real). For Sean in the morning: MRG003 and a release (W094); routes for W052, W066 (missing `sfcn_estimateFrictionForce`; what the current RK4s should match); W093's look; B005's Prius value.
-Update 2026-12-11 2:21 AM: Sean merged MRG002 (PR #9, `3e894dd`) and released VDClass_2026_12_11 (first release since VDClass_2026_11_13d). W091 closed; receipt to AnimateCar3D has Done. Claude's branch is now `claude/2026-12-11-tire-load`. Next: Sean's detail items, then W092 (THINK on the load-sensitive tire).
-Update 2026-12-11 1:30 AM: W091 (AnimateCar3D's body pitch/roll helper, D127) built and tested on `claude/2026-12-10-tire-load` in `Functions/BodyMotion/`; waits on Sean's merge and a release, then the receipt to AnimateCar3D gets Done.
-Update 2026-12-10 11:55 PM: Sean merged `claude/2026-12-09-tires` into `main` (MRG001, PR #8, `e745265`; equal to the branch tip `120782e`). Claude's working branch is now `claude/2026-12-10-tire-load` (from `origin/main`, branch mode). Paused: the THINK round on a load-sensitive tire (D126, Q136 C). Not built yet: the W076 menu demo.
-Update 2026-12-08 04:50: on `claude/2026-12-08-demos`, done and tested since `c970699`: W063 (`fcn_VD_controllerDriverSpeedProportionalIntegral`), W041 (`Model="st2dof"` in the capability function), W049 (`fcn_VD_maneuverEnvelopesNoManeuverZone`; its design-note section waits for DONE EDITING), W008 (`Documentation_VDClass_dt7dofControllerMap.md`). W064 stopped at Q094 (callers and proposed names in scratch `W064\W064_callers_and_renames.md`: VDCore not readable from here; the st2dof Simulink closed loop takes the controller's name as text). Next: W005, W006, W010, W056 draft, W045, W031. Open for Sean: Q094 (W064 renames), Q095 (W052 move or fix), Q096 (W061 as a menu demo), Q089.
-Update 2026-12-08 04:36: D086 batch (Sean's offline tick-lists) under way on `claude/2026-12-08-demos`. Committed `c970699`: W051 (plot functions take an axes; `script_demo_VD_plotting`; every menu item built), W057 (stick figure), W062 (GIF), B006 (brush aligning moment with per-wheel patch length) and the queue/decisions. W061 study is in scratch only (`W061\W061_workZoneGravel.md`). Next in the batch: W063 PI speed controller, then W064, W041, W049, W008, W005, W006, W010, W056 draft, W045, W031. Open for Sean: Q089; W052 (move the friction-utilization script?); whether W061 becomes a menu demo.
-Update 2026-12-08 03:41: Sean merged the demo-flow branch into `main` (PR #5, `ca1f7c2`). Claude's working branch is now `claude/2026-12-08-demos` (from `origin/main`, branch mode). Staged offline tick-lists Q090–Q093 await Sean's ticks.
-
-Was doing: W058 (speed keeping as driver controllers) and the Assessment folder move, both DONE and tested, uncommitted; Sean asked for a handoff at 01:51 (session restart). Branch `sean-claude/2026-12-04-demo-flow`.
-
-Done this session (2026-12-07 21:29 to 2026-12-08 01:51):
-- README section "Tuning a controller: the trade-off plane" with `Images/tuneLookAheadController.gif` (Sean 22:54: "README is most important").
-- Controller organization decided (D082, D083, D084): driver controllers in `Functions/ControllersDriver/` (`fcn_VD_controllerDriver<Speed|Path>...`), subsystem controllers in `Functions/ControllersSubsystem/` (`fcn_VD_controllerSubsystem<ABS|Steering>...`, fine-scale model and coarse approximations side by side), one model option per input channel (`SteeringController`, `TorqueController`), limits from vehicle parameters; names within 63 characters; "Speed" not "Cruise".
-- Built: `fcn_VD_controllerDriverSpeedPlannedTorque` (today's demos' planned torque, bit-for-bit the same numbers) and `fcn_VD_controllerDriverSpeedProportional` (P law of the old `fcn_VD_dt7dofVelocityController`, limits from the vehicle: gain m·Re/2 s, drive power from EnginePeakHorsepower, brake 1 g; "defaults" call), each with its test; option `TorqueController` in `fcn_VD_dt7dofRK4` and `fcn_VD_st5dofRK4`; Workflow 3a/3b use the library.
-- Moved (git mv, names unchanged): assessSignal, driverAssessment, errorAssessment, inputAssessment, pathTrackingError (+ tests) to `Functions/Assessment/`.
-- Evidence: scratch `claudeRun_W058_tests` (12 scripts: both new tests, dt7dof, st5dof, 5 assessment, evaluate/tune, demoRunExample): 10 PASS; 2 FAIL on Claude's guessed 0.3 m/s limit (a P controller settles 0.52 m/s short, = drag torque / gain); asserts changed to that law; `claudeRun_W058_retest`: both PASS. Workflow 3a unchanged: 0.437609 m, 5.6145 deg/s. Vehicle file unchanged.
-
-Files touched (uncommitted): `README.md`; `script_demo_VD_trackOneSetting.m`, `script_demo_VD_tuneLookAhead.m`; `Functions/ControllersDriver/` (4 new files); `Functions/dt7dof_MATLAB/fcn_VD_dt7dofRK4.m` + test; `Functions/st5dof_MATLAB/fcn_VD_st5dofRK4.m` + test; `Functions/Assessment/` (10 files moved from `Functions/Controllers/`, staged by git mv); `Documents/Claude/decisions.md` (D082–D085), `work_queue.md`, `handoff.md`.
-
-Running now: nothing
-
-Next step:
-1. Sean commits with `C:\Users\snb10\Desktop\Claude\Project_VDClass\commits\VDClass\commit_message_VDClass_2026_12_08_0151_PASTE_THIS.txt` (also in the chat as one block, L002). "Commit everything changed" (L009).
-2. Tidy `work_queue.md`: about 13 finished items still sit under Now/Next (W019 "Now" is from 12-03; W025–W029, W035, W040, W042, W043, W045, W047, W048, W053–W055): move them to Done. Sean was told at 22:50 this would happen.
-3. Q082 (redraw the README GIF from the finished demo): Claude's 00:06 view is that B (after W058) is now natural, and W058 is done, so the redraw can go ahead once Sean answers.
-4. Then: W056 (homework request to VDCore through the shared Requests folder, KIT-D052, skill change-requests), W051, plotting demo, W052, W008. Path following moves to `ControllersDriver` later (callers listed first, VDCore's HW1 included; DEPRECATED wrappers per D066).
-
-Open questions: Q082 (GIF redraw), Q075 (branch mode), Q023–Q025 (design notes, not urgent).
-Waiting on the user: Q082, W059 (old controller demo: keep / Archive / remove), a look at demos 10, 12, 13 (W050), DONE EDITING for the design files (DemoBrakeAndSwerve, DemoLowFrictionPatch, DemoFlow, and old names in TireModels, RoadSurface, ThinkReversedFlow), Q075. W060 (Templates change request) is held until Sean says the mailbox system is ready (D085). No requests out or in waiting (start-up hook: "Nothing new").
-
-Gotchas found this session:
-- A P speed controller settles below its target by (steady torque)/gain: 0.52 m/s at 25 m/s for the Prius with the default 2 s time constant. A PI version would remove it (TO-DO in the function).
-- `git mv` needs the destination folder to exist (made with mkdir, one prompt).
-- `fcn_VD_getTestTolerances` says "First write (W058)" (2026-12-02): that is VDCore's W058, from before VDClass's own IDs; not this W058.
-- L012 (move commit notes into `Committed\`) conflicts with the newer global rule (leave used PASTE_THIS files where they are); the global rule is followed; the weekly review settles it.
-
-Commit message ready: `C:\Users\snb10\Desktop\Claude\Project_VDClass\commits\VDClass\commit_message_VDClass_2026_12_08_0151_PASTE_THIS.txt`
-
-Context not carried over: the start of the 12-07 evening session was compacted; this handoff is from the files, the test output and the chat since. None known missing.
+## Gotchas found this session (rules Claude missed; for the next session to watch)
+- Q244 was given twice (a question ID reused). The ledger had not been bumped after Q245/Q246; read the ledger line before every new ID.
+- A placeholder time ("12:0x") was written into decisions.md; the kit hook caught it. Read the clock in the step just before writing a time.
+- A stray `python -` command ran while editing a demo script (it read nothing and changed nothing). Python asks every time and is only for when MATLAB and Claude's tools cannot do the job.
+- The overnight run of 2026-12-18 never happened: MATLAB started 8 hours late (the computer likely slept). Do not report unattended work as running without a start line in its log.
+- Status footers said "6 older items" from habit; count them from the work queue instead.
+- Claude first planned the friction grid in XY on its own assumption, against D069 (friction follows the road in st); Sean caught it. Check the design doc before choosing coordinates.
+- Claude's Q248 options were both physically impossible (a tire curve lies below its starting slope); found only after Sean answered. Check an option's arithmetic before offering it.
+- Demo 9 already opening the new window was buried in a long message; Sean did not know (L030 now asks merge requests to name demo changes on their own line).
+- Git: `git merge` and `git switch -c` without `--no-track` are denied; branches start with `git switch --no-track -c claude/<date>-<topic> origin/main`; merging is Sean's.
