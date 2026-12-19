@@ -16,6 +16,11 @@
 % - In script_test_fcn_VD_tireAnchors
 %   % * Follows the anchors of D209: cornering coefficients from the
 %   %   file (8 and 11), rated load 5690 N, peak at 0.16 rad
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireAnchors
+%   % * Follows D217: the smooth corner of the load rule, the per-axle
+%   %   longitudinal coefficient, the moment's peak; new cases for them
 
 % TO-DO:
 %
@@ -63,14 +68,23 @@ assert(isequal(size(anchors), [2 1]));
 assert(all(isfield(anchors, {'CorneringStiffness','LongitudinalStiffness','PeakForce','SlidingForce', ...
 	'SlipAngleAtPeak','SlipRatioAtPeak','MomentZeroCrossing','PneumaticTrail','SteeringTrail','CorneringCoefficientOfLoad'})));
 
-% Check variable values: at the static load the file's coefficient; at the rated
-% load 0.8 of it (D198); the forces follow from mu 0.75 and 1.15
-assert(abs(anchors(1).CorneringCoefficient - cFront) < 1E-12);
-assert(abs(anchors(2).CorneringCoefficient - 0.8*cFront) < 1E-12);
-assert(abs(anchors(2).CorneringStiffness - 0.8*cFront*ratedLoad) < 1E-8);
+% Check variable values: near the static load the file's coefficient (the
+% smooth corner rounds it by at most 0.69%, D217); at the rated load 0.8
+% of it (D198); the forces follow from mu 0.75 and 1.15
+assert(abs(anchors(1).CorneringCoefficient/cFront - 1) < 0.2*0.05*log(2) + 1E-9);
+assert(abs(anchors(2).CorneringCoefficient - 0.8*cFront) < 1E-8);
+assert(abs(anchors(2).CorneringStiffness - 0.8*cFront*ratedLoad) < 1E-4);
 assert(abs(anchors(1).SlidingForce - 0.75*4086) < 1E-9);
 assert(abs(anchors(1).PeakForce - 1.15*0.75*4086) < 1E-9);
-assert(abs(anchors(1).LongitudinalStiffness - 22.9*4086) < 1E-8);
+% The longitudinal coefficient by the vehicle's patch rule (D051, D054,
+% D217): the same ratio to the cornering coefficient as the brush tire's
+brushVehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="st5dof", FigNum=-1);
+assert(abs(anchors(1).LongitudinalStiffnessCoefficient - cFront*brushVehicle.Cx(1)/brushVehicle.Ca(1)) < 1E-9);
+assert(abs(anchors(1).LongitudinalStiffness - anchors(1).LongitudinalStiffnessCoefficient*4086) < 1E-6);
+fprintf(1,'   longitudinal coefficient front %.2f, rear %.2f\n', cFront*brushVehicle.Cx(1)/brushVehicle.Ca(1), ...
+	cRear*brushVehicle.Cx(2)/brushVehicle.Ca(2));
+% The aligning moment peaks at a quarter of its zero crossing (D217)
+assert(abs(anchors(1).SlipAngleAtMomentPeak - 0.25*anchors(1).MomentZeroCrossing) < 1E-12);
 
 % Make sure plot opened up
 assert(~isempty(findall(groot,'Type','figure','Number',figNum)));
@@ -106,18 +120,19 @@ staticFront = vehicleParameters.Mass*g*vehicleParameters.DistancesCGFromRearAxle
 staticRear = vehicleParameters.Mass*g*(vehicleParameters.DistancesWheelbase - vehicleParameters.DistancesCGFromRearAxle)/vehicleParameters.DistancesWheelbase/2;
 anchors = fcn_VD_tireAnchors(vehicleParameters, [1000; staticFront; 1000; staticRear; ratedLoad], ...
 	["front"; "front"; "rear"; "rear"; "rear"]);
-assert(abs(anchors(1).CorneringCoefficient - cFront) < 1E-12);   % low load: the file's value
-assert(abs(anchors(2).CorneringCoefficient - cFront) < 1E-12);   % static: still the file's value
-assert(abs(anchors(3).CorneringCoefficient - cRear) < 1E-12);
-assert(abs(anchors(4).CorneringCoefficient - cRear) < 1E-12);
-assert(abs(anchors(5).CorneringCoefficient - 0.8*cRear) < 1E-12);   % rated: 0.8 of it
+cornerFactor = 1 - 0.2*0.05*log(2);   % the smooth corner at the static load (D217)
+assert(abs(anchors(1).CorneringCoefficient - cFront) < 1E-5);   % low load: the file's value
+assert(abs(anchors(2).CorneringCoefficient - cornerFactor*cFront) < 1E-9);   % static: rounded by 0.69%
+assert(abs(anchors(3).CorneringCoefficient - cRear) < 1E-5);
+assert(abs(anchors(4).CorneringCoefficient - cornerFactor*cRear) < 1E-9);
+assert(abs(anchors(5).CorneringCoefficient - 0.8*cRear) < 1E-8);   % rated: 0.8 of it
 assert(abs(anchors(2).StaticLoad - staticFront) < 1E-9 && abs(anchors(4).StaticLoad - staticRear) < 1E-9);
-% Halfway between static and rated, halfway down (a straight line)
+% Halfway between static and rated, halfway down (a straight line there)
 midLoad = (staticFront + ratedLoad)/2;
 midAnchor = fcn_VD_tireAnchors(vehicleParameters, midLoad, "front");
-assert(abs(midAnchor.CorneringCoefficient - 0.9*cFront) < 1E-12);
+assert(abs(midAnchor.CorneringCoefficient - 0.9*cFront) < 1E-5);
 % The handle gives the same line
-assert(abs(midAnchor.CorneringCoefficientOfLoad(ratedLoad) - 0.8*cFront) < 1E-12);
+assert(abs(midAnchor.CorneringCoefficientOfLoad(ratedLoad) - 0.8*cFront) < 1E-8);
 
 %% TEST case: the trails: pneumatic for the tire, pneumatic + mechanical for steering
 figNum = 20002;
@@ -137,7 +152,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 % The sidewall's own load index 89: 5690 N
 anchors = fcn_VD_tireAnchors(vehicleParameters, 5690, "front", RatedLoad=5690);
-assert(abs(anchors.CorneringCoefficient - 0.8*cFront) < 1E-12);
+assert(abs(anchors.CorneringCoefficient - 0.8*cFront) < 1E-8);
 % A wet road: the forces scale, the stiffnesses do not
 anchorsWet = fcn_VD_tireAnchors(vehicleParameters, 4000, "front", FrictionSliding=0.4);
 anchorsDry = fcn_VD_tireAnchors(vehicleParameters, 4000, "front");
@@ -145,11 +160,21 @@ assert(abs(anchorsWet.PeakForce/anchorsDry.PeakForce - 0.4/0.75) < 1E-12);
 assert(anchorsWet.CorneringStiffness == anchorsDry.CorneringStiffness);
 % The drop starting at zero load: at the rated load still 0.8
 anchors = fcn_VD_tireAnchors(vehicleParameters, [ratedLoad/2; ratedLoad], "front", LoadSensitivityStart=0);
-assert(abs(anchors(1).CorneringCoefficient - 0.9*cFront) < 1E-12);
-assert(abs(anchors(2).CorneringCoefficient - 0.8*cFront) < 1E-12);
+assert(abs(anchors(1).CorneringCoefficient - 0.9*cFront) < 1E-5);
+assert(abs(anchors(2).CorneringCoefficient - 0.8*cFront) < 1E-8);
 % A start at or above the rated load: no load sensitivity at all
 anchors = fcn_VD_tireAnchors(vehicleParameters, 8000, "front", LoadSensitivityStart=7000);
 assert(abs(anchors.CorneringCoefficient - cFront) < 1E-12);
+% A vehicle without a tire size: D198's 22.9 for the longitudinal coefficient
+noSizeVehicle = rmfield(vehicleParameters, 'TireSidewallMarkings');
+anchors = fcn_VD_tireAnchors(noSizeVehicle, 4000, "rear");
+assert(anchors.LongitudinalStiffnessCoefficient == 22.9);
+% One number given for both axles
+anchors = fcn_VD_tireAnchors(vehicleParameters, [4000; 3000], ["front"; "rear"], LongitudinalStiffnessCoefficient=18);
+assert(all([anchors.LongitudinalStiffnessCoefficient] == 18));
+% The moment's peak fraction
+anchors = fcn_VD_tireAnchors(vehicleParameters, 4000, "front", MomentPeakFraction=0.3);
+assert(abs(anchors.SlipAngleAtMomentPeak - 0.3*0.16) < 1E-12);
 
 
 %% Fast Mode Tests

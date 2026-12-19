@@ -104,6 +104,11 @@ function [vehicleParameters, windowFigure] = fcn_VD_vehicleParameterWindow(vehic
 %   %   and "caster angle" in the tire drawing
 %   % * Check step: gross mass below curb mass, and the mass used outside
 %   %   curb to gross, are warned (Sean, T007, 11:18 PM)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_vehicleParameterWindow
+%   % * The CG/axle-mass warning says the two should agree; the Prius file
+%   %   no longer trips it (B005 fixed, D212)
 
 % TO-DO:
 %
@@ -582,7 +587,7 @@ lines{end+1} = sprintf('  mechanical trail from caster, R tan(caster): %.4f m', 
 lines{end+1} = 'Warnings:';
 numberOfWarnings = 0;
 if abs(frontShareCG - frontShareAxles) > 0.02
-	lines{end+1} = sprintf('  %s  The CG position gives %.1f%% on the front axle, the axle masses %.1f%% (B005).', ...
+	lines{end+1} = sprintf('  %s  The CG position gives %.1f%% on the front axle, the axle masses %.1f%%; they should agree (B005).', ...
 		char(9888), 100*frontShareCG, 100*frontShareAxles);
 	numberOfWarnings = numberOfWarnings + 1;
 end

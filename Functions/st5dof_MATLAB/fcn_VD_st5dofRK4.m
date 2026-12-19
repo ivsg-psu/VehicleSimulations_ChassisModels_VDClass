@@ -34,7 +34,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %          initialStates, deltaT, timeInterval, inputsVsTime, ...
 %          vehicleParameters, (FrictionCoefficient=...), (Grade=...), ...
 %          (BankAngle=...), (LoadTransfer=...), (StopSpeed=...), ...
-%          (DriveFrontShare=...), (Substeps=...), ...
+%          (DriveFrontShare=...), (Substeps=...), (InputSampling=...), ...
 %          (SteeringController=...), (TorqueController=...), ...
 %          (RoadSurface=...), (FigNum=...))
 %
@@ -84,6 +84,16 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %      Substeps: "auto" (default: as many as the wheel spin needs, up to
 %      2000 per step) or a whole number of substeps per deltaT (1 gives
 %      exactly the old model's stepping).
+%
+%      InputSampling: "held" (default: the open-loop inputs are taken at
+%      the start of each deltaT and held for it) or "stage": they are taken
+%      at each Runge-Kutta stage's own time (t, t + h/2, t + h of each
+%      substep), as Simulink's solver does with a source block, so the
+%      two match to round-off with a changing steering input too (W129,
+%      D190). Only the open-loop columns of inputsVsTime are sampled this
+%      way: a SteeringController or TorqueController is still called once
+%      per deltaT and held, and the braking split is kept for the step.
+%      inputsUsed reports the inputs at the start of each step either way.
 %
 %      SteeringController: [] (default: open loop, the steering comes from
 %      inputsVsTime) or a structure that makes the steering CLOSED LOOP: a
@@ -214,6 +224,12 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 % - In fcn_VD_st5dofRK4
 %   % * The stop distance and the plot read the states by name, not by
 %   %   column number (W006)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofRK4
+%   % * New option InputSampling="stage" (W129, D190): the open-loop
+%   %   inputs at each Runge-Kutta stage's time, as Simulink takes them.
+%   %   The default "held" is unchanged, bit for bit.
 
 % TO-DO:
 %
@@ -235,6 +251,7 @@ arguments
 	options.StopSpeed = 0.5
 	options.DriveFrontShare = 1
 	options.Substeps = "auto"
+	options.InputSampling = "held"
 	options.SteeringController = []
 	options.TorqueController = []
 	options.RoadSurface = []
@@ -298,6 +315,9 @@ if flag_check_inputs
 		% A full check of the road, once, before the loop runs it in fast mode
 		fcn_VD_roadSurface(options.RoadSurface, initialStates(end-2:end-1));
 	end
+	if ~any(string(options.InputSampling) == ["held","stage"])
+		error('fcn_VD_st5dofRK4:inputSampling', 'InputSampling must be "held" or "stage".');
+	end
 end
 
 flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
@@ -340,6 +360,9 @@ else
 	frontTorqueAtTimes = interp1(inputsVsTime(:,1), inputsVsTime(:,3), simulationTimes, 'linear', 0);
 	rearTorqueAtTimes  = interp1(inputsVsTime(:,1), inputsVsTime(:,4), simulationTimes, 'linear', 0);
 end
+% Inputs at each Runge-Kutta stage's time (InputSampling="stage", W129)
+flagStageInputs = string(options.InputSampling) == "stage";
+frontShare = NaN;   % the braking split of 3-column inputs, set each step
 
 % Closed-loop steering (optional): the controller's starting states
 flagClosedLoop = ~isempty(options.SteeringController);
@@ -476,13 +499,22 @@ for ith_time = 1:Ntimes
 	maxSubstepsUsed = max(maxSubstepsUsed, Nsubsteps);
 	subDeltaT = thisDeltaT/Nsubsteps;
 
-	% Classic Runge-Kutta, 4th order, over the substeps; inputs and the
-	% load-transfer memory are held for the whole step
+	% Classic Runge-Kutta, 4th order, over the substeps; the load-transfer
+	% memory is held for the whole step, and so are the inputs, unless
+	% InputSampling is "stage": then the open-loop inputs are taken at each
+	% stage's own time (start, middle, end of the substep)
+	inputStart = thisInput; inputMiddle = thisInput; inputEnd = thisInput;
 	for ith_substep = 1:Nsubsteps
-		k1 = fcn_VD_st5dofDerivatives(currentStates,                  thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
-		k2 = fcn_VD_st5dofDerivatives(currentStates + (subDeltaT/2)*k1, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
-		k3 = fcn_VD_st5dofDerivatives(currentStates + (subDeltaT/2)*k2, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
-		k4 = fcn_VD_st5dofDerivatives(currentStates + subDeltaT*k3,     thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+		if flagStageInputs
+			substepStart = simulationTimes(ith_time) + (ith_substep - 1)*subDeltaT;
+			inputStart = fcn_INTERNAL_stageInput(substepStart, thisInput, inputsVsTime, frontShare, flagClosedLoop, flagTorqueController);
+			inputMiddle = fcn_INTERNAL_stageInput(substepStart + subDeltaT/2, thisInput, inputsVsTime, frontShare, flagClosedLoop, flagTorqueController);
+			inputEnd = fcn_INTERNAL_stageInput(substepStart + subDeltaT, thisInput, inputsVsTime, frontShare, flagClosedLoop, flagTorqueController);
+		end
+		k1 = fcn_VD_st5dofDerivatives(currentStates,                  inputStart,  vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+		k2 = fcn_VD_st5dofDerivatives(currentStates + (subDeltaT/2)*k1, inputMiddle, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+		k3 = fcn_VD_st5dofDerivatives(currentStates + (subDeltaT/2)*k2, inputMiddle, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+		k4 = fcn_VD_st5dofDerivatives(currentStates + subDeltaT*k3,     inputEnd,    vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
 		currentStates = currentStates + (subDeltaT/6)*(k1 + 2*k2 + 2*k3 + k4);
 		% A braked wheel locks; it does not spin backward
 		currentStates(4:5) = max(currentStates(4:5), 0);
@@ -580,3 +612,25 @@ for ith_row = 1:size(gradeRoad.Profile, 1)
 	end
 end
 end % Ends fcn_INTERNAL_gradeAt
+
+%% fcn_INTERNAL_stageInput
+function stageInput = fcn_INTERNAL_stageInput(time, heldInput, inputsVsTime, frontShare, flagClosedLoop, flagTorqueController)
+% The inputs [steering torqueFront torqueRear] at one Runge-Kutta stage's
+% time (InputSampling="stage", W129): the open-loop columns of
+% inputsVsTime interpolated at that time, as at the output times (linear,
+% zero outside); what a controller set (closed-loop steering, a
+% closed-loop total torque) stays as held for the step, and a total
+% torque is split with the step's frontShare
+stageInput = heldInput;
+if ~flagClosedLoop
+	stageInput(1) = interp1(inputsVsTime(:,1), inputsVsTime(:,2), time, 'linear', 0);
+end
+if size(inputsVsTime,2)==3
+	if ~flagTorqueController
+		totalTorque = interp1(inputsVsTime(:,1), inputsVsTime(:,3), time, 'linear', 0);
+		stageInput(2:3) = [frontShare*totalTorque, (1-frontShare)*totalTorque];
+	end
+else
+	stageInput(2:3) = interp1(inputsVsTime(:,1), inputsVsTime(:,3:4), time, 'linear', 0);
+end
+end % Ends fcn_INTERNAL_stageInput

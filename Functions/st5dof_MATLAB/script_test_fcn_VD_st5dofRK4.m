@@ -35,6 +35,10 @@
 %   % * Test 20011: Grade as a profile along a road (W115): one value
 %   %   everywhere equals the number; on an icy 12 degree downgrade a
 %   %   hard-braked car speeds up (D167)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofRK4
+%   % * Test 20012: InputSampling, held or at each stage (W129)
 
 % TO-DO:
 %
@@ -386,6 +390,51 @@ slopeRate = mean(diff(slopeRun.U(slopeRun.X > 25)))/0.01;
 fprintf(1,'   braked on ice: %.2f m/s^2 level, %+.2f m/s^2 on the 12 deg downgrade\n', levelRate, slopeRate);
 assert(levelRate < 0);
 assert(slopeRate > 0.3 && slopeRate < 0.9);
+
+%% TEST case: InputSampling, held (default) or at each Runge-Kutta stage
+figNum = 20012;
+titleString = sprintf('TEST case: InputSampling="stage" (W129)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+% (1) "held" is the default, bit for bit
+sineInputs = [(0:0.001:3)' 0.03*sin(2*pi/3*(0:0.001:3)') 50*ones(3001,1)];
+statesDefault = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 3], sineInputs, vehicleParameters, FigNum=-1);
+statesHeld = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 3], sineInputs, vehicleParameters, InputSampling="held", FigNum=-1);
+assert(isequal(statesDefault, statesHeld));
+% (2) With a changing steering input, "stage" moves the car a little
+[statesStage, ~, inputsStage] = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 3], sineInputs, vehicleParameters, InputSampling="stage", FigNum=-1);
+heldRun = fcn_VD_statesToStruct(statesHeld, 'st5dof', FigNum=-1);
+stageRun = fcn_VD_statesToStruct(statesStage, 'st5dof', FigNum=-1);
+positionGap = max(hypot(heldRun.X - stageRun.X, heldRun.Y - stageRun.Y));
+fprintf(1,'   sine steer: held and stage inputs end up %.4f m apart at most\n', positionGap);
+assert(positionGap > 1E-4 && positionGap < 0.1);
+% inputsUsed still reports each step's start
+assert(max(abs(inputsStage(:,1) - interp1(sineInputs(:,1), sineInputs(:,2), (0:0.01:3)'))) < 1E-12);
+% (3) Constant inputs: the same either way (to round-off)
+constantInputs = [0 0.01 -500; 3 0.01 -500];
+statesHeld = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 3], constantInputs, vehicleParameters, FigNum=-1);
+statesStage = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 3], constantInputs, vehicleParameters, InputSampling="stage", FigNum=-1);
+assert(max(abs(statesHeld - statesStage), [], 'all') < 1E-9);
+% (4) Both inputs closed loop: nothing is sampled, bit for bit the same
+speedParameters = fcn_VD_controllerDriverSpeedProportional("defaults", vehicleParameters);
+speedParameters.TargetSpeed = 20;
+speedController = struct('Function', @fcn_VD_controllerDriverSpeedProportional, 'Parameters', speedParameters);
+steeringController = struct('Type', 'lookAheadP', 'ReferencePath', [0 0; 100 1; 200 1], ...
+	'Parameters', struct('LookAheadDistance', 10, 'ProportionalGain', 0.1, 'MaxSteeringAngle', 0.5));
+statesHeld = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 3], sineInputs, vehicleParameters, ...
+	SteeringController=steeringController, TorqueController=speedController, FigNum=-1);
+statesStage = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 3], sineInputs, vehicleParameters, ...
+	SteeringController=steeringController, TorqueController=speedController, InputSampling="stage", FigNum=-1);
+assert(isequal(statesHeld, statesStage));
+% (5) A bad value stops with an error
+didError = false;
+try
+	fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 1], constantInputs, vehicleParameters, InputSampling="middle");
+catch
+	didError = true;
+end
+assert(didError);
 
 
 %% Fast Mode Tests

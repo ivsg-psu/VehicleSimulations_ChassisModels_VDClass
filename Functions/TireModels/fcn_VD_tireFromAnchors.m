@@ -30,9 +30,11 @@ function [curves, parameters] = fcn_VD_tireFromAnchors(anchor, modelName, slipAn
 %                      the anchors: D = peak force; C from sliding/peak =
 %                      sin(C pi/2); B from the slope B C D = stiffness; E
 %                      so the peak is at the anchor's slip. Aligning
-%                      moment: C = 2.4 (typical, Lesson 26), B so that Mz
-%                      crosses zero at the anchor's angle, D from the slope
-%                      t C_alpha, E = 0.
+%                      moment: B and C so that Mz peaks at the anchor's
+%                      MomentPeakFraction of its zero crossing and crosses
+%                      zero at the anchor's angle (D217; 0.25 gives
+%                      C = 2.55, near the typical 2.4 of Lesson 26), D from
+%                      the slope t C_alpha, E = 0.
 %   "brush"            the combined-slip brush tire of st5dof/dt7dof
 %                      (fcn_VD_st5dofTireForcesBrush,
 %                      fcn_VD_dt7dofAligningMomentsBrush) with C_alpha,
@@ -116,6 +118,11 @@ function [curves, parameters] = fcn_VD_tireFromAnchors(anchor, modelName, slipAn
 %   %   for saturated linear and Dugoff; the Magic Formula stages 0, 1, 3,
 %   %   the published "hard" sets, the fitted 1989 set and the
 %   %   steady-state LuGre curve taken out (they are in commit be0815c)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireFromAnchors
+%   % * The Magic Formula moment's C now comes from the anchor's
+%   %   MomentPeakFraction (D217, TireAnchors 6.5) instead of a fixed 2.4
 
 % TO-DO:
 %
@@ -231,7 +238,11 @@ switch char(modelName)
 	case 'mfSimple'
 		lateralCoefficients = fcn_INTERNAL_mfForce(Ca, anchor.FrictionPeak*Fz, muSliding*Fz, anchor.SlipAngleAtPeak);
 		longitudinalCoefficients = fcn_INTERNAL_mfForce(Cx, anchor.FrictionPeak*Fz, muSliding*Fz, anchor.SlipRatioAtPeak);
-		momentCoefficients = fcn_INTERNAL_mfMoment(anchor.AligningStiffness, anchor.MomentZeroCrossing);
+		momentPeakFraction = 0.25;   % D217; an anchor made before then has no such field
+		if isfield(anchor, 'MomentPeakFraction')
+			momentPeakFraction = anchor.MomentPeakFraction;
+		end
+		momentCoefficients = fcn_INTERNAL_mfMoment(anchor.AligningStiffness, anchor.MomentZeroCrossing, momentPeakFraction);
 		curves.Fy = -fcn_VD_tireMagicFormula(slipAngles, lateralCoefficients, Stage=2, FigNum=-1);
 		curves.Fx = fcn_VD_tireMagicFormula(slipRatios, longitudinalCoefficients, Stage=2, FigNum=-1);
 		curves.Mz = fcn_VD_tireMagicFormula(slipAngles, momentCoefficients, Stage=2, FigNum=-1);
@@ -339,12 +350,21 @@ coefficients = struct('B', B, 'C', C, 'D', D, 'E', E, 'Sh', 0, 'Sv', 0);
 end % Ends fcn_INTERNAL_mfForce
 
 %% fcn_INTERNAL_mfMoment
-function coefficients = fcn_INTERNAL_mfMoment(aligningStiffness, zeroCrossing)
-% The aligning moment's B, C, D (E = 0): it crosses zero where
-% C arctan(B alpha) = pi, so B = tan(pi/C)/zeroCrossing; and
-% B C D = the aligning stiffness t C_alpha. C = 2.4 is the typical value
-% for the moment (Lesson 26; fcn_VD_tireMagicFormula's header).
-C = 2.4;
-B = tan(pi/C)/zeroCrossing;
+function coefficients = fcn_INTERNAL_mfMoment(aligningStiffness, zeroCrossing, peakFraction)
+% The aligning moment's B, C, D (E = 0). It peaks where
+% C arctan(B alpha) = pi/2 and crosses zero where C arctan(B alpha) = pi,
+% so with x = B zeroCrossing: arctan(peakFraction x) = arctan(x)/2, solved
+% for x (one root for peakFraction below 1/2); then C = pi/arctan(x),
+% B = x/zeroCrossing, and B C D = the aligning stiffness t C_alpha (D217).
+% peakFraction 0.25 gives x = 2 sqrt(2) and C = 2.55, close to the
+% typical 2.4 for the moment (Lesson 26).
+if peakFraction >= 0.5
+	error('fcn_VD_tireFromAnchors:badMomentPeak', ...
+		'The simple Magic Formula moment (E = 0) can peak only before half its zero crossing; MomentPeakFraction is %.3f.', peakFraction);
+end
+gapFunction = @(x) atan(peakFraction*x) - atan(x)/2;
+x = fzero(gapFunction, [1E-6 1E6]);
+C = pi/atan(x);
+B = x/zeroCrossing;
 coefficients = struct('B', B, 'C', C, 'D', aligningStiffness/(B*C), 'E', 0, 'Sh', 0, 'Sv', 0);
 end % Ends fcn_INTERNAL_mfMoment

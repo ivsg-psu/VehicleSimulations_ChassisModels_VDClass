@@ -20,7 +20,8 @@ function [dStatesDt, acceleration, tireForce] = fcn_VD_dt7dofDerivatives(states,
 %   * A wheel's normal force is not allowed below zero: when hard
 %     cornering would make it negative, the wheel has lifted and makes no
 %     force (the old model let it pull the road down).
-% Both front wheels steer by the same angle (no Ackermann), as before.
+% Both front wheels steer by the same angle (no Ackermann), as before,
+% unless a steering angle is given for each wheel (8-value inputs).
 %
 % Wheel order everywhere: [front left; front right; rear left; rear right].
 %
@@ -54,7 +55,11 @@ function [dStatesDt, acceleration, tireForce] = fcn_VD_dt7dofDerivatives(states,
 %
 %      inputs: 5 values [delta, torqueFL, torqueFR, torqueRL, torqueRR]:
 %      the front road-wheel steering angle (rad) and the drive (+) or
-%      brake (-) torque on each wheel (N-m).
+%      brake (-) torque on each wheel (N-m). Or 8 values [deltaFL,
+%      deltaFR, deltaRL, deltaRR, torqueFL, torqueFR, torqueRL, torqueRR]:
+%      a steering angle for each wheel, rear wheels included (W018, D220;
+%      for example to steer one wheel alone, as
+%      fcn_VD_dt7dofCheckWheelOrder does).
 %
 %      vehicle: the dt7dof parameter structure (old field names), as made
 %      by fcn_VD_brushModelParameters(..., Model="dt7dof"): m, Izz, Iw,
@@ -127,6 +132,11 @@ function [dStatesDt, acceleration, tireForce] = fcn_VD_dt7dofDerivatives(states,
 %   % * A third output, tireForce: the wheel-frame [Fx Fy] of each wheel,
 %   %   so a run can give out the forces it used (W107). The first two
 %   %   outputs are unchanged.
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofDerivatives
+%   % * inputs may have 8 values: a steering angle per wheel, then the
+%   %   four torques (W018, D220). 5 values work exactly as before.
 
 % TO-DO:
 %
@@ -164,8 +174,8 @@ if 0==flag_max_speed && flag_check_inputs
 	if ~isnumeric(states) || ~isequal(size(states),[10 1])
 		error('fcn_VD_dt7dofDerivatives:states', 'states must be a 10 x 1 column [U; V; r; omegaFL; omegaFR; omegaRL; omegaRR; X; Y; Phi].');
 	end
-	if ~isnumeric(inputs) || numel(inputs)~=5
-		error('fcn_VD_dt7dofDerivatives:inputs', 'inputs must have 5 values [delta, torqueFL, torqueFR, torqueRL, torqueRR].');
+	if ~isnumeric(inputs) || ~any(numel(inputs)==[5 8])
+		error('fcn_VD_dt7dofDerivatives:inputs', 'inputs must have 5 values [delta, torqueFL, torqueFR, torqueRL, torqueRR] or 8 [deltaFL, deltaFR, deltaRL, deltaRR, torqueFL, torqueFR, torqueRL, torqueRR].');
 	end
 	requiredFields = {'m','Izz','Iw','Re','a','b','L','d','h_cg','Ca','Cx'};
 	missingFields = requiredFields(~isfield(vehicle, requiredFields));
@@ -188,9 +198,15 @@ g = 9.81; % m/s^2, as in the old model
 U = states(1); V = states(2); r = states(3);
 omega = states(4:7);
 Phi = states(10);
-delta = inputs(1);
-wheelTorque = reshape(inputs(2:5), 4, 1);
-steeringAngle = [delta; delta; 0; 0];
+if numel(inputs)==8
+	% A steering angle for each wheel (W018, D220)
+	steeringAngle = reshape(inputs(1:4), 4, 1);
+	wheelTorque = reshape(inputs(5:8), 4, 1);
+else
+	delta = inputs(1);
+	wheelTorque = reshape(inputs(2:5), 4, 1);
+	steeringAngle = [delta; delta; 0; 0];
+end
 mu = frictionCoefficient(:).*ones(4,1);
 rollingRadius = vehicle.Re(:).*ones(4,1);    % one value per wheel
 

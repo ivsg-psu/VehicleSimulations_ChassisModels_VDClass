@@ -7,6 +7,11 @@
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_vehicleParameterWindow
 %   % * First write (W127)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_vehicleParameterWindow
+%   % * TEST 20003: the fixed Prius file gives no B005 warning; axle masses
+%   %   set to the old values do (D212)
 
 % TO-DO:
 %
@@ -134,10 +139,18 @@ windowActions.goToStep(3);
 windowActions.restoreStep();
 assert(windowActions.current().DistancesWheelbase == vehicleParameters.DistancesWheelbase);
 assert(strcmp(windowActions.current().Make, 'Honda'));      % another step's change stays
-% The Prius file's CG and axle masses disagree (B005): a warning
+% The Prius file's CG and axle masses agree since B005's fix (D212): no
+% warning; axle masses that disagree with the CG (the file's old 765.9 kg
+% front) give one
+warningLines = windowActions.messages();
+assert(~any(contains(warningLines, 'B005')));
+windowActions.setValue('MassCurbFrontAxle', '765.9');
+windowActions.setValue('MassCurbRearAxle', '614.1');
 warningLines = windowActions.messages();
 assert(any(contains(warningLines, 'B005')));
 assert(any(startsWith(strtrim(warningLines), char(9888))));
+windowActions.setValue('MassCurbFrontAxle', sprintf('%.1f', vehicleParameters.MassCurbFrontAxle));
+windowActions.setValue('MassCurbRearAxle', sprintf('%.1f', vehicleParameters.MassCurbRearAxle));
 % Masses that do not fit together: gross below curb, the mass used outside
 % curb to gross (Sean's T007 try: curb 101 kg, gross 200 kg, mass 1380 kg)
 assert(~any(contains(warningLines, 'gross mass')) && ~any(contains(warningLines, 'outside curb to gross')));

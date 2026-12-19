@@ -1,13 +1,15 @@
-# Handoff — 2026-12-19 00:13 ET
-Was doing: a card review at Sean's request (00:11), before a session restart (Sean saw context drift: rules missed and not caught). All work of 2026-12-17/18 is merged into `main`; the cards in `work_queue.md` are updated; this record is on `claude/2026-12-19-records`.
-Files touched (uncommitted): none after this record's commit.
-Running now: nothing. No other sessions (the two sub-sessions of 2026-12-17 were archived 2026-12-19 12:22 AM, L031).
-Next step: card #1 (W132): run the work-zone demo hidden, update `Documentation_VDClass_DemoWorkZoneGravel.md` and its explanation (the numbers toward the cones and on the patch, marked "not yet rerun") and redraw `Images/DemoExplanation_WorkZoneGravel_lastPanel.png` (it still shades tapers below 25 m; the demo now shades below 30 m). Then card #2: rerun `script_compare_tireModelsToAnchors` with the D209 anchors and update `Documentation_VDClass_TireAnchors.md` (its tables and pictures still show the old 10.2 / 14.2 anchors).
-Open questions: none from Claude. Goals G1, G2, G6 still "(draft)" (D154).
-Waiting on the user: B005 (which Prius weight split is right); DONE EDITING for older design files (listed in the work queue); Templates request W060 held on Sean's word.
+# Handoff — 2026-12-19 02:54 ET
+Was doing: the unattended batch of 2026-12-19 (Sean's GO, 2:09 AM; D217 to D222). Done on branch `claude/2026-12-19-batch` (pushed; merge request in the review sheet): card #2 (tire anchors settled, D217) with B005 (Prius file re-saved); card #1 (W132, work-zone and tire documents rerun, a new cone finding); card #4's W129 (InputSampling="stage", MATLAB = Simulink to 3E-13 with steering), W133 (all 124 baseline tests still pass), W018 part 1 (Sean's wrong-wheel test). Held: W018's reorder, for Q268 (`Documentation_VDClass_WheelOrderC5.md`).
+Review sheet for Sean: `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\batch_review_2026-12-19.md`.
+Files touched (uncommitted): none after the records commit.
+Running now: nothing after the demo-menu test (started 2:55 AM).
+Next step: Sean's review (T008, Q268, the two pictures), then the merge; then W018 by Q268's answer.
+Open questions: Q268 (W018's way). G5 and G6 done-when wording is Sean's (Q260 B).
+Waiting on the user: T008, Q268, the merge of `claude/2026-12-19-batch`; W060 held on Sean's word.
 Waiting on other repos: REQ_VDClass_W112 (Templates, navigator limits), REQ_VDClass_W034 (VDCore, C2 wording); no receipts yet.
 Commit message ready: none pending (all used).
 Context not carried over: none known.
+Lessons this batch (for the next session): Claude's panel check (`scratch\claudeRun_W109_panelCheck.m`) removes every path entry outside the repo, so a runner that calls it twice must add the scratch folder back before each call. Demos that store their runs key them on the whole vehicle structure, so any re-save of the Prius file rebuilds `Data/demoData_*.mat` (the runs came out identical this time).
 
 ## What happened 2026-12-17/18 (for orientation; details in decisions D177 to D211)
 - Cards became themes (D192, D194); the ranking rule (D195): broken code others see, blocking, the next step of work just done, new.

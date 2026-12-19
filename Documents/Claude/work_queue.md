@@ -1,15 +1,15 @@
 # Work queue: VDClass
-**ID ledger: next Q255 · S001 · W133 · D212 · T008 · B015 · L032 · R001**
+**ID ledger: next Q269 · S001 · W134 · D223 · T009 · B015 · L032 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
 ## Goals
-- **G1 (draft) Students and new users see, in the menu demos, how each vehicle model behaves and how it differs from the simpler one below it.** Done when: the animated model ladder plays from the menu with each model's stick figure, its GIF is in the README, the models are documented side by side, and Sean has judged the look.
-- **G2 (draft) Every model, solver and tool in the library runs, is checked and is explained, and MATLAB and Simulink give the same answers.** Done when: every model has an asserted MATLAB = Simulink comparison, no placeholder tests are left, and the pieces that cannot run either work or are retired.
+- **G1 Students and new users see, in the menu demos, how each vehicle model behaves and how it differs from the simpler one below it.** Done when: the animated model ladder plays from the menu with each model's stick figure, its GIF is in the README, the models are documented side by side, and Sean has judged the look.
+- **G2 Every model, solver and tool in the library runs, is checked and is explained, and MATLAB and Simulink give the same answers.** Done when: every model has an asserted MATLAB = Simulink comparison, no placeholder tests are left, and the pieces that cannot run either work or are retired.
 - **G3 Each tire model is cross-model consistent, physically justified, compared on one plot, and documented with its sources.** (Sean, 2026-12-15 3:31 AM, D154.) Done when (Claude's draft, carried over): every built tire model is on the template plot in the tire demo, each figure uses one tire in both directions, and Sean has judged it.
 - **G4 The repo installs well as a core utility for use within other IVSG repos: clear layout and names, code organized clearly within the repo, unrelated code moved out of this repo to the other repos where it belongs.** Done when: the Template v1.4 rules are met, the old-code moves are applied, and all functions and scripts reside in clearly designated folders with supporting demonstration scripts, comparison scripts, and documentation. (Sean, 2026-12-15 3:31 AM, D154.)
 - **G5 The repo has processes to stay tidy and responsive: shared release rules, internal mechanisms to rapidly respond to requests received, and an internal list of other repos that have or are likely to require coordination activities, documented in the README.** (Sean, 2026-12-15 3:31 AM, D154.) Done when: not set yet.
-- **G6 (draft) The backward direction, the repo's core: maneuver envelopes, transforms and the plainly exposed Runge-Kutta solver take motion back to inputs, capability and points of no return, and are shown and explained.** (Sean chose to add this goal, Q174 A, 2026-12-15; wording Claude's.) Done when: not set yet.
+- **G6 The backward direction, the repo's core: maneuver envelopes, transforms and the plainly exposed Runge-Kutta solver take motion back to inputs, capability and points of no return, and are shown and explained.** (Sean chose to add this goal, Q174 A, 2026-12-15; wording Claude's.) Done when: not set yet.
 
 ## Names
 - **The model ladder (rungs)**: VDClass's five vehicle models, simplest first: point mass, kinematic bicycle, st2dof, st5dof, dt7dof.
@@ -23,40 +23,40 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-19 00:12. Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030).*
+*As of: 2026-12-19 02:54. Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030).*
 
-**Agents working now:** none (2026-12-19 00:12). Branches: everything is merged into `main`; this record is on `claude/2026-12-19-records`.
+**Agents working now:** none (2026-12-19 02:54). Branches: `claude/2026-12-19-batch` (cards #1, #2, #4, B005, the records), pushed, not merged.
 
 ### #1 Demos and their documents say what the code does now
-*Card #1's menu, radians, parameter and demo 8 work is merged; demo 9's parameter window is merged (W127). What is left: documents whose numbers or pictures were made before the tires changed to 8 / 11 per rad (D210).*
-- **Status:** Now
+*Done 2026-12-19 (unattended, branch `claude/2026-12-19-batch`): W132, the work-zone and tire demo documents rerun with D209's tires, both last-panel pictures redrawn. New finding in the work zone: on the gravel patch one cone-side crossing is beside the cones (about 0.20 m from one), not past the last cone as the doc said.*
+- **Status:** Waiting
 - **Goal:** G1
-- **What:** the work-zone document's numbers toward the cones and on the patch, and its last-panel picture (still shading tapers below 25 m; the demo now shades below 30 m), rerun and redrawn.
+- **What:** Sean's glance at the two redrawn pictures and the work-zone finding; the card closes on his word.
 - **Why:** L030: anyone opening the repo reads the demo documents as where development stands.
-- **How:** run the work-zone demo hidden, read its run fields, update `Documentation_VDClass_DemoWorkZoneGravel.md` and its explanation, redraw the picture with the panel check.
 - **Then:** card closes; the menu's reorganization stays on card #7.
-- **Next by:** Claude
-- **Next:** rerun the work-zone demo and update its two documents and picture (W132).
-- **Sean's part:** Unattended: a glance at the redrawn picture.
-- **Duration:** Claude about 1 h
+- **Next by:** Sean
+- **Next:** a glance (review sheet section 1), then the merge.
+- **Sean's part:** Light: a few minutes.
+- **Waits on:** Sean's review and the merge of `claude/2026-12-19-batch`
+- **Duration:** Sean 5 min
 - **Can start:** now
-- **As of:** 2026-12-19 00:12
-- **ID:** W132 (new); done 2026-12-17/18: W110, W126, W078, W128, W127
+- **As of:** 2026-12-19 02:54
+- **ID:** done 2026-12-19: W132; done 2026-12-17/18: W110, W126, W078, W128, W127
 
 ### #2 Tire modeling: one family, physically justified, compared on one plot
-*The five models, their one interface, the tire parameters in the vehicle file and the tire demo are merged; the anchors moved to front 8, rear 11 per rad, peak at 0.16 rad, rated load 5690 N (D209, D210). The anchor comparison document was measured with the old anchors.*
-- **Status:** Now
+*Done 2026-12-19 (unattended, D217): the anchor comparison rerun with D209's anchors; section 6's open questions all settled (the longitudinal coefficient per axle by the patch rule, 17.96 / 35.48; a smooth load corner; anchor 12, the moment's peak at a quarter of its zero crossing); B005 fixed in the same re-save of the Prius file. Branch `claude/2026-12-19-batch`, not merged.*
+- **Status:** Waiting
 - **Goal:** G3
-- **What:** the anchor comparison (`script_compare_tireModelsToAnchors`) rerun with the D209 anchors, and `Documentation_VDClass_TireAnchors.md`'s tables and pictures redrawn; then Sean's look.
-- **Why:** the comparison is the tire card's deliverable, and its tables still show the old 10.2 / 14.2 anchors and the old conflict at 0.11 rad.
-- **How:** run the comparison hidden, replace the tables and the four pictures, rewrite section 6 (the findings) for what still holds.
-- **Then:** Sean looks at the plot and table; Magic Formula hard and the LuGre forms stay Someday (D203).
-- **Next by:** Claude
-- **Next:** rerun the anchor comparison with the D209 anchors and update its document.
-- **Sean's part:** Light: about 15 min with the comparison plot and table.
-- **Duration:** Claude about 1.5 h, Sean 15 min
+- **What:** Sean's look at `Documentation_VDClass_TireAnchors.md` (section 4's three plots, section 6's settled choices); the card closes on his word.
+- **Why:** the comparison is the tire card's deliverable.
+- **Then:** card closes; Magic Formula hard and the LuGre forms stay Someday (D203).
+- **Next by:** Sean
+- **Next:** T008, a look at the plots and section 6 (about 15 min).
+- **Sean's part:** Light: about 15 min.
+- **Waits on:** Sean's review and the merge of `claude/2026-12-19-batch`
+- **Duration:** Sean 15 min
 - **Can start:** now
-- **As of:** 2026-12-19 00:12
+- **As of:** 2026-12-19 02:44
 - **ID:** W092, W076, W086, W085, W089, W079, W084, W077, W032, W023, W113
 
 ### #3 Subsystems: steering lag, ABS and actuators
@@ -73,19 +73,19 @@
 - **ID:** W010, W114, the ABS controller (not yet a W-item), W131 (relaxation length, D203; `fcn_VD_tireRelaxation` already built, unused)
 
 ### #4 Models and solvers: MATLAB = Simulink, wheel order
-*Done 2026-12-18: Simulink feels the road grade along the road (W115), and the code follows README C2's signs (W130). Left: two items Sean sorted as later.*
+*Done 2026-12-18: Simulink feels the road grade along the road (W115), and the code follows README C2's signs (W130). Done 2026-12-19 (unattended, branch `claude/2026-12-19-batch`): W129, the public solvers' InputSampling="stage" matches Simulink to 3E-13 with steering; W133, all 124 tests of VDCore's 2026-12-05 baseline still pass (42 under new names); W018's wrong-wheel test (D219) built and passing. Held: W018's reorder itself, for Q268.*
 - **Status:** Waiting
 - **Goal:** G2
-- **What:** the public solvers can take inputs at each Runge-Kutta stage, as Simulink does, so they match it to round-off with steering (W129; today about 3 cm apart on a 3 s sine); dt7dof's wheels in the README C5 order (W018).
-- **Why:** one set of conventions, and MATLAB and Simulink giving the same answers.
-- **Next by:** Claude
-- **Next:** W129, the stage-sampled inputs option (Q228 A: "yes, later"), in a session of its own.
-- **Sean's part:** Unattended until the results.
-- **Waits on:** its turn: Later in Sean's sort (D194), after cards #1 and #2
-- **Duration:** W129 about 1 h; W018 4 h or more (plan first)
-- **Can start:** after cards #1 and #2
-- **As of:** 2026-12-19 00:12
-- **ID:** W129, W018; done 2026-12-18: W115, W130
+- **What:** dt7dof's wheels in the README C5 order (W018): the way to do it is Sean's call (`Documentation_VDClass_WheelOrderC5.md`, Q268: C5 at the public entry points only, the full reorder, or leave it with the test as the guard).
+- **Why:** one set of conventions; but the reorder changes every caller's inputs and outputs (553 references in 106 files, 10 Simulink models, measured).
+- **Next by:** Sean
+- **Next:** answer Q268.
+- **Sean's part:** Light: one answer; then a review of the result.
+- **Waits on:** Q268
+- **Duration:** way 2 about 4 h (unattended), way 1 a day or more
+- **Can start:** after Q268
+- **As of:** 2026-12-19 02:44
+- **ID:** W018; done 2026-12-19: W129, W133, W018 part 1 (the test); done 2026-12-18: W115, W130
 
 ### #5 Code layout and organization
 - **Status:** Waiting
@@ -131,15 +131,14 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- Goals G1, G2 and G6 still carry "(draft)", and G5 and G6 have no done-when (D154): to settle at the next session.
-- Action for Sean (D002 ← Q003 A): add `C:\Users\snb10\Desktop\Claude\Project_VDCore\scratch\VDClass_baseline\` (read only, for W001) to `CLAUDE.local.md` "Approved folders". Claude does not read it until the line is there.
+- G5 and G6 have no done-when (D154; G1, G2, G6 accepted as written, D214): Sean words them himself (Q260 B, D215).
 ### Looks and reviews
 - Demos 10, 12, 13 reworked to the L010 figure rules (W050): pictures `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W033c_script_demo_VD_<name>.png`.
 - Brake-and-swerve figures (W045) and low-friction patch figures (W048).
-- DONE EDITING for the design files Claude must update: DemoBrakeAndSwerve, DemoLowFrictionPatch, DemoFlow, and old names in TireModels, RoadSurface, ThinkReversedFlow, ManeuverEnvelopes.
-- B005 needs Sean: which Prius value is right (the CG position gives 60.4% on the front axle, the axle masses 55.5%; demo 9's window now warns about it).
 ### Tests to run
-(none)
+- T008 (2026-12-19, card #2): the three template plots of `Documentation_VDClass_TireAnchors.md` section 4: do the differences read as modeling differences; is the moment panel's scale useful; do the dotted anchor-12 lines help or clutter?
+### Questions (new 2026-12-19)
+- Q268 (card #4, W018): dt7dof's wheel order: (A) C5 at the public entry points only, (B) the full reorder, (C) leave it, the wrong-wheel test as the guard (`Documentation_VDClass_WheelOrderC5.md` section 6).
 
 ## Item notes
 
@@ -864,7 +863,7 @@
 - W039 (Blocked: on Sean creating the maneuver repo) Move the parking code there · E about 1 h
 - W059 (Blocked: on Sean's Q089, one click) Old steering-controllers demo off the menu · E 5–10 min
 - W060 (Blocked: on Sean saying the mailbox system is ready) Change request to Templates · E 20 min
-- Bugs left: B005 (Blocked: on Sean's pick of the right Prius value; the same re-save also updates B004's old help text in the file)
+- Bugs left: B005 (unblocked 2026-12-19, D212: CG 1.63 m stays, axle masses set to match; the same re-save also updates B004's old help text in the file)
 ### Someday
 - W009, W021, W024, W028, W036 (b), W037, W038, W046 (Parked section)
 
@@ -947,7 +946,7 @@
 - ~~B004~~ FIXED 2026-12-11 2:43 AM: "front axle" in the help text of `fcn_VD_getStudentVehicle` and `fcn_VD_processParameters`; guard TEST 20001 in `script_test_fcn_VD_processParameters` (overhangs + wheelbase = length; template text names the front axle). The saved Prius `.mat` still holds the old text in its own `_Text` field: re-save it together with B005's fix. Remove at the next tidy. (2026-12-04 13:03, found while answering Q048) The help text `DistancesFrontOverhang_Text` in `fcn_VD_getStudentVehicle.m` (line 504) and `fcn_VD_processParameters.m` (line 420) says the front overhang is measured "from the center of the rear axle". Expected (Sean 13:03, and the Prius data: 2.700 + 0.924 + 0.856 = 4.48 = DistancesLength): from the front axle to the front bumper. Actual: the text says rear axle, so a student typing values by that text would enter the wrong number. Fix: one word in each file, plus a test that Wheelbase + FrontOverhang + RearOverhang = Length for the saved Prius.
 - ~~B002~~ FIXED 2026-12-11 2:43 AM, in all 12 current plot functions with the same block (`fcn_VD_plotTime...`, `fcn_VD_plotTrajectory`; script `scratch\claudeRun_B002_apply.m`): fast mode (-1) draws nothing and opens no figure; no figNum still opens a new one. Guards: FAST case 80001 in `script_test_fcn_VD_plotTimeLongitudinalTireForce` (was BUG 90001); the Yaw, YawRate and LateralVelocity tests had encoded the bug (a handle back in fast mode) and now expect none. 15 tests PASS (`claudeRun_batch1211_tests('B002B004')`). Remove at the next tidy. (found 2026-12-03 approx. 06:00 by Claude, W001) `Functions/VD_plot/fcn_VD_plotTimeLongitudinalTireForce.m`: FAST mode still plots. Repro: `fcn_VD_plotTimeLongitudinalTireForce((0.01:0.01:2)', ones(200,4), -1)`. Expected: no figure (FigNum -1 = fast, no plots). Actual: a new figure with the plot. Cause: `flag_do_plots = 1` by default and, with figNum empty, `fig = figure` opens one. Likely fix: default `flag_do_plots = 0`, set it to 1 only when a FigNum is given (or when none is given, if the template says so). Guard: BUG case 90001 in its test script. Small fix, Claude may do it under W007 (template inputs) unless Sean says otherwise.
 - ~~B003~~ CLOSED 2026-12-11 2:41 AM by Claude, as a convention, not a bug: 103 uses of `fullfile(pwd,'Data',...)` in 41 test files; all runners (the demo, the release test, Claude's) run from the repo root. Documented in `CLAUDE.md` Gotchas. Reopen if Sean wants tests runnable from their own folder. Remove at the next tidy. (found 2026-12-04 01:10 by Claude, W035 test run) `Functions/st2dof_Simulink/script_test_fcn_VD_st2dofSimulink.m` (5 sections) and the comparison scripts `script_compare_dt2dofSlipAngles_MATvsSIM.m`, `script_compare_st2dofTireForcesLinear_MATvsSIM.m`: they load `fullfile(pwd,'Data','vehicleParameters_2013ToyotaPriusFour.mat')`, so they work only when the current folder is the repo root. Repro: `runtests` or `run` on the script (both change to the script's folder). Expected: the file loads from `<repo>\Data\`. Actual: "Load file not found: ...\Functions\st2dof_Simulink\Data\...", then "Unrecognized field name DistancesWheelbase" (guess, not checked: some older vehicleParameters is used after the failed load). Not caused by W035: it fails before `sim`; section 20002 of the same script runs 13 Simulink cases and matches MATLAB to 2e-12. Likely fix: build the path from the repo root (e.g. `fileparts(which('script_demo_VD'))`), not `pwd`. Guard: the W035 runner reports these sections.
-- B005 (found 2026-12-04 17:28 by Claude, W036 parameter read) `Data/vehicleParameters_2013ToyotaPriusFour.mat`: `MassCurbFrontAxle`/`MassCurbRearAxle` (765.9/614.1 kg, 55.5% front) disagree with `DistancesCGFromRearAxle` = 1.63 m (60.4% front; the axle masses imply 1.50 m). Repro: `vp.MassCurbFrontAxle/vp.Mass*vp.DistancesWheelbase` vs `vp.DistancesCGFromRearAxle`. Expected: equal (within rounding). Needs Sean: which one is right. Guard: a test that the axle masses and the CG location agree. Listed in README "Vehicle and road parameters" A.
+- ~~B005~~ FIXED 2026-12-19 2:17 AM (D212, D218; branch `claude/2026-12-19-batch`): the axle masses re-saved as 833.1 / 546.9 kg to match the CG; guard TEST 20002 in `script_test_fcn_VD_processParameters`. Remove at the next tidy. (found 2026-12-04 17:28 by Claude, W036 parameter read) `Data/vehicleParameters_2013ToyotaPriusFour.mat`: `MassCurbFrontAxle`/`MassCurbRearAxle` (765.9/614.1 kg, 55.5% front) disagree with `DistancesCGFromRearAxle` = 1.63 m (60.4% front; the axle masses imply 1.50 m). Repro: `vp.MassCurbFrontAxle/vp.Mass*vp.DistancesWheelbase` vs `vp.DistancesCGFromRearAxle`. Expected: equal (within rounding). Needs Sean: which one is right. Guard: a test that the axle masses and the CG location agree. Listed in README "Vehicle and road parameters" A.
 
 ## Parked / Someday
 *Someday items stay here, not as cards (cards.md §4 step 3).*

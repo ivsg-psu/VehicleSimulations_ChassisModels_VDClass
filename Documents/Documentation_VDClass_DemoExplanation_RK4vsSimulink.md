@@ -49,7 +49,7 @@ testCase = fcn_VD_fillStandardTestCase('singleSine', AmplitudeDegrees=3, FigNum=
 ## Design questions and choices
 1. **Why a log scale for the differences?** They span 13 orders of magnitude; on a linear scale the round-off would be a flat line at zero, and the reader could not tell "zero" from "small".
 2. **Why do st5dof and dt7dof use other settings?** Their Simulink models take a sine steer and fixed torques built in; the settings are those the models were built with (sections 2 and 3 of the technical doc).
-3. **Why show the public solvers' 3 cm too?** It is a real difference a student meets: the public solvers hold an input for each step. Showing it beside the round-off match says where it comes from, not the tool.
+3. **Why show the public solvers' 3 cm too?** It is a real difference a student meets: the public solvers hold an input for each step. Showing it beside the round-off match says where it comes from, not the tool. Since W129 (2026-12-19) a student can close it with the solvers' option `InputSampling="stage"` (matches Simulink to 3E-13, `Documentation_VDClass_RK4vsSimulink.md` section 6, case 4); the demo still shows the default, held inputs, on purpose: that is the difference to explain.
 4. **Why one maneuver per model, not one for all?** Each Simulink model takes its inputs its own way; the point is the agreement of each pair, not a comparison between models (that is demo 2).
 
 **Left out on purpose:**

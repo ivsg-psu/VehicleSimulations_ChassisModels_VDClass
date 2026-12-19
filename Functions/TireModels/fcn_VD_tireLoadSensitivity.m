@@ -13,10 +13,21 @@ function corneringCoefficients = fcn_VD_tireLoadSensitivity(lowLoadCoefficients,
 % rated load, c stays c0. The one home of this rule: fcn_VD_tireAnchors
 % and fcn_VD_tireModel both call it.
 %
+% By default the corner at F_start is rounded (Form="smooth", D217: a real
+% tire's curve has no kink): the term max(Fz - F_start, 0) is replaced by
+% w ln(1 + exp((Fz - F_start)/w)), a "softplus" that is 0 far below the
+% start, the same straight line far above it, and smooth between. The
+% width w is 5% of (F_rated - F_start) (BlendWidthFraction), so the curve
+% is within 0.7% of the straight-line rule at the start, and on it
+% (within 1E-8) at the rated load, and at zero load whenever the start is
+% more than about 20 w above zero (the Prius: 50 w and more). Form=
+% "piecewise" gives the sharp corner of D198.
+%
 % FORMAT:
 %
 %      corneringCoefficients = fcn_VD_tireLoadSensitivity(lowLoadCoefficients, ...
-%          normalForces, loadSensitivityStarts, ratedLoads, ratedLoadFractions, (FigNum=...))
+%          normalForces, loadSensitivityStarts, ratedLoads, ratedLoadFractions, ...
+%          (Form=...), (BlendWidthFraction=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -32,6 +43,12 @@ function corneringCoefficients = fcn_VD_tireLoadSensitivity(lowLoadCoefficients,
 %
 %      (OPTIONAL INPUTS, Name=Value)
 %
+%      Form: "smooth" (default, D217) or "piecewise" (the sharp corner of
+%      D198).
+%
+%      BlendWidthFraction: the smooth corner's width w as a fraction of
+%      (F_rated - F_start), more than 0. Default 0.05.
+%
 %      FigNum: a figure number to plot c against Fz (from 0 to 1.2 x the
 %      largest rated load), with the given tires marked. -1 is fast mode:
 %      input checks are skipped and nothing is drawn. Default []: no plot.
@@ -46,9 +63,9 @@ function corneringCoefficients = fcn_VD_tireLoadSensitivity(lowLoadCoefficients,
 %
 % EXAMPLES:
 %
-%      % The Prius front tire: 10.2 per rad up to its static load 4086 N,
-%      % 0.8 x 10.2 = 8.16 per rad at the rated load 6033 N
-%      c = fcn_VD_tireLoadSensitivity(10.2, [2000; 4086; 6033], 4086, 6033, 0.8, FigNum=1);
+%      % The Prius front tire: 8 per rad up to about its static load
+%      % 4087 N, 0.8 x 8 = 6.4 per rad at the rated load 5690 N
+%      c = fcn_VD_tireLoadSensitivity(8, [2000; 4087; 5690], 4087, 5690, 0.8, FigNum=1);
 %
 %     See the script: script_test_fcn_VD_tireLoadSensitivity
 %     for a full test suite.
@@ -64,6 +81,12 @@ function corneringCoefficients = fcn_VD_tireLoadSensitivity(lowLoadCoefficients,
 % - In fcn_VD_tireLoadSensitivity
 %   % * First write (card #2, D198, D204): the load rule in one place,
 %   %   taken out of fcn_VD_tireAnchors
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireLoadSensitivity
+%   % * The corner at the start of the drop is rounded by default
+%   %   (Form="smooth", BlendWidthFraction=0.05; D217, TireAnchors 6.4);
+%   %   Form="piecewise" keeps the old sharp corner
 
 % TO-DO:
 %
@@ -80,6 +103,8 @@ arguments
 	loadSensitivityStarts
 	ratedLoads
 	ratedLoadFractions
+	options.Form = "smooth"
+	options.BlendWidthFraction = 0.05
 	options.FigNum = []
 end
 
@@ -121,6 +146,13 @@ if flag_check_inputs
 				'%s must be one number or one per tire, finite and more than 0 (the start may be 0).', inputNames{ith_input});
 		end
 	end
+	if ~any(string(options.Form) == ["smooth","piecewise"])
+		error('fcn_VD_tireLoadSensitivity:badForm', 'Form must be "smooth" or "piecewise".');
+	end
+	if ~isnumeric(options.BlendWidthFraction) || ~isscalar(options.BlendWidthFraction) ...
+			|| ~(options.BlendWidthFraction > 0) || ~isfinite(options.BlendWidthFraction)
+		error('fcn_VD_tireLoadSensitivity:badBlendWidth', 'BlendWidthFraction must be one finite number more than 0.');
+	end
 end
 
 %% Main code starts here
@@ -135,7 +167,18 @@ ratedLoadFractions = ratedLoadFractions(:) + 0*normalForces;
 hasDrop = loadSensitivityStarts < ratedLoads;
 dropPerNewton = zeros(size(normalForces));
 dropPerNewton(hasDrop) = (1 - ratedLoadFractions(hasDrop))./(ratedLoads(hasDrop) - loadSensitivityStarts(hasDrop));
-corneringCoefficients = lowLoadCoefficients.*(1 - dropPerNewton.*max(normalForces - loadSensitivityStarts, 0));
+
+% How far above the start each load is: a sharp corner (piecewise), or
+% the same line with its corner rounded (smooth; the softplus written so
+% that exp never overflows)
+loadAboveStart = max(normalForces - loadSensitivityStarts, 0);
+if string(options.Form) == "smooth"
+	blendWidths = options.BlendWidthFraction*max(ratedLoads - loadSensitivityStarts, 0);
+	isBlended = hasDrop & blendWidths > 0;
+	scaledLoads = (normalForces(isBlended) - loadSensitivityStarts(isBlended))./blendWidths(isBlended);
+	loadAboveStart(isBlended) = blendWidths(isBlended).*(max(scaledLoads, 0) + log1p(exp(-abs(scaledLoads))));
+end
+corneringCoefficients = lowLoadCoefficients.*(1 - dropPerNewton.*loadAboveStart);
 
 %% Plot the results
 flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
@@ -148,13 +191,14 @@ if flag_do_plots
 	loadGrid = linspace(0, 1.2*max(ratedLoads), 200)';
 	for ith_tire = 1:numel(normalForces)
 		curve = fcn_VD_tireLoadSensitivity(lowLoadCoefficients(ith_tire), loadGrid, loadSensitivityStarts(ith_tire), ...
-			ratedLoads(ith_tire), ratedLoadFractions(ith_tire), FigNum=-1);
+			ratedLoads(ith_tire), ratedLoadFractions(ith_tire), Form=options.Form, ...
+			BlendWidthFraction=options.BlendWidthFraction, FigNum=-1);
 		plot(axesHandle, loadGrid, curve, 'LineWidth', 1.5, 'HandleVisibility', 'off');
 	end
 	plot(axesHandle, normalForces, corneringCoefficients, 'ko', 'MarkerSize', 8, 'LineWidth', 2, 'DisplayName', 'the tires');
 	xlabel(axesHandle, 'Normal force F_z [N]');
 	ylabel(axesHandle, 'C_\alpha / F_z [1/rad]');
-	title(axesHandle, 'Tire load rule (D198): flat, then down to 0.8 at the rated load');
+	title(axesHandle, sprintf('Tire load rule (D198, D217, %s): flat, then down to 0.8 at the rated load', options.Form));
 	legend(axesHandle, 'Location', 'best');
 end
 

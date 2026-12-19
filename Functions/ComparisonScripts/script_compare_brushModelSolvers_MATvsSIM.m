@@ -24,7 +24,15 @@
 %      fcn_VD_dt7dofDerivatives) with the steering taken at each stage's
 %      time matches Simulink within the tolerance (about 1E-13): the
 %      equations are the same; only the input sampling differs.
-% The script stops with an error if 1 or 3 fails, or if 2 grows past
+%   4. Since W129 (2026-12-19) the public solvers take InputSampling=
+%      "stage": then they equal the written-out loop of 3 fed with the
+%      same input table (within the tolerance), and Simulink within
+%      stageTableLimit, kept loose for tables whose points miss the stage
+%      times (linear interpolation against Simulink's exact sine block).
+%      Here the table's points are deltaT/10 apart, so every stage time
+%      (t, t + deltaT/2, t + deltaT) is a table point, and the measured
+%      difference is 1E-13 to 3E-13 (2026-12-19).
+% The script stops with an error if 1, 3 or 4 fails, or if 2 grows past
 % 0.1 m (a change in the solvers that should be looked at).
 
 % REVISION HISTORY:
@@ -33,12 +41,15 @@
 % - In script_compare_brushModelSolvers_MATvsSIM
 %   % * First write (W066 part b, D175), from Claude's probe
 %   %   claudeRun_W066_publicProbe
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_brushModelSolvers_MATvsSIM
+%   % * Case 4: the public solvers with InputSampling="stage" (W129, D190),
+%   %   asserted against the written-out stage loop and against Simulink
 
 % TO-DO:
 %
-% 2026_12_17 by Sean Brennan, sbrennan@psu.edu
-% - If the public solvers get an option to take inputs at each stage's
-%   % time, case 2 can be asserted within the tolerance too.
+% (none)
 
 %% Prepare the workspace
 close all; % close all the plots
@@ -63,6 +74,7 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
 tolerance = fcn_VD_getTestTolerances('MATLABvsSimulink');
 heldInputLimit = 0.1;   % m and m/s: the held-input difference must stay below this (case 2)
+stageTableLimit = 1E-6; % SI: case 4 against Simulink, limited by the input table's interpolation
 
 %% DEMO case: st5dof and dt7dof public solvers against Simulink
 figNum = 10001;
@@ -87,12 +99,16 @@ for ith_case = 1:size(modelCases,1)
 	fprintf(1,'   %-34s no steering:   public solver - Simulink %.3e\n', caseName, heldDifference);
 	assert(heldDifference < tolerance, '%s, no steering: the public solver and Simulink differ by %.3e', caseName, heldDifference);
 	% 2 and 3. The sine steer: held inputs, then the inputs at each stage
-	[heldDifference, stageDifference, timeHistory, heldVsTime, stageVsTime] = ...
+	[heldDifference, stageDifference, timeHistory, heldVsTime, stageVsTime, publicStageDifference, publicVsLoop] = ...
 		fcn_INTERNAL_runCase(modelName, loadTransfer, modelCases{ith_case,3}, 2*pi/180);
 	fprintf(1,'   %-34s sine steer:    public solver (inputs held) - Simulink %.3e; same equations, inputs at each stage %.3e\n', ...
 		caseName, heldDifference, stageDifference);
+	fprintf(1,'   %-34s sine steer:    public solver, InputSampling="stage" - Simulink %.3e; - the written-out loop on the same table %.3e\n', ...
+		caseName, publicStageDifference, publicVsLoop);
 	assert(stageDifference < tolerance, '%s: the equations stepped with stage inputs differ from Simulink by %.3e', caseName, stageDifference);
 	assert(heldDifference < heldInputLimit, '%s: the held-input difference grew to %.3e', caseName, heldDifference);
+	assert(publicVsLoop < tolerance, '%s: the public solver with stage inputs differs from the written-out loop by %.3e', caseName, publicVsLoop);
+	assert(publicStageDifference < stageTableLimit, '%s: the public solver with stage inputs differs from Simulink by %.3e', caseName, publicStageDifference);
 	% Plot the last case of each model
 	if ith_case == 2 || ith_case == 5
 		differenceAxes = nexttile;
@@ -126,9 +142,11 @@ fprintf(1,'The public solvers'' equations agree with Simulink within %.1e; the h
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% fcn_INTERNAL_runCase
-function [heldDifference, stageDifference, timeHistory, heldVsTime, stageVsTime] = fcn_INTERNAL_runCase(modelName, loadTransfer, vdParam, amplitude)
-% One case: Simulink, the public solver (inputs held), and the public
-% solver's equations stepped with the inputs at each stage's time. The
+function [heldDifference, stageDifference, timeHistory, heldVsTime, stageVsTime, publicStageDifference, publicVsLoop] = fcn_INTERNAL_runCase(modelName, loadTransfer, vdParam, amplitude)
+% One case: Simulink, the public solver (inputs held), the public
+% solver's equations stepped with the inputs at each stage's time, and
+% the public solver with InputSampling="stage" (W129), compared with
+% Simulink and with the written-out loop fed the same input table. The
 % differences are over every speed and wheel-speed state and the pose.
 vehicle = struct('m', 1600, 'Izz', 2500, 'Iw', 1.2, 'Re', 0.32, 'a', 1.3, 'L', 2.6, 'b', 1.3, 'd', 1.5, ...
 	'h_cg', 0.42, 'contact_patch_length', 0.15, 'friction_ratio', 1);   % no drag or rolling-resistance fields: both off
@@ -171,6 +189,20 @@ inputsAt = @(time) [(time <= period)*amplitude*sin(2*pi/period*time) wheelTorque
 stageStates = fcn_INTERNAL_rk4Stages(derivativeFunction, initialStates', inputsAt, vehicle, mu, loadTransfer, deltaT, totalTime, 4:3+numWheels);
 stageVsTime = max(abs(stageStates - simulinkStates), [], 2);
 stageDifference = max(stageVsTime);
+% The public solver with the inputs at each stage's time (W129)
+switch modelName
+	case 'st5dof'
+		publicStageStates = fcn_VD_st5dofRK4(initialStates, deltaT, [0 totalTime], inputs, vehicle, ...
+			FrictionCoefficient=mu, LoadTransfer=loadTransfer, Substeps=1, StopSpeed=0.1, InputSampling="stage", FigNum=-1);
+	case 'dt7dof'
+		publicStageStates = fcn_VD_dt7dofRK4(initialStates, deltaT, [0 totalTime], inputs, vehicle, ...
+			FrictionCoefficient=mu, LoadTransfer=loadTransfer, Substeps=1, StopSpeed=0.1, InputSampling="stage", FigNum=-1);
+end
+publicStageDifference = max(abs(publicStageStates - simulinkStates), [], 'all');
+% The written-out loop fed the same table, interpolated as the solvers do
+tableInputsAt = @(time) [interp1(inputs(:,1), inputs(:,2), time, 'linear', 0) interp1(inputs(:,1), inputs(:,3:end), time, 'linear', 0)];
+tableStates = fcn_INTERNAL_rk4Stages(derivativeFunction, initialStates', tableInputsAt, vehicle, mu, loadTransfer, deltaT, totalTime, 4:3+numWheels);
+publicVsLoop = max(abs(publicStageStates - tableStates), [], 'all');
 end % Ends fcn_INTERNAL_runCase
 
 %% fcn_INTERNAL_rk4Stages

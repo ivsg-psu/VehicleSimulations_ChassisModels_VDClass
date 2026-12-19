@@ -19,6 +19,8 @@ function results = fcn_VD_tireMeasureAnchors(anchor, curves, options)
 %   zero crossing    the first slip angle past which Mz is no longer
 %                    positive (the brush tire's moment reaches zero there
 %                    and stays at zero)
+%   moment peak      the slip angle of the largest Mz (D217; last, as the
+%                    13th row, so the first 12 keep their places)
 %
 % FORMAT:
 %
@@ -43,7 +45,7 @@ function results = fcn_VD_tireMeasureAnchors(anchor, curves, options)
 %
 % OUTPUTS:
 %
-%      results: 12 x 1 structure array, one per anchor, with fields
+%      results: 13 x 1 structure array, one per anchor, with fields
 %          Anchor (text), Units (text), Target, Measured, RelativeError
 %          ((Measured - Target)/Target; for the zero-slip anchor, the
 %          largest |force|/Fz or |moment|/(Fz x trail)), Verdict ("meets",
@@ -74,6 +76,11 @@ function results = fcn_VD_tireMeasureAnchors(anchor, curves, options)
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_tireMeasureAnchors
 %   % * First write (card #2, D197, D198)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireMeasureAnchors
+%   % * A 13th row: the slip angle where the aligning moment peaks (D217,
+%   %   TireAnchors 6.5)
 
 % TO-DO:
 %
@@ -211,6 +218,23 @@ else
 	steeringMoment = (momentValues(2) - momentValues(1)) + (lateralForce(2) - lateralForce(1))*anchor.MechanicalTrail;
 	rows(end+1,:) = fcn_INTERNAL_row("Steering trail (Mz - Fy t_m)/(-Fy) at zero slip", "m", anchor.SteeringTrail, ...
 		steeringMoment/(lateralForce(2) - lateralForce(1)), tolerance);
+end
+
+% 13. Where the aligning moment peaks (D217): the slip angle of the
+% largest moment; at the last slip given, the moment is still rising
+if ~isfield(anchor, 'SlipAngleAtMomentPeak')
+	% An anchor made before D217: nothing to compare with
+	rows(end+1,:) = {"Slip angle at aligning-moment peak", "rad", NaN, NaN, NaN, "not modeled"};
+elseif isempty(momentValues)
+	rows(end+1,:) = fcn_INTERNAL_notModeled("Slip angle at aligning-moment peak", "rad", anchor.SlipAngleAtMomentPeak);
+else
+	[~, peakIndex] = max(momentValues);
+	if peakIndex == numel(momentValues)
+		rows(end+1,:) = {"Slip angle at aligning-moment peak", "rad", anchor.SlipAngleAtMomentPeak, NaN, NaN, "no peak"};
+	else
+		rows(end+1,:) = fcn_INTERNAL_row("Slip angle at aligning-moment peak", "rad", anchor.SlipAngleAtMomentPeak, ...
+			lateralSlip(peakIndex), tolerance);
+	end
 end
 
 results = cell2struct(rows, {'Anchor','Units','Target','Measured','RelativeError','Verdict'}, 2);
