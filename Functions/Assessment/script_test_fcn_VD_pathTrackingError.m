@@ -11,6 +11,12 @@
 %   %   passes when run alone.
 %   % * trajectoryXY renamed drivenPathXY (README C8, D018, W027).
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_pathTrackingError
+%   % * Signs follow README C2: the error r - y is positive when the vehicle
+%   %   is RIGHT of the path (W130)
+
 % TO-DO:
 %
 % 2026_12_03 by Sean Brennan, sbrennan@psu.edu
@@ -58,7 +64,7 @@ assert(isequal(size(lateralErrors), [10 1]));
 assert(isequal(size(stations), [10 1]));
 
 % Check variable values
-assert(max(abs(lateralErrors - 0.3)) < 1E-12);
+assert(max(abs(lateralErrors + 0.3)) < 1E-12);   % left of the path: the error r - y is negative (README C2)
 assert(max(abs(stations - (0:10:90)')) < 1E-12);
 assert(abs(errorSummary.RMS - 0.3) < 1E-12);
 
@@ -84,7 +90,7 @@ drivenPathXY = [ ...
 % Check variable values: 0.2 m left everywhere, to within the sagitta of
 % the path's chords on the arc (0.25^2/(8*7) = 1.1 mm: the polyline cuts
 % slightly inside the true circle)
-assert(max(abs(lateralErrors - 0.2)) < 2E-3);
+assert(max(abs(lateralErrors + 0.2)) < 2E-3);   % left: negative error
 assert(abs(errorSummary.RMS - 0.2) < 2E-3);
 assert(errorSummary.MaxRight==0);
 
@@ -111,7 +117,7 @@ assert(isequal(get(gcf,'Number'),figNum));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-%% TEST case: sign (left positive, right negative) and the summary numbers
+%% TEST case: sign (README C2: e = r - y, right of the path positive) and the summary numbers
 figNum = 20001;
 titleString = sprintf('TEST case: sign and summary');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
@@ -119,7 +125,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 referencePath = [0 0; 100 0];
 drivenPathXY = [10 1; 20 -2; 30 0; 40 3];
 [lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError(drivenPathXY, referencePath);
-assert(isequal(lateralErrors, [1; -2; 0; 3]));
+assert(isequal(lateralErrors, [-1; 2; 0; -3]));
 assert(isequal(stations, [10; 20; 30; 40]));
 assert(abs(errorSummary.RMS - sqrt((1+4+0+9)/4)) < 1E-12);
 assert(errorSummary.MaxAbs==3);
@@ -150,7 +156,7 @@ drivenPathXY = [5 0.1; 10.1 -5];
 [lateralErrors, stations] = fcn_VD_pathTrackingError(drivenPathXY, referencePath);
 assert(max(abs(stations - [5; 15])) < 1E-12);
 % Second point is 0.1 m to the LEFT of the downward (-Y) segment
-assert(max(abs(lateralErrors - [0.1; 0.1])) < 1E-12);
+assert(max(abs(lateralErrors + [0.1; 0.1])) < 1E-12);
 
 %% TEST case: same distances as the Path library's snapping
 figNum = 20004;
@@ -190,7 +196,7 @@ fprintf(1,'Figure: %.0f: FAST mode, empty FigNum\n',figNum);
 figure(figNum); close(figNum);
 
 lateralErrors = fcn_VD_pathTrackingError([5 1], [0 0; 10 0], FigNum=[]);
-assert(lateralErrors==1);
+assert(lateralErrors==-1);   % 1 m left: error -1 m
 
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');
@@ -202,7 +208,7 @@ fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
 figure(figNum); close(figNum);
 
 lateralErrors = fcn_VD_pathTrackingError([5 1], [0 0; 10 0], FigNum=-1);
-assert(lateralErrors==1);
+assert(lateralErrors==-1);   % 1 m left: error -1 m
 
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');

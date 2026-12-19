@@ -56,6 +56,12 @@
 %   % axis by fcn_VD_plotAddDegreeAxis (card #44, D187, Q220 C); no "Press
 %   % the x button" closing line (Q222 A)
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_assessment
+%   % * The lateral error plotted is r - y (README C2: + when the vehicle
+%   %   is RIGHT of the path; W130)
+
 % TO-DO:
 %
 % 2026_12_06 by Sean Brennan, sbrennan@psu.edu
@@ -285,7 +291,7 @@ switch stage
 		end
 		xlim(demoAxes, [0 endTime]);
 		ylim(demoAxes, 1.2*sceneData.MaxLateralError*[-1 1]);
-		xlabel(demoAxes, 'Time [s]'); ylabel(demoAxes, 'Lateral error [m]');
+		xlabel(demoAxes, 'Time [s]'); ylabel(demoAxes, 'Lateral error r - y [m] (+ = right)');
 		legend(demoAxes);
 	case 4
 		fcn_INTERNAL_drawWindow(demoAxes, 0, endTime, sceneData.MaxArrivalTimeError, sprintf('within %g s', sceneData.MaxArrivalTimeError));

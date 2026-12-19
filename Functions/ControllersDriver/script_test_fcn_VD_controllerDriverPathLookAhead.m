@@ -17,6 +17,11 @@
 % - In script_test_fcn_VD_controllerDriverPathLookAhead
 %   % * Renamed from script_test_fcn_VD_steeringLookAheadController and moved from Functions/Controllers to Functions/ControllersDriver (W064, D087, D102)
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_controllerDriverPathLookAhead
+%   % * The heading error is path minus vehicle (README C2, W130)
+
 % TO-DO:
 %
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu
@@ -149,7 +154,7 @@ referencePath = [-10 0; 100 0];
 	fcn_VD_controllerDriverPathLookAhead(struct('X',0,'Y',0,'Phi',0.1), referencePath, controllerParameters);
 assert(max(abs(lookAheadPoint - 10*[cos(0.1) sin(0.1)])) < 1E-12);
 assert(abs(lateralOffset - 10*sin(0.1)) < 1E-12);
-assert(abs(headingError - 0.1) < 1E-12);
+assert(abs(headingError + 0.1) < 1E-12);
 
 % Zero look-ahead distance: the CG itself
 controllerParametersZero = controllerParameters;
@@ -167,10 +172,11 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 controllerParameters = struct('LookAheadDistance',10,'SteeringGain',0.02,'MaxSteeringAngle',pi/6);
 
 % Path heading pi (driving toward -X); vehicle heading -pi+0.1, which is
-% 0.1 rad to the left of the path direction
+% 0.1 rad to the left of the path direction: the heading error (path minus
+% vehicle, README C2) is -0.1
 [~, ~, ~, headingError] = fcn_VD_controllerDriverPathLookAhead( ...
 	struct('X',0,'Y',0,'Phi',-pi+0.1), [100 0; -10 0], controllerParameters);
-assert(abs(headingError - 0.1) < 1E-12);
+assert(abs(headingError + 0.1) < 1E-12);
 
 %% TEST case: extra fields in the vehicle state are ignored
 figNum = 20006;

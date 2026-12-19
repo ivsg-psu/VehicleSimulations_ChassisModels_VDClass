@@ -61,6 +61,12 @@
 % - No "Press the x button" closing line: the navigation is plain
 %   % enough without it (Sean, D187, Q222 A, as MF26 for demo 2)
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_workflowClosedLoop
+%   % * The lateral error plotted is r - y (README C2: + when the vehicle
+%   %   is RIGHT of the path; W130)
+
 % TO-DO:
 %
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu
@@ -248,7 +254,7 @@ if stage >= 5
 	stationRange = [min(sceneData.Stations) max(sceneData.Stations)];
 	fill(errorAxes, stationRange([1 2 2 1]), sceneData.MaxLateralError*[-1 -1 1 1], [0.85 0.95 0.85], ...
 		'EdgeColor', 'none', 'DisplayName', sprintf('allowed (within %g m)', sceneData.MaxLateralError));
-	plot(errorAxes, sceneData.Stations, sceneData.LateralErrors, 'b-', 'LineWidth', 1.5, 'DisplayName', 'lateral error (+ = left)');
+	plot(errorAxes, sceneData.Stations, sceneData.LateralErrors, 'b-', 'LineWidth', 1.5, 'DisplayName', 'lateral error r - y (+ = right)');
 	plot(errorAxes, sceneData.Stations(worstIndex), sceneData.LateralErrors(worstIndex), 'ro', 'MarkerSize', 8, ...
 		'LineWidth', 2, 'DisplayName', 'largest error');
 	plot(pathAxes, vehicle.X(worstIndex), vehicle.Y(worstIndex), 'ro', 'MarkerSize', 8, 'LineWidth', 2, 'DisplayName', 'largest error');

@@ -67,7 +67,7 @@ function [steeringAngle, lateralOffset, lookAheadPoint, headingError] = fcn_VD_c
 %
 %      lookAheadPoint: the 1x2 [X Y] look-ahead point, in m.
 %
-%      headingError: the vehicle's heading minus the path's heading, in
+%      headingError: the path's heading minus the vehicle's heading, in
 %      rad, wrapped to [-pi, pi) (README C2). The path heading is taken
 %      where the CG projects onto the path. Not used by this controller's
 %      law; given so other controllers and plots can use it.
@@ -111,6 +111,12 @@ function [steeringAngle, lateralOffset, lookAheadPoint, headingError] = fcn_VD_c
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_controllerDriverPathLookAhead
 %   % * Renamed from fcn_VD_steeringLookAheadController and moved from Functions/Controllers to Functions/ControllersDriver (W064, D087, D102)
+
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerDriverPathLookAhead
+%   % * headingError is the path's heading minus the vehicle's (README C2,
+%   %   D184, W130); the steering does not use it and is unchanged
 
 % TO-DO:
 %
@@ -173,10 +179,10 @@ steeringAngle = min(max(steeringAngle, -controllerParameters.MaxSteeringAngle), 
 
 % Heading error, only when asked for (it costs a second projection): the
 % path's heading where the CG projects onto it (README C2: projections
-% use the CG), subtracted from the vehicle's heading, wrapped to [-pi, pi)
+% use the CG) minus the vehicle's heading (README C2), wrapped to [-pi, pi)
 if nargout >= 4
 	[~, ~, pathHeadingAtCG] = fcn_VD_pathLateralOffset([vehicleState.X vehicleState.Y], referencePath, FigNum=-1);
-	headingError = mod(heading - pathHeadingAtCG + pi, 2*pi) - pi;
+	headingError = mod(pathHeadingAtCG - heading + pi, 2*pi) - pi;
 end
 
 %% Plot the results (for debugging)?

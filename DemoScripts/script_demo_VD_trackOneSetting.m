@@ -76,6 +76,13 @@
 %   % axis by fcn_VD_plotAddDegreeAxis (card #44, D187, Q220 C); no "Press
 %   % the x button" closing line (Q222 A)
 
+%
+% 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_trackOneSetting
+%   % * Shows the CG's lateral offset (README C2: + to the LEFT), the
+%   %   negative of fcn_VD_pathTrackingError's error r - y, so its plots
+%   %   and numbers are unchanged (W130)
+
 % TO-DO:
 %
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu
@@ -136,13 +143,17 @@ vehicle = fcn_VD_statesToStruct(states, 'dt7dof', FigNum=-1);   % the states by 
 xy = [vehicle.X vehicle.Y];
 heading = vehicle.Phi;
 lookAheadOffsets = runResults.LateralOffset;
-[cgErrors, stations] = fcn_VD_pathTrackingError(xy, referencePath, FigNum=-1);
-numPoints = min([numel(timeHistory), numel(steering), numel(cgErrors), numel(lookAheadOffsets)]);
-timeHistory = timeHistory(1:numPoints); steering = steering(1:numPoints); cgErrors = cgErrors(1:numPoints);
+% The CG's lateral offset (README C2: + when LEFT of the path), the same
+% sense as the controller's look-ahead offset beside it: the negative of
+% the tracking error r - y
+[cgTrackingErrors, stations] = fcn_VD_pathTrackingError(xy, referencePath, FigNum=-1);
+cgOffsets = -cgTrackingErrors;
+numPoints = min([numel(timeHistory), numel(steering), numel(cgOffsets), numel(lookAheadOffsets)]);
+timeHistory = timeHistory(1:numPoints); steering = steering(1:numPoints); cgOffsets = cgOffsets(1:numPoints);
 stations = stations(1:numPoints); lookAheadOffsets = lookAheadOffsets(1:numPoints);
 xy = xy(1:numPoints,:); heading = heading(1:numPoints);
 steeringRates = [0; abs(diff(steering)./diff(timeHistory))]*180/pi;   % deg/s
-[peakError, peakErrorIndex] = max(abs(cgErrors));
+[peakError, peakErrorIndex] = max(abs(cgOffsets));
 [peakRate, peakRateIndex] = max(steeringRates);
 speedRange = [min(vehicle.U) max(vehicle.U)];
 [~, frozenIndex] = max(abs(lookAheadOffsets));   % the controller, shown where its error is largest
@@ -164,7 +175,7 @@ sceneData.Heading = heading;
 sceneData.Steering = steering;
 sceneData.TimeHistory = timeHistory;
 sceneData.Stations = stations;
-sceneData.CGErrors = cgErrors;
+sceneData.CGOffsets = cgOffsets;
 sceneData.LookAheadOffsets = lookAheadOffsets;
 sceneData.SteeringRates = steeringRates;
 sceneData.LookAheadDistance = lookAheadDistance;
@@ -299,8 +310,8 @@ switch stage
 		carIndex = sceneData.FrameIndices(stepIndex);
 		lastIndex = carIndex;
 		roadRange = sceneData.XY(carIndex,1) + [-15 35];
-		stepLines = {sprintf('t = %.1f s, station %.0f m: error at the CG %+.2f m, steering rate %.3f rad/s (%.1f deg/s)', ...
-			sceneData.TimeHistory(carIndex), sceneData.Stations(carIndex), sceneData.CGErrors(carIndex), ...
+		stepLines = {sprintf('t = %.1f s, station %.0f m: offset at the CG %+.2f m (+ = left), steering rate %.3f rad/s (%.1f deg/s)', ...
+			sceneData.TimeHistory(carIndex), sceneData.Stations(carIndex), sceneData.CGOffsets(carIndex), ...
 			sceneData.SteeringRates(carIndex)*pi/180, sceneData.SteeringRates(carIndex))};
 	otherwise
 		carIndex = [];
@@ -346,14 +357,14 @@ for zoneSign = [1 -1]
 end
 plot(errorAxes, sceneData.Stations(1:lastIndex), sceneData.LookAheadOffsets(1:lastIndex), '-', 'Color', lookAheadColor, ...
 	'LineWidth', 1.5, 'DisplayName', 'look-ahead (controller)');
-plot(errorAxes, sceneData.Stations(1:lastIndex), sceneData.CGErrors(1:lastIndex), 'k-', 'LineWidth', 2, ...
+plot(errorAxes, sceneData.Stations(1:lastIndex), sceneData.CGOffsets(1:lastIndex), 'k-', 'LineWidth', 2, ...
 	'DisplayName', 'CG (graded)');
 if stage >= 5
-	plot(errorAxes, sceneData.Stations(sceneData.PeakErrorIndex), sceneData.CGErrors(sceneData.PeakErrorIndex), 'p', ...
+	plot(errorAxes, sceneData.Stations(sceneData.PeakErrorIndex), sceneData.CGOffsets(sceneData.PeakErrorIndex), 'p', ...
 		'Color', sceneData.ErrorColor, 'MarkerFaceColor', sceneData.ErrorColor, 'MarkerSize', 11, 'HandleVisibility', 'off');
 end
-xlabel(errorAxes, 'Station [m]'); ylabel(errorAxes, 'Lateral error [m]');
-title(errorAxes, 'Lateral error (+ = left)', 'FontSize', 8);
+xlabel(errorAxes, 'Station [m]'); ylabel(errorAxes, 'Lateral offset [m]');
+title(errorAxes, 'Lateral offset (+ = left)', 'FontSize', 8);
 if stage ~= 3
 	% (lower right lies in the red zone, where no run of this demo goes)
 	legend(errorAxes, 'Location', 'southeast', 'FontSize', 6, 'AutoUpdate', 'off');
