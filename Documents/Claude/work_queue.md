@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q269 · S001 · W134 · D224 · T009 · B015 · L032 · R001**
+**ID ledger: next Q271 · S001 · W134 · D226 · T009 · B015 · L032 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -79,8 +79,8 @@
 - **What:** dt7dof's wheels in the README C5 order (W018), the full reorder (Q268 B, D223): every dt7dof array, MATLAB and Simulink (all 10 models' wiring), in FL RL RR FR. Plan: `Documentation_VDClass_WheelOrderC5.md` sections 3 to 5.
 - **Why:** one set of conventions; the reorder changes every caller's inputs and outputs (553 references in 106 files, 10 Simulink models, measured).
 - **Next by:** Claude
-- **Next:** in a fresh session on branch `claude/2026-12-19-W018-reorder`: list the stages (MATLAB core, MATLAB callers, Simulink models one at a time, other-repo note) and agree them with Sean before the first code change; extend the wrong-wheel test to the public entry points first.
-- **Sean's part:** Light: agree the stages; review each stage's result.
+- **Next:** stage 1 of D224's six (the wrong-wheel test probes `fcn_VD_dt7dofRK4` and `fcn_VD_dt7dofSimulink`). Simulink count rechecked 2026-12-19 3:06 PM: 10 models (5 whole, 5 part). Stage 5: Sean rewires the models in the GUI from Claude's per-model block lists (D225).
+- **Sean's part:** review each stage's result; rewire the 10 Simulink models in stage 5 (D225).
 - **Waits on:** nothing
 - **Duration:** a day or more, in stages
 - **Can start:** now (after the restart)

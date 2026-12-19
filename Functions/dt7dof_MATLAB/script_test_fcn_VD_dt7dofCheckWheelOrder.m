@@ -11,6 +11,11 @@
 % - In script_test_fcn_VD_dt7dofCheckWheelOrder
 %   % * First write (W018, D219): dt7dof's wheels, MATLAB and Simulink,
 %   %   found where its header says they are
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofCheckWheelOrder
+%   % * W018 stage 1 (D224): TEST 20002 probes fcn_VD_dt7dofRK4; the
+%   %   Simulink case checks the new slot fields; sides follow ModelOrder
 
 % TO-DO:
 %
@@ -82,18 +87,43 @@ titleString = sprintf('TEST case: mdl_VD_dt7dofModel, braking each wheel');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 report = fcn_VD_dt7dofCheckWheelOrder(vehicleParameters, Source="simulink");
-assert(isequal(report.WheelLabels, ["left"; "right"; "left"; "right"]));
+expectedSides = repmat("right", 4, 1);
+expectedSides(endsWith(report.ModelOrder, "L")) = "left";
+assert(isequal(report.WheelLabels, expectedSides));
 assert(isequal(report.SpinSlowed, (1:4)'));
+assert(isequal(report.ForceSlot, (1:4)') && isequal(report.InputSlot, (1:4)'));
+assert(isequal(report.FrictionSlot, (1:4)') && isequal(report.ParameterSlot, (1:4)'));
 assert(report.IsCorrect);
 
-%% TEST case: a vehicle already in brush form gives the same answer
+%% TEST case: the public MATLAB entry point fcn_VD_dt7dofRK4 (W018 stage 1)
 figNum = 20002;
+titleString = sprintf('TEST case: fcn_VD_dt7dofRK4, braking each wheel; its inputs, outputs, friction and vehicle slots');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+reportRK4 = fcn_VD_dt7dofCheckWheelOrder(vehicleParameters, Source="rk4");
+for ith_wheel = 1:4
+	fprintf(1,'   slot %d (%s): %s, force %d, input %d, friction %d, Cx %d\n', ith_wheel, reportRK4.ModelOrder(ith_wheel), ...
+		reportRK4.WheelLabels(ith_wheel), reportRK4.ForceSlot(ith_wheel), reportRK4.InputSlot(ith_wheel), ...
+		reportRK4.FrictionSlot(ith_wheel), reportRK4.ParameterSlot(ith_wheel));
+end
+assert(isequal(reportRK4.WheelLabels, expectedSides));
+assert(isequal(reportRK4.SpinSlowed, (1:4)'));
+assert(isequal(reportRK4.ForceSlot, (1:4)') && isequal(reportRK4.InputSlot, (1:4)'));
+assert(isequal(reportRK4.FrictionSlot, (1:4)') && isequal(reportRK4.ParameterSlot, (1:4)'));
+assert(reportRK4.IsCorrect);
+
+% The two public entry points agree on the braking forces (same model,
+% same solver steps: MATLAB = Simulink)
+assert(max(abs(reportRK4.BrakeForces - report.BrakeForces), [], 'all') < 1e-3*max(abs(report.BrakeForces), [], 'all'));
+
+%% TEST case: a vehicle already in brush form gives the same answer
+figNum = 20003;
 titleString = sprintf('TEST case: a brush-model vehicle structure');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 vehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof", FigNum=-1);
 reportBrush = fcn_VD_dt7dofCheckWheelOrder(vehicle);
-assert(isequal(reportBrush.WheelLabels, ["FL"; "FR"; "RL"; "RR"]));
+assert(isequal(reportBrush.WheelLabels, reportBrush.ModelOrder));
 
 
 %% Fast Mode Tests
@@ -129,7 +159,7 @@ fprintf(1,'Figure: %.0f: FAST mode, FigNum=-1\n',figNum);
 figure(figNum); close(figNum);
 
 reportFast = fcn_VD_dt7dofCheckWheelOrder(vehicleParameters, FigNum=-1);
-assert(isequal(reportFast, reportSlow));
+assert(isequaln(reportFast, reportSlow));   % isequaln: the slot fields are NaN for Source "matlab"
 
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');

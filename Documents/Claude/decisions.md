@@ -1170,3 +1170,11 @@ Affects: cards #1, #2, #4, B005.
 ## D223 · 2026-12-19 12:48 ET · Sean Brennan  ← Q268 (B)
 Q268 B "Full reorder": every dt7dof array, MATLAB and Simulink (all 10 models' wiring), goes to the README C5 order FL RL RR FR; one order everywhere. A day or more, in stages. Every caller changes (553 references in 106 files, measured 2026-12-19). Claude had recommended A (C5 at the public entry points only); Sean chose B after Claude's 12:24 PM explanation of "public". The wrong-wheel test (D219) must find FL RL RR FR in slots 1 to 4, inside and at the entry points, after every stage. Sean then asked for a session restart before the work starts (12:49 PM), so the reorder begins in a fresh session from branch `claude/2026-12-19-W018-reorder`.
 Affects: W018, card #4, `Documentation_VDClass_WheelOrderC5.md`.
+
+## D224 · 2026-12-19 15:09 ET · Sean Brennan  ← Q269 (A)
+Q269 A "Approve as listed": W018's six stages, each ending with the hidden dt7dof tests, the wrong-wheel test and a commit on `claude/2026-12-19-W018-reorder`: (1) the wrong-wheel test probes `fcn_VD_dt7dofRK4` and `fcn_VD_dt7dofSimulink`, expected order in one place; (2) the vehicle structure's per-wheel fields (`perWheel` [1;1;2;2] to [1;2;2;1]) and the Prius file; (3) the MATLAB core, with a temporary [1 3 4 2] permutation in `fcn_VD_dt7dofSimulink` so every MATLAB = Simulink comparison stays asserted; (4) MATLAB callers; (5) Simulink: a survey list of wheel-ordered blocks first, then the 5 part models, then the 5 whole models, `mdl_VD_dt7dofModel` last with the permutation removed; (6) README and docs, release note (index [1 3 4 2]), note to VDCore.
+Affects: W018, card #4, `Documentation_VDClass_WheelOrderC5.md` section 5.
+
+## D225 · 2026-12-19 15:09 ET · Sean Brennan  ← Q270 (B)
+Q270 B "Sean, in the GUI": Sean rewires the 10 dt7dof Simulink models himself in Simulink. Claude posts, per model, the list of wheel-ordered blocks and their new indices, and runs the model's own test and the wrong-wheel test after each one. Claude does not edit `.slx` files by script for W018.
+Affects: W018 stage 5.
