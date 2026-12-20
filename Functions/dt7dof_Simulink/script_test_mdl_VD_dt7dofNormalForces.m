@@ -18,6 +18,13 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_mdl_VD_dt7dofNormalForces
 %   % * Renamed from script_test_mdl_VD_dtNormalForce; tests mdl_VD_dt7dofNormalForces (W043, D066)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofNormalForces
+%   % * The model's wheels are in README C5's order FL RL RR FR (W018,
+%   %   D225: its Normal Force Mux rewired); vehicle.Ca follows
+%   % * New check: the normal forces match fcn_VD_dt7dofNormalForces
+%   %   wheel by wheel (the test had no check before)
 
 
 % TO-DO:
@@ -51,7 +58,7 @@ vehicle.L   = 2.6; % wheelbase (m)
 vehicle.b   = 1.3; % length from rear axle to CG (m)
 vehicle.d   = 1.5; % track width (m)
 vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = [95000; 95000; 110000; 110000]; % wheel cornering stiffnesses
+vehicle.Ca  = [95000; 110000; 110000; 95000]; % wheel cornering stiffnesses, FL RL RR FR (README C5)
 vehicle.Cx  = [65000; 65000; 65000; 65000]; % longitudinal stiffnesses
 
 %% Define load transfer conditions
@@ -84,6 +91,35 @@ deltaT = 0.01; % simulation step size
 % Run the simulation in SIMULINK
 fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
 sim('mdl_VD_dt7dofNormalForces.slx', TotalTime);
+
+%% Check the results against the MATLAB function, wheel by wheel
+% The model's accelerations are two sine waves; rebuild them from the
+% Sine Wave blocks' own settings, then compute the normal forces with
+% fcn_VD_dt7dofNormalForces, which lists its wheels in README C5's order
+% FL RL RR FR. Every column must match: a Mux wired in another order fails
+% here (W018).
+sineBlocks = {'mdl_VD_dt7dofNormalForces/acceleration/Sine Wave1', 'mdl_VD_dt7dofNormalForces/acceleration/Sine Wave2'};
+sineValues = zeros(numel(time), 2);
+for ith_sine = 1:2
+	sineAmplitude = eval(get_param(sineBlocks{ith_sine}, 'Amplitude'));
+	sineFrequency = eval(get_param(sineBlocks{ith_sine}, 'Frequency'));
+	sinePhase     = eval(get_param(sineBlocks{ith_sine}, 'Phase'));
+	sineBias      = eval(get_param(sineBlocks{ith_sine}, 'Bias'));
+	sineValues(:,ith_sine) = sineAmplitude*sin(sineFrequency*time + sinePhase) + sineBias;
+end
+expectedFz = zeros(numel(time), 4);
+for ith_time = 1:numel(time)
+	expectedFz(ith_time,:) = fcn_VD_dt7dofNormalForces(sineValues(ith_time,:)', vehicle, road_properties, 'both')';
+end
+largestDifference = max(abs(Fz - expectedFz), [], 'all');
+assert(largestDifference < 1e-6*max(abs(expectedFz), [], 'all'), ...
+	'Simulink normal forces differ from fcn_VD_dt7dofNormalForces by %.3g N (wheel order FL RL RR FR?)', largestDifference);
+% The check can tell the wheels apart: each pair of columns differs
+for first = 1:3
+	for second = first+1:4
+		assert(max(abs(expectedFz(:,first) - expectedFz(:,second))) > 1, 'Wheels %d and %d carry the same load', first, second);
+	end
+end
 
 %% Plot the results
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

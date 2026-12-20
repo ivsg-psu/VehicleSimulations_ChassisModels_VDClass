@@ -18,6 +18,15 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_mdl_VD_dt7dofWheelSlips
 %   % * Renamed from script_test_mdl_VD_dtWheelSlip; tests mdl_VD_dt7dofWheelSlips (W043, D066)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofWheelSlips
+%   % * The model's wheels are in README C5's order FL RL RR FR (W018,
+%   %   D225: its steering Mux and wheel-speed Muxes rewired); vehicle.Ca
+%   %   follows
+%   % * New check: steering moves only wheels 1 and 4, and with no
+%   %   steering the left wheels (1, 2) and right wheels (3, 4) slip alike
+%   %   (the test had no check before; D228)
 
 
 % TO-DO:
@@ -51,7 +60,7 @@ vehicle.L   = 2.6; % wheelbase (m)
 vehicle.b   = 1.3; % length from rear axle to CG (m)
 vehicle.d   = 1.5; % track width (m)
 vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = [95000; 95000; 110000; 110000]; % wheel cornering stiffnesses
+vehicle.Ca  = [95000; 110000; 110000; 95000]; % wheel cornering stiffnesses, FL RL RR FR (README C5)
 vehicle.Cx  = [65000; 65000; 65000; 65000]; % longitudinal stiffnesses
 
 %% Define inputs to the model
@@ -79,6 +88,32 @@ deltaT = 0.01; % simulation step size
 % Run the simulation in SIMULINK
 fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
 sim('mdl_VD_dt7dofWheelSlips.slx', TotalTime);
+
+%% Check the wheel order: FL RL RR FR (README C5; W018)
+% Every wheel spins at the same omega with the same radius, so the slips
+% differ only through each wheel's speed along its own heading. The model
+% makes its own speeds, so the check uses only how the four slips relate.
+% 1. Front or rear: run again with no steering. Steering changes the
+%    front wheels' (1 and 4) speed along their heading; the rear wheels
+%    (2 and 3) are untouched.
+kappaSteered = kappa;
+steeringAmplitudeUsed = steering_amplitude;
+steering_amplitude = 0;
+sim('mdl_VD_dt7dofWheelSlips.slx', TotalTime);
+kappaNoSteer = kappa;
+steering_amplitude = steeringAmplitudeUsed;
+kappa = kappaSteered;
+steerEffect = kappaSteered - kappaNoSteer;
+tolerance = 1e-12;
+assert(max(abs(steerEffect(:,[2 3])), [], 'all') < tolerance, 'Steering changed wheels 2 or 3, which should be the rear wheels (RL RR)');
+assert(max(abs(steerEffect(:,1))) > 1e-6 && max(abs(steerEffect(:,4))) > 1e-6, 'Steering did not change wheels 1 and 4 (FL FR)');
+% 2. Left or right: with no steering, both left wheels move forward at
+%    U - d*r/2 and both right wheels at U + d*r/2, so wheels 1 and 2 (FL
+%    RL) have the same slip, as do wheels 3 and 4 (RR FR), and left
+%    differs from right whenever the car yaws.
+assert(max(abs(kappaNoSteer(:,1) - kappaNoSteer(:,2))) < tolerance, 'Wheels 1 and 2 (FL RL) should both be left wheels');
+assert(max(abs(kappaNoSteer(:,3) - kappaNoSteer(:,4))) < tolerance, 'Wheels 3 and 4 (RR FR) should both be right wheels');
+assert(max(abs(kappaNoSteer(:,1) - kappaNoSteer(:,4))) > 1e-6, 'Left and right slips are equal: the check cannot tell them apart');
 
 %% Plot the results
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

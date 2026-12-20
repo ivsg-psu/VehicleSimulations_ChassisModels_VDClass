@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q272 · S001 · W134 · D227 · T009 · B015 · L032 · R001**
+**ID ledger: next Q274 · S001 · W136 · D229 · T009 · B015 · L032 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -81,6 +81,7 @@
 - **Done so far (branch `claude/2026-12-19-W018-reorder`):** stage 1 (a8467a6), stages 2+3 merged (D226, 9960118), stage 4 (7f91ea4, 53 tests pass). Stage 5's lists: `Project_VDClass\scratch\W018_simulink_rewire_list.md`, with 11 kinds of block edit (RW1 to RW11), 82 edits in all, per model. A before-and-after checker for the 5 part models (`claudeRun_W018_partCheck.m`, baseline recorded 2026-12-19 11:00 PM with the old wiring) reads OLD for all five. The part-model tests themselves had no assert.
 - **Next by:** Sean
 - **Next:** Sean rewires model 1, `mdl_VD_dt7dofNormalForces` (RW1, RW11), then the others in the list's order (D225). After each, Claude puts that test's inputs in C5 order, runs the checker (verdict C5 expected), and adds a kept check to the test; after model 6, Claude removes the TEMPORARY swap in `fcn_VD_dt7dofSimulink`. Then stage 6 (docs, release note, VDCore note).
+- **Later, not urgent: W135** (Sean, 2026-12-19 11:34 PM: "These models have VERY poor practice of hard-coding parameters. The parameters should be variable entries and explicitly set at the model call step at each sim call (see st2dof examples). Otherwise, the model could error silently. We should add a card to fix this later, not urgent, but a very likely source of errors in the future if not fixed."): the dt7dof Simulink models' hard-coded values (for example the Vehicle Parameters mask defaults such as `Ca`) become variables that every sim call sets, as the st2dof models do. Also (D227, Q272 A): the part models' built-in input blocks become external input signals in the MATLAB functions' form, so tests can pair injected inputs with outputs. Starts after W018.
 - **Sean's part:** rewire the 10 Simulink models (D225); review the branch before merging.
 - **Waits on:** Sean's rewire of each model
 - **Duration:** a day or more, in stages
@@ -1000,6 +1001,7 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- W134 FINISHED 2026-12-19 23:14 (card #6; REQ_PlotRoad_W033): a saved data file of the demo's campus route drive (steps 1-5 of `script_demo_VD_osmRouteDrive.m`, same settings) sent to PlotRoad through the shared requests folder, for its menu demo; nothing in this repo changed. Runner: `Project_VDClass\scratch\claudeRun_W134_reberDrive.m`.
 - W130 FINISHED 2026-12-19 (card #4; D211, Q253 A; merged from claude/2026-12-18-c2Signs, d4767cc): the code follows README C2: tracking error r - y (+ right), heading error path minus vehicle; closed-loop runs bit for bit unchanged.
 - W127 FINISHED 2026-12-18 (old card #8; D185, T007; merged from claude/2026-12-18-demo9Window): demo 9's stepped parameter window, the one template of vehicle fields, demo 9's explanation rewritten (L030).
 - W115 FINISHED 2026-12-18 (card #4; Q225 B; merged from claude/2026-12-18-simulinkGrade, ada559a): the Simulink st5dof and dt7dof models read the grade along the road.

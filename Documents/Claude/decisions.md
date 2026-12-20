@@ -1182,3 +1182,11 @@ Affects: W018 stage 5.
 ## D226 · 2026-12-19 15:19 ET · Sean Brennan  ← Q271 (A)
 Q271 A "Merge into stage 3": D224's stage 2 (the vehicle structure's per-wheel order, `perWheel` in `fcn_VD_brushModelParameters`) lands in one commit with stage 3 (the MATLAB core), because changing it alone would give the front-right wheel the rear tire's values while the core still reads FL FR RL RR (MATLAB = Simulink and the one-wheel tests would not catch it). The temporary swap in `fcn_VD_dt7dofSimulink` then also swaps the vehicle's per-wheel fields. Found by Claude 3:17 PM: the Prius file keeps axle values only, so no re-save is needed.
 Affects: W018 stages 2 and 3.
+
+## D227 · 2026-12-19 23:42 ET · Sean Brennan  ← Q272 (A)
+Q272 A "Later, as part of W135": the dt7dof Simulink part models keep their built-in input blocks ("State Input", "Steering Input") through W018; W135 later rebuilds them to take external input signals, like st2dof and in the form of the MATLAB functions, together with turning hard-coded parameters into variables set at each sim call. Sean, 11:41 PM: "these models do not seem to be built very well in terms of usability and do not match the functional form of their equivalent MATLAB versions even now"; "it would also allow us to inject our own signals and test routing automatically via input/output signal pairing"; leaning later "because the process is already mid-way".
+Affects: W018 stage 5, W135.
+
+## D228 · 2026-12-19 23:42 ET · Sean Brennan  ← Q273 (B)
+Q273 B "Kept check each": part models 3 to 5 (WheelSlips, TireForcesBrush, AligningMomentsBrush) each get a kept check in their test fitted to their current inputs, as models 1 and 2 did, knowing W135 may replace them. The before-and-after checker (scratch) is run as well.
+Affects: W018 stage 5.
