@@ -1222,3 +1222,11 @@ Affects: W018 stage 5; every later Simulink choice (L032).
 ## D236 · 2026-12-20 01:44 ET · Sean Brennan  ← Q281 (B)
 Q281 B "Chase it now": before stage 6, Claude finds which block makes `mdl_VD_dt7dofModelWithSteeringControl`'s friction estimate differ (up to 3.2e-5 in 15 of 801 steps, t = 0.24 to 0.45 s) between the old wiring and the shared Subsystem References, by logging the friction estimator's internal signals in both.
 Affects: W018 stage 5.
+
+## D237 · 2026-12-20 02:29 ET · Sean Brennan
+"R2025b is fine": the dt7dof Simulink models saved in R2025b format by W018 (before: R2019b to R2023b formats) stay so; no export to an older release for students.
+Affects: W018 (merged as d0de5fa, #25).
+
+## D238 · 2026-12-20 02:34 ET · Sean Brennan
+PlotRoad's saved Reber-to-Creamery drive (W134, top speed 91.4 mph, the friction-limited plan) needs no posted-limit version. Sean: "No, the route is so very obviously silly (and a joke) that no human driver would take it seriously. This is not at all a concern, and open question on this should be closed. (Ironically, the traffic on this road is usually so high that even the speed limit of 15mph is usually not even possible)"
+Affects: W134 (closed), REQ_PlotRoad_W033.
