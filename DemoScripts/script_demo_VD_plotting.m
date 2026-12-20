@@ -68,6 +68,11 @@
 % - No "Press the x button" closing line: the navigation is plain
 %   % enough without it (Sean, D187, Q222 A, as MF26 for demo 2)
 
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - dt7dof's wheels in README C5's order FL RL RR FR (W018, D223): the
+%   wheel speeds, the steered slots [1; 0; 0; 1] and the narration's
+%   wheel lists follow the new order, as do the fcn_VD_plotTime* legends
+
 % TO-DO:
 %
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu
@@ -135,10 +140,10 @@ states = states(1:numPoints,:);
 timeHistory = timeHistory(1:numPoints);
 inputsUsed = inputsUsed(1:numPoints,:);
 bodyAcceleration = runResults.Acceleration(1:numPoints,:);     % [ax ay], m/s^2
-frictionAtWheels = runResults.FrictionAtWheels(1:numPoints,:);  % [FL FR RL RR]
+frictionAtWheels = runResults.FrictionAtWheels(1:numPoints,:);  % [FL RL RR FR] (README C5)
 % The states by name (vehicle.U, vehicle.X, ...), instead of by column
 vehicle = fcn_VD_statesToStruct(states, 'dt7dof', FigNum=-1);
-wheelSpeeds = [vehicle.omegaFL vehicle.omegaFR vehicle.omegaRL vehicle.omegaRR];   % rad/s, [FL FR RL RR]
+wheelSpeeds = [vehicle.omegaFL vehicle.omegaRL vehicle.omegaRR vehicle.omegaFR];   % rad/s, [FL RL RR FR]
 
 % The tire signals, found again from the run, one step at a time: the
 % same tire functions dt7dof is built from; the loads use the previous
@@ -154,7 +159,7 @@ aligningMoments = zeros(numPoints, 4);
 for ith_point = 1:numPoints
 	U = vehicle.U(ith_point); V = vehicle.V(ith_point); r = vehicle.r(ith_point);
 	wheelOmega = wheelSpeeds(ith_point,:)';
-	steeringAngles = inputsUsed(ith_point,1)*[1; 1; 0; 0];   % front wheels steer
+	steeringAngles = inputsUsed(ith_point,1)*[1; 0; 0; 1];   % front wheels (FL, FR: slots 1 and 4) steer
 	frictionHere = frictionAtWheels(ith_point,:)';
 	thisSlipAngle = fcn_VD_dt7dofSlipAngles(U, V, r, steeringAngles, brushVehicle);
 	thisWheelSlip = fcn_VD_dt7dofWheelSlips(U, V, r, wheelOmega, steeringAngles, brushVehicle);
@@ -200,7 +205,7 @@ panels = [ ...
 	max(abs(inputsUsed(:,1)))*180/pi)}, ...
 	1, secondsPerStep, drawStage(3)); ...
 	fcn_INTERNAL_makePanel({sprintf(['4-5. What the body felt, and the wheels: ax down to %.2f m/s^2, ay up to %.2f m/s^2; ' ...
-	'wheel slip down to %.3f while braking (four lines: FL FR RL RR).'], min(bodyAcceleration(:,1)), ...
+	'wheel slip down to %.3f while braking (four lines: FL RL RR FR).'], min(bodyAcceleration(:,1)), ...
 	max(abs(bodyAcceleration(:,2))), min(wheelSlips(:)))}, ...
 	1, secondsPerStep, drawStage(4)); ...
 	fcn_INTERNAL_makePanel({sprintf(['6a. The tires: slip angles up to %.2f deg, loads from %.0f to %.0f N, and the longitudinal ' ...
@@ -212,7 +217,7 @@ panels = [ ...
 	1, secondsPerStep, drawStage(6)); ...
 	fcn_INTERNAL_makePanel({['Summary: to use any of them, the last input is a figure number (its own figure, as before) or an axes handle ' ...
 	'(a tile, as here): fcn_VD_plotTimeYawRate(timeHistory, vehicle.r, yawRateAxes), with vehicle = fcn_VD_statesToStruct(states, ''dt7dof'').']; ...
-	'Notice: the four-wheel signals always have four lines, FL FR RL RR, in that order.'}, ...
+	'Notice: the four-wheel signals always have four lines, FL RL RR FR (counterclockwise from the front left, seen from above), in that order.'}, ...
 	1, secondsPerStep, drawStage(7))];
 
 %% Play the panels

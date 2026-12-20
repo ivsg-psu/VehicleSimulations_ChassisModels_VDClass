@@ -46,6 +46,9 @@
 % - In script_compare_brushModelSolvers_MATvsSIM
 %   % * Case 4: the public solvers with InputSampling="stage" (W129, D190),
 %   %   asserted against the written-out stage loop and against Simulink
+% - In script_compare_brushModelSolvers_MATvsSIM
+%   % * dt7dof's per-wheel stiffness and torque in README C5's order FL
+%   %   RL RR FR (W018, D223): fronts in slots 1 and 4, rears in 2 and 3
 
 % TO-DO:
 %
@@ -160,8 +163,9 @@ switch modelName
 		numWheels = 2; wheelTorque = [0 5]; mu = 0.9*ones(2,1);
 		derivativeFunction = @fcn_VD_st5dofDerivatives;
 	case 'dt7dof'
-		vehicle.Ca = [95000; 95000; 110000; 110000]; vehicle.Cx = 65000*ones(4,1);
-		numWheels = 4; wheelTorque = [0 0 3 3]; mu = 0.9*ones(4,1);
+		% Per-wheel values in README C5's order [FL RL RR FR] (W018)
+		vehicle.Ca = [95000; 110000; 110000; 95000]; vehicle.Cx = 65000*ones(4,1);
+		numWheels = 4; wheelTorque = [0 3 3 0]; mu = 0.9*ones(4,1);   % torque on the rear wheels RL, RR
 		derivativeFunction = @fcn_VD_dt7dofDerivatives;
 end
 initialStates = [speed 0 0 speed/vehicle.Re*ones(1,numWheels) 0 0 0];
