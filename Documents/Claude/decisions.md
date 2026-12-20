@@ -1218,3 +1218,7 @@ Affects: W018 stage 5.
 ## D235 · 2026-12-20 00:53 ET · Sean Brennan  ← Q280 (A)
 Q280 A "vehicle field" (SV3): the shared aligning-moment file takes half the patch length from `vehicle.contact_patch_length/2` per wheel, as `fcn_VD_dt7dofAligningMomentsBrush` does; the two tests that set `vdParam.contactPatchLength` set `vehicle.contact_patch_length` instead (same 0.15). Sean, with the answer: "for future questions, especially as we build out changes in the Simulink diagram: let's chose whichever answers match to the MATLAB function behaviors. Our goal is to "test" the Simulink models by side-by-side comparison with the RungeKutta codes, so at every Simulink choice, let's choose the situation that maintains this match." (recorded as L032)
 Affects: W018 stage 5; every later Simulink choice (L032).
+
+## D236 · 2026-12-20 01:44 ET · Sean Brennan  ← Q281 (B)
+Q281 B "Chase it now": before stage 6, Claude finds which block makes `mdl_VD_dt7dofModelWithSteeringControl`'s friction estimate differ (up to 3.2e-5 in 15 of 801 steps, t = 0.24 to 0.45 s) between the old wiring and the shared Subsystem References, by logging the friction estimator's internal signals in both.
+Affects: W018 stage 5.
