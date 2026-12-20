@@ -14,6 +14,12 @@
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Calls fcn_VD_setSimulinkFileFolders before sim, so Simulink's working
 %   files (.slxc, slprj) go to a scratch folder, not the repository (W035)
+%
+% 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModel
+%   % * The model's wheels are in README C5's order FL RL RR FR, through
+%   %   the shared dt7dof Subsystem References (W018, D231); vehicle.Ca
+%   %   and wheel_torque follow (rear drive is now [0 3 3 0])
 
 
 % TO-DO:
@@ -48,7 +54,7 @@ vehicle.L   = 2.6; % wheelbase (m)
 vehicle.b   = 1.3; % length from rear axle to CG (m)
 vehicle.d   = 1.5; % track width (m)
 vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = [95000; 95000; 110000; 110000]; % wheel cornering stiffnesses
+vehicle.Ca  = [95000; 110000; 110000; 95000]; % wheel cornering stiffnesses, FL RL RR FR (README C5)
 vehicle.Cx  = [65000; 65000; 65000; 65000]; % longitudinal stiffnesses
 
 %% Define initial conditions
@@ -72,7 +78,7 @@ end
 % Items used to define steering input
 steering_amplitude = 2*pi/180; % 2 degrees of steering amplitude for input sinewave
 Period = 3; % Units are seconds. A typical lane change is about 3 to 4 seconds based on experimental highway measurements
-wheel_torque = [0, 0, 3, 3]; % wheel torque [Nm]
+wheel_torque = [0, 3, 3, 0]; % wheel torque [Nm], FL RL RR FR (rear drive)
 
 % Define items used to determine how long to run sim
 TotalTime = 1.5*Period; % This is how long the simulation will run.

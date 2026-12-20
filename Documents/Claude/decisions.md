@@ -1190,3 +1190,31 @@ Affects: W018 stage 5, W135.
 ## D228 · 2026-12-19 23:42 ET · Sean Brennan  ← Q273 (B)
 Q273 B "Kept check each": part models 3 to 5 (WheelSlips, TireForcesBrush, AligningMomentsBrush) each get a kept check in their test fitted to their current inputs, as models 1 and 2 did, knowing W135 may replace them. The before-and-after checker (scratch) is run as well.
 Affects: W018 stage 5.
+
+## D229 · 2026-12-20 00:01 ET · Sean Brennan  ← Q274 (A)
+Q274 A "Survey first, then decide": the manual rewire of models 4 to 10 pauses. Claude surveys every copy of the dt7dof Simulink subsystems across the 10 models (read-only fingerprints) and tests, in scratch only, whether From/Goto "Vehicle" works through a Subsystem Reference; Sean then picks the single-source method. Sean, 2026-12-19 11:57 PM: "Sean would rather make sure the library is correct one time rather than copy a change 10 times"; with the answer: "Let's assume models 1 to 3 are also rewired. This may revert the changes Sean already did in 1 through 3 - and this is fine. Sean would much rather this be done right, and cleanly (e.g. one fact in one place), than make a mess of the models by doing each one-at-a-time. The survey will confirm if this approach is likely to be fruitful."
+Affects: W018 stage 5 (D224's stage 5 plan), W135.
+
+## D230 · 2026-12-20 00:01 ET · Sean Brennan  ← Q275 (A)
+Q275 A "Claude, by script": if the subsystems become single-source files, Claude swaps each copy for the shared file by a MATLAB script and saves the models; the exact checker and the MATLAB vs Simulink tests verify each. This changes D225 for that step (D225: Sean rewires in the GUI).
+Affects: W018 stage 5, D225.
+
+## D231 · 2026-12-20 00:08 ET · Sean Brennan  ← Q276 (A)
+Q276 A "Subsystem References": the dt7dof Simulink subsystems that the models copy (normal forces, slip angles, wheel slips, brush tire forces, aligning moments, body dynamics) become one Subsystem Reference file each in `Functions/dt7dof_Simulink/`; Claude builds them and swaps the copies by script (D230), each model checked bit for bit. Evidence (Claude's survey, `Project_VDClass\scratch\W018_subsystem_survey.md`): the copies share their math apart from a short list of differences; a From "Vehicle" inside a Subsystem Reference reads the parent's global Goto (scratch test).
+Affects: W018 stage 5, W135.
+
+## D232 · 2026-12-20 00:08 ET · Sean Brennan  ← Q277 (B)
+Q277 B "Decide each one": where copies disagree (SV1 the 1-step Delay before load transfer, SV2 the Abs in the brush tire slip, SV3 the contact patch source), Claude asks each as its own question with its evidence before building. SV4 (two friction estimators) stays out of this step.
+Affects: W018 stage 5.
+
+## D233 · 2026-12-20 00:53 ET · Sean Brennan  ← Q278 (A)
+Q278 A "Keep the Delay" (SV1): the shared normal-force Subsystem Reference keeps the whole models' 1-step Delay on the acceleration before load transfer, as `fcn_VD_dt7dofDerivatives` does ("Load transfer uses the acceleration of the previous time step"). Part models 1, 4, 5 then compute Fz one step later; their baselines are re-recorded for this reason.
+Affects: W018 stage 5.
+
+## D234 · 2026-12-20 00:53 ET · Sean Brennan  ← Q279 (A)
+Q279 A "Keep the Abs" (SV2): the shared brush tire-force file keeps the whole models' Abs in "tire slip", as `fcn_VD_dt7dofTireForcesBrush` divides by abs(3*friction_coefficient.*normal_force). Part model 4 gains it (same results while every Fz > 0).
+Affects: W018 stage 5.
+
+## D235 · 2026-12-20 00:53 ET · Sean Brennan  ← Q280 (A)
+Q280 A "vehicle field" (SV3): the shared aligning-moment file takes half the patch length from `vehicle.contact_patch_length/2` per wheel, as `fcn_VD_dt7dofAligningMomentsBrush` does; the two tests that set `vdParam.contactPatchLength` set `vehicle.contact_patch_length` instead (same 0.15). Sean, with the answer: "for future questions, especially as we build out changes in the Simulink diagram: let's chose whichever answers match to the MATLAB function behaviors. Our goal is to "test" the Simulink models by side-by-side comparison with the RungeKutta codes, so at every Simulink choice, let's choose the situation that maintains this match." (recorded as L032)
+Affects: W018 stage 5; every later Simulink choice (L032).

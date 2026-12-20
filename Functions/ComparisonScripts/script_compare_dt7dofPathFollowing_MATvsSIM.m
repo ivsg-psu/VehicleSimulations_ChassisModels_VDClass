@@ -35,6 +35,11 @@
 %   % * The MATLAB twin clears the look-ahead controller's remembered
 %   %   steering angle before it starts (a run after
 %   %   script_test_fcn_VD_dt7dofLookAheadLatController started at 30 deg)
+%
+% 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_dt7dofPathFollowing_MATvsSIM
+%   % * The TEMPORARY reorder is gone: the model lists its wheels FL RL RR
+%   %   FR itself, through the shared dt7dof Subsystem References (D231)
 
 % TO-DO:
 %
@@ -199,21 +204,8 @@ end % Ends fcn_INTERNAL_pathFollowingVariables
 function resultsSIM = fcn_INTERNAL_pathFollowingSimulink(modelVariables, totalTime)
 % Runs mdl_VD_dt7dofModelPathFollowing with every variable passed by
 % setVariable (nothing from the base workspace), and collects its signals.
-% TEMPORARY (W018 stages 3 to 5, D226): modelVariables lists the wheels in
-% README C5's order FL RL RR FR, but the model's wiring still lists them
-% FL FR RL RR until Sean rewires it (D225); so the per-wheel inputs go in
-% the model's order and its per-wheel outputs come back in C5's order.
-% Remove when mdl_VD_dt7dofModelPathFollowing is rewired (stage 5).
-c5ToModel = [1 4 2 3];
-modelToC5 = [1 3 4 2];
-for fieldName = ["Iw" "Re" "Ca" "Cx" "contact_patch_length"]
-	if 4==numel(modelVariables.vehicle.(fieldName))
-		modelVariables.vehicle.(fieldName) = modelVariables.vehicle.(fieldName)(c5ToModel);
-	end
-end
-modelVariables.initial.wheelSpeeds = modelVariables.initial.wheelSpeeds(c5ToModel);
-modelVariables.friction_coefficient = modelVariables.friction_coefficient(c5ToModel);
-modelVariables.wheel_torque = modelVariables.wheel_torque(c5ToModel);
+% The model lists its wheels in README C5's order FL RL RR FR, like
+% modelVariables (W018 stage 5, D231).
 simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofModelPathFollowing');
 variableNames = fieldnames(modelVariables);
 for ith_variable = 1:numel(variableNames)
@@ -226,11 +218,6 @@ resultsSIM = struct('Time', simulationOutput.get('time'), 'Pose', simulationOutp
 	'States', simulationOutput.get('States'), 'Alpha', simulationOutput.get('alpha'), ...
 	'Kappa', simulationOutput.get('kappa'), 'Fz', simulationOutput.get('Fz'), ...
 	'Fx', simulationOutput.get('Fx'), 'Fy', simulationOutput.get('Fy'));
-% TEMPORARY (W018, see above): the per-wheel outputs back in C5's order
-resultsSIM.States(:,4:7) = resultsSIM.States(:,3 + modelToC5);
-for perWheelSignal = ["Alpha" "Kappa" "Fz" "Fx" "Fy"]
-	resultsSIM.(perWheelSignal) = resultsSIM.(perWheelSignal)(:,modelToC5);
-end
 end % Ends fcn_INTERNAL_pathFollowingSimulink
 
 %% fcn_INTERNAL_pathFollowingMATLAB

@@ -25,6 +25,13 @@
 %   %   D225: its Normal Force Mux rewired); vehicle.Ca follows
 %   % * New check: the normal forces match fcn_VD_dt7dofNormalForces
 %   %   wheel by wheel (the test had no check before)
+%
+% 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofNormalForces
+%   % * The model's Normal Force is the shared sub_VD_dt7dofNormalForces
+%   %   (D231), whose load transfer uses the previous step's
+%   %   acceleration, as fcn_VD_dt7dofDerivatives does (D233); the check
+%   %   compares with that
 
 
 % TO-DO:
@@ -97,7 +104,8 @@ sim('mdl_VD_dt7dofNormalForces.slx', TotalTime);
 % Sine Wave blocks' own settings, then compute the normal forces with
 % fcn_VD_dt7dofNormalForces, which lists its wheels in README C5's order
 % FL RL RR FR. Every column must match: a Mux wired in another order fails
-% here (W018).
+% here (W018). Load transfer uses the PREVIOUS step's acceleration (zero
+% at the start), in the model as in fcn_VD_dt7dofDerivatives (D233).
 sineBlocks = {'mdl_VD_dt7dofNormalForces/acceleration/Sine Wave1', 'mdl_VD_dt7dofNormalForces/acceleration/Sine Wave2'};
 sineValues = zeros(numel(time), 2);
 for ith_sine = 1:2
@@ -107,6 +115,7 @@ for ith_sine = 1:2
 	sineBias      = eval(get_param(sineBlocks{ith_sine}, 'Bias'));
 	sineValues(:,ith_sine) = sineAmplitude*sin(sineFrequency*time + sinePhase) + sineBias;
 end
+sineValues = [0 0; sineValues(1:end-1,:)];   % the previous step's acceleration (D233)
 expectedFz = zeros(numel(time), 4);
 for ith_time = 1:numel(time)
 	expectedFz(ith_time,:) = fcn_VD_dt7dofNormalForces(sineValues(ith_time,:)', vehicle, road_properties, 'both')';

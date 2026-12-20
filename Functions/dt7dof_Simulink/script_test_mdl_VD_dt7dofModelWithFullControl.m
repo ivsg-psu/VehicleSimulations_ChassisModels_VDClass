@@ -23,6 +23,12 @@
 %   % * Real cases: the model runs with the per-wheel friction estimator
 %   %   sfcn_estimateFrictionForce (W066, D207); the front tires' friction
 %   %   estimate against the true friction; the speed held near desired_U
+%
+% 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModelWithFullControl
+%   % * The model's wheels are in README C5's order FL RL RR FR, through
+%   %   the shared dt7dof Subsystem References (W018, D231); vehicle.Ca
+%   %   follows
 
 % TO-DO:
 %
@@ -199,7 +205,7 @@ vehicle.L   = 2.6;  % wheelbase (m)
 vehicle.b   = 1.3;  % length from rear axle to CG (m)
 vehicle.d   = 1.5;  % track width (m)
 vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = [95000; 95000; 110000; 110000]; % wheel cornering stiffnesses
+vehicle.Ca  = [95000; 110000; 110000; 95000]; % wheel cornering stiffnesses, FL RL RR FR (README C5)
 vehicle.Cx  = [65000; 65000; 65000; 65000];   % longitudinal stiffnesses
 vehicle.contact_patch_length = 0.15; % m
 vehicle.friction_ratio = 1;
