@@ -12,8 +12,9 @@ function fcn_VD_plotTimeWheelTorque(time, wheelTorques, varargin)
 %     time: an Nx1 vector representing time [sec]
 %
 %     wheelTorques: an NxM vector representing the longitudinal wheel torque(s)
-%     of M tires [N-m], in the following order: FL, FR, RL, RR if 4
-%     columns, or F and R if 2 columns
+%     of M tires [N-m], in the following order: FL, RL, RR, FR if 4
+%     columns (README C5; before 2026-12-19, FL FR RL RR), or F and R if
+%     2 columns
 %
 %     (OPTIONAL INPUTS)
 %
@@ -54,6 +55,11 @@ function fcn_VD_plotTimeWheelTorque(time, wheelTorques, varargin)
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - BUG fix (B002): fast mode (figNum -1) no longer opens a figure or
 %   plots; with no figNum, a new figure is still made, as before
+
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Four columns are read in README C5's order FL, RL, RR, FR (W018,
+%   D223; was FL, FR, RL, RR). Each wheel keeps its line: left thick,
+%   right thin, front solid, rear dashed.
 
 % TO-DO:
 %
@@ -209,9 +215,11 @@ if flag_do_plots
     hold on
 
     if 4==Ntires
-        colorStrings = {'b','r','m--','g--'};
-        lineWidths = [2.4; 1.2; 2.4; 1.2];
-        labelStrings = {'FL','FR','RL','RR'};
+        % README C5's order FL RL RR FR; left thick, right thin,
+        % front solid, rear dashed
+        colorStrings = {'b','m--','g--','r'};
+        lineWidths = [2.4; 2.4; 1.2; 1.2];
+        labelStrings = {'FL','RL','RR','FR'};
     elseif 2== Ntires
         colorStrings = {'b','r'};
         lineWidths = [2.4; 2.4];

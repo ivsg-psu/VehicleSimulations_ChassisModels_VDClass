@@ -499,7 +499,7 @@ The following are the top level directories within the repository:
 | Kinematic bicycle | `Functions/KinematicBicycle_MATLAB/` | `Functions/KinematicBicycle_Simulink/` | position and heading, no tire forces |
 | st2dof: single track, 2 DoF | `Functions/st2dof_MATLAB/` (`fcn_VD_st2dofDerivatives`, `fcn_VD_st2dofRK4`, `fcn_VD_st2dofStateSpace`) | `Functions/st2dof_Simulink/` | lateral velocity V, yaw rate r (speed U held constant) |
 | st5dof: single track, 5 DoF | `Functions/st5dof_MATLAB/` (`fcn_VD_st5dofDerivatives`, `fcn_VD_st5dofRK4`) | `Functions/st5dof_Simulink/` | U, V, r, front and rear wheel speeds |
-| dt7dof: double track, 7 DoF | `Functions/dt7dof_MATLAB/` (`fcn_VD_dt7dofDerivatives`, `fcn_VD_dt7dofRK4`; older: `fcn_VD_dt7dofModel`, `fcn_VD_dt7dofModelForController`) | `Functions/dt7dof_Simulink/` | U, V, r, four wheel speeds |
+| dt7dof: double track, 7 DoF | `Functions/dt7dof_MATLAB/` (`fcn_VD_dt7dofDerivatives`, `fcn_VD_dt7dofRK4`; older: `fcn_VD_dt7dofModel`, `fcn_VD_dt7dofModelForController`) | `Functions/dt7dof_Simulink/` | U, V, r, four wheel speeds (FL RL RR FR, guideline C5; every per-wheel input and output uses this order) |
 | First-order engine | `Functions/FirstOrderEngineModel_MATLAB/` | `Functions/FirstOrderEngineModel_Simulink/` | motor speed |
 
 Vehicle parameters come from `Functions/Parameters/` (for example `fcn_VD_vehicleParameterWindow`, the stepped window of demo 9, or the older command-window menu `fcn_VD_getStudentVehicle`). A st2dof version in Python is in `Functions/st2dof_Python/`.

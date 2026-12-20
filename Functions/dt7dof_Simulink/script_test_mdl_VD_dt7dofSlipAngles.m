@@ -19,6 +19,14 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_mdl_VD_dt7dofSlipAngles
 %   % * Renamed from script_test_mdl_VD_dtSlipAngle; tests mdl_VD_dt7dofSlipAngles (W043, D066)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofSlipAngles
+%   % * The model's wheels are in README C5's order FL RL RR FR (W018,
+%   %   D225: its steering Mux and slip-angle Demux and Mux rewired);
+%   %   vehicle.Ca follows
+%   % * New check: rear slip angles match fcn_VD_dt7dofSlipAngles, and the
+%   %   two front wheels steer together (the test had no check before)
 
 
 % TO-DO:
@@ -53,7 +61,7 @@ vehicle.L   = 2.6; % wheelbase (m)
 vehicle.b   = 1.3; % length from rear axle to CG (m)
 vehicle.d   = 1.5; % track width (m)
 vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = [95000; 95000; 110000; 110000]; % wheel cornering stiffnesses
+vehicle.Ca  = [95000; 110000; 110000; 95000]; % wheel cornering stiffnesses, FL RL RR FR (README C5)
 vehicle.Cx  = [65000; 65000; 65000; 65000]; % longitudinal stiffnesses
 
 %% Define inputs to the model
@@ -80,6 +88,38 @@ deltaT = 0.01; % simulation step size
 % Run the simulation in SIMULINK
 fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
 sim('mdl_VD_dt7dofSlipAngles.slx', TotalTime);
+
+%% Check the wheel order: FL RL RR FR (README C5; W018)
+% The model makes its own speeds, which change in time, so the check uses
+% only how the four slip angles relate to each other.
+% 1. Front or rear: run again with no steering. Steering changes only the
+%    front wheels (1 and 4), both by the same angle; the rear wheels (2 and
+%    3) are untouched.
+alphaSteered = alpha;
+steeringAmplitudeUsed = steering_amplitude;
+steering_amplitude = 0;
+sim('mdl_VD_dt7dofSlipAngles.slx', TotalTime);
+alphaNoSteer = alpha;
+steering_amplitude = steeringAmplitudeUsed;
+alpha = alphaSteered;
+steerEffect = alphaSteered - alphaNoSteer;
+tolerance = 1e-9;
+assert(max(abs(steerEffect(:,[2 3])), [], 'all') < tolerance, 'Steering changed wheels 2 or 3, which should be the rear wheels (RL RR)');
+assert(max(abs(steerEffect(:,1) - steerEffect(:,4))) < tolerance, 'Wheels 1 and 4 (FL FR) do not steer together');
+assert(max(abs(steerEffect(:,1))) > 0.5*steeringAmplitudeUsed, 'Wheels 1 and 4 (FL FR) do not steer');
+% 2. Left or right: with no steering, tan(slip) = lateral / longitudinal
+%    speed at each wheel. Wheels on one axle share the lateral speed, and
+%    left wheels on both axles share the longitudinal speed U - d*r/2
+%    (right: U + d*r/2), so tan(a1)/tan(a4) = tan(a2)/tan(a3). Swapping left
+%    and right on one axle breaks this. (Cross-multiplied: no division.)
+tanSlip = tan(alphaNoSteer);
+usableRows = all(abs(tanSlip) > 1e-4, 2);
+crossFront = tanSlip(usableRows,1).*tanSlip(usableRows,3);
+crossRear  = tanSlip(usableRows,4).*tanSlip(usableRows,2);
+assert(sum(usableRows) > 10, 'Too few times with slip on every wheel to check left and right');
+assert(max(abs(crossFront - crossRear)./abs(crossFront)) < 1e-9, 'Left and right are swapped on one axle (expected FL RL RR FR)');
+% ... and the check could see a swap: left and right differ on each axle
+assert(max(abs(tanSlip(usableRows,1) - tanSlip(usableRows,4))) > 1e-4, 'Front left and right have the same slip: the check cannot tell them apart');
 
 %% Plot the results
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

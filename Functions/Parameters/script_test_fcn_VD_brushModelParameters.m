@@ -20,6 +20,10 @@
 % - In script_test_fcn_VD_brushModelParameters
 %   % * Expected values moved with the cornering coefficients of D209
 %   %   (8 front, 11 rear; Q252 A: the whole vehicle)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_brushModelParameters
+%   % * dt7dof wheels in README C5's order FL RL RR FR (W018, D226)
 
 % TO-DO:
 %
@@ -107,10 +111,14 @@ load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParame
 singleTrack = fcn_VD_brushModelParameters(vehicleParameters, Model="st5dof");
 doubleTrack = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof");
 assert(isequal(size(doubleTrack.Ca), [4 1]));
-assert(max(abs(singleTrack.Ca - [sum(doubleTrack.Ca(1:2)); sum(doubleTrack.Ca(3:4))])) < 1E-9);
-assert(max(abs(singleTrack.Cx - [sum(doubleTrack.Cx(1:2)); sum(doubleTrack.Cx(3:4))])) < 1E-9);
-assert(max(abs(singleTrack.Iw - [sum(doubleTrack.Iw(1:2)); sum(doubleTrack.Iw(3:4))])) < 1E-12);
-assert(max(abs(singleTrack.Re - doubleTrack.Re([1 3]))) < 1E-12);
+% Wheels in README C5's order [FL; RL; RR; FR]: front wheels 1 and 4, rear 2 and 3
+front = [1 4]; rear = [2 3];
+assert(max(abs(singleTrack.Ca - [sum(doubleTrack.Ca(front)); sum(doubleTrack.Ca(rear))])) < 1E-9);
+assert(max(abs(singleTrack.Cx - [sum(doubleTrack.Cx(front)); sum(doubleTrack.Cx(rear))])) < 1E-9);
+assert(max(abs(singleTrack.Iw - [sum(doubleTrack.Iw(front)); sum(doubleTrack.Iw(rear))])) < 1E-12);
+assert(max(abs(singleTrack.Re - doubleTrack.Re([1 2]))) < 1E-12);
+% Left and right wheels of one axle are the same tire
+assert(isequal(doubleTrack.Ca(1), doubleTrack.Ca(4)) && isequal(doubleTrack.Ca(2), doubleTrack.Ca(3)));
 
 %% TEST case: options change what they should
 figNum = 20002;

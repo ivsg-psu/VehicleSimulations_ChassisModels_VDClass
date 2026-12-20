@@ -65,6 +65,13 @@
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST 20002: demo 9 hands its copy to fcn_VD_vehicleParameterWindow (W127)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * The plotting demo's check steers wheel slots 1 and 4 (FL, FR),
+%   %   README C5's order (W018, D223)
+%   % * TEST 20019: the brake-and-swerve and low-friction-patch demos
+%   %   run, and their split friction acts on the side the narration says
 
 % TO-DO:
 %
@@ -451,7 +458,7 @@ lateralForcesHere = evalin('base', 'lateralTireForces');
 steeringHere = evalin('base', 'inputsUsed(:,1)');
 bodyAccelerationHere = evalin('base', 'bodyAcceleration');
 vehicleMass = evalin('base', 'brushVehicle.m');
-wheelSteering = steeringHere*[1 1 0 0];
+wheelSteering = steeringHere*[1 0 0 1];   % front wheels FL, FR: slots 1 and 4 (README C5, W018)
 lateralFromTires = sum(longitudinalForcesHere.*sin(wheelSteering) + lateralForcesHere.*cos(wheelSteering), 2)/vehicleMass;
 lateralMismatch = max(abs(lateralFromTires - bodyAccelerationHere(:,2)))/max(abs(bodyAccelerationHere(:,2)));
 fprintf(1, '   lateral acceleration from the tires vs the run: largest difference %.2g of the peak\n', lateralMismatch);
@@ -562,6 +569,38 @@ placeBefore = get(demoWindow, 'Position');
 fcn_VD_demoRunExample('osmRouteDrive');
 assert(isscalar(findall(groot, 'Type', 'figure')) && isequal(findall(groot, 'Type', 'figure'), demoWindow));
 assert(isequal(get(demoWindow, 'Position'), placeBefore));
+close all
+
+%% TEST case: split friction acts on the side the demos say (wheel order)
+figNum = 20019;
+titleString = sprintf('TEST case: brake-and-swerve and low-friction-patch: each wheel''s friction is on its own side (W018)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% README C5's order FL RL RR FR (W018, D223): per-wheel values go left
+% wheels first, then right. A wrong order would put a front-and-rear pair,
+% not a side, on the ice, and the car would no longer turn as the
+% narration says.
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('brakeAndSwerve');
+evalin('base', 'clear demoPauseSeconds');
+% Step 4: left wheels dry, right on ice, so the car turns left by itself
+splitMuHere = evalin('base', 'splitMu');
+assert(isequal(splitMuHere, evalin('base', '[muDry; muDry; muIce; muIce]')));
+assert(evalin('base', 'splitRun.Phi(end)') > 0.1, 'split mu: the car did not turn left');
+close all
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('lowFrictionPatch');
+evalin('base', 'clear demoPauseSeconds');
+% Step 2: on the ice patch the front left wheel (column 2 of iceFriction)
+% reaches the ice before the rear left wheel (column 3)
+iceFrictionHere = evalin('base', 'iceFriction');
+lowestFriction = min(iceFrictionHere(:,2));
+firstFrontOnIce = iceFrictionHere(find(iceFrictionHere(:,2) <= lowestFriction, 1), 1);
+firstRearOnIce = iceFrictionHere(find(iceFrictionHere(:,3) <= lowestFriction, 1), 1);
+assert(firstRearOnIce > firstFrontOnIce, 'ice patch: the rear left wheel reached the ice first');
+% Step 4: left wheels on ice (the road's friction looked up under each
+% wheel), so the car turns right by itself
+assert(evalin('base', 'openRun.Phi(end)') < -0.1, 'split mu from the road: the car did not turn right');
 close all
 
 % (The other demo scripts are not run here; each is run as a whole in the

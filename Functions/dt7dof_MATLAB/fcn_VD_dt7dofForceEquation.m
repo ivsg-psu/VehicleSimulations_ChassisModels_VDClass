@@ -12,11 +12,11 @@ function acceleration = fcn_VD_dt7dofForceEquation(wheel_force,wheel_torque,...
 %
 %   wheel_force: A 4x2 matrix of tire forces. Column-1 is X-direction and
 %   Column-2 is Y-direction.
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %   wheel_torque: A 4x1 vector of wheel torque.
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %   steering_angle: A 4x1 vector of steering angles. [rad]
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %   vehicle: MATLAB structure containing vehicle properties.
 %   road_properties: MATLAB structure containing road properties.
 %
@@ -24,7 +24,7 @@ function acceleration = fcn_VD_dt7dofForceEquation(wheel_force,wheel_torque,...
 %
 %   acceleration: A 7x1 vector of accelerations.
 %   [longitudinal acceleration; lateral acceleration; yaw acceleration;
-%   wheel angular acceleration[FL; FR; RL; RR]]
+%   wheel angular acceleration[FL; RL; RR; FR]]
 %
 % This function was written on 2021/05/21 by Satya Prasad
 % Questions or comments? szm888@psu.edu
@@ -43,6 +43,11 @@ function acceleration = fcn_VD_dt7dofForceEquation(wheel_force,wheel_torque,...
 %   % * Input checks can be switched off with the environment
 %   %   flags MATLABFLAG_VD_FLAG_CHECK_INPUTS and ..._DO_DEBUG, as in
 %   %   the IVSG template (Q121)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofForceEquation
+%   % * Wheels in README C5's order FL RL RR FR (W018, D223): the yaw
+%   %   moment's left/right and front/rear sums follow
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -100,8 +105,9 @@ body_force = fcn_VD_dt7dofWheel2BodyCoordinates(wheel_force,steering_angle); % f
 % Force and torque balance on the vehicle body
 ax = sum(body_force(:,1))/vehicle.m-g*cos(road_properties.bank_angle)*sin(road_properties.grade); % longitudinal acceleration
 ay = sum(body_force(:,2))/vehicle.m+g*sin(road_properties.bank_angle); % lateral acceleration
-drdt = (((vehicle.d/2)*(-body_force(1,1)+body_force(2,1)-body_force(3,1)+body_force(4,1)))+...
-    (vehicle.a*sum(body_force([1,2],2)))-(vehicle.b*sum(body_force([3,4],2))))/vehicle.Izz; % yaw acceleration
+% Rows [FL; RL; RR; FR] (README C5): left 1 and 2, right 3 and 4; front 1 and 4, rear 2 and 3
+drdt = (((vehicle.d/2)*(-body_force(1,1)-body_force(2,1)+body_force(3,1)+body_force(4,1)))+...
+    (vehicle.a*sum(body_force([1,4],2)))-(vehicle.b*sum(body_force([2,3],2))))/vehicle.Izz; % yaw acceleration
 % Torque balance on vehicle's wheels
 domegadt = (wheel_torque-vehicle.Re.*wheel_force(:,1))./vehicle.Iw; % angular acceleration of wheel
 

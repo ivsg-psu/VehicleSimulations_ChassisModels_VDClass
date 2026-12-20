@@ -18,7 +18,7 @@ function wheel_torque = fcn_VD_dt7dofVelocityController(longitudinal_velocity,..
 % OUTPUTS:
 %
 %   wheel_torque: A 4x1 vector of wheel torque [Nm]
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %
 % This function was written on 2021/08/12 by Satya Prasad
 % Questions or comments? szm888@psu.edu
@@ -37,6 +37,11 @@ function wheel_torque = fcn_VD_dt7dofVelocityController(longitudinal_velocity,..
 %   % * Input checks can be switched off with the environment
 %   %   flags MATLABFLAG_VD_FLAG_CHECK_INPUTS and ..._DO_DEBUG, as in
 %   %   the IVSG template (Q121)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofVelocityController
+%   % * Wheels in README C5's order FL RL RR FR (W018, D223): the rear
+%   %   (driven) wheels are now slots 2 and 3
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -90,7 +95,7 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 Kp = controller.velocity_Pgain; % proportional gain
 
-wheel_torque = Kp*(target_longitudinal_velocity-longitudinal_velocity)*[0; 0; 1; 1];
+wheel_torque = Kp*(target_longitudinal_velocity-longitudinal_velocity)*[0; 1; 1; 0];   % rear wheels drive: [FL; RL; RR; FR] (README C5)
 
 % Saturation (Maximum acceleration torque is 200Nm and brake torque is 400Nm)
 wheel_torque(200<wheel_torque)  = 200;

@@ -67,6 +67,11 @@
 %   % axis by fcn_VD_plotAddDegreeAxis (card #44, D187, Q220 C); no "Press
 %   % the x button" closing line (Q222 A)
 
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - dt7dof's wheels in README C5's order FL RL RR FR (W018, D223): the
+%   per-wheel cornering stiffness, the rear-wheel torque and the state
+%   comment follow the new order
+
 % TO-DO:
 %
 % 2026_12_06 by Sean Brennan, sbrennan@psu.edu
@@ -267,19 +272,19 @@ heldComparison = fcn_INTERNAL_compare('st5dof', 'st5dof', t, states, simulinkRes
 st5Comparison.HeldDifference = heldComparison.Difference;
 st5Comparison.HeldMaxDifference = heldComparison.MaxDifference;
 
-% dt7dof: [U V r omegaFL omegaFR omegaRL omegaRR X Y Phi] (its own wheel
-% order, the Simulink model's too)
-dt7Vehicle = vehicle; dt7Vehicle.Ca = [95000; 95000; 110000; 110000]; dt7Vehicle.Cx = 65000*ones(4,1);
+% dt7dof: [U V r omegaFL omegaRL omegaRR omegaFR X Y Phi], README C5's
+% wheel order (fcn_VD_dt7dofSimulink takes and returns the same order)
+dt7Vehicle = vehicle; dt7Vehicle.Ca = [95000; 110000; 110000; 95000]; dt7Vehicle.Cx = 65000*ones(4,1);
 initial.wheelSpeeds = speed*ones(1,4)/vehicle.Re;
 modelVariables = struct('vehicle', dt7Vehicle, 'initial', initial, 'road_properties', roadProperties, ...
 	'friction_coefficient', 0.9*ones(1,4), 'vdParam', struct('longitudinalTransfer', 1, 'lateralTransfer', 1), ...
-	'steering_amplitude', amplitude, 'Period', period, 'wheel_torque', [0 0 3 3], 'deltaT', deltaT);
+	'steering_amplitude', amplitude, 'Period', period, 'wheel_torque', [0 3 3 0], 'deltaT', deltaT);   % rear wheels RL, RR
 simulinkResults = fcn_VD_dt7dofSimulink(modelVariables, totalTime, FigNum=-1);
 simulinkStates = [simulinkResults.States(:,1:7) simulinkResults.Pose];
 [states, t] = fcn_INTERNAL_rk4Stages(@fcn_VD_dt7dofDerivatives, [speed 0 0 speed/vehicle.Re*ones(1,4) 0 0 0]', ...
-	@(time) [(time <= period)*amplitude*sin(2*pi/period*time) 0 0 3 3], dt7Vehicle, 0.9*ones(4,1), 'both', deltaT, totalTime, 4:7);
+	@(time) [(time <= period)*amplitude*sin(2*pi/period*time) 0 3 3 0], dt7Vehicle, 0.9*ones(4,1), 'both', deltaT, totalTime, 4:7);
 dt7Comparison = fcn_INTERNAL_compare('dt7dof', 'dt7dof', t, states, simulinkResults.Time, simulinkStates, [8 9], setupText);
-inputs = [inputTimes steering zeros(size(inputTimes)) zeros(size(inputTimes)) 3*ones(size(inputTimes)) 3*ones(size(inputTimes))];
+inputs = [inputTimes steering zeros(size(inputTimes)) 3*ones(size(inputTimes)) 3*ones(size(inputTimes)) zeros(size(inputTimes))];
 [states, t] = fcn_VD_dt7dofRK4([speed 0 0 speed/vehicle.Re*ones(1,4) 0 0 0], deltaT, [0 totalTime], inputs, dt7Vehicle, ...
 	FrictionCoefficient=0.9*ones(4,1), LoadTransfer="both", Substeps=1, StopSpeed=0.1, FigNum=-1);
 heldComparison = fcn_INTERNAL_compare('dt7dof', 'dt7dof', t, states, simulinkResults.Time, simulinkStates, [8 9], setupText);

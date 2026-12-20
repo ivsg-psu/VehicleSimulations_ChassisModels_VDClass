@@ -14,6 +14,10 @@
 %   % * Real cases (VDClass W001): same as the single-track
 %   %   fcn_VD_st5dofForceEquation when left and right match, braking one
 %   %   side yaws the car toward it, bank and grade, wheel spin, bad inputs.
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofForceEquation
+%   % * Wheels in README C5's order FL RL RR FR (W018 stage 3)
 
 % TO-DO:
 %
@@ -54,11 +58,12 @@ road = struct('bank_angle', 0.02, 'grade', 0.01);
 axleForces = [200 3000; 100 2500];                 % front, rear axle [Fx Fy]
 axleTorques = [100; 20];
 axleSteering = [0.05; 0];
-wheelForces = axleForces([1 1 2 2],:)/2;           % each axle's force split between its two wheels
-wheelTorques = axleTorques([1 1 2 2])/2;
-acceleration = fcn_VD_dt7dofForceEquation(wheelForces, wheelTorques, axleSteering([1 1 2 2]), vehicle, road);
+axleOfWheel = [1 2 2 1];                           % wheels [FL RL RR FR] (README C5): front, rear, rear, front
+wheelForces = axleForces(axleOfWheel,:)/2;         % each axle's force split between its two wheels
+wheelTorques = axleTorques(axleOfWheel)/2;
+acceleration = fcn_VD_dt7dofForceEquation(wheelForces, wheelTorques, axleSteering(axleOfWheel), vehicle, road);
 
-% Check variable types and sizes: [ax; ay; yaw accel; FL FR RL RR wheel spin accel]
+% Check variable types and sizes: [ax; ay; yaw accel; FL RL RR FR wheel spin accel]
 assert(isnumeric(acceleration));
 assert(isequal(size(acceleration), [7 1]));
 
@@ -106,7 +111,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 vehicle = struct('m', 1500, 'Izz', 2500, 'a', 1.2, 'b', 1.4, 'd', 1.6, 'Re', 0.3, 'Iw', 1.2);
 road = struct('bank_angle', 0, 'grade', 0);
 brakeForce = 1000;
-acceleration = fcn_VD_dt7dofForceEquation([-brakeForce 0; 0 0; -brakeForce 0; 0 0], zeros(4,1), zeros(4,1), vehicle, road);
+acceleration = fcn_VD_dt7dofForceEquation([-brakeForce 0; -brakeForce 0; 0 0; 0 0], zeros(4,1), zeros(4,1), vehicle, road);   % FL and RL braked
 assert(abs(acceleration(1) - (-2*brakeForce/vehicle.m)) < 1E-12);
 assert(abs(acceleration(3) - (2*brakeForce*vehicle.d/2/vehicle.Izz)) < 1E-12);
 assert(acceleration(3) > 0);

@@ -17,7 +17,8 @@ function simulinkResults = fcn_VD_dt7dofSimulink(modelVariables, totalTime, opti
 %
 %      modelVariables: a structure whose field names are exactly the
 %      variable names the model uses, each holding that variable's value.
-%      Wheels are in the model's order, [front front rear rear]:
+%      Every per-wheel value (inputs and outputs) is in README C5's order
+%      [FL RL RR FR] (W018; before 2026-12-19, FL FR RL RR):
 %
 %          vehicle              structure: m, Izz, Iw, Re, a, b, L, d,
 %                               h_cg, Ca (4x1), Cx (4x1)
@@ -92,6 +93,19 @@ function simulinkResults = fcn_VD_dt7dofSimulink(modelVariables, totalTime, opti
 % - In fcn_VD_dt7dofSimulink
 %   % * road_properties may carry a grade profile along the road; the
 %   %   model mdl_VD_dt7dofModel looks it up at the CG (W115, Q225 B)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofSimulink
+%   % * Every per-wheel input and output in README C5's order FL RL RR FR
+%   %   (W018 stage 3, D224, D226). Until the model is rewired (stage 5,
+%   %   D225), a TEMPORARY reorder here puts the inputs in the model's
+%   %   FL FR RL RR and the outputs back.
+%
+% 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofSimulink
+%   % * The TEMPORARY reorder is gone: mdl_VD_dt7dofModel now lists its
+%   %   wheels FL RL RR FR itself, through the shared dt7dof Subsystem
+%   %   References (W018 stage 5, D231)
 
 % TO-DO:
 %
@@ -161,3 +175,17 @@ if flag_do_plots
 end
 
 end % Ends main function
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% (none)

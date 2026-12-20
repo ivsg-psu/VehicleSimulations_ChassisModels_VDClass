@@ -19,7 +19,7 @@ function steering_angle = fcn_VD_dt7dofLookAheadLatController(pose,...
 % OUTPUTS:
 %
 %   steering_angle: A 4x1 vector of steering angles [rad]
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %
 % This function was written on 2021/07/12 by Satya Prasad
 % Questions or comments? szm888@psu.edu
@@ -39,6 +39,10 @@ function steering_angle = fcn_VD_dt7dofLookAheadLatController(pose,...
 %   % * Input checks can be switched off with the environment
 %   %   flags MATLABFLAG_VD_FLAG_CHECK_INPUTS and ..._DO_DEBUG, as in
 %   %   the IVSG template (Q121)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofLookAheadLatController
+%   % * Steering in README C5's wheel order [FL; RL; RR; FR] (W018, D223)
 
 persistent delta_f
 
@@ -109,7 +113,7 @@ else
     delta_f = 0.5*(delta_f + Kp*lookAhead_lateral_offset);
 end
 
-steering_angle = [delta_f; delta_f; 0; 0];
+steering_angle = [delta_f; 0; 0; delta_f];   % [FL; RL; RR; FR] (README C5)
 
 % Saturation (Maximum steering angle is 30 degrees)
 steering_angle(pi/6<steering_angle) = pi/6;

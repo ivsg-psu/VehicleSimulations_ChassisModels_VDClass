@@ -27,7 +27,10 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %     drive), half to each wheel (an open differential), unless
 %     DriveFrontShare says otherwise.
 %
-% Wheel order everywhere: [front left, front right, rear left, rear right].
+% Wheel order everywhere: README C5's [front left, rear left, rear right,
+% front right] (FL RL RR FR, W018, D223). Before 2026-12-19 it was
+% FL FR RL RR: to move old per-wheel columns to the new order, take
+% columns [1 3 4 2] of them (for example oldTorques(:,[1 3 4 2])).
 %
 % FORMAT:
 %
@@ -41,7 +44,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %
 % INPUTS:
 %
-%      initialStates: 1 x 10 [U V r omegaFL omegaFR omegaRL omegaRR X Y
+%      initialStates: 1 x 10 [U V r omegaFL omegaRL omegaRR omegaFR X Y
 %      Phi], or 1 x 6 [U V r X Y Phi], in which case the wheels start
 %      rolling freely (omega = U / rolling radius). Units: m/s, m/s, rad/s,
 %      rad/s (x4), m, m, rad.
@@ -51,7 +54,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %      timeInterval: 1 x 2 [startTime endTime], in seconds.
 %
 %      inputsVsTime: M x 3 [time steering totalWheelTorque] or M x 6
-%      [time steering torqueFL torqueFR torqueRL torqueRR], in s, rad
+%      [time steering torqueFL torqueRL torqueRR torqueFR], in s, rad
 %      (front road-wheel angle), N-m (positive drives, negative brakes).
 %      Linearly interpolated at each output time and held for that step;
 %      zero outside the given times.
@@ -156,19 +159,19 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %
 % OUTPUTS:
 %
-%      stateTrajectory: N x 10 [U V r omegaFL omegaFR omegaRL omegaRR X Y
+%      stateTrajectory: N x 10 [U V r omegaFL omegaRL omegaRR omegaFR X Y
 %      Phi], one row per output time (fewer rows if it stopped).
 %
 %      t: N x 1 output times, in seconds.
 %
-%      inputsUsed: N x 5 [steering torqueFL torqueFR torqueRL torqueRR]
+%      inputsUsed: N x 5 [steering torqueFL torqueRL torqueRR torqueFR]
 %      used in each step.
 %
 %      results: structure with
 %          Acceleration: N x 2 [ax ay] body-frame accelerations, m/s^2
-%          TireForcesLongitudinal: N x 4 [FL FR RL RR] tire force along
+%          TireForcesLongitudinal: N x 4 [FL RL RR FR] tire force along
 %              each wheel (forward +), N, in the wheel's own frame
-%          TireForcesLateral: N x 4 [FL FR RL RR] tire force across each
+%          TireForcesLateral: N x 4 [FL RL RR FR] tire force across each
 %              wheel (to its left +), N, in the wheel's own frame
 %          FlagStopped: true if the vehicle stopped (U and V both below
 %              StopSpeed)
@@ -183,9 +186,9 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %              saw, m (+ = left of the path); only with SteeringController
 %          ControllerStates: N x n the controller's states; only with
 %              SteeringController
-%          FrictionAtWheels: N x 4 mu under [FL FR RL RR] used in each
+%          FrictionAtWheels: N x 4 mu under [FL RL RR FR] used in each
 %              step; only with RoadSurface
-%          CorneringStiffnessAtWheels: N x 4 Ca of [FL FR RL RR] used in
+%          CorneringStiffnessAtWheels: N x 4 Ca of [FL RL RR FR] used in
 %              each step, N/rad; only with StiffnessReferenceFriction
 %
 % DEPENDENCIES:
@@ -271,6 +274,14 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %   % * New option InputSampling="stage" (W129, D190): the open-loop
 %   %   inputs at each Runge-Kutta stage's time, as Simulink takes them.
 %   %   The default "held" is unchanged, bit for bit.
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofRK4
+%   % * Wheels in README C5's order FL RL RR FR everywhere: states,
+%   %   6-column inputs, per-wheel friction, inputsUsed and every
+%   %   per-wheel result (W018 stage 3, D223, D226). Old columns move
+%   %   with (:,[1 3 4 2]). The total-torque split is one internal
+%   %   function, fcn_INTERNAL_splitTorque.
 
 % TO-DO:
 %
@@ -328,7 +339,7 @@ end
 
 if flag_check_inputs
 	if ~isnumeric(initialStates) || ~isrow(initialStates) || ~any(numel(initialStates)==[6 10])
-		error('fcn_VD_dt7dofRK4:initialStates', 'initialStates must be 1 x 10 [U V r omegaFL omegaFR omegaRL omegaRR X Y Phi] or 1 x 6 [U V r X Y Phi].');
+		error('fcn_VD_dt7dofRK4:initialStates', 'initialStates must be 1 x 10 [U V r omegaFL omegaRL omegaRR omegaFR X Y Phi] or 1 x 6 [U V r X Y Phi].');
 	end
 	if ~isnumeric(deltaT) || ~isscalar(deltaT) || deltaT <= 0
 		error('fcn_VD_dt7dofRK4:deltaT', 'deltaT must be one positive number (s).');
@@ -337,7 +348,7 @@ if flag_check_inputs
 		error('fcn_VD_dt7dofRK4:timeInterval', 'timeInterval must be [startTime endTime], end after start.');
 	end
 	if ~isnumeric(inputsVsTime) || ~any(size(inputsVsTime,2)==[3 6]) || size(inputsVsTime,1) < 2
-		error('fcn_VD_dt7dofRK4:inputsVsTime', 'inputsVsTime must be M x 3 [t steer totalTorque] or M x 6 [t steer torqueFL torqueFR torqueRL torqueRR], M >= 2.');
+		error('fcn_VD_dt7dofRK4:inputsVsTime', 'inputsVsTime must be M x 3 [t steer totalTorque] or M x 6 [t steer torqueFL torqueRL torqueRR torqueFR], M >= 2.');
 	end
 	if ~isstruct(vehicleParameters)
 		error('fcn_VD_dt7dofRK4:vehicleParameters', 'vehicleParameters must be a structure.');
@@ -441,10 +452,10 @@ if flagTorqueController
 end
 
 % Friction from the road (optional): each wheel's contact point in the body
-% frame (ISO: x forward, y left), wheel order [FL FR RL RR]
+% frame (ISO: x forward, y left), wheel order [FL RL RR FR] (README C5)
 flagRoadSurface = ~isempty(options.RoadSurface);
 if flagRoadSurface
-	wheelOffsetsBody = [vehicle.a  vehicle.d/2; vehicle.a -vehicle.d/2; -vehicle.b  vehicle.d/2; -vehicle.b -vehicle.d/2];
+	wheelOffsetsBody = [vehicle.a  vehicle.d/2; -vehicle.b  vehicle.d/2; -vehicle.b -vehicle.d/2; vehicle.a -vehicle.d/2];
 	frictionHistory = nan(Ntimes, 4);
 end
 
@@ -459,7 +470,7 @@ end
 stateTrajectory = nan(Ntimes, 10);
 inputsUsed = nan(Ntimes, 5);
 accelerationHistory = nan(Ntimes, 2);
-tireForceHistory = nan(Ntimes, 8);   % [Fx of FL FR RL RR, Fy of FL FR RL RR], wheel frame
+tireForceHistory = nan(Ntimes, 8);   % [Fx of FL RL RR FR, Fy of FL RL RR FR], wheel frame
 delayedAcceleration = [0; 0];
 maxSubstepsUsed = 0;
 flagStopped = false;
@@ -491,7 +502,7 @@ for ith_time = 1:Ntimes
 		else
 			frontShare = options.DriveFrontShare;
 		end
-		thisInput = [steeringAtTimes(ith_time), 0.5*frontShare*totalTorque*[1 1], 0.5*(1-frontShare)*totalTorque*[1 1]];
+		thisInput = [steeringAtTimes(ith_time), fcn_INTERNAL_splitTorque(totalTorque, frontShare)];
 	else
 		thisInput = [steeringAtTimes(ith_time), wheelTorqueAtTimes(ith_time,:)];
 	end
@@ -643,12 +654,12 @@ if flag_do_plots
 	xlabel(axesPath,'Global X position (m)'); ylabel(axesPath,'Global Y position (m)');
 	title(axesPath,'Path of the CG');
 	axesSpeed = nexttile(tiles, 3);
-	wheelSpeeds = [namedStates.omegaFL namedStates.omegaFR namedStates.omegaRL namedStates.omegaRR].*rollingRadius';
+	wheelSpeeds = [namedStates.omegaFL namedStates.omegaRL namedStates.omegaRR namedStates.omegaFR].*rollingRadius';
 	plot(axesSpeed, t, namedStates.U, 'k-', 'LineWidth', 2);
 	hold(axesSpeed,'on');
 	plot(axesSpeed, t, wheelSpeeds, 'LineWidth', 1);
 	grid(axesSpeed,'on'); xlabel(axesSpeed,'Time (s)'); ylabel(axesSpeed,'Speed (m/s)');
-	legend(axesSpeed, {'Vehicle U','FL R\omega','FR R\omega','RL R\omega','RR R\omega'}, 'Location','best');
+	legend(axesSpeed, {'Vehicle U','FL R\omega','RL R\omega','RR R\omega','FR R\omega'}, 'Location','best');
 	title(axesSpeed,'Vehicle and wheel speeds');
 	axesAccel = nexttile(tiles, 4);
 	plot(axesAccel, t, accelerationHistory/g, 'LineWidth', 1.5);
@@ -693,7 +704,7 @@ end % Ends fcn_INTERNAL_gradeAt
 
 %% fcn_INTERNAL_stageInput
 function stageInput = fcn_INTERNAL_stageInput(time, heldInput, inputsVsTime, frontShare, flagClosedLoop, flagTorqueController)
-% The inputs [steering torqueFL torqueFR torqueRL torqueRR] at one
+% The inputs [steering torqueFL torqueRL torqueRR torqueFR] at one
 % Runge-Kutta stage's time (InputSampling="stage", W129): the open-loop
 % columns of inputsVsTime interpolated at that time, as at the output
 % times (linear, zero outside); what a controller set (closed-loop
@@ -706,9 +717,19 @@ end
 if size(inputsVsTime,2)==3
 	if ~flagTorqueController
 		totalTorque = interp1(inputsVsTime(:,1), inputsVsTime(:,3), time, 'linear', 0);
-		stageInput(2:5) = [0.5*frontShare*totalTorque*[1 1], 0.5*(1-frontShare)*totalTorque*[1 1]];
+		stageInput(2:5) = fcn_INTERNAL_splitTorque(totalTorque, frontShare);
 	end
 else
 	stageInput(2:5) = interp1(inputsVsTime(:,1), inputsVsTime(:,3:6), time, 'linear', 0);
 end
 end % Ends fcn_INTERNAL_stageInput
+
+%% fcn_INTERNAL_splitTorque
+function wheelTorques = fcn_INTERNAL_splitTorque(totalTorque, frontShare)
+% One total torque split to the four wheels [FL RL RR FR] (README C5):
+% frontShare of it to the front axle, the rest to the rear, half of each
+% axle's share to each of its wheels
+frontWheel = 0.5*frontShare*totalTorque;
+rearWheel = 0.5*(1-frontShare)*totalTorque;
+wheelTorques = [frontWheel, rearWheel, rearWheel, frontWheel];
+end % Ends fcn_INTERNAL_splitTorque

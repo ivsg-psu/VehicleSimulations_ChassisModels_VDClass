@@ -53,18 +53,17 @@ function [stateNames, stateUnits, stateDescriptions] = fcn_VD_getStateNames(mode
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_getStateNames
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_getStateNames
+%   % * dt7dof's wheel speeds in README C5's order omegaFL omegaRL
+%   %   omegaRR omegaFR (W018, D223)
 
 % TO-DO:
 %
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu
-% - dt7dof orders its wheels [FL FR RL RR] in code, while README C5
-%   numbers them 1 = left front, 2 = left rear, 3 = right rear, 4 = right
-%   front. Decided (VDCore D107-D109, 2026-12-02): C5 letters each
-%   wheel (1 FL, 2 RL, 3 RR, 4 FR) and C6 names the speeds omegaFL,
-%   omegaRL, omegaRR, omegaFR, so the dt7dof row below names each code
-%   position by its letters and is right as the code is. Reordering
-%   dt7dof's variables to FL RL RR FR is a cleanup (VDCore W066); then
-%   this row's order changes with it.
+% - (done 2026-12-19, W018) dt7dof's wheels reordered to README C5's
+%   FL RL RR FR; the dt7dof row below follows.
 % - The README state order [X Y Phi U V r ...] (VDCore W057) is not used
 %   by any model yet; when a model moves to it, change its row here and
 %   its code together.
@@ -98,8 +97,8 @@ flag_do_plots = ~isempty(options.FigNum) && ~flag_max_speed;
 % Each entry: {name, units, description}. Where each order was read:
 %   st2dof:   fcn_VD_st2dofDerivatives, fcn_VD_st2dofStatesToStruct (U is an input)
 %   st5dof:   fcn_VD_st5dofModel lines 258-262 (wheels [Front; Rear])
-%   dt7dof:   fcn_VD_dt7dofModel lines 102-106, fcn_VD_dt7dofStateEquation
-%             (wheels [FL; FR; RL; RR])
+%   dt7dof:   fcn_VD_dt7dofDerivatives, fcn_VD_dt7dofRK4
+%             (wheels [FL; RL; RR; FR], README C5, since W018)
 %   kinematicPointMass, kinematicBicycle, body2Global: their derivative
 %             functions, [X; Y; Phi]
 %   firstOrderEngine: fcn_VD_FirstOrderEngineModelDerivatives, [omegaMotor]
@@ -120,16 +119,14 @@ models.st5dof = [ ...
 	{'omegaFront', 'rad/s', 'front wheel angular velocity'
 	 'omegaRear',  'rad/s', 'rear wheel angular velocity'}
 	pose];
-% dt7dof keeps its wheels in the code's order [FL FR RL RR]; each is
-% named by its README C5 letters (C6 names), so the names are right
-% whatever the order. Reordering the code to C5 (FL RL RR FR) is a
-% cleanup (VDCore W066, D108).
+% dt7dof keeps its wheels in README C5's order FL RL RR FR (W018,
+% D223; before 2026-12-19 the code's order was FL FR RL RR)
 models.dt7dof = [ ...
 	bodyVelocities
 	{'omegaFL', 'rad/s', 'front left wheel (1) angular velocity'
-	 'omegaFR', 'rad/s', 'front right wheel (4) angular velocity'
 	 'omegaRL', 'rad/s', 'rear left wheel (2) angular velocity'
-	 'omegaRR', 'rad/s', 'rear right wheel (3) angular velocity'}
+	 'omegaRR', 'rad/s', 'rear right wheel (3) angular velocity'
+	 'omegaFR', 'rad/s', 'front right wheel (4) angular velocity'}
 	pose];
 models.kinematicPointMass = pose;
 models.kinematicBicycle = pose;

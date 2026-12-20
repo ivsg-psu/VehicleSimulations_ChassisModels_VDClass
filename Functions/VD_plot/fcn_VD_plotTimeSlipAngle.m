@@ -12,8 +12,8 @@ function hPlots = fcn_VD_plotTimeSlipAngle(time, slipAngles, varargin)
 %     time: an Nx1 vector representing time [sec]
 %
 %     slipAngles: an NxM vector representing the slip angle(s) of M tires
-%     [rad], in the following order: FL, FR, RL, RR if 4 columns, or F and
-%     R if 2 columns
+%     [rad], in the following order: FL, RL, RR, FR if 4 columns (README
+%     C5; before 2026-12-19, FL FR RL RR), or F and R if 2 columns
 %
 %     (OPTIONAL INPUTS)
 %
@@ -68,6 +68,11 @@ function hPlots = fcn_VD_plotTimeSlipAngle(time, slipAngles, varargin)
 % - In fcn_VD_plotTimeSlipAngle
 %   % * The same values in degrees on a second axis on the right, by
 %   %   fcn_VD_plotAddDegreeAxis (card #44, W126, D187)
+
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Four columns are read in README C5's order FL, RL, RR, FR (W018,
+%   D223; was FL, FR, RL, RR). Each wheel keeps its line: left thick,
+%   right thin, front solid, rear dashed.
 
 % TO-DO:
 %
@@ -228,9 +233,11 @@ if flag_do_plots
     hold on
 
     if 4==Ntires
-        colorStrings = {'b','r','m--','g--'};
-        lineWidths = [2.4; 1.2; 2.4; 1.2];
-        labelStrings = {'FL','FR','RL','RR'};
+        % README C5's order FL RL RR FR; left thick, right thin,
+        % front solid, rear dashed
+        colorStrings = {'b','m--','g--','r'};
+        lineWidths = [2.4; 2.4; 1.2; 1.2];
+        labelStrings = {'FL','RL','RR','FR'};
     elseif 2== Ntires
         colorStrings = {'b','r'};
         lineWidths = [2.4; 2.4];

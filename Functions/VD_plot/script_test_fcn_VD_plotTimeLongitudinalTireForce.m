@@ -18,6 +18,11 @@
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_plotTimeLongitudinalTireForce
 %   % * B002 fixed: BUG case 90001 became FAST case 80001 (no figure)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotTimeLongitudinalTireForce
+%   % * DEMO 10001: data in README C5's order FL RL RR FR, and each
+%   %   label checked against its own column's data (W018, D223)
 
 % TO-DO:
 %
@@ -54,7 +59,7 @@ titleString = sprintf('DEMO case: four tires');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 time = (0.01:0.01:5)';
-longTireForces = [-1500*sin(time), -1400*sin(time), 800*cos(time), 900*cos(time)];   % FL FR RL RR, N
+longTireForces = [-1500*sin(time), 800*cos(time), 900*cos(time), -1400*sin(time)];   % README C5's order FL RL RR FR, N
 fcn_VD_plotTimeLongitudinalTireForce(time, longTireForces, figNum);
 sgtitle(titleString, 'Interpreter','none');
 
@@ -64,6 +69,13 @@ assert(~isempty(figHandle));
 lineHandles = findobj(figHandle, 'Type', 'line');
 assert(numel(lineHandles)==4);
 assert(isempty(setxor({lineHandles.DisplayName}, {'FL','FR','RL','RR'})));
+% Each label sits on its own column's data (W018): column k is wheel k of
+% FL RL RR FR
+wheelNames = {'FL','RL','RR','FR'};
+for ith_wheel = 1:4
+	thisLine = findobj(lineHandles, 'DisplayName', wheelNames{ith_wheel});
+	assert(isequal(thisLine.YData(:), longTireForces(:,ith_wheel)), 'the %s line does not show column %d', wheelNames{ith_wheel}, ith_wheel);
+end
 
 
 %% Test cases start here. These are very simple, usually trivial

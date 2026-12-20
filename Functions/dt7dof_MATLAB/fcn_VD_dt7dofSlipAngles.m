@@ -1,7 +1,7 @@
 function slip_angle = fcn_VD_dt7dofSlipAngles(U,V,r,steering_angle,vehicle)
 %% fcn_VD_dt7dofSlipAngles
 %   This function computes Slip Angles/Lateral Slip for front left,
-%   front right, rear left and rear right wheels.
+%   rear left, rear right and front right wheels (README C5's order).
 %   It uses double-track vehicle model.
 %
 %   Coordinate System: ISO
@@ -16,13 +16,13 @@ function slip_angle = fcn_VD_dt7dofSlipAngles(U,V,r,steering_angle,vehicle)
 %   V: Lateral velocity [m/s]
 %   r: Yaw rate [rad/s]
 %   steering_angle: A 4x1 vector of steering angles [rad]
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %   vehicle: MATLAB structure containing vehicle properties
 %
 % OUTPUTS:
 %
 %   slip_angle: A 4x1 vector of slip-angles [rad]
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %
 % This function was written on 2021/05/16 by Satya Prasad
 % Questions or comments? szm888@psu.edu
@@ -41,6 +41,11 @@ function slip_angle = fcn_VD_dt7dofSlipAngles(U,V,r,steering_angle,vehicle)
 %   % * Input checks can be switched off with the environment
 %   %   flags MATLABFLAG_VD_FLAG_CHECK_INPUTS and ..._DO_DEBUG, as in
 %   %   the IVSG template (Q121)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofSlipAngles
+%   % * Wheels in README C5's order FL RL RR FR (W018, D223), through
+%   %   fcn_VD_dt7dofWheelVelocities; only the header changed here
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking

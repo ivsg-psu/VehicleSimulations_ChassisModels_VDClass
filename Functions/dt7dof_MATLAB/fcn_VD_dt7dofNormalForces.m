@@ -24,7 +24,7 @@ function normal_force = fcn_VD_dt7dofNormalForces(acceleration,vehicle,...
 % OUTPUTS:
 %
 %   normal_force: A 4x1 vector of normal forces.
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %
 % This function was written on 2021/05/20 by Satya Prasad
 % Questions or comments? szm888@psu.edu
@@ -43,6 +43,11 @@ function normal_force = fcn_VD_dt7dofNormalForces(acceleration,vehicle,...
 %   % * Input checks can be switched off with the environment
 %   %   flags MATLABFLAG_VD_FLAG_CHECK_INPUTS and ..._DO_DEBUG, as in
 %   %   the IVSG template (Q121)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofNormalForces
+%   % * Wheels in README C5's order FL RL RR FR (W018, D223): the static,
+%   %   bank and load-transfer columns follow
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -100,15 +105,15 @@ Fz_front = 0.5*vehicle.m*g*cos(road_properties.bank_angle)*cos(road_properties.g
 Fz_rear  = 0.5*vehicle.m*g*cos(road_properties.bank_angle)*cos(road_properties.grade)*...
     (vehicle.a+vehicle.h_cg*tan(road_properties.grade))/vehicle.L;
 Fz_lateral_static = vehicle.m*g*sin(road_properties.bank_angle)*(vehicle.h_cg/vehicle.d)*...
-    ([vehicle.b; -vehicle.b; vehicle.a; -vehicle.a]/vehicle.L);
-normal_force = [Fz_front; Fz_front; Fz_rear; Fz_rear]+Fz_lateral_static; % load transfer due to grade and bank
+    ([vehicle.b; vehicle.a; -vehicle.a; -vehicle.b]/vehicle.L);   % rows [FL; RL; RR; FR] (README C5)
+normal_force = [Fz_front; Fz_rear; Fz_rear; Fz_front]+Fz_lateral_static; % load transfer due to grade and bank
 
 if strcmpi(type_of_transfer,'both') % Both Longitudinal and Lateral Transfer
-    Fz_longitudinal = vehicle.m*acceleration(1)*(vehicle.h_cg/vehicle.L)*[-0.5; -0.5; 0.5; 0.5];
-    Fz_lateral      = vehicle.m*acceleration(2)*(vehicle.h_cg/vehicle.d)*([-vehicle.b; vehicle.b; -vehicle.a; vehicle.a]/vehicle.L);
+    Fz_longitudinal = vehicle.m*acceleration(1)*(vehicle.h_cg/vehicle.L)*[-0.5; 0.5; 0.5; -0.5];
+    Fz_lateral      = vehicle.m*acceleration(2)*(vehicle.h_cg/vehicle.d)*([-vehicle.b; -vehicle.a; vehicle.a; vehicle.b]/vehicle.L);
     normal_force    = normal_force + Fz_longitudinal + Fz_lateral;
 elseif strcmpi(type_of_transfer,'longitudinal') % Only Longitudinal Transfer
-    Fz_longitudinal = vehicle.m*acceleration(1)*(vehicle.h_cg/vehicle.L)*[-0.5; -0.5; 0.5; 0.5];
+    Fz_longitudinal = vehicle.m*acceleration(1)*(vehicle.h_cg/vehicle.L)*[-0.5; 0.5; 0.5; -0.5];
     normal_force    = normal_force + Fz_longitudinal;
 end
 

@@ -44,8 +44,8 @@ function [vehicle, tireGeometry] = fcn_VD_brushModelParameters(vehicleParameters
 %      README "Vehicle and road parameters")
 %
 %      Model: "st5dof" (default; values per axle, 2 x 1) or "dt7dof"
-%      (values per wheel, 4 x 1: front left, front right, rear left, rear
-%      right).
+%      (values per wheel, 4 x 1 in README C5's order: front left, rear
+%      left, rear right, front right; before 2026-12-19 it was FL FR RL RR).
 %
 %      WheelMass: one wheel plus tire, kg. Default 16.56 (36.5 lb, D048).
 %
@@ -101,6 +101,11 @@ function [vehicle, tireGeometry] = fcn_VD_brushModelParameters(vehicleParameters
 % - In fcn_VD_brushModelParameters
 %   % * contact_patch_length documented as the patch's full length.
 %   %   (B008: the brush moment code now halves it itself, D119.)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_brushModelParameters
+%   % * dt7dof's per-wheel values in README C5's order FL RL RR FR
+%   %   (W018, D223, D226)
 
 % TO-DO:
 %
@@ -208,8 +213,9 @@ if modelName == "st5dof"
 	vehicle.Cx = 2*longitudinalStiffness;
 	vehicle.contact_patch_length = patchLength;
 else
-	% Double track: [front left; front right; rear left; rear right]
-	perWheel = [1; 1; 2; 2];
+	% Double track, README C5's order: [front left; rear left; rear right;
+	% front right] (1 = the front axle's value, 2 = the rear's; W018)
+	perWheel = [1; 2; 2; 1];
 	vehicle.Iw = wheelInertia(perWheel);
 	vehicle.Re = rollingRadius(perWheel);
 	vehicle.Ca = corneringStiffness(perWheel);

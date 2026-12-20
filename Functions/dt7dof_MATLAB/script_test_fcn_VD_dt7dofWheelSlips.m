@@ -18,6 +18,10 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofWheelSlips
 %   % * Renamed from script_test_fcn_VD_dtWheelSlip (W043, D066)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofWheelSlips
+%   % * Wheels in README C5's order FL RL RR FR (W018 stage 3)
 
 % TO-DO:
 %
@@ -57,7 +61,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 vehicle = struct('a', 1.2, 'b', 1.4, 'd', 1.6, 'Re', 0.3);
 U = 20;
 freeRolling = U/vehicle.Re;                       % rad/s
-wheelSpeeds = freeRolling*[0.9; 0.9; 1.05; 1.05]; % front slower, rear faster
+wheelSpeeds = freeRolling*[0.9; 1.05; 1.05; 0.9]; % [FL RL RR FR]: front slower, rear faster
 wheelSlip = fcn_VD_dt7dofWheelSlips(U, 0, 0, wheelSpeeds, zeros(4,1), vehicle);
 
 % Check variable types and sizes
@@ -65,7 +69,7 @@ assert(isnumeric(wheelSlip));
 assert(isequal(size(wheelSlip), [4 1]));
 
 % Check variable values: slip = (Re*omega - v)/v
-assert(max(abs(wheelSlip - [-0.1; -0.1; 0.05; 0.05])) < 1E-12);
+assert(max(abs(wheelSlip - [-0.1; 0.05; 0.05; -0.1])) < 1E-12);
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -105,8 +109,8 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 vehicle = struct('a', 1.2, 'b', 1.4, 'd', 1.6, 'Re', 0.3);
 U = 20;
-wheelSlip = fcn_VD_dt7dofWheelSlips(U, 0, 0, [0; 0; 5*U/vehicle.Re; 5*U/vehicle.Re], zeros(4,1), vehicle);
-assert(isequal(wheelSlip, [-1; -1; 1; 1]));
+wheelSlip = fcn_VD_dt7dofWheelSlips(U, 0, 0, [0; 5*U/vehicle.Re; 5*U/vehicle.Re; 0], zeros(4,1), vehicle);   % front locked, rear spinning
+assert(isequal(wheelSlip, [-1; 1; 1; -1]));
 
 %% TEST case: steered wheels use the speed along the wheel
 figNum = 20003;
@@ -117,7 +121,7 @@ vehicle = struct('a', 1.2, 'b', 1.4, 'd', 1.6, 'Re', 0.3);
 U = 20; steering = 0.2;
 % Driving straight with the front wheels steered: speed along them is U*cos(steering)
 alongWheel = U*cos(steering);
-wheelSlip = fcn_VD_dt7dofWheelSlips(U, 0, 0, [alongWheel; alongWheel; U; U]/vehicle.Re, [steering; steering; 0; 0], vehicle);
+wheelSlip = fcn_VD_dt7dofWheelSlips(U, 0, 0, [alongWheel; U; U; alongWheel]/vehicle.Re, [steering; 0; 0; steering], vehicle);   % [FL RL RR FR]
 assert(max(abs(wheelSlip)) < 1E-12);
 
 %% TEST case: a wheel moving backward along itself has zero slip
@@ -130,7 +134,7 @@ vehicle = struct('a', 1.2, 'b', 1.4, 'd', 1.6, 'Re', 0.3);
 % backward at 0.8 m/s (slip set to 0); the right wheels move forward at
 % 0.8 m/s with the wheels not turning (slip -1)
 wheelSlip = fcn_VD_dt7dofWheelSlips(0, 0, 1, zeros(4,1), zeros(4,1), vehicle);
-assert(isequal(wheelSlip, [0; -1; 0; -1]));
+assert(isequal(wheelSlip, [0; 0; -1; -1]));   % [FL RL RR FR]: left 0, right -1
 % A stopped car with a spinning wheel: limited to +1 (the zero speed is
 % replaced by eps to avoid dividing by zero)
 wheelSlip = fcn_VD_dt7dofWheelSlips(0, 0, 0, [10; 0; 0; 0], zeros(4,1), vehicle);

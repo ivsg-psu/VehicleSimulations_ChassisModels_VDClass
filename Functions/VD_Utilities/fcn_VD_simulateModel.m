@@ -192,6 +192,12 @@ function modelRun = fcn_VD_simulateModel(modelName, inputsVsTime, vehicleParamet
 %   %   ice). Calls without it are unchanged.
 %   % * New option Grade (W115): passed to st5dof's and dt7dof's solvers, a
 %   %   number or a grade along the road. Calls without it are unchanged.
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_simulateModel
+%   % * dt7dof's solver now gives its wheels in README C5's order itself
+%   %   (W018), so its outputs are no longer reordered here; the results
+%   %   are the same.
 
 % TO-DO:
 %
@@ -471,14 +477,12 @@ switch modelName
 		slipAngles = zeros(numberOfRows,4);
 		for ith_row = 1:numberOfRows
 			wheelSlip = fcn_VD_dt7dofSlipAngles(U(ith_row), V(ith_row), r(ith_row), ...
-				[steeringUsed(ith_row); steeringUsed(ith_row); 0; 0], results.Vehicle);
+				[steeringUsed(ith_row); 0; 0; steeringUsed(ith_row)], results.Vehicle);
 			slipAngles(ith_row,:) = wheelSlip';
 		end
-		% dt7dof lists its wheels FL FR RL RR; README C5 is FL RL RR FR
-		modelToC5 = [1 3 4 2];
-		slipAngles = slipAngles(:,modelToC5);
-		wheelTorques = inputsUsed(:, 1 + modelToC5);
-		tireForces = cat(3, results.TireForcesLongitudinal(:,modelToC5), results.TireForcesLateral(:,modelToC5));
+		% dt7dof lists its wheels in README C5's order, FL RL RR FR (W018)
+		wheelTorques = inputsUsed(:, 2:5);
+		tireForces = cat(3, results.TireForcesLongitudinal, results.TireForcesLateral);
 		uses = {'starting speed', 'steering', 'total wheel torque (front-wheel drive; braking split by load)', 'friction'};
 		derives = fcn_INTERNAL_derivedNames(results.Vehicle);
 		flagConstantSpeed = false;

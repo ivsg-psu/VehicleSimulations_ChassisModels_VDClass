@@ -17,6 +17,10 @@
 % 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofDerivatives
 %   % * TEST 20007: 8-value inputs, a steering angle per wheel (W018)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofDerivatives
+%   % * Per-wheel values in README C5's order FL RL RR FR (W018 stage 3)
 
 % TO-DO:
 %
@@ -55,7 +59,8 @@ vehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof");
 U = 55*0.44704;
 states = [U; 0; 0; U./vehicle.Re; 0; 0; 0];       % rolling freely, straight
 road = struct('grade', 0, 'bank_angle', 0);
-[dStatesDt, acceleration] = fcn_VD_dt7dofDerivatives(states, [1*pi/180, -150, -150, -75, -75], vehicle, [0; 0], 0.75, road, 'both');
+% Inputs: steering (rad), then the torque of each wheel [FL RL RR FR], N-m
+[dStatesDt, acceleration] = fcn_VD_dt7dofDerivatives(states, [1*pi/180, -150, -75, -75, -150], vehicle, [0; 0], 0.75, road, 'both');
 
 % Check variable types
 assert(isnumeric(dStatesDt));
@@ -143,13 +148,14 @@ U = 25; V = 0.4; omegaFront = 1.02*U/singleTrack.Re(1); omegaRear = 0.97*U/singl
 delta = 0.02; torqueFront = -400; torqueRear = -200;
 stDerivative = fcn_VD_st5dofDerivatives([U; V; 0; omegaFront; omegaRear; 0; 0; 0.3], [delta torqueFront torqueRear], ...
 	singleTrack, [-2; 0], 0.75, road, 'longitudinal');
-dtDerivative = fcn_VD_dt7dofDerivatives([U; V; 0; omegaFront; omegaFront; omegaRear; omegaRear; 0; 0; 0.3], ...
-	[delta torqueFront/2 torqueFront/2 torqueRear/2 torqueRear/2], doubleTrack, [-2; 0], 0.75, road, 'longitudinal');
+% Wheels [FL RL RR FR]: front wheels are slots 1 and 4, rear 2 and 3
+dtDerivative = fcn_VD_dt7dofDerivatives([U; V; 0; omegaFront; omegaRear; omegaRear; omegaFront; 0; 0; 0.3], ...
+	[delta torqueFront/2 torqueRear/2 torqueRear/2 torqueFront/2], doubleTrack, [-2; 0], 0.75, road, 'longitudinal');
 stCompare = stDerivative([1 2 3 4 5 6 7 8]);
-dtCompare = dtDerivative([1 2 3 4 6 8 9 10]);
+dtCompare = dtDerivative([1 2 3 4 5 8 9 10]);   % omegaFL (front), omegaRL (rear)
 fprintf(1,'   largest difference from st5dof: %.2g\n', max(abs(stCompare - dtCompare)));
 assert(max(abs(stCompare - dtCompare)./max(1,abs(stCompare))) < 1E-12);
-assert(abs(dtDerivative(4) - dtDerivative(5)) < 1E-9 && abs(dtDerivative(6) - dtDerivative(7)) < 1E-9);
+assert(abs(dtDerivative(4) - dtDerivative(7)) < 1E-9 && abs(dtDerivative(5) - dtDerivative(6)) < 1E-9);
 
 %% TEST case: locked wheels slide at mu g (no NaN)
 figNum = 20003;
@@ -161,7 +167,7 @@ vehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof");
 vehicle.AeroDragFactor = 0; vehicle.RollingResistanceCoefficient = 0;
 states = [20; 0; 0; 0; 0; 0; 0; 0; 0; 0];
 road = struct('grade', 0, 'bank_angle', 0);
-[dStatesDt, acceleration] = fcn_VD_dt7dofDerivatives(states, [0 -1000 -1000 -500 -500], vehicle, [0; 0], 0.75, road, 'none');
+[dStatesDt, acceleration] = fcn_VD_dt7dofDerivatives(states, [0 -1000 -500 -500 -1000], vehicle, [0; 0], 0.75, road, 'none');   % [FL RL RR FR]
 assert(all(isfinite(dStatesDt)));
 fprintf(1,'   locked-wheel deceleration %.4f g\n', -acceleration(1)/9.81);
 assert(abs(-acceleration(1)/9.81 - 0.75) < 0.01);
@@ -180,8 +186,9 @@ states = [U; 0; 0.3; U./vehicle.Re; 0; 0; 0];
 road = struct('grade', 0, 'bank_angle', 0);
 [dStatesDt, acceleration] = fcn_VD_dt7dofDerivatives(states, [0.05 0 0 0 0], vehicle, [0; 3*9.81], 0.75, road, 'both');
 assert(all(isfinite(dStatesDt)));
-% The left wheels carry nothing, so no tire force spins them up or down
-assert(all(abs(acceleration([4 6])) < 1E-9));
+% The left wheels (FL and RL, slots 1 and 2) carry nothing, so no tire
+% force spins them up or down
+assert(all(abs(acceleration([4 5])) < 1E-9));
 
 %% TEST case: bad inputs stop with an error
 figNum = 20005;
@@ -216,7 +223,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 % Sliding sideways with no steering: each wheel's frame is the body's, so
 % ay = (sum of the lateral tire forces)/m exactly (no bank, no grade); the
-% rows are this model's own order, [FL; FR; RL; RR]
+% rows are README C5's order, [FL; RL; RR; FR]
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
 vehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof");
 road = struct('grade', 0, 'bank_angle', 0);
@@ -240,12 +247,12 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 % 5-value input bit for bit
 states = [20; 0.3; 0.05; (20./vehicle.Re(:)).*ones(4,1); 0; 0; 0];
 derivativeFive = fcn_VD_dt7dofDerivatives(states, [0.02 10 20 30 40], vehicle, [0; 0], 0.75, road, 'none');
-derivativeEight = fcn_VD_dt7dofDerivatives(states, [0.02 0.02 0 0 10 20 30 40], vehicle, [0; 0], 0.75, road, 'none');
+derivativeEight = fcn_VD_dt7dofDerivatives(states, [0.02 0 0 0.02 10 20 30 40], vehicle, [0; 0], 0.75, road, 'none');   % front wheels FL, FR: slots 1 and 4
 assert(isequal(derivativeFive, derivativeEight));
 % Steering the rear wheels left turns the car right (negative yaw
 % acceleration), as fcn_VD_dt7dofCheckWheelOrder uses
 rolling = [20; 0; 0; (20./vehicle.Re(:)).*ones(4,1); 0; 0; 0];
-[~, acceleration] = fcn_VD_dt7dofDerivatives(rolling, [0 0 0.01 0.01 0 0 0 0], vehicle, [0; 0], 0.75, road, 'none');
+[~, acceleration] = fcn_VD_dt7dofDerivatives(rolling, [0 0.01 0.01 0 0 0 0 0], vehicle, [0; 0], 0.75, road, 'none');   % rear wheels RL, RR: slots 2 and 3
 assert(acceleration(2) > 0 && acceleration(3) < 0);
 
 

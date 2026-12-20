@@ -12,6 +12,10 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_getStateNames
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_getStateNames
+%   % * dt7dof's wheel speeds in README C5's order (W018)
 
 % TO-DO:
 %
@@ -51,7 +55,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 expected = struct( ...
 	'st2dof',             ["V" "r" "X" "Y" "Phi"], ...
 	'st5dof',             ["U" "V" "r" "omegaFront" "omegaRear" "X" "Y" "Phi"], ...
-	'dt7dof',             ["U" "V" "r" "omegaFL" "omegaFR" "omegaRL" "omegaRR" "X" "Y" "Phi"], ... % code order FL FR RL RR, named by C5 letters (W066 may reorder)
+	'dt7dof',             ["U" "V" "r" "omegaFL" "omegaRL" "omegaRR" "omegaFR" "X" "Y" "Phi"], ... % README C5's order FL RL RR FR (W018)
 	'kinematicPointMass', ["X" "Y" "Phi"], ...
 	'kinematicBicycle',   ["X" "Y" "Phi"], ...
 	'body2Global',        ["X" "Y" "Phi"], ...

@@ -23,7 +23,7 @@ function aligning_moment = fcn_VD_dt7dofAligningMomentsBrush(slip_angle,...
 % OUTPUTS:
 %
 %   aligning_moment: A 4x1 vector of aligning moment.
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %
 % This function was written on 2021/05/18 by Satya Prasad
 % Questions or comments? szm888@psu.edu
@@ -63,6 +63,11 @@ function aligning_moment = fcn_VD_dt7dofAligningMomentsBrush(slip_angle,...
 %   % * Fixed B008 (D119): vehicle.contact_patch_length is the patch's
 %   %   FULL length; the brush formula's a is half of it. The moment
 %   %   halves for every vehicle (it was twice brush theory's).
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofAligningMomentsBrush
+%   % * Wheels in README C5's order FL RL RR FR (W018, D223); the code
+%   %   works wheel by wheel, so only the header changed
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking

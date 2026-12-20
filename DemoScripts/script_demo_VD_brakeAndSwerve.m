@@ -87,6 +87,12 @@
 %   % axis by fcn_VD_plotAddDegreeAxis (card #44, D187, Q220 C); no "Press
 %   % the x button" closing line (Q222 A)
 
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - dt7dof's wheels in README C5's order FL RL RR FR (W018, D223): the
+%   split-mu friction is [dry; dry; ice; ice] (left wheels dry, as
+%   before), the front / rear parameter rows read wheels [1 2], and the
+%   wheel names and the 6-column input comment follow the new order
+
 % TO-DO:
 %
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu
@@ -203,8 +209,9 @@ end
 % than the right, so the car turns left by itself and spins. The run ends
 % when the car's forward speed is gone while it still slides sideways
 % (EndReason "spun out"): past that, the tire equations, which divide by
-% the forward speed, no longer hold. Friction per wheel [FL; FR; RL; RR].
-splitMu = [muDry; muIce; muDry; muIce];
+% the forward speed, no longer hold. Friction per wheel in README C5's
+% order [FL; RL; RR; FR]: left wheels first, then right.
+splitMu = [muDry; muDry; muIce; muIce];
 splitInputs = [0 0 -splitBrakeTorque; 10 0 -splitBrakeTorque];
 [splitStates, splitTimes, ~, splitResults] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 10], splitInputs, vehicleParameters, ...
 	FrictionCoefficient=splitMu, FigNum=-1);
@@ -241,7 +248,7 @@ for ith_road = 1:numel(roadCases)
 		for ith_row = 1:size(laneStates,1)
 			cgOffsets(ith_row) = fcn_VD_pathLateralOffset([laneRun.X(ith_row) laneRun.Y(ith_row)], lanePath, FigNum=-1);
 		end
-		wheelSpeeds = [laneRun.omegaFL laneRun.omegaFR laneRun.omegaRL laneRun.omegaRR];
+		wheelSpeeds = [laneRun.omegaFL laneRun.omegaRL laneRun.omegaRR laneRun.omegaFR];
 		laneEnds(ith_road, ith_brake) = laneRun.Y(end);
 		laneLocked(ith_road, ith_brake) = any(wheelSpeeds==0, 'all');
 		laneFarthest(ith_road, ith_brake) = max(abs(cgOffsets));
@@ -250,14 +257,15 @@ for ith_road = 1:numel(roadCases)
 	end
 end
 
-% What the drawing function needs, in one structure
+% What the drawing function needs, in one structure. Per-wheel values are
+% in README C5's order [FL RL RR FR]: [1 2] is one front and one rear wheel
 sceneData.ParameterRows = {
 	'Tire (sidewall)',                 vehicleParameters.TireSidewallMarkings;
-	'Cornering stiffness Ca',          sprintf('%.0f / %.0f N/rad', vehicleDoubleTrack.Ca([1 3]));
-	'Longitudinal stiffness Cx',       sprintf('%.0f / %.0f N', vehicleDoubleTrack.Cx([1 3]));
+	'Cornering stiffness Ca',          sprintf('%.0f / %.0f N/rad', vehicleDoubleTrack.Ca([1 2]));
+	'Longitudinal stiffness Cx',       sprintf('%.0f / %.0f N', vehicleDoubleTrack.Cx([1 2]));
 	'Contact patch length',            sprintf('%.1f / %.1f mm', 1000*tireGeometry.ContactPatchLength);
-	'Rolling radius Re',               sprintf('%.4f / %.4f m', vehicleDoubleTrack.Re([1 3]));
-	'Wheel spin inertia Iw',           sprintf('%.3f / %.3f kg-m^2', vehicleDoubleTrack.Iw([1 3]));
+	'Rolling radius Re',               sprintf('%.4f / %.4f m', vehicleDoubleTrack.Re([1 2]));
+	'Wheel spin inertia Iw',           sprintf('%.3f / %.3f kg-m^2', vehicleDoubleTrack.Iw([1 2]));
 	'CG height',                       sprintf('%.3f m', vehicleSingleTrack.h_cg);
 	'Drag factor',                     sprintf('%.3f N/(m/s)^2', vehicleSingleTrack.AeroDragFactor);
 	'Rolling resistance',              sprintf('%.4f', vehicleSingleTrack.RollingResistanceCoefficient);
@@ -293,7 +301,7 @@ panels = [ ...
 	1, secondsPerStep, drawStage(1)); ...
 	fcn_INTERNAL_makePanel({sprintf(['1. Brush tires from the sidewall (%s) by fcn_VD_brushModelParameters: per wheel, cornering ' ...
 	'stiffness %.0f / %.0f kN/rad front / rear. Roads: dry friction %.2f, wet %.2f (fcn_VD_roadFrictionCoefficient).'], ...
-	vehicleParameters.TireSidewallMarkings, vehicleDoubleTrack.Ca([1 3])/1000, muDry, muWet)}, ...
+	vehicleParameters.TireSidewallMarkings, vehicleDoubleTrack.Ca([1 2])/1000, muDry, muWet)}, ...
 	1, secondsPerStep, drawStage(2)); ...
 	fcn_INTERNAL_makePanel({sprintf(['2. Braking from %.0f mph (st5dof; dt7dof the same): %.0f m at %.0f N-m; from %.0f N-m on, ' ...
 	'more torque no longer helps: %.0f m, near the textbook locked-wheel U^2/(2 mu g) = %.0f m.'], speedStart/0.44704, ...
@@ -328,7 +336,7 @@ fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_brakeAndSwerv
 %   fcn_VD_brushModelParameters (for example TirePressureFront=45*6894.76,
 %   or WheelMass) and give the resulting structure to the RK4 functions.
 % * Give each wheel its own torque: inputsVsTime with 6 columns
-%   [t steer torqueFL torqueFR torqueRL torqueRR] for fcn_VD_dt7dofRK4
+%   [t steer torqueFL torqueRL torqueRR torqueFR] for fcn_VD_dt7dofRK4
 %   (try braking only the left wheels).
 % * Grade and BankAngle (radians) tilt the road.
 % * Step 5: try another controller ('lookAheadP' with LookAheadDistance 10

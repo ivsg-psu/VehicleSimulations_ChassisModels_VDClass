@@ -29,6 +29,13 @@
 % - In script_test_mdl_VD_dt7dofModelWithSteeringControl
 %   % * TEST 20002: a 100 m circle, so the rear tires corner and their
 %   %   estimate is checked too (card #3)
+%
+% 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModelWithSteeringControl
+%   % * The model's wheels are in README C5's order FL RL RR FR, through
+%   %   the shared dt7dof Subsystem References (W018, D231); vehicle.Ca
+%   %   and wheel_torque follow (rear drive is now [0 5 5 0]);
+%   %   friction_coefficient(3) is still a rear tire (rear right)
 
 % TO-DO:
 %
@@ -219,7 +226,7 @@ vehicle.L   = 2.6;  % wheelbase (m)
 vehicle.b   = 1.3;  % length from rear axle to CG (m)
 vehicle.d   = 1.5;  % track width (m)
 vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = [95000; 95000; 110000; 110000]; % wheel cornering stiffnesses
+vehicle.Ca  = [95000; 110000; 110000; 95000]; % wheel cornering stiffnesses, FL RL RR FR (README C5)
 vehicle.Cx  = [65000; 65000; 65000; 65000];   % longitudinal stiffnesses
 vehicle.contact_patch_length = 0.15; % m
 vehicle.friction_ratio = 1;
@@ -245,7 +252,7 @@ modelVariables.initial = struct('longitudinalSpeed', 25, 'wheelSpeeds', 25*ones(
 	'east', 0, 'north', 0, 'heading', 0);
 modelVariables.road_properties = struct('grade', 0, 'bank_angle', 0);
 modelVariables.friction_coefficient = [0.9, 0.9, 0.9, 0.9];
-modelVariables.wheel_torque = [0, 0, 5, 5]; % N-m
+modelVariables.wheel_torque = [0, 5, 5, 0]; % N-m, FL RL RR FR (rear drive)
 modelVariables.deltaT = 0.01; % s
 end % Ends fcn_INTERNAL_variables
 

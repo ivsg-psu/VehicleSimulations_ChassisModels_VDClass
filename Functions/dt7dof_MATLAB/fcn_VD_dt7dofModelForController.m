@@ -19,7 +19,7 @@ function dydt = fcn_VD_dt7dofModelForController(t,y,steering_angle,wheel_torque,
 %   vehicle: MATLAB structure containing vehicle properties.
 %   road_properties: MATLAB structure containing road properties.
 %   friction_coefficient: A 4x1 vector of friction coefficients.
-%   [Front Left; Front Right; Rear Left; Rear Right]
+%   [Front Left; Rear Left; Rear Right; Front Right]
 %   type_of_transfer: To decide type of load transfer.
 %       'both': both longitudinal and lateral weight transfer
 %       'longitudinal': Only longitudinal weight transfer
@@ -57,6 +57,11 @@ function dydt = fcn_VD_dt7dofModelForController(t,y,steering_angle,wheel_torque,
 %   % * Input checks can be switched off with the environment
 %   %   flags MATLABFLAG_VD_FLAG_CHECK_INPUTS and ..._DO_DEBUG, as in
 %   %   the IVSG template (Q121)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofModelForController
+%   % * Wheels in README C5's order FL RL RR FR (W018, D223); the code
+%   %   works through the part functions, so only the header changed
 
 % flag_update: A global variable to decide the value of acceleration at a
 % time-step 't'

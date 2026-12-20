@@ -18,6 +18,10 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofVelocityController
 %   % * Renamed from script_test_fcn_VD_velocityController (W043, D066)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofVelocityController
+%   % * Wheels in README C5's order FL RL RR FR (W018 stage 3)
 
 % TO-DO:
 %
@@ -61,7 +65,7 @@ assert(isnumeric(wheelTorque));
 assert(isequal(size(wheelTorque), [4 1]));
 
 % Check variable values: only the rear wheels drive, Kp*(target - speed)
-assert(isequal(wheelTorque, [0; 0; 50; 50]));
+assert(isequal(wheelTorque, [0; 50; 50; 0]));   % rear wheels: [FL RL RR FR] (README C5)
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -96,9 +100,9 @@ titleString = sprintf('TEST case: torque limits');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 controller = struct('velocity_Pgain', 50);
-assert(isequal(fcn_VD_dt7dofVelocityController(0, 30, controller), [0; 0; 200; 200]));
-assert(isequal(fcn_VD_dt7dofVelocityController(30, 0, controller), [0; 0; -400; -400]));
-assert(isequal(fcn_VD_dt7dofVelocityController(22, 20, controller), [0; 0; -100; -100]));   % inside the limits
+assert(isequal(fcn_VD_dt7dofVelocityController(0, 30, controller), [0; 200; 200; 0]));
+assert(isequal(fcn_VD_dt7dofVelocityController(30, 0, controller), [0; -400; -400; 0]));
+assert(isequal(fcn_VD_dt7dofVelocityController(22, 20, controller), [0; -100; -100; 0]));   % inside the limits
 
 %% TEST case: bad inputs stop with an error
 figNum = 20003;

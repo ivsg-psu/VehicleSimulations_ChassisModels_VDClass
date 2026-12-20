@@ -1166,3 +1166,59 @@ Affects: tonight's batch.
 ## D222 · 2026-12-19 02:00 ET · Sean Brennan  ← Q267 (A)
 Q267 A "One branch, card commits": branch `claude/2026-12-19-batch` from `origin/main`, records first, then one commit (or more) per card, pushed. Cards end "ready for Sean's look" with one review file of pictures and numbers; they close on Sean's word. One merge request with its copy/paste box, naming its demo changes on their own line (L030).
 Affects: cards #1, #2, #4, B005.
+
+## D223 · 2026-12-19 12:48 ET · Sean Brennan  ← Q268 (B)
+Q268 B "Full reorder": every dt7dof array, MATLAB and Simulink (all 10 models' wiring), goes to the README C5 order FL RL RR FR; one order everywhere. A day or more, in stages. Every caller changes (553 references in 106 files, measured 2026-12-19). Claude had recommended A (C5 at the public entry points only); Sean chose B after Claude's 12:24 PM explanation of "public". The wrong-wheel test (D219) must find FL RL RR FR in slots 1 to 4, inside and at the entry points, after every stage. Sean then asked for a session restart before the work starts (12:49 PM), so the reorder begins in a fresh session from branch `claude/2026-12-19-W018-reorder`.
+Affects: W018, card #4, `Documentation_VDClass_WheelOrderC5.md`.
+
+## D224 · 2026-12-19 15:09 ET · Sean Brennan  ← Q269 (A)
+Q269 A "Approve as listed": W018's six stages, each ending with the hidden dt7dof tests, the wrong-wheel test and a commit on `claude/2026-12-19-W018-reorder`: (1) the wrong-wheel test probes `fcn_VD_dt7dofRK4` and `fcn_VD_dt7dofSimulink`, expected order in one place; (2) the vehicle structure's per-wheel fields (`perWheel` [1;1;2;2] to [1;2;2;1]) and the Prius file; (3) the MATLAB core, with a temporary [1 3 4 2] permutation in `fcn_VD_dt7dofSimulink` so every MATLAB = Simulink comparison stays asserted; (4) MATLAB callers; (5) Simulink: a survey list of wheel-ordered blocks first, then the 5 part models, then the 5 whole models, `mdl_VD_dt7dofModel` last with the permutation removed; (6) README and docs, release note (index [1 3 4 2]), note to VDCore.
+Affects: W018, card #4, `Documentation_VDClass_WheelOrderC5.md` section 5.
+
+## D225 · 2026-12-19 15:09 ET · Sean Brennan  ← Q270 (B)
+Q270 B "Sean, in the GUI": Sean rewires the 10 dt7dof Simulink models himself in Simulink. Claude posts, per model, the list of wheel-ordered blocks and their new indices, and runs the model's own test and the wrong-wheel test after each one. Claude does not edit `.slx` files by script for W018.
+Affects: W018 stage 5.
+
+## D226 · 2026-12-19 15:19 ET · Sean Brennan  ← Q271 (A)
+Q271 A "Merge into stage 3": D224's stage 2 (the vehicle structure's per-wheel order, `perWheel` in `fcn_VD_brushModelParameters`) lands in one commit with stage 3 (the MATLAB core), because changing it alone would give the front-right wheel the rear tire's values while the core still reads FL FR RL RR (MATLAB = Simulink and the one-wheel tests would not catch it). The temporary swap in `fcn_VD_dt7dofSimulink` then also swaps the vehicle's per-wheel fields. Found by Claude 3:17 PM: the Prius file keeps axle values only, so no re-save is needed.
+Affects: W018 stages 2 and 3.
+
+## D227 · 2026-12-19 23:42 ET · Sean Brennan  ← Q272 (A)
+Q272 A "Later, as part of W135": the dt7dof Simulink part models keep their built-in input blocks ("State Input", "Steering Input") through W018; W135 later rebuilds them to take external input signals, like st2dof and in the form of the MATLAB functions, together with turning hard-coded parameters into variables set at each sim call. Sean, 11:41 PM: "these models do not seem to be built very well in terms of usability and do not match the functional form of their equivalent MATLAB versions even now"; "it would also allow us to inject our own signals and test routing automatically via input/output signal pairing"; leaning later "because the process is already mid-way".
+Affects: W018 stage 5, W135.
+
+## D228 · 2026-12-19 23:42 ET · Sean Brennan  ← Q273 (B)
+Q273 B "Kept check each": part models 3 to 5 (WheelSlips, TireForcesBrush, AligningMomentsBrush) each get a kept check in their test fitted to their current inputs, as models 1 and 2 did, knowing W135 may replace them. The before-and-after checker (scratch) is run as well.
+Affects: W018 stage 5.
+
+## D229 · 2026-12-20 00:01 ET · Sean Brennan  ← Q274 (A)
+Q274 A "Survey first, then decide": the manual rewire of models 4 to 10 pauses. Claude surveys every copy of the dt7dof Simulink subsystems across the 10 models (read-only fingerprints) and tests, in scratch only, whether From/Goto "Vehicle" works through a Subsystem Reference; Sean then picks the single-source method. Sean, 2026-12-19 11:57 PM: "Sean would rather make sure the library is correct one time rather than copy a change 10 times"; with the answer: "Let's assume models 1 to 3 are also rewired. This may revert the changes Sean already did in 1 through 3 - and this is fine. Sean would much rather this be done right, and cleanly (e.g. one fact in one place), than make a mess of the models by doing each one-at-a-time. The survey will confirm if this approach is likely to be fruitful."
+Affects: W018 stage 5 (D224's stage 5 plan), W135.
+
+## D230 · 2026-12-20 00:01 ET · Sean Brennan  ← Q275 (A)
+Q275 A "Claude, by script": if the subsystems become single-source files, Claude swaps each copy for the shared file by a MATLAB script and saves the models; the exact checker and the MATLAB vs Simulink tests verify each. This changes D225 for that step (D225: Sean rewires in the GUI).
+Affects: W018 stage 5, D225.
+
+## D231 · 2026-12-20 00:08 ET · Sean Brennan  ← Q276 (A)
+Q276 A "Subsystem References": the dt7dof Simulink subsystems that the models copy (normal forces, slip angles, wheel slips, brush tire forces, aligning moments, body dynamics) become one Subsystem Reference file each in `Functions/dt7dof_Simulink/`; Claude builds them and swaps the copies by script (D230), each model checked bit for bit. Evidence (Claude's survey, `Project_VDClass\scratch\W018_subsystem_survey.md`): the copies share their math apart from a short list of differences; a From "Vehicle" inside a Subsystem Reference reads the parent's global Goto (scratch test).
+Affects: W018 stage 5, W135.
+
+## D232 · 2026-12-20 00:08 ET · Sean Brennan  ← Q277 (B)
+Q277 B "Decide each one": where copies disagree (SV1 the 1-step Delay before load transfer, SV2 the Abs in the brush tire slip, SV3 the contact patch source), Claude asks each as its own question with its evidence before building. SV4 (two friction estimators) stays out of this step.
+Affects: W018 stage 5.
+
+## D233 · 2026-12-20 00:53 ET · Sean Brennan  ← Q278 (A)
+Q278 A "Keep the Delay" (SV1): the shared normal-force Subsystem Reference keeps the whole models' 1-step Delay on the acceleration before load transfer, as `fcn_VD_dt7dofDerivatives` does ("Load transfer uses the acceleration of the previous time step"). Part models 1, 4, 5 then compute Fz one step later; their baselines are re-recorded for this reason.
+Affects: W018 stage 5.
+
+## D234 · 2026-12-20 00:53 ET · Sean Brennan  ← Q279 (A)
+Q279 A "Keep the Abs" (SV2): the shared brush tire-force file keeps the whole models' Abs in "tire slip", as `fcn_VD_dt7dofTireForcesBrush` divides by abs(3*friction_coefficient.*normal_force). Part model 4 gains it (same results while every Fz > 0).
+Affects: W018 stage 5.
+
+## D235 · 2026-12-20 00:53 ET · Sean Brennan  ← Q280 (A)
+Q280 A "vehicle field" (SV3): the shared aligning-moment file takes half the patch length from `vehicle.contact_patch_length/2` per wheel, as `fcn_VD_dt7dofAligningMomentsBrush` does; the two tests that set `vdParam.contactPatchLength` set `vehicle.contact_patch_length` instead (same 0.15). Sean, with the answer: "for future questions, especially as we build out changes in the Simulink diagram: let's chose whichever answers match to the MATLAB function behaviors. Our goal is to "test" the Simulink models by side-by-side comparison with the RungeKutta codes, so at every Simulink choice, let's choose the situation that maintains this match." (recorded as L032)
+Affects: W018 stage 5; every later Simulink choice (L032).
+
+## D236 · 2026-12-20 01:44 ET · Sean Brennan  ← Q281 (B)
+Q281 B "Chase it now": before stage 6, Claude finds which block makes `mdl_VD_dt7dofModelWithSteeringControl`'s friction estimate differ (up to 3.2e-5 in 15 of 801 steps, t = 0.24 to 0.45 s) between the old wiring and the shared Subsystem References, by logging the friction estimator's internal signals in both.
+Affects: W018 stage 5.

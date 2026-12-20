@@ -75,6 +75,11 @@
 % - No "Press the x button" closing line: the navigation is plain
 %   % enough without it (Sean, D187, Q222 A, as MF26 for demo 2)
 
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - dt7dof's wheels in README C5's order FL RL RR FR (W018, D223): the
+%   rear-left friction on the ice patch is column 2 of FrictionAtWheels
+%   (was column 3), and the wheel-speed lists follow the new order
+
 % TO-DO:
 %
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu
@@ -158,7 +163,7 @@ for ith_model = 1:2
 			[states, ~, ~, results] = fcn_VD_dt7dofRK4([speedStart 0 0 0 0 0], 0.01, [0 30], brakeInputs, vehicleParameters, ...
 				RoadSurface=roadCasesA{ith_road}, FigNum=-1);
 			brakeRun = fcn_VD_statesToStruct(states, 'dt7dof', FigNum=-1);
-			wheelSpeeds = [brakeRun.omegaFL brakeRun.omegaFR brakeRun.omegaRL brakeRun.omegaRR];
+			wheelSpeeds = [brakeRun.omegaFL brakeRun.omegaRL brakeRun.omegaRR brakeRun.omegaFR];
 		end
 		flagLocked = any(wheelSpeeds==0, 2);
 		lockedText = 'none';
@@ -170,8 +175,9 @@ for ith_model = 1:2
 		brakeRuns{ith_model, ith_road} = [brakeRun.X brakeRun.U];
 		if ith_model==2 && ith_road==2
 			% dt7dof on the ice: the friction under its left wheels, and
-			% whether any wheel is locked
-			iceFriction = [brakeRun.X results.FrictionAtWheels(:,1) results.FrictionAtWheels(:,3) double(flagLocked)];
+			% whether any wheel is locked (README C5's order FL RL RR FR:
+			% columns 1 and 2 are the left wheels)
+			iceFriction = [brakeRun.X results.FrictionAtWheels(:,1) results.FrictionAtWheels(:,2) double(flagLocked)];
 		end
 	end
 end
@@ -209,7 +215,7 @@ for ith_road = 1:2
 		end
 		laneEndsB(ith_road, ith_brake) = laneRun.Y(end);
 		laneFarthestB(ith_road, ith_brake) = max(abs(cgOffsets));
-		laneLockedB(ith_road, ith_brake) = any([laneRun.omegaFL laneRun.omegaFR laneRun.omegaRL laneRun.omegaRR]==0, 'all');
+		laneLockedB(ith_road, ith_brake) = any([laneRun.omegaFL laneRun.omegaRL laneRun.omegaRR laneRun.omegaFR]==0, 'all');
 		laneRunsB{ith_road, ith_brake} = [laneRun.X laneRun.Y];
 	end
 end

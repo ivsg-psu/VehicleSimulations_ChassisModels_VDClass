@@ -18,6 +18,10 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofNormalForces
 %   % * Renamed from script_test_fcn_VD_dtNormalForce (W043, D066)
+%
+% 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofNormalForces
+%   % * Wheels in README C5's order FL RL RR FR (W018 stage 3)
 
 % TO-DO:
 %
@@ -63,7 +67,7 @@ assert(isnumeric(normalForce));
 assert(isequal(size(normalForce), [4 1]));
 
 % Check variable values: the front axle carries m*g*b/L, split evenly
-assert(max(abs(normalForce - 0.5*1500*g*[1.4; 1.4; 1.2; 1.2]/2.6)) < 1E-9);
+assert(max(abs(normalForce - 0.5*1500*g*[1.4; 1.2; 1.2; 1.4]/2.6)) < 1E-9);   % [FL; RL; RR; FR] (README C5)
 assert(abs(sum(normalForce) - 1500*g) < 1E-9);
 
 
@@ -97,9 +101,10 @@ staticForce = fcn_VD_dt7dofNormalForces([0; 0], vehicle, road, 'both');
 ax = -5;   % braking, m/s^2
 brakingForce = fcn_VD_dt7dofNormalForces([ax; 0], vehicle, road, 'longitudinal');
 assert(abs(sum(brakingForce) - sum(staticForce)) < 1E-9);
-assert(all(brakingForce(1:2) > staticForce(1:2)) && all(brakingForce(3:4) < staticForce(3:4)));
+front = [1 4]; rear = [2 3];   % wheels [FL RL RR FR] (README C5)
+assert(all(brakingForce(front) > staticForce(front)) && all(brakingForce(rear) < staticForce(rear)));
 % Load moved to the front axle: (front gain)*L = -m*ax*h
-assert(abs(sum(brakingForce(1:2) - staticForce(1:2))*vehicle.L - (-vehicle.m*ax*vehicle.h_cg)) < 1E-9);
+assert(abs(sum(brakingForce(front) - staticForce(front))*vehicle.L - (-vehicle.m*ax*vehicle.h_cg)) < 1E-9);
 
 %% TEST case: a left turn moves load to the right wheels; roll moment balances
 figNum = 20002;
@@ -113,9 +118,10 @@ ay = 4;    % to the left, m/s^2
 turningForce = fcn_VD_dt7dofNormalForces([0; ay], vehicle, road, 'both');
 assert(abs(sum(turningForce) - sum(staticForce)) < 1E-9);
 change = turningForce - staticForce;
-assert(change(1) < 0 && change(3) < 0 && change(2) > 0 && change(4) > 0);
+left = [1 2]; right = [3 4];   % wheels [FL RL RR FR] (README C5)
+assert(all(change(left) < 0) && all(change(right) > 0));
 % (right minus left loads) * d/2 = m*ay*h
-assert(abs((sum(change([2 4])) - sum(change([1 3])))*vehicle.d/2 - vehicle.m*ay*vehicle.h_cg) < 1E-9);
+assert(abs((sum(change(right)) - sum(change(left)))*vehicle.d/2 - vehicle.m*ay*vehicle.h_cg) < 1E-9);
 
 %% TEST case: transfer types: 'longitudinal' ignores ay; any other text gives no transfer
 figNum = 20003;
@@ -142,7 +148,7 @@ gradeForce = fcn_VD_dt7dofNormalForces([0; 0], vehicle, struct('bank_angle', 0, 
 assert(abs(sum(gradeForce) - 1500*g*cos(0.1)) < 1E-9);
 % Uphill (positive grade, as in fcn_VD_st5dofForceEquation) moves load to the rear
 flatForce = fcn_VD_dt7dofNormalForces([0; 0], vehicle, struct('bank_angle', 0, 'grade', 0), 'default');
-assert(gradeForce(3)/gradeForce(1) > flatForce(3)/flatForce(1));
+assert(gradeForce(2)/gradeForce(1) > flatForce(2)/flatForce(1));   % rear left (2) over front left (1)
 
 %% TEST case: bad inputs stop with an error
 figNum = 20005;
