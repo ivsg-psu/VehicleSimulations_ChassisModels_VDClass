@@ -74,17 +74,18 @@
 
 ### #4 Models and solvers: MATLAB = Simulink, wheel order
 *Done 2026-12-18: Simulink feels the road grade along the road (W115), and the code follows README C2's signs (W130). Done 2026-12-19 (unattended, branch `claude/2026-12-19-batch`): W129, the public solvers' InputSampling="stage" matches Simulink to 3E-13 with steering; W133, all 124 tests of VDCore's 2026-12-05 baseline still pass (42 under new names); W018's wrong-wheel test (D219) built and passing. Held: W018's reorder itself, for Q268.*
-- **Status:** Ready
+- **Status:** Waiting
 - **Goal:** G2
 - **What:** dt7dof's wheels in the README C5 order (W018), the full reorder (Q268 B, D223): every dt7dof array, MATLAB and Simulink (all 10 models' wiring), in FL RL RR FR. Plan: `Documentation_VDClass_WheelOrderC5.md` sections 3 to 5.
 - **Why:** one set of conventions; the reorder changes every caller's inputs and outputs (553 references in 106 files, 10 Simulink models, measured).
-- **Next by:** Claude
-- **Next:** stage 1 of D224's six (the wrong-wheel test probes `fcn_VD_dt7dofRK4` and `fcn_VD_dt7dofSimulink`). Simulink count rechecked 2026-12-19 3:06 PM: 10 models (5 whole, 5 part). Stage 5: Sean rewires the models in the GUI from Claude's per-model block lists (D225).
-- **Sean's part:** review each stage's result; rewire the 10 Simulink models in stage 5 (D225).
-- **Waits on:** nothing
+- **Done so far (branch `claude/2026-12-19-W018-reorder`):** stage 1 (a8467a6), stages 2+3 merged (D226, 9960118), stage 4 (7f91ea4, 53 tests pass). Stage 5's lists: `Project_VDClass\scratch\W018_simulink_rewire_list.md`, with 11 kinds of block edit (RW1 to RW11), 82 edits in all, per model. A before-and-after checker for the 5 part models (`claudeRun_W018_partCheck.m`, baseline recorded 2026-12-19 11:00 PM with the old wiring) reads OLD for all five. The part-model tests themselves had no assert.
+- **Next by:** Sean
+- **Next:** Sean rewires model 1, `mdl_VD_dt7dofNormalForces` (RW1, RW11), then the others in the list's order (D225). After each, Claude puts that test's inputs in C5 order, runs the checker (verdict C5 expected), and adds a kept check to the test; after model 6, Claude removes the TEMPORARY swap in `fcn_VD_dt7dofSimulink`. Then stage 6 (docs, release note, VDCore note).
+- **Sean's part:** rewire the 10 Simulink models (D225); review the branch before merging.
+- **Waits on:** Sean's rewire of each model
 - **Duration:** a day or more, in stages
-- **Can start:** now (after the restart)
-- **As of:** 2026-12-19 12:50
+- **Can start:** now
+- **As of:** 2026-12-19 23:02
 - **ID:** W018; done 2026-12-19: W129, W133, W018 part 1 (the test); done 2026-12-18: W115, W130
 
 ### #5 Code layout and organization

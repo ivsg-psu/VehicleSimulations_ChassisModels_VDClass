@@ -1,7 +1,7 @@
 function slip_angle = fcn_VD_dt7dofSlipAngles(U,V,r,steering_angle,vehicle)
 %% fcn_VD_dt7dofSlipAngles
 %   This function computes Slip Angles/Lateral Slip for front left,
-%   front right, rear left and rear right wheels.
+%   rear left, rear right and front right wheels (README C5's order).
 %   It uses double-track vehicle model.
 %
 %   Coordinate System: ISO
