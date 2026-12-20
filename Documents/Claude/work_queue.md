@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q282 · S001 · W136 · D237 · T009 · B015 · L033 · R001**
+**ID ledger: next Q282 · S001 · W137 · D237 · T009 · B015 · L033 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -74,16 +74,17 @@
 
 ### #4 Models and solvers: MATLAB = Simulink, wheel order
 *Done 2026-12-18: Simulink feels the road grade along the road (W115), and the code follows README C2's signs (W130). Done 2026-12-19 (unattended, branch `claude/2026-12-19-batch`): W129, the public solvers' InputSampling="stage" matches Simulink to 3E-13 with steering; W133, all 124 tests of VDCore's 2026-12-05 baseline still pass (42 under new names); W018's wrong-wheel test (D219) built and passing. Held: W018's reorder itself, for Q268.*
-- **Status:** Ready
+- **Status:** Waiting
 - **Goal:** G2
 - **What:** dt7dof's wheels in the README C5 order (W018), the full reorder (Q268 B, D223): every dt7dof array, MATLAB and Simulink (all 10 models' wiring), in FL RL RR FR. Plan: `Documentation_VDClass_WheelOrderC5.md` sections 3 to 5.
 - **Why:** one set of conventions; the reorder changes every caller's inputs and outputs (553 references in 106 files, 10 Simulink models, measured).
 - **Done so far (branch `claude/2026-12-19-W018-reorder`):** stage 1 (a8467a6), stages 2+3 merged (D226, 9960118), stage 4 (7f91ea4, 53 tests pass). Stage 5's lists: `Project_VDClass\scratch\W018_simulink_rewire_list.md`, with 11 kinds of block edit (RW1 to RW11), 82 edits in all, per model. A before-and-after checker for the 5 part models (`claudeRun_W018_partCheck.m`, baseline recorded 2026-12-19 11:00 PM with the old wiring) reads OLD for all five. The part-model tests themselves had no assert.
 - **Stage 5 done 2026-12-20 ~1:30 AM (D229 to D235, L032):** Sean rewired models 1 to 3 by hand (df5de6f); then, on Sean's choice, the shared dt7dof subsystems became 6 Subsystem Reference files `Functions/dt7dof_Simulink/sub_VD_dt7dof*.slx` (normal forces, slip angles, wheel slips, brush tire forces, aligning moments, body dynamics), each in C5 order once; Claude swapped the 40 copies in the 10 models by script (D230) and removed both TEMPORARY swaps. Checked: part models 2 and 3 equal the old wiring in C5 order to the last bit; whole models Model, ModelFriction, ModelPathFollowing, ModelWithFullControl within round-off (largest 1.2e-12 of a signal's largest value; not bit for bit, as 7003d75's message wrongly says); part models 1, 4, 5 change Fz by 0.09% (the 1-step Delay, D233); the 53-test suite passes from the repo. ModelWithSteeringControl's friction estimate differs by up to 3.2e-5 in 15 of 801 steps (0.24 to 0.45 s): chased (D236, `claudeRun_W018_frictionChase.m`): round-off of 1e-15 to 1e-11 in its inputs (slip angle, aligning moment, normal force) from step 6, amplified by the estimator while it starts up; most likely from summing the four wheels in a new order (fixed-step ode4, so not the solver's step control; not tested block by block). Survey and scripts: `Project_VDClass\scratch\W018_subsystem_survey.md`, `claudeRun_W018_buildShared.m`.
-- **Next by:** Claude
-- **Next:** stage 6: README and `Documentation_VDClass_WheelOrderC5.md` (the wheel order, and the shared Subsystem References), release note (index [1 3 4 2] for callers), note to VDCore. Ask Sean whether the friction-estimate difference needs chasing.
+- **Stage 6 done 2026-12-20 2:15 AM:** `Documentation_VDClass_WheelOrderC5.md` (sections 1, 2, 5 rewritten, section 6 new), README model table, the callers' note in `script_demo_VD.m` (release in progress, D135), and W136: Waiting on VDCore: REQ_VDClass_W136 (dt7dof's new wheel order and the shared files; a receipt when VDCore has checked its callers).
+- **Next by:** Sean
+- **Next:** review and merge `claude/2026-12-19-W018-reorder` (W018 complete); then a release, whose notes are cut from `script_demo_VD.m` (D135).
 - **Later, not urgent: W135** (Sean, 2026-12-19 11:34 PM: "These models have VERY poor practice of hard-coding parameters. The parameters should be variable entries and explicitly set at the model call step at each sim call (see st2dof examples). Otherwise, the model could error silently. We should add a card to fix this later, not urgent, but a very likely source of errors in the future if not fixed."): the dt7dof Simulink models' hard-coded values (for example the Vehicle Parameters mask defaults such as `Ca`) become variables that every sim call sets, as the st2dof models do. Also (D227, Q272 A): the part models' built-in input blocks become external input signals in the MATLAB functions' form, so tests can pair injected inputs with outputs. Starts after W018.
-- **Sean's part:** review the branch before merging; say whether the friction-estimate difference needs chasing.
+- **Sean's part:** review the branch and merge it; then the release.
 - **Waits on:** nothing
 - **Duration:** a day or more, in stages
 - **Can start:** now

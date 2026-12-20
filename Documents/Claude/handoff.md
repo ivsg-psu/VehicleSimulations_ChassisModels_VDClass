@@ -1,14 +1,14 @@
-# Handoff — 2026-12-19 12:50 ET
-Was doing: closing the 2026-12-19 session for a restart (Sean's choice, 12:50 PM). The unattended batch (2:09 to 3:05 AM; D217 to D222) is merged into `main` by Sean: card #2 (tire anchors, D217), B005, card #1 (W132), W129, W133, W018 part 1 (the wrong-wheel test). Q268 answered at 12:48 PM: **B, the full reorder** (D223).
-Branch now: `claude/2026-12-19-W018-reorder` (from `origin/main` after the merge; holds only D223's records). The reorder starts on it.
-Review sheet of the batch (for T008 and the two pictures): `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\batch_review_2026-12-19.md`.
-Files touched (uncommitted): none after the records commit.
+# Handoff — 2026-12-20 02:15 ET
+Was doing: W018 (card #4), the full wheel reorder to FL RL RR FR, MATLAB and Simulink: **complete**, all six stages (D224), on branch `claude/2026-12-19-W018-reorder`, pushed. Stage 5 turned the dt7dof Simulink subsystems into six shared Subsystem Reference files `Functions/dt7dof_Simulink/sub_VD_dt7dof*.slx` (D229 to D235); Simulink choices follow the MATLAB functions (L032, in `CLAUDE.md`). Summary: `Documents/Documentation_VDClass_WheelOrderC5.md` sections 1, 5, 6.
+Branch now: `claude/2026-12-19-W018-reorder`, waiting for Sean's review and merge; then a release (notes cut from `script_demo_VD.m`, D135).
+Files touched (uncommitted): none after the stage-6 commit.
 Running now: nothing.
-Next step (card #4, W018 full reorder): read `Documents/Documentation_VDClass_WheelOrderC5.md` (sections 2 to 5); recount the Simulink models (section 3 says 10, an older line said 8); propose the stages (wrong-wheel test on the public entry points first; MATLAB core; MATLAB callers; each Simulink model; release note for callers, index [1 3 4 2]) and agree them with Sean before the first code change. After every stage, `script_test_fcn_VD_dt7dofCheckWheelOrder` must find FL RL RR FR, and every MATLAB = Simulink comparison stays asserted.
+Next step: Sean merges; Claude then starts the next card's work. Later (not urgent): W135, the dt7dof Simulink models' parameters and test inputs as variables and external inputs (D227).
 Open questions: none. G5 and G6 done-when wording is Sean's (Q260 B).
-Waiting on the user: T008 (tire plots) and a glance at the two redrawn demo pictures (cards #1, #2 stay Waiting until then); W060 held on Sean's word.
-Waiting on other repos: REQ_VDClass_W112 (Templates, navigator limits), REQ_VDClass_W034 (VDCore, C2 wording); no receipts yet.
+Waiting on the user: the merge of the W018 branch; whether PlotRoad's drive should follow the posted limits (W134's file tops out at 91.4 mph) and the OK to copy it into PlotRoad; T008 (tire plots) and a glance at the two redrawn demo pictures; W060 held on Sean's word.
+Waiting on other repos: REQ_VDClass_W112 (Templates), REQ_VDClass_W034 and REQ_VDClass_W136 (VDCore: C2 wording; dt7dof's new wheel order); no receipts yet. PlotRoad's REQ_PlotRoad_W033 answered (W134, Done).
 Commit message ready: none pending (all used).
+Scratch tools for the Simulink models (in `Project_VDClass\scratch\`): `claudeRun_W018_buildShared.m` (makes and swaps the shared files on copies), `claudeRun_W018_allCheck.m` (all 10 models against the old-wiring baselines), `claudeRun_W018_fingerprint.m` and `...Diff.m` (copy survey), `claudeRun_W018_frictionChase.m` (logs one estimator's signals, old vs new).
 Context not carried over: none known.
 Lessons this batch (for the next session): Claude's panel check (`scratch\claudeRun_W109_panelCheck.m`) removes every path entry outside the repo, so a runner that calls it twice must add the scratch folder back before each call. Demos that store their runs key them on the whole vehicle structure, so any re-save of the Prius file rebuilds `Data/demoData_*.mat` (the runs came out identical this time).
 
