@@ -37,49 +37,8 @@
 % - VDClass_2026_12_11b: one call for any model, states read by name,
 %   % an explanation document for every demo
 % - VDClass_2026_12_12: from a map to a drive: routes from OpenStreetMap
-%
-% 2026_12_12b by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - In this script: the history of past releases is one line each; the
-%   % full notes moved, word for word, to
-%   % Documents/Documentation_VDClass_ReleaseNotes.md (W101, D135)
-% - New fcn_VD_plotVehicleStickFigure (Functions/VD_plot): draws a vehicle
-%   % from above as a stick figure that shows only what its model has
-%   % (point mass, single or double track; steering, slip, tire forces,
-%   % wheel torque colors). Inputs in three groups: the vehicle's
-%   % constants, its states, the plot details (W072, D142 to D144)
-%
-% 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - The demo menu is a figure, fcn_VD_demoMenu, copied from Templates
-%   % (template v1.6, release Templates_2026_12_16); it replaces the
-%   % DebugTools Command Window menu. Every demo plays as panels through
-%   % fcn_VD_demoPanels: play, pause, step back and forward, jump to a
-%   % panel (W109, D157). The path clean-up lines print before the menu.
-%
-% 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - WHAT MAY BREAK: dt7dof lists its wheels in README C5's order FL RL RR
-%   % FR everywhere, MATLAB and Simulink (W018, D223); before, FL FR RL RR.
-%   % This changes, for every dt7dof caller: the wheel-speed states
-%   % (omegaFL omegaRL omegaRR omegaFR, columns 4 to 7), the 6-column
-%   % inputs of fcn_VD_dt7dofRK4 (steering, then torque FL RL RR FR),
-%   % per-wheel friction, inputsUsed, every per-wheel result and plot
-%   % column, the vehicle's per-wheel Ca, Cx, Iw, Re, contact patch, and
-%   % fcn_VD_dt7dofSimulink's inputs and outputs. To update old code:
-%   % newOrder = oldOrder([1 3 4 2]) (old values in the new order), and
-%   % oldOrder = newOrder([1 4 2 3]). Rear-wheel drive is [0 T T 0], not
-%   % [0 0 T T]. A wrong order gives the wrong wheel, not an error:
-%   % script_test_fcn_VD_dt7dofCheckWheelOrder finds each wheel by braking
-%   % and steering it alone.
-% - The dt7dof Simulink models share their subsystems: normal forces,
-%   % slip angles, wheel slips, brush tire forces, aligning moments and
-%   % body dynamics are one Subsystem Reference file each,
-%   % Functions/dt7dof_Simulink/sub_VD_dt7dof*.slx, used by all 10 models;
-%   % a fix is made once, in the file (D231). Where the old copies
-%   % disagreed, the shared file follows the MATLAB functions (L032): load
-%   % transfer uses the previous step's acceleration, the brush tire
-%   % divides by the absolute peak force, the contact patch comes from
-%   % vehicle.contact_patch_length (D233 to D235)
-% - The part-model tests of the dt7dof Simulink models check their
-%   % results for the first time (they had no check)
+% - VDClass_2026_12_20: dt7dof wheels in README C5 order, shared Simulink
+%   % parts, the tire family, demos as panels, the stale-model guard
 %
 % TO-DO:
 %
