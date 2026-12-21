@@ -1,17 +1,21 @@
-# Handoff — 2026-12-20 02:15 ET
-Was doing: W018 (card #4), the full wheel reorder to FL RL RR FR, MATLAB and Simulink: **complete**, all six stages (D224), on branch `claude/2026-12-19-W018-reorder`, pushed. Stage 5 turned the dt7dof Simulink subsystems into six shared Subsystem Reference files `Functions/dt7dof_Simulink/sub_VD_dt7dof*.slx` (D229 to D235); Simulink choices follow the MATLAB functions (L032, in `CLAUDE.md`). Summary: `Documents/Documentation_VDClass_WheelOrderC5.md` sections 1, 5, 6.
-Branch now: `claude/2026-12-19-W018-reorder`, waiting for Sean's review and merge; then a release (notes cut from `script_demo_VD.m`, D135).
-Files touched (uncommitted): none after the stage-6 commit.
+# Handoff — 2026-12-20 22:03 ET
+Was doing: nothing open. Today W018 (dt7dof wheels in README C5 order, 6 shared Simulink Subsystem References, PR #25) and W137 (every Simulink wrapper closes a stale loaded model, `fcn_VD_reloadIfStale`, PR #26) were merged, and Sean made the release **VDClass_2026_12_20** (notes cut by PR #27, D135).
+Branch now: `claude/2026-12-20-records2` (records only: cards, receipts, this handoff); pushed; a records commit, no merge request needed until the next code batch.
+Files touched (uncommitted): none after the records commit.
 Running now: nothing.
-Next step: Sean merges; Claude then starts the next card's work. Later (not urgent): W135, the dt7dof Simulink models' parameters and test inputs as variables and external inputs (D227).
+Next step: Sean picks the next card. Claude's ready work: card #6 W097 (make `fcn_VD_plotDriveOnMap` a thin wrapper of PlotRoad's `fcn_plotRoad_plotDriveOnMap`, PlotRoad_v2026_12_20; the option map is in `C:\Users\snb10\Desktop\Claude\Requests\VDClass\RCPT_PlotRoad_for_VDClass_W097.md`; compare VDClass's AxesMode layout first), or card #4 W135 (a plan first: Simulink parameters and inputs set at every call, for Sean's agreement).
 Open questions: none. G5 and G6 done-when wording is Sean's (Q260 B).
-W018 merged by Sean (d0de5fa, #25); R2025b format fine (D237); PlotRoad's drive needs no posted-limit version (D238). Next session first: cut the release notes from `script_demo_VD.m` into `Documents/Documentation_VDClass_ReleaseNotes.md` (D135), merge, then ask for the release with the notes box.
-Waiting on the user: T008 (tire plots) and a glance at the two redrawn demo pictures; W060 held on Sean's word.
-Waiting on other repos: REQ_VDClass_W112 (Templates), REQ_VDClass_W034 and REQ_VDClass_W136 (VDCore: C2 wording; dt7dof's new wheel order); no receipts yet. PlotRoad's REQ_PlotRoad_W033 answered (W134, Done).
+Waiting on the user: card #1 (a glance at two redrawn demo pictures and the work-zone finding), card #2 T008 (tire plots); W060 held on Sean's word.
+Waiting on other repos: REQ_VDClass_W112 (Templates, no receipt, 3 days); REQ_VDClass_W034 (VDCore took it as W152; waits for Sean's go-ahead in VDCore's chat). Closed today: W136 (VDCore: no dt7dof callers), W097's PlotRoad part (Done, PlotRoad_v2026_12_19). PlotRoad's notice REQ_PlotRoad_W036 answered (receipt: VDClass does not call its drawing yet).
 Commit message ready: none pending (all used).
-Scratch tools for the Simulink models (in `Project_VDClass\scratch\`): `claudeRun_W018_buildShared.m` (makes and swaps the shared files on copies), `claudeRun_W018_allCheck.m` (all 10 models against the old-wiring baselines), `claudeRun_W018_fingerprint.m` and `...Diff.m` (copy survey), `claudeRun_W018_frictionChase.m` (logs one estimator's signals, old vs new).
 Context not carried over: none known.
-Lessons this batch (for the next session): Claude's panel check (`scratch\claudeRun_W109_panelCheck.m`) removes every path entry outside the repo, so a runner that calls it twice must add the scratch folder back before each call. Demos that store their runs key them on the whole vehicle structure, so any re-save of the Prius file rebuilds `Data/demoData_*.mat` (the runs came out identical this time).
+
+## What happened 2026-12-20 (details in decisions D224 to D240)
+- W018 done in six stages; Sean rewired part models 1 to 3 by hand, then chose shared Subsystem References (D229 to D231); where copies disagreed the shared file follows MATLAB (L032, D233 to D235). R2025b format is fine (D237).
+- Demo 7 panel 6 showed MATLAB vs Simulink 8 apart in Sean's MATLAB: the pre-W018 `mdl_VD_dt7dofModel` was still loaded in memory (reproduced exactly: `Project_VDClass\scratch\claudeRun_W018_staleModel.m`). Fix: W137, `fcn_VD_reloadIfStale` compares the loaded model's LastModifiedDate with the save time inside the .slx (ModelVersion does not work for older-format files; D239). Lesson L033 (Sean): demos exist to catch breakage after a fix, so hidden stale state is particularly troublesome.
+- Demo 7 stays a visual check; no test asserts its panels (D240).
+- Found: Windows refuses writes into a loaded model's file but allows a new file renamed over it (how git updates), which is how a stale copy arises.
+- The demo history had no entries for the merges of Dec 17 to 19 (D135 lapsed); a 2026_12_19 entry was written from the merge messages at the release.
 
 ## What happened 2026-12-17/18 (for orientation; details in decisions D177 to D211)
 - Cards became themes (D192, D194); the ranking rule (D195): broken code others see, blocking, the next step of work just done, new.
