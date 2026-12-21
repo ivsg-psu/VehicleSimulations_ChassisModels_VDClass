@@ -42,6 +42,7 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofClosedLoopSimulink(in
 %      fcn_VD_st2dofStatesToStruct and the named controller (called by the
 %      model), fcn_VD_plotTrajectory (plots only),
 %      fcn_VD_setSimulinkFileFolders
+%      fcn_VD_reloadIfStale
 %
 % EXAMPLES:
 %
@@ -75,6 +76,10 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofClosedLoopSimulink(in
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_st2dofClosedLoopSimulink
 %   % * The plot reads X and Y by name, not by column number (W006)
+
+% 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Calls fcn_VD_reloadIfStale before staging the model, so a copy loaded
+%   before its file changed (a pull, a merge) is never run (W137, D239)
 
 % TO-DO:
 %
@@ -152,6 +157,7 @@ parameters.Izz = Izz;
 
 % Variables the model reads (function variables are not seen by Simulink
 % unless passed this way)
+fcn_VD_reloadIfStale(erase(modelToUse, '.slx')); % a copy loaded before its file changed (a pull, a merge) would run old code (W137)
 modelWithParameters = Simulink.SimulationInput(modelToUse);
 modelWithParameters = modelWithParameters.setVariable('initialStates', initialStates);
 modelWithParameters = modelWithParameters.setVariable('startTime', startTime);

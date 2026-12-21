@@ -58,6 +58,7 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_kinematicPointMassSimulink(
 %      fcn_DebugTools_checkInputsToFunctions
 %      fcn_VD_kinematicPointMassModel
 %      fcn_VD_setSimulinkFileFolders
+%      fcn_VD_reloadIfStale
 %
 % EXAMPLES:
 %
@@ -115,6 +116,10 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_kinematicPointMassSimulink(
 % - In fcn_VD_kinematicPointMassSimulink
 %   % * The plot reads X and Y by name, not by column number (W006)
 
+
+% 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Calls fcn_VD_reloadIfStale before staging the model, so a copy loaded
+%   before its file changed (a pull, a merge) is never run (W137, D239)
 
 % TO-DO:
 % - 2026_01_26 by Sean Brennan, sbrennan@psu.edu
@@ -273,6 +278,7 @@ modelToUse = cat(2,'mdl_VD_KinematicPointMassModel_R',currentMATLABversion,'_SLX
 
 % Set the parameters for simulink (must be done since function variables
 % are local and not automatically passed into the model)
+fcn_VD_reloadIfStale(erase(modelToUse, '.slx')); % a copy loaded before its file changed (a pull, a merge) would run old code (W137)
 modelWithParameters = Simulink.SimulationInput(modelToUse); % Copies model from the one given into a "hold" model
 modelWithParameters = modelWithParameters.setVariable('initialStates', initialStates);      % makes initialStates available to model
 modelWithParameters = modelWithParameters.setVariable('startTime', startTime);              % makes startTime available to model
