@@ -73,6 +73,7 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofSimulink(initialState
 %      Simulink, and the model mdl_VD_st2dof_R<release>_SLX.slx for the
 %      running MATLAB release
 %      fcn_VD_setSimulinkFileFolders
+%      fcn_VD_reloadIfStale
 %
 % EXAMPLES:
 %
@@ -112,6 +113,10 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofSimulink(initialState
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_st2dofSimulink
 %   % * The plot reads X and Y by name, not by column number (W006)
+
+% 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Calls fcn_VD_reloadIfStale before staging the model, so a copy loaded
+%   before its file changed (a pull, a merge) is never run (W137, D239)
 
 % TO-DO:
 % - 2026_11_12 by Sean Brennan, sbrennan@psu.edu
@@ -295,6 +300,7 @@ parameters.Izz = Izz;
 
 % Set the parameters for simulink (must be done since function variables
 % are local and not automatically passed into the model)
+fcn_VD_reloadIfStale(erase(modelToUse, '.slx')); % a copy loaded before its file changed (a pull, a merge) would run old code (W137)
 modelWithParameters = Simulink.SimulationInput(modelToUse); % Copies model from the one given into a "hold" model
 modelWithParameters = modelWithParameters.setVariable('initialStates', initialStates);      % makes initialStates available to model
 modelWithParameters = modelWithParameters.setVariable('startTime', startTime);              % makes startTime available to model

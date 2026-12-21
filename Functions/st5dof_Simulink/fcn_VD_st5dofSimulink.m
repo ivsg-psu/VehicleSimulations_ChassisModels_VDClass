@@ -68,6 +68,7 @@ function simulinkResults = fcn_VD_st5dofSimulink(modelVariables, totalTime, opti
 %
 %      Simulink, the model mdl_VD_st5dofModel.slx,
 %      fcn_VD_setSimulinkFileFolders
+%      fcn_VD_reloadIfStale
 %
 % EXAMPLES:
 %
@@ -91,6 +92,10 @@ function simulinkResults = fcn_VD_st5dofSimulink(modelVariables, totalTime, opti
 % - In fcn_VD_st5dofSimulink
 %   % * road_properties may carry a grade profile along the road; the
 %   %   model mdl_VD_st5dofModel looks it up at the CG (W115, Q225 B)
+
+% 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Calls fcn_VD_reloadIfStale before staging the model, so a copy loaded
+%   before its file changed (a pull, a merge) is never run (W137, D239)
 
 % TO-DO:
 %
@@ -129,6 +134,7 @@ if ~flag_max_speed
 end
 
 %% Stage the model with its variables, then run it
+fcn_VD_reloadIfStale(modelName); % a copy loaded before its file changed (a pull, a merge) would run old code (W137)
 simulationInput = Simulink.SimulationInput(modelName); % a staged copy of the model's wiring
 variableNames = fieldnames(modelVariables);
 for ith_variable = 1:numel(variableNames)

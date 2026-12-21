@@ -70,6 +70,7 @@ function simulinkResults = fcn_VD_dt7dofSimulink(modelVariables, totalTime, opti
 %
 %      Simulink, the model mdl_VD_dt7dofModel.slx,
 %      fcn_VD_setSimulinkFileFolders
+%      fcn_VD_reloadIfStale
 %
 % EXAMPLES:
 %
@@ -106,6 +107,10 @@ function simulinkResults = fcn_VD_dt7dofSimulink(modelVariables, totalTime, opti
 %   % * The TEMPORARY reorder is gone: mdl_VD_dt7dofModel now lists its
 %   %   wheels FL RL RR FR itself, through the shared dt7dof Subsystem
 %   %   References (W018 stage 5, D231)
+
+% 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Calls fcn_VD_reloadIfStale before staging the model, so a copy loaded
+%   before its file changed (a pull, a merge) is never run (W137, D239)
 
 % TO-DO:
 %
@@ -144,6 +149,7 @@ if ~flag_max_speed
 end
 
 %% Stage the model with its variables, then run it
+fcn_VD_reloadIfStale(modelName); % a copy loaded before its file changed (a pull, a merge) would run old code (W137)
 simulationInput = Simulink.SimulationInput(modelName); % a staged copy of the model's wiring
 variableNames = fieldnames(modelVariables);
 for ith_variable = 1:numel(variableNames)

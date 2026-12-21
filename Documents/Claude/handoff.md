@@ -5,7 +5,8 @@ Files touched (uncommitted): none after the stage-6 commit.
 Running now: nothing.
 Next step: Sean merges; Claude then starts the next card's work. Later (not urgent): W135, the dt7dof Simulink models' parameters and test inputs as variables and external inputs (D227).
 Open questions: none. G5 and G6 done-when wording is Sean's (Q260 B).
-Waiting on the user: the merge of the W018 branch; whether PlotRoad's drive should follow the posted limits (W134's file tops out at 91.4 mph) and the OK to copy it into PlotRoad; T008 (tire plots) and a glance at the two redrawn demo pictures; W060 held on Sean's word.
+W018 merged by Sean (d0de5fa, #25); R2025b format fine (D237); PlotRoad's drive needs no posted-limit version (D238). Next session first: cut the release notes from `script_demo_VD.m` into `Documents/Documentation_VDClass_ReleaseNotes.md` (D135), merge, then ask for the release with the notes box.
+Waiting on the user: T008 (tire plots) and a glance at the two redrawn demo pictures; W060 held on Sean's word.
 Waiting on other repos: REQ_VDClass_W112 (Templates), REQ_VDClass_W034 and REQ_VDClass_W136 (VDCore: C2 wording; dt7dof's new wheel order); no receipts yet. PlotRoad's REQ_PlotRoad_W033 answered (W134, Done).
 Commit message ready: none pending (all used).
 Scratch tools for the Simulink models (in `Project_VDClass\scratch\`): `claudeRun_W018_buildShared.m` (makes and swaps the shared files on copies), `claudeRun_W018_allCheck.m` (all 10 models against the old-wiring baselines), `claudeRun_W018_fingerprint.m` and `...Diff.m` (copy survey), `claudeRun_W018_frictionChase.m` (logs one estimator's signals, old vs new).
