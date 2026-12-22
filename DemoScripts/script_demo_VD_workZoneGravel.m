@@ -97,6 +97,15 @@
 %   %   negative of fcn_VD_pathTrackingError's error r - y, so its plots
 %   %   and numbers are unchanged (W130)
 
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_workZoneGravel
+%   % * Step 10 and the summary name the exception to "never toward the
+%   %   cones": a gravel patch can push the tuned driver that way (Q328 A)
+%   % * The gentle driver's note takes the color of its line (purple where
+%   %   only the softer-tire run is drawn)
+%   % * Taper charts: the gray lines from earlier steps are in the legend,
+%   %   each with its own marker
+
 % TO-DO:
 %
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu
@@ -356,8 +365,10 @@ zone.SafeIndex = fcn_INTERNAL_pick(isempty(firstDeparture), numTapers, max(1, fi
 % Does any taper case cross the cone-side line?
 allSweeps = [reshape(zone.Sweep, [], 1); reshape(zone.SweepSoft, [], 1)];
 flagConeSide = any(cellfun(@(run) run.MaxLeft, allSweeps) > m);
+% The gravel patch of step 7 is the exception: does it push the tuned driver over that line?
+patchException = fcn_INTERNAL_pick(any(tunedLefts > m), ' (one gravel patch can: step 7)', '');
 headline10 = {fcn_INTERNAL_pick(zone.SafeIndex < numTapers, ...
-	fcn_INTERNAL_pick(~flagConeSide, '10. On standard tapers both drivers handle gravel; very short tapers push them out toward the shoulder edge, never toward the cones.', ...
+	fcn_INTERNAL_pick(~flagConeSide, ['10. On standard tapers both drivers handle gravel; very short tapers push them out toward the shoulder edge, never toward the cones' patchException '.'], ...
 	'10. On standard tapers both drivers handle gravel; only very short tapers push them out of their lane.'), ...
 	'10. On every taper simulated, both drivers handle gravel.'), ...
 	sprintf(['Every case simulated stays in its lane at %.0f m and longer (MUTCD: %.1f m; shaded: shorter). At %.1f m: tuned %.2f m, ' ...
@@ -740,9 +751,14 @@ xlabel(roadAxes, 'X along the road [m]'); ylabel(roadAxes, 'Y [m] (stretched)');
 text(roadAxes, 0, 1.01, state.Showing, 'Units', 'normalized', 'HorizontalAlignment', 'left', ...
 	'VerticalAlignment', 'bottom', 'FontSize', 7);
 if state.ShowTextBox
-	% Only the drivers this step shows
-	driverLines = {sprintf('\\color[rgb]{0.85 0.1 0.1}tuned: looks %.1f m ahead, gain %.2f rad/m (the best of 54 settings on the paved shoulder)', zone.LookAhead(1), zone.Gains(1)), ...
-		sprintf('\\color[rgb]{0 0.35 0.8}gentle: looks %.1f m ahead, gain %.3f rad/m', zone.LookAhead(2), zone.Gains(2))};
+	% Only the drivers this step shows, each in the color of its line: the
+	% gentle driver's is purple when only its softer-tire run is drawn
+	gentleColor = zone.Colors{2};
+	if any(strcmp(state.RoadKeys, 'gentleSoft')) && ~any(strcmp(state.RoadKeys, 'gentleGravel'))
+		gentleColor = zone.SoftColor;
+	end
+	driverLines = {sprintf('\\color[rgb]{%g %g %g}tuned: looks %.1f m ahead, gain %.2f rad/m (the best of 54 settings on the paved shoulder)', zone.Colors{1}, zone.LookAhead(1), zone.Gains(1)), ...
+		sprintf('\\color[rgb]{%g %g %g}gentle: looks %.1f m ahead, gain %.3f rad/m', gentleColor, zone.LookAhead(2), zone.Gains(2))};
 	text(roadAxes, 0.005, 0.97, driverLines(state.Drivers), 'Units', 'normalized', 'VerticalAlignment', 'top', ...
 		'FontSize', 7, 'BackgroundColor', [1 1 1]*0.97, 'EdgeColor', [0.6 0.6 0.6], 'Interpreter', 'tex');
 end
@@ -801,10 +817,14 @@ if state.ShadeShort && zone.SafeIndex < numel(zone.Tapers)
 end
 taperIndex = state.ChartTapers;
 for k = 1:numel(state.Faint)
-	runs = arrayfun(@(t) fcn_INTERNAL_lineRun(zone, fcn_INTERNAL_lineSpec(zone, state.Faint{k}), t), taperIndex, 'UniformOutput', false);
-	plot(errorAxes, zone.Tapers(taperIndex), cellfun(@(run) run.MaxLeft, runs), '-o', 'Color', zone.FaintColor, 'MarkerSize', 4, 'LineWidth', 1.2, 'HandleVisibility', 'off');
-	plot(errorAxes, zone.Tapers(taperIndex), cellfun(@(run) run.MaxRight, runs), '-o', 'Color', zone.FaintColor, 'MarkerSize', 4, 'LineWidth', 1.2, 'HandleVisibility', 'off');
-	plot(useAxes, zone.Tapers(taperIndex), cellfun(@(run) run.PeakUtilization, runs), '-o', 'Color', zone.FaintColor, 'MarkerSize', 4, 'LineWidth', 1.2, 'HandleVisibility', 'off');
+	% Gray, with the line's own marker (circle or square), so the legend
+	% tells the gray lines apart
+	spec = fcn_INTERNAL_lineSpec(zone, state.Faint{k});
+	runs = arrayfun(@(t) fcn_INTERNAL_lineRun(zone, spec, t), taperIndex, 'UniformOutput', false);
+	faintLabel = ['earlier: ' spec.Label];
+	plot(errorAxes, zone.Tapers(taperIndex), cellfun(@(run) run.MaxLeft, runs), ['-' spec.Marker], 'Color', zone.FaintColor, 'MarkerSize', 4, 'LineWidth', 1.2, 'DisplayName', faintLabel);
+	plot(errorAxes, zone.Tapers(taperIndex), cellfun(@(run) run.MaxRight, runs), ['-' spec.Marker], 'Color', zone.FaintColor, 'MarkerSize', 4, 'LineWidth', 1.2, 'HandleVisibility', 'off');
+	plot(useAxes, zone.Tapers(taperIndex), cellfun(@(run) run.PeakUtilization, runs), ['-' spec.Marker], 'Color', zone.FaintColor, 'MarkerSize', 4, 'LineWidth', 1.2, 'DisplayName', faintLabel);
 end
 for k = 1:numel(state.Bold)
 	spec = fcn_INTERNAL_lineSpec(zone, state.Bold{k});

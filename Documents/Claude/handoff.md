@@ -1,9 +1,9 @@
-# Handoff — 2026-12-22 08:57 ET
-Was doing: Sean's clean-up batch (D250 to D256, W141): on `main`, merged by Sean as c8fa924 (MRG011). Records updated for a session restart.
+# Handoff — 2026-12-22 09:40 ET
+Was doing: finishing the demo work (Q329 B, D257): the Work Zone panel fixed and `fcn_VD_tireBrush` sped up, both tested, on `claude/2026-12-22-records2` (not merged).
 Files touched (uncommitted): none.
 Running now: nothing.
-Next step: ask Sean Q327 (still open): the runtime panel in the Tires demo (W143). If Sean says yes: (1) make `fcn_VD_tireBrush` solve its static friction once, not at every call (about three quarters of a call's time), with the same forces; (2) a mockup of the panel for Sean first, then the panel, just before the summary. Start from `scratch\claudeRun_runtimes.m`; its equations-alone code is not yet checked against the library, so check it before its numbers go on screen. Otherwise card #3 stage 2 (W131, relaxation length), after Sean's review of stage 1. New branches start from `origin/main`.
-Open questions: Q327, Q325 (W142, the friction estimators), Q323, SUB-Q001 to SUB-Q003 (work queue, "Waiting on the user"). G5 and G6 done-when (Q260 B).
+Next step: Q330 to Q332 (work queue): the Work Zone look, the runtime panel mockup (W143), the steering-lag review. If Q331 is A or B: build the panel before the summary of `script_demo_VD_tires` from `scratch\claudeRun_W143_mockup.m`; its equations-alone code (`claudeRun_W143_bare.m`) matches the library to 1E-10 N, and moves into the repo with a test that keeps it so. Then card #3 stage 2 (W131). New branches start from `origin/main` once this one is merged.
+Open questions: Q330 to Q332, Q325 (W142, the friction estimators), Q323, SUB-Q001 to SUB-Q003 (work queue, "Waiting on the user"). G5 and G6 done-when (Q260 B).
 Waiting on the user: whether to make a release (its notes are cut first, D135); the stage 1 review (steering lag demo, the menu's last item); card #1 LA3 to LA5 (work zone); card #2 T008; older looks in the work queue; W060 held on Sean's word.
 Waiting on other repos: REQ_VDClass_W112 (Templates, no receipt); REQ_VDClass_W034 (VDCore took it as W152); W102 (DebugTools), W104 (_Kit).
 Commit message ready: none pending.

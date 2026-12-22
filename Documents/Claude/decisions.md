@@ -1313,3 +1313,9 @@ Affects: fcn_VD_tireAnchors, Data/vehicleParameters_2013ToyotaPriusFour.mat (Tir
 ## D256 · 2026-12-22 08:03 ET · Sean Brennan  (the brush tire's friction fall; ← Q324)
 Sean (7:59 AM): "Switch, then merge". Eq. (4.14)'s exponent 2 and speed scale V/2 replace 1 and V/ln 20 (D250). Front tire, static load: cornering peak 0.836 Fz (was 0.820; anchor 0.8625), locked wheel 0.752 (was 0.758; anchor 0.75), braking peak at slip 0.119 (was 0.113; anchor 0.12). The whole patch now slides at 0.304 rad; anchor 10 stays 0.298 as Sean chose (D255). Still estimates, not from tire data. The vehicle models are not affected.
 Affects: fcn_VD_tireBrush, TireAnchors 3, 4, 6.5, 6.9, 6.11, the Tires demo.
+
+## D257 · 2026-12-22 09:40 ET · Sean Brennan  (finishing the demo work: scope, Work Zone fixes, brush speed; ← Q329 B, Q328 A, Q327 A)
+Sean (9:18 AM): "Let's finish up the demo work". Q329 B: cards #1 and #2, plus the steering-lag demo's review (card #3, stage 1). Q328 A: fix all three flaws in the Work Zone demo's last panel. Q327 A: speed up the brush tire, then the runtime panel, a mockup for Sean first (W143).
+Built: the Work Zone summary and step 10 name the patch exception; the gentle driver's note is in its line's color; the taper charts' gray lines are in the legend, each with its own marker. fcn_VD_tireBrush keeps each solved static friction and reuses it: forces identical, bit for bit, in 7200 cases. In one run, 4 tires took 0.57 ms a call against 2.4 ms when every call had a new friction. The load does not matter, since the library sets C_x in proportion to it.
+Also measured: the equations-alone code matches the library to 1E-10 N. Library times moved between runs (the brush: 0.51, 0.85 and 0.57 ms), so a time on a panel is a rough size, not a number to quote.
+Affects: script_demo_VD_workZoneGravel, fcn_VD_tireBrush, their tests, W143, cards #1 to #3.

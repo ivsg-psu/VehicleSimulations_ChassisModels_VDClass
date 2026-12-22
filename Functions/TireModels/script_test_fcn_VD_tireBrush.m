@@ -14,6 +14,7 @@
 %   % * TEST 20001: the vehicle models' moment is compared with no wheel slip
 %   % * Added TEST 20003 (a sum over the bristles) and TEST 20004 (friction
 %   %   that falls with sliding speed, Svendenius 2003, eq. 4.14)
+%   % * TEST 20004: the static friction kept between calls (W143)
 
 % TO-DO:
 %
@@ -168,6 +169,17 @@ for peakOverSliding = [1.05 1.15 1.3]
 		assert(fivePercentLater > 1 + 0.6*(peakOverSliding - 1));
 	end
 end
+% The solved static friction is kept between calls (W143): a repeated call,
+% and calls for other tires in between, must not change a tire's forces
+clear fcn_VD_tireBrush   % forget the kept answers (this function only)
+firstForces = fcn_VD_tireBrush([0.1 -0.1], Ca, Cx, mu, load4, PeakOverSliding=1.15);
+otherLoad = fcn_VD_tireBrush([0.1 -0.1], Ca, Cx, mu, 0.5*load4, PeakOverSliding=1.15);
+otherPeak = fcn_VD_tireBrush([0.1 -0.1], Ca, Cx, mu, load4, PeakOverSliding=1.3);
+assert(isequal(firstForces, fcn_VD_tireBrush([0.1 -0.1], Ca, Cx, mu, load4, PeakOverSliding=1.15)));
+assert(~isequal(firstForces, otherLoad) && ~isequal(firstForces, otherPeak));
+clear fcn_VD_tireBrush
+assert(isequal(otherPeak, fcn_VD_tireBrush([0.1 -0.1], Ca, Cx, mu, load4, PeakOverSliding=1.3)));
+
 % PeakOverSliding of 1 is one constant friction
 assert(isequal(fcn_VD_tireBrush([0.05 -0.1], Ca, Cx, mu, load4, PeakOverSliding=1), fcn_VD_tireBrush([0.05 -0.1], Ca, Cx, mu, load4)));
 

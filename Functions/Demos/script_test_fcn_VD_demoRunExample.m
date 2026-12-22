@@ -530,6 +530,8 @@ assert(all(gentlePeaks < zoneHere.LaneMargin));
 % The claim on screen at the end is the one the runs support
 headlineHere = evalin('base', 'headline');
 assert(startsWith(headlineHere{1}, '10. On standard tapers both drivers handle gravel; very short tapers push them out toward the shoulder edge'));
+% ... and it names the exception, since a patch does push the tuned driver toward the cones (Q328)
+assert(contains(headlineHere{1}, 'one gravel patch can: step 7'));
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 

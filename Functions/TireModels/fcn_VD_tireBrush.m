@@ -129,6 +129,9 @@ function tireForces = fcn_VD_tireBrush(tireSlips, corneringStiffnesses, longitud
 %   %   licentiate thesis; it was cited here by mistake as his 2007 one
 %   % * The friction's fall: exponent 2 and speed scale V/2 (Sean, Q324,
 %   %   D256), first tried with 1 and V/ln(20)
+%   % * The solved static friction is kept and reused for the same
+%   %   C_x/(mu Fz) and peak, instead of solved at every call (W143, Q327 A);
+%   %   the forces are unchanged
 
 % TO-DO:
 %
@@ -302,15 +305,45 @@ frictions = zeros(size(slidingFrictions));
 [stiffnessRatios, ~, groupNumbers] = unique(round(longitudinalCoefficients./slidingFrictions, 9));
 for ith_group = 1:numel(stiffnessRatios)
 	rows = groupNumbers == ith_group;
-	peakGap = @(staticRatio) fcn_INTERNAL_brakingPeak(staticRatio, stiffnessRatios(ith_group), speedScale, velocityExponent) - peakOverSliding;
-	if peakGap(4) < 0
-		error('fcn_VD_tireBrush:peakOutOfReach', ...
-			'This tire is too soft (C_x/(mu Fz) = %.2f) for its braking force to peak at %.2f x sliding.', stiffnessRatios(ith_group), peakOverSliding);
-	end
-	staticRatio = fzero(peakGap, [1 4]);   % mu_s/mu_k
+	staticRatio = fcn_INTERNAL_staticRatio(stiffnessRatios(ith_group), peakOverSliding, speedScale, velocityExponent);   % mu_s/mu_k
 	frictions(rows) = slidingFrictions(rows).*(1 + (staticRatio - 1)*exp(-(slidingSpeedRatios(rows)/speedScale).^velocityExponent));
 end
 end % Ends fcn_INTERNAL_frictionLaw
+
+%% fcn_INTERNAL_staticRatio
+function staticRatio = fcn_INTERNAL_staticRatio(stiffnessRatio, peakOverSliding, speedScale, velocityExponent)
+% mu_s/mu_k, solved so that pure braking peaks at peakOverSliding x mu_k Fz.
+% The solve takes most of a call's time and its answer depends only on the
+% four inputs, so each answer is kept and reused when the same four numbers
+% come again. The load enters only through stiffnessRatio, C_x/(mu_k Fz), so
+% where C_x grows in proportion to the load (fcn_VD_tireModel) only a new
+% friction is solved anew. All four numbers are compared, so a kept answer cannot be
+% used for another tire; "clear functions" empties the list.
+persistent keptInputs keptRatios
+inputsHere = [stiffnessRatio, peakOverSliding, speedScale, velocityExponent];
+if ~isempty(keptInputs)
+	keptRow = find(all(keptInputs == inputsHere, 2), 1);
+	if ~isempty(keptRow)
+		staticRatio = keptRatios(keptRow);
+		return
+	end
+end
+
+peakGap = @(ratio) fcn_INTERNAL_brakingPeak(ratio, stiffnessRatio, speedScale, velocityExponent) - peakOverSliding;
+if peakGap(4) < 0
+	error('fcn_VD_tireBrush:peakOutOfReach', ...
+		'This tire is too soft (C_x/(mu Fz) = %.2f) for its braking force to peak at %.2f x sliding.', stiffnessRatio, peakOverSliding);
+end
+staticRatio = fzero(peakGap, [1 4]);
+
+mostKept = 1000;   % then start over, so a long simulation with changing loads cannot fill the memory
+if numel(keptRatios) >= mostKept
+	keptInputs = [];
+	keptRatios = [];
+end
+keptInputs = [keptInputs; inputsHere];
+keptRatios = [keptRatios; staticRatio];
+end % Ends fcn_INTERNAL_staticRatio
 
 %% fcn_INTERNAL_brakingPeak
 function largestForce = fcn_INTERNAL_brakingPeak(staticRatio, stiffnessRatio, speedScale, velocityExponent)
