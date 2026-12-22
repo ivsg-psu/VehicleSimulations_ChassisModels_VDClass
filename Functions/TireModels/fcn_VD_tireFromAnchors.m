@@ -20,11 +20,12 @@ function [curves, parameters] = fcn_VD_tireFromAnchors(anchor, modelName, slipAn
 %                      1.15 mu / (C_alpha/Fz)); Mz = -t Fy with a FIXED
 %                      trail, so the moment saturates and never returns to
 %                      zero (D203).
-%   "dugoff"           fcn_VD_tireDugoff with C_alpha, C_x; friction the
-%                      PEAK at zero slip, falling with the slip magnitude
-%                      to the sliding friction at tan(alpha) = 1 (D201 (c),
-%                      the original paper's reduction); Mz = -t Fy with a
-%                      fixed trail (D203: its zero crossing is a miss).
+%   "dugoff"           fcn_VD_tireDugoff with C_alpha, C_x and ONE friction,
+%                      the sliding one (the textbook form, D245, Q311 A:
+%                      the force rises toward mu Fz and never passes it,
+%                      so the peak anchor is a miss by its form); Mz = -t
+%                      Fy with a fixed trail (D203: its zero crossing is a
+%                      miss).
 %   "mfSimple"         Magic Formula, B C D E (stage 2 of
 %                      fcn_VD_tireMagicFormula), every coefficient from
 %                      the anchors: D = peak force; C from sliding/peak =
@@ -38,8 +39,10 @@ function [curves, parameters] = fcn_VD_tireFromAnchors(anchor, modelName, slipAn
 %   "brush"            the combined-slip brush tire of st5dof/dt7dof
 %                      (fcn_VD_st5dofTireForcesBrush,
 %                      fcn_VD_dt7dofAligningMomentsBrush) with C_alpha,
-%                      C_x, ONE friction coefficient (sliding mu, D201: it
-%                      fits anchor 5 only) and a contact patch of length
+%                      C_x, the sliding friction mu and a static friction
+%                      solved so the curve peaks at anchor 6's height
+%                      (fcn_VD_tireBrush, PeakOverSliding; Svendenius 2007,
+%                      eq. 4.11; D247), and a contact patch of length
 %                      6 t, so its trail at zero slip, a/3 with a the half
 %                      length, is t. It stands in for "LuGre brush type"
 %                      in steady state (D199; how far that holds:
@@ -123,6 +126,14 @@ function [curves, parameters] = fcn_VD_tireFromAnchors(anchor, modelName, slipAn
 % - In fcn_VD_tireFromAnchors
 %   % * The Magic Formula moment's C now comes from the anchor's
 %   %   MomentPeakFraction (D217, TireAnchors 6.5) instead of a fixed 2.4
+%
+% 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireFromAnchors
+%   % * Dugoff in its textbook form: the sliding friction alone (D245,
+%   %   Q311 A; was the peak falling to sliding, D201 (c))
+%   % * The brush tire gets a static friction so its peak meets anchor 6
+%   %   (Svendenius 2007, eq. 4.11; D247, Q317 A), through
+%   %   fcn_VD_tireBrush instead of its own copy of that code
 
 % TO-DO:
 %
@@ -223,17 +234,17 @@ switch char(modelName)
 			'SaturationForce', peakForce, 'PneumaticTrail', trail);
 
 	case 'dugoff'
-		% Friction at the peak value at zero slip, falling to the sliding
-		% value at slip magnitude 1 (D201 (c)); a fixed trail (D203)
-		dugoffOptions = {'FrictionSliding', muSliding, 'SlidingSlip', 1, 'FigNum', -1};
-		[~, lateralValues, momentValues] = fcn_VD_tireDugoff(slipAngles, 0, Ca, Cx, anchor.FrictionPeak, Fz, ...
-			dugoffOptions{:}, 'PneumaticTrail', trail);
-		longitudinalValues = fcn_VD_tireDugoff(zeros(size(slipRatios)), slipRatios, Ca, Cx, anchor.FrictionPeak, Fz, dugoffOptions{:});
+		% The textbook form (D245, Q311 A): one friction, the SLIDING one;
+		% the force rises toward mu Fz and never passes it, so the peak
+		% anchor is out of its reach; a fixed trail (D203)
+		[~, lateralValues, momentValues] = fcn_VD_tireDugoff(slipAngles, 0, Ca, Cx, muSliding, Fz, ...
+			'PneumaticTrail', trail, 'FigNum', -1);
+		longitudinalValues = fcn_VD_tireDugoff(zeros(size(slipRatios)), slipRatios, Ca, Cx, muSliding, Fz, 'FigNum', -1);
 		curves.Fy = -lateralValues;
 		curves.Mz = momentValues;
 		curves.Fx = longitudinalValues;
-		parameters = struct('CorneringStiffness', Ca, 'LongitudinalStiffness', Cx, 'FrictionAtZeroSlip', anchor.FrictionPeak, ...
-			'FrictionSliding', muSliding, 'SlidingSlip', 1, 'PneumaticTrail', trail);
+		parameters = struct('CorneringStiffness', Ca, 'LongitudinalStiffness', Cx, ...
+			'FrictionSliding', muSliding, 'PneumaticTrail', trail);
 
 	case 'mfSimple'
 		lateralCoefficients = fcn_INTERNAL_mfForce(Ca, anchor.FrictionPeak*Fz, muSliding*Fz, anchor.SlipAngleAtPeak);
@@ -251,9 +262,11 @@ switch char(modelName)
 
 	case 'brush'
 		patchLength = 6*trail;
-		[curves.Fy, curves.Mz, curves.Fx] = fcn_INTERNAL_brush(slipAngles, slipRatios, Ca, Cx, muSliding, Fz, patchLength);
+		% A static friction so the peak meets anchor 6 (D247, Q317 A)
+		peakOverSliding = anchor.FrictionPeak/muSliding;
+		[curves.Fy, curves.Mz, curves.Fx] = fcn_INTERNAL_brush(slipAngles, slipRatios, Ca, Cx, muSliding, Fz, patchLength, peakOverSliding);
 		parameters = struct('CorneringStiffness', Ca, 'LongitudinalStiffness', Cx, ...
-			'FrictionCoefficient', muSliding, 'ContactPatchLength', patchLength, 'FrictionRatio', 1);
+			'FrictionCoefficient', muSliding, 'ContactPatchLength', patchLength, 'PeakOverSliding', peakOverSliding);
 end
 
 %% Plot the results
@@ -307,32 +320,17 @@ modelNames = ["linear", "saturatedLinear", "dugoff", "mfSimple", "brush"];
 end % Ends fcn_INTERNAL_modelNames
 
 %% fcn_INTERNAL_brush
-function [Fy, Mz, Fx] = fcn_INTERNAL_brush(slipAngles, slipRatios, Ca, Cx, mu, Fz, patchLength)
-% The repo's brush tire, called as the vehicle models call it. Those
-% functions take one value per wheel (2 for st5dof, 4 for dt7dof), so the
-% slips are fed through two (or four) at a time.
-pairVehicle = struct('Ca', [Ca; Ca], 'Cx', [Cx; Cx]);
-quadVehicle = struct('Ca', Ca*ones(4,1), 'contact_patch_length', patchLength*ones(4,1), 'friction_ratio', 1);
-
-Fy = zeros(size(slipAngles));
-for ith_pair = 1:2:numel(slipAngles)
-	indices = min([ith_pair; ith_pair+1], numel(slipAngles));
-	tireForce = fcn_VD_st5dofTireForcesBrush(slipAngles(indices), [0; 0], [Fz; Fz], [mu; mu], pairVehicle);
-	Fy(indices) = tireForce(:,2);   % already ISO: negative for a positive slip angle
-end
-
-Fx = zeros(size(slipRatios));
-for ith_pair = 1:2:numel(slipRatios)
-	indices = min([ith_pair; ith_pair+1], numel(slipRatios));
-	tireForce = fcn_VD_st5dofTireForcesBrush([0; 0], slipRatios(indices), [Fz; Fz], [mu; mu], pairVehicle);
-	Fx(indices) = tireForce(:,1);
-end
-
-Mz = zeros(size(slipAngles));
-for ith_quad = 1:4:numel(slipAngles)
-	indices = min(ith_quad + (0:3)', numel(slipAngles));
-	Mz(indices) = fcn_VD_dt7dofAligningMomentsBrush(slipAngles(indices), Fz*ones(4,1), mu*ones(4,1), quadVehicle);
-end
+function [Fy, Mz, Fx] = fcn_INTERNAL_brush(slipAngles, slipRatios, Ca, Cx, mu, Fz, patchLength, peakOverSliding)
+% The repo's brush tire through fcn_VD_tireBrush (the vehicle models' own
+% code), with the static friction that makes the curve peak at
+% peakOverSliding x the sliding force (Svendenius 2007, eq. 4.11; D247)
+lateralForces = fcn_VD_tireBrush([slipAngles zeros(size(slipAngles))], Ca, Cx, mu, Fz*ones(size(slipAngles)), ...
+	PatchLengths=patchLength, PeakOverSliding=peakOverSliding, FigNum=-1);
+Fy = lateralForces(:,2);   % already ISO: negative for a positive slip angle
+Mz = lateralForces(:,3);
+longitudinalForces = fcn_VD_tireBrush([zeros(size(slipRatios)) slipRatios], Ca, Cx, mu, Fz*ones(size(slipRatios)), ...
+	PeakOverSliding=peakOverSliding, FigNum=-1);
+Fx = longitudinalForces(:,1);
 end % Ends fcn_INTERNAL_brush
 
 %% fcn_INTERNAL_mfForce

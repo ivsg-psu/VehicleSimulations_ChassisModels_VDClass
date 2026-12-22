@@ -1,8 +1,8 @@
 function anchors = fcn_VD_tireAnchors(vehicleParameters, normalForces, axles, options)
 %% fcn_VD_tireAnchors
 % The tire "physics anchors" (D197, D198): the few numbers every tire
-% model in VDClass is fitted to, so that the differences left between the
-% models are modeling error, not parameter error. There is no truth model
+% model in VDClass is fitted to, so that the variations left between
+% the curves illustrate how the models differ. There is no truth model
 % (nothing here is validated); these are the physics every tire should
 % show, with values that are approximately right for the 2013 Prius.
 %
@@ -170,6 +170,11 @@ function anchors = fcn_VD_tireAnchors(vehicleParameters, normalForces, axles, op
 %   % * New anchor: the aligning moment peaks at MomentPeakFraction (0.25)
 %   %   of its zero crossing (D217, TireAnchors 6.5)
 %   % * The load rule's corner is now smooth (fcn_VD_tireLoadSensitivity)
+
+% 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireAnchors
+%   % * Header reworded: the variations left between the models illustrate
+%   %   how they differ (D249); no code changed
 
 % TO-DO:
 %

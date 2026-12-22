@@ -1,14 +1,19 @@
-# Handoff — 2026-12-20 22:03 ET
-Was doing: nothing open. Today W018 (dt7dof wheels in README C5 order, 6 shared Simulink Subsystem References, PR #25) and W137 (every Simulink wrapper closes a stale loaded model, `fcn_VD_reloadIfStale`, PR #26) were merged, and Sean made the release **VDClass_2026_12_20** (notes cut by PR #27, D135).
-Branch now: `claude/2026-12-20-records2` (records only: cards, receipts, this handoff); pushed; a records commit, no merge request needed until the next code batch.
-Files touched (uncommitted): none after the records commit.
+# Handoff — 2026-12-21 20:18 ET
+Was doing: the Tires demo retold with Sean, panel by panel (cards #1 and #2; D243 to D249), and three library tires corrected on the way: Dugoff (textbook form, D245), brush (Svendenius's static friction, D247), Magic Formula with both slips (D248).
+Branch now: `claude/2026-12-21-tires-demo` (stacked on `claude/2026-12-20-records2`, whose one records commit it holds); a merge request and the release VDClass_2026_12_21 are asked for. The release notes are already cut (D135).
+Files touched (uncommitted): only `Documents/References/` (the Svendenius thesis PDF): NOT to be committed, this repo is public and the PDF forbids redistribution (D249).
 Running now: nothing.
-Next step: Sean picks the next card. Claude's ready work: card #6 W097 (make `fcn_VD_plotDriveOnMap` a thin wrapper of PlotRoad's `fcn_plotRoad_plotDriveOnMap`, PlotRoad_v2026_12_20; the option map is in `C:\Users\snb10\Desktop\Claude\Requests\VDClass\RCPT_PlotRoad_for_VDClass_W097.md`; compare VDClass's AxesMode layout first), or card #4 W135 (a plan first: Simulink parameters and inputs set at every call, for Sean's agreement).
-Open questions: none. G5 and G6 done-when wording is Sean's (Q260 B).
-Waiting on the user: card #1 (a glance at two redrawn demo pictures and the work-zone finding), card #2 T008 (tire plots); W060 held on Sean's word.
-Waiting on other repos: REQ_VDClass_W112 (Templates, no receipt, 3 days); REQ_VDClass_W034 (VDCore took it as W152; waits for Sean's go-ahead in VDCore's chat). Closed today: W136 (VDCore: no dt7dof callers), W097's PlotRoad part (Done, PlotRoad_v2026_12_19). PlotRoad's notice REQ_PlotRoad_W036 answered (receipt: VDClass does not call its drawing yet).
+Next step: after the merge and release, Sean reviews card #3 stage 1 (W010, steering lag, branch `claude/2026-12-21-subsystems-0fd909`, commit 728fabd, its own session); then stage 2 (W131).
+Open questions: SUB-Q001 to SUB-Q003 in the W010 session. G5 and G6 done-when wording is Sean's (Q260 B).
+Waiting on the user: the merge and release; the W010 review; card #1 LA3 to LA5 (work zone); card #2 T008 (tire plots, redrawn); W060 held on Sean's word.
+Waiting on other repos: REQ_VDClass_W112 (Templates, no receipt); REQ_VDClass_W034 (VDCore took it as W152).
 Commit message ready: none pending (all used).
 Context not carried over: none known.
+
+## What happened 2026-12-21 (details in decisions D241 to D249)
+- Card #3 runs in three stages, each with a demo and Sean's review (D241); the ABS form and two new Someday cards, #8 and #9 (D242).
+- The full suite runs in five MATLABs side by side: `Project_VDClass\scratch\claudeRun_suite_demos1..3.m` and `claudeRun_suite_others1..2.m` (logs `suite_*.txt`). Five old tests fail, as before this branch (`2DOFBicycleModelRK4`, `bicycle2dofModel`, `derivatives2DOFBicycleModelStateSpace`, `rotateReachabilityTree`, `wheelVelocitiesBicycleModel`).
+- Every demo panel must read at 760x720 px (L034).
 
 ## What happened 2026-12-20 (details in decisions D224 to D240)
 - W018 done in six stages; Sean rewired part models 1 to 3 by hand, then chose shared Subsystem References (D229 to D231); where copies disagreed the shared file follows MATLAB (L032, D233 to D235). R2025b format is fine (D237).

@@ -132,6 +132,11 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_demoRunExample
 %   % * vehicleParameters: its text names the stepped window (W127)
+%
+% 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * Tires: its text follows the demo's new story (D244); the load-rule
+%   %   panel is gone
 
 % TO-DO:
 %
@@ -335,10 +340,10 @@ examples(end).Script = 'script_demo_VD_maneuvers';
 examples(end+1).Name = 'tires';
 examples(end).Group = "programmers";
 examples(end).Title = 'Tires: the tire models side by side on the same slips and loads';
-examples(end).Description = ['The same slip angles into the linear tire (st2dof) and the brush tire (st5dof, ' ...
-	'dt7dof), dry and wet; braking while turning on the friction circle; the slip angle where the linear ' ...
-	'tire stops being right; then the five models of the tire library held to the same anchors, their ' ...
-	'aligning moments, and the load rule.'];
+examples(end).Description = ['How a slipping tire makes a lateral force, a longitudinal force and an aligning ' ...
+	'moment: the linear tire (st2dof), then the brush tire, dry and wet; braking while turning on the friction ' ...
+	'circle, one tire model at a time; the slip angle where the linear tire stops being right; then the five ' ...
+	'models of the tire library held to the same anchors, side by side.'];
 examples(end).RunTime = 'about 45 s';
 examples(end).Script = 'script_demo_VD_tires';
 

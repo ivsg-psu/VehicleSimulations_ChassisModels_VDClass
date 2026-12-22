@@ -23,6 +23,13 @@
 % 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_tireModel
 %   % * Expected stiffnesses follow the load rule's smooth corner (D217)
+%
+% 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireModel
+%   % * The brush's small-slip gap is (2 - m) Psi with its static friction,
+%   %   and its direct check passes PeakOverSliding (D247)
+%   % * Added TEST 20008: the Magic Formula with both slips falls toward
+%   %   sliding (D248)
 
 % TO-DO:
 %
@@ -147,9 +154,16 @@ for ith_model = 2:numel(allModels)
 		% gap is about Psi (1.6 percent here)
 		% (along the tire the same: Psi = C_x sigma_x/(3 mu Fz), about 1 percent
 		% at slip ratio 0.001, plus sigma_x = kappa/(1 + kappa))
-		psi = 10.2*4086*tan(smallSlips(1,1))/(3*0.75*4086);
-		fprintf(1,'   brush: %.4f off the line across (Psi %.4f), %.4f along\n', relativeGap(1,1), psi, relativeGap(2,2));
-		assert(abs(relativeGap(1,1)/psi - 1) < 0.05 && relativeGap(2,2) < 0.02);
+		% Since D247 the gripping patch has a static friction mu_s = mu/m
+		% (m from Svendenius 2007, eq. 4.11, for the peak ratio 1.15), so
+		% Psi = C_alpha tan(alpha)/(3 mu_s Fz) and the force is
+		% C_alpha tan(alpha) ((1 - Psi)^2 + (m/3) Psi (3 - 2 Psi)): the gap
+		% is about (2 - m) Psi (Claude's expansion; m = 1 gives Psi)
+		frictionRatio = fzero(@(m) (4 - 3*m)./(m.*(3 - 2*m).^2) - tireFront.PeakOverSliding, [0.2 1]);
+		psi = 10.2*4086*tan(smallSlips(1,1))/(3*(0.75/frictionRatio)*4086);
+		fprintf(1,'   brush: %.4f off the line across ((2 - m) Psi %.4f, m %.3f), %.4f along\n', ...
+			relativeGap(1,1), (2 - frictionRatio)*psi, frictionRatio, relativeGap(2,2));
+		assert(abs(relativeGap(1,1)/((2 - frictionRatio)*psi) - 1) < 0.05 && relativeGap(2,2) < 0.02);
 	else
 		assert(relativeGap(1,1) < 0.01 && relativeGap(2,2) < 0.01, '%s: not linear at small slip', allModels{ith_model});
 	end
@@ -210,7 +224,7 @@ tireForces = fcn_VD_tireModel('brush', slips, [4086; 3000], [0.75; 0.6], tireFro
 directCoefficients = fcn_VD_tireLoadSensitivity(tireFront.CorneringCoefficient, [4086; 3000], tireFront.LoadSensitivityStart, ...
 	tireFront.RatedLoad, tireFront.RatedLoadFraction, FigNum=-1);
 direct = fcn_VD_tireBrush(slips, directCoefficients.*[4086; 3000], tireFront.LongitudinalStiffnessCoefficient*[4086; 3000], [0.75; 0.6], [4086; 3000], ...
-	PatchLengths=6*tireFront.PneumaticTrail);
+	PatchLengths=6*tireFront.PneumaticTrail, PeakOverSliding=tireFront.PeakOverSliding);   % static friction, D247
 assert(max(abs(tireForces - direct), [], 'all') < 1E-9);
 
 %% TEST case: a wheel in the air; N = 1, 2 and 4; parameters per tire (design tests 7, 8)
@@ -236,6 +250,33 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 [~, ~, tireOutputs] = fcn_VD_tireModel('brush', [0.01 0; 0.5 0], [4086; 4086], 0.75, tireFront);
 assert(tireOutputs.FrictionUsed(1) < 0.5 && abs(tireOutputs.FrictionUsed(2) - 1) < 1E-9);
 assert(isequal(tireOutputs.IsSliding, [false; true]));
+
+%% TEST case: the Magic Formula with both slips peaks, then falls toward sliding (D248)
+figNum = 20008;
+titleString = sprintf('TEST case: Magic Formula, slip angle held, braking to a locked wheel');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The slip angle is held while the braking slip grows to a locked wheel.
+% The total force must reach the peak, then fall to what pure braking gives
+% at a locked wheel, close to the sliding force. (It once stayed at the
+% peak: Sean, 2026-12-21, tires demo panel 4.)
+brakingSlips = (0:-0.005:-0.99)';
+oneEach = ones(size(brakingSlips));
+pureBraking = fcn_VD_tireModel('magicFormula', [0 -0.99], 4086, 0.75, tireFront);
+for heldAngle = [0.03 0.07 0.16 0.3]
+	tireForces = fcn_VD_tireModel('magicFormula', [heldAngle*oneEach brakingSlips], 4086*oneEach, 0.75, tireFront);
+	totalForces = hypot(tireForces(:,1), tireForces(:,2))/4086;
+	[largestTotal, largestIndex] = max(totalForces);
+	assert(all(diff(totalForces(largestIndex:end)) <= 1E-9), 'The total force rises again after its peak');
+	assert(abs(totalForces(end) - abs(pureBraking(1))/4086) < 0.005, 'A locked wheel must give the pure-braking force');
+	assert(totalForces(end) < 1.04*0.75, 'The total force must fall close to the sliding force');
+	if heldAngle < tireFront.SlipAngleAtPeak
+		assert(abs(largestTotal - 1.15*0.75) < 0.002, 'The total force must reach the peak');
+	end
+	% Both forces oppose their slips, and braking costs lateral force
+	assert(all(tireForces(:,2) < 0) && all(tireForces(2:end,1) < 0));
+	assert(abs(tireForces(end,2)) < 0.4*abs(tireForces(1,2)));
+end
 
 
 %% Fast Mode Tests

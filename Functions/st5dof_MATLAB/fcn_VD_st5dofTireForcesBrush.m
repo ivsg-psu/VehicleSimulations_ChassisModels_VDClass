@@ -44,6 +44,12 @@ function tire_force = fcn_VD_st5dofTireForcesBrush(slip_angle,wheel_slip,...
 %   % * Input checks can be switched off with the environment
 %   %   flags MATLABFLAG_VD_FLAG_CHECK_INPUTS and ..._DO_DEBUG, as in
 %   %   the IVSG template (Q121)
+%
+% 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofTireForcesBrush
+%   % * The sliding force uses vehicle.friction_ratio (mu_sliding /
+%   %   mu_static, Svendenius 2007 p. 72) when the field is there (D247,
+%   %   Q317 A); with 1 (every vehicle file) nothing changes
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -117,9 +123,17 @@ Fay = -vehicle.Ca.*sigma_y.*((1-Psi).^2);
 % Slide forces:
 % eq 4.17 on pg 46
 Fsz = normal_force.*(Psi.^2).*(3-2*Psi);
-% eq 4.18 on pg 46
-Fsx = (sigma_x./sigma).*friction_coefficient.*Fsz; % use sliding-friction here
-Fsy = -(sigma_y./sigma).*friction_coefficient.*Fsz; % use sliding-friction here
+% eq 4.18 on pg 46. The sliding friction is friction_coefficient (the
+% static, peak value) times vehicle.friction_ratio = mu_sliding/mu_static
+% (Svendenius's m, 2007 p. 72; the field the aligning moment already
+% uses). Without the field, or with 1, the two are equal (D247)
+if isfield(vehicle, 'friction_ratio')
+	slidingFriction = vehicle.friction_ratio.*friction_coefficient;
+else
+	slidingFriction = friction_coefficient;
+end
+Fsx = (sigma_x./sigma).*slidingFriction.*Fsz; % use sliding-friction here
+Fsy = -(sigma_y./sigma).*slidingFriction.*Fsz; % use sliding-friction here
 
 tire_force = [Fax+Fsx, Fay+Fsy];
 

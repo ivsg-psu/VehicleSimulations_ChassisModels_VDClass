@@ -6,6 +6,35 @@ The shorter notes written for users, from VDClass_2026_12_12 on, are on GitHub's
 
 Each dated entry is kept word for word from the history in `script_demo_VD.m`. Some functions have been renamed since: an entry uses the names of its own time. In older entries, "(new release)" under a date means that a release was made just after that entry.
 
+## VDClass_2026_12_21: the Tires demo retold, three library tires corrected
+
+### 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+
+- WHAT MAY BREAK: three models of the tire library, fcn_VD_tireModel
+  and fcn_VD_tireFromAnchors, give different forces than before:
+  * dugoff: the textbook form, the sliding friction alone; the force
+    rises toward friction x load and has no peak (D245)
+  * brush: a static friction in the gripping part of the patch, so the
+    force peaks at PeakOverSliding x sliding (Svendenius 2007, eq.
+    4.11; D247). Its aligning moment now turns negative before the
+    whole patch slides
+  * magicFormula, with both slips at once: one combined slip drives the
+    curves, so the total force falls back toward sliding; it stayed at
+    the peak before (D248). With one slip alone it is unchanged
+- The vehicle models are unchanged. The brush force code of st5dof and
+  dt7dof now reads vehicle.friction_ratio (sliding over static
+  friction), which every vehicle file sets to 1; a vehicle with another
+  value gets a lower sliding force than before
+- fcn_VD_tireBrush has a new option, PeakOverSliding (default 1: one
+  friction, as before)
+- The Tires demo retold in 8 panels (D243 to D249): the three things a
+  tire makes from slip, each with a sketch; the linear and brush tires;
+  braking while turning to a locked wheel, one model at a time; where
+  the linear tire is close enough; the physics anchors explained; the
+  longitudinal force from -100% to +100% slip; all five models together
+- New fcn_VD_plotTireSlipSketches (Functions/VD_plot): the three
+  sketches of a slipping tire with its force and moment arrows
+
 ## VDClass_2026_12_20: dt7dof wheels in README C5 order, shared Simulink parts
 
 ### 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

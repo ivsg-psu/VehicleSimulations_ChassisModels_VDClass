@@ -12,7 +12,8 @@ function tireForces = fcn_VD_tireBrush(tireSlips, corneringStiffnesses, longitud
 %
 % The brush tire bends over from the linear tire's slopes and reaches the
 % friction limit mu Fz when the whole contact patch slides, at
-% tan(alpha) = 3 mu Fz / C_alpha (pure cornering). Its aligning moment
+% tan(alpha) = 3 mu_s Fz / C_alpha (pure cornering; mu_s = mu unless
+% PeakOverSliding gives a static friction, then the force peaks first). Its aligning moment
 % comes from where the force acts in the patch: at zero slip the trail is
 % a/3 (a: half the patch length), and the moment falls to zero as the
 % patch slides. The moment is computed from the slip angle alone (as in
@@ -25,7 +26,7 @@ function tireForces = fcn_VD_tireBrush(tireSlips, corneringStiffnesses, longitud
 %
 %      tireForces = fcn_VD_tireBrush(tireSlips, corneringStiffnesses, ...
 %          longitudinalStiffnesses, frictionCoefficients, normalForces, ...
-%          (PatchLengths=...), (FigNum=...))
+%          (PatchLengths=...), (PeakOverSliding=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -46,6 +47,15 @@ function tireForces = fcn_VD_tireBrush(tireSlips, corneringStiffnesses, longitud
 %
 %      PatchLengths: the contact patch's full length [m], N x 1 or one
 %      number. Default []: no aligning moment (Mz = 0).
+%
+%      PeakOverSliding: the force curve's peak over its sliding force, one
+%      number, 1 or more. Default 1: one friction, no peak (the curve rises
+%      to mu Fz). Above 1, the gripping part of the patch gets a static
+%      friction mu_s above the sliding one, mu (frictionCoefficients),
+%      solved from Svendenius's peak force (2007, eq. 4.11, p. 72):
+%      peak/(mu Fz) = (4 - 3m)/(m (3 - 2m)^2), m = mu/mu_s. For 1.15, mu_s
+%      is about 1.75 mu. The peak's slip angle follows from the form; it
+%      is not free (D246, D247).
 %
 %      FigNum: a figure number to plot the forces against the tire
 %      number. -1 is fast mode: input checks are skipped and nothing is
@@ -80,6 +90,12 @@ function tireForces = fcn_VD_tireBrush(tireSlips, corneringStiffnesses, longitud
 % - In fcn_VD_tireBrush
 %   % * First write (card #2, D205 (c)): the brush tire in the tire
 %   %   folder, one row per tire, running the vehicle models' own code
+%
+% 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireBrush
+%   % * Option PeakOverSliding: a static friction for the gripping part
+%   %   of the patch, solved from Svendenius's peak force (2007, eq.
+%   %   4.11), so the curve peaks above the sliding force (D247, Q317 A)
 
 % TO-DO:
 %
@@ -97,6 +113,7 @@ arguments
 	frictionCoefficients
 	normalForces
 	options.PatchLengths = []
+	options.PeakOverSliding = 1
 	options.FigNum = []
 end
 
@@ -142,6 +159,10 @@ if flag_check_inputs
 				inputNames{ith_input});
 		end
 	end
+	if ~isnumeric(options.PeakOverSliding) || ~isscalar(options.PeakOverSliding) || ~(options.PeakOverSliding >= 1) ...
+			|| options.PeakOverSliding > 2.5
+		error('fcn_VD_tireBrush:badPeakOverSliding', 'PeakOverSliding must be one number from 1 to 2.5.');
+	end
 end
 
 %% Main code starts here
@@ -154,13 +175,19 @@ frictionCoefficients = frictionCoefficients(:) + zeros(numberOfTires, 1);
 tireForces = zeros(numberOfTires, 3);
 onGround = find(normalForces > 0 & frictionCoefficients > 0);
 
+% The static friction of the gripping part of the patch (Svendenius 2007,
+% eq. 4.11): frictionRatio = m = mu_sliding/mu_static, 1 for no peak. The
+% vehicle-model code takes the STATIC friction and m (its friction_ratio)
+frictionRatio = fcn_INTERNAL_frictionRatioFromPeak(options.PeakOverSliding);
+staticFrictions = frictionCoefficients/frictionRatio;
+
 % Forces: two tires at a time through the st5dof function (a lone last
 % tire goes through with itself)
 for ith_pair = 1:2:numel(onGround)
 	rows = onGround(min([ith_pair; ith_pair + 1], numel(onGround)));
-	pairVehicle = struct('Ca', corneringStiffnesses(rows), 'Cx', longitudinalStiffnesses(rows));
+	pairVehicle = struct('Ca', corneringStiffnesses(rows), 'Cx', longitudinalStiffnesses(rows), 'friction_ratio', frictionRatio);
 	pairForces = fcn_VD_st5dofTireForcesBrush(tireSlips(rows,1), tireSlips(rows,2), normalForces(rows), ...
-		frictionCoefficients(rows), pairVehicle);
+		staticFrictions(rows), pairVehicle);
 	tireForces(rows, 1:2) = pairForces;   % already ISO: Fy negative for a positive slip angle
 end
 
@@ -169,9 +196,9 @@ if ~isempty(options.PatchLengths)
 	patchLengths = options.PatchLengths(:) + zeros(numberOfTires, 1);
 	for ith_quad = 1:4:numel(onGround)
 		rows = onGround(min(ith_quad + (0:3)', numel(onGround)));
-		quadVehicle = struct('Ca', corneringStiffnesses(rows), 'contact_patch_length', patchLengths(rows), 'friction_ratio', 1);
+		quadVehicle = struct('Ca', corneringStiffnesses(rows), 'contact_patch_length', patchLengths(rows), 'friction_ratio', frictionRatio);
 		tireForces(rows, 3) = fcn_VD_dt7dofAligningMomentsBrush(tireSlips(rows,1), normalForces(rows), ...
-			frictionCoefficients(rows), quadVehicle);
+			staticFrictions(rows), quadVehicle);
 	end
 end
 
@@ -207,4 +234,16 @@ end % Ends main function
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% (none)
+%% fcn_INTERNAL_frictionRatioFromPeak
+function frictionRatio = fcn_INTERNAL_frictionRatioFromPeak(peakOverSliding)
+% m = mu_sliding/mu_static such that the brush force curve peaks at
+% peakOverSliding times the sliding force (Svendenius 2007, eq. 4.11, p. 72:
+% peak = mu_s Fz (4 - 3m)/(3 - 2m)^2, so peak/(mu_k Fz) = (4 - 3m)/(m (3 - 2m)^2),
+% which falls from 2.5 at m = 0.2 to 1 at m = 1)
+if peakOverSliding <= 1
+	frictionRatio = 1;
+	return
+end
+peakOfRatio = @(m) (4 - 3*m)./(m.*(3 - 2*m).^2);
+frictionRatio = fzero(@(m) peakOfRatio(m) - peakOverSliding, [0.2 1]);
+end % Ends fcn_INTERNAL_frictionRatioFromPeak

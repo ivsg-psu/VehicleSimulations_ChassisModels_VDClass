@@ -40,6 +40,11 @@
 %   % * D217: a 12th anchor, where the aligning moment peaks (a 13th
 %   %   measured row and column; drawn as dotted lines on the moment
 %   %   panel); the longitudinal coefficient per axle
+%
+% 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_tireModelsToAnchors
+%   % * Anchor 6 (the peak force): a check for Dugoff, which now has the
+%   %   sliding friction alone (D245); a fit for the brush tire (D247)
 
 % TO-DO:
 %
@@ -78,9 +83,9 @@ gridModels = modelNames;
 gridCodes = [ ...
 	"c f f f na na na na f na c na"; ...   % linear
 	"c f f f na f f f f na c na"; ...      % saturated linear (D203: fixed trail, 10 na)
-	"c c f f f f c c f c c c"; ...         % Dugoff (D203: fixed trail, 10 a check)
+	"c c f f f c c c f c c c"; ...         % Dugoff (D203: fixed trail, 10 a check; D245: sliding friction alone, 6 a check)
 	"c f f f f f f f f f c f"; ...         % Magic Formula simple
-	"c c c c f c c c c c c c"];            % brush (LuGre stand-in)
+	"c c c c f f c c c c c c"];            % brush (LuGre stand-in; D247: its static friction is fitted to 6)
 gridAnchorNames = ["1 zero", "2 C&alpha;", "3 load sens.", "4 Cx", "5 sliding", "6 peak", ...
 	"7 &alpha; at peak", "8 &kappa; at peak", "9 trail", "10 Mz zero", "11 steering trail", "12 Mz peak"];
 % Which measured rows each anchor is judged on (fcn_VD_tireMeasureAnchors's

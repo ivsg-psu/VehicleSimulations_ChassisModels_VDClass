@@ -39,6 +39,8 @@
 % - VDClass_2026_12_12: from a map to a drive: routes from OpenStreetMap
 % - VDClass_2026_12_20: dt7dof wheels in README C5 order, shared Simulink
 %   % parts, the tire family, demos as panels, the stale-model guard
+% - VDClass_2026_12_21: the Tires demo retold in 8 panels; Dugoff, brush
+%   % and Magic Formula tires corrected in the tire library
 %
 % TO-DO:
 %
