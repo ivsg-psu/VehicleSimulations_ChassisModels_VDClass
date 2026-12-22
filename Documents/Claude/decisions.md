@@ -1329,3 +1329,7 @@ Affects: script_demo_VD_workZoneGravel, script_demo_VD_tires, script_demo_VD_ste
 ## D259 · 2026-12-22 10:33 ET · Sean Brennan  (card #1 closes; ← Q333 A)
 Sean (10:32 AM): "A: Yes, close card 1". The Work Zone demo's gray lines read right. The other cards move up one rank: old #2 (tire modeling) is #1, old #3 (subsystems) is #2, and so on. Earlier entries keep the old numbers.
 Affects: work_queue.md.
+
+## D260 · 2026-12-22 10:36 ET · Sean Brennan  (the Tires demo is closed; W131's plan next)
+Sean (10:36 AM): "Tire demo looks good. This demo is now closed. Let's continue with the relaxation length plan". Said after Claude listed what to look at on panel 8, the runtimes. T008 (the anchors document's plots) is a separate look and stays open. MRG012 merged by Sean as 0093374 (PR #30).
+Affects: script_demo_VD_tires, card #1, W131.

@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q334 · S001 · W144 · D260 · T009 · B016 · L035 · R001**
+**ID ledger: next Q337 · S001 · W144 · D261 · T009 · B016 · L035 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -25,7 +25,7 @@
 ## Priorities
 *As of: 2026-12-22 10:33. Card #1 (demos and their documents) closed, so every card moved up one rank; notes and decisions before this time use the old numbers (old #2 is #1, old #3 is #2, and so on). Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030).*
 
-**Agents working now:** none (2026-12-22 10:33). Branch `claude/2026-12-22-records2` holds D257 and D258 (the demo work), ready for Sean to merge (MRG012).
+**Agents working now:** none (2026-12-22 10:36). MRG012 merged by Sean as 0093374. W131 (tire relaxation length) is on `claude/2026-12-22-tire-relaxation`: the plan is written, no code yet.
 
 ### #1 Tire modeling: one family, physically justified, compared on one plot
 *Done 2026-12-19 (unattended, D217): the anchor comparison rerun with D209's anchors; section 6's open questions all settled (the longitudinal coefficient per axle by the patch rule, 17.96 / 35.48; a smooth load corner; anchor 12, the moment's peak at a quarter of its zero crossing); B005 fixed in the same re-save of the Prius file. Branch `claude/2026-12-19-batch`, not merged.*
@@ -35,7 +35,7 @@
 - **Why:** the comparison is the tire card's deliverable.
 - **Then:** card closes; Magic Formula hard and the LuGre forms stay Someday (D203).
 - **Next by:** Sean
-- **Next:** T008, a look at the plots and section 6 (about 15 min); the brush tire changed again on 2026-12-22 (D250, D251), so start with 6.5 and 6.9 to 6.11. The runtime panel is built (W143, D258).
+- **Next:** T008, a look at the plots and section 6 (about 15 min); the brush tire changed again on 2026-12-22 (D250, D251), so start with 6.5 and 6.9 to 6.11. The Tires demo is closed (Sean, D260).
 - **Sean's part:** Light: about 15 min.
 - **Waits on:** Sean's look (the branch was merged as PR #24, 2026-12-19)
 - **Duration:** Sean 15 min
@@ -49,7 +49,7 @@
 - **What:** three stages, each built, given a demo, then reviewed by Sean before the next (D241): (1) the steering lag `SteeringSubsystem=` (W010, D175); (2) the tire relaxation length as a subsystem switch (W131); (3) the slip-threshold ABS controller (W138, D242), then the wet-road ABS demo.
 - **Why:** real steering lags and real brakes modulate; controllers tuned without them hide that.
 - **Next by:** Claude
-- **Next:** stage 1 accepted (Q332 A, D258); stage 2, the tire relaxation length (W131), starts from `origin/main` after MRG012 is merged. SUB-Q001 to SUB-Q003 stay open below.
+- **Next:** stage 2, the tire relaxation length (W131): the plan is `Documents/Documentation_VDClass_TireRelaxation.md`; Claude builds it after Q334 to Q336. SUB-Q001 to SUB-Q003 stay open below.
 - **Sean's part:** a review after each stage (3 reviews).
 - **Duration:** not estimated yet
 - **Can start:** now
@@ -143,6 +143,7 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
+- Q334 to Q336 (W131, `Documents/Documentation_VDClass_TireRelaxation.md`): Q334, which tire forces lag: (A, recommended) the lateral one only; (B) both. Q335, the relaxation length: (A, recommended) a number the user gives, 0.5 m suggested (E); (B) from the tire's stiffness, growing with load. Q336, the demo: (A, recommended) two panels, one tire, then the car at 5 and 20 m/s; (B) plus a third, a driver following a path.
 - Q325: the friction estimators assume no wheel slip (W142). (A, recommended) extend them after the merge, in card #2; (B) leave them, with the note now in their headers.
 - G5 and G6 have no done-when (D154; G1, G2, G6 accepted as written, D214): Sean words them himself (Q260 B, D215).
 - Q323: may Claude download Svendenius's 2007 PhD thesis ("Tire Modeling and Friction Estimation") from Lund University? The vehicle models' brush code cites it, unchecked. (A) yes; (B) no, the 2003 thesis is enough.
@@ -1020,8 +1021,8 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
-- Card "Demos and their documents say what the code does now" CLOSED 2026-12-22 (then card #1; Q333 A; branch `claude/2026-12-22-records2`, 5db5def): the Work Zone demo's summary and legends fixed (D257, D258); earlier W132, W110, W126, W078, W128, W127. LA3 to LA5 done.
-- W143 FINISHED 2026-12-22 (5db5def; D257, D258): the brush tire keeps its solved friction; the runtime panel in the Tires demo; `fcn_VD_tireEquationsAlone`.
+- Card "Demos and their documents say what the code does now" CLOSED 2026-12-22 (then card #1; Q333 A; merged 0093374): the Work Zone demo's summary and legends fixed (D257, D258); earlier W132, W110, W126, W078, W128, W127. LA3 to LA5 done.
+- W143 FINISHED 2026-12-22 (merged 0093374; D257, D258): the brush tire keeps its solved friction; the runtime panel in the Tires demo; `fcn_VD_tireEquationsAlone`.
 - Brush tire's friction fall switched to exponent 2, scale V/2 2026-12-22, merged c8fa924 (card #2; Q324 A, D256).
 - Anchor 10, the moment's zero crossing, moved from 0.16 to 0.298 rad 2026-12-22, merged c8fa924 (card #2; Q326 A, D255).
 - W141 FINISHED 2026-12-22, merged c8fa924 (card #3; D254): the aligning moment of st5dof and dt7dof takes the wheel slip, MATLAB and Simulink; Tires demo panels 6 and 7 list the anchors first; README misprint note; TireAnchors 6.11 (brush against Magic Formula).
