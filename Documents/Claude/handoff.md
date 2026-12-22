@@ -1,14 +1,31 @@
-# Handoff — 2026-12-21 20:18 ET
-Was doing: the Tires demo retold with Sean, panel by panel (cards #1 and #2; D243 to D249), and three library tires corrected on the way: Dugoff (textbook form, D245), brush (Svendenius's static friction, D247), Magic Formula with both slips (D248).
-Branch now: `claude/2026-12-21-tires-demo` (stacked on `claude/2026-12-20-records2`, whose one records commit it holds); a merge request and the release VDClass_2026_12_21 are asked for. The release notes are already cut (D135).
-Files touched (uncommitted): only `Documents/References/` (the Svendenius thesis PDF): NOT to be committed, this repo is public and the PDF forbids redistribution (D249).
+# Handoff — 2026-12-22 05:48 ET
+Was doing: the Tires demo and three tire-library fixes (D243 to D249): merged by Sean as PR #28 (2026-12-22 5:43 AM) and released as VDClass_2026_12_21. Nothing is half done.
+Branch now: `claude/2026-12-22-records` (this handoff and the cards only, from the merged main). New work starts from `origin/main` on its own branch, or from this one if it is not merged yet.
+Files touched (uncommitted): none.
 Running now: nothing.
-Next step: after the merge and release, Sean reviews card #3 stage 1 (W010, steering lag, branch `claude/2026-12-21-subsystems-0fd909`, commit 728fabd, its own session); then stage 2 (W131).
-Open questions: SUB-Q001 to SUB-Q003 in the W010 session. G5 and G6 done-when wording is Sean's (Q260 B).
-Waiting on the user: the merge and release; the W010 review; card #1 LA3 to LA5 (work zone); card #2 T008 (tire plots, redrawn); W060 held on Sean's word.
-Waiting on other repos: REQ_VDClass_W112 (Templates, no receipt); REQ_VDClass_W034 (VDCore took it as W152).
+Next step: Sean reviews card #3 stage 1 (W010, steering lag; details just below); then stage 2 (W131, relaxation length) and its demo. Sean may name another batch first.
+Open questions: SUB-Q001 to SUB-Q003 (below). G5 and G6 done-when wording is Sean's (Q260 B).
+Waiting on the user: the W010 review; card #1 LA3 to LA5 (work zone); card #2 T008 (LA6 to LA11, tire plots, redrawn); older looks in the work queue; W060 held on Sean's word.
+Waiting on other repos: REQ_VDClass_W112 (Templates, no receipt); REQ_VDClass_W034 (VDCore took it as W152); W102 (DebugTools), W104 (_Kit).
 Commit message ready: none pending (all used).
-Context not carried over: none known.
+Context not carried over: the 2026-12-21 chat was compacted twice; the decisions are in D241 to D249. Nothing else known to be missing.
+
+## W010, the steering lag: what the next session needs
+- Built and tested by its own session on `claude/2026-12-21-subsystems-0fd909` (commit 728fabd, pushed, worktree still in place). Its results are that session's report; not re-checked here.
+- **It was cut before PR #28.** Both changed `script_demo_VD.m`, `fcn_VD_demoRunExample.m` and its test, `work_queue.md` and `handoff.md`, so expect conflicts. Claude may not merge or rebase: re-apply the change on a fresh branch from `origin/main` (git-workflow section 3 step 6), keep main's copies of the records files, move its release note under a new release, and rerun its tests plus the st5dof and dt7dof tests (PR #28 changed their brush force code).
+- To review: `Documentation_VDClass_SteeringSubsystem.md` ("Review now") and the demo `script_demo_VD_steeringLag` (menu's last item), both only on that branch.
+- SUB-Q001: `fcn_VD_st2dofClosedLoopControllerRK4` lacks the option. (A, recommended) add it, so a driver can be tuned with the lag in the loop; (B) leave it.
+- SUB-Q002: with a long-look-ahead driver a small lag first lowers the peak error (0.29 m with none, 0.10 m at 0.3 s, diverging by 0.6 s). (A, recommended) leave it in the docs; (B) add panels; (C) a later demo.
+- SUB-Q003: the Simulink models have no actuator (L032). (A, recommended) a W-item for later; (B) MATLAB only, said in the README.
+
+## The Svendenius thesis PDF (D247, D249)
+- Not on GitHub (checked 2026-12-22). `Documents/References/` is gone from Sean's working folder: the PDF is in a git stash made on `claude/2026-12-21-tires-demo`. **Don't delete that local branch or its stash unless the other copy is safe:** `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\svendenius_download\svendenius_lup_8840416.pdf`.
+- An untracked file there is stashed or offered for commit at every branch change. Open for Sean: a permanent home that git ignores (`LargeData/`, or a `.gitignore` line for `Documents/References/`).
+
+## Not verified in the 2026-12-21 work
+- The `script_compare_*_MATvsSIM` scripts were not rerun after the brush force code changed (every vehicle file has friction_ratio 1, so results should not move).
+- The Magic Formula's combined-slip rule (D248) is a simplification, not compared with tire data.
+- `Documentation_VDClass_TireAnchors.md` section 5 still shows the one-friction brush (its change log says so).
 
 ## What happened 2026-12-21 (details in decisions D241 to D249)
 - Card #3 runs in three stages, each with a demo and Sean's review (D241); the ABS form and two new Someday cards, #8 and #9 (D242).

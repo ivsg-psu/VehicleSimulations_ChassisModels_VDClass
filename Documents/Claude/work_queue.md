@@ -23,9 +23,9 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-20 22:02. Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030).*
+*As of: 2026-12-22 05:48. Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030).*
 
-**Agents working now:** none (2026-12-21 20:18). The tires demo and library fixes (D243 to D249) are on `claude/2026-12-21-tires-demo`, waiting for Sean's merge and the release VDClass_2026_12_21; the steering lag (W010) is on `claude/2026-12-21-subsystems-0fd909`, waiting for Sean's review.
+**Agents working now:** none (2026-12-22 05:48). The tires demo and library fixes are merged (PR #28) and released as VDClass_2026_12_21; the steering lag (W010) is on `claude/2026-12-21-subsystems-0fd909`, waiting for Sean's review; it was cut before PR #28 and must be re-applied on the new main (handoff.md).
 
 ### #1 Demos and their documents say what the code does now
 *Done 2026-12-19 (unattended, branch `claude/2026-12-19-batch`): W132, the work-zone and tire demo documents rerun with D209's tires, both last-panel pictures redrawn. New finding in the work zone: on the gravel patch one cone-side crossing is beside the cones (about 0.20 m from one), not past the last cone as the doc said.*
@@ -64,12 +64,12 @@
 - **Goal:** G2
 - **What:** three stages, each built, given a demo, then reviewed by Sean before the next (D241): (1) the steering lag `SteeringSubsystem=` (W010, D175); (2) the tire relaxation length as a subsystem switch (W131); (3) the slip-threshold ABS controller (W138, D242), then the wet-road ABS demo.
 - **Why:** real steering lags and real brakes modulate; controllers tuned without them hide that.
-- **Next by:** Claude
-- **Next:** Sean reviews stage 1 (W010 and its demo, done 2026-12-21 on `claude/2026-12-21-subsystems-0fd909`, commit 728fabd; questions SUB-Q001 to SUB-Q003 open in that session).
+- **Next by:** Sean
+- **Next:** Sean reviews stage 1 (W010 and its demo, `claude/2026-12-21-subsystems-0fd909`, commit 728fabd; SUB-Q001 to SUB-Q003, written out in handoff.md); then Claude re-applies it on the new main and asks for the merge.
 - **Sean's part:** a review after each stage (3 reviews).
 - **Duration:** not estimated yet
 - **Can start:** now
-- **As of:** 2026-12-21 13:49
+- **As of:** 2026-12-22 05:48
 - **ID:** W010, W131 (relaxation length, D203; `fcn_VD_tireRelaxation` already built, unused), W138 (ABS, slip thresholds), W114 (undecided, D241)
 
 ### #4 Simulink models: parameters and inputs set at every call
@@ -1030,6 +1030,7 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- Release VDClass_2026_12_21 made 2026-12-22 by Sean (PR #28, merged 5:43 AM): the Tires demo retold in 8 panels; Dugoff, brush and Magic Formula corrected (D243 to D249).
 - Release VDClass_2026_12_20 made 2026-12-20 ~10:00 PM by Sean (notes cut from `script_demo_VD.m`, D135; PR #27).
 - W137 FINISHED 2026-12-20 (card #4; D239, L033; PR #26): `fcn_VD_reloadIfStale` in all 7 Simulink wrappers; a loaded model saved at a different time than its file is closed, so the file runs. Found when demo 7 reported 8 from a stale loaded dt7dof model.
 - W136 FINISHED 2026-12-20 (card #6; RCPT_VDCore_for_VDClass_W136 Done): VDCore has no dt7dof callers; no change needed.
