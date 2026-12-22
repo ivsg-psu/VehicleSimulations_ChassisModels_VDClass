@@ -31,6 +31,13 @@
 %   % * Added TEST 20008: the Magic Formula with both slips falls toward
 %   %   sliding (D248)
 
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireModel
+%   % * TEST 20002: the brush's gap with friction falling with sliding speed
+%   % * TEST 20008: at a locked wheel the force points against the sliding
+%   %   velocity, for the Magic Formula and the brush
+%   % * Added BUG 90001: one tire in the air (B015)
+
 % TO-DO:
 %
 % (none)
@@ -154,16 +161,11 @@ for ith_model = 2:numel(allModels)
 		% gap is about Psi (1.6 percent here)
 		% (along the tire the same: Psi = C_x sigma_x/(3 mu Fz), about 1 percent
 		% at slip ratio 0.001, plus sigma_x = kappa/(1 + kappa))
-		% Since D247 the gripping patch has a static friction mu_s = mu/m
-		% (m from Svendenius 2007, eq. 4.11, for the peak ratio 1.15), so
-		% Psi = C_alpha tan(alpha)/(3 mu_s Fz) and the force is
-		% C_alpha tan(alpha) ((1 - Psi)^2 + (m/3) Psi (3 - 2 Psi)): the gap
-		% is about (2 - m) Psi (Claude's expansion; m = 1 gives Psi)
-		frictionRatio = fzero(@(m) (4 - 3*m)./(m.*(3 - 2*m).^2) - tireFront.PeakOverSliding, [0.2 1]);
-		psi = 10.2*4086*tan(smallSlips(1,1))/(3*(0.75/frictionRatio)*4086);
-		fprintf(1,'   brush: %.4f off the line across ((2 - m) Psi %.4f, m %.3f), %.4f along\n', ...
-			relativeGap(1,1), (2 - frictionRatio)*psi, frictionRatio, relativeGap(2,2));
-		assert(abs(relativeGap(1,1)/((2 - frictionRatio)*psi) - 1) < 0.05 && relativeGap(2,2) < 0.02);
+		% With friction falling from mu_s (1.24 mu for this tire) toward mu,
+		% the friction in Psi is mu_s here, where almost nothing slides
+		psi = 10.2*4086*tan(smallSlips(1,1))/(3*0.75*4086);
+		fprintf(1,'   brush: %.4f off the line across (Psi with mu alone %.4f), %.4f along\n', relativeGap(1,1), psi, relativeGap(2,2));
+		assert(relativeGap(1,1) > psi/1.35 && relativeGap(1,1) < psi && relativeGap(2,2) < 0.02);
 	else
 		assert(relativeGap(1,1) < 0.01 && relativeGap(2,2) < 0.01, '%s: not linear at small slip', allModels{ith_model});
 	end
@@ -248,7 +250,7 @@ titleString = sprintf('TEST case: FrictionUsed and IsSliding');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 [~, ~, tireOutputs] = fcn_VD_tireModel('brush', [0.01 0; 0.5 0], [4086; 4086], 0.75, tireFront);
-assert(tireOutputs.FrictionUsed(1) < 0.5 && abs(tireOutputs.FrictionUsed(2) - 1) < 1E-9);
+assert(tireOutputs.FrictionUsed(1) < 0.5 && tireOutputs.FrictionUsed(2) >= 1 && tireOutputs.FrictionUsed(2) < 1.1);   % sliding: a little above mu, since friction falls with sliding speed
 assert(isequal(tireOutputs.IsSliding, [false; true]));
 
 %% TEST case: the Magic Formula with both slips peaks, then falls toward sliding (D248)
@@ -276,6 +278,16 @@ for heldAngle = [0.03 0.07 0.16 0.3]
 	% Both forces oppose their slips, and braking costs lateral force
 	assert(all(tireForces(:,2) < 0) && all(tireForces(2:end,1) < 0));
 	assert(abs(tireForces(end,2)) < 0.4*abs(tireForces(1,2)));
+end
+% A locked wheel slides straight along the road's own velocity, so its
+% force must point against it: Fy/Fx = tan(alpha)/slip (Sean, 2026-12-22,
+% Q321; the Magic Formula's Fy was 25 percent too small here)
+for modelName = {'magicFormula', 'brush'}
+	for heldAngle = [0.03 0.07 0.16 0.3]
+		lockedForces = fcn_VD_tireModel(modelName{1}, [heldAngle -0.99], 4086, 0.75, tireFront);
+		forceAngle = atan2(-lockedForces(2), -lockedForces(1));
+		assert(abs(forceAngle - atan2(tan(heldAngle), 0.99)) < 0.002, '%s: a locked wheel''s force is not along the sliding', modelName{1});
+	end
 end
 
 
@@ -362,7 +374,23 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG
+%% BUG case: one tire in the air (B015)
+figNum = 90001;
+titleString = sprintf('BUG case: a tire in the air must not change the others');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The brush gave zero force for the last tire on the ground when an
+% earlier one was in the air (a logical index used on a shorter list)
+for ith_model = 1:numel(allModels)
+	one = fcn_VD_tireModel(allModels{ith_model}, [0.05 0], 4086, 0.75, tireFront);
+	for ith_tire = 1:4
+		loads = 4086*ones(4,1);
+		loads(ith_tire) = 0;
+		four = fcn_VD_tireModel(allModels{ith_model}, repmat([0.05 0], 4, 1), loads, 0.75, tireFront);
+		assert(all(four(ith_tire,:) == 0) && max(abs(four(loads > 0,:) - one), [], 'all') < 1E-9, ...
+			'%s: tire %.0f in the air changes the others', allModels{ith_model}, ith_tire);
+	end
+end
 
 %% Fail conditions (design test 10)
 if 1==0

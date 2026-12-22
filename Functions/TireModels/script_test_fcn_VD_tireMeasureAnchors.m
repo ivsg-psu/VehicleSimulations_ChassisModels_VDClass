@@ -31,6 +31,11 @@
 %   % * The brush: peaks met by its static friction, their slips from
 %   %   Svendenius's eq. 4.10 (D247)
 
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireMeasureAnchors
+%   % * The brush's rows: friction falling with sliding speed (Svendenius
+%   %   2003, eq. 4.14) in place of a constant static friction
+
 % TO-DO:
 %
 % (none)
@@ -76,17 +81,14 @@ results = fcn_VD_tireMeasureAnchors(anchor, curves, FigNum=figNum);
 assert(isstruct(results) && isequal(size(results), [13 1]));
 assert(all(isfield(results, {'Anchor','Units','Target','Measured','RelativeError','Verdict'})));
 
-% Check variable values: since D247 the brush tire's gripping patch has a
-% static friction mu_s = mu/m, m from Svendenius's peak force (2007, eq.
-% 4.11), so its peak meets 1.15 x sliding; where it peaks follows from
-% his eq. 4.10, tan(alpha*) = 3 mu_s^2 / (c (3 mu_s - 2 mu)), c = C_alpha/Fz
-% (about 0.25 rad at 8 per rad, past the anchor's 0.16)
-frictionRatio = fzero(@(m) (4 - 3*m)./(m.*(3 - 2*m).^2) - anchor.FrictionPeak/anchor.FrictionSliding, [0.2 1]);
-staticFriction = anchor.FrictionSliding/frictionRatio;
-peakAngle = atan(3*staticFriction^2/(anchor.CorneringCoefficient*(3*staticFriction - 2*anchor.FrictionSliding)));
+% Check variable values: the brush tire's friction falls with the sliding
+% speed (Svendenius 2003, eq. 4.14, p. 74), set so the BRAKING peak meets
+% its anchor. The cornering peak then follows: about 5 percent low, at
+% about 0.25 rad where the anchor has 0.16, since the softer tire reaches
+% its peak at a larger slip, where the friction has fallen further
 verdicts = [results.Verdict];
-assert(verdicts(2) == "meets" && verdicts(4) == "meets" && verdicts(5) == "misses" && verdicts(6) == "meets");
-assert(abs(results(5).Measured - peakAngle) < 0.002);
+assert(verdicts(2) == "meets" && verdicts(5) == "misses" && verdicts(7) == "meets");
+assert(results(4).RelativeError < 0 && results(4).RelativeError > -0.07);
 
 % Make sure plot opened up
 assert(~isempty(findall(groot,'Type','figure','Number',figNum)));

@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q321 · S001 · W141 · D250 · T009 · B015 · L035 · R001**
+**ID ledger: next Q324 · S001 · W142 · D254 · T009 · B016 · L035 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -25,7 +25,7 @@
 ## Priorities
 *As of: 2026-12-22 05:48. Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030).*
 
-**Agents working now:** none (2026-12-22 05:48). The tires demo and library fixes are merged (PR #28) and released as VDClass_2026_12_21; the steering lag (W010) is on `claude/2026-12-21-subsystems-0fd909`, waiting for Sean's review; it was cut before PR #28 and must be re-applied on the new main (handoff.md).
+**Agents working now:** none (2026-12-22 07:08). The clean-up batch (D250 to D253) is on `claude/2026-12-22-records`, waiting for Sean's merge (MRG011).
 
 ### #1 Demos and their documents say what the code does now
 *Done 2026-12-19 (unattended, branch `claude/2026-12-19-batch`): W132, the work-zone and tire demo documents rerun with D209's tires, both last-panel pictures redrawn. New finding in the work zone: on the gravel patch one cone-side crossing is beside the cones (about 0.20 m from one), not past the last cone as the doc said.*
@@ -51,12 +51,12 @@
 - **Why:** the comparison is the tire card's deliverable.
 - **Then:** card closes; Magic Formula hard and the LuGre forms stay Someday (D203).
 - **Next by:** Sean
-- **Next:** T008, a look at the plots and section 6 (about 15 min); the plots were redrawn 2026-12-21 for the Dugoff and brush changes (D245, D247).
+- **Next:** T008, a look at the plots and section 6 (about 15 min); the brush tire changed again on 2026-12-22 (D250, D251), so start with 6.9 and 6.10.
 - **Sean's part:** Light: about 15 min.
 - **Waits on:** Sean's look (the branch was merged as PR #24, 2026-12-19)
 - **Duration:** Sean 15 min
 - **Can start:** now
-- **As of:** 2026-12-19 02:44
+- **As of:** 2026-12-22 07:08
 - **ID:** W092, W076, W086, W085, W089, W079, W084, W077, W032, W023, W113
 
 ### #3 Subsystems: steering lag, ABS and actuators
@@ -65,12 +65,12 @@
 - **What:** three stages, each built, given a demo, then reviewed by Sean before the next (D241): (1) the steering lag `SteeringSubsystem=` (W010, D175); (2) the tire relaxation length as a subsystem switch (W131); (3) the slip-threshold ABS controller (W138, D242), then the wet-road ABS demo.
 - **Why:** real steering lags and real brakes modulate; controllers tuned without them hide that.
 - **Next by:** Sean
-- **Next:** Sean reviews stage 1 (W010 and its demo, `claude/2026-12-21-subsystems-0fd909`, commit 728fabd; SUB-Q001 to SUB-Q003, written out in handoff.md); then Claude re-applies it on the new main and asks for the merge.
+- **Next:** Sean merges `claude/2026-12-22-records` and reviews stage 1 (the steering actuator and its 2-panel demo, D253; SUB-Q001 to SUB-Q003 below); then Claude starts stage 2 (W131).
 - **Sean's part:** a review after each stage (3 reviews).
 - **Duration:** not estimated yet
 - **Can start:** now
-- **As of:** 2026-12-22 05:48
-- **ID:** W010, W131 (relaxation length, D203; `fcn_VD_tireRelaxation` already built, unused), W138 (ABS, slip thresholds), W114 (undecided, D241)
+- **As of:** 2026-12-22 07:08
+- **ID:** W010, W141 (the vehicle models' aligning moment ignores wheel slip: up to 0.046 x Fz x patch length off, D250; a fix changes st5dof, dt7dof and Simulink results, so it needs Sean's OK), W131 (relaxation length, D203; `fcn_VD_tireRelaxation` already built, unused), W138 (ABS, slip thresholds), W114 (undecided, D241)
 
 ### #4 Simulink models: parameters and inputs set at every call
 *Done 2026-12-20: W018, dt7dof's wheels in README C5 order FL RL RR FR everywhere, MATLAB and Simulink, with 6 shared Subsystem Reference files (PR #25); W137, every Simulink wrapper closes a stale loaded model (PR #26); released as VDClass_2026_12_20.*
@@ -160,6 +160,10 @@
 *Only what is still undecided or untested.*
 ### Questions
 - G5 and G6 have no done-when (D154; G1, G2, G6 accepted as written, D214): Sean words them himself (Q260 B, D215).
+- Q323: may Claude download Svendenius's 2007 PhD thesis ("Tire Modeling and Friction Estimation") from Lund University? The vehicle models' brush code cites it, unchecked. (A) yes; (B) no, the 2003 thesis is enough.
+- SUB-Q001: `fcn_VD_st2dofClosedLoopControllerRK4` lacks the steering-actuator option. (A, recommended) add it, so a driver can be tuned with the lag in the loop; (B) leave it.
+- SUB-Q002: with a long-look-ahead driver a small lag first lowers the peak error (0.29 m with none, 0.10 m at 0.3 s, diverging by 0.6 s). (A, recommended) leave it in the design document; (B) add panels; (C) a later demo.
+- SUB-Q003: the Simulink models have no steering actuator (L032). (A, recommended) a W-item for later; (B) MATLAB only, said in the README.
 ### Looks and reviews
 - Demos 10, 12, 13 reworked to the L010 figure rules (W050): pictures `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W033c_script_demo_VD_<name>.png`.
 - Brake-and-swerve figures (W045) and low-friction patch figures (W048).
@@ -957,6 +961,7 @@
 - From the former "Blocked" section (until 2026-12-15 01:58; the item is finished and also listed under Finished): [x] ~~W065~~ DONE 2026-12-08 1:47 PM: the kit's receipt says Done (Kit commit 8b9520d, installed by Sean 12:53), and the installed `%USERPROFILE%\.claude\CLAUDE.md` line 38 holds "Results for review go in one Markdown file, GitHub-ready" (checked by Claude). Still to come on the kit's side, as its own items: `design-files.md` and the figure resolution. Was: Waiting on _Kit: REQ_VDClass_W065 (sent 2026-12-08 12:11; Sean 12:11: send L013, Markdown docs as GitHub-ready previews with embedded figures, to the kit for the global rules and skills). Closes on the kit's Done receipt, checked through its Check line. Taken as Kit W052 (12:11); Check after install: `%USERPROFILE%\.claude\CLAUDE.md` contains "Results for review go in one Markdown file, GitHub-ready". Kit Q218 answered A (12:43): `Images/`, linked `../Images/<name>.png`, as VDClass already does; Templates asked to widen `README_IMAGES.md`.
 
 ## Bugs (open)
+- ~~B015~~ FIXED 2026-12-22 (D250): with one tire in the air, the tire library's brush gave zero force for another tire on the ground. Expected: the grounded tire keeps its force. Test: `script_test_fcn_VD_tireModel`, BUG case 90001.
 *Full B-items are kept here until closed (skill debugging).*
 - ~~B014~~ FIXED, confirmed by Sean 2026-12-12 4:13 AM; remove from this list at the next tidy. (found 2026-12-12 3:38 AM by Sean, rerunning demo 7) "if the demo is rerun and the figures are already open, they move around all over the place". Repro: draw `fcn_VD_plotDriveOnMap` in a figure, move it, draw again. Expected: it stays. Actual (old code): back to [0 0 660 720], and undocked. Cause: the function set the figure's Position at every call. Fix: size and place only for a new figure. Guard: BUG case 90002 in `script_test_fcn_VD_plotDriveOnMap`, and menu test 20018 for the demo's three windows. Closes when Sean sees it; the same in three other demos is W106.
 - ~~B013~~ FIXED, confirmed by Sean 2026-12-12 5:01 AM ("Confirmed. It's fixed. We can close B013."); remove from this list at the next tidy. (found 2026-12-12 2:49 AM by Sean, running `script_demo_VD.m` after W098) "I'm still not seeing the path cleanup occur"; 2:51 AM "it also looks like it didn't run at all"; 2:52 AM "the VD core path items are still there". Two parts:
@@ -1030,6 +1035,7 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- Clean-up batch built 2026-12-22, awaiting merge (D250 to D253): brush tire and Magic Formula follow the 2003 thesis; second-order steering actuator and 2-panel demo; README References and LargeData location.
 - Release VDClass_2026_12_21 made 2026-12-22 by Sean (PR #28, merged 5:43 AM): the Tires demo retold in 8 panels; Dugoff, brush and Magic Formula corrected (D243 to D249).
 - Release VDClass_2026_12_20 made 2026-12-20 ~10:00 PM by Sean (notes cut from `script_demo_VD.m`, D135; PR #27).
 - W137 FINISHED 2026-12-20 (card #4; D239, L033; PR #26): `fcn_VD_reloadIfStale` in all 7 Simulink wrappers; a loaded model saved at a different time than its file is closed, so the file runs. Found when demo 7 reported 8 from a stale loaded dt7dof model.

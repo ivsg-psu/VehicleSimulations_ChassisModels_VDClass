@@ -77,6 +77,14 @@
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST 20012 reads the tires demo's new results (D244: one tire, per
 %   %   newton of load; the g-g plot for every library model)
+%   % * steeringLag is on the list and built; TEST 20020: the steering-lag
+%   %   demo runs and its numbers say what its narration says (W010)
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * TEST 20012: the brush meets the peak in braking; its cornering peak
+%   %   is lower (friction falling with sliding speed, Q321)
+%   % * TEST 20020: the steering-lag demo's two new panels
 
 % TO-DO:
 %
@@ -154,7 +162,8 @@ groupOrder = double([examples.Group] == "programmers");
 assert(issorted(groupOrder));
 % The demos that exist are on the list and built
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
-		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive"]
+		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
+		"steeringLag"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -344,17 +353,16 @@ frictionsHere = evalin('base', 'frictionCoefficients');
 anglesHere = evalin('base', 'slipAngles');            % rad
 linearHere = evalin('base', 'linearCurves.Lat');      % Fy/Fz
 brushHere = evalin('base', 'brushCurves');            % one per friction
-% The largest force of each brush curve is the peak, 1.15 x friction x load
-% (the static friction of D247; within 1 percent), and where the whole
-% patch slides inside the sweep, the force is back at friction x load
+% The braking peak is 1.15 x friction x load (within 1 percent). The
+% cornering peak is lower but still above friction x load, and past it the
+% force falls (friction that falls with sliding speed, Svendenius 2003,
+% eq. 4.14)
 peakRatioHere = evalin('base', 'tireFront.PeakOverSliding');
-slideHere = evalin('base', 'slideAngles');
 for ith_friction = 1:numel(frictionsHere)
-	assert(abs(max(abs(brushHere{ith_friction}.Lat)) - peakRatioHere*frictionsHere(ith_friction)) < 0.01*frictionsHere(ith_friction));
+	lateralSizes = abs(brushHere{ith_friction}.Lat);
 	assert(abs(max(abs(brushHere{ith_friction}.Lon)) - peakRatioHere*frictionsHere(ith_friction)) < 0.01*frictionsHere(ith_friction));
-	if ~isnan(slideHere(ith_friction))
-		assert(abs(abs(brushHere{ith_friction}.Lat(end)) - frictionsHere(ith_friction)) < 1E-6*frictionsHere(ith_friction));
-	end
+	assert(max(lateralSizes) > 1.02*frictionsHere(ith_friction) && max(lateralSizes) < peakRatioHere*frictionsHere(ith_friction));
+	assert(lateralSizes(end) < max(lateralSizes));
 end
 % At small slip angles the two models agree (same cornering stiffness).
 % The brush force is the linear force times (1 - Psi + Psi^2/3), Psi =
@@ -622,6 +630,26 @@ assert(firstRearOnIce > firstFrontOnIce, 'ice patch: the rear left wheel reached
 % Step 4: left wheels on ice (the road's friction looked up under each
 % wheel), so the car turns right by itself
 assert(evalin('base', 'openRun.Phi(end)') < -0.1, 'split mu from the road: the car did not turn right');
+close all
+
+%% TEST case: the steering-lag demo: what its narration says is what its runs show
+figNum = 20020;
+titleString = sprintf('TEST case: the steering-lag demo runs; same steady turn, a little later (W010)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('steeringLag');
+evalin('base', 'clear demoPauseSeconds');
+actuatorAnglesHere = evalin('base', 'actuatorAngles');
+stepAngleHere = evalin('base', 'stepAngle');
+assert(max(actuatorAnglesHere(:)) <= stepAngleHere*(1 + 1E-12));               % "no overshoot"
+assert(all(abs(actuatorAnglesHere(end,:)/stepAngleHere - 1) < 1E-6));           % "the same final angle"
+assert(all(diff(evalin('base', 'timesTo90Percent')) < 0));                      % the 7 Hz one is quicker
+assert(abs(diff(evalin('base', 'finalYawRates'))) < 0.01*evalin('base', 'finalYawRates(1)'));   % "the same steady turn"
+% A slow input is delayed by 2 zeta/wn, 0.091 s at 3.5 Hz; the yaw rate
+% follows a step, so only about that
+assert(abs(evalin('base', 'yawRateDelay') - 2/(2*pi*3.5)) < 0.03);
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 
 % (The other demo scripts are not run here; each is run as a whole in the

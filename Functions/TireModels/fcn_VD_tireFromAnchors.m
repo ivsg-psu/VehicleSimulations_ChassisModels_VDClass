@@ -39,10 +39,10 @@ function [curves, parameters] = fcn_VD_tireFromAnchors(anchor, modelName, slipAn
 %   "brush"            the combined-slip brush tire of st5dof/dt7dof
 %                      (fcn_VD_st5dofTireForcesBrush,
 %                      fcn_VD_dt7dofAligningMomentsBrush) with C_alpha,
-%                      C_x, the sliding friction mu and a static friction
-%                      solved so the curve peaks at anchor 6's height
-%                      (fcn_VD_tireBrush, PeakOverSliding; Svendenius 2007,
-%                      eq. 4.11; D247), and a contact patch of length
+%                      C_x, and a friction that falls with the sliding
+%                      speed toward mu, so the braking curve peaks at the
+%                      anchor's height (fcn_VD_tireBrush, PeakOverSliding;
+%                      Svendenius 2003, eq. 4.14, p. 74), and a contact patch of length
 %                      6 t, so its trail at zero slip, a/3 with a the half
 %                      length, is t. It stands in for "LuGre brush type"
 %                      in steady state (D199; how far that holds:
@@ -93,7 +93,7 @@ function [curves, parameters] = fcn_VD_tireFromAnchors(anchor, modelName, slipAn
 %      fcn_DebugTools_checkInputsToFunctions
 %      fcn_VD_tireSaturatedLinear, fcn_VD_tireDugoff,
 %      fcn_VD_tireMagicFormula,
-%      fcn_VD_st5dofTireForcesBrush, fcn_VD_dt7dofAligningMomentsBrush
+%      fcn_VD_tireBrush
 %
 % EXAMPLES:
 %
@@ -132,8 +132,13 @@ function [curves, parameters] = fcn_VD_tireFromAnchors(anchor, modelName, slipAn
 %   % * Dugoff in its textbook form: the sliding friction alone (D245,
 %   %   Q311 A; was the peak falling to sliding, D201 (c))
 %   % * The brush tire gets a static friction so its peak meets anchor 6
-%   %   (Svendenius 2007, eq. 4.11; D247, Q317 A), through
+%   %   (Svendenius 2003, eq. 4.11; D247, Q317 A), through
 %   %   fcn_VD_tireBrush instead of its own copy of that code
+
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireFromAnchors
+%   % * The brush tire's friction falls with sliding speed (fcn_VD_tireBrush,
+%   %   Svendenius 2003, eq. 4.14) in place of a static friction (Q321 A)
 
 % TO-DO:
 %
@@ -262,7 +267,7 @@ switch char(modelName)
 
 	case 'brush'
 		patchLength = 6*trail;
-		% A static friction so the peak meets anchor 6 (D247, Q317 A)
+		% Friction falling with sliding, so the braking peak meets anchor 6 (Q321 A)
 		peakOverSliding = anchor.FrictionPeak/muSliding;
 		[curves.Fy, curves.Mz, curves.Fx] = fcn_INTERNAL_brush(slipAngles, slipRatios, Ca, Cx, muSliding, Fz, patchLength, peakOverSliding);
 		parameters = struct('CorneringStiffness', Ca, 'LongitudinalStiffness', Cx, ...
@@ -322,8 +327,8 @@ end % Ends fcn_INTERNAL_modelNames
 %% fcn_INTERNAL_brush
 function [Fy, Mz, Fx] = fcn_INTERNAL_brush(slipAngles, slipRatios, Ca, Cx, mu, Fz, patchLength, peakOverSliding)
 % The repo's brush tire through fcn_VD_tireBrush (the vehicle models' own
-% code), with the static friction that makes the curve peak at
-% peakOverSliding x the sliding force (Svendenius 2007, eq. 4.11; D247)
+% code), with friction that falls with sliding speed so the braking curve
+% peaks at peakOverSliding x the sliding force (Svendenius 2003, eq. 4.14)
 lateralForces = fcn_VD_tireBrush([slipAngles zeros(size(slipAngles))], Ca, Cx, mu, Fz*ones(size(slipAngles)), ...
 	PatchLengths=patchLength, PeakOverSliding=peakOverSliding, FigNum=-1);
 Fy = lateralForces(:,2);   % already ISO: negative for a positive slip angle

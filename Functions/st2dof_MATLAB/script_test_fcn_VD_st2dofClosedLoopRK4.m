@@ -29,6 +29,14 @@
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st2dofClosedLoopRK4
 %   % * States read by name (vehicle.Y), not by column number (W006)
+%
+% 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofClosedLoopRK4
+%   % * TEST cases 20006 to 20009 and a bad call for the new option
+%   %   SteeringSubsystem (W010, D175): off changes nothing; a lag delays
+%   %   the lane change; the rate and angle limits act; the time step
+%   %   changes the path by millimeters. fcn_INTERNAL_sharedSettings also
+%   %   gives the lane change and its lane width.
 
 % TO-DO:
 %
@@ -206,6 +214,111 @@ statesWithoutLimit = fcn_VD_st2dofClosedLoopRK4([0 0 0 -0.5 0], deltaT, [0 5], .
 	@fcn_VD_controllerDriverPathLookAhead, [0 0; 500 0], controllerParameters, vehicleParameters, U);
 assert(isequal(statesWithLimit, statesWithoutLimit));
 
+%% TEST case: SteeringSubsystem off (the default) changes nothing
+figNum = 20006;
+titleString = sprintf('TEST case: SteeringSubsystem=[] is the same as no option');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+[vehicleParameters, U, deltaT, controllerParameters, lanePath] = fcn_INTERNAL_sharedSettings();
+[statesPlain, tPlain, usedPlain, offsetsPlain, commandedPlain] = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], deltaT, [0 6], ...
+	@fcn_VD_controllerDriverPathLookAhead, lanePath, controllerParameters, vehicleParameters, U);
+[statesOff, tOff, usedOff, offsetsOff] = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], deltaT, [0 6], ...
+	@fcn_VD_controllerDriverPathLookAhead, lanePath, controllerParameters, vehicleParameters, U, SteeringSubsystem=[]);
+assert(isequal(statesOff, statesPlain) && isequal(tOff, tPlain) && isequal(usedOff, usedPlain) && isequaln(offsetsOff, offsetsPlain));
+% With no actuator, the tires get exactly what the controller asked for
+assert(isequal(commandedPlain, usedPlain));
+
+%% TEST case: a steering lag makes the lane change later; more lag, later still
+figNum = 20007;
+titleString = sprintf('TEST case: a first-order steering lag delays the lane change');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The same driver and lane change, with no actuator and with first-order
+% actuators of time constant 0.1, 0.2 and 0.3 s. The wheels trail the
+% command, so the car reaches the middle of the two lanes later, the more
+% so the larger the lag. (Whether the PEAK error grows depends on the
+% driver: a look-ahead driver that cuts the corner can even gain from a
+% small lag; see Documentation_VDClass_SteeringSubsystem.md. The st5dof
+% and dt7dof tests check the peak error with a short-look-ahead driver.)
+[vehicleParameters, U, deltaT, controllerParameters, lanePath, laneWidth] = fcn_INTERNAL_sharedSettings();
+timeConstants = [0 0.1 0.2 0.3];
+halfwayTimes = nan(size(timeConstants));
+largestGaps = nan(size(timeConstants));
+for ith_lag = 1:numel(timeConstants)
+	steeringActuator = [];   % no actuator
+	if timeConstants(ith_lag) > 0
+		actuatorParameters = fcn_VD_controllerSubsystemSteeringFirstOrder("defaults");
+		actuatorParameters.TimeConstant = timeConstants(ith_lag);
+		steeringActuator = struct('Function', @fcn_VD_controllerSubsystemSteeringFirstOrder, 'Parameters', actuatorParameters);
+	end
+	[stateTrajectory, t, steeringUsed, ~, steeringCommanded] = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], deltaT, [0 6], ...
+		@fcn_VD_controllerDriverPathLookAhead, lanePath, controllerParameters, vehicleParameters, U, SteeringSubsystem=steeringActuator);
+	vehicle = fcn_VD_statesToStruct(stateTrajectory, 'st2dof', FigNum=-1);
+	halfwayTimes(ith_lag) = t(find(vehicle.Y >= laneWidth/2, 1));
+	largestGaps(ith_lag) = max(abs(steeringCommanded - steeringUsed));
+	fprintf(1,'   time constant %.1f s: reaches mid-lanes at %.2f s; largest command-to-wheel gap %.4f rad\n', ...
+		timeConstants(ith_lag), halfwayTimes(ith_lag), largestGaps(ith_lag));
+end
+assert(all(diff(halfwayTimes) > 0));        % later with each added lag
+assert(largestGaps(1) == 0);               % no actuator: the wheels get the command
+assert(all(diff(largestGaps) > 0));         % the wheels trail the command more
+
+%% TEST case: the actuator's rate and angle limits act
+figNum = 20008;
+titleString = sprintf('TEST case: the steering actuator''s rate and angle limits act');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% A fast actuator (0.05 s) held to 0.01 rad of road-wheel angle and
+% 0.05 rad/s: the controller asks for more than both, the tires never get
+% more than either. Each step's angle is the actuator's mean over the
+% step, so from step to step it moves at most the rate times deltaT.
+[vehicleParameters, U, deltaT, controllerParameters, lanePath] = fcn_INTERNAL_sharedSettings();
+actuatorParameters = fcn_VD_controllerSubsystemSteeringFirstOrder("defaults");
+actuatorParameters.TimeConstant = 0.05;
+actuatorParameters.MaxSteeringRate = 0.05;    % rad/s
+actuatorParameters.MaxSteeringAngle = 0.01;   % rad
+steeringActuator = struct('Function', @fcn_VD_controllerSubsystemSteeringFirstOrder, 'Parameters', actuatorParameters);
+[~, ~, steeringUsed, ~, steeringCommanded] = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], deltaT, [0 6], ...
+	@fcn_VD_controllerDriverPathLookAhead, lanePath, controllerParameters, vehicleParameters, U, SteeringSubsystem=steeringActuator);
+fprintf(1,'   asked up to %.4f rad, got up to %.4f rad; fastest step %.4f rad/s\n', max(abs(steeringCommanded)), ...
+	max(abs(steeringUsed)), max(abs(diff(steeringUsed)))/deltaT);
+assert(max(abs(steeringCommanded)) > actuatorParameters.MaxSteeringAngle);   % asked for more ...
+assert(max(abs(steeringUsed)) <= actuatorParameters.MaxSteeringAngle);       % ... got no more
+assert(max(abs(diff(steeringUsed)))/deltaT <= actuatorParameters.MaxSteeringRate*(1 + 1E-9));
+assert(abs(max(abs(steeringUsed)) - actuatorParameters.MaxSteeringAngle) < 1E-12);   % it reached the limit
+
+%% TEST case: the answer does not hang on the time step
+figNum = 20009;
+titleString = sprintf('TEST case: with a lag, a 10 times smaller time step changes the path by centimeters');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The actuator is called once per step and its MEAN angle over the step is
+% held (a zero-order hold), an approximation that is exact as deltaT goes
+% to zero. A smaller step also samples the controller more often, which
+% changes the path a little even with no actuator. Measured 2026-12-21
+% (25 m/s, a lane change whose path peaks 5.3 to 6.2 m left): deltaT 0.01
+% and 0.001 s differ by at most 1.6 cm with no actuator and 3.0 cm with a
+% 0.2 s actuator. Limit: 5 cm (under 1 percent of the peak).
+[vehicleParameters, ~, ~, controllerParameters, lanePath] = fcn_INTERNAL_sharedSettings();
+actuatorParameters = fcn_VD_controllerSubsystemSteeringFirstOrder("defaults");
+actuatorParameters.TimeConstant = 0.2;
+largestDifferences = nan(1,2);
+for ith_case = 1:2
+	steeringActuator = [];   % first with no actuator, then with one
+	if ith_case == 2
+		steeringActuator = struct('Function', @fcn_VD_controllerSubsystemSteeringFirstOrder, 'Parameters', actuatorParameters);
+	end
+	[statesCoarse, tCoarse] = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], 0.01, [0 6], ...
+		@fcn_VD_controllerDriverPathLookAhead, lanePath, controllerParameters, vehicleParameters, 25, SteeringSubsystem=steeringActuator);
+	[statesFine, tFine] = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], 0.001, [0 6], ...
+		@fcn_VD_controllerDriverPathLookAhead, lanePath, controllerParameters, vehicleParameters, 25, SteeringSubsystem=steeringActuator);
+	coarse = fcn_VD_statesToStruct(statesCoarse, 'st2dof', FigNum=-1);
+	fine = fcn_VD_statesToStruct(statesFine, 'st2dof', FigNum=-1);
+	largestDifferences(ith_case) = max(abs(coarse.Y - interp1(tFine, fine.Y, tCoarse)));
+end
+fprintf(1,'   largest difference in Y: %.4f m with no actuator, %.4f m with a 0.2 s actuator\n', largestDifferences);
+assert(largestDifferences(2) < 0.05);
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -280,6 +393,10 @@ if 1==0
 	[vehicleParameters, ~, ~, controllerParameters] = fcn_INTERNAL_sharedSettings();
 	fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], 0.01, [5 0], ...
 		@fcn_VD_controllerDriverPathLookAhead, [0 0; 500 0], controllerParameters, vehicleParameters, 20);
+	% A SteeringSubsystem without its Parameters field
+	fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], 0.01, [0 5], ...
+		@fcn_VD_controllerDriverPathLookAhead, [0 0; 500 0], controllerParameters, vehicleParameters, 20, ...
+		SteeringSubsystem=struct('Function', @fcn_VD_controllerSubsystemSteeringFirstOrder));
 end
 
 
@@ -296,12 +413,17 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% fcn_INTERNAL_sharedSettings
-function [vehicleParameters, U, deltaT, controllerParameters] = fcn_INTERNAL_sharedSettings()
+function [vehicleParameters, U, deltaT, controllerParameters, lanePath, laneWidth] = fcn_INTERNAL_sharedSettings()
 % The settings every section uses: the standard Prius at 20 m/s and its
-% time step (fcn_VD_fillStandardTestCase), and the look-ahead controller.
+% time step (fcn_VD_fillStandardTestCase), and the look-ahead controller;
+% for the steering-actuator cases, the standard 60 m lane change with
+% 150 m of straight road after it, and its lane width.
 standardCase = fcn_VD_fillStandardTestCase('zero', FigNum=-1);
 vehicleParameters = standardCase.VehicleParameters;
 U = standardCase.U;
 deltaT = standardCase.DeltaT;
 controllerParameters = struct('LookAheadDistance',10,'SteeringGain',0.02,'MaxSteeringAngle',pi/6);
+[lanePath, pathInfo] = fcn_VD_fillStandardReferencePath('laneChange', LaneChangeLength=60, FigNum=-1);
+lanePath = [lanePath; lanePath(end,:) + [150 0]];
+laneWidth = pathInfo.LaneWidth;
 end % Ends fcn_INTERNAL_sharedSettings

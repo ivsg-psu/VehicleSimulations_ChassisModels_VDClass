@@ -1,23 +1,41 @@
 function tireForces = fcn_VD_tireBrush(tireSlips, corneringStiffnesses, longitudinalStiffnesses, ...
 	frictionCoefficients, normalForces, options)
 %% fcn_VD_tireBrush
-% The combined-slip brush tire (Svendenius), one row per tire, in the tire
-% models' folder. It runs the very code the st5dof and dt7dof models use
-% (fcn_VD_st5dofTireForcesBrush for the forces,
-% fcn_VD_dt7dofAligningMomentsBrush for the aligning moment), so its
-% numbers are theirs; those functions stay where they are, and the vehicle
-% models move to the tire folder later (D205). They take a fixed number of
-% wheels (2 or 4); this wrapper takes any number of tires and feeds them
-% through two (or four) at a time.
+% The combined-slip brush tire of Svendenius, one row per tire, in the
+% tire models' folder. Every equation is his, from:
 %
-% The brush tire bends over from the linear tire's slopes and reaches the
-% friction limit mu Fz when the whole contact patch slides, at
-% tan(alpha) = 3 mu_s Fz / C_alpha (pure cornering; mu_s = mu unless
-% PeakOverSliding gives a static friction, then the force peaks first). Its aligning moment
-% comes from where the force acts in the patch: at zero slip the trail is
-% a/3 (a: half the patch length), and the moment falls to zero as the
-% patch slides. The moment is computed from the slip angle alone (as in
-% dt7dof).
+%      J. Svendenius, "Tire Models for Use in Braking Applications",
+%      licentiate thesis ISRN LUTFD2/TFRT--3232--SE, Department of
+%      Automatic Control, Lund Institute of Technology, November 2003.
+%      (LargeData/References; https://lup.lub.lu.se. In this file, "p."
+%      is the page number printed on the page.)
+%
+% Which equation is where in this code:
+%      slips sigma_x, sigma_y ............ (2.5), (2.6a), pp. 13-14
+%      sliding velocity and direction .... (2.3), (2.4), pp. 12-13
+%      friction falling with sliding ..... (4.14), p. 74, in his case
+%                                          mu_s = mu_k(v_s), pp. 72, 75
+%      normalized slip psi ............... (3.17), (3.18), p. 29
+%      forces, gripping part ............. (3.20), p. 30
+%      load on the sliding part .......... (3.23), p. 31
+%      forces, sliding part .............. (3.24), p. 32
+%      total force ....................... (3.36), p. 35
+%      aligning moment ................... (3.39) to (3.41), p. 37
+% The force equations run in fcn_VD_st5dofTireForcesBrush, the code of the
+% vehicle models, so the numbers are theirs. The vehicle models use ONE
+% constant friction (PeakOverSliding = 1 here).
+%
+% What differs from the thesis, all of it:
+%   * Signs. His slips are positive for braking and his forces oppose
+%     them (p. 14); this repo's slip ratio kappa is positive for traction
+%     (kappa = -lambda) and its forces are ISO.
+%   * (4.14) is written for braking alone. With both slips, the size of
+%     the whole sliding velocity |v_s| takes the place of v_sx.
+%   * (4.14)'s four parameters come from the tire's anchors (below), not
+%     from his tire data.
+%   * (3.40) is printed with the wrong sign; see fcn_INTERNAL_aligningMoment.
+%   * The small moment from the bristles' own sideways deflection, (3.42)
+%     to (3.45), is left out.
 %
 % Signs: ISO (README C1, C2; D105): Fy = -C_alpha alpha and
 % Mz = +(a/3) C_alpha alpha near zero; Fx = +C_x kappa.
@@ -48,14 +66,17 @@ function tireForces = fcn_VD_tireBrush(tireSlips, corneringStiffnesses, longitud
 %      PatchLengths: the contact patch's full length [m], N x 1 or one
 %      number. Default []: no aligning moment (Mz = 0).
 %
-%      PeakOverSliding: the force curve's peak over its sliding force, one
-%      number, 1 or more. Default 1: one friction, no peak (the curve rises
-%      to mu Fz). Above 1, the gripping part of the patch gets a static
-%      friction mu_s above the sliding one, mu (frictionCoefficients),
-%      solved from Svendenius's peak force (2007, eq. 4.11, p. 72):
-%      peak/(mu Fz) = (4 - 3m)/(m (3 - 2m)^2), m = mu/mu_s. For 1.15, mu_s
-%      is about 1.75 mu. The peak's slip angle follows from the form; it
-%      is not free (D246, D247).
+%      PeakOverSliding: the braking force curve's peak over its sliding
+%      force, one number, 1 or more. Default 1: one constant friction, no
+%      peak (the curve rises to mu Fz). Above 1, the friction falls with
+%      the sliding speed, from mu_s with no sliding toward mu
+%      (frictionCoefficients), by the thesis's (4.14), p. 74:
+%          mu(v_s) = mu + (mu_s - mu) exp(-(|v_s|/v_st)^epsilon)
+%      mu_s is solved so that the peak of pure braking is PeakOverSliding x
+%      mu Fz. The other two are fixed in fcn_INTERNAL_frictionLaw (EDIT
+%      HERE). The peak in cornering then follows; it is not free: it is
+%      lower, since the softer tire reaches it at a larger slip, where the
+%      friction has fallen further.
 %
 %      FigNum: a figure number to plot the forces against the tire
 %      number. -1 is fast mode: input checks are skipped and nothing is
@@ -69,7 +90,7 @@ function tireForces = fcn_VD_tireBrush(tireSlips, corneringStiffnesses, longitud
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_VD_st5dofTireForcesBrush, fcn_VD_dt7dofAligningMomentsBrush
+%      fcn_VD_st5dofTireForcesBrush
 %
 % EXAMPLES:
 %
@@ -94,8 +115,18 @@ function tireForces = fcn_VD_tireBrush(tireSlips, corneringStiffnesses, longitud
 % 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_tireBrush
 %   % * Option PeakOverSliding: a static friction for the gripping part
-%   %   of the patch, solved from Svendenius's peak force (2007, eq.
+%   %   of the patch, solved from Svendenius's peak force (2003, eq.
 %   %   4.11), so the curve peaks above the sliding force (D247, Q317 A)
+
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireBrush
+%   % * PeakOverSliding: the friction falls with the sliding speed, as in
+%   %   the thesis's (4.14), in place of a constant static friction, whose
+%   %   force falls too steeply past its peak (thesis p. 76; Q321 A)
+%   % * The aligning moment is the thesis's combined-slip one, (3.39) to
+%   %   (3.41), so wheel slip now lowers it; it was the slip angle's alone
+%   % * Every step names its equation and page. The thesis is his 2003
+%   %   licentiate thesis; it was cited here by mistake as his 2007 one
 
 % TO-DO:
 %
@@ -175,30 +206,38 @@ frictionCoefficients = frictionCoefficients(:) + zeros(numberOfTires, 1);
 tireForces = zeros(numberOfTires, 3);
 onGround = find(normalForces > 0 & frictionCoefficients > 0);
 
-% The static friction of the gripping part of the patch (Svendenius 2007,
-% eq. 4.11): frictionRatio = m = mu_sliding/mu_static, 1 for no peak. The
-% vehicle-model code takes the STATIC friction and m (its friction_ratio)
-frictionRatio = fcn_INTERNAL_frictionRatioFromPeak(options.PeakOverSliding);
-staticFrictions = frictionCoefficients/frictionRatio;
+if ~isempty(onGround)
+	slipAngles = tireSlips(onGround,1);
+	slipRatios = tireSlips(onGround,2);   % kappa = -lambda of the thesis
+	loads = normalForces(onGround);
 
-% Forces: two tires at a time through the st5dof function (a lone last
-% tire goes through with itself)
-for ith_pair = 1:2:numel(onGround)
-	rows = onGround(min([ith_pair; ith_pair + 1], numel(onGround)));
-	pairVehicle = struct('Ca', corneringStiffnesses(rows), 'Cx', longitudinalStiffnesses(rows), 'friction_ratio', frictionRatio);
-	pairForces = fcn_VD_st5dofTireForcesBrush(tireSlips(rows,1), tireSlips(rows,2), normalForces(rows), ...
-		staticFrictions(rows), pairVehicle);
-	tireForces(rows, 1:2) = pairForces;   % already ISO: Fy negative for a positive slip angle
-end
+	% The sliding velocity's size over the wheel's forward velocity,
+	% |v_s|/v_x: v_s = (v_x - v_c, v_y), thesis (2.3), p. 12, with
+	% (v_x - v_c)/v_x = lambda and v_y/v_x = tan(alpha), (2.5), p. 13
+	slidingSpeedRatios = hypot(slipRatios, tan(slipAngles));
 
-% Aligning moments: four tires at a time through the dt7dof function
-if ~isempty(options.PatchLengths)
-	patchLengths = options.PatchLengths(:) + zeros(numberOfTires, 1);
-	for ith_quad = 1:4:numel(onGround)
-		rows = onGround(min(ith_quad + (0:3)', numel(onGround)));
-		quadVehicle = struct('Ca', corneringStiffnesses(rows), 'contact_patch_length', patchLengths(rows), 'friction_ratio', frictionRatio);
-		tireForces(rows, 3) = fcn_VD_dt7dofAligningMomentsBrush(tireSlips(rows,1), normalForces(rows), ...
-			staticFrictions(rows), quadVehicle);
+	% The friction at that sliding speed, thesis (4.14), p. 74, the same
+	% for the gripping and the sliding bristles (mu_s = mu_k(v_s), p. 72)
+	frictions = fcn_INTERNAL_frictionLaw(slidingSpeedRatios, frictionCoefficients(onGround), ...
+		longitudinalStiffnesses(onGround)./loads, options.PeakOverSliding);
+
+	% Forces: thesis (3.18), (3.20), (3.23), (3.24), (3.36), pp. 29-35, two
+	% tires at a time through the st5dof function (a lone last tire goes
+	% through with itself)
+	groundForces = zeros(numel(onGround), 2);
+	for ith_pair = 1:2:numel(onGround)
+		rows = min([ith_pair; ith_pair + 1], numel(onGround));
+		pairVehicle = struct('Ca', corneringStiffnesses(onGround(rows)), 'Cx', longitudinalStiffnesses(onGround(rows)), 'friction_ratio', 1);
+		groundForces(rows,:) = fcn_VD_st5dofTireForcesBrush(slipAngles(rows), slipRatios(rows), loads(rows), ...
+			frictions(rows), pairVehicle);   % already ISO: Fy negative for a positive slip angle
+	end
+	tireForces(onGround, 1:2) = groundForces;
+
+	% Aligning moments: thesis (3.39) to (3.41), p. 37
+	if ~isempty(options.PatchLengths)
+		patchLengths = options.PatchLengths(:) + zeros(numberOfTires, 1);
+		tireForces(onGround, 3) = fcn_INTERNAL_aligningMoment(slipAngles, slipRatios, corneringStiffnesses(onGround), ...
+			longitudinalStiffnesses(onGround), frictions, loads, patchLengths(onGround)/2);
 	end
 end
 
@@ -234,16 +273,72 @@ end % Ends main function
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% fcn_INTERNAL_frictionRatioFromPeak
-function frictionRatio = fcn_INTERNAL_frictionRatioFromPeak(peakOverSliding)
-% m = mu_sliding/mu_static such that the brush force curve peaks at
-% peakOverSliding times the sliding force (Svendenius 2007, eq. 4.11, p. 72:
-% peak = mu_s Fz (4 - 3m)/(3 - 2m)^2, so peak/(mu_k Fz) = (4 - 3m)/(m (3 - 2m)^2),
-% which falls from 2.5 at m = 0.2 to 1 at m = 1)
+%% fcn_INTERNAL_frictionLaw
+function frictions = fcn_INTERNAL_frictionLaw(slidingSpeedRatios, slidingFrictions, longitudinalCoefficients, peakOverSliding)
+% The friction at each tire's sliding speed: the thesis's (4.14), p. 74,
+%      mu_k(v_s) = mu_k + (mu_s - mu_k) exp(-|v_s/v_st|^epsilon)
+% (his v sigma_x/(1 + sigma_x) is the sliding speed v_sx, p. 72). With the
+% sliding speed given as a ratio to v_x, only v_st/v_x is needed.
 if peakOverSliding <= 1
-	frictionRatio = 1;
+	frictions = slidingFrictions;   % one constant friction
 	return
 end
-peakOfRatio = @(m) (4 - 3*m)./(m.*(3 - 2*m).^2);
-frictionRatio = fzero(@(m) peakOfRatio(m) - peakOverSliding, [0.2 1]);
-end % Ends fcn_INTERNAL_frictionRatioFromPeak
+
+% EDIT HERE: the two parameters of (4.14) that the anchors do not set.
+% The thesis fixes them too, to fit its truck tire (epsilon = 0.5, v_st =
+% 30 m/s, p. 75); that friction is still far above mu_k at a locked wheel,
+% where this repo's anchors ask for the sliding force. So (E, estimated):
+velocityExponent = 1;                    % epsilon
+speedScale = 1/log(20);                  % v_st/v_x, about 0.33: at a locked wheel
+                                         % (|v_s| = v_x) 95 percent of the fall is done
+
+% mu_s, from the peak of the pure braking curve; the same for every tire
+% with the same C_x/(mu Fz)
+frictions = zeros(size(slidingFrictions));
+[stiffnessRatios, ~, groupNumbers] = unique(round(longitudinalCoefficients./slidingFrictions, 9));
+for ith_group = 1:numel(stiffnessRatios)
+	rows = groupNumbers == ith_group;
+	peakGap = @(staticRatio) fcn_INTERNAL_brakingPeak(staticRatio, stiffnessRatios(ith_group), speedScale, velocityExponent) - peakOverSliding;
+	if peakGap(4) < 0
+		error('fcn_VD_tireBrush:peakOutOfReach', ...
+			'This tire is too soft (C_x/(mu Fz) = %.2f) for its braking force to peak at %.2f x sliding.', stiffnessRatios(ith_group), peakOverSliding);
+	end
+	staticRatio = fzero(peakGap, [1 4]);   % mu_s/mu_k
+	frictions(rows) = slidingFrictions(rows).*(1 + (staticRatio - 1)*exp(-(slidingSpeedRatios(rows)/speedScale).^velocityExponent));
+end
+end % Ends fcn_INTERNAL_frictionLaw
+
+%% fcn_INTERNAL_brakingPeak
+function largestForce = fcn_INTERNAL_brakingPeak(staticRatio, stiffnessRatio, speedScale, velocityExponent)
+% The largest force of the pure braking curve, over mu_k Fz: the thesis's
+% (4.14) put into the pure-slip force (3.36), which with one friction is
+% C_x sigma (1 - psi)^2 + mu Fz psi^2 (3 - 2 psi), psi = C_x sigma/(3 mu Fz)
+friction = @(lambda) 1 + (staticRatio - 1)*exp(-(lambda/speedScale).^velocityExponent);
+elastic = @(lambda) stiffnessRatio*lambda./(1 - lambda);        % C_x sigma_x/(mu_k Fz), (2.6a)
+psi = @(lambda) min(elastic(lambda)./(3*friction(lambda)), 1);  % (3.18)
+force = @(lambda) elastic(lambda).*(1 - psi(lambda)).^2 + friction(lambda).*psi(lambda).^2.*(3 - 2*psi(lambda));
+brakingSlips = (0.002:0.002:0.98)';
+[~, peakIndex] = max(force(brakingSlips));
+[~, smallestNegative] = fminbnd(@(lambda) -force(lambda), brakingSlips(max(peakIndex - 1, 1)), ...
+	brakingSlips(min(peakIndex + 1, numel(brakingSlips))), optimset('TolX', 1E-8));
+largestForce = -smallestNegative;
+end % Ends fcn_INTERNAL_brakingPeak
+
+%% fcn_INTERNAL_aligningMoment
+function aligningMoments = fcn_INTERNAL_aligningMoment(slipAngles, slipRatios, Ca, Cx, frictions, loads, halfPatchLengths)
+% The aligning moment with both slips, thesis (3.39) to (3.41), p. 37, with
+% C_y = 2 c_py a^2 (3.37b), p. 36, and ISO signs (positive for a positive
+% slip angle near zero, where it is C_y sigma_y a/3, (3.48), p. 39).
+% (3.40) is printed with a minus sign, but the integral on the line above
+% it gives a plus: the sliding part is at the rear of the patch, where x is
+% mostly negative. The plus sign is used. With it the two parts add up to
+% the usual mu Fz a sin(beta) psi (1 - psi)^3, and they agree with a sum
+% over the bristles (TEST 20003 of this function's test script).
+sigmaX = slipRatios./(1 + slipRatios);         % (2.6a), p. 14
+sigmaY = tan(slipAngles)./(1 + slipRatios);
+psi = min(hypot(Cx.*sigmaX, Ca.*sigmaY)./(3*frictions.*loads), 1);   % (3.18), p. 29
+sinBeta = sigmaY./max(hypot(sigmaX, sigmaY), eps);                   % (2.4), p. 13
+grippingMoments = Ca.*sigmaY.*(halfPatchLengths/3).*(1 - psi).^2.*(1 - 4*psi);                  % (3.39)
+slidingMoments = 3*frictions.*sinBeta.*halfPatchLengths.*loads.*psi.^2.*(1 - psi).^2;          % (3.40)
+aligningMoments = grippingMoments + slidingMoments;                                             % (3.41)
+end % Ends fcn_INTERNAL_aligningMoment

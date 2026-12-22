@@ -42,6 +42,38 @@
 % - VDClass_2026_12_21: the Tires demo retold in 8 panels; Dugoff, brush
 %   % and Magic Formula tires corrected in the tire library
 %
+% 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Release in progress (after VDClass_2026_12_21)
+%   % * Steering lag (W010, D175): the closed-loop solvers
+%   %   fcn_VD_st2dofClosedLoopRK4, fcn_VD_st5dofRK4 and fcn_VD_dt7dofRK4
+%   %   take a new option, SteeringSubsystem=, that puts a steering
+%   %   actuator (fcn_VD_controllerSubsystemSteeringFirstOrder, a
+%   %   first-order lag with optional rate and angle limits) between the
+%   %   driver and the tires. Off by default: calls without it give the
+%   %   same results, bit for bit. fcn_VD_st2dofClosedLoopRK4 has a new,
+%   %   optional fifth output, the driver's command.
+%   % * New: fcn_VD_controllerSubsystemSteeringSecondOrder, a steering
+%   %   actuator with the natural frequency (3.5 Hz by default), damping
+%   %   ratio and slew rate set by the user, for the same option
+%   % * New menu demo, the last item: script_demo_VD_steeringLag, what
+%   %   steering lag is and what it does to st2dof, and its explanation,
+%   %   Documentation_VDClass_DemoExplanation_SteeringLag.md
+%   % * WHAT MAY BREAK: two models of the tire library, fcn_VD_tireModel and
+%   %   fcn_VD_tireFromAnchors, give different forces than before:
+%   %   brush: its friction falls with sliding speed (Svendenius 2003, eq.
+%   %   4.14) in place of a constant static friction, so the force no longer
+%   %   drops abruptly past its peak; its moment uses both slips.
+%   %   magicFormula, with both slips at once: Bakker's 1989 method, so a
+%   %   sliding tire's force points against the sliding; at a locked wheel
+%   %   its lateral force was about 25 percent too small
+%   % * Fixed: with one tire in the air, the library's brush gave zero force
+%   %   for another tire on the ground (B015)
+%   % * The vehicle models give the same forces as before. Their brush code
+%   %   now names the thesis equation and page of each line. Correction: the
+%   %   thesis cited as "Svendenius 2007" in the VDClass_2026_12_21 notes is
+%   %   his 2003 licentiate thesis
+%   % * README: a References section, and where the LargeData folder is kept
+%
 % TO-DO:
 %
 % 2026_11_12 by Sean Brennan, sbrennan@psu.edu

@@ -2,7 +2,13 @@ function tire_force = fcn_VD_dt7dofTireForcesBrush(slip_angle,wheel_slip,...
     normal_force,friction_coefficient,vehicle)
 %% fcn_VD_dt7dofTireForcesBrush
 %   This function computes tire forces using Combined-Slip Brush Model.
-%   Ref: Tire Modeling and Friction Estimation by Jacob Svendenius
+%   Ref: Tire Modeling and Friction Estimation by Jacob Svendenius (the
+%   "pg 44, 46" equation numbers below; not checked here). The same
+%   equations are in his 2003 licentiate thesis, "Tire Models for Use in
+%   Braking Applications" (ISRN LUTFD2/TFRT--3232--SE), checked
+%   2026-12-22 and named below as [2003], with its printed page numbers.
+%   Its slips are positive for braking; here wheel_slip is positive for
+%   traction, and the forces are ISO.
 %   It uses double-track vehicle model and brush tire model.
 %
 % FORMAT:
@@ -54,8 +60,13 @@ function tire_force = fcn_VD_dt7dofTireForcesBrush(slip_angle,wheel_slip,...
 % 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_dt7dofTireForcesBrush
 %   % * The sliding force uses vehicle.friction_ratio (mu_sliding /
-%   %   mu_static, Svendenius 2007 p. 72) when the field is there (D247,
+%   %   mu_static, Svendenius 2003 p. 73) when the field is there (D247,
 %   %   Q317 A); with 1 (every vehicle file) nothing changes
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofTireForcesBrush
+%   % * Comments only: each line names its equation and page in
+%   %   Svendenius's 2003 thesis (Q321)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -109,29 +120,31 @@ end
 %  |_|  |_|\__,_|_|_| |_|
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-combined_slip = fcn_VD_dt7dofCombinedSlips(slip_angle,wheel_slip); % calculate combined slip
+combined_slip = fcn_VD_dt7dofCombinedSlips(slip_angle,wheel_slip); % [2003] (2.6a), p. 14
 
 sigma_x = combined_slip(:,1);
 sigma_y = combined_slip(:,2);
 sigma   = sqrt(sigma_x.^2 + sigma_y.^2);
 sigma(0==sigma) = eps; % To avoid division by zero
 
-% eq 4.10, 4.13 on pg 44
+% eq 4.10, 4.13 on pg 44. [2003]: psi, (3.18), p. 29, with the limit
+% slips (3.17), p. 29, and C_x = 2 c_px a^2, C_y = 2 c_py a^2 (3.37), p. 36
 Psi = sqrt((vehicle.Cx.*sigma_x).^2 + (vehicle.Ca.*sigma_y).^2)./...
     abs(3*friction_coefficient.*normal_force); % use peak-friction here
 Psi(1<=Psi) = 1; % account for pure slip
 
 % Adhesion forces:
-% eq 4.14 on pg 44
+% eq 4.14 on pg 44. [2003]: (3.20), p. 30
 Fax = vehicle.Cx.*sigma_x.*((1-Psi).^2);
 Fay = -vehicle.Ca.*sigma_y.*((1-Psi).^2);
 
 % Slide forces:
-% eq 4.17 on pg 46
+% eq 4.17 on pg 46. [2003]: the load on the sliding part, (3.23), p. 31
 Fsz = normal_force.*(Psi.^2).*(3-2*Psi);
-% eq 4.18 on pg 46. The sliding friction is friction_coefficient (the
+% eq 4.18 on pg 46. [2003]: (3.24), p. 32, along the sliding velocity
+% (cos, sin of beta, (2.4), p. 13). The sliding friction is friction_coefficient (the
 % static, peak value) times vehicle.friction_ratio = mu_sliding/mu_static
-% (Svendenius's m, 2007 p. 72; the field the aligning moment already
+% (Svendenius's m, 2003 p. 73; the field the aligning moment already
 % uses). Without the field, or with 1, the two are equal (D247)
 if isfield(vehicle, 'friction_ratio')
 	slidingFriction = vehicle.friction_ratio.*friction_coefficient;
@@ -141,7 +154,7 @@ end
 Fsx = (sigma_x./sigma).*slidingFriction.*Fsz; % use sliding-friction here
 Fsy = -(sigma_y./sigma).*slidingFriction.*Fsz; % use sliding-friction here
 
-tire_force = [Fax+Fsx, Fay+Fsy];
+tire_force = [Fax+Fsx, Fay+Fsy]; % [2003] (3.36), p. 35
 
 %% Any debugging?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

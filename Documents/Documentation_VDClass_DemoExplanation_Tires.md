@@ -25,10 +25,10 @@ The tire is one front tire of the Prius at its static load, 4.1 kN. Every force 
 |---|---|---|
 | 1 of 8 | The goal: a tire turns slip into a lateral force, a longitudinal force and an aligning moment. A sketch of each on top; the linear tire below as a placeholder | The signs in each sketch, and the dot on the plot below it: the same slip in both. Where does the linear tire stop being right? |
 | 2 of 8 | 1. The linear tire | Three straight lines: at 0.4 rad the lateral force is 3.2 times the load, and braking at 30% slip gives 5.4 times. No road can push that hard. |
-| 3 of 8, steps 1 and 2 | 2. The brush tire on a dry road (friction 1.0), then a wet one (0.5) | It follows the linear tire at small slip, then peaks and falls back to friction × load as the patch slides. Wet, it peaks at 0.57 × load at 0.176 rad and slides fully from 0.316 rad; dry, both come later, and full sliding is past the plot's edge. |
-| 4 of 8, steps 1 to 5 | 3. Braking while turning: the slip angle held at 0.07 rad (4°), the wheel braked to a full lock, one model per step | The linear tire runs straight out of the friction circle. Saturated linear stays on the peak circle; Dugoff bends along a curve of its own; the Magic Formula touches the peak circle, then falls back toward sliding; the brush tire ends on the sliding circle, with 12% of its lateral force left. |
+| 3 of 8, steps 1 and 2 | 2. The brush tire on a dry road (friction 1.0), then a wet one (0.5) | It follows the linear tire at small slip, then peaks and falls back toward friction × load as it slides faster. In cornering it peaks at 1.08 × load at 0.328 rad dry, and at 0.55 × load at 0.178 rad wet. |
+| 4 of 8, steps 1 to 5 | 3. Braking while turning: the slip angle held at 0.07 rad (4°), the wheel braked to a full lock, one model per step | The linear tire runs straight out of the friction circle. Saturated linear stays on the peak circle; Dugoff bends along a curve of its own; the Magic Formula touches the peak circle, then falls back toward sliding; the brush tire does nearly the same, with 12% of its lateral force left at a locked wheel. |
 | 5 of 8 | 4. Where the linear tire is close enough: lateral force (left) and the same forces on the friction circle (right) | Green on both sides: the linear tire is within 10% of the dry brush tire only below about 0.048 rad (2.8°). Near zero slip the friction circle does not matter. |
-| 6 of 8, steps 1 to 6 | 5. The anchors alone, each with its meaning; then the five models, one per step | An anchor is a number every tire should show. The Magic Formula meets them all; the brush tire meets the peak force but later; Dugoff rises toward sliding and has no peak. |
+| 6 of 8, steps 1 to 6 | 5. The anchors alone, each with its meaning; then the five models, one per step | An anchor is a number every tire should show. The Magic Formula meets them all; the brush tire meets the peak in braking, but in cornering its peak is lower and later; Dugoff rises toward sliding and has no peak. |
 | 7 of 8 | 6. The longitudinal force alone, from a locked wheel (−100%) to one spinning at twice its speed (+100%) | The models that know sliding settle near 0.75, the sliding force: the peak is a small-slip effect. Saturated linear holds its peak. |
 | 8 of 8 | Summary: every model's lateral force, longitudinal force and aligning moment, no anchors | The linear tire is right only at small slip; near the limit, use st5dof or dt7dof. Even with the same anchors, there are variations between the models that illustrate their differences. |
 
@@ -52,10 +52,10 @@ Change `'magicFormula'` to `'linear'`, `'saturatedLinear'`, `'dugoff'` or `'brus
 2. **Why one tire, per newton of load?** The curves of different loads and frictions then line up with each other and with the anchors.
 3. **Why 10% for "close enough"?** A plain, round threshold, close to the error budget Sean uses for tire models (about 10%, W092).
 4. **Why 0.07 rad (4°) for the braking panel?** Large enough to make a clear lateral force, small enough that the tire is not already sliding.
-5. **Why brake to a locked wheel?** At 30% slip the Magic Formula is only partway back to sliding; the full range shows where each model ends (D248).
-6. **Why does the brush tire's aligning moment turn negative?** Its gripping part has a higher friction than its sliding part, and the gripping part is at the front of the patch, so near full sliding the force acts ahead of the center (D247; TireAnchors 6.9).
-7. **Why is the brush tire here not exactly the one in st5dof and dt7dof?** The code is the same; the vehicle files set the static and sliding frictions equal, so the vehicles' brush tire has no peak. Here the static friction is set so the curve meets the peak anchor (D247).
-8. **How are the two slips combined in the Magic Formula?** As one combined slip, each slip measured against its own peak slip: a simplification, not Pacejka's full formula (D248; TireAnchors 6.10).
+5. **Why brake to a locked wheel?** At 30% slip the Magic Formula and the brush tire are only partway back to sliding; the full range shows where each model ends (D248).
+6. **Why does the brush tire miss the peak in cornering?** Its friction falls as it slides faster, and is set so the braking peak meets its anchor. The tire is softer sideways, so in cornering it peaks at a larger slip, where the friction has fallen further (TireAnchors 6.9).
+7. **Why is the brush tire here not exactly the one in st5dof and dt7dof?** The force equations are the same code. The vehicles use one constant friction, so their brush tire has no peak.
+8. **How are the two slips combined in the Magic Formula?** By Bakker's 1989 method, as printed in Svendenius's 2003 thesis, pp. 48-49 (TireAnchors 6.10).
 
 **Left out on purpose:**
 - **Load sensitivity:** it is not a comparison of tire models (Sean, Q314); see `Documentation_VDClass_TireAnchors.md`, section 1.
@@ -66,7 +66,7 @@ Change `'magicFormula'` to `'linear'`, `'saturatedLinear'`, `'dugoff'` or `'brus
 - Set `combinedSlipAngle = 0.14;`: in panel 4 braking now takes the lateral force down from a larger start.
 
 ## Where it is tested
-The tires: `script_test_fcn_VD_tireModel`, `script_test_fcn_VD_tireBrush`, `script_test_fcn_VD_tireDugoff`, `script_test_fcn_VD_tireMeasureAnchors`; the sketches: `script_test_fcn_VD_plotTireSlipSketches`. The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20012. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m` (plays every panel, steps back through every step, checks the plot box stays put; PASS 2026-12-21, 8 panels, 18 steps).
+The tires: `script_test_fcn_VD_tireModel`, `script_test_fcn_VD_tireBrush`, `script_test_fcn_VD_tireDugoff`, `script_test_fcn_VD_tireMeasureAnchors`; the sketches: `script_test_fcn_VD_plotTireSlipSketches`. The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20012. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m` (plays every panel, steps back through every step, checks the plot box stays put; PASS 2026-12-22, 8 panels, 18 steps).
 
 ## Plan
 (none open)
@@ -83,6 +83,7 @@ The tires: `script_test_fcn_VD_tireModel`, `script_test_fcn_VD_tireBrush`, `scri
 - 2026-12-17, Claude (W076, D205 (d)): panels 7 to 9, the tire library held to the anchors, its moments, the load rule.
 - 2026-12-19 2:28 AM, Claude (W132, card #1, unattended): the numbers rerun with the tires of D209/D210/D217; the last-panel picture redrawn.
 - 2026-12-21, Claude (D243 to D249): rewritten for the demo's new story, one tire per newton of load, 8 panels; the load-rule panel dropped (Q314); the last-panel picture redrawn.
+- 2026-12-22, Claude (Q321): the brush tire's friction falls with sliding speed, and the Magic Formula's direction with both slips is corrected; panels 3, 4 and 6, questions 5 to 8, the last-panel picture.
 
 ## Sources
 - `DemoScripts/script_demo_VD_tires.m` and its panels (hidden run, 2026-12-21 8:15 PM).

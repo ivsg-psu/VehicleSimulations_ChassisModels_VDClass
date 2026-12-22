@@ -22,15 +22,15 @@ function [tireForces, nextTireStates, tireOutputs] = fcn_VD_tireModel(tireModelN
 %                    passes it; Mz = -t Fy, fixed trail.
 %   "magicFormula"   the simple Magic Formula, B C D E from the anchors, in
 %                    pure slip (fcn_VD_tireFromAnchors "mfSimple"); with
-%                    both slips, one combined slip (each slip over its own
-%                    peak slip) drives the curves, so the total force
-%                    peaks, then falls toward sliding (D248).
+%                    both slips, Bakker's 1989 method (Svendenius 2003,
+%                    pp. 48-49): the force peaks, falls toward sliding, and
+%                    turns to point against the sliding velocity.
 %   "brush"          the combined-slip brush tire (fcn_VD_tireBrush: the
 %                    vehicle models' own brush code); the road's mu slides,
-%                    the gripping part of the patch has a static friction
-%                    solved so the curve peaks at PeakOverSliding x mu Fz
-%                    (Svendenius 2007, eq. 4.11; D247); contact patch 6 t
-%                    long so its trail is t.
+%                    the friction is higher at low sliding speed, so the
+%                    braking curve peaks at PeakOverSliding x mu Fz
+%                    (Svendenius 2003, eq. 4.14, p. 74). The contact patch
+%                    is 6 t long, so its trail is t.
 %
 % The stiffnesses follow the load (D198, D204): C_alpha = c(Fz) Fz, with
 % c(Fz) from fcn_VD_tireLoadSensitivity (flat at low load, falling in a
@@ -135,10 +135,19 @@ function [tireForces, nextTireStates, tireOutputs] = fcn_VD_tireModel(tireModelN
 %   % * Dugoff in its textbook form: the sliding friction alone (D245,
 %   %   Q311 A); PeakOverSliding is no longer one of its parameters
 %   % * The brush tire peaks at PeakOverSliding x the sliding force, by a
-%   %   static friction (Svendenius 2007, eq. 4.11; D247, Q317 A)
+%   %   static friction (Svendenius 2003, eq. 4.11; D247, Q317 A)
 %   % * The Magic Formula with both slips: one combined slip drives the
 %   %   force and moment curves (D248, Q319 A). Was: each force alone, cut
 %   %   to the peak circle, so the total force never fell toward sliding
+
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireModel
+%   % * The Magic Formula with both slips: Bakker's 1989 method in place of
+%   %   D248's own, so a sliding tire's force points against the sliding
+%   %   velocity. A locked wheel's lateral force was 25 percent too small
+%   % * The brush tire: friction falling with sliding speed (Q321 A)
+%   % * Fixed: with one tire in the air, the brush gave zero force for
+%   %   the last tire on the ground (B015)
 
 % TO-DO:
 %
@@ -286,29 +295,51 @@ switch tireModelName
 				'SlipAngleAtPeak', slipAngleAtPeak(ith_tire), 'SlipRatioAtPeak', slipRatioAtPeak(ith_tire), ...
 				'MomentZeroCrossing', momentZeroCrossing(ith_tire), 'PneumaticTrail', trails(ith_tire), ...
 				'AligningStiffness', trails(ith_tire)*corneringStiffnesses(ith_tire));
-			% Both slips become ONE combined slip, each measured in units of
-			% its own peak slip (1 = at the peak). The pure curves are read at
-			% that combined slip, and each force takes its slip's share. So
-			% the total force peaks, then falls toward sliding, however the
-			% slip is split; with one slip alone this is the pure curve (D248)
-			lateralShare = slipAngles(ith_tire)/slipAngleAtPeak(ith_tire);
-			longitudinalShare = slipRatios(ith_tire)/slipRatioAtPeak(ith_tire);
-			combinedSlip = hypot(lateralShare, longitudinalShare);
-			if combinedSlip > 0
-				curves = fcn_VD_tireFromAnchors(anchor, "mfSimple", combinedSlip*slipAngleAtPeak(ith_tire), ...
-					combinedSlip*slipRatioAtPeak(ith_tire), FigNum=-1);
-				tireForces(ith_tire,:) = [longitudinalShare*curves.Fx, lateralShare*curves.Fy, ...
-					lateralShare*curves.Mz]/combinedSlip;
+			% Both slips at once: Bakker et al. (1989), as printed in
+			% Svendenius's 2003 thesis, (3.68), (3.70), (3.71), pp. 48-49.
+			% Sizes first, signs last (there, braking slip is positive)
+			sigmaX = slipRatios(ith_tire)/(1 + slipRatios(ith_tire));        % (2.6a), p. 14
+			sigmaY = tan(slipAngles(ith_tire))/(1 + slipRatios(ith_tire));
+			slipSign = 1 - 2*(slipRatios(ith_tire) < 0);                     % braking or traction
+			sigmaXAtPeak = slipRatioAtPeak(ith_tire)/(1 + slipSign*slipRatioAtPeak(ith_tire));
+			sigmaYAtPeak = tan(slipAngleAtPeak(ith_tire));
+			normalizedSlip = hypot(sigmaX/sigmaXAtPeak, sigmaY/sigmaYAtPeak);   % sigma_N, (3.68)
+			if normalizedSlip > 0
+				% The pure curves at the pure slips of the same normalized slip
+				% (each inverse of (2.6a); a traction slip is kept finite)
+				pureSigmaX = normalizedSlip*sigmaXAtPeak;
+				if slipSign > 0
+					pureSigmaX = min(pureSigmaX, 0.999);
+				end
+				pureSlipRatio = slipSign*pureSigmaX/(1 - slipSign*pureSigmaX);
+				pureSlipAngle = atan(normalizedSlip*sigmaYAtPeak);
+				curves = fcn_VD_tireFromAnchors(anchor, "mfSimple", pureSlipAngle, pureSlipRatio, FigNum=-1);
+				pureFx = abs(curves.Fx);
+				pureFy = abs(curves.Fy);
+				% The force's direction turns from beta* (elastic: each slip in
+				% units of its peak slip) to beta (sliding: straight against the
+				% sliding velocity) as the slip grows; q1 sets how fast
+				q1 = 1;   % (E, estimated): halfway at the peak, 99 percent at 8 x the peak slip
+				betaElastic = atan2(abs(sigmaY)/sigmaYAtPeak, abs(sigmaX)/sigmaXAtPeak);
+				betaSliding = atan2(abs(sigmaY), abs(sigmaX));                  % (2.4), p. 13
+				turnedShare = (2/pi)*atan(q1*normalizedSlip^2);                 % theta, p. 49
+				saturation = min(normalizedSlip, 1);                            % sat(sigma_N)
+				blendedFx = pureFx - saturation*(pureFx - pureFy)*sin(betaElastic)^2;   % (3.71a)
+				blendedFy = pureFy + saturation*(pureFx - pureFy)*cos(betaElastic)^2;   % (3.71b)
+				forceAngle = (1 - turnedShare)*betaElastic + turnedShare*betaSliding;   % (3.70)
+				tireForces(ith_tire,:) = [slipSign*cos(forceAngle)*blendedFx, ...
+					-sign(sigmaY)*sin(forceAngle)*blendedFy, ...
+					sign(sigmaY)*sin(betaElastic)*curves.Mz];   % the moment: not in the thesis; the slip angle's share (D248)
 			end
 		end
 
 	case 'brush'
-		% A static friction for the gripping patch, so the curve peaks at
-		% PeakOverSliding x the sliding force (Svendenius 2007, eq. 4.11;
-		% D247); tires with the same peak ratio go through together
+		% Friction that falls with the sliding speed, so the braking curve
+		% peaks at PeakOverSliding x the sliding force (Svendenius 2003, eq.
+		% 4.14); tires with the same peak ratio go through together
 		peakOverSliding = fieldValue('PeakOverSliding');
 		for thisPeak = unique(peakOverSliding(onGround))'
-			rows = onGround(peakOverSliding(onGround) == thisPeak);
+			rows = onGround & peakOverSliding == thisPeak;   % a mask over ALL tires (B015)
 			tireForces(rows,:) = fcn_VD_tireBrush(tireSlips(rows,:), corneringStiffnesses(rows), ...
 				longitudinalStiffnesses(rows), frictionCoefficients(rows), normalForces(rows), ...
 				PatchLengths=6*trails(rows), PeakOverSliding=thisPeak, FigNum=-1);
@@ -382,7 +413,7 @@ families(end+1) = fcn_INTERNAL_family('magicFormula', [loadFields {'PeakOverSlid
 	'SlipRatioAtPeak', 'MomentZeroCrossing'}], ...
 	'Simple Magic Formula (B C D E from the anchors); both slips act as one combined slip, each over its own peak slip');
 families(end+1) = fcn_INTERNAL_family('brush', [loadFields {'PeakOverSliding'}], ...
-	'Combined-slip brush tire (Svendenius): static friction in the gripping patch so the curve peaks at PeakOverSliding x sliding; patch 6 x trail long');
+	'Combined-slip brush tire (Svendenius): friction falls with sliding speed so the braking curve peaks at PeakOverSliding x sliding; patch 6 x trail long');
 end % Ends fcn_INTERNAL_families
 
 %% fcn_INTERNAL_family

@@ -1,4 +1,4 @@
-function [stateTrajectory, t, steeringUsed, lateralOffsets] = fcn_VD_st2dofClosedLoopRK4(initialStates, deltaT, timeInterval, controllerFunction, referencePath, controllerParameters, vehicleParameters, U, options)
+function [stateTrajectory, t, steeringUsed, lateralOffsets, steeringCommanded] = fcn_VD_st2dofClosedLoopRK4(initialStates, deltaT, timeInterval, controllerFunction, referencePath, controllerParameters, vehicleParameters, U, options)
 %% fcn_VD_st2dofClosedLoopRK4
 % Simulates the st2dof (single-track, 2 degree-of-freedom) vehicle with a
 % DRIVER STEERING CONTROLLER in the loop, using 4th-order Runge-Kutta.
@@ -15,12 +15,18 @@ function [stateTrajectory, t, steeringUsed, lateralOffsets] = fcn_VD_st2dofClose
 % makes the MATLAB and Simulink versions comparable exactly: in Simulink
 % the controller is a block with sample time deltaT.
 %
+% Optionally, a STEERING SUBSYSTEM (an actuator that lags the command, for
+% example fcn_VD_controllerSubsystemSteeringFirstOrder) sits between the
+% controller and the tires: the controller's angle is then a command, and
+% the tires get the actuator's angle (SteeringSubsystem=..., W010, D175).
+%
 % FORMAT:
 %
-%      [stateTrajectory, t, steeringUsed, lateralOffsets] = ...
+%      [stateTrajectory, t, steeringUsed, lateralOffsets, steeringCommanded] = ...
 %          fcn_VD_st2dofClosedLoopRK4(initialStates, deltaT, timeInterval, ...
 %          controllerFunction, referencePath, controllerParameters, ...
-%          vehicleParameters, U, (FigNum=...))
+%          vehicleParameters, U, (MaxLateralError=...), ...
+%          (SteeringSubsystem=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -60,6 +66,23 @@ function [stateTrajectory, t, steeringUsed, lateralOffsets] = fcn_VD_st2dofClose
 %      many gains. When the run stops, all outputs end at the first time
 %      the error was too large (so t is shorter than the full interval).
 %
+%      SteeringSubsystem: [] (default: none; the controller's angle goes
+%      straight to the tires) or a structure that puts a steering actuator
+%      between the controller and the tires (W010, D175). Once per deltaT
+%      the controller's angle becomes the actuator's command, and the angle
+%      the actuator returns is held through the step. Fields:
+%          Function      : the actuator, a function handle or its name,
+%                          called as [steeringAngle, states] =
+%                          Function(steeringCommand, states, Parameters,
+%                          deltaT, FigNum=-1); for example
+%                          @fcn_VD_controllerSubsystemSteeringFirstOrder
+%          Parameters    : the actuator's parameters (for the first-order
+%                          lag: fcn_VD_controllerSubsystemSteeringFirstOrder("defaults"),
+%                          then edited)
+%          InitialStates : (optional) its starting states, default [] (the
+%                          actuator then starts as its Parameters say)
+%      The same structure as in fcn_VD_st5dofRK4 and fcn_VD_dt7dofRK4.
+%
 %      FigNum: a figure number to plot the path and the trajectory. -1
 %      skips input checks (fast mode). Default: [] (no plot).
 %
@@ -71,18 +94,24 @@ function [stateTrajectory, t, steeringUsed, lateralOffsets] = fcn_VD_st2dofClose
 %      t: an Nx1 vector of times, in s.
 %
 %      steeringUsed: an Nx1 vector of the steering angle held over the
-%      step that starts at each time, in rad.
+%      step that starts at each time, in rad: the angle the tires got (with
+%      a SteeringSubsystem, the actuator's angle, not the command).
 %
 %      lateralOffsets: an Nx1 vector of the controller's second output
 %      (for the look-ahead controller, the look-ahead point's offset from
 %      the path in m, positive when left of the path, README C2), or NaN
 %      if the controller has only one output.
 %
+%      steeringCommanded: an Nx1 vector of the controller's steering angle
+%      at each time, in rad. Equal to steeringUsed unless a
+%      SteeringSubsystem is given.
+%
 % DEPENDENCIES:
 %
 %      fcn_VD_st2dofDerivatives, fcn_VD_RungeKutta,
 %      fcn_VD_st2dofStatesToStruct, fcn_VD_pathLateralOffset (only with
-%      MaxLateralError), fcn_VD_plotTrajectory (plots only)
+%      MaxLateralError), fcn_VD_plotTrajectory (plots only), the
+%      SteeringSubsystem's Function (only with SteeringSubsystem)
 %
 % EXAMPLES:
 %
@@ -118,6 +147,14 @@ function [stateTrajectory, t, steeringUsed, lateralOffsets] = fcn_VD_st2dofClose
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_st2dofClosedLoopRK4
 %   % * The plot reads X and Y by name, not by column number (W006)
+%
+% 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofClosedLoopRK4
+%   % * New option SteeringSubsystem (W010, D175 <- Q198 A): a steering
+%   %   actuator, such as fcn_VD_controllerSubsystemSteeringFirstOrder,
+%   %   between the controller and the tires. Off by default; calls
+%   %   without it are unchanged, bit for bit. New fifth output
+%   %   steeringCommanded, the controller's angle before the actuator.
 
 % TO-DO:
 %
@@ -134,6 +171,7 @@ arguments
 	vehicleParameters (1,1) struct
 	U (1,1) double
 	options.MaxLateralError (1,1) double {mustBePositive} = Inf
+	options.SteeringSubsystem = []
 	options.FigNum = []
 end
 
@@ -161,6 +199,10 @@ if flag_check_inputs
 	if timeInterval(2) <= timeInterval(1)
 		error('fcn_VD_st2dofClosedLoopRK4:badInterval', 'timeInterval must be [startTime endTime] with endTime > startTime.');
 	end
+	if ~isempty(options.SteeringSubsystem) && (~isstruct(options.SteeringSubsystem) || ...
+			~all(isfield(options.SteeringSubsystem, {'Function','Parameters'})))
+		error('fcn_VD_st2dofClosedLoopRK4:steeringSubsystem', 'SteeringSubsystem must be [] or a structure with fields Function and Parameters.');
+	end
 end
 
 flag_do_plots = ~isempty(options.FigNum) && ~flag_max_speed;
@@ -179,6 +221,17 @@ numControllerOutputs = abs(nargout(controllerFunction));
 
 flag_check_error = isfinite(options.MaxLateralError);
 
+% The steering actuator (optional): its starting states
+flagSteeringSubsystem = ~isempty(options.SteeringSubsystem);
+steeringCommanded = nan(numTimeSteps, 1);
+if flagSteeringSubsystem
+	steeringSubsystem = options.SteeringSubsystem;
+	steeringSubsystemStates = [];
+	if isfield(steeringSubsystem,'InitialStates')
+		steeringSubsystemStates = steeringSubsystem.InitialStates;
+	end
+end
+
 currentStates = initialStates;
 for ith_time = 1:numTimeSteps
 	thisTime = simulationTimes(ith_time);
@@ -193,6 +246,7 @@ for ith_time = 1:numTimeSteps
 			t = t(1:ith_time);
 			steeringUsed = steeringUsed(1:ith_time);
 			lateralOffsets = lateralOffsets(1:ith_time);
+			steeringCommanded = steeringCommanded(1:ith_time);
 			break;
 		end
 	end
@@ -203,6 +257,14 @@ for ith_time = 1:numTimeSteps
 		[steeringAngle, lateralOffsets(ith_time,1)] = controllerFunction(vehicleState, referencePath, controllerParameters);
 	else
 		steeringAngle = controllerFunction(vehicleState, referencePath, controllerParameters);
+	end
+	steeringCommanded(ith_time,1) = steeringAngle;
+
+	% The steering actuator (optional): the controller's angle is its
+	% command; the tires get the angle it returns, held for this step
+	if flagSteeringSubsystem
+		[steeringAngle, steeringSubsystemStates] = feval(steeringSubsystem.Function, steeringAngle, ...
+			steeringSubsystemStates, steeringSubsystem.Parameters, deltaT, 'FigNum', -1);
 	end
 	steeringUsed(ith_time,1) = steeringAngle;
 

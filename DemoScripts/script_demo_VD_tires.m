@@ -88,6 +88,14 @@
 %   %   seen falling back toward sliding (D248, Q319 A)
 %   % * The summary's closing sentence reworded (Sean, 8:12 PM, D249)
 
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_tires
+%   % * The brush tire's friction falls with sliding speed (Svendenius
+%   %   2003, eq. 4.14; Q321 A): its force no longer drops abruptly while
+%   %   braking on the g-g plot. The texts follow; the Magic Formula's
+%   %   force at a locked wheel now points against the sliding
+
 % TO-DO:
 %
 % (none)
@@ -143,15 +151,12 @@ linearLateralAtMax = abs(linearCurves.Lat(end));         % Fy/Fz at the largest 
 linearLongitudinalAtMax = abs(linearCurves.Lon(1));      % Fx/Fz at the largest braking slip
 
 % 2. The brush tire (st5dof, dt7dof), dry then wet: the same slope, then a
-% peak (1.15 x friction x load, from the static friction of the gripping
-% patch, D247), then down to friction x load once the whole patch slides.
-% Both angles are measured on the curves (positive side): the peak, and
-% the first angle where the force is back at friction x load (NaN if that
-% is past the sweep)
+% peak, then down toward friction x load as the patch slides faster (the
+% library's brush: friction that falls with sliding speed; the vehicle
+% models use one constant friction, so theirs has no peak)
 numberOfFrictions = numel(frictionCoefficients);
 brushCurves = cell(1, numberOfFrictions);
 brushPeaks = zeros(2, numberOfFrictions);   % [largest |Fy|/Fz; slip angle there]
-slideAngles = nan(1, numberOfFrictions);
 positiveSide = find(slipAngles > 0);
 for ith_friction = 1:numberOfFrictions
 	mu = frictionCoefficients(ith_friction);
@@ -159,10 +164,6 @@ for ith_friction = 1:numberOfFrictions
 	lateralSize = abs(brushCurves{ith_friction}.Lat(positiveSide));
 	[brushPeaks(1, ith_friction), peakIndex] = max(lateralSize);
 	brushPeaks(2, ith_friction) = slipAngles(positiveSide(peakIndex));
-	settledIndex = find(lateralSize(peakIndex:end) <= mu*(1 + 1E-6), 1);
-	if ~isempty(settledIndex)
-		slideAngles(ith_friction) = slipAngles(positiveSide(peakIndex + settledIndex - 1));
-	end
 end
 
 % 3. Braking while turning: every library model, slip angle held, the
@@ -211,7 +212,6 @@ sceneData.PatchLength = patchLength;
 sceneData.LinearCurves = linearCurves;
 sceneData.BrushCurves = brushCurves;
 sceneData.BrushPeaks = brushPeaks;
-sceneData.SlideAngles = slideAngles;
 sceneData.FrictionCoefficients = frictionCoefficients;
 sceneData.AnchorFriction = anchorFriction;
 sceneData.CombinedSlipAngle = combinedSlipAngle;
@@ -231,14 +231,14 @@ libraryNotes = dictionary( ...
 	"jumps to the peak early and never slides", ...
 	"rises toward sliding and never passes it: no peak in its form (D245)", ...
 	"meets every target", ...
-	"peak height met by a static friction in the gripping patch (Svendenius eq. 4.11, D247); its place follows from the form, late"]);
+	"meets the peak in braking; in cornering its peak is lower and later, since the tire is softer there and slides faster"]);
 ggNotes = dictionary( ...
 	["linear", "saturatedLinear", "dugoff", "magicFormula", "brush"], [ ...
 	"braking never costs it lateral force: it runs straight out of the circle", ...
 	"stays on the peak circle once it reaches it: it knows no sliding", ...
 	"trades lateral force for braking force along a curve of its own", ...
 	"reaches the peak circle, then falls back toward the sliding circle", ...
-	"trades lateral force for braking force, ending on the sliding circle"]);
+	"trades lateral force for braking force, then falls gradually toward the sliding circle"]);
 libraryStepLines = cell(numberOfModels, 1);
 ggStepLines = cell(numberOfModels, 1);
 for ith_model = 1:numberOfModels
@@ -265,8 +265,8 @@ panels = [ ...
 	'and braking at %.0f%% slip, %.1f times. No road can push that hard.'], slipAngles(end), linearLateralAtMax, ...
 	100*abs(slipRatios(1)), linearLongitudinalAtMax)}, ...
 	1, secondsPerStep, drawStage(2)); ...
-	fcn_INTERNAL_makePanel({['2. The brush tire (st5dof, dt7dof) follows the linear tire at small slip, then peaks and falls back ' ...
-	'to friction x load (dotted) as the patch slides, in all three columns.']}, ...
+	fcn_INTERNAL_makePanel({['2. The brush tire follows the linear tire at small slip, then peaks and falls back toward friction x load ' ...
+	'(dotted) as it slides faster. (st5dof and dt7dof use it with one constant friction: no peak.)']}, ...
 	numberOfFrictions, secondsPerStep, drawStage(3)); ...
 	fcn_INTERNAL_makePanel({sprintf(['3. Braking while turning (slip angle held at %.2f rad, friction %.2f): the linear tire ignores the ' ...
 	'friction circle; every other model bends along it, each its own way.'], combinedSlipAngle, anchorFriction)}, ...
@@ -350,13 +350,8 @@ switch stage
 		fcn_INTERNAL_drawColumns(demoAxes, sceneData, curveSets, names, colors(1:numberShown+1), ...
 			[{'--'} repmat({'-'}, 1, numberShown)], sceneData.FrictionCoefficients(1:numberShown));
 		mu = sceneData.FrictionCoefficients(stepIndex);
-		peakText = sprintf('Friction %.1f: it peaks at %.2f x load (%.3f rad), then falls to %.1f x load when the whole patch slides', ...
-			mu, sceneData.BrushPeaks(1, stepIndex), sceneData.BrushPeaks(2, stepIndex), mu);
-		if isnan(sceneData.SlideAngles(stepIndex))
-			stepLines = {[peakText ', past this plot''s edge.']};
-		else
-			stepLines = {sprintf('%s, from %.3f rad.', peakText, sceneData.SlideAngles(stepIndex))};
-		end
+		stepLines = {sprintf(['Friction %.1f: in cornering it peaks at %.2f x load (%.3f rad), then falls toward %.1f x load ' ...
+			'as the patch slides.'], mu, sceneData.BrushPeaks(1, stepIndex), sceneData.BrushPeaks(2, stepIndex), mu)};
 		if mu < 1
 			stepLines{end+1} = 'On the wet road every curve bends away from the straight line much sooner.';
 		end
