@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q286 · S001 · W138 · D241 · T009 · B015 · L034 · R001**
+**ID ledger: next Q321 · S001 · W141 · D250 · T009 · B015 · L035 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -23,21 +23,21 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-19 02:54. Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030).*
+*As of: 2026-12-20 22:02. Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030).*
 
-**Agents working now:** none (2026-12-19 12:50). Branches: `claude/2026-12-19-batch` merged by Sean (2026-12-19, before 12:24 PM); `claude/2026-12-19-W018-reorder` (D223's records; the reorder starts here after a session restart).
+**Agents working now:** none (2026-12-21 20:18). The tires demo and library fixes (D243 to D249) are on `claude/2026-12-21-tires-demo`, waiting for Sean's merge and the release VDClass_2026_12_21; the steering lag (W010) is on `claude/2026-12-21-subsystems-0fd909`, waiting for Sean's review.
 
 ### #1 Demos and their documents say what the code does now
 *Done 2026-12-19 (unattended, branch `claude/2026-12-19-batch`): W132, the work-zone and tire demo documents rerun with D209's tires, both last-panel pictures redrawn. New finding in the work zone: on the gravel patch one cone-side crossing is beside the cones (about 0.20 m from one), not past the last cone as the doc said.*
 - **Status:** Waiting
 - **Goal:** G1
-- **What:** Sean's glance at the two redrawn pictures and the work-zone finding; the card closes on his word.
+- **What:** the Tires demo is retold and its document rewritten (2026-12-21, D243 to D249, reviewed by Sean). Left: Sean's look at the work-zone finding (LA3 to LA5 of `Documentation_VDClass_Review_Cards1and2.md`); the card closes on Sean's word.
 - **Why:** L030: anyone opening the repo reads the demo documents as where development stands.
 - **Then:** card closes; the menu's reorganization stays on card #7.
 - **Next by:** Sean
-- **Next:** a glance (review sheet section 1), then the merge.
+- **Next:** LA3 to LA5, the work-zone items.
 - **Sean's part:** Light: a few minutes.
-- **Waits on:** Sean's review and the merge of `claude/2026-12-19-batch`
+- **Waits on:** Sean's look (the branch was merged as PR #24, 2026-12-19)
 - **Duration:** Sean 5 min
 - **Can start:** now
 - **As of:** 2026-12-19 02:54
@@ -51,45 +51,42 @@
 - **Why:** the comparison is the tire card's deliverable.
 - **Then:** card closes; Magic Formula hard and the LuGre forms stay Someday (D203).
 - **Next by:** Sean
-- **Next:** T008, a look at the plots and section 6 (about 15 min).
+- **Next:** T008, a look at the plots and section 6 (about 15 min); the plots were redrawn 2026-12-21 for the Dugoff and brush changes (D245, D247).
 - **Sean's part:** Light: about 15 min.
-- **Waits on:** Sean's review and the merge of `claude/2026-12-19-batch`
+- **Waits on:** Sean's look (the branch was merged as PR #24, 2026-12-19)
 - **Duration:** Sean 15 min
 - **Can start:** now
 - **As of:** 2026-12-19 02:44
 - **ID:** W092, W076, W086, W085, W089, W079, W084, W077, W032, W023, W113
 
 ### #3 Subsystems: steering lag, ABS and actuators
-- **Status:** Someday
+- **Status:** Now
 - **Goal:** G2
-- **What:** the steering actuator plugs into the closed-loop solvers as an option; an ABS controller, then the wet-road ABS demo; the tire relaxation length as a subsystem switch.
+- **What:** three stages, each built, given a demo, then reviewed by Sean before the next (D241): (1) the steering lag `SteeringSubsystem=` (W010, D175); (2) the tire relaxation length as a subsystem switch (W131); (3) the slip-threshold ABS controller (W138, D242), then the wet-road ABS demo.
 - **Why:** real steering lags and real brakes modulate; controllers tuned without them hide that.
 - **Next by:** Claude
-- **Next:** the steering lag as option `SteeringSubsystem=` (W010, D175), in a session of its own.
-- **Sean's part:** Unattended until the result.
+- **Next:** Sean reviews stage 1 (W010 and its demo, done 2026-12-21 on `claude/2026-12-21-subsystems-0fd909`, commit 728fabd; questions SUB-Q001 to SUB-Q003 open in that session).
+- **Sean's part:** a review after each stage (3 reviews).
 - **Duration:** not estimated yet
-- **Can start:** someday, unattended
-- **As of:** 2026-12-19 00:12
-- **ID:** W010, W114, the ABS controller (not yet a W-item), W131 (relaxation length, D203; `fcn_VD_tireRelaxation` already built, unused)
-
-### #4 Models and solvers: MATLAB = Simulink, wheel order
-*Done 2026-12-18: Simulink feels the road grade along the road (W115), and the code follows README C2's signs (W130). Done 2026-12-19 (unattended, branch `claude/2026-12-19-batch`): W129, the public solvers' InputSampling="stage" matches Simulink to 3E-13 with steering; W133, all 124 tests of VDCore's 2026-12-05 baseline still pass (42 under new names); W018's wrong-wheel test (D219) built and passing. Held: W018's reorder itself, for Q268.*
-- **Status:** Waiting
-- **Goal:** G2
-- **What:** dt7dof's wheels in the README C5 order (W018), the full reorder (Q268 B, D223): every dt7dof array, MATLAB and Simulink (all 10 models' wiring), in FL RL RR FR. Plan: `Documentation_VDClass_WheelOrderC5.md` sections 3 to 5.
-- **Why:** one set of conventions; the reorder changes every caller's inputs and outputs (553 references in 106 files, 10 Simulink models, measured).
-- **Done so far (branch `claude/2026-12-19-W018-reorder`):** stage 1 (a8467a6), stages 2+3 merged (D226, 9960118), stage 4 (7f91ea4, 53 tests pass). Stage 5's lists: `Project_VDClass\scratch\W018_simulink_rewire_list.md`, with 11 kinds of block edit (RW1 to RW11), 82 edits in all, per model. A before-and-after checker for the 5 part models (`claudeRun_W018_partCheck.m`, baseline recorded 2026-12-19 11:00 PM with the old wiring) reads OLD for all five. The part-model tests themselves had no assert.
-- **Stage 5 done 2026-12-20 ~1:30 AM (D229 to D235, L032):** Sean rewired models 1 to 3 by hand (df5de6f); then, on Sean's choice, the shared dt7dof subsystems became 6 Subsystem Reference files `Functions/dt7dof_Simulink/sub_VD_dt7dof*.slx` (normal forces, slip angles, wheel slips, brush tire forces, aligning moments, body dynamics), each in C5 order once; Claude swapped the 40 copies in the 10 models by script (D230) and removed both TEMPORARY swaps. Checked: part models 2 and 3 equal the old wiring in C5 order to the last bit; whole models Model, ModelFriction, ModelPathFollowing, ModelWithFullControl within round-off (largest 1.2e-12 of a signal's largest value; not bit for bit, as 7003d75's message wrongly says); part models 1, 4, 5 change Fz by 0.09% (the 1-step Delay, D233); the 53-test suite passes from the repo. ModelWithSteeringControl's friction estimate differs by up to 3.2e-5 in 15 of 801 steps (0.24 to 0.45 s): chased (D236, `claudeRun_W018_frictionChase.m`): round-off of 1e-15 to 1e-11 in its inputs (slip angle, aligning moment, normal force) from step 6, amplified by the estimator while it starts up; most likely from summing the four wheels in a new order (fixed-step ode4, so not the solver's step control; not tested block by block). Survey and scripts: `Project_VDClass\scratch\W018_subsystem_survey.md`, `claudeRun_W018_buildShared.m`.
-- **Stage 6 done 2026-12-20 2:15 AM:** `Documentation_VDClass_WheelOrderC5.md` (sections 1, 2, 5 rewritten, section 6 new), README model table, the callers' note in `script_demo_VD.m` (release in progress, D135), and W136: Waiting on VDCore: REQ_VDClass_W136 (dt7dof's new wheel order and the shared files; a receipt when VDCore has checked its callers).
-- **Next by:** Sean
-- **Next:** Sean merges `claude/2026-12-20-records` (W137 done 2026-12-20: `fcn_VD_reloadIfStale` in all 7 Simulink wrappers, D239); then the release, whose notes are cut from `script_demo_VD.m` (D135). W018 merged by Sean (d0de5fa, #25). Demo 7 panel 6 failed in Sean's MATLAB on 2026-12-20 (difference 8): the pre-W018 `mdl_VD_dt7dofModel` was still loaded in memory; reproduced with the old model (7.98, Y = 18.25); demo 7 passed after Sean closed the loaded models.
-- **Later, not urgent: W135** (Sean, 2026-12-19 11:34 PM: "These models have VERY poor practice of hard-coding parameters. The parameters should be variable entries and explicitly set at the model call step at each sim call (see st2dof examples). Otherwise, the model could error silently. We should add a card to fix this later, not urgent, but a very likely source of errors in the future if not fixed."): the dt7dof Simulink models' hard-coded values (for example the Vehicle Parameters mask defaults such as `Ca`) become variables that every sim call sets, as the st2dof models do. Also (D227, Q272 A): the part models' built-in input blocks become external input signals in the MATLAB functions' form, so tests can pair injected inputs with outputs. Starts after W018.
-- **Sean's part:** review the branch and merge it; then the release.
-- **Waits on:** nothing
-- **Duration:** a day or more, in stages
 - **Can start:** now
-- **As of:** 2026-12-19 23:02
-- **ID:** W018; done 2026-12-19: W129, W133, W018 part 1 (the test); done 2026-12-18: W115, W130
+- **As of:** 2026-12-21 13:49
+- **ID:** W010, W131 (relaxation length, D203; `fcn_VD_tireRelaxation` already built, unused), W138 (ABS, slip thresholds), W114 (undecided, D241)
+
+### #4 Simulink models: parameters and inputs set at every call
+*Done 2026-12-20: W018, dt7dof's wheels in README C5 order FL RL RR FR everywhere, MATLAB and Simulink, with 6 shared Subsystem Reference files (PR #25); W137, every Simulink wrapper closes a stale loaded model (PR #26); released as VDClass_2026_12_20.*
+- **Status:** Someday
+- **Goal:** G2
+- **What:** W135: the dt7dof Simulink models' hard-coded values (for example the Vehicle Parameters mask defaults such as `Ca`) become variables that every sim call sets, as the st2dof models do; the part models' built-in input blocks become external input signals in the MATLAB functions' form (D227, Q272 A).
+- **Why:** Sean, 2026-12-19 11:34 PM: "These models have VERY poor practice of hard-coding parameters. The parameters should be variable entries and explicitly set at the model call step at each sim call (see st2dof examples). Otherwise, the model could error silently. We should add a card to fix this later, not urgent, but a very likely source of errors in the future if not fixed."
+- **How:** Simulink choices follow the MATLAB functions (L032); a fix goes into the shared `sub_VD_dt7dof*.slx` file, never a copy (D231); tests pair injected inputs with outputs.
+- **Next by:** Claude
+- **Next:** a plan for W135 (which values, which models, the st2dof pattern), for Sean's agreement before any model edit.
+- **Sean's part:** Light: agree the plan.
+- **Waits on:** nothing
+- **Duration:** not estimated yet
+- **Can start:** now
+- **As of:** 2026-12-20 22:02
+- **ID:** W135; done 2026-12-20: W018, W137; done 2026-12-19: W129, W133; done 2026-12-18: W115, W130
 
 ### #5 Code layout and organization
 - **Status:** Waiting
@@ -111,13 +108,13 @@
 - **What:** fixes and moves that belong in other repos, sent as requests: DebugTools (path clean-up message, release check), the Kit (release notes step), PlotRoad (map drawing), the OSM route tools' own repo, Templates (held request; navigator limits), VDCore (C2).
 - **Why:** each fix belongs where every repo gets it.
 - **Next by:** Sean and Claude
-- **Next:** wait for receipts; take bootstrap v1.4 into the main demo (W100) when Claude is next in the demo.
+- **Next:** W097: PlotRoad released its drawing (PlotRoad_v2026_12_19, receipt Done); `fcn_VD_plotDriveOnMap` becomes a thin wrapper of `fcn_plotRoad_plotDriveOnMap` (the receipt maps every option; compare VDClass's AxesMode layout first). Also W100 when Claude is next in the demo.
 - **Sean's part:** Light: the held Templates request (W060) waits on Sean's word; the OSM repo needs Sean to make it.
-- **Waits on:** receipts from DebugTools, _Kit, PlotRoad, Templates (W112), VDCore (W034)
+- **Waits on:** receipts from DebugTools, _Kit, Templates (W112); VDCore took W034 (its W152) and waits for Sean's go-ahead there; VDCore closed W136 (no dt7dof callers, 2026-12-20)
 - **Duration:** not estimated yet
 - **Can start:** someday, unattended
 - **As of:** 2026-12-19 00:12
-- **ID:** W100, W102, W104, W097, W096, W060, W112, W034
+- **ID:** W097, W100, W102, W104, W096, W060, W112, W034; done 2026-12-20: W136
 
 ### #7 Menus and demos: ideas for later (unattended)
 - **Status:** Someday
@@ -131,6 +128,33 @@
 - **Can start:** someday, unattended
 - **As of:** 2026-12-19 00:12
 - **ID:** W125, W119, W120, W121, W122, W123, W124
+
+### #8 Proportional Integral ABS Control
+- **Status:** Someday
+- **Goal:** G2
+- **What:** W139: a PI controller that tracks a target wheel slip, fed by a Kalman filter that estimates the slip from simulated accelerometer and wheel-speed measurements (D242).
+- **Why:** Sean (D242): option B of Q289, after the industry-standard threshold ABS (W138).
+- **Next by:** Claude
+- **Next:** waits for card #9 (simulated measurements).
+- **Sean's part:** not yet known.
+- **Waits on:** card #9 (W140); W138
+- **Duration:** not estimated yet
+- **Can start:** after card #9
+- **As of:** 2026-12-21 13:49
+- **ID:** W139
+
+### #9 Simulated Measurement Error
+- **Status:** Someday
+- **Goal:** G2
+- **What:** W140: simulated outputs become simulated sensor measurements (accelerometer, wheel speed first), with sensor characteristics specified (random variation, random walk, power spectral density, sampling rate) so they read like a real vehicle's (D242).
+- **Why:** card #8's Kalman filter needs realistic measurements to estimate wheel slip from.
+- **Next by:** Claude
+- **Next:** a plan for Sean's agreement (which sensors, which characteristics, sources for their values).
+- **Sean's part:** agree the plan.
+- **Duration:** not estimated yet
+- **Can start:** someday
+- **As of:** 2026-12-21 13:49
+- **ID:** W140
 
 ## Waiting on the user
 *Only what is still undecided or untested.*
@@ -980,6 +1004,7 @@
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
 - L029 (Sean, 2026-12-17 11:47 AM) "Can you please repost the question 199 to me in terms of cards and not W items? It's extremely difficult to look up W item details ... This is not how humans think. Our context is based on generalities and not specifics, which is exactly the opposite of how Claude works ... The card system seems to work very well to summarize for me general themes and main points. And so if we can cast the question in terms of cards, that would be helpful. If we cannot, then please add some more context". Rule: a question names cards by their rank and plain title ("card #2, the model doc"), never by W-ID alone, and says in a few general words what each card is for; jargon such as "MATLAB = Simulink" is explained the first time. → proposed layer: global (Questions from Claude).
 - L030 (Sean, 2026-12-18 11:21 PM) "I'd like the demo updates to move in sync with the feature updates, so that anyone jumping into the repo can use the demo to know, at that moment, where development cycle has progressed." Rule: a branch that changes a feature a demo shows also brings that demo, its menu text and its demo explanation (Documentation_VDClass_DemoExplanation_<topic>.md) up to date before the merge request; the merge request lists them. → proposed layer: repo (CLAUDE.md Conventions), perhaps profile (matlab demos).
+- L034 (Sean, 2026-12-21 3:01 PM, Q306 B) "most of the time, the demos are running on PCs with large-format displays (such as now). But it does happen, and not infrequently, that we're doing demos on laptops in the field to explain concepts, and in that case we need to think about how visuals would appear there. And in those situations, it is especially difficult to scroll around a window." Rule: every demo panel must read at the navigator's default 760x720 px window (fcn_VD_demoPanels); mockups and panel checks are judged at that size. If fitting a panel would need major styling changes, Claude says so and proposes a larger window instead. → proposed layer: repo (CLAUDE.md Conventions), perhaps profile (matlab demos).
 - L031 (Sean, 2026-12-19 12:26 AM, Q254 A; asked at 12:26 AM: "Is it safe to always assume that sub-sessions stop work after merge requests, and handle hand-offs, etc. in that process? Sean didn't want to touch them as the to/from tasking at the time was from the main session, not from Sean.") Rule, for Claude: the session that starts sub-sessions owns them to the end. Once a sub-session's branch is merged and no look, test or follow-up waits on it, the starting session archives it (asking once, by click) before its own handoff, so its worktree stops holding its branch; the handoff lists any sub-session still open, and why. Found when Sean could not delete three merged branches (2026-12-19). → proposed layer: global (Starting other sessions).
 - L028 (Sean, 2026-12-17 10:46 AM) "Please avoid merge requests for minor items. Typically, PRs should occur after major cards are completed, or roughly twice a day, usually at whichever is LESS frequent. Sometimes major cards are being completed very quickly and thus more PRs are needed. But renumbering, MD updates, record keeping, these details are fine to reside in commits rather than doing PRs constantly. The work other people need us to do now is to finish items quickly, and the PR process is slow." Rule: records, renumbering and doc updates stay as commits on the open `claude/` branch; a merge request only after major cards are done, about twice a day at most, whichever is less frequent. Builds on L019. → proposed layer: skill `git-workflow` §1 ("Merge or just commit?").
 - L027 (Sean, 2026-12-17 9:58 AM) "If a task of finishing a card is as simple as making the card, then please do not make a new card. Just please finish this demo item." Context: Claude asked whether to make a card for W070's README GIF, a 30-minute task. Rule: when what is left of an item takes about as long as writing its card (a GIF, a README line, a small test), Claude does it in the same turn instead of proposing a card or asking. → proposed layer: skill session-handoff (cards.md, rules).
@@ -1005,6 +1030,10 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- Release VDClass_2026_12_20 made 2026-12-20 ~10:00 PM by Sean (notes cut from `script_demo_VD.m`, D135; PR #27).
+- W137 FINISHED 2026-12-20 (card #4; D239, L033; PR #26): `fcn_VD_reloadIfStale` in all 7 Simulink wrappers; a loaded model saved at a different time than its file is closed, so the file runs. Found when demo 7 reported 8 from a stale loaded dt7dof model.
+- W136 FINISHED 2026-12-20 (card #6; RCPT_VDCore_for_VDClass_W136 Done): VDCore has no dt7dof callers; no change needed.
+- W018 FINISHED 2026-12-20 (card #4; D223 to D236, L032; PR #25): dt7dof's wheels in README C5 order FL RL RR FR, MATLAB and Simulink; 6 shared Subsystem Reference files.
 - W134 FINISHED 2026-12-19 23:14 (card #6; REQ_PlotRoad_W033): a saved data file of the demo's campus route drive (steps 1-5 of `script_demo_VD_osmRouteDrive.m`, same settings) sent to PlotRoad through the shared requests folder, for its menu demo; nothing in this repo changed. Runner: `Project_VDClass\scratch\claudeRun_W134_reberDrive.m`.
 - W130 FINISHED 2026-12-19 (card #4; D211, Q253 A; merged from claude/2026-12-18-c2Signs, d4767cc): the code follows README C2: tracking error r - y (+ right), heading error path minus vehicle; closed-loop runs bit for bit unchanged.
 - W127 FINISHED 2026-12-18 (old card #8; D185, T007; merged from claude/2026-12-18-demo9Window): demo 9's stepped parameter window, the one template of vehicle fields, demo 9's explanation rewritten (L030).

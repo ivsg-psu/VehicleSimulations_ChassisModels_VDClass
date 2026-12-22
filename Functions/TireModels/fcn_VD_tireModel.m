@@ -17,16 +17,20 @@ function [tireForces, nextTireStates, tireOutputs] = fcn_VD_tireModel(tireModelN
 %                    of radius (peak friction) Fz; Mz = -t Fy with a fixed
 %                    trail (fcn_VD_tireSaturatedLinear's form, D203).
 %   "dugoff"         Dugoff, Fancher and Segel (fcn_VD_tireDugoff), combined
-%                    slip; friction the peak value at zero slip, falling
-%                    with the slip to the sliding value (D201 (c));
-%                    Mz = -t Fy, fixed trail.
+%                    slip, the textbook form: the sliding friction alone
+%                    (D245), so the force rises toward mu Fz and never
+%                    passes it; Mz = -t Fy, fixed trail.
 %   "magicFormula"   the simple Magic Formula, B C D E from the anchors, in
 %                    pure slip (fcn_VD_tireFromAnchors "mfSimple"); with
-%                    both slips, the forces are cut back to the friction
-%                    circle of radius (peak friction) Fz.
+%                    both slips, one combined slip (each slip over its own
+%                    peak slip) drives the curves, so the total force
+%                    peaks, then falls toward sliding (D248).
 %   "brush"          the combined-slip brush tire (fcn_VD_tireBrush: the
-%                    vehicle models' own brush code), one friction (the
-%                    road's), contact patch 6 t long so its trail is t.
+%                    vehicle models' own brush code); the road's mu slides,
+%                    the gripping part of the patch has a static friction
+%                    solved so the curve peaks at PeakOverSliding x mu Fz
+%                    (Svendenius 2007, eq. 4.11; D247); contact patch 6 t
+%                    long so its trail is t.
 %
 % The stiffnesses follow the load (D198, D204): C_alpha = c(Fz) Fz, with
 % c(Fz) from fcn_VD_tireLoadSensitivity (flat at low load, falling in a
@@ -125,6 +129,16 @@ function [tireForces, nextTireStates, tireOutputs] = fcn_VD_tireModel(tireModelN
 %   % * First write (card #2, W032, D204): the five families of D203 on
 %   %   the interface of Documentation_VDClass_TireModels.md; the load
 %   %   rule of D198 in place of Q023's options
+%
+% 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireModel
+%   % * Dugoff in its textbook form: the sliding friction alone (D245,
+%   %   Q311 A); PeakOverSliding is no longer one of its parameters
+%   % * The brush tire peaks at PeakOverSliding x the sliding force, by a
+%   %   static friction (Svendenius 2007, eq. 4.11; D247, Q317 A)
+%   % * The Magic Formula with both slips: one combined slip drives the
+%   %   force and moment curves (D248, Q319 A). Was: each force alone, cut
+%   %   to the peak circle, so the total force never fell toward sliding
 
 % TO-DO:
 %
@@ -250,11 +264,11 @@ switch tireModelName
 		tireForces(:,3) = -trails.*tireForces(:,2);
 
 	case 'dugoff'
-		peakFriction = fieldValue('PeakOverSliding').*frictionCoefficients;
+		% The textbook form (D245, Q311 A): the road's sliding friction alone
 		for ith_tire = find(onGround)'
 			[X, Y, M] = fcn_VD_tireDugoff(slipAngles(ith_tire), slipRatios(ith_tire), corneringStiffnesses(ith_tire), ...
-				longitudinalStiffnesses(ith_tire), peakFriction(ith_tire), normalForces(ith_tire), ...
-				FrictionSliding=frictionCoefficients(ith_tire), PneumaticTrail=trails(ith_tire), FigNum=-1);
+				longitudinalStiffnesses(ith_tire), frictionCoefficients(ith_tire), normalForces(ith_tire), ...
+				PneumaticTrail=trails(ith_tire), FigNum=-1);
 			tireForces(ith_tire,:) = [X, -Y, M];   % ISO: Fy = -Y, Mz = +M
 		end
 
@@ -272,16 +286,33 @@ switch tireModelName
 				'SlipAngleAtPeak', slipAngleAtPeak(ith_tire), 'SlipRatioAtPeak', slipRatioAtPeak(ith_tire), ...
 				'MomentZeroCrossing', momentZeroCrossing(ith_tire), 'PneumaticTrail', trails(ith_tire), ...
 				'AligningStiffness', trails(ith_tire)*corneringStiffnesses(ith_tire));
-			curves = fcn_VD_tireFromAnchors(anchor, "mfSimple", slipAngles(ith_tire), slipRatios(ith_tire), FigNum=-1);
-			pureForces = [curves.Fx curves.Fy];
-			tireForces(ith_tire,1:2) = fcn_INTERNAL_frictionCircle(pureForces, anchor.FrictionPeak*Fz);
-			tireForces(ith_tire,3) = curves.Mz;
+			% Both slips become ONE combined slip, each measured in units of
+			% its own peak slip (1 = at the peak). The pure curves are read at
+			% that combined slip, and each force takes its slip's share. So
+			% the total force peaks, then falls toward sliding, however the
+			% slip is split; with one slip alone this is the pure curve (D248)
+			lateralShare = slipAngles(ith_tire)/slipAngleAtPeak(ith_tire);
+			longitudinalShare = slipRatios(ith_tire)/slipRatioAtPeak(ith_tire);
+			combinedSlip = hypot(lateralShare, longitudinalShare);
+			if combinedSlip > 0
+				curves = fcn_VD_tireFromAnchors(anchor, "mfSimple", combinedSlip*slipAngleAtPeak(ith_tire), ...
+					combinedSlip*slipRatioAtPeak(ith_tire), FigNum=-1);
+				tireForces(ith_tire,:) = [longitudinalShare*curves.Fx, lateralShare*curves.Fy, ...
+					lateralShare*curves.Mz]/combinedSlip;
+			end
 		end
 
 	case 'brush'
-		tireForces(onGround,:) = fcn_VD_tireBrush(tireSlips(onGround,:), corneringStiffnesses(onGround), ...
-			longitudinalStiffnesses(onGround), frictionCoefficients(onGround), normalForces(onGround), ...
-			PatchLengths=6*trails(onGround), FigNum=-1);
+		% A static friction for the gripping patch, so the curve peaks at
+		% PeakOverSliding x the sliding force (Svendenius 2007, eq. 4.11;
+		% D247); tires with the same peak ratio go through together
+		peakOverSliding = fieldValue('PeakOverSliding');
+		for thisPeak = unique(peakOverSliding(onGround))'
+			rows = onGround(peakOverSliding(onGround) == thisPeak);
+			tireForces(rows,:) = fcn_VD_tireBrush(tireSlips(rows,:), corneringStiffnesses(rows), ...
+				longitudinalStiffnesses(rows), frictionCoefficients(rows), normalForces(rows), ...
+				PatchLengths=6*trails(rows), PeakOverSliding=thisPeak, FigNum=-1);
+		end
 end
 
 nextTireStates = zeros(numberOfTires, 0);
@@ -345,13 +376,13 @@ families(end+1) = fcn_INTERNAL_family('linear', loadFields, ...
 	'Force = stiffness x slip, no friction limit; Mz = trail x force');
 families(end+1) = fcn_INTERNAL_family('saturatedLinear', [loadFields {'PeakOverSliding'}], ...
 	'The linear forces cut back to the peak friction circle; Mz = fixed trail x force');
-families(end+1) = fcn_INTERNAL_family('dugoff', [loadFields {'PeakOverSliding'}], ...
-	'Dugoff: linear forces bent over to the friction limit, friction falling with slip; Mz = fixed trail x force');
+families(end+1) = fcn_INTERNAL_family('dugoff', loadFields, ...
+	'Dugoff: linear forces bent over toward the sliding friction limit; Mz = fixed trail x force');
 families(end+1) = fcn_INTERNAL_family('magicFormula', [loadFields {'PeakOverSliding', 'SlipAngleAtPeak', ...
 	'SlipRatioAtPeak', 'MomentZeroCrossing'}], ...
-	'Simple Magic Formula (B C D E from the anchors), cut back to the peak friction circle with both slips');
-families(end+1) = fcn_INTERNAL_family('brush', loadFields, ...
-	'Combined-slip brush tire (Svendenius), one friction; patch 6 x trail long');
+	'Simple Magic Formula (B C D E from the anchors); both slips act as one combined slip, each over its own peak slip');
+families(end+1) = fcn_INTERNAL_family('brush', [loadFields {'PeakOverSliding'}], ...
+	'Combined-slip brush tire (Svendenius): static friction in the gripping patch so the curve peaks at PeakOverSliding x sliding; patch 6 x trail long');
 end % Ends fcn_INTERNAL_families
 
 %% fcn_INTERNAL_family

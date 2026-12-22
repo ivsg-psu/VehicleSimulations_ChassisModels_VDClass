@@ -72,6 +72,11 @@
 %   %   README C5's order (W018, D223)
 %   % * TEST 20019: the brake-and-swerve and low-friction-patch demos
 %   %   run, and their split friction acts on the side the narration says
+%
+% 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * TEST 20012 reads the tires demo's new results (D244: one tire, per
+%   %   newton of load; the g-g plot for every library model)
 
 % TO-DO:
 %
@@ -334,27 +339,43 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('tires');
 evalin('base', 'clear demoPauseSeconds');
-frontAxleLoadHere = evalin('base', 'frontAxleLoad');
+% (Since 2026-12-21, D244: one tire, every force per newton of load)
 frictionsHere = evalin('base', 'frictionCoefficients');
-anglesHere = evalin('base', 'slipAnglesDegrees');
-linearHere = evalin('base', 'linearForces');
-brushHere = evalin('base', 'brushForces');
-% The peak of each brush curve is friction x load (within 1 percent)
-assert(all(abs(max(abs(brushHere), [], 1) - frictionsHere*frontAxleLoadHere) < 0.01*frontAxleLoadHere));
+anglesHere = evalin('base', 'slipAngles');            % rad
+linearHere = evalin('base', 'linearCurves.Lat');      % Fy/Fz
+brushHere = evalin('base', 'brushCurves');            % one per friction
+% The largest force of each brush curve is the peak, 1.15 x friction x load
+% (the static friction of D247; within 1 percent), and where the whole
+% patch slides inside the sweep, the force is back at friction x load
+peakRatioHere = evalin('base', 'tireFront.PeakOverSliding');
+slideHere = evalin('base', 'slideAngles');
+for ith_friction = 1:numel(frictionsHere)
+	assert(abs(max(abs(brushHere{ith_friction}.Lat)) - peakRatioHere*frictionsHere(ith_friction)) < 0.01*frictionsHere(ith_friction));
+	assert(abs(max(abs(brushHere{ith_friction}.Lon)) - peakRatioHere*frictionsHere(ith_friction)) < 0.01*frictionsHere(ith_friction));
+	if ~isnan(slideHere(ith_friction))
+		assert(abs(abs(brushHere{ith_friction}.Lat(end)) - frictionsHere(ith_friction)) < 1E-6*frictionsHere(ith_friction));
+	end
+end
 % At small slip angles the two models agree (same cornering stiffness).
 % The brush force is the linear force times (1 - Psi + Psi^2/3), Psi =
 % Ca tan(alpha)/(3 mu Fz): about 0.6 percent low at 0.1 deg, 3 at 0.5 deg
-smallAngles = abs(anglesHere) <= 0.1;
-assert(max(abs(brushHere(smallAngles,1) - linearHere(smallAngles))) < 0.01*max(abs(linearHere(smallAngles))));
+smallAngles = abs(anglesHere) <= 0.1*pi/180 + 1E-12;
+assert(max(abs(brushHere{1}.Lat(smallAngles) - linearHere(smallAngles))) < 0.01*max(abs(linearHere(smallAngles))) + 1E-12);
 % Positive slip angle gives negative lateral force in both (README C2)
-assert(all(sign(brushHere(anglesHere > 0, 1)) == -1) && all(sign(linearHere(anglesHere > 0)) == -1));
-% Braking while turning: never outside the friction circle; lateral force falls
+assert(all(sign(brushHere{1}.Lat(anglesHere > 0)) == -1) && all(sign(linearHere(anglesHere > 0)) == -1));
+% Braking while turning: the brush tire never leaves the friction circle,
+% and its lateral force falls; the linear tire leaves it
+modelsHere = evalin('base', 'libraryModels');
 combinedHere = evalin('base', 'combinedForces');
-assert(all(vecnorm(combinedHere, 2, 2) <= frictionsHere(1)*frontAxleLoadHere*(1 + 1E-9)));
-assert(abs(combinedHere(end,2)) < abs(combinedHere(1,2)));
-% The 10 percent angle is inside the sweep and below the dry saturation angle
-tenPercentHere = evalin('base', 'tenPercentAngleDegrees');
-assert(tenPercentHere > 0 && tenPercentHere < evalin('base', 'saturationAnglesDegrees(1)'));
+brushCombined = combinedHere{strcmp(modelsHere, 'brush')};
+linearCombined = combinedHere{strcmp(modelsHere, 'linear')};
+anchorFrictionHere = evalin('base', 'anchorFriction');
+assert(all(vecnorm(brushCombined, 2, 2) <= peakRatioHere*anchorFrictionHere*(1 + 1E-9)));   % inside the peak circle
+assert(abs(brushCombined(end,2)) < abs(brushCombined(1,2)));
+assert(max(vecnorm(linearCombined, 2, 2)) > 1.5*anchorFrictionHere);
+% The 10 percent angle is inside the sweep and below the dry peak's angle
+tenPercentHere = evalin('base', 'tenPercentAngle');
+assert(tenPercentHere > 0 && tenPercentHere < evalin('base', 'brushPeaks(2,1)'));
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close(1);
 

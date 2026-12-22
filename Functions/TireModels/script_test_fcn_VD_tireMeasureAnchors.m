@@ -24,6 +24,12 @@
 % 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_tireMeasureAnchors
 %   % * A 13th check, where the aligning moment peaks (D217)
+%
+% 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireMeasureAnchors
+%   % * Dugoff's row: its textbook form has no peak (D245)
+%   % * The brush: peaks met by its static friction, their slips from
+%   %   Svendenius's eq. 4.10 (D247)
 
 % TO-DO:
 %
@@ -70,13 +76,17 @@ results = fcn_VD_tireMeasureAnchors(anchor, curves, FigNum=figNum);
 assert(isstruct(results) && isequal(size(results), [13 1]));
 assert(all(isfield(results, {'Anchor','Units','Target','Measured','RelativeError','Verdict'})));
 
-% Check variable values: the brush tire has one friction coefficient, so
-% its peak IS its sliding force (misses 1.15), and it reaches it at
-% tan(alpha) = 3 mu Fz / C_alpha (about 0.27 rad at 8 per rad, past the
-% anchor's 0.16)
+% Check variable values: since D247 the brush tire's gripping patch has a
+% static friction mu_s = mu/m, m from Svendenius's peak force (2007, eq.
+% 4.11), so its peak meets 1.15 x sliding; where it peaks follows from
+% his eq. 4.10, tan(alpha*) = 3 mu_s^2 / (c (3 mu_s - 2 mu)), c = C_alpha/Fz
+% (about 0.25 rad at 8 per rad, past the anchor's 0.16)
+frictionRatio = fzero(@(m) (4 - 3*m)./(m.*(3 - 2*m).^2) - anchor.FrictionPeak/anchor.FrictionSliding, [0.2 1]);
+staticFriction = anchor.FrictionSliding/frictionRatio;
+peakAngle = atan(3*staticFriction^2/(anchor.CorneringCoefficient*(3*staticFriction - 2*anchor.FrictionSliding)));
 verdicts = [results.Verdict];
-assert(verdicts(2) == "meets" && verdicts(4) == "misses" && verdicts(5) == "misses" && verdicts(6) == "meets");
-assert(abs(results(5).Measured - atan(3*0.75/anchor.CorneringCoefficient)) < 0.002);
+assert(verdicts(2) == "meets" && verdicts(4) == "meets" && verdicts(5) == "misses" && verdicts(6) == "meets");
+assert(abs(results(5).Measured - peakAngle) < 0.002);
 
 % Make sure plot opened up
 assert(~isempty(findall(groot,'Type','figure','Number',figNum)));
@@ -131,9 +141,9 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 expectedTable = [ ...
 	"linear",           "m m m p p x p p x m z m p"; ...
 	"saturatedLinear",  "m m m m x x m x x m z m x"; ...
-	"dugoff",           "m m m x x m x x m m z m x"; ...
+	"dugoff",           "m m m p p m p p m m z m p"; ...   % textbook form (D245): rises toward sliding, no peak
 	"mfSimple",         "m m m m m m m m m m m m m"; ...
-	"brush",            "m m m x x m x x m m x m x"];
+	"brush",            "m m m m x m m x m m x m x"];   % static friction (D247): peaks met, their slips missed
 verdictLetters = dictionary(["meets","misses","no peak","no zero crossing","not modeled"], ["m","x","p","z","n"]);
 anchor = fcn_VD_tireAnchors(vehicleParameters, 4086, "front");
 for ith_model = 1:size(expectedTable, 1)

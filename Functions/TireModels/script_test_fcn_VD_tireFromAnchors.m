@@ -13,6 +13,11 @@
 % - In script_test_fcn_VD_tireFromAnchors
 %   % * First write (card #2, D197, D198)
 %   % * Sean's final scope (D203): the five models only; fixed trails
+%
+% 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireFromAnchors
+%   % * The brush check calls the vehicle code with the static friction
+%   %   of D247 (Svendenius 2007, eq. 4.11)
 
 % TO-DO:
 %
@@ -114,9 +119,13 @@ titleString = sprintf('TEST case: brush against fcn_VD_st5dofTireForcesBrush cal
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 curves = fcn_VD_tireFromAnchors(anchor, "brush", [0.03; 0.3], [-0.05; -0.5]);
-vehicle = struct('Ca', anchor.CorneringStiffness*[1; 1], 'Cx', anchor.LongitudinalStiffness*[1; 1]);
-directLateral = fcn_VD_st5dofTireForcesBrush([0.03; 0.3], [0; 0], anchor.NormalForce*[1; 1], 0.75*[1; 1], vehicle);
-directLongitudinal = fcn_VD_st5dofTireForcesBrush([0; 0], [-0.05; -0.5], anchor.NormalForce*[1; 1], 0.75*[1; 1], vehicle);
+% Since D247: the static friction mu_s = mu/m, m from Svendenius's peak
+% force (2007, eq. 4.11) for the anchor's peak ratio
+frictionRatio = fzero(@(m) (4 - 3*m)./(m.*(3 - 2*m).^2) - anchor.FrictionPeak/anchor.FrictionSliding, [0.2 1]);
+staticFriction = anchor.FrictionSliding/frictionRatio;
+vehicle = struct('Ca', anchor.CorneringStiffness*[1; 1], 'Cx', anchor.LongitudinalStiffness*[1; 1], 'friction_ratio', frictionRatio);
+directLateral = fcn_VD_st5dofTireForcesBrush([0.03; 0.3], [0; 0], anchor.NormalForce*[1; 1], staticFriction*[1; 1], vehicle);
+directLongitudinal = fcn_VD_st5dofTireForcesBrush([0; 0], [-0.05; -0.5], anchor.NormalForce*[1; 1], staticFriction*[1; 1], vehicle);
 assert(max(abs(curves.Fy - directLateral(:,2))) < 1E-9);
 assert(max(abs(curves.Fx - directLongitudinal(:,1))) < 1E-9);
 % Its trail at zero slip is a/3 = (6 t / 2)/3 = t
