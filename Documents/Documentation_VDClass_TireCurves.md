@@ -227,4 +227,4 @@ In words:
 **Other:**
 - Sean's lecture: `...\VDCore\Documents\Lesson 26 - Tire Modeling - Magic Tire Model\Lesson_26_Tire Modeling 1_MagicTireModel_2026_04_13.pptx`. Read only; its text and equation pictures are unpacked to `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W076_slides\` (not committed).
 - MathWorks, "Tire-Road Interaction (Magic Formula)" block page: https://www.mathworks.com/help/sdl/ref/tireroadinteractionmagicformula.html. Used only to confirm the dfz notation; not a check of our code (Sean: MATLAB's code may come from his own group).
-- J. Svendenius, *Tire Modeling and Friction Estimation* (the brush model in the code).
+- J. Svendenius, *Tire Models for Use in Braking Applications*, licentiate thesis ISRN LUTFD2/TFRT--3232--SE, Lund Institute of Technology, November 2003 (the brush model; equations and pages in `fcn_VD_tireBrush`).

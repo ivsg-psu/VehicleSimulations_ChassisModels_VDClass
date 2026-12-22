@@ -9,6 +9,12 @@
 % - In script_test_fcn_VD_tireBrush
 %   % * First write (card #2, D205 (c))
 
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireBrush
+%   % * TEST 20001: the vehicle models' moment is compared with no wheel slip
+%   % * Added TEST 20003 (a sum over the bristles) and TEST 20004 (friction
+%   %   that falls with sliding speed, Svendenius 2003, eq. 4.14)
+
 % TO-DO:
 %
 % (none)
@@ -91,9 +97,12 @@ for ith_pair = [1 3]
 	direct = fcn_VD_st5dofTireForcesBrush(slips(rows,1), slips(rows,2), loads(rows), mu(rows), struct('Ca', Ca(rows), 'Cx', Cx(rows)));
 	assert(max(abs(tireForces(rows,1:2) - direct), [], 'all') < 1E-9);
 end
+% The moment: the vehicle models' code knows the slip angle alone, so the
+% two agree when there is no wheel slip
+noWheelSlip = fcn_VD_tireBrush([slips(:,1) zeros(4,1)], Ca, Cx, mu, loads, PatchLengths=0.18);
 directMoment = fcn_VD_dt7dofAligningMomentsBrush(slips(:,1), loads, mu, ...
 	struct('Ca', Ca, 'contact_patch_length', 0.18*ones(4,1), 'friction_ratio', 1));
-assert(max(abs(tireForces(:,3) - directMoment)) < 1E-9);
+assert(max(abs(noWheelSlip(:,3) - directMoment)) < 1E-9);
 
 %% TEST case: any number of tires; a tire in the air; no patch length, no moment
 figNum = 20002;
@@ -109,6 +118,58 @@ noMoment = fcn_VD_tireBrush([0.05 0], 41680, 93579, 0.75, 4086);
 assert(noMoment(3) == 0 && noMoment(2) == oneTire(2));
 % Zero slip gives zero force
 assert(all(fcn_VD_tireBrush([0 0], 41680, 93579, 0.75, 4086, PatchLengths=0.18) == 0));
+
+%% TEST case: against a sum over the bristles, with both slips
+figNum = 20003;
+titleString = sprintf('TEST case: Fx, Fy and Mz against a sum over the bristles');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The brush model itself, added up bristle by bristle (Svendenius 2003,
+% Section 3.2): each bristle, x ahead of the patch center, deflects by the
+% slip times its distance from the front edge, until its force reaches the
+% friction times the pressure there (a parabola); behind that it slides
+load4 = 4086; Ca = 8*load4; Cx = 22.9*load4; mu = 0.75; halfLength = 0.09;
+numberOfBristles = 100000;
+x = halfLength - 2*halfLength*((1:numberOfBristles)' - 0.5)/numberOfBristles;
+frictionPerLength = mu*load4*3/(4*halfLength)*(1 - (x/halfLength).^2);
+for slipAngle = [0.02 0.07 0.2 -0.3]
+	for slipRatio = [-0.5 -0.1 -0.02 0 0.05 0.3]
+		tireForces = fcn_VD_tireBrush([slipAngle slipRatio], Ca, Cx, mu, load4, PatchLengths=2*halfLength);
+		sigmaX = slipRatio/(1 + slipRatio);
+		sigmaY = tan(slipAngle)/(1 + slipRatio);
+		bristleX =  Cx/(2*halfLength^2)*sigmaX*(halfLength - x);
+		bristleY = -Ca/(2*halfLength^2)*sigmaY*(halfLength - x);
+		sliding = cumsum(hypot(bristleX, bristleY) > frictionPerLength) > 0;   % once sliding, it slides to the rear
+		bristleX(sliding) =  frictionPerLength(sliding)*sigmaX/hypot(sigmaX, sigmaY);
+		bristleY(sliding) = -frictionPerLength(sliding)*sigmaY/hypot(sigmaX, sigmaY);
+		summed = [sum(bristleX) sum(bristleY) sum(x.*bristleY)]*2*halfLength/numberOfBristles;
+		assert(max(abs(tireForces - summed)./(load4*[1 1 2*halfLength])) < 1E-5, ...
+			'Brush and bristle sum differ at slip angle %.2f, slip ratio %.2f', slipAngle, slipRatio);
+	end
+end
+
+%% TEST case: friction that falls with the sliding speed (PeakOverSliding)
+figNum = 20004;
+titleString = sprintf('TEST case: the braking peak is PeakOverSliding x mu Fz, then the force falls to mu Fz');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+brakingSlips = (0:-0.0005:-0.99)';
+oneEach = ones(size(brakingSlips));
+for peakOverSliding = [1.05 1.15 1.3]
+	for frictionHere = [0.4 0.75 1]
+		tireForces = fcn_VD_tireBrush([0*oneEach brakingSlips], Ca, Cx, frictionHere, load4*oneEach, PeakOverSliding=peakOverSliding);
+		braking = -tireForces(:,1)/(frictionHere*load4);
+		assert(abs(max(braking) - peakOverSliding) < 1E-3);
+		assert(braking(end) > 1 && braking(end) < 1 + 0.15*(peakOverSliding - 1) + 0.005);   % nearly all of the fall is done
+		% No sudden drop past the peak (Q321): a constant static friction
+		% lost most of its peak within a few percent of slip
+		[~, peakIndex] = max(braking);
+		fivePercentLater = braking(peakIndex + round(0.05/0.0005));
+		assert(fivePercentLater > 1 + 0.6*(peakOverSliding - 1));
+	end
+end
+% PeakOverSliding of 1 is one constant friction
+assert(isequal(fcn_VD_tireBrush([0.05 -0.1], Ca, Cx, mu, load4, PeakOverSliding=1), fcn_VD_tireBrush([0.05 -0.1], Ca, Cx, mu, load4)));
 
 
 %% Fast Mode Tests

@@ -101,15 +101,19 @@ function [steeringAngle, controllerStates, controllerOutputs] = fcn_VD_controlle
 %   % * First write (W010, from VDCore's W046; names per D083): the
 %   %   steering actuator as a first-order lag, an opt-in subsystem with
 %   %   its own state.
+%
+% 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerSubsystemSteeringFirstOrder
+%   % * No code change. The closed-loop solvers now call it through their
+%   %   option SteeringSubsystem= (fcn_VD_st2dofClosedLoopRK4,
+%   %   fcn_VD_st5dofRK4, fcn_VD_dt7dofRK4; W010, D175), so that TO-DO
+%   %   item is done.
 
 % TO-DO:
 %
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu
-% - An option in the closed-loop solvers (fcn_VD_st2dofClosedLoopRK4,
-%   fcn_VD_st5dofRK4, fcn_VD_dt7dofRK4) to put a subsystem controller
-%   between the driver controller and the model (W010, Sean's OK first).
-% - The pure time delay (...SteeringLag) and second order
-%   (...SteeringSecondOrder), and the fine-scale actuator (...Steering).
+% - The pure time delay (...SteeringLag) and the fine-scale actuator
+%   (...Steering). Second order is built: ...SteeringSecondOrder.
 
 arguments
 	steeringCommand

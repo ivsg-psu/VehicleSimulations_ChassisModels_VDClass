@@ -39,6 +39,12 @@
 % 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st5dofRK4
 %   % * Test 20012: InputSampling, held or at each stage (W129)
+%
+% 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofRK4
+%   % * Test 20013 and a bad call for SteeringSubsystem (W010, D175): off
+%   %   changes nothing; a lag makes the lane change later and its error
+%   %   larger; open-loop steering goes through it too; the limits act
 
 % TO-DO:
 %
@@ -229,7 +235,9 @@ badCalls = { ...
 	@() fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters, SteeringController=struct('Type','lookAheadP')); ... % controller without path
 	@() fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters, TorqueController=struct('Parameters',[])); ... % torque controller without a function
 	@() fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0 0; 1 0 0 0], vehicleParameters, ...
-		TorqueController=struct('Function',@fcn_VD_controllerDriverSpeedProportional,'Parameters',[]))}; % per-axle torques with a torque controller
+		TorqueController=struct('Function',@fcn_VD_controllerDriverSpeedProportional,'Parameters',[])); ... % per-axle torques with a torque controller
+	@() fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 1], [0 0 0; 1 0 0], vehicleParameters, ...
+		SteeringSubsystem=struct('Function',@fcn_VD_controllerSubsystemSteeringFirstOrder))}; % steering actuator without Parameters
 for ith_call = 1:numel(badCalls)
 	didError = false;
 	try
@@ -435,6 +443,79 @@ catch
 	didError = true;
 end
 assert(didError);
+
+%% TEST case: SteeringSubsystem: off changes nothing; a lag makes the lane change later and its error larger
+figNum = 20013;
+titleString = sprintf('TEST case: SteeringSubsystem, a first-order steering lag (W010)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The same driver (state feedback, 5 m look-ahead) and lane change at
+% 25 m/s, with no actuator and with first-order actuators of 0.1 and 0.2 s.
+% Measured 2026-12-21: peak errors 0.52, 0.64, 0.94 m; at 0.3 s the same
+% driver no longer settles (it spins out of the lane).
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+[lanePath, pathInfo] = fcn_VD_fillStandardReferencePath('laneChange', LaneChangeLength=60, FigNum=-1);
+lanePath = [lanePath; lanePath(end,:) + [150 0]];
+laneController = struct('Type', 'stateFeedback', 'ReferencePath', lanePath, 'Parameters', ...
+	struct('LookAheadDistance', 5, 'ProportionalGain', 0.05, 'HeadingGain', 0.5, 'MaxSteeringAngle', 30*pi/180));
+% (1) Off (the default) is the same as no option, bit for bit
+[statesPlain, ~, inputsPlain, resultsPlain] = fcn_VD_st5dofRK4([25 0 0 0 0 0], 0.01, [0 6], [0 0 0; 6 0 0], vehicleParameters, ...
+	SteeringController=laneController, FigNum=-1);
+[statesOff, ~, inputsOff, resultsOff] = fcn_VD_st5dofRK4([25 0 0 0 0 0], 0.01, [0 6], [0 0 0; 6 0 0], vehicleParameters, ...
+	SteeringController=laneController, SteeringSubsystem=[], FigNum=-1);
+assert(isequal(statesOff, statesPlain) && isequal(inputsOff, inputsPlain) && isequaln(resultsOff, resultsPlain));   % isequaln: StopTime is NaN
+assert(~isfield(resultsOff, 'SteeringCommand'));
+% (2) More lag: the car reaches the middle of the two lanes later, and its
+% peak error from the path is larger
+timeConstants = [0 0.1 0.2];
+halfwayTimes = nan(size(timeConstants));
+peakErrors = nan(size(timeConstants));
+for ith_lag = 1:numel(timeConstants)
+	steeringActuator = [];   % no actuator
+	if timeConstants(ith_lag) > 0
+		actuatorParameters = fcn_VD_controllerSubsystemSteeringFirstOrder("defaults");
+		actuatorParameters.TimeConstant = timeConstants(ith_lag);
+		steeringActuator = struct('Function', @fcn_VD_controllerSubsystemSteeringFirstOrder, 'Parameters', actuatorParameters);
+	end
+	[states, t, inputsUsed, results] = fcn_VD_st5dofRK4([25 0 0 0 0 0], 0.01, [0 8], [0 0 0; 8 0 0], vehicleParameters, ...
+		SteeringController=laneController, SteeringSubsystem=steeringActuator, FigNum=-1);
+	lagRun = fcn_VD_statesToStruct(states, 'st5dof', FigNum=-1);
+	halfwayTimes(ith_lag) = t(find(lagRun.Y >= pathInfo.LaneWidth/2, 1));
+	peakErrors(ith_lag) = max(abs(fcn_VD_pathTrackingError([lagRun.X lagRun.Y], lanePath, FigNum=-1)));
+	fprintf(1,'   time constant %.1f s: mid-lanes at %.2f s, peak error %.3f m\n', timeConstants(ith_lag), halfwayTimes(ith_lag), peakErrors(ith_lag));
+	if timeConstants(ith_lag) > 0
+		% The command is recorded, the tires got the actuator's angle
+		assert(isequal(size(results.SteeringCommand), [numel(t) 1]));
+		assert(numel(results.SteeringSubsystemOutputs) == numel(t));
+		% Each step starts where the last one ended (the actuator's state is carried)
+		assert(isequal([results.SteeringSubsystemOutputs(1:end-1).AngleAtEnd], [results.SteeringSubsystemOutputs(2:end).AngleAtStart]));
+		assert(max(abs(results.SteeringCommand - inputsUsed(:,1))) > 0);
+	end
+end
+assert(all(diff(halfwayTimes) > 0));
+assert(all(diff(peakErrors) > 0));
+% (3) Open-loop steering goes through the actuator too: a step of 0.02 rad
+% reaches 63 percent of itself one time constant (0.2 s) later
+actuatorParameters = fcn_VD_controllerSubsystemSteeringFirstOrder("defaults");
+actuatorParameters.TimeConstant = 0.2;
+steeringActuator = struct('Function', @fcn_VD_controllerSubsystemSteeringFirstOrder, 'Parameters', actuatorParameters);
+[~, t, inputsUsed, results] = fcn_VD_st5dofRK4([25 0 0 0 0 0], 0.01, [0 2], [0 0.02 0; 2 0.02 0], vehicleParameters, ...
+	SteeringSubsystem=steeringActuator, FigNum=-1);
+assert(all(results.SteeringCommand == 0.02));
+endAngles = [results.SteeringSubsystemOutputs.AngleAtEnd]';
+assert(abs(interp1(t + 0.01, endAngles, 0.2) - 0.02*(1 - exp(-1))) < 1E-12);
+assert(inputsUsed(1,1) > 0 && inputsUsed(1,1) < 0.02*0.01/0.2);   % the first step's mean angle is small
+% (4) The rate and angle limits act, and the actuator says so
+actuatorParameters.TimeConstant = 0.05;
+actuatorParameters.MaxSteeringRate = 0.05;    % rad/s
+actuatorParameters.MaxSteeringAngle = 0.015;  % rad
+steeringActuator = struct('Function', @fcn_VD_controllerSubsystemSteeringFirstOrder, 'Parameters', actuatorParameters);
+[~, ~, inputsUsed, results] = fcn_VD_st5dofRK4([25 0 0 0 0 0], 0.01, [0 6], [0 0 0; 6 0 0], vehicleParameters, ...
+	SteeringController=laneController, SteeringSubsystem=steeringActuator, FigNum=-1);
+assert(max(abs(results.SteeringCommand)) > actuatorParameters.MaxSteeringAngle);
+assert(max(abs(inputsUsed(:,1))) <= actuatorParameters.MaxSteeringAngle);
+assert(max(abs(diff(inputsUsed(:,1))))/0.01 <= actuatorParameters.MaxSteeringRate*(1 + 1E-9));
+assert(any([results.SteeringSubsystemOutputs.FlagRateLimited]) && any([results.SteeringSubsystemOutputs.FlagAngleLimited]));
 
 
 %% Fast Mode Tests

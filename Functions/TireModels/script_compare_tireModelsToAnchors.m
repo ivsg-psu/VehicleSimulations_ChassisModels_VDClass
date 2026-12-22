@@ -10,10 +10,10 @@
 %
 % The anchors drawn (black): x at the peaks (lateral: +/-0.16 rad;
 % longitudinal: slip ratio -0.12 braking and +0.12 traction) and at the
-% aligning moment's zero crossings (+/-0.16 rad); short dotted lines
+% aligning moment's zero crossings (+/-0.298 rad); short dotted lines
 % through zero with the anchor slopes (cornering stiffness, longitudinal
 % stiffness, pneumatic trail x cornering stiffness); thin dotted vertical
-% lines where the aligning moment should peak (+/-0.04 rad, D217). The
+% lines where the aligning moment should peak (+/-0.0745 rad, D217, D255). The
 % gray lines are the peak (solid) and sliding (dashed) friction.
 
 % REVISION HISTORY:
@@ -45,6 +45,10 @@
 % - In script_compare_tireModelsToAnchors
 %   % * Anchor 6 (the peak force): a check for Dugoff, which now has the
 %   %   sliding friction alone (D245); a fit for the brush tire (D247)
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_tireModelsToAnchors
+%   % * Moment zero crossing 0.298 rad, was 0.16 (D255): header only
 
 % TO-DO:
 %

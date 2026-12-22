@@ -19,6 +19,11 @@
 %   % * The brush check calls the vehicle code with the static friction
 %   %   of D247 (Svendenius 2007, eq. 4.11)
 
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireFromAnchors
+%   % * TEST 20002: the brush against fcn_VD_tireBrush, whose friction now
+%   %   falls with sliding speed (Svendenius 2003, eq. 4.14)
+
 % TO-DO:
 %
 % (none)
@@ -115,19 +120,14 @@ end
 
 %% TEST case: the brush model here is the repo's brush tire
 figNum = 20002;
-titleString = sprintf('TEST case: brush against fcn_VD_st5dofTireForcesBrush called directly');
+titleString = sprintf('TEST case: brush against fcn_VD_tireBrush called directly');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 curves = fcn_VD_tireFromAnchors(anchor, "brush", [0.03; 0.3], [-0.05; -0.5]);
-% Since D247: the static friction mu_s = mu/m, m from Svendenius's peak
-% force (2007, eq. 4.11) for the anchor's peak ratio
-frictionRatio = fzero(@(m) (4 - 3*m)./(m.*(3 - 2*m).^2) - anchor.FrictionPeak/anchor.FrictionSliding, [0.2 1]);
-staticFriction = anchor.FrictionSliding/frictionRatio;
-vehicle = struct('Ca', anchor.CorneringStiffness*[1; 1], 'Cx', anchor.LongitudinalStiffness*[1; 1], 'friction_ratio', frictionRatio);
-directLateral = fcn_VD_st5dofTireForcesBrush([0.03; 0.3], [0; 0], anchor.NormalForce*[1; 1], staticFriction*[1; 1], vehicle);
-directLongitudinal = fcn_VD_st5dofTireForcesBrush([0; 0], [-0.05; -0.5], anchor.NormalForce*[1; 1], staticFriction*[1; 1], vehicle);
-assert(max(abs(curves.Fy - directLateral(:,2))) < 1E-9);
-assert(max(abs(curves.Fx - directLongitudinal(:,1))) < 1E-9);
+direct = fcn_VD_tireBrush([0.03 0; 0.3 0; 0 -0.05; 0 -0.5], anchor.CorneringStiffness, anchor.LongitudinalStiffness, ...
+	anchor.FrictionSliding, anchor.NormalForce*ones(4,1), PeakOverSliding=anchor.FrictionPeak/anchor.FrictionSliding);
+assert(max(abs(curves.Fy - direct(1:2,2))) < 1E-9);
+assert(max(abs(curves.Fx - direct(3:4,1))) < 1E-9);
 % Its trail at zero slip is a/3 = (6 t / 2)/3 = t
 curves = fcn_VD_tireFromAnchors(anchor, "brush", [0; 1E-6], 0);
 assert(abs(-curves.Mz(2)/curves.Fy(2) - anchor.PneumaticTrail) < 1E-6);

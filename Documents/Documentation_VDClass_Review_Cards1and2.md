@@ -52,7 +52,7 @@
 Doc: [Documentation_VDClass_TireAnchors.md](Documentation_VDClass_TireAnchors.md). Setup, if a rerun is wanted: from the repo root, `script_compare_tireModelsToAnchors` (about 12 s).
 
 ### LA6: the anchor table (section 1, lines 12 to 26)
-**What changed:** the cornering coefficients are 8 front and 11 rear per rad (D209/D210), the peak is at 0.16 rad, and the rated load is 5690 N. Anchor 4, the longitudinal coefficient, is now 17.96 front and 35.48 rear, from Sean's patch rule (D217). Anchor 12 is new: the moment peaks at 0.04 rad.
+**What changed:** the cornering coefficients are 8 front and 11 rear per rad (D209/D210), the peak is at 0.16 rad, and the rated load is 5690 N. Anchor 4, the longitudinal coefficient, is now 17.96 front and 35.48 rear, from Sean's patch rule (D217). Anchor 12 is new: the moment peaks at 0.0745 rad (0.04 until 2026-12-22, when Sean moved the moment's zero to 0.298 rad, D255).
 **Judge:** does each value and source look right to you?
 **Flag:** 35.5 for the rear's longitudinal coefficient is high for a passenger tire. It is high because the lightly loaded rear patch is short. Claude has not checked it against a published value (doc 6.2).
 
@@ -70,7 +70,7 @@ Doc: [Documentation_VDClass_TireAnchors.md](Documentation_VDClass_TireAnchors.md
 ### LA9: the moment panel's scale (the right panel of each plot above)
 **Judge (T008's second question):** is Mz/(Fz Lp) with Lp = 0.18 m a useful scale, or would plain N·m per kN read better for students?
 
-### LA10: the dotted lines at ±0.04 rad (anchor 12)
+### LA10: the dotted lines at ±0.0745 rad (anchor 12)
 **Judge (T008's third question):** do the thin dotted vertical lines on the moment panel help or clutter?
 
 ### LA11: the settled choices (section 6)

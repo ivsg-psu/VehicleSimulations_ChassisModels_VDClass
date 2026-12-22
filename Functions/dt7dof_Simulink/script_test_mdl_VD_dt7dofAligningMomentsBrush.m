@@ -33,6 +33,11 @@
 %   %   (D231): load transfer uses the previous step's acceleration (D233;
 %   %   the check compares with that), and the contact patch comes from
 %   %   vehicle.contact_patch_length, as in the MATLAB functions (D235)
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofAligningMomentsBrush
+%   % * The wheels brake and drive: a new input, wheel_slips; new check 4,
+%   %   the moments match fcn_VD_dt7dofAligningMomentsBrush (W141)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -87,6 +92,7 @@ steering_amplitude = 2*pi/180; % front steering angle [rad]
 road_properties.grade = 0; road_properties.bank_angle = 0; % road properties
 acceleration = [2, 0.5]; % acceleration
 friction_coefficient = [0.9, 0.9, 0.9, 0.9];
+wheel_slips = [-0.05; 0.02; -0.01; -0.3]; % (R omega - V)/V at FL RL RR FR, held for the whole run: braking and driving (W141)
 Period = 3; % Units are seconds. A typical lane change is about 3 to 4 seconds based on experimental highway measurements
 
 % Define items used to determine how long to run sim, number of time points, etc.
@@ -152,6 +158,14 @@ assert(sum(usableRows) > 10, 'Too few times with slip on every wheel to check le
 crossFront = tanSlip(usableRows,1).*tanSlip(usableRows,3);
 crossRear  = tanSlip(usableRows,4).*tanSlip(usableRows,2);
 assert(max(abs(crossFront - crossRear)./abs(crossFront)) < 1e-9, 'Left and right slip angles are swapped on one axle (expected FL RL RR FR)');
+
+% 4. The aligning moments match the MATLAB function, wheel slip included (W141)
+vehicle.friction_ratio = 1;
+expectedMz = zeros(numel(time), 4);
+for ith_time = 1:numel(time)
+	expectedMz(ith_time,:) = fcn_VD_dt7dofAligningMomentsBrush(alpha(ith_time,:)', Fz(ith_time,:)', friction_coefficient', vehicle, wheel_slips)';
+end
+assert(max(abs(Mz - expectedMz), [], 'all') < 1e-9*max(abs(expectedMz), [], 'all'), 'Aligning moments differ from fcn_VD_dt7dofAligningMomentsBrush');
 
 %% Plot the results
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

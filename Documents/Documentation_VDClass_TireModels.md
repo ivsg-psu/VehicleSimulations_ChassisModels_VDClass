@@ -134,6 +134,6 @@ Key: see `Documentation_VDClass_template.md`.
 
 - Request `Documents/Claude/requests/from_VDCore_2026-12-03_b.md` §1 (Sean's words of 2026-12-02 16:54).
 - Existing code: `Functions/st2dof_MATLAB/fcn_VD_st2dofTireForcesLinear.m`, `Functions/dt7dof_MATLAB/fcn_VD_dtTireForceBrush.m`, `fcn_VD_dtCombinedSlip.m`, `fcn_VD_dtNormalForce.m`, `fcn_VD_dtAligningMomentBrush.m` (B001).
-- J. Svendenius, *Tire Modeling and Friction Estimation* (cited in the brush code, eq. 4.10–4.18).
+- J. Svendenius, *Tire Models for Use in Braking Applications*, licentiate thesis ISRN LUTFD2/TFRT--3232--SE, Lund Institute of Technology, November 2003 (the brush model; equations and pages in `fcn_VD_tireBrush`). The vehicle models' code also cites his later *Tire Modeling and Friction Estimation* (eq. 4.10–4.18), not checked here.
 - H. B. Pacejka, *Tire and Vehicle Dynamics* (Magic Formula; load sensitivity).
 - README C1, C5, C7, B1; D015, D016 (the controller-by-name pattern).

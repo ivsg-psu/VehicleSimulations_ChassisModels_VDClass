@@ -1282,3 +1282,34 @@ Affects: fcn_VD_tireModel (magicFormula) and its test, script_demo_VD_tires (pan
 Sean (8:12 PM): "The last summary: "Given the same anchors, the five models still differ: that is modeling error." This may not be true. It's better to say: "Even with the same anchors, there are variations between the models that illustrate their differences." This is a minor fix, so no need to review. Please change, and prep for merge and release." Changed in the demo's last panel and wherever the documents and headers made the same claim (Documentation_VDClass_TireAnchors.md, Documentation_VDClass_DemoExplanation_Tires.md, fcn_VD_tireAnchors). D197's own words stay as recorded.
 Claude, at the commit: the Svendenius thesis PDF (D247) is NOT committed. This repo is public, and the PDF's first page says "You may not further distribute the material". It stays in Documents/References on Sean's PC, untracked; the documents link to Lund University's copy.
 Affects: script_demo_VD_tires (panel 8), the two tire documents, fcn_VD_tireAnchors, release VDClass_2026_12_21.
+
+## D250 · 2026-12-22 07:08 ET · Sean Brennan  (the brush tire follows the thesis; its friction falls with sliding; ← Q321 A)
+Sean (6:10 AM), on the Tires demo's panel 4: "the blending behavior that combines lateral and longitudinal combined cases seems like it may be off as the transition shown in the demo (panel 4, step5) seems abrupt compared to the magic formula (panel 4, step 4). One or both of these models seems wrong."
+Q321 A, Sean: "A. But before doing this, please compare the thesis to the code. Our goal should be to represent the thesis faithfully and not add significant deviations in code structure. It is OK for us to use anchors to decide parameters such that this model, as much as we are able to, is following our given anchors. But it is not OK to change the equations away from the author's form, as this would confuse anyone else who may be trying to understand the relationship between the code and the thesis. Indeed, in the code itself, please document using clear comments exactly which equation and which page the association between the code (each line or section of code) and the thesis."
+Found: the brush force equations match the thesis; the abrupt drop came from D247's constant static friction. Built: eq. 4.14 (p. 74), one friction for all bristles, falling with sliding speed; the moment by (3.39) to (3.41) with both slips; equation and page in the code. The anchors set the sliding friction and the braking peak. Estimated (E): exponent 1, speed scale 1/ln 20 of the forward speed. Not met: the cornering peak (0.82 Fz at 0.256 rad; anchor 0.8625 at 0.16). Eq. (3.40) is printed with the wrong sign; the code follows the integral above it. st5dof and dt7dof forces unchanged. Replaces D247's friction.
+Correction to D247 and D249: the thesis read is Svendenius's 2003 licentiate thesis, "Tire Models for Use in Braking Applications", not his 2007 one. Page and equation numbers there stand.
+Affects: fcn_VD_tireBrush, fcn_VD_tireModel, fcn_VD_tireFromAnchors, their tests, script_demo_VD_tires, Documentation_VDClass_TireAnchors.md (6.9).
+
+## D251 · 2026-12-22 07:08 ET · Claude, under Q321  (the Magic Formula with both slips: Bakker's 1989 method)
+D248's rule gave the wrong direction: at a locked wheel its lateral force was about 25% too small. Now (3.68), (3.70), (3.71), pp. 48-49 of the 2003 thesis; q1 = 1 is an estimate (E). Pure-slip curves unchanged. Replaces D248's rule.
+Affects: fcn_VD_tireModel and its test, TireAnchors 6.10.
+
+## D252 · 2026-12-22 07:08 ET · Sean Brennan  (where LargeData is kept; ← Q322)
+Sean (6:23 AM): "It is at the following OneDrive account, available to the IVSG engineering team: \\IVSG\GitHubMirror\VehicleSimulations\ChassisModels\VDClass". The thesis PDF is in LargeData/References, not in git; the README has a References section.
+Affects: README.md, CLAUDE.md.
+
+## D253 · 2026-12-22 07:08 ET · Sean Brennan  (the steering actuator and its demo; W010)
+Sean (6:10 AM): the actuator is usually critically damped, about 3.5 Hz; "the actuator MATLAB function for this behavior should be functionalized, and allow the user to set this frequency and damping ratio, and as well set the slew rate." Demo: panel 1 what lag means (a 5 degree step, ideal and through the actuator); panel 2 both into st2dof, straight at 20 m/s. Built: fcn_VD_controllerSubsystemSteeringSecondOrder, and script_demo_VD_steeringLag rebuilt on two panels (the 7 Hz curve is an extra step in panel 1). The closed-loop version of the demo stays in commit 728fabd.
+Affects: W010, D241 (stage 1), Documentation_VDClass_SteeringSubsystem.md.
+
+## D254 · 2026-12-22 07:32 ET · Sean Brennan  (the vehicle models' aligning moment with wheel slip; W141)
+Sean (7:17 AM): "Go ahead and start fix 4.3 now, while we review the updated demos. Sean would like the merge to be as error/bug free as possible." Built: (3.39) to (3.41) of the 2003 thesis, written in the paper's Xi form, in both MATLAB functions (optional fifth input, wheel_slip; left out, as before) and the four Simulink blocks. The moment is an output only: the vehicle's motion is unchanged. The friction estimators still assume no wheel slip (W142). Also: the misprint of (3.40) noted in the README beside the reference (Sean, 7:17 AM); the anchors first in the legends of Tires panels 6 and 7 (Sean, 7:24 AM).
+Affects: W141, W142, README.md, TireAnchors 6.9 to 6.11, script_demo_VD_tires.
+
+## D255 · 2026-12-22 07:49 ET · Sean Brennan  (anchor 10: the aligning moment's zero crossing; ← Q326)
+Sean (7:45 AM): "Move it to 0.298", after asking (7:43 AM) "Why are the moments then so different between two models that give almost the same forces?" The zero crossing goes from 0.16 rad (Claude's assumption, D209) to the brush tire's full slide, front tire, static load. One value for both axles and every load; the rear brush tire's own full slide is 0.222 rad. Anchor 12 follows: 0.0745 rad. Changes the Magic Formula's moment only. Replaces D209 for this value.
+Affects: fcn_VD_tireAnchors, Data/vehicleParameters_2013ToyotaPriusFour.mat (TireFront, TireRear), TireAnchors 6.5, the Tires demo.
+
+## D256 · 2026-12-22 08:03 ET · Sean Brennan  (the brush tire's friction fall; ← Q324)
+Sean (7:59 AM): "Switch, then merge". Eq. (4.14)'s exponent 2 and speed scale V/2 replace 1 and V/ln 20 (D250). Front tire, static load: cornering peak 0.836 Fz (was 0.820; anchor 0.8625), locked wheel 0.752 (was 0.758; anchor 0.75), braking peak at slip 0.119 (was 0.113; anchor 0.12). The whole patch now slides at 0.304 rad; anchor 10 stays 0.298 as Sean chose (D255). Still estimates, not from tire data. The vehicle models are not affected.
+Affects: fcn_VD_tireBrush, TireAnchors 3, 4, 6.5, 6.9, 6.11, the Tires demo.

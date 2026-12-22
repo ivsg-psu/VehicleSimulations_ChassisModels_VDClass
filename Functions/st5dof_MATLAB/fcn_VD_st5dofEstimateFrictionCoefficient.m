@@ -6,6 +6,9 @@ function friction_coefficient = fcn_VD_st5dofEstimateFrictionCoefficient(...
 %   Reference: https://www.tandfonline.com/doi/full/10.1080/00423114.2019.1580377
 %
 %   Note: Straight line condition gives friction coefficient equals to NaN.
+%   Note: it assumes no braking or driving slip, as the paper does. With
+%   wheel slip the estimate is wrong: with a true friction of 0.9 it reads
+%   1.09 at a 2 degree slip angle and 2 percent braking slip (W142).
 %
 % FORMAT:
 %
@@ -62,6 +65,10 @@ function friction_coefficient = fcn_VD_st5dofEstimateFrictionCoefficient(...
 %   %   the IVSG template (Q121)
 %   % * B008 (D119): vehicle.contact_patch_length is the patch's FULL
 %   %   length; the formula's a is half of it, as in the moment function
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofEstimateFrictionCoefficient
+%   % * Header only: says that wheel slip makes the estimate wrong
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking

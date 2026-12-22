@@ -72,6 +72,10 @@
 % - dt7dof's wheels in README C5's order FL RL RR FR (W018, D223): the
 %   wheel speeds, the steered slots [1; 0; 0; 1] and the narration's
 %   wheel lists follow the new order, as do the fcn_VD_plotTime* legends
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_plotting
+%   % * The aligning moment gets the wheel slip too (W141)
 
 % TO-DO:
 %
@@ -170,7 +174,7 @@ for ith_point = 1:numPoints
 	normalForces(ith_point,:) = thisNormalForce';
 	longitudinalTireForces(ith_point,:) = thisTireForce(:,1)';
 	lateralTireForces(ith_point,:) = thisTireForce(:,2)';
-	aligningMoments(ith_point,:) = fcn_VD_dt7dofAligningMomentsBrush(thisSlipAngle, thisNormalForce, frictionHere, brushVehicle)';
+	aligningMoments(ith_point,:) = fcn_VD_dt7dofAligningMomentsBrush(thisSlipAngle, thisNormalForce, frictionHere, brushVehicle, thisWheelSlip)';
 end
 
 % What the drawing function needs, in one structure

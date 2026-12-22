@@ -36,7 +36,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %          (BankAngle=...), (LoadTransfer=...), (StopSpeed=...), ...
 %          (DriveFrontShare=...), (Substeps=...), (InputSampling=...), ...
 %          (SteeringController=...), (TorqueController=...), ...
-%          (RoadSurface=...), (FigNum=...))
+%          (SteeringSubsystem=...), (RoadSurface=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -116,6 +116,20 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %      Parameters, and optionally InitialStates; the same as in
 %      fcn_VD_dt7dofRK4 (W058, D082).
 %
+%      SteeringSubsystem: [] (default: none; the steering command, open
+%      loop or from the SteeringController, goes straight to the tires) or
+%      a structure that puts a steering actuator between the command and
+%      the tires (W010, D175). Once per deltaT the command becomes the
+%      actuator's input, and the angle it returns is held through the step
+%      (also with InputSampling="stage": the steering is then not sampled
+%      at each stage). Fields: Function (a function handle or name, called
+%      as [steeringAngle, states, outputs] = Function(steeringCommand,
+%      states, Parameters, deltaT, FigNum=-1); for example
+%      @fcn_VD_controllerSubsystemSteeringFirstOrder), Parameters (for the
+%      first-order lag: fcn_VD_controllerSubsystemSteeringFirstOrder("defaults"),
+%      then edited), and optionally InitialStates (default []); the same
+%      as in fcn_VD_dt7dofRK4 and fcn_VD_st2dofClosedLoopRK4.
+%
 %      RoadSurface: [] (default: friction from FrictionCoefficient) or a
 %      road structure (fcn_VD_fillStandardRoadSurface, fcn_VD_roadSurface)
 %      that gives the friction under each axle from where it is. Once per
@@ -136,7 +150,8 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %
 %      t: N x 1 output times, in seconds.
 %
-%      inputsUsed: N x 3 [steering torqueFront torqueRear] used in each step.
+%      inputsUsed: N x 3 [steering torqueFront torqueRear] used in each step
+%      (with a SteeringSubsystem, the steering is the actuator's angle).
 %
 %      results: structure with
 %          Acceleration: N x 2 [ax ay] body-frame accelerations, m/s^2
@@ -159,6 +174,12 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %              SteeringController
 %          FrictionAtWheels: N x 2 mu under [front rear] used in each
 %              step; only with RoadSurface
+%          SteeringCommand: N x 1 steering command before the actuator,
+%              rad; only with SteeringSubsystem
+%          SteeringSubsystemOutputs: N x 1 structure array, the actuator's
+%              third output at each step (for the first-order lag: its
+%              start and end angles and whether a limit acted); only with
+%              SteeringSubsystem, when its Function has a third output
 %
 % DEPENDENCIES:
 %
@@ -166,6 +187,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %      fcn_VD_brushModelParameters (when given the standard structure)
 %      fcn_VD_controllerDriverPath (only with SteeringController)
 %      the TorqueController's Function (only with TorqueController)
+%      the SteeringSubsystem's Function (only with SteeringSubsystem)
 %      fcn_VD_roadSurface (only with RoadSurface)
 %
 % EXAMPLES:
@@ -230,6 +252,14 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %   % * New option InputSampling="stage" (W129, D190): the open-loop
 %   %   inputs at each Runge-Kutta stage's time, as Simulink takes them.
 %   %   The default "held" is unchanged, bit for bit.
+%
+% 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofRK4
+%   % * New option SteeringSubsystem (W010, D175 <- Q198 A): a steering
+%   %   actuator, such as fcn_VD_controllerSubsystemSteeringFirstOrder,
+%   %   between the steering command and the tires; results.SteeringCommand
+%   %   and results.SteeringSubsystemOutputs with it. Off by default; calls
+%   %   without it are unchanged, bit for bit.
 
 % TO-DO:
 %
@@ -254,6 +284,7 @@ arguments
 	options.InputSampling = "held"
 	options.SteeringController = []
 	options.TorqueController = []
+	options.SteeringSubsystem = []
 	options.RoadSurface = []
 	options.FigNum = []
 end
@@ -310,6 +341,10 @@ if flag_check_inputs
 		if size(inputsVsTime,2) ~= 3
 			error('fcn_VD_st5dofRK4:torqueControllerInputs', 'TorqueController gives one total torque, so inputsVsTime must be M x 3 [t steer totalTorque].');
 		end
+	end
+	if ~isempty(options.SteeringSubsystem) && (~isstruct(options.SteeringSubsystem) || ...
+			~all(isfield(options.SteeringSubsystem, {'Function','Parameters'})))
+		error('fcn_VD_st5dofRK4:steeringSubsystem', 'SteeringSubsystem must be [] or a structure with fields Function and Parameters.');
 	end
 	if ~isempty(options.RoadSurface)
 		% A full check of the road, once, before the loop runs it in fast mode
@@ -388,6 +423,20 @@ if flagTorqueController
 	end
 end
 
+% The steering actuator (optional, W010): its starting states, and whether
+% its Function gives a third output to record
+flagSteeringSubsystem = ~isempty(options.SteeringSubsystem);
+if flagSteeringSubsystem
+	steeringSubsystem = options.SteeringSubsystem;
+	steeringSubsystemStates = [];
+	if isfield(steeringSubsystem,'InitialStates')
+		steeringSubsystemStates = steeringSubsystem.InitialStates;
+	end
+	flagSubsystemOutputs = abs(nargout(steeringSubsystem.Function)) >= 3;
+	steeringCommandHistory = nan(Ntimes, 1);
+	steeringSubsystemOutputHistory = cell(Ntimes, 1);
+end
+
 % Friction from the road (optional): the front and rear contact points in
 % the body frame (ISO: x forward), on the center line
 flagRoadSurface = ~isempty(options.RoadSurface);
@@ -442,6 +491,19 @@ for ith_time = 1:Ntimes
 		[thisInput(1), controllerStates, controllerOutputs] = fcn_VD_controllerDriverPath(steeringController.Type, vehicleState, ...
 			controllerStates, steeringController.ReferencePath, steeringController.Parameters, deltaT, FigNum=-1);
 		lateralOffsetHistory(ith_time,1) = controllerOutputs.LateralOffset;
+	end
+
+	% The steering actuator (optional): the steering so far is its command;
+	% the tires get the angle it returns, held for this step
+	if flagSteeringSubsystem
+		steeringCommandHistory(ith_time,1) = thisInput(1);
+		if flagSubsystemOutputs
+			[thisInput(1), steeringSubsystemStates, steeringSubsystemOutputHistory{ith_time}] = feval(steeringSubsystem.Function, ...
+				thisInput(1), steeringSubsystemStates, steeringSubsystem.Parameters, deltaT, 'FigNum', -1);
+		else
+			[thisInput(1), steeringSubsystemStates] = feval(steeringSubsystem.Function, ...
+				thisInput(1), steeringSubsystemStates, steeringSubsystem.Parameters, deltaT, 'FigNum', -1);
+		end
 	end
 	inputsUsed(ith_time,:) = thisInput;
 
@@ -507,9 +569,9 @@ for ith_time = 1:Ntimes
 	for ith_substep = 1:Nsubsteps
 		if flagStageInputs
 			substepStart = simulationTimes(ith_time) + (ith_substep - 1)*subDeltaT;
-			inputStart = fcn_INTERNAL_stageInput(substepStart, thisInput, inputsVsTime, frontShare, flagClosedLoop, flagTorqueController);
-			inputMiddle = fcn_INTERNAL_stageInput(substepStart + subDeltaT/2, thisInput, inputsVsTime, frontShare, flagClosedLoop, flagTorqueController);
-			inputEnd = fcn_INTERNAL_stageInput(substepStart + subDeltaT, thisInput, inputsVsTime, frontShare, flagClosedLoop, flagTorqueController);
+			inputStart = fcn_INTERNAL_stageInput(substepStart, thisInput, inputsVsTime, frontShare, flagClosedLoop || flagSteeringSubsystem, flagTorqueController);
+			inputMiddle = fcn_INTERNAL_stageInput(substepStart + subDeltaT/2, thisInput, inputsVsTime, frontShare, flagClosedLoop || flagSteeringSubsystem, flagTorqueController);
+			inputEnd = fcn_INTERNAL_stageInput(substepStart + subDeltaT, thisInput, inputsVsTime, frontShare, flagClosedLoop || flagSteeringSubsystem, flagTorqueController);
 		end
 		k1 = fcn_VD_st5dofDerivatives(currentStates,                  inputStart,  vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
 		k2 = fcn_VD_st5dofDerivatives(currentStates + (subDeltaT/2)*k1, inputMiddle, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
@@ -554,6 +616,12 @@ if flagClosedLoop
 end
 if flagRoadSurface
 	results.FrictionAtWheels = frictionHistory(1:lastRow,:);
+end
+if flagSteeringSubsystem
+	results.SteeringCommand = steeringCommandHistory(1:lastRow,:);
+	if flagSubsystemOutputs
+		results.SteeringSubsystemOutputs = vertcat(steeringSubsystemOutputHistory{1:lastRow});
+	end
 end
 
 %% Plot the results (for debugging)?

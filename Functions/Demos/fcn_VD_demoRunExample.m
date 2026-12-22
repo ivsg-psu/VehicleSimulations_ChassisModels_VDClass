@@ -137,6 +137,8 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 % - In fcn_VD_demoRunExample
 %   % * Tires: its text follows the demo's new story (D244); the load-rule
 %   %   panel is gone
+%   % * steeringLag added at the end of the list (script_demo_VD_steeringLag,
+%   %   W010): a step of the steering through an actuator, then into st2dof
 
 % TO-DO:
 %
@@ -409,6 +411,16 @@ examples(end).Description = ['Driving straight at a 10 in cube in the lane: how 
 	'steering only and either, on a dry and a wet road (W042, D059).'];
 examples(end).RunTime = 'about 25 s';
 examples(end).Script = 'script_demo_VD_lastChance';
+
+% (last, so no other demo's menu number changes)
+examples(end+1).Name = 'steeringLag';
+examples(end).Group = "programmers";
+examples(end).Title = 'Subsystems: steering lag, what it is and what it does to the car';
+examples(end).Description = ['A 5-degree step of the road wheels, ideal and through a second-order steering actuator ' ...
+	'(3.5 Hz, then 7 Hz, critically damped); then the ideal and the lagging step into st2dof at 20 m/s ' ...
+	'(SteeringSubsystem=): nearly the same motion, about a tenth of a second later (W010).'];
+examples(end).RunTime = 'about 20 s';
+examples(end).Script = 'script_demo_VD_steeringLag';
 % ---- end of EDIT HERE ----
 
 % Filled in from the above: the lines each demo runs, and whether it is built

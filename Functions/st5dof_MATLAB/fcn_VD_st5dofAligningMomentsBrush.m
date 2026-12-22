@@ -1,5 +1,5 @@
 function aligning_moment = fcn_VD_st5dofAligningMomentsBrush(slip_angle,...
-                            normal_force,friction_coefficient,vehicle)
+                            normal_force,friction_coefficient,vehicle,wheel_slip)
 %% fcn_VD_st5dofAligningMomentsBrush
 %   This function calculates aligning moment on both wheels.
 %   Reference: https://www.tandfonline.com/doi/full/10.1080/00423114.2019.1580377
@@ -8,7 +8,7 @@ function aligning_moment = fcn_VD_st5dofAligningMomentsBrush(slip_angle,...
 % FORMAT:
 %
 %   aligning_moment = fcn_VD_st5dofAligningMomentsBrush(slip_angle,normal_force,...
-%   friction_coefficient,vehicle)
+%   friction_coefficient,vehicle,(wheel_slip))
 %
 % INPUTS:
 %
@@ -21,6 +21,9 @@ function aligning_moment = fcn_VD_st5dofAligningMomentsBrush(slip_angle,...
 %   Ca (cornering stiffness, N/rad), friction_ratio, and
 %   contact_patch_length: the contact patch's FULL length, m (one value,
 %   or one per axle).
+%   (OPTIONAL) wheel_slip: A 2x1 vector of wheel slips, (R omega - V)/V,
+%   as the tire-force function takes. Also needs vehicle.Cx (longitudinal
+%   stiffness, N). Left out: no braking or driving slip.
 %
 % OUTPUTS:
 %
@@ -62,6 +65,13 @@ function aligning_moment = fcn_VD_st5dofAligningMomentsBrush(slip_angle,...
 %   % * Fixed B008 (D119): vehicle.contact_patch_length is the patch's
 %   %   FULL length; the brush formula's a is half of it. The moment
 %   %   halves for every vehicle (it was twice brush theory's).
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofAligningMomentsBrush
+%   % * New optional input, wheel_slip: the moment with both slips, by
+%   %   Svendenius 2003, (3.39) to (3.41), p. 37 (W141). Before, wheel
+%   %   slip was ignored, so a braking or driving tire's moment was wrong
+%   %   by up to 0.046 x load x patch length. Without it, as before.
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -94,7 +104,7 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs
     % Are there the right number of inputs?
-    if 4~=nargin
+    if 4~=nargin && 5~=nargin
         error('Incorrect number of input arguments.')
     end
     
@@ -102,6 +112,9 @@ if flag_check_inputs
     fcn_DebugTools_checkInputsToFunctions(slip_angle, '1column_of_numbers', 2);
     fcn_DebugTools_checkInputsToFunctions(normal_force, '1column_of_numbers', 2);
     fcn_DebugTools_checkInputsToFunctions(friction_coefficient, '1column_of_numbers', 2);
+    if 5==nargin
+        fcn_DebugTools_checkInputsToFunctions(wheel_slip, '1column_of_numbers', 2);
+    end
 end
 
 %% Calculate Aligning Moment
@@ -125,19 +138,44 @@ tanAbsSlip = tan(abs(slip_angle));
 % holds the patch's full length, as its name says, so it is halved here
 % (B008, D119). The trail at zero slip is then a/3, a sixth of the patch.
 halfPatchLength = vehicle.contact_patch_length(:)/2;
-% equation 13a, 13b on pg 9
-Xi1 = (halfPatchLength.*vehicle.Ca.*tanAbsSlip)/3;
-Xi2 = ((2-vehicle.friction_ratio)*halfPatchLength.*(vehicle.Ca.^2).*(tanAbsSlip.^2))/3;
-Xi3 = ((1-2*vehicle.friction_ratio/3)*halfPatchLength.*(vehicle.Ca.^3).*(tanAbsSlip.^3))/3;
-Xi4 = ((4/27-vehicle.friction_ratio/9)*halfPatchLength.*(vehicle.Ca.^4).*(tanAbsSlip.^4))/3;
+
+% The slips' size, as the elastic force they would give with no friction
+% limit, and the lateral share of the two parts of the patch. "[2003]" is
+% Svendenius's licentiate thesis (full citation: fcn_VD_tireBrush).
+if nargin<5
+    % The slip angle alone: all of it is lateral
+    elastic_force = vehicle.Ca.*tanAbsSlip;
+    grip_share    = 1;
+    slide_share   = 1;
+else
+    denominator = wheel_slip+1;
+    denominator(0==denominator) = eps; % to avoid division by zero
+    sigma_x = wheel_slip./denominator;  % [2003] (2.6a), p. 14
+    sigma_y = tanAbsSlip./denominator;
+    elastic_force = sqrt((vehicle.Cx.*sigma_x).^2 + (vehicle.Ca.*sigma_y).^2); % 3 mu Fz psi, [2003] (3.18), p. 29
+    % Where the rubber grips, the force points along its deflection
+    grip_share  = vehicle.Ca.*sigma_y./max(elastic_force, eps);
+    % Where it slides, against the sliding velocity, sin(beta), [2003] (2.4), p. 13
+    slide_share = sigma_y./max(sqrt(sigma_x.^2 + sigma_y.^2), eps);
+end
+
+% equation 13a, 13b on pg 9, each term split into its gripping part and its
+% sliding part (the one with friction_ratio). With both shares 1 these are
+% the paper's equations; with friction_ratio 1 they are [2003] (3.39) plus
+% (3.40), p. 37, multiplied out ((3.40) with a plus sign: it is misprinted,
+% see fcn_VD_tireBrush).
+Xi1 = grip_share.*halfPatchLength.*elastic_force/3;
+Xi2 = (2*grip_share-vehicle.friction_ratio.*slide_share).*halfPatchLength.*(elastic_force.^2)/3;
+Xi3 = (grip_share-2*vehicle.friction_ratio.*slide_share/3).*halfPatchLength.*(elastic_force.^3)/3;
+Xi4 = (4*grip_share/27-vehicle.friction_ratio.*slide_share/9).*halfPatchLength.*(elastic_force.^4)/3;
 % equation 12 on pg 9
+friction_force = friction_coefficient.*normal_force;
 aligning_moment = sign(slip_angle).*(Xi1-...
-                  Xi2./(friction_coefficient.*normal_force)+...
-                  Xi3./((friction_coefficient.*normal_force).^2)-...
-                  Xi4./((friction_coefficient.*normal_force).^3));
-% check for saturation
-saturation_test = (3*friction_coefficient.*normal_force)./vehicle.Ca-abs(tan(slip_angle));
-aligning_moment(0>=saturation_test) = 0;
+                  Xi2./friction_force+...
+                  Xi3./(friction_force.^2)-...
+                  Xi4./(friction_force.^3));
+% check for saturation: the whole patch slides, psi = 1
+aligning_moment(elastic_force>=3*friction_force) = 0;
 
 %% Any debugging?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

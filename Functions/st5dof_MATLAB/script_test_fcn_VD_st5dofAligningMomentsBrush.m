@@ -33,6 +33,11 @@
 %   % * New last section: a vehicle made by fcn_VD_brushModelParameters,
 %   %   one patch length per axle (B006)
 
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofAligningMomentsBrush
+%   % * TEST case 20011: the moment with both slips against a sum over
+%   %   the bristles, and against fcn_VD_tireBrush (W141)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -181,3 +186,56 @@ for ith_axle = 1:2
 	oneMoment = fcn_VD_st5dofAligningMomentsBrush(slipHere(ith_axle)*[1; 1], loadHere(ith_axle)*[1; 1], [0.9; 0.9], oneAxle);
 	assert(abs(builtMoment(ith_axle) - oneMoment(1)) < 1E-9*max(1, abs(oneMoment(1))));
 end
+
+%% TEST case: with wheel slip too, the moment is the sum over the bristles (W141)
+figNum = 20011;
+titleString = sprintf('TEST case: both slips, against a sum over the bristles (W141)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Each bristle of the patch is followed from the front edge to the rear: it
+% grips until its force passes the static friction, then it slides. No
+% formula from the function is used.
+oneTire = ones(2,1);
+bristleVehicle = struct('Ca', 32000, 'Cx', 73000, 'contact_patch_length', 0.18);
+normalForce = 4000; friction = 0.8;
+largestGap = 0;
+for frictionRatio = [1 0.7]
+	bristleVehicle.friction_ratio = frictionRatio;
+	for slipAngle = [-0.15 -0.03 0.01 0.07 0.2]
+		for wheelSlip = [-0.99 -0.3 -0.05 -0.01 0 0.03 0.2]
+			moment = fcn_VD_st5dofAligningMomentsBrush(slipAngle*oneTire, normalForce*oneTire, friction*oneTire, bristleVehicle, wheelSlip*oneTire);
+			expected = fcn_INTERNAL_bristleMoment(slipAngle, wheelSlip, normalForce, friction, bristleVehicle);
+			largestGap = max(largestGap, max(abs(moment - expected))/(normalForce*bristleVehicle.contact_patch_length));
+			if frictionRatio==1   % the tire library's own code for the same equations
+				libraryForces = fcn_VD_tireBrush([slipAngle wheelSlip], bristleVehicle.Ca, bristleVehicle.Cx, friction, normalForce, ...
+					PatchLengths=bristleVehicle.contact_patch_length, FigNum=-1);
+				assert(abs(moment(1) - libraryForces(3)) < 1E-9*normalForce);
+			end
+		end
+	end
+end
+fprintf(1,'   largest gap to the bristle sum: %.1e of load x patch length\n', largestGap);
+assert(largestGap < 1E-5);
+
+% Zero wheel slip gives what leaving it out gives; a locked wheel slides, so no moment
+pureMoment = fcn_VD_st5dofAligningMomentsBrush(0.05*oneTire, normalForce*oneTire, friction*oneTire, bristleVehicle);
+assert(max(abs(fcn_VD_st5dofAligningMomentsBrush(0.05*oneTire, normalForce*oneTire, friction*oneTire, bristleVehicle, 0*oneTire) - pureMoment)) < 1E-9);
+assert(all(fcn_VD_st5dofAligningMomentsBrush(0.05*oneTire, normalForce*oneTire, friction*oneTire, bristleVehicle, -1*oneTire) == 0));
+assert(all(fcn_VD_st5dofAligningMomentsBrush(0*oneTire, normalForce*oneTire, friction*oneTire, bristleVehicle, 0*oneTire) == 0));
+
+%% fcn_INTERNAL_bristleMoment
+function moment = fcn_INTERNAL_bristleMoment(slipAngle, wheelSlip, normalForce, staticFriction, vehicle)
+% The aligning moment of one tire, bristle by bristle (midpoint sum)
+numberOfBristles = 20000;
+a = vehicle.contact_patch_length/2;
+x = a - (2*a/numberOfBristles)*((1:numberOfBristles)' - 0.5);   % front edge to rear edge
+sigma = [wheelSlip tan(slipAngle)]/(1 + wheelSlip);
+bristleStiffnesses = [vehicle.Cx vehicle.Ca]/(2*a^2);           % N/m^2
+pressure = 3*normalForce/(4*a)*(1 - (x/a).^2);                  % N/m
+elastic = (a - x).*(bristleStiffnesses.*sigma);                 % N/m, x and y
+isSliding = cummax(sqrt(sum(elastic.^2, 2)) > staticFriction*pressure);
+sliding = vehicle.friction_ratio*staticFriction*pressure.*(sigma/norm(sigma));
+lateralForce = elastic(:,2);
+lateralForce(isSliding) = sliding(isSliding, 2);
+moment = -sum(x.*lateralForce)*(2*a/numberOfBristles);   % ISO: the ground's lateral force is negative for a positive slip angle
+end % Ends fcn_INTERNAL_bristleMoment

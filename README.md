@@ -111,6 +111,7 @@ Search for this, and you will find!
     <li><a href="#license">License</a></li>
     <li><a href="#major-release-versions">Major release versions</a></li>
     <li><a href="#release-notes">Release notes</a></li>
+    <li><a href="#references">References</a></li>
     <li><a href="#contact">Contact</a></li>
   </ol>
 </details>
@@ -365,7 +366,7 @@ Rules:
 - The caller passes the chosen components in one structure. A chassis function has no `if` branches for "which tire model" or "which road": it calls the components it is given.
 - **Road surfaces.** Road friction affects the vehicle only through the tire forces, so every chassis model always passes a friction coefficient per wheel to its tire model, and that coefficient comes from the chosen road-surface function. The default, a uniform road, returns the same value for every wheel; a road with wet or icy patches looks the value up from each wheel's position. There are no separate "road-dependent" copies of the models, and no optional road argument inside them. Road surfaces that need an outside data source (for example a friction database reached over the network) are non-default road-surface functions; they are kept out of the standard tests, so the library always runs on its own. Each road surface can be plotted, so the user sees the conditions being simulated.
 - Each component has its own test script and is tested on its own before it is used in a chassis model (guideline 1a).
-- **Controllers plug into a model by input channel, not by type** (D082). A chassis model's RK4 function takes one option per input: `SteeringController` for the steering, `TorqueController` for the total wheel torque. Whatever fills the option (a schedule, a P controller, later a driver controller followed by a subsystem controller), the model only sees the command, as in a block diagram.
+- **Controllers plug into a model by input channel, not by type** (D082). A chassis model's RK4 function takes one option per input: `SteeringController` for the steering, `TorqueController` for the total wheel torque. Whatever fills the option (a schedule, a P controller, a driver controller followed by a subsystem controller), the model only sees the command, as in a block diagram. A subsystem between the command and the tires is its own option: `SteeringSubsystem` puts a steering actuator after the steering command (W010, D175; off by default), in `fcn_VD_st2dofClosedLoopRK4`, `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4`.
 
 **Controllers: the words and the names (D082, D083).** In this README and the design notes, controllers are named in plain words; in code, their names are built from the general to the specific, so a sorted list keeps a family together and the name tells the folder: folder `Controllers<Role>`, functions `fcn_VD_controller<Role><Topic><Variant>`.
 
@@ -376,7 +377,7 @@ Rules:
 | Path following (lateral) | | `fcn_VD_controllerDriverPath...` | built: `fcn_VD_controllerDriverPath` (the controller types, chosen by name), `...PathLookAhead`, `...PathEvaluate`, `...PathTune` (moved from `Functions/Controllers/` and renamed, 2026-12-08, W064; old names below) |
 | Subsystem controllers: vehicle parts that have their own fast dynamics | `Functions/ControllersSubsystem/` | `fcn_VD_controllerSubsystem...` | started |
 | Anti-lock brakes | | `fcn_VD_controllerSubsystemABS...` | planned |
-| Steering actuator | | `fcn_VD_controllerSubsystemSteering...` | built: `...SteeringFirstOrder` (a first-order lag with optional rate and angle limits, its own state; not yet an option of the chassis models). Planned: the fine-scale actuator loop (`...Steering`) and the other coarse approximations (`...SteeringLag`, `...SteeringSecondOrder`) |
+| Steering actuator | | `fcn_VD_controllerSubsystemSteering...` | built: `...SteeringFirstOrder` (a first-order lag) and `...SteeringSecondOrder` (natural frequency, damping ratio and slew rate set by the user; 3.5 Hz, critically damped by default), both with optional rate and angle limits, used through the chassis models' option `SteeringSubsystem` (W010; demo `script_demo_VD_steeringLag`). Planned: the fine-scale actuator loop (`...Steering`) and the other coarse approximation (`...SteeringLag`) |
 
 A subsystem's fine-scale simulation (a very small time step, without the chassis) is the reference its coarse approximations are fitted to and tested against; the approximations are what a chassis model uses at its normal time step. Every name, test scripts included, stays within MATLAB's 63 characters.
 
@@ -399,7 +400,7 @@ A subsystem's fine-scale simulation (a very small time step, without the chassis
 - MATLAB-versus-Simulink checks are `Functions/ComparisonScripts/script_compare_<what>_MATvsSIM.m`.
 
 **Data, pictures, documents.**
-- `Data/`: data the functions and demos use; a demo's stored runs are `Data/demoData_<topic>.mat` (MF16, MF27). Files over 20 MB go to `LargeData/`, which is never committed.
+- `Data/`: data the functions and demos use; a demo's stored runs are `Data/demoData_<topic>.mat` (MF16, MF27). Files over 20 MB go to `LargeData/`, which is never committed (where to get it: [Directories](#directories)).
 - `Images/`: only pictures a README or document uses, each named after that use (L024).
 - `Documents/`: `Documentation_VDClass_<topic>.md`.
 
@@ -452,6 +453,7 @@ The following are the top level directories within the repository:
  <li>/Images folder: pictures used in this README.</li>
  <li>/Installer folder: the installer function the demo uses to download the libraries.</li>
  <li>/Utilities folder: the libraries this code depends on, downloaded by the demo. Not part of the repo (each computer makes its own).</li>
+ <li>/LargeData folder: large files, and reference documents that may not be redistributed (see <a href="#references">References</a>). Not on GitHub. The IVSG engineering team can copy it from the group's OneDrive account, at <code>\\IVSG\GitHubMirror\VehicleSimulations\ChassisModels\VDClass</code>.</li>
  <li>/Submissions and /StudentWork folders: for class use; made by the demo.</li>
  <li>/ToAddFromOld folder: older code still to be brought in, kept for reference (see OLD and DEPRECATED Code).</li>
 </ul>
@@ -600,7 +602,7 @@ Map data © OpenStreetMap contributors, under the Open Database License (`Data/O
 Two functions in `Functions/ControllersDriver/` put these to work on a steering controller (st2dof model for now):
 
 * `fcn_VD_controllerDriverPathEvaluate` - drives one controller setting through a list of scenarios (a standard path at a constant speed) and grades each run. By default, a run passes if it stays within 1 m of the path and has settled to within 1 cm in its last second; each path gets 5 s of straight road after it, so a setting that keeps oscillating fails. Its score is the worst-case lateral error over all the scenarios. The look-ahead may be given as a distance or as a time (distance = speed x time). It warns when a scenario would need more than 0.7 g of lateral acceleration, which real tires could not give (the linear tire model would not complain): on the standard paths, the lane change allows up to about 32.8 m/s and the intersection corner (7 m radius) about 6.9 m/s.
-* `fcn_VD_controllerDriverPathTune` - tries every combination of the given gain values (a grid search) with `fcn_VD_controllerDriverPathEvaluate`, and returns the passing setting with the smallest worst-case error. Any controller parameter can be searched, the look-ahead included. Because the st2dof model has no steering lag or rate limit, the "best" gain is often simply the largest one tried; add steering tests (above) to keep the answer realistic.
+* `fcn_VD_controllerDriverPathTune` - tries every combination of the given gain values (a grid search) with `fcn_VD_controllerDriverPathEvaluate`, and returns the passing setting with the smallest worst-case error. Any controller parameter can be searched, the look-ahead included. Because its st2dof runs have no steering lag or rate limit (the solver it uses, `fcn_VD_st2dofClosedLoopControllerRK4`, does not take the `SteeringSubsystem` option yet), the "best" gain is often simply the largest one tried; add steering tests (above) to keep the answer realistic.
 
 **Path reference (the default): position error.** When the reference is a path, the tests check where the vehicle was: its lateral offset from the reference path.
 
@@ -799,6 +801,16 @@ This code is still in development (alpha testing)
 What changed in each release, newest first: [Documents/Documentation_VDClass_ReleaseNotes.md](Documents/Documentation_VDClass_ReleaseNotes.md).
 
 The rule for the revision history in script_demo_VD.m: full notes until the release, one line after it. At release time, its entry is cut from the script and pasted into the release notes.
+
+<a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
+
+***
+
+<!-- REFERENCES -->
+## References
+
+* J. Svendenius, *Tire Models for Use in Braking Applications*, licentiate thesis ISRN LUTFD2/TFRT--3232--SE, Lund Institute of Technology, November 2003. The brush tire model; `fcn_VD_tireBrush` names the equation and page of each step. The IVSG team's copy: `LargeData/References/Svendenius_2003_TireModelsForUseInBrakingApplications_LicentiateThesis.pdf` (where to get `LargeData`: [Directories](#directories)). Lund University lets anyone [read it online](https://lup.lub.lu.se/search/files/4386030/8840416.pdf) but not redistribute it, so it is not in this repo.
+  * **Misprint in this thesis:** eq. (3.40), p. 37, the sliding part of the aligning moment, is printed with a minus sign. It should be a plus: the integral on the line just above it gives a plus, and so does a direct sum over the bristles. The code here uses the plus.
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 

@@ -6,6 +6,8 @@
 - **(Claude to user, 2026-12-21)** Three tires changed, and sections 2, 3, 4 and 6 are rerun or rewritten for them: Dugoff takes the sliding friction alone (D245, 6.8); the brush tire has a static friction, so it now meets the peak force (D247, 6.9); the Magic Formula falls toward sliding when braking and turning combine (D248, 6.10). The other models' rows are unchanged.
 - **(Claude to Sean, 2026-12-19, written unattended, D217)** Everything here is rerun with the anchors of D209 (cornering coefficients 8 front and 11 rear per rad, peak at 0.16 rad, rated load 5690 N) and the four choices Sean left to Claude (Q262 B): the longitudinal stiffness follows the vehicle's own patch rule per axle (6.2, 6.7), the load rule's corner is rounded (6.4), and the aligning moment's peak is a new anchor 12 (6.5). Every open question of section 6 is now settled; T008 (below) is the look Sean asked for.
 
+- **(Claude to user, 2026-12-22)** The brush tire's friction now falls with sliding speed (6.9), and the Magic Formula with both slips follows a published method (6.10). The brush rows, the three plots of section 4, and 6.9 and 6.10 are redone. The brush now meets the peak in braking only.
+
 ## 1. The anchors (D198, numbered as in D201, changed by D209 and D217)
 
 `Functions/TireModels/fcn_VD_tireAnchors.m` returns, per tire (one normal force Fz and its axle):
@@ -21,9 +23,9 @@
 | 7 | Slip angle at the lateral peak | 0.16 rad | D209 |
 | 8 | Slip ratio at the longitudinal peak | 0.12 | D198 |
 | 9 | Near zero slip, Mz = -Fy &times; pneumatic trail | 0.030 m (`TireFrontPneumaticTrail`, `TireRearPneumaticTrail`) | D196 (Sean) |
-| 10 | Aligning-moment zero crossing | 0.16 rad | D209 (moved with the peak; Claude's assumption) |
+| 10 | Aligning-moment zero crossing | **0.298 rad** | D255 (Sean, Q326): where the brush tire, front, static load, slid over its whole patch (0.304 since D256); not from tire data. Was 0.16 (D209) |
 | 11 | Steering moment about the kingpin axis = -Fy &times; (pneumatic + mechanical trail) near zero | 0.030 + 0.0165 m (`SteeringMechanicalTrail`) | D198, D201 |
-| **12** | **Slip angle at the aligning-moment peak** | **0.25 &times; anchor 10 = 0.04 rad** | **D217: brush theory (6.5)** |
+| **12** | **Slip angle at the aligning-moment peak** | **0.25 &times; anchor 10 = 0.0745 rad** | **D217: brush theory (6.5)** |
 | - | Rated load | 5690 N (load index 89, from the sidewall "P195/65R15 89S") | D209 |
 
 **How the load sensitivity is read (anchor 3).** Sean's words (D197): "roughly ratiometric 1:1 for low loads and drops, mostly linearly, to 1:0.8 near tire's rated peak load". Coded in `fcn_VD_tireLoadSensitivity` as: the coefficient is the file's value up to the axle's **static load per tire**, then a straight line down to 0.8 of it at the rated load (extended beyond). Since D217 the corner at the static load is **rounded** (a "softplus" 5% of the drop's span wide): the curve is smooth, lies at most 0.69% below the straight-line rule (at the corner itself), and is on it at zero load and at the rated load. `Form="piecewise"` gives the old sharp corner. The start of the drop is an option (`LoadSensitivityStart`).
@@ -40,13 +42,13 @@
 | Saturated linear | `fcn_VD_tireSaturatedLinear` (unchanged) | c f f f na f f f f **na** c na | slope, clipped at the **peak** force; where it clips follows (1.15 &mu;/(C&alpha;/Fz) &asymp; 0.109 rad front, D201 (a)), so 7 and 8 are reported, not forced; Mz = trail &times; force, no zero crossing (D203) |
 | Dugoff | `fcn_VD_tireDugoff` | c c f f f **c** c c f **c** c c | the textbook form (D245): one friction, the sliding one, so the force rises toward &mu; Fz and never passes it; anchors 6, 7 and 8 are checks it misses. Mz = trail &times; force (option `PneumaticTrail`), so anchors 10 and 12 are checks it misses too (D203). The function can still let friction fall with slip (option `FrictionSliding`), which D201 (c) used before |
 | Magic Formula simple (`mfSimple`) | `fcn_VD_tireMagicFormula`, stage 2 | c f f f f f f f f f c f | D = peak; sin(C&pi;/2) = sliding/peak; BCD = stiffness; E puts the peak at the anchor slip. Moment (D217): B and C put the moment's peak at anchor 12 and its zero crossing at anchor 10 (C = 2.55, close to the typical 2.4 of Lesson 26), BCD = t C&alpha;, E = 0 |
-| Brush (LuGre stand-in) | `fcn_VD_st5dofTireForcesBrush`, `fcn_VD_dt7dofAligningMomentsBrush` (the vehicle models' code), through `fcn_VD_tireBrush` | c c c c f **f** c c c c c c | &mu; = sliding in the sliding part of the patch; a higher static friction in the gripping part, solved so the curve peaks at anchor 6 (Svendenius 2007, eq. 4.11; D247, 6.9); C&alpha;, Cx as the anchors give them; patch length 6t so its trail a/3 = t |
+| Brush (LuGre stand-in) | `fcn_VD_st5dofTireForcesBrush`, `fcn_VD_dt7dofAligningMomentsBrush` (the vehicle models' code), through `fcn_VD_tireBrush` | c c c c f **f** c c c c c c | &mu; falls from a static value to the sliding one as the tire slides faster, set so the **braking** curve peaks at anchor 6 (Svendenius 2003, eq. 4.14; 6.9); C&alpha;, Cx as the anchors give them; patch length 6t so its trail a/3 = t |
 
 Not here (D203): Magic Formula "hard" (the published load-dependent sets) and LuGre, both Someday; the relaxation length, which moves to the subsystems work.
 
 ## 3. The results
 
-Measured by `Functions/TireModels/fcn_VD_tireMeasureAnchors.m` on each model's curves (slip angles to 1.2 rad, braking slip ratios to -0.99; "meets" = within 5 percent). The pattern at the front tire's static load is a kept test (TEST case 20002 of `script_test_fcn_VD_tireMeasureAnchors.m`), so a change to any model shows there. `Functions/TireModels/script_compare_tireModelsToAnchors.m` prints these tables (run hidden 2026-12-21, 8:13 PM).
+Measured by `Functions/TireModels/fcn_VD_tireMeasureAnchors.m` on each model's curves (slip angles to 1.2 rad, braking slip ratios to -0.99; "meets" = within 5 percent). The pattern at the front tire's static load is a kept test (TEST case 20002 of `script_test_fcn_VD_tireMeasureAnchors.m`), so a change to any model shows there. `Functions/TireModels/script_compare_tireModelsToAnchors.m` prints these tables (run hidden 2026-12-22, 8:01 AM).
 
 ### 3.1 Sean's grid with each cell's result (front tire, 4086 N; anchor 3 at the rated load, 5690 N)
 
@@ -56,12 +58,12 @@ Measured by `Functions/TireModels/fcn_VD_tireMeasureAnchors.m` on each model's c
 | saturatedLinear | c ok | f ok | f ok | f ok | na | f ok | f **misses** | f **misses** | f ok | na | c ok | na |
 | dugoff | c ok | c ok | f ok | f ok | f ok | c **no peak** | c **no peak** | c **no peak** | f ok | c **no zero crossing** | c ok | c **no peak** |
 | mfSimple | c ok | f ok | f ok | f ok | f ok | f ok | f ok | f ok | f ok | f ok | c ok | f ok |
-| brush | c ok | c ok | c ok | c ok | f ok | f ok | c **misses** | c **misses** | c ok | c **misses** | c ok | c **misses** |
+| brush | c ok | c ok | c ok | c ok | f ok | f ok | c **misses** | c ok | c ok | c ok | c ok | c **misses** |
 
 Reading it:
 - **Fit cells that miss** (the model's form cannot be forced there): saturated linear 7 and 8 (it clips at 0.109 rad and slip 0.049, D201 (a)).
 - **Magic Formula simple meets all twelve**, at every load and both axles (TEST case 20001).
-- **Brush**: meets its slopes, the sliding and peak forces, and the trails; misses where the peak is (0.26 rad, +62%; slip ratio 0.105, -12%), the moment's zero crossing (0.213 rad, +33%) and the moment's peak (0.081 rad, +102%). The peak's place is not free: it follows from the slope and the static friction (6.9).
+- **Brush**: meets its slopes, the sliding force, the braking peak (its size, and at the front its slip) and the trails. Its cornering peak is 3% low at static load (0.836 against 0.8625) and 4% low at the rated load. It misses where the cornering peak is (0.263 rad, +64%), the rear's braking slip at its peak (0.066 against 0.12) and, by a little, the moment's peak (0.081 rad, +9%). Its moment's zero crossing (0.304 rad at the front tire's static load) is within 2% of anchor 10, which was taken from it; at other loads and at the rear its full slide comes elsewhere (0.365 rad at the front's rated load, 0.228 at the rear). See 6.9.
 - **Dugoff**: no peak at all, in force or in moment, since it only rises toward sliding (6.8); a fixed trail never brings its moment back to zero (D203: reported as misses).
 
 ### 3.2 Measured values
@@ -72,51 +74,51 @@ Marks: **ok** meets; **miss** misses (measured value, error); **no peak**: still
 
 | Model | Zero slip | Ca/Fz [1/rad] | Cx/Fz | Fy peak/Fz | alpha at Fy peak [rad] | Fy sliding/Fz | Fx peak/Fz | kappa at Fx peak | Fx sliding/Fz | Trail [m] | Mz zero [rad] | Steering trail [m] | alpha at Mz peak [rad] |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **Anchor** | 0 | 8 | 17.96 | 0.8625 | 0.16 | 0.75 | 0.8625 | 0.12 | 0.75 | 0.03 | 0.16 | 0.04646 | 0.04 |
+| **Anchor** | 0 | 8 | 17.96 | 0.8625 | 0.16 | 0.75 | 0.8625 | 0.12 | 0.75 | 0.03 | 0.298 | 0.04646 | 0.0745 |
 | linear | ok | ok 8 (+0%) | ok 18 (+0%) | **no peak** | **no peak** | **miss** 9.6 (+1180%) | **no peak** | **no peak** | **miss** 17.8 (+2271%) | ok 0.03 (+0%) | **none** | ok 0.0465 (+0%) | **no peak** |
-| saturatedLinear | ok | ok 8 (+0%) | ok 18 (+0%) | ok 0.862 (+0%) | **miss** 0.108 (-32%) | **miss** 0.862 (+15%) | ok 0.862 (+0%) | **miss** 0.0485 (-60%) | **miss** 0.862 (+15%) | ok 0.03 (+0%) | **none** | ok 0.0465 (+0%) | **miss** 0.108 (+170%) |
+| saturatedLinear | ok | ok 8 (+0%) | ok 18 (+0%) | ok 0.862 (+0%) | **miss** 0.108 (-32%) | **miss** 0.862 (+15%) | ok 0.862 (+0%) | **miss** 0.0485 (-60%) | **miss** 0.862 (+15%) | ok 0.03 (+0%) | **none** | ok 0.0465 (+0%) | **miss** 0.108 (+45%) |
 | dugoff | ok | ok 8 (+0%) | ok 18 (-0%) | **no peak** | **no peak** | ok 0.743 (-1%) | **no peak** | **no peak** | ok 0.734 (-2%) | ok 0.03 (+0%) | **none** | ok 0.0465 (+0%) | **no peak** |
-| mfSimple | ok | ok 8 (+0%) | ok 18 (-0%) | ok 0.862 (+0%) | ok 0.16 (+0%) | ok 0.763 (+2%) | ok 0.862 (+0%) | ok 0.12 (+0%) | ok 0.771 (+3%) | ok 0.03 (-0%) | ok 0.16 (+0%) | ok 0.0465 (-0%) | ok 0.04 (+0%) |
-| brush | ok | ok 8 (-0%) | ok 18 (-0%) | ok 0.862 (-0%) | **miss** 0.258 (+61%) | ok 0.75 (+0%) | ok 0.862 (-0%) | **miss** 0.105 (-12%) | ok 0.75 (+0%) | ok 0.03 (-0%) | **miss** 0.211 (+32%) | ok 0.0465 (-0%) | **miss** 0.0805 (+101%) |
+| mfSimple | ok | ok 8 (+0%) | ok 18 (-0%) | ok 0.862 (+0%) | ok 0.16 (+0%) | ok 0.763 (+2%) | ok 0.862 (+0%) | ok 0.12 (+0%) | ok 0.771 (+3%) | ok 0.03 (-0%) | ok 0.298 (+0%) | ok 0.0465 (-0%) | ok 0.0745 (+0%) |
+| brush | ok | ok 8 (-0%) | ok 18 (-0%) | ok 0.837 (-3%) | **miss** 0.262 (+63%) | ok 0.75 (+0%) | ok 0.862 (-0%) | ok 0.119 (-1%) | ok 0.752 (+0%) | ok 0.03 (-0%) | ok 0.302 (+2%) | ok 0.0465 (-0%) | **miss** 0.0805 (+8%) |
 
 #### Front, static load (Fz = 4086 N)
 
 | Model | Zero slip | Ca/Fz [1/rad] | Cx/Fz | Fy peak/Fz | alpha at Fy peak [rad] | Fy sliding/Fz | Fx peak/Fz | kappa at Fx peak | Fx sliding/Fz | Trail [m] | Mz zero [rad] | Steering trail [m] | alpha at Mz peak [rad] |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **Anchor** | 0 | 7.945 | 17.96 | 0.8625 | 0.16 | 0.75 | 0.8625 | 0.12 | 0.75 | 0.03 | 0.16 | 0.04646 | 0.04 |
+| **Anchor** | 0 | 7.945 | 17.96 | 0.8625 | 0.16 | 0.75 | 0.8625 | 0.12 | 0.75 | 0.03 | 0.298 | 0.04646 | 0.0745 |
 | linear | ok | ok 7.94 (+0%) | ok 18 (+0%) | **no peak** | **no peak** | **miss** 9.53 (+1171%) | **no peak** | **no peak** | **miss** 17.8 (+2271%) | ok 0.03 (+0%) | **none** | ok 0.0465 (+0%) | **no peak** |
-| saturatedLinear | ok | ok 7.94 (+0%) | ok 18 (+0%) | ok 0.862 (+0%) | **miss** 0.109 (-32%) | **miss** 0.862 (+15%) | ok 0.862 (+0%) | **miss** 0.0485 (-60%) | **miss** 0.862 (+15%) | ok 0.03 (-0%) | **none** | ok 0.0465 (+0%) | **miss** 0.109 (+172%) |
+| saturatedLinear | ok | ok 7.94 (+0%) | ok 18 (+0%) | ok 0.862 (+0%) | **miss** 0.109 (-32%) | **miss** 0.862 (+15%) | ok 0.862 (+0%) | **miss** 0.0485 (-60%) | **miss** 0.862 (+15%) | ok 0.03 (-0%) | **none** | ok 0.0465 (+0%) | **miss** 0.109 (+46%) |
 | dugoff | ok | ok 7.94 (+0%) | ok 18 (-0%) | **no peak** | **no peak** | ok 0.743 (-1%) | **no peak** | **no peak** | ok 0.734 (-2%) | ok 0.03 (+0%) | **none** | ok 0.0465 (+0%) | **no peak** |
-| mfSimple | ok | ok 7.94 (+0%) | ok 18 (-0%) | ok 0.862 (+0%) | ok 0.16 (+0%) | ok 0.763 (+2%) | ok 0.862 (+0%) | ok 0.12 (+0%) | ok 0.771 (+3%) | ok 0.03 (-0%) | ok 0.16 (+0%) | ok 0.0465 (-0%) | ok 0.04 (+0%) |
-| brush | ok | ok 7.94 (-0%) | ok 18 (-0%) | ok 0.862 (-0%) | **miss** 0.26 (+62%) | ok 0.75 (+0%) | ok 0.862 (-0%) | **miss** 0.105 (-12%) | ok 0.75 (+0%) | ok 0.03 (-0%) | **miss** 0.213 (+33%) | ok 0.0465 (-0%) | **miss** 0.081 (+102%) |
+| mfSimple | ok | ok 7.94 (+0%) | ok 18 (-0%) | ok 0.862 (+0%) | ok 0.16 (+0%) | ok 0.763 (+2%) | ok 0.862 (+0%) | ok 0.12 (+0%) | ok 0.771 (+3%) | ok 0.03 (-0%) | ok 0.298 (+0%) | ok 0.0465 (-0%) | ok 0.0745 (+0%) |
+| brush | ok | ok 7.94 (-0%) | ok 18 (-0%) | ok 0.836 (-3%) | **miss** 0.263 (+64%) | ok 0.75 (+0%) | ok 0.862 (-0%) | ok 0.119 (-1%) | ok 0.752 (+0%) | ok 0.03 (-0%) | ok 0.304 (+2%) | ok 0.0465 (-0%) | **miss** 0.081 (+9%) |
 
 #### Front, rated load (Fz = 5690 N)
 
 | Model | Zero slip | Ca/Fz [1/rad] | Cx/Fz | Fy peak/Fz | alpha at Fy peak [rad] | Fy sliding/Fz | Fx peak/Fz | kappa at Fx peak | Fx sliding/Fz | Trail [m] | Mz zero [rad] | Steering trail [m] | alpha at Mz peak [rad] |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **Anchor** | 0 | 6.4 | 17.96 | 0.8625 | 0.16 | 0.75 | 0.8625 | 0.12 | 0.75 | 0.03 | 0.16 | 0.04646 | 0.04 |
+| **Anchor** | 0 | 6.4 | 17.96 | 0.8625 | 0.16 | 0.75 | 0.8625 | 0.12 | 0.75 | 0.03 | 0.298 | 0.04646 | 0.0745 |
 | linear | ok | ok 6.4 (+0%) | ok 18 (+0%) | **no peak** | **no peak** | **miss** 7.68 (+924%) | **no peak** | **no peak** | **miss** 17.8 (+2271%) | ok 0.03 (+0%) | **none** | ok 0.0465 (+0%) | **no peak** |
-| saturatedLinear | ok | ok 6.4 (+0%) | ok 18 (+0%) | ok 0.863 (+0%) | **miss** 0.135 (-16%) | **miss** 0.863 (+15%) | ok 0.863 (+0%) | **miss** 0.0485 (-60%) | **miss** 0.863 (+15%) | ok 0.03 (+0%) | **none** | ok 0.0465 (+0%) | **miss** 0.135 (+238%) |
+| saturatedLinear | ok | ok 6.4 (+0%) | ok 18 (+0%) | ok 0.863 (+0%) | **miss** 0.135 (-16%) | **miss** 0.863 (+15%) | ok 0.863 (+0%) | **miss** 0.0485 (-60%) | **miss** 0.863 (+15%) | ok 0.03 (+0%) | **none** | ok 0.0465 (+0%) | **miss** 0.135 (+81%) |
 | dugoff | ok | ok 6.4 (+0%) | ok 18 (-0%) | **no peak** | **no peak** | ok 0.741 (-1%) | **no peak** | **no peak** | ok 0.734 (-2%) | ok 0.03 (+0%) | **none** | ok 0.0465 (+0%) | **no peak** |
-| mfSimple | ok | ok 6.4 (+0%) | ok 18 (-0%) | ok 0.863 (+0%) | ok 0.16 (+0%) | ok 0.76 (+1%) | ok 0.863 (+0%) | ok 0.12 (+0%) | ok 0.771 (+3%) | ok 0.03 (-0%) | ok 0.16 (+0%) | ok 0.0465 (-0%) | ok 0.04 (+0%) |
-| brush | ok | ok 6.4 (-0%) | ok 18 (-0%) | ok 0.862 (-0%) | **miss** 0.318 (+99%) | ok 0.75 (+0%) | ok 0.862 (-0%) | **miss** 0.105 (-12%) | ok 0.75 (+0%) | ok 0.03 (-0%) | **miss** 0.262 (+64%) | ok 0.0465 (-0%) | **miss** 0.101 (+151%) |
+| mfSimple | ok | ok 6.4 (+0%) | ok 18 (-0%) | ok 0.863 (+0%) | ok 0.16 (+0%) | ok 0.76 (+1%) | ok 0.863 (+0%) | ok 0.12 (+0%) | ok 0.771 (+3%) | ok 0.03 (-0%) | ok 0.298 (+0%) | ok 0.0465 (-0%) | ok 0.0745 (+0%) |
+| brush | ok | ok 6.4 (-0%) | ok 18 (-0%) | ok 0.825 (-4%) | **miss** 0.311 (+95%) | ok 0.75 (+0%) | ok 0.862 (-0%) | ok 0.119 (-1%) | ok 0.752 (+0%) | ok 0.03 (-0%) | **miss** 0.365 (+23%) | ok 0.0465 (-0%) | **miss** 0.1 (+34%) |
 
 #### Rear, static load (Fz = 2682 N)
 
 | Model | Zero slip | Ca/Fz [1/rad] | Cx/Fz | Fy peak/Fz | alpha at Fy peak [rad] | Fy sliding/Fz | Fx peak/Fz | kappa at Fx peak | Fx sliding/Fz | Trail [m] | Mz zero [rad] | Steering trail [m] | alpha at Mz peak [rad] |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **Anchor** | 0 | 10.92 | 35.48 | 0.8625 | 0.16 | 0.75 | 0.8625 | 0.12 | 0.75 | 0.03 | 0.16 | 0.04646 | 0.04 |
+| **Anchor** | 0 | 10.92 | 35.48 | 0.8625 | 0.16 | 0.75 | 0.8625 | 0.12 | 0.75 | 0.03 | 0.298 | 0.04646 | 0.0745 |
 | linear | ok | ok 10.9 (+0%) | ok 35.5 (+0%) | **no peak** | **no peak** | **miss** 13.1 (+1648%) | **no peak** | **no peak** | **miss** 35.1 (+4583%) | ok 0.03 (-0%) | **none** | ok 0.0465 (-0%) | **no peak** |
-| saturatedLinear | ok | ok 10.9 (+0%) | ok 35.5 (+0%) | ok 0.862 (+0%) | **miss** 0.079 (-51%) | **miss** 0.862 (+15%) | ok 0.862 (+0%) | **miss** 0.0245 (-80%) | **miss** 0.862 (+15%) | ok 0.03 (-0%) | **none** | ok 0.0465 (-0%) | **miss** 0.079 (+98%) |
+| saturatedLinear | ok | ok 10.9 (+0%) | ok 35.5 (+0%) | ok 0.862 (+0%) | **miss** 0.079 (-51%) | **miss** 0.862 (+15%) | ok 0.862 (+0%) | **miss** 0.0245 (-80%) | **miss** 0.862 (+15%) | ok 0.03 (-0%) | **none** | ok 0.0465 (-0%) | **miss** 0.079 (+6%) |
 | dugoff | ok | ok 10.9 (+0%) | ok 35.5 (-0%) | **no peak** | **no peak** | ok 0.745 (-1%) | **no peak** | **no peak** | ok 0.742 (-1%) | ok 0.03 (+0%) | **none** | ok 0.0465 (+0%) | **no peak** |
-| mfSimple | ok | ok 10.9 (-0%) | ok 35.5 (-0%) | ok 0.862 (+0%) | ok 0.16 (+0%) | ok 0.769 (+3%) | ok 0.862 (+0%) | ok 0.12 (+0%) | ok 0.784 (+5%) | ok 0.03 (-0%) | ok 0.16 (+0%) | ok 0.0465 (-0%) | ok 0.04 (+0%) |
-| brush | ok | ok 10.9 (-0%) | ok 35.5 (-0%) | ok 0.862 (-0%) | **miss** 0.191 (+19%) | ok 0.75 (+0%) | ok 0.862 (-0%) | **miss** 0.056 (-53%) | ok 0.75 (+0%) | ok 0.03 (-0%) | ok 0.156 (-3%) | ok 0.0465 (-0%) | **miss** 0.059 (+48%) |
+| mfSimple | ok | ok 10.9 (-0%) | ok 35.5 (-0%) | ok 0.862 (+0%) | ok 0.16 (+0%) | ok 0.769 (+3%) | ok 0.862 (+0%) | ok 0.12 (+0%) | ok 0.784 (+5%) | ok 0.03 (-0%) | ok 0.298 (+0%) | ok 0.0465 (-0%) | ok 0.0745 (+0%) |
+| brush | ok | ok 10.9 (-0%) | ok 35.5 (-0%) | ok 0.845 (-2%) | **miss** 0.203 (+27%) | ok 0.75 (+0%) | ok 0.862 (-0%) | **miss** 0.0655 (-45%) | ok 0.752 (+0%) | ok 0.03 (-0%) | **miss** 0.228 (-24%) | ok 0.0465 (-0%) | **miss** 0.059 (-21%) |
 
 ## 4. The five models on the template plot, with the anchors as targets
 
-Black **x**: the peaks (lateral at &plusmn;0.16 rad; longitudinal at slip ratio -0.12 braking and +0.12 traction, drawn at -12% and +10.7% on the template's slip axis) and the moment's zero crossings (&plusmn;0.16 rad). Thin black dotted vertical lines on the moment panel: where the moment should peak (&plusmn;0.04 rad, anchor 12). Thick black dotted lines through zero: the anchor slopes (C&alpha;/Fz, Cx/Fz, and t C&alpha;/(Fz Lp) on the moment panel, Lp = 6t = 0.18 m). Gray: peak (solid) and sliding (dashed) friction. The linear tire's straight lines leave the view.
+Black **x**: the peaks (lateral at &plusmn;0.16 rad; longitudinal at slip ratio -0.12 braking and +0.12 traction, drawn at -12% and +10.7% on the template's slip axis) and the moment's zero crossings (&plusmn;0.298 rad). Thin black dotted vertical lines on the moment panel: where the moment should peak (&plusmn;0.0745 rad, anchor 12). Thick black dotted lines through zero: the anchor slopes (C&alpha;/Fz, Cx/Fz, and t C&alpha;/(Fz Lp) on the moment panel, Lp = 6t = 0.18 m). Gray: peak (solid) and sliding (dashed) friction. The linear tire's straight lines leave the view.
 
-What to notice: all five start on the same slope, yet bend over in very different places, and only the simple Magic Formula passes through every target. Saturated linear jumps to the peak and stays there; Dugoff rises toward the sliding line from below and has no peak; the brush tire reaches the peak force, but later than the target. On the moment panel the fixed-trail moments (saturated linear, Dugoff) level off with the force and never come back, while the brush and Magic Formula moments rise, fall and cross zero: the Magic Formula's at the targets, peaking on the dotted lines; the brush tire's late (peak 0.08 rad, zero 0.21 rad), and then clearly negative until the whole patch slides.
+What to notice: all five start on the same slope, yet bend over in very different places, and only the simple Magic Formula passes through every target. Saturated linear jumps to the peak and stays there; Dugoff rises toward the sliding line from below and has no peak; the brush tire reaches the peak force, but later than the target. On the moment panel the fixed-trail moments (saturated linear, Dugoff) level off with the force and never come back, while the brush and Magic Formula moments rise, fall and cross zero: the Magic Formula's at the targets, peaking on the dotted lines; the brush tire's close to them (peak 0.08 rad), and then exactly zero, since the whole patch slides.
 
 ![The five tire models fitted to the anchors, front tire at half its static load, 2043 N](../Images/TireAnchors_frontHalfLoad.png)
 
@@ -130,9 +132,9 @@ What to notice: all five start on the same slope, yet bend over in very differen
 
 | | Brush tire in the repo (Svendenius form) | Distributed LuGre, steady state |
 |---|---|---|
-| Source | Svendenius, *Tire Modeling and Friction Estimation*, PhD thesis, Lund 2007 (eq. 4.10-4.18, as cited in `fcn_VD_st5dofTireForcesBrush`); Svendenius and Wittenmark, ECC 2003 | Canudas de Wit, Tsiotras, Velenis, Basset and Gissinger, "Dynamic friction models for road/tire longitudinal interaction", *Vehicle System Dynamics* 39(3), 2003; Deur, Asgari and Hrovat, *VSD* 42, 2004 (closed-form steady state) |
+| Source | J. Svendenius, *Tire Models for Use in Braking Applications*, licentiate thesis ISRN LUTFD2/TFRT--3232--SE, Lund Institute of Technology, November 2003 (its equations and pages are named in `fcn_VD_tireBrush`); Svendenius and Wittenmark, ECC 2003 | Canudas de Wit, Tsiotras, Velenis, Basset and Gissinger, "Dynamic friction models for road/tire longitudinal interaction", *Vehicle System Dynamics* 39(3), 2003; Deur, Asgari and Hrovat, *VSD* 42, 2004 (closed-form steady state) |
 | Pressure in the patch | parabolic | uniform in the basic form (others possible) |
-| Friction law | Coulomb: a static value where the patch grips and a sliding value where it slides (since D247 in the tire library; the vehicle files still give both the same value) | Stribeck: g(v) = &mu;<sub>c</sub> + (&mu;<sub>s</sub> - &mu;<sub>c</sub>) e<sup>-(v/v<sub>s</sub>)<sup>a</sup></sup>, a function of the **sliding speed**, plus a viscous term |
+| Friction law | falls exponentially with the sliding speed over the forward speed, the same for gripping and sliding bristles (the tire library, since 2026-12-22); one constant value in the vehicle models | Stribeck: g(v) = &mu;<sub>c</sub> + (&mu;<sub>s</sub> - &mu;<sub>c</sub>) e<sup>-(v/v<sub>s</sub>)<sup>a</sup></sup>, a function of the **sliding speed**, plus a viscous term |
 | Patch split | a sticking zone and a sliding zone with a sharp boundary | no sharp boundary: every bristle slips a little |
 | Force, pure slip (one friction) | F/(&mu;Fz) = 1 - (1 - &Psi;)&sup3;, &Psi; = C&alpha; tan&alpha;/(3&mu;Fz), and = 1 once &Psi; &ge; 1 (full slide at tan&alpha; = 3&mu;Fz/C&alpha;) | F/Fz = g (1 - (1 - e<sup>-x</sup>)/x), x = &theta;\|s\|/g, &theta; = 2 C/Fz: approaches g only as the slip grows without end |
 | Depends on speed? | no | yes, through g(V s) |
@@ -156,7 +158,9 @@ With the same slope and the same friction, and the brush tire's one friction of 
 
 **6.4 The kink in the load-sensitivity curve: settled by D217, a rounded corner.** Sean's words (D197) ask for "mostly linearly"; a real tire's curve has no corner. `fcn_VD_tireLoadSensitivity` now replaces max(Fz - F<sub>start</sub>, 0) with a softplus of width w = 5% of (F<sub>rated</sub> - F<sub>start</sub>): the same straight line away from the corner, at most 0.69% (0.2 &times; 0.05 &times; ln 2) below it at the corner. The 1989-form fit tried before (commit `be0815c`) missed the static-load value by 7%; this misses it by 0.69%. Its test (TEST case 20004) checks the smoothness, the gap and the end points.
 
-**6.5 The aligning moment's peak: settled by D217, a new anchor 12.** The repo's brush moment (`fcn_VD_dt7dofAligningMomentsBrush`, Hsu and Gerdes' form) is Mz = &mu; Fz a z(1 - z)&sup3; in the sliding fraction z, which goes from 0 at zero slip to 1 at full slide, where the moment reaches zero. Its derivative (1 - z)&sup2;(1 - 4z) is zero at **z = 1/4**: the moment peaks at a quarter of its zero crossing (in tan &alpha;, close to the angle here). Anchor 12 = 0.25 &times; anchor 10 = 0.04 rad. The simple Magic Formula then gets its moment's C from the two points (C = 2.55 instead of a fixed 2.4). The derivation is for one friction. The library's brush tire now has a static friction above the sliding one (6.9), and its moment peaks at 0.081/0.213 = 0.38 of its zero crossing, so the quarter rule no longer holds inside it; anchor 12 is kept as it was set.
+**6.5 The aligning moment's peak: settled by D217, a new anchor 12.** The repo's brush moment (`fcn_VD_dt7dofAligningMomentsBrush`, Hsu and Gerdes' form) is Mz = &mu; Fz a z(1 - z)&sup3; in the sliding fraction z, which goes from 0 at zero slip to 1 at full slide, where the moment reaches zero. Its derivative (1 - z)&sup2;(1 - 4z) is zero at **z = 1/4**: the moment peaks at a quarter of its zero crossing (in tan &alpha;, close to the angle here). Anchor 12 = 0.25 &times; anchor 10 = 0.0745 rad. The simple Magic Formula then gets its moment's C from the two points (C = 2.55 instead of a fixed 2.4). The derivation is for one friction. The library's brush tire now has friction that falls with sliding (6.9); its moment peaks at 0.081/0.304 = 0.27 of its zero crossing, close to the quarter rule.
+
+**The zero crossing itself (anchor 10) moved from 0.16 to 0.298 rad (Sean, 2026-12-22, Q326, D255).** Sean saw that two models with nearly the same lateral force had very different moments. The moment is the lateral force times a lever arm, the pneumatic trail. Both models start at 30 mm, but the Magic Formula's moment was tied to return to zero at the force peak, 0.16 rad, an assumption of Claude's, so its trail vanished early: 5 mm at 0.08 rad where the brush has 17. In the brush tire the trail vanishes when the whole patch slides, after the force peak. With the new anchor the trails at 0.08 rad are 14.6 and 16.7 mm, and the rms gap between the two moments falls from 40% to 14% of the brush's peak moment (slip angles to 0.4 rad). What is left comes mostly from the Magic Formula's larger lateral force there. This makes the two models agree with each other; neither is checked against measured moments.
 
 **6.6 The parameter file's CG and axle masses disagreed: settled by D212 (B005).** The CG (1.63 m from the rear axle, 60.4% front) is right; the file's axle masses are now 833.1 / 546.9 kg to match, and a test keeps them so (`script_test_fcn_VD_processParameters`, TEST case 20002).
 
@@ -164,9 +168,40 @@ With the same slope and the same friction, and the brush tire's one friction of 
 
 **6.8 Dugoff has no peak: settled by D245, the textbook form.** With friction falling from the peak (D201 (c)), its force stopped at 0.766 Fz and crossed the sliding line. It now takes the sliding friction alone (Sean, Q311 A): the force rises toward &mu; Fz and never passes it, 0.743 Fz at 1.2 rad (front, static). The peak anchors are misses by its form.
 
-**6.9 The brush tire meets the peak force, but late: settled by D247.** Svendenius (*Tire Modeling and Friction Estimation*, PhD thesis, Lund 2007, section 4.2; [PDF from Lund University](https://lup.lub.lu.se/search/files/4386030/8840416.pdf)) gives the gripping part of the patch a static friction &mu;<sub>s</sub> above the sliding &mu;<sub>k</sub>. Part of the patch already slides at the peak, so the peak is *below* &mu;<sub>s</sub> Fz (his eq. 4.11): F* = &mu;<sub>s</sub> Fz (4 - 3m)/(3 - 2m)&sup2;, with m = &mu;<sub>k</sub>/&mu;<sub>s</sub>. `fcn_VD_tireBrush` (option `PeakOverSliding`) solves this for m: a peak 1.15 &times; sliding needs m &asymp; 0.58, a static friction about 1.72 &times; the sliding one. The slip at the peak then follows (his eq. 4.10): 0.26 rad (front, static), not 0.16. He notes a sharp hook before the whole patch slides, and reasons to use equal frictions (p. 75). With static above sliding, the front of the patch grips harder than the rear slides, so the aligning moment turns negative before it returns to zero. The vehicle models st5dof and dt7dof are unchanged: their force code now reads `friction_ratio` (m), and every vehicle file sets it to 1.
+**6.9 The brush tire's friction: falls with sliding speed (2026-12-22, Q321 A; replaces D247's constant static friction).** Checked against J. Svendenius, *Tire Models for Use in Braking Applications*, licentiate thesis ISRN LUTFD2/TFRT--3232--SE, Lund Institute of Technology, November 2003 (`LargeData/References`; [Lund University's copy](https://lup.lub.lu.se/search/files/4386030/8840416.pdf)). Page numbers are the printed ones.
+- **The force equations were right.** They match (3.18), (3.20), (3.23), (3.24) and (3.36), pp. 29-35, and a direct sum over the bristles, to about 1 part in a million of the load, for every pair of slips tried.
+- **The abrupt drop was the friction.** A static friction in the gripping part and a lower one in the sliding part (eq. 4.11, p. 73) makes the force fall steeply just after the peak; the thesis says so (pp. 75, 76). Braking at 0.07 rad, the force fell from 0.852 Fz at 10% slip to 0.750 by 18%.
+- **Now:** the thesis's eq. 4.14 (p. 74), in its case of one friction for all bristles (p. 72): &mu;(v<sub>s</sub>) = &mu;<sub>k</sub> + (&mu;<sub>s</sub> - &mu;<sub>k</sub>) e<sup>-(v<sub>s</sub>/v<sub>st</sub>)<sup>&epsilon;</sup></sup>. The anchors set two of its four parameters: &mu;<sub>k</sub> is the sliding friction, and &mu;<sub>s</sub> is solved so the braking curve peaks at 1.15 &times; sliding (1.16 &mu;<sub>k</sub> for the front tire). The same braking case now gives 0.853, 0.832 and 0.752 Fz at 10%, 30% and 99% slip, and falls by at most 0.002 Fz per percent of slip.
+- **Estimated (E):** &epsilon; = 2 and v<sub>st</sub> = V/2 (Sean, Q324, D256), so 98% of the fall is done at a locked wheel. Chosen from the pairs in the table below, not from tire data; first tried were 1 and V/ln 20. The thesis fits its truck tire with &epsilon; = 0.5 and v<sub>st</sub> = 30 m/s; with those, at 20 m/s, 44% of the extra friction would be left at a locked wheel, where these anchors ask for the sliding force.
+- **Not met:** the cornering peak, 0.836 Fz at 0.263 rad instead of 0.8625 at 0.16. The tire is softer sideways, so it peaks at a larger slip, where the friction has already fallen further. One friction law cannot meet both peaks with these slopes.
+- **The aligning moment** now uses both slips, (3.39) to (3.41), p. 37. Eq. (3.40) is printed with a minus sign, but the integral on the line above it gives a plus; the bristle sum confirms the plus.
+- **What the two estimates change** (front tire, &mu;<sub>s</sub> solved again each time, so the braking peak stays 0.8625). A slower fall raises the cornering peak toward the anchor but leaves too much force at a locked wheel. The angle of the cornering peak stayed between 0.23 and 0.30 rad in every case tried; the stiffness sets it, not the friction.
 
-**6.10 The Magic Formula stayed at the peak with both slips: fixed by D248.** The library computed Fx and Fy each as if the other slip were zero, then cut the pair to the peak circle, so braking to a locked wheel at 0.07 rad left the total force at 0.862 Fz. Now each slip is divided by its own peak slip, the size of that pair drives the pure curves, and each force (and the moment) takes its slip's share. The total force is 0.862 Fz at 10% braking, 0.815 at 30% and 0.771 locked (sliding is 0.75); with one slip alone nothing changes. This is a simplification, not Pacejka's full combined-slip formula, and has not been checked against tire data. Test: `script_test_fcn_VD_tireModel`, TEST case 20008.
+| &epsilon; | v<sub>st</sub> / V | cornering peak (anchor 0.8625 at 0.16 rad) | locked wheel at 0.07 rad (anchor 0.75) |
+|---|---|---|---|
+| 1 | 0.334 | 0.820 at 0.255 | 0.758 |
+| 1 | 0.1 | 0.776 at 0.235 | 0.750 |
+| 1 | 1.0 | 0.844 at 0.277 | 0.797 |
+| **2** | **0.5 (used)** | 0.836 at 0.263 | 0.752 |
+| 0.5 | 1.5 (the thesis's values, at 20 m/s) | 0.846 at 0.282 | 0.816 |
+
+- **The vehicle models:** st5dof and dt7dof use one constant friction, as before. Their aligning moment used the slip angle alone, off by up to 0.046 &times; Fz &times; patch length when braking or driving; it now takes the wheel slip too, in MATLAB and Simulink (W141, D254). It matches the bristle sum to 1E-6 of Fz &times; patch length. The moment is an output only, so the vehicle's motion does not change.
+- **Friction from the aligning moment** (`fcn_VD_st5dofEstimateFrictionCoefficient`, `fcn_VD_dt7dofEstimateFrictionCoefficient`, and the Simulink friction-estimation blocks) still assumes no wheel slip, as in the paper it comes from. With a true friction of 0.9: right at zero slip; 0.92 at 2&deg; and 1% braking slip; 1.09 at 2&deg; and 2%; meaningless at 1&deg; and 2%. Use it in cornering without braking or driving (W142).
+
+**6.10 The Magic Formula with both slips: Bakker's 1989 method (2026-12-22; replaces D248's rule).** D248 made the force fall toward sliding, but its direction was wrong: with a wheel locked at 0.07 rad, the sideways force was about 25% too small. A sliding tire's force must point against its sliding velocity. The library now uses the method printed in the 2003 thesis, (3.68), (3.70) and (3.71), pp. 48-49: each slip over its own peak slip gives one normalized slip, which drives both pure curves; the force's direction turns from the elastic one to the sliding one as that slip grows. Its one parameter, q<sub>1</sub> = 1, is an estimate (E): halfway turned at the peak. The size is 0.862 Fz at 10% braking, 0.814 at 30% and 0.771 locked; with one slip alone nothing changes. The aligning moment has no rule in the thesis; it keeps the slip angle's share. Not checked against tire data. What q<sub>1</sub> changes: from 0.1 to 10 the force's size stays the same to three decimals, and its direction turns by about 4&deg; at most (at 10% braking), under 0.1&deg; when locked; one slip alone is unaffected. Test: `script_test_fcn_VD_tireModel`, TEST case 20008.
+
+**6.11 Do the brush tire and the Magic Formula agree when they share a peak? (Sean, 2026-12-22: "it is often asserted in the literature that both give more/less the same results".)** Front tire, forces over Fz, slip angles to 0.4 rad.
+
+![Brush tire and Magic Formula: lateral with the peak moved, and braking](../Images/TireAnchors_brushVsMagicFormula.png)
+
+| Compared with the brush tire | rms gap | largest gap |
+|---|---|---|
+| Braking, anchors as they are | 0.017 | 0.059 |
+| Lateral, anchors as they are (0.8625 at 0.16 rad) | 0.092 | 0.199 |
+| Lateral, Magic Formula's peak moved to the brush's (0.836 at 0.263 rad) | 0.036 | 0.074, at 0.10 rad |
+| Lateral, B, C, D and E all fitted to the brush curve | 0.005 | 0.011 |
+
+So yes, roughly: in braking they already agree, and moving the lateral peak closes about 60% of the gap. What is left is the bend before the peak, where the Magic Formula stays closer to the straight line. With all four numbers free, the Magic Formula copies the brush curve within about 1% of the load, but its starting slope is then 7.0 per rad, not the tire's 7.9. This compares two models with each other, not with tire data.
 
 ## 7. Files and checks
 
@@ -189,7 +224,7 @@ Seventeen tire and parameter tests ran hidden in one `matlab -batch` (2026-12-19
 3. Done (D204, D205): the five models on one interface, `fcn_VD_tireModel` (with `fcn_VD_tireLinear`, `fcn_VD_tireBrush`, the load rule `fcn_VD_tireLoadSensitivity`); the tire parameters in the vehicle file (`TireFront`, `TireRear`, from `fcn_VD_tireDefaultParameters`); the tire demo's library panels (`Documentation_VDClass_DemoExplanation_Tires.md`).
 
 ## Tests for the user
-- **T008** (2026-12-19): look at the three template plots in section 4. Do the curves' differences read as modeling differences (same starting slope, different bend and end)? Is the moment panel's scale useful, and do the dotted lines at &plusmn;0.04 rad (anchor 12) help or clutter? Setup, if a rerun is wanted: from the repo root, `script_compare_tireModelsToAnchors`.
+- **T008** (2026-12-19): look at the three template plots in section 4. Do the curves' differences read as modeling differences (same starting slope, different bend and end)? Is the moment panel's scale useful, and do the dotted lines at &plusmn;0.0745 rad (anchor 12) help or clutter? Setup, if a rerun is wanted: from the repo root, `script_compare_tireModelsToAnchors`.
 
 ## Open questions
 (none: section 6's six questions were settled by D209, D212 and D217)
@@ -201,3 +236,7 @@ Seventeen tire and parameter tests ran hidden in one `matlab -batch` (2026-12-19
 - 2026-12-17 11:27 PM: Sean's final scope (D203): five models only; saturated linear and Dugoff with a fixed trail (saturated linear's falling-trail option taken out again, its file back to the original); Magic Formula hard, LuGre and the extras out of the code (kept in commit `be0815c`); section 5's LuGre figure is that commit's. Nothing in it reviewed yet.
 - 2026-12-19 2:20 AM (Claude, unattended, D217): rerun with D209's anchors (8 / 11 per rad, peak 0.16 rad, rated load 5690 N); the open questions closed: rated load (D209), CG and axle masses (D212), and by Claude on Sean's Q262 B: the longitudinal coefficient per axle by the patch rule (6.2, 6.7; the race-tire guess withdrawn), the smooth load corner (6.4), anchor 12 for the moment's peak (6.5). Tables, grid and the four pictures redrawn; section 6 rewritten; T008 posted. The questions as they stood before: slip angle at the lateral peak (6.1); rated load 6033 or 5690 N (6.3); flat-then-line or smooth load rule (6.4); an anchor for the moment's peak (6.5); CG or axle masses (6.6); keep 22.9 or a passenger-tire value (6.7).
 - 2026-12-21, Claude (D245, D247, D248, D249): Dugoff's textbook form, the brush tire's static friction, the Magic Formula with both slips; the tables' Dugoff and brush rows and the three template plots redrawn; 6.5, 6.8 and 6.9 rewritten, 6.10 new; the opening words follow Sean's wording. Section 5's figure and numbers are still those of the one-friction brush tire.
+- 2026-12-22, Claude (Q321): the brush tire's friction falls with sliding speed; the Magic Formula with both slips by Bakker's method; the thesis is the 2003 licentiate thesis (it was cited as his 2007 one); brush rows, the three plots, 6.5, 6.9 and 6.10 redone.
+- 2026-12-22, Claude (D254): what the estimated values change (6.9, 6.10); the vehicle models' moment with wheel slip, and what it means for the friction estimate (6.9); brush against Magic Formula with a shared peak (6.11, new).
+- 2026-12-22, Claude (D255): anchor 10 from 0.16 to 0.298 rad, and anchor 12 with it to 0.0745 (6.5); tables and the three plots of section 4 redone.
+- 2026-12-22, Claude (D256): the brush tire's friction fall, exponent 2 and speed scale V/2; brush rows, the plots, 6.5, 6.9 and 6.11 redone.
