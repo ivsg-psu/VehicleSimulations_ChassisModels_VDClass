@@ -25,7 +25,7 @@
 ## Priorities
 *As of: 2026-12-22 05:48. Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030).*
 
-**Agents working now:** none (2026-12-22 07:32). The clean-up batch (D250 to D256) is on `claude/2026-12-22-records`, waiting for Sean's merge (MRG011).
+**Agents working now:** none (2026-12-22 08:55). The clean-up batch (D250 to D256) is on `main`: merged by Sean as c8fa924 (MRG011).
 
 ### #1 Demos and their documents say what the code does now
 *Done 2026-12-19 (unattended, branch `claude/2026-12-19-batch`): W132, the work-zone and tire demo documents rerun with D209's tires, both last-panel pictures redrawn. New finding in the work zone: on the gravel patch one cone-side crossing is beside the cones (about 0.20 m from one), not past the last cone as the doc said.*
@@ -51,7 +51,7 @@
 - **Why:** the comparison is the tire card's deliverable.
 - **Then:** card closes; Magic Formula hard and the LuGre forms stay Someday (D203).
 - **Next by:** Sean
-- **Next:** T008, a look at the plots and section 6 (about 15 min); the brush tire changed again on 2026-12-22 (D250, D251), so start with 6.9 and 6.10.
+- **Next:** T008, a look at the plots and section 6 (about 15 min); the brush tire changed again on 2026-12-22 (D250, D251), so start with 6.5 and 6.9 to 6.11. Also open: Q327, the runtime panel (W143).
 - **Sean's part:** Light: about 15 min.
 - **Waits on:** Sean's look (the branch was merged as PR #24, 2026-12-19)
 - **Duration:** Sean 15 min
@@ -65,7 +65,7 @@
 - **What:** three stages, each built, given a demo, then reviewed by Sean before the next (D241): (1) the steering lag `SteeringSubsystem=` (W010, D175); (2) the tire relaxation length as a subsystem switch (W131); (3) the slip-threshold ABS controller (W138, D242), then the wet-road ABS demo.
 - **Why:** real steering lags and real brakes modulate; controllers tuned without them hide that.
 - **Next by:** Sean
-- **Next:** Sean merges `claude/2026-12-22-records` and reviews stage 1 (the steering actuator and its 2-panel demo, D253; SUB-Q001 to SUB-Q003 below); then Claude starts stage 2 (W131).
+- **Next:** Sean reviews stage 1 (the steering actuator and its 2-panel demo, D253; SUB-Q001 to SUB-Q003 below); then Claude starts stage 2 (W131).
 - **Sean's part:** a review after each stage (3 reviews).
 - **Duration:** not estimated yet
 - **Can start:** now
@@ -1037,10 +1037,10 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
-- Brush tire's friction fall switched to exponent 2, scale V/2 2026-12-22, awaiting merge (card #2; Q324 A, D256).
-- Anchor 10, the moment's zero crossing, moved from 0.16 to 0.298 rad 2026-12-22, awaiting merge (card #2; Q326 A, D255).
-- W141 FINISHED 2026-12-22, awaiting merge (card #3; D254): the aligning moment of st5dof and dt7dof takes the wheel slip, MATLAB and Simulink; Tires demo panels 6 and 7 list the anchors first; README misprint note; TireAnchors 6.11 (brush against Magic Formula).
-- Clean-up batch built 2026-12-22, awaiting merge (D250 to D253): brush tire and Magic Formula follow the 2003 thesis; second-order steering actuator and 2-panel demo; README References and LargeData location.
+- Brush tire's friction fall switched to exponent 2, scale V/2 2026-12-22, merged c8fa924 (card #2; Q324 A, D256).
+- Anchor 10, the moment's zero crossing, moved from 0.16 to 0.298 rad 2026-12-22, merged c8fa924 (card #2; Q326 A, D255).
+- W141 FINISHED 2026-12-22, merged c8fa924 (card #3; D254): the aligning moment of st5dof and dt7dof takes the wheel slip, MATLAB and Simulink; Tires demo panels 6 and 7 list the anchors first; README misprint note; TireAnchors 6.11 (brush against Magic Formula).
+- Clean-up batch built 2026-12-22, merged c8fa924 (D250 to D253): brush tire and Magic Formula follow the 2003 thesis; second-order steering actuator and 2-panel demo; README References and LargeData location.
 - Release VDClass_2026_12_21 made 2026-12-22 by Sean (PR #28, merged 5:43 AM): the Tires demo retold in 8 panels; Dugoff, brush and Magic Formula corrected (D243 to D249).
 - Release VDClass_2026_12_20 made 2026-12-20 ~10:00 PM by Sean (notes cut from `script_demo_VD.m`, D135; PR #27).
 - W137 FINISHED 2026-12-20 (card #4; D239, L033; PR #26): `fcn_VD_reloadIfStale` in all 7 Simulink wrappers; a loaded model saved at a different time than its file is closed, so the file runs. Found when demo 7 reported 8 from a stale loaded dt7dof model.
