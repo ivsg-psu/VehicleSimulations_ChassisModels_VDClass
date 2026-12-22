@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q324 · S001 · W142 · D254 · T009 · B016 · L035 · R001**
+**ID ledger: next Q326 · S001 · W143 · D255 · T009 · B016 · L035 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -25,7 +25,7 @@
 ## Priorities
 *As of: 2026-12-22 05:48. Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030).*
 
-**Agents working now:** none (2026-12-22 07:08). The clean-up batch (D250 to D253) is on `claude/2026-12-22-records`, waiting for Sean's merge (MRG011).
+**Agents working now:** none (2026-12-22 07:32). The clean-up batch (D250 to D254) is on `claude/2026-12-22-records`, waiting for Sean's merge (MRG011).
 
 ### #1 Demos and their documents say what the code does now
 *Done 2026-12-19 (unattended, branch `claude/2026-12-19-batch`): W132, the work-zone and tire demo documents rerun with D209's tires, both last-panel pictures redrawn. New finding in the work zone: on the gravel patch one cone-side crossing is beside the cones (about 0.20 m from one), not past the last cone as the doc said.*
@@ -70,7 +70,7 @@
 - **Duration:** not estimated yet
 - **Can start:** now
 - **As of:** 2026-12-22 07:08
-- **ID:** W010, W141 (the vehicle models' aligning moment ignores wheel slip: up to 0.046 x Fz x patch length off, D250; a fix changes st5dof, dt7dof and Simulink results, so it needs Sean's OK), W131 (relaxation length, D203; `fcn_VD_tireRelaxation` already built, unused), W138 (ABS, slip thresholds), W114 (undecided, D241)
+- **ID:** W010, W141 (done 2026-12-22, D254: the vehicle models' aligning moment takes the wheel slip, MATLAB and Simulink), W142 (the friction estimators, MATLAB and Simulink, assume no wheel slip; extend them the same way, Q325), W131 (relaxation length, D203; `fcn_VD_tireRelaxation` already built, unused), W138 (ABS, slip thresholds), W114 (undecided, D241)
 
 ### #4 Simulink models: parameters and inputs set at every call
 *Done 2026-12-20: W018, dt7dof's wheels in README C5 order FL RL RR FR everywhere, MATLAB and Simulink, with 6 shared Subsystem Reference files (PR #25); W137, every Simulink wrapper closes a stale loaded model (PR #26); released as VDClass_2026_12_20.*
@@ -159,6 +159,8 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
+- Q324: the brush tire's friction fall. (A, recommended) exponent 2, speed scale V/2: cornering peak 0.836 Fz (anchor 0.8625), locked wheel 0.752 (anchor 0.75); (B) keep exponent 1, scale V/ln 20: 0.820 and 0.758. Table: `Documentation_VDClass_TireAnchors.md` 6.9.
+- Q325: the friction estimators assume no wheel slip (W142). (A, recommended) extend them after the merge, in card #3; (B) leave them, with the note now in their headers.
 - G5 and G6 have no done-when (D154; G1, G2, G6 accepted as written, D214): Sean words them himself (Q260 B, D215).
 - Q323: may Claude download Svendenius's 2007 PhD thesis ("Tire Modeling and Friction Estimation") from Lund University? The vehicle models' brush code cites it, unchecked. (A) yes; (B) no, the 2003 thesis is enough.
 - SUB-Q001: `fcn_VD_st2dofClosedLoopControllerRK4` lacks the steering-actuator option. (A, recommended) add it, so a driver can be tuned with the lag in the loop; (B) leave it.
@@ -1035,6 +1037,7 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- W141 FINISHED 2026-12-22, awaiting merge (card #3; D254): the aligning moment of st5dof and dt7dof takes the wheel slip, MATLAB and Simulink; Tires demo panels 6 and 7 list the anchors first; README misprint note; TireAnchors 6.11 (brush against Magic Formula).
 - Clean-up batch built 2026-12-22, awaiting merge (D250 to D253): brush tire and Magic Formula follow the 2003 thesis; second-order steering actuator and 2-panel demo; README References and LargeData location.
 - Release VDClass_2026_12_21 made 2026-12-22 by Sean (PR #28, merged 5:43 AM): the Tires demo retold in 8 panels; Dugoff, brush and Magic Formula corrected (D243 to D249).
 - Release VDClass_2026_12_20 made 2026-12-20 ~10:00 PM by Sean (notes cut from `script_demo_VD.m`, D135; PR #27).

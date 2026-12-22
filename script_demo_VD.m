@@ -68,11 +68,17 @@
 %   %   its lateral force was about 25 percent too small
 %   % * Fixed: with one tire in the air, the library's brush gave zero force
 %   %   for another tire on the ground (B015)
+%   % * Fixed: the aligning moment of st5dof and dt7dof ignored wheel slip,
+%   %   so it was wrong for a braking or driving tire. In MATLAB, the two
+%   %   functions fcn_VD_st5dofAligningMomentsBrush and
+%   %   fcn_VD_dt7dofAligningMomentsBrush take it as a new, optional last
+%   %   input; the Simulink models use it always. The vehicle's motion does
+%   %   not change (W141)
 %   % * The vehicle models give the same forces as before. Their brush code
 %   %   now names the thesis equation and page of each line. Correction: the
 %   %   thesis cited as "Svendenius 2007" in the VDClass_2026_12_21 notes is
 %   %   his 2003 licentiate thesis
-%   % * README: a References section, and where the LargeData folder is kept
+%   % * README: a References section (with a misprint in the thesis), and where the LargeData folder is kept
 %
 % TO-DO:
 %

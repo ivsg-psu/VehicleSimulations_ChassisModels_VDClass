@@ -95,6 +95,8 @@
 %   %   2003, eq. 4.14; Q321 A): its force no longer drops abruptly while
 %   %   braking on the g-g plot. The texts follow; the Magic Formula's
 %   %   force at a locked wheel now points against the sliding
+%   % * Panels 6 and 7: the anchors are first in the legend, and each
+%   %   model is added below them (Sean)
 
 % TO-DO:
 %
@@ -649,8 +651,9 @@ text(momentAxes, -0.39, 0.12, {'slope: pneumatic', sprintf('trail, %.0f mm', 100
 text(momentAxes, 0.09, -0.05, {'back to zero:', sprintf('patch slides, %.2f rad', tireFront.MomentZeroCrossing)}, 'FontSize', labelSize);
 text(momentAxes, 0.05, 0.135, {'peak at a quarter', 'of the zero (dotted)'}, 'FontSize', labelSize);
 
-% The legend sits in the longitudinal plot's empty lower right
-legend(longitudinalAxes, [modelLines anchorMarker], 'Location', 'southeast', 'Interpreter', 'none', 'FontSize', 7);
+% The legend sits in the longitudinal plot's empty lower right. The anchors
+% stay first; each step's model is added at the bottom
+legend(longitudinalAxes, [anchorMarker modelLines], 'Location', 'southeast', 'Interpreter', 'none', 'FontSize', 7);
 fcn_INTERNAL_labelColumns(plotAxes, sceneData, {[-1.3 1.3], [-1.3 1.3], [-0.16 0.16]}, ...
 	{'Lateral', 'Longitudinal', 'Aligning moment'});
 end % Ends fcn_INTERNAL_drawAnchors
@@ -673,11 +676,12 @@ peak = tireFront.PeakOverSliding*mu;
 yline(wideAxes, [peak -peak], ':', 'Color', [0.5 0.5 0.5], 'HandleVisibility', 'off');
 yline(wideAxes, [mu -mu], '--', 'Color', [0.5 0.5 0.5], 'LineWidth', 1, 'HandleVisibility', 'off');
 modelColors = lines(numel(sceneData.LibraryModels));
+modelLines = gobjects(1, numel(sceneData.LibraryModels));
 for ith_model = 1:numel(sceneData.LibraryModels)
-	plot(wideAxes, 100*sceneData.WideSlipRatios, sceneData.LibraryWideLongitudinal(:, ith_model), 'LineWidth', 2, ...
+	modelLines(ith_model) = plot(wideAxes, 100*sceneData.WideSlipRatios, sceneData.LibraryWideLongitudinal(:, ith_model), 'LineWidth', 2, ...
 		'Color', modelColors(ith_model,:), 'DisplayName', sceneData.LibraryModels{ith_model});
 end
-plot(wideAxes, 100*tireFront.SlipRatioAtPeak*[-1 1], peak*[-1 1], 'kx', 'MarkerSize', 11, 'LineWidth', 2.5, ...
+anchorMarker = plot(wideAxes, 100*tireFront.SlipRatioAtPeak*[-1 1], peak*[-1 1], 'kx', 'MarkerSize', 11, 'LineWidth', 2.5, ...
 	'DisplayName', 'peak anchors');
 text(wideAxes, 40, mu - 0.09, sprintf('sliding: %.2f (dashed)', mu), 'FontSize', 8);
 text(wideAxes, 40, peak + 0.09, sprintf('peak: %.2f (dotted)', peak), 'FontSize', 8);
@@ -687,7 +691,7 @@ ylim(wideAxes, [-1.3 1.3]);
 xlabel(wideAxes, 'Slip [%]  (-100: locked wheel; braking < 0 < traction)', 'Interpreter', 'none');
 ylabel(wideAxes, 'F_x / F_z', 'Interpreter', 'tex');
 title(wideAxes, 'Normalized longitudinal force over the whole slip range', 'Interpreter', 'none');
-legend(wideAxes, 'Location', 'southeast', 'Interpreter', 'none', 'FontSize', 8);
+legend(wideAxes, [anchorMarker modelLines], 'Location', 'southeast', 'Interpreter', 'none', 'FontSize', 8);
 end % Ends fcn_INTERNAL_drawWideLongitudinal
 
 %% fcn_INTERNAL_drawSummary

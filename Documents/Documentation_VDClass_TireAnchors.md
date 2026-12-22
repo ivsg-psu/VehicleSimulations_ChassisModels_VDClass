@@ -173,9 +173,33 @@ With the same slope and the same friction, and the brush tire's one friction of 
 - **Estimated (E):** &epsilon; = 1, and v<sub>st</sub> = V/ln 20, so 95% of the fall is done at a locked wheel. The thesis fits its truck tire with &epsilon; = 0.5 and v<sub>st</sub> = 30 m/s; with those, at 20 m/s, 44% of the extra friction would be left at a locked wheel, where these anchors ask for the sliding force.
 - **Not met:** the cornering peak, 0.82 Fz at 0.256 rad instead of 0.8625 at 0.16. The tire is softer sideways, so it peaks at a larger slip, where the friction has already fallen further. One friction law cannot meet both peaks with these slopes.
 - **The aligning moment** now uses both slips, (3.39) to (3.41), p. 37. Eq. (3.40) is printed with a minus sign, but the integral on the line above it gives a plus; the bristle sum confirms the plus.
-- **The vehicle models are unchanged:** st5dof and dt7dof use one constant friction. Their aligning moment uses the slip angle alone, so with wheel slip it is off by up to 0.046 &times; Fz &times; patch length, against the same bristle sum.
+- **What the two estimates change** (front tire, &mu;<sub>s</sub> solved again each time, so the braking peak stays 0.8625). A slower fall raises the cornering peak toward the anchor but leaves too much force at a locked wheel. The angle of the cornering peak stayed between 0.23 and 0.30 rad in every case tried; the stiffness sets it, not the friction.
 
-**6.10 The Magic Formula with both slips: Bakker's 1989 method (2026-12-22; replaces D248's rule).** D248 made the force fall toward sliding, but its direction was wrong: with a wheel locked at 0.07 rad, the sideways force was about 25% too small. A sliding tire's force must point against its sliding velocity. The library now uses the method printed in the 2003 thesis, (3.68), (3.70) and (3.71), pp. 48-49: each slip over its own peak slip gives one normalized slip, which drives both pure curves; the force's direction turns from the elastic one to the sliding one as that slip grows. Its one parameter, q<sub>1</sub> = 1, is an estimate (E): halfway turned at the peak. The size is 0.862 Fz at 10% braking, 0.814 at 30% and 0.771 locked; with one slip alone nothing changes. The aligning moment has no rule in the thesis; it keeps the slip angle's share. Not checked against tire data. Test: `script_test_fcn_VD_tireModel`, TEST case 20008.
+| &epsilon; | v<sub>st</sub> / V | cornering peak (anchor 0.8625 at 0.16 rad) | locked wheel at 0.07 rad (anchor 0.75) |
+|---|---|---|---|
+| **1** | **0.334 (used)** | 0.820 at 0.255 | 0.758 |
+| 1 | 0.1 | 0.776 at 0.235 | 0.750 |
+| 1 | 1.0 | 0.844 at 0.277 | 0.797 |
+| 2 | 0.5 | 0.836 at 0.263 | 0.752 |
+| 0.5 | 1.5 (the thesis's values, at 20 m/s) | 0.846 at 0.282 | 0.816 |
+
+- **The vehicle models:** st5dof and dt7dof use one constant friction, as before. Their aligning moment used the slip angle alone, off by up to 0.046 &times; Fz &times; patch length when braking or driving; it now takes the wheel slip too, in MATLAB and Simulink (W141, D254). It matches the bristle sum to 1E-6 of Fz &times; patch length. The moment is an output only, so the vehicle's motion does not change.
+- **Friction from the aligning moment** (`fcn_VD_st5dofEstimateFrictionCoefficient`, `fcn_VD_dt7dofEstimateFrictionCoefficient`, and the Simulink friction-estimation blocks) still assumes no wheel slip, as in the paper it comes from. With a true friction of 0.9: right at zero slip; 0.92 at 2&deg; and 1% braking slip; 1.09 at 2&deg; and 2%; meaningless at 1&deg; and 2%. Use it in cornering without braking or driving (W142).
+
+**6.10 The Magic Formula with both slips: Bakker's 1989 method (2026-12-22; replaces D248's rule).** D248 made the force fall toward sliding, but its direction was wrong: with a wheel locked at 0.07 rad, the sideways force was about 25% too small. A sliding tire's force must point against its sliding velocity. The library now uses the method printed in the 2003 thesis, (3.68), (3.70) and (3.71), pp. 48-49: each slip over its own peak slip gives one normalized slip, which drives both pure curves; the force's direction turns from the elastic one to the sliding one as that slip grows. Its one parameter, q<sub>1</sub> = 1, is an estimate (E): halfway turned at the peak. The size is 0.862 Fz at 10% braking, 0.814 at 30% and 0.771 locked; with one slip alone nothing changes. The aligning moment has no rule in the thesis; it keeps the slip angle's share. Not checked against tire data. What q<sub>1</sub> changes: from 0.1 to 10 the force's size stays the same to three decimals, and its direction turns by about 4&deg; at most (at 10% braking), under 0.1&deg; when locked; one slip alone is unaffected. Test: `script_test_fcn_VD_tireModel`, TEST case 20008.
+
+**6.11 Do the brush tire and the Magic Formula agree when they share a peak? (Sean, 2026-12-22: "it is often asserted in the literature that both give more/less the same results".)** Front tire, forces over Fz, slip angles to 0.4 rad.
+
+![Brush tire and Magic Formula: lateral with the peak moved, and braking](../Images/TireAnchors_brushVsMagicFormula.png)
+
+| Compared with the brush tire | rms gap | largest gap |
+|---|---|---|
+| Braking, anchors as they are | 0.013 | 0.054 |
+| Lateral, anchors as they are (0.8625 at 0.16 rad) | 0.092 | 0.198 |
+| Lateral, Magic Formula's peak moved to the brush's (0.820 at 0.256 rad) | 0.036 | 0.075, at 0.10 rad |
+| Lateral, B, C, D and E all fitted to the brush curve | 0.004 | 0.009 |
+
+So yes, roughly: in braking they already agree, and moving the lateral peak closes about 60% of the gap. What is left is the bend before the peak, where the Magic Formula stays closer to the straight line. With all four numbers free, the Magic Formula copies the brush curve within 1% of the load, but its starting slope is then 7.1 per rad, not the tire's 7.9. This compares two models with each other, not with tire data.
 
 ## 7. Files and checks
 
@@ -211,3 +235,4 @@ Seventeen tire and parameter tests ran hidden in one `matlab -batch` (2026-12-19
 - 2026-12-19 2:20 AM (Claude, unattended, D217): rerun with D209's anchors (8 / 11 per rad, peak 0.16 rad, rated load 5690 N); the open questions closed: rated load (D209), CG and axle masses (D212), and by Claude on Sean's Q262 B: the longitudinal coefficient per axle by the patch rule (6.2, 6.7; the race-tire guess withdrawn), the smooth load corner (6.4), anchor 12 for the moment's peak (6.5). Tables, grid and the four pictures redrawn; section 6 rewritten; T008 posted. The questions as they stood before: slip angle at the lateral peak (6.1); rated load 6033 or 5690 N (6.3); flat-then-line or smooth load rule (6.4); an anchor for the moment's peak (6.5); CG or axle masses (6.6); keep 22.9 or a passenger-tire value (6.7).
 - 2026-12-21, Claude (D245, D247, D248, D249): Dugoff's textbook form, the brush tire's static friction, the Magic Formula with both slips; the tables' Dugoff and brush rows and the three template plots redrawn; 6.5, 6.8 and 6.9 rewritten, 6.10 new; the opening words follow Sean's wording. Section 5's figure and numbers are still those of the one-friction brush tire.
 - 2026-12-22, Claude (Q321): the brush tire's friction falls with sliding speed; the Magic Formula with both slips by Bakker's method; the thesis is the 2003 licentiate thesis (it was cited as his 2007 one); brush rows, the three plots, 6.5, 6.9 and 6.10 redone.
+- 2026-12-22, Claude (D254): what the estimated values change (6.9, 6.10); the vehicle models' moment with wheel slip, and what it means for the friction estimate (6.9); brush against Magic Formula with a shared peak (6.11, new).

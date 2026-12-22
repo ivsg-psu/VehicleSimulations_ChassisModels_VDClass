@@ -21,6 +21,10 @@
 %   %   instead of fcn_VD_RungeKutta (W005, Q110). Same results: largest
 %   %   difference 8E-14 in the states, 7E-12 m in the pose (rounding),
 %   %   checked by running the script before and after
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_dt7dofModelWithVelocityControl
+%   % * The aligning moment gets the wheel slip too (W141)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -171,7 +175,7 @@ for t = 0:deltaT:TotalTime
 
     %% Aligning Moment
     aligning_moment = fcn_VD_dt7dofAligningMomentsBrush(slip_angle,normal_force,...
-        friction_coefficient',vehicle);
+        friction_coefficient',vehicle,wheel_slip);
     matlab_Mz(counter,:) = aligning_moment';
 
     counter = counter+1;

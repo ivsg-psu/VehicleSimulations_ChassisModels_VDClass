@@ -810,6 +810,7 @@ The rule for the revision history in script_demo_VD.m: full notes until the rele
 ## References
 
 * J. Svendenius, *Tire Models for Use in Braking Applications*, licentiate thesis ISRN LUTFD2/TFRT--3232--SE, Lund Institute of Technology, November 2003. The brush tire model; `fcn_VD_tireBrush` names the equation and page of each step. The IVSG team's copy: `LargeData/References/Svendenius_2003_TireModelsForUseInBrakingApplications_LicentiateThesis.pdf` (where to get `LargeData`: [Directories](#directories)). Lund University lets anyone [read it online](https://lup.lub.lu.se/search/files/4386030/8840416.pdf) but not redistribute it, so it is not in this repo.
+  * **Misprint in this thesis:** eq. (3.40), p. 37, the sliding part of the aligning moment, is printed with a minus sign. It should be a plus: the integral on the line just above it gives a plus, and so does a direct sum over the bristles. The code here uses the plus.
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 

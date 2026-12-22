@@ -24,6 +24,10 @@
 % - In script_compare_st5dofOpenLoop_MATvsSIM
 %   % * B007 fixed in the Simulink models (W067): the aligning moment Mz
 %   %   is compared like every other signal again, for both slip signs.
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_st5dofOpenLoop_MATvsSIM
+%   % * The aligning moment gets the wheel slip too (W141)
 
 % TO-DO:
 %
@@ -233,7 +237,7 @@ for ith_time = 1:N_timeSteps
 	tireForce = fcn_VD_st5dofTireForcesBrush(slipAngle,wheelSlip,normalForce,frictionCoefficient,vehicle);
 	resultsMAT.Fx(ith_time,:) = tireForce(:,1)';
 	resultsMAT.Fy(ith_time,:) = tireForce(:,2)';
-	aligningMoment = fcn_VD_st5dofAligningMomentsBrush(slipAngle,normalForce,frictionCoefficient,vehicle);
+	aligningMoment = fcn_VD_st5dofAligningMomentsBrush(slipAngle,normalForce,frictionCoefficient,vehicle,wheelSlip);
 	resultsMAT.Mz(ith_time,:) = aligningMoment';
 
 	% One Runge-Kutta step, from t to t+deltaT. FigNum=-1 skips the
