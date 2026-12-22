@@ -38,6 +38,10 @@
 %   %   changes the path by millimeters. fcn_INTERNAL_sharedSettings also
 %   %   gives the lane change and its lane width.
 
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofClosedLoopRK4
+%   % * TEST case 20010 for TireRelaxationLength (W131)
+
 % TO-DO:
 %
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu
@@ -320,6 +324,51 @@ fprintf(1,'   largest difference in Y: %.4f m with no actuator, %.4f m with a 0.
 assert(largestDifferences(2) < 0.05);
 
 
+%% TEST case: TireRelaxationLength: off changes nothing; on, it matches the exact solution
+figNum = 20010;
+titleString = sprintf('TEST case: TireRelaxationLength, tire forces that lag over a rolling distance (W131)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+[vehicleParameters, U, deltaT, controllerParameters, lanePath] = fcn_INTERNAL_sharedSettings();
+% (1) Off (the default) is the same as no option, bit for bit
+statesPlain = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], deltaT, [0 6], @fcn_VD_controllerDriverPathLookAhead, lanePath, controllerParameters, vehicleParameters, U);
+statesOff = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], deltaT, [0 6], @fcn_VD_controllerDriverPathLookAhead, lanePath, controllerParameters, vehicleParameters, U, ...
+	TireRelaxationLength=[]);
+assert(isequal(statesOff, statesPlain));
+% (2) A steering step against the exact answer (a second source): with the
+% two lagged axle forces as states the model is linear, so expm solves it
+m = vehicleParameters.Mass; Izz = vehicleParameters.Izz;
+L = vehicleParameters.DistancesWheelbase; b = vehicleParameters.DistancesCGFromRearAxle; a = L - b;
+Cf = vehicleParameters.TireFrontCorneringCoefficient*m*9.81*b/L;   % N/rad, front axle
+Cr = vehicleParameters.TireRearCorneringCoefficient*m*9.81*a/L;
+stepAngle = 1*pi/180;
+stepDriver = @(vehicleState, referencePath, parameters) parameters.StepAngle*(vehicleState.X >= 0.5*vehicleState.U);   % after 0.5 s
+for speed = [5 20]
+	for relaxationLength = [0.01 0.5 2]
+		[states, t] = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], 0.01, [0 3], stepDriver, [0 0; 100 0], struct('StepAngle', stepAngle), ...
+			vehicleParameters, speed, TireRelaxationLength=relaxationLength);
+		stepRow = find(states(:,3) >= 0.5*speed, 1);
+		systemMatrix = [0 -speed 1/m 1/m; 0 0 a/Izz -b/Izz; ...
+			-[Cf Cf*a 0 0]/relaxationLength - [0 0 speed 0]/relaxationLength; ...
+			-[Cr -Cr*b 0 0]/relaxationLength - [0 0 0 speed]/relaxationLength];
+		oneStep = expm([systemMatrix, [0; 0; Cf*speed/relaxationLength*stepAngle; 0]; zeros(1,5)]*0.01);
+		exactState = [0; 0; 0; 0; 1];
+		exactMotion = zeros(numel(t), 2);   % [V r]
+		for ith_time = stepRow+1:numel(t)
+			exactState = oneStep*exactState;
+			exactMotion(ith_time,:) = exactState(1:2)';
+		end
+		assert(max(abs(states(:,1:2) - exactMotion), [], 'all') < 1E-5);
+	end
+end
+% (3) "rollingRadius" is the axle's rolling radius
+brushParameters = fcn_VD_brushModelParameters(vehicleParameters, FigNum=-1);
+statesWord = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], deltaT, [0 3], @fcn_VD_controllerDriverPathLookAhead, lanePath, controllerParameters, vehicleParameters, U, ...
+	TireRelaxationLength="rollingRadius");
+statesNumber = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], deltaT, [0 3], @fcn_VD_controllerDriverPathLookAhead, lanePath, controllerParameters, vehicleParameters, U, ...
+	TireRelaxationLength=brushParameters.Re(:)');
+assert(isequal(statesWord, statesNumber));
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -386,6 +435,24 @@ assert(~any(figHandles==figNum));
 % close all;
 
 %% BUG
+
+%% BUG case: a slow car must not swing for seconds when the tires lag (B016)
+figNum = 90001;
+titleString = sprintf('BUG case: the yaw rate settles at 5 m/s with TireRelaxationLength="rollingRadius"');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% A 2-degree steering step through the 3.5 Hz actuator. With the first
+% default, one tire circumference (2 m), the yaw rate passed its steady
+% value by 43 percent and still swung 3 s later
+vehicleParameters = fcn_INTERNAL_sharedSettings();
+steeringActuator = struct('Function', @fcn_VD_controllerSubsystemSteeringSecondOrder, ...
+	'Parameters', fcn_VD_controllerSubsystemSteeringSecondOrder("defaults"));
+stepDriver = @(vehicleState, referencePath, parameters) parameters.StepAngle*(vehicleState.X >= 0.5*vehicleState.U);   % after 0.5 s
+[states, t] = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], 0.01, [0 4], stepDriver, [0 0; 100 0], struct('StepAngle', 2*pi/180), ...
+	vehicleParameters, 5, SteeringSubsystem=steeringActuator, TireRelaxationLength="rollingRadius");
+yawRatios = states(:,2)/states(end,2);
+assert(max(yawRatios) < 1.1);
+assert(all(abs(yawRatios(t >= 1) - 1) < 0.05));   % within 5 percent from 0.5 s after the step
 
 %% Fail conditions
 if 1==0

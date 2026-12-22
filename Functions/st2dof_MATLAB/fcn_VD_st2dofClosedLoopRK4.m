@@ -26,7 +26,7 @@ function [stateTrajectory, t, steeringUsed, lateralOffsets, steeringCommanded] =
 %          fcn_VD_st2dofClosedLoopRK4(initialStates, deltaT, timeInterval, ...
 %          controllerFunction, referencePath, controllerParameters, ...
 %          vehicleParameters, U, (MaxLateralError=...), ...
-%          (SteeringSubsystem=...), (FigNum=...))
+%          (SteeringSubsystem=...), (TireRelaxationLength=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -83,6 +83,16 @@ function [stateTrajectory, t, steeringUsed, lateralOffsets, steeringCommanded] =
 %                          actuator then starts as its Parameters say)
 %      The same structure as in fcn_VD_st5dofRK4 and fcn_VD_dt7dofRK4.
 %
+%      TireRelaxationLength: [] (default: none; the tires' forces follow
+%      the slip at once) or the distance a tire rolls before its force has
+%      gone 63% of the way to a new value (W131): "rollingRadius",
+%      its rolling radius (about 0.3 m; needs the vehicle's tire sidewall
+%      code), or a number in m, one or [front rear]
+%      (fcn_VD_tireRelaxationLength). Each axle's force F then follows
+%      dF/dt = (U/sigma)(F_steady - F), solved with the vehicle's motion;
+%      it starts at the first instant's steady force. U must be more than
+%      0. The same option as in fcn_VD_st5dofRK4 and fcn_VD_dt7dofRK4.
+%
 %      FigNum: a figure number to plot the path and the trajectory. -1
 %      skips input checks (fast mode). Default: [] (no plot).
 %
@@ -111,7 +121,9 @@ function [stateTrajectory, t, steeringUsed, lateralOffsets, steeringCommanded] =
 %      fcn_VD_st2dofDerivatives, fcn_VD_RungeKutta,
 %      fcn_VD_st2dofStatesToStruct, fcn_VD_pathLateralOffset (only with
 %      MaxLateralError), fcn_VD_plotTrajectory (plots only), the
-%      SteeringSubsystem's Function (only with SteeringSubsystem)
+%      SteeringSubsystem's Function (only with SteeringSubsystem),
+%      fcn_VD_tireRelaxationLength and fcn_VD_brushModelParameters (only
+%      with TireRelaxationLength)
 %
 % EXAMPLES:
 %
@@ -155,6 +167,12 @@ function [stateTrajectory, t, steeringUsed, lateralOffsets, steeringCommanded] =
 %   %   between the controller and the tires. Off by default; calls
 %   %   without it are unchanged, bit for bit. New fifth output
 %   %   steeringCommanded, the controller's angle before the actuator.
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofClosedLoopRK4
+%   % * New option TireRelaxationLength (W131, D261): the tires' forces lag
+%   %   over a rolling distance. Off by default; calls without it are
+%   %   unchanged, bit for bit.
 
 % TO-DO:
 %
@@ -172,6 +190,7 @@ arguments
 	U (1,1) double
 	options.MaxLateralError (1,1) double {mustBePositive} = Inf
 	options.SteeringSubsystem = []
+	options.TireRelaxationLength = []
 	options.FigNum = []
 end
 
@@ -203,6 +222,9 @@ if flag_check_inputs
 			~all(isfield(options.SteeringSubsystem, {'Function','Parameters'})))
 		error('fcn_VD_st2dofClosedLoopRK4:steeringSubsystem', 'SteeringSubsystem must be [] or a structure with fields Function and Parameters.');
 	end
+	if ~isempty(options.TireRelaxationLength) && U <= 0
+		error('fcn_VD_st2dofClosedLoopRK4:relaxationSpeed', 'TireRelaxationLength needs a speed U above 0: a tire that does not roll keeps its force.');
+	end
 end
 
 flag_do_plots = ~isempty(options.FigNum) && ~flag_max_speed;
@@ -230,6 +252,19 @@ if flagSteeringSubsystem
 	if isfield(steeringSubsystem,'InitialStates')
 		steeringSubsystemStates = steeringSubsystem.InitialStates;
 	end
+end
+
+% The tires' relaxation length (optional, W131), per axle. Only
+% "rollingRadius" needs the rolling radii (from the tire's sidewall code)
+flagRelaxation = ~isempty(options.TireRelaxationLength);
+if flagRelaxation
+	axleRadii = [1; 1];   % not used with a length in m
+	if ~isnumeric(options.TireRelaxationLength)
+		brushParameters = fcn_VD_brushModelParameters(vehicleParameters, FigNum=-1);
+		axleRadii = brushParameters.Re(:).*[1; 1];
+	end
+	vehicleParameters.TireRelaxationLength = fcn_VD_tireRelaxationLength(options.TireRelaxationLength, axleRadii)';
+	numSubsteps = max(ceil(deltaT*U/(1.5*min(vehicleParameters.TireRelaxationLength))), 1);
 end
 
 currentStates = initialStates;
@@ -269,9 +304,28 @@ for ith_time = 1:numTimeSteps
 	steeringUsed(ith_time,1) = steeringAngle;
 
 	% One RK4 step of the vehicle, steering held constant over the step
-	[~, currentStates] = fcn_VD_RungeKutta( ...
-		@(t,y) fcn_VD_st2dofDerivatives(y, steeringAngle, vehicleParameters, U, (-1)), ...
-		currentStates, thisTime, deltaT, -1);
+	if ~flagRelaxation
+		[~, currentStates] = fcn_VD_RungeKutta( ...
+			@(t,y) fcn_VD_st2dofDerivatives(y, steeringAngle, vehicleParameters, U, (-1)), ...
+			currentStates, thisTime, deltaT, -1);
+	else
+		% The tires' forces lag: two more states, starting at the tire
+		% model's forces at the first instant (a lag's rate from zero force
+		% is U/sigma times the steady force), and as many substeps as the
+		% lag's time constant sigma/U needs
+		if ith_time==1
+			fromZero = fcn_VD_st2dofDerivatives([currentStates 0 0], steeringAngle, vehicleParameters, U, (-1));
+			groundForces = fromZero(6:7).*vehicleParameters.TireRelaxationLength/U;
+		end
+		laggedStates = [currentStates groundForces];
+		for ith_substep = 1:numSubsteps
+			[~, laggedStates] = fcn_VD_RungeKutta( ...
+				@(t,y) fcn_VD_st2dofDerivatives(y, steeringAngle, vehicleParameters, U, (-1)), ...
+				laggedStates, thisTime + (ith_substep - 1)*deltaT/numSubsteps, deltaT/numSubsteps, -1);
+		end
+		currentStates = laggedStates(1:5);
+		groundForces = laggedStates(6:7);
+	end
 end
 
 %% Plot the results (for debugging)?

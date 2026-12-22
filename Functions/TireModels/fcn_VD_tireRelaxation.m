@@ -17,8 +17,10 @@ function laggedForces = fcn_VD_tireRelaxation(timeValues, steadyForces, relaxati
 % time step.
 %
 % This function only filters forces already computed by a tire model
-% (for example by fcn_VD_tireFromAnchors); it is NOT part of the vehicle
-% models (that is a subsystem switch for later, D202).
+% (for example by fcn_VD_tireFromAnchors). In a vehicle the lagged force
+% changes the motion, and so the slip: there the solvers' option
+% TireRelaxationLength solves the same equation together with the motion
+% (fcn_VD_st2dofClosedLoopRK4, fcn_VD_st5dofRK4, fcn_VD_dt7dofRK4; W131).
 %
 % How it steps (exact for a steady force that changes linearly within a
 % step, with |V|/sigma taken as the mean of the step's two ends): with
@@ -93,13 +95,16 @@ function laggedForces = fcn_VD_tireRelaxation(timeValues, steadyForces, relaxati
 % - In fcn_VD_tireRelaxation
 %   % * First write (card #2, D202): a first-order lag over distance on
 %   %   any tire model's output; not wired into the vehicle models
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireRelaxation
+%   % * The header names the solvers' option for it (W131); no code change
 
 % TO-DO:
 %
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu
 % - A relaxation length from the anchors (C_alpha over a carcass
-%   % stiffness), once a carcass stiffness is chosen
-% - The switch in the vehicle models (a subsystem option, later)
+%   % stiffness), once a carcass stiffness is chosen (W144)
 
 
 % Declare the inputs. This block only names the inputs and sets the

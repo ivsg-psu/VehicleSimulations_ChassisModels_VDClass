@@ -1325,3 +1325,28 @@ Q330 B, Sean (10:04 AM), with a picture of Work Zone panel 11: "For the work zon
 Q331 A: the Tires demo has a runtime panel (panel 8 of 9), timed live when the demo starts. New function fcn_VD_tireEquationsAlone, the Magic Formula's and the brush tire's equations with nothing around them; its test holds it to the library's forces (within 1E-9 of the load, 303 slips, 18 cases each).
 Q332 A: the steering-lag demo is accepted with one added sentence on panel 2: with a driver in the loop, the same lag can matter more. Card #3 stage 1 is done; stage 2 (W131) may start.
 Affects: script_demo_VD_workZoneGravel, script_demo_VD_tires, script_demo_VD_steeringLag, fcn_VD_tireEquationsAlone, W143 (done), cards #1 to #3.
+
+## D259 · 2026-12-22 10:33 ET · Sean Brennan  (card #1 closes; ← Q333 A)
+Sean (10:32 AM): "A: Yes, close card 1". The Work Zone demo's gray lines read right. The other cards move up one rank: old #2 (tire modeling) is #1, old #3 (subsystems) is #2, and so on. Earlier entries keep the old numbers.
+Affects: work_queue.md.
+
+## D260 · 2026-12-22 10:36 ET · Sean Brennan  (the Tires demo is closed; W131's plan next)
+Sean (10:36 AM): "Tire demo looks good. This demo is now closed. Let's continue with the relaxation length plan". Said after Claude listed what to look at on panel 8, the runtimes. T008 (the anchors document's plots) is a separate look and stays open. MRG012 merged by Sean as 0093374 (PR #30).
+Affects: script_demo_VD_tires, card #1, W131.
+
+## D261 · 2026-12-22 10:45 ET · Sean Brennan  (the tire relaxation length; ← Q334 A, Q335, Q336 A; W131)
+Q334 A: the lateral force only. Q335, Sean: "A, but default should be the circumference of the tire (rolling radius, or estimate thereof). Typical values are 2 to 2.5 meters in Sean's experience, and exact values are not required. Also, please add a "Someday" item to check the relaxation length value against literature and against this suggestion below: Cornering stiffness divided by the carcass's stiffness, so it grows with the load. Closer to the physics, but needs a carcass stiffness, which would also be an estimate". Q336 A: two panels.
+So (Claude's reading): the lag stays off unless asked for (D200's switch); turned on without a number, it is 2 pi x the rolling radius, 1.99 m for the Prius. The Someday item is W144.
+Computed after the answer (linear tires, `scratch\claudeRun_W131_circumference.m`): at 1.99 m the car is stable from 2 to 40 m/s, but lightly damped when slow: damping ratio 0.07 and 50% overshoot at 5 m/s; 0.35 and 23% at 20 m/s (6% with no lag).
+Affects: W131, W144, Documentation_VDClass_TireRelaxation.md.
+
+## D262 · 2026-12-22 11:34 ET · Sean Brennan  (the lagged tire force stays in the friction circle; ← Q337 A; W131 built)
+Q337 A: "Cap at friction". Found first: at one tire circumference, braking hard in a turn pushed a tire's total force to 1.43 mu Fz (dt7dof; 1.22 in st5dof) for 2.3 m of rolling, since the old lateral force dies slowly while the braking force is instant. Now each lagged lateral force is kept within what the friction circle leaves after the longitudinal force; the total is at most 1.00 mu Fz. The cap is not part of the relaxation equation.
+W131 built: option TireRelaxationLength in fcn_VD_st2dofClosedLoopRK4, fcn_VD_st5dofRK4 and fcn_VD_dt7dofRK4 (off by default, bit for bit as before), fcn_VD_tireRelaxationLength, and the menu's new last demo, script_demo_VD_tireRelaxation. Waiting for Sean's review of the demo (D241).
+Affects: W131, the three solvers and their derivative functions, Documentation_VDClass_TireRelaxation.md, README.md.
+
+## D263 · 2026-12-22 11:57 ET · Sean Brennan  (the relaxation length is one rolling radius; ← Q338, Q339 A; B016)
+Sean (11:42 AM), on the demo: "(Panel 2, step 1) Avoid dotted lines. (Panel 2, step 2) Adding lag should not cause yaw rate to oscillate - this is a very odd behavior. Looks wrong. Was lag added as a 1st order term? Seems like it was. Low speed behavior, in particular, would never oscillate this way."
+Found: the equation is solved exactly; one circumference (2 m) was too long a length. The equation's length is to 63% of the force; one full turn is about where the force is complete. Q339 A: the default is one rolling radius, 0.32 m for the Prius ("rollingRadius" in place of "circumference"), and the demo steers through the 3.5 Hz actuator. The yaw rate at 5 m/s then passes its steady value by 7%, not 43%, and settles in 0.33 s. Replaces D261's default.
+Sean (11:54 AM): "Sean checked typical relaxation lengths, and it looks like (online) most reported values are around 0.3 meters. Sean will have to update his notes with this." So W144 keeps only the comparison with cornering stiffness over carcass stiffness, and a citable source.
+Affects: fcn_VD_tireRelaxationLength, the three solvers' headers and tests, script_demo_VD_tireRelaxation, its documents, W131, W144, B016.

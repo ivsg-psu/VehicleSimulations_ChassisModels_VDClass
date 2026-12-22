@@ -55,7 +55,7 @@
 %   % * New: fcn_VD_controllerSubsystemSteeringSecondOrder, a steering
 %   %   actuator with the natural frequency (3.5 Hz by default), damping
 %   %   ratio and slew rate set by the user, for the same option
-%   % * New menu demo, the last item: script_demo_VD_steeringLag, what
+%   % * New menu demo: script_demo_VD_steeringLag, what
 %   %   steering lag is and what it does to st2dof, and its explanation,
 %   %   Documentation_VDClass_DemoExplanation_SteeringLag.md
 %   % * WHAT MAY BREAK: two models of the tire library, fcn_VD_tireModel and
@@ -92,6 +92,16 @@
 %   %   on the reader's computer. New function for it:
 %   %   fcn_VD_tireEquationsAlone, the Magic Formula's and the brush
 %   %   tire's equations with nothing around them, for many slips at once
+%   % * Tire relaxation length (W131): the closed-loop solvers
+%   %   fcn_VD_st2dofClosedLoopRK4, fcn_VD_st5dofRK4 and fcn_VD_dt7dofRK4
+%   %   take a new option, TireRelaxationLength=, that makes the tires'
+%   %   lateral forces lag over a rolling distance: "rollingRadius" (the
+%   %   tire's rolling radius) or a number in m. Off by default: calls without
+%   %   it give the same results, bit for bit. New function:
+%   %   fcn_VD_tireRelaxationLength
+%   % * New menu demo, the last item: script_demo_VD_tireRelaxation, what a
+%   %   relaxation length is and what it does to st2dof, and its
+%   %   explanation, Documentation_VDClass_DemoExplanation_TireRelaxation.md
 %
 % TO-DO:
 %

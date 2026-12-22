@@ -139,6 +139,7 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   %   panel is gone
 %   % * steeringLag added at the end of the list (script_demo_VD_steeringLag,
 %   %   W010): a step of the steering through an actuator, then into st2dof
+%   % * tireRelaxation added after it (script_demo_VD_tireRelaxation, W131)
 
 % TO-DO:
 %
@@ -421,6 +422,15 @@ examples(end).Description = ['A 5-degree step of the road wheels, ideal and thro
 	'(SteeringSubsystem=): nearly the same motion, about a tenth of a second later (W010).'];
 examples(end).RunTime = 'about 20 s';
 examples(end).Script = 'script_demo_VD_steeringLag';
+
+examples(end+1).Name = 'tireRelaxation';
+examples(end).Group = "programmers";
+examples(end).Title = 'Subsystems: tire relaxation length, what it is and what it does to the car';
+examples(end).Description = ['A tire''s force builds up only after it has rolled some distance: one tire after a step of its ' ...
+	'slip angle, at 20 and 5 m/s, over distance and over time; then the same steering step into st2dof at both speeds, ' ...
+	'without and with the lag (TireRelaxationLength=): the slow car changes the most (W131).'];
+examples(end).RunTime = 'about 20 s';
+examples(end).Script = 'script_demo_VD_tireRelaxation';
 % ---- end of EDIT HERE ----
 
 % Filled in from the above: the lines each demo runs, and whether it is built

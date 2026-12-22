@@ -163,7 +163,7 @@ assert(issorted(groupOrder));
 % The demos that exist are on the list and built
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
-		"steeringLag"]
+		"steeringLag" "tireRelaxation"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -656,6 +656,29 @@ assert(abs(diff(evalin('base', 'finalYawRates'))) < 0.01*evalin('base', 'finalYa
 % A slow input is delayed by 2 zeta/wn, 0.091 s at 3.5 Hz; the yaw rate
 % follows a step, so only about that
 assert(abs(evalin('base', 'yawRateDelay') - 2/(2*pi*3.5)) < 0.03);
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+
+%% TEST case: the tire relaxation demo's numbers support its narration
+figNum = 20021;
+titleString = sprintf('TEST case: the tire relaxation demo runs; the slow car changes the most (W131)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_VD_demoRunExample('tireRelaxation');
+tireRunsHere = evalin('base', 'tireRuns');
+assert(max(abs(tireRunsHere(1).Forces - tireRunsHere(2).Forces)) < 1E-9*evalin('base', 'steadyForce'));   % "the curves on the left lie on each other"
+overshootsHere = evalin('base', 'overshoots');       % percent; rows: no lag, lag; columns: 20, 5 m/s
+halfwayTimesHere = evalin('base', 'halfwayTimes');
+addedDelaysHere = diff(halfwayTimesHere);
+assert(all(addedDelaysHere > 0) && addedDelaysHere(2) > addedDelaysHere(1));                     % later, and the slow car more so
+assert(diff(overshootsHere(:,2)) > diff(overshootsHere(:,1)) && all(overshootsHere(2,:) < 10));
+% "and settles" (B016): both cars within 2 percent of the steady value from 1 s after the step
+timesHere = evalin('base', 'times');
+lateRows = timesHere >= evalin('base', 'stepTime') + 1;
+for ith_speed = 1:2
+	yawRatesHere = evalin('base', sprintf('carRuns{2,%d}.r', ith_speed));
+	assert(all(abs(yawRatesHere(lateRows)/evalin('base', sprintf('steadyYawRates(%d)', ith_speed)) - 1) < 0.02));
+end
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 
