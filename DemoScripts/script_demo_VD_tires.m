@@ -97,6 +97,8 @@
 %   %   force at a locked wheel now points against the sliding
 %   % * Panels 6 and 7: the anchors are first in the legend, and each
 %   %   model is added below them (Sean)
+%   % * New panel 8, before the summary: how long each model takes, timed
+%   %   when the demo starts, on the reader's computer (Sean, W143, Q331 A)
 
 % TO-DO:
 %
@@ -206,6 +208,11 @@ for ith_model = 1:numberOfModels
 	libraryPeaks(ith_model, :) = [largestForce positiveAngleList(largestIndex)];
 end
 
+% 6. How long the models take, timed now, on this computer (a second or
+% two): the library's call for 4 tires, and the equations alone of the
+% Magic Formula and the brush tire (fcn_VD_tireEquationsAlone)
+runtimes = fcn_INTERNAL_timeModels(libraryModels, {'magicFormula', 'brush'}, tireLoad, anchorFriction, tireFront);
+
 % What the drawing functions need, in one structure
 sceneData.SlipAngles = slipAngles;
 sceneData.SlipRatios = slipRatios;
@@ -223,6 +230,7 @@ sceneData.LibraryModels = libraryModels;
 sceneData.LibraryCurves = libraryCurves;
 sceneData.WideSlipRatios = wideSlipRatios;
 sceneData.LibraryWideLongitudinal = libraryWideLongitudinal;
+sceneData.Runtimes = runtimes;
 
 % One line per library model, for the steps of the g-g and anchors panels
 % (what each does; Documents/Documentation_VDClass_TireAnchors.md)
@@ -283,6 +291,10 @@ panels = [ ...
 	'its speed (+100%%), the models that know sliding settle near %.2f, the sliding force: at large slip the ' ...
 	'sliding friction alone sets the force, and the peak (x) is a small-slip effect. Saturated linear holds its peak instead.'], anchorFriction)}, ...
 	1, secondsPerStep, drawStage(7)); ...
+	fcn_INTERNAL_makePanel({sprintf(['7. A tire''s equations are quick: most of a library call is the MATLAB code around them. For the ' ...
+	'same 4 tires, the equations alone take %.1f%% (Magic Formula) and %.1f%% (brush) of the call''s time.'], 100*runtimes.EquationShares); ...
+	'Many tires at once take far less time each. Timed just now on this computer; rough sizes, different at every run.'}, ...
+	1, secondsPerStep, drawStage(9)); ...
 	fcn_INTERNAL_makePanel({sprintf(['Summary: the linear tire is right only below about %.3f rad (%.1f deg, dry). Near the limit, ' ...
 	'on a slippery road or braking while turning, use st5dof or dt7dof.'], tenPercentAngle, tenPercentAngle*180/pi); ...
 	'Even with the same anchors, there are variations between the models that illustrate their differences.'}, ...
@@ -335,7 +347,8 @@ function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepInde
 % (one friction per step), 4 the g-g plot (one model per step), 5 the side
 % by side, 6 the anchors (then one model per step), 7 the longitudinal
 % force over the whole slip range, 8 the summary (the load-rule panel was
-% dropped, Sean 2026-12-21, Q314: not a comparison of tire models)
+% dropped, Sean 2026-12-21, Q314: not a comparison of tire models), 9 the
+% runtimes (panel 8, shown before the summary)
 stepLines = {};
 switch stage
 	case 1
@@ -371,8 +384,108 @@ switch stage
 		fcn_INTERNAL_drawWideLongitudinal(demoAxes, sceneData);
 	case 8
 		fcn_INTERNAL_drawSummary(demoAxes, sceneData);
+	case 9
+		fcn_INTERNAL_drawRuntimes(demoAxes, sceneData);
 end
 end % Ends fcn_INTERNAL_drawScene
+
+%% fcn_INTERNAL_timeModels
+function runtimes = fcn_INTERNAL_timeModels(libraryModels, equationModels, tireLoad, friction, tireFront)
+% Seconds per tire, the median of a few repeats (the first, a warm-up, is
+% not kept): each library model called for 4 tires; the equations alone,
+% for the same 4 tires, and for very many tires at once
+numberOfRepeats = 5;
+fourSlips = [0.05 -0.03; 0.04 -0.02; 0.05 -0.03; 0.04 -0.02];   % [slip angle (rad), slip ratio]
+fourLoads = tireLoad*ones(4,1);
+runtimes.Library = zeros(1, numel(libraryModels));
+for ith_model = 1:numel(libraryModels)
+	callLibrary = @() fcn_VD_tireModel(libraryModels{ith_model}, fourSlips, fourLoads, friction, tireFront, FigNum=-1);
+	runtimes.Library(ith_model) = fcn_INTERNAL_medianTime(callLibrary, 100, numberOfRepeats)/4;
+end
+runtimes.ManyTires = 1E6;
+manyAngles = linspace(-0.4, 0.4, runtimes.ManyTires)';
+manyRatios = -0.98*mod((1:runtimes.ManyTires)'*0.618, 1);       % spread over the braking range
+runtimes.EquationRows = zeros(1, numel(equationModels));        % their rows among the library models
+runtimes.EquationsFour = zeros(1, numel(equationModels));
+runtimes.EquationsMany = zeros(1, numel(equationModels));
+for ith_model = 1:numel(equationModels)
+	theseEquations = fcn_VD_tireEquationsAlone(equationModels{ith_model}, tireLoad, friction, tireFront, FigNum=-1);
+	runtimes.EquationRows(ith_model) = find(strcmp(libraryModels, equationModels{ith_model}));
+	runtimes.EquationsFour(ith_model) = fcn_INTERNAL_medianTime(@() theseEquations(fourSlips(:,1), fourSlips(:,2)), 1000, numberOfRepeats)/4;
+	runtimes.EquationsMany(ith_model) = fcn_INTERNAL_medianTime(@() theseEquations(manyAngles, manyRatios), 1, numberOfRepeats)/runtimes.ManyTires;
+end
+runtimes.EquationShares = runtimes.EquationsFour./runtimes.Library(runtimes.EquationRows);
+end % Ends fcn_INTERNAL_timeModels
+
+%% fcn_INTERNAL_medianTime
+function secondsPerCall = fcn_INTERNAL_medianTime(thisCall, numberOfCalls, numberOfRepeats)
+% The median time of one call, s; the first repeat warms up and is dropped
+times = zeros(1, numberOfRepeats + 1);
+for ith_repeat = 1:numberOfRepeats + 1
+	startTime = tic;
+	for ith_call = 1:numberOfCalls
+		thisCall();
+	end
+	times(ith_repeat) = toc(startTime)/numberOfCalls;
+end
+secondsPerCall = median(times(2:end));
+end % Ends fcn_INTERNAL_medianTime
+
+%% fcn_INTERNAL_drawRuntimes
+function fcn_INTERNAL_drawRuntimes(demoAxes, sceneData)
+% One row per library model, time per tire on a log scale: the library's
+% call (filled circle), the equations alone for 4 tires (open circle) and
+% for many tires at once (open diamond)
+demoFigure = ancestor(demoAxes, 'figure');
+set(demoAxes, 'Units', 'normalized');
+plotBox = get(demoAxes, 'InnerPosition');
+set(demoAxes, 'Visible', 'off');
+leftEdge = 0.17;   % room for the models' names
+rowBox = [leftEdge, plotBox(2) + 0.16*plotBox(4), 0.96 - leftEdge, 0.84*plotBox(4)];
+rowAxes = axes(demoFigure, 'Units', 'normalized', 'Tag', 'demoPanels_tile', 'InnerPosition', rowBox);
+hold(rowAxes, 'on'); grid(rowAxes, 'on'); box(rowAxes, 'on');
+runtimes = sceneData.Runtimes;
+numberOfModels = numel(sceneData.LibraryModels);
+modelColors = lines(numberOfModels);
+toMicroseconds = 1E6;
+allTimes = toMicroseconds*[runtimes.Library runtimes.EquationsFour runtimes.EquationsMany];
+
+for ith_equation = 1:numel(runtimes.EquationRows)
+	thisRow = runtimes.EquationRows(ith_equation);
+	thisColor = modelColors(thisRow,:);
+	manyTime = toMicroseconds*runtimes.EquationsMany(ith_equation);
+	fourTime = toMicroseconds*runtimes.EquationsFour(ith_equation);
+	plot(rowAxes, [manyTime toMicroseconds*runtimes.Library(thisRow)], [thisRow thisRow], ':', 'Color', thisColor, 'LineWidth', 1.2, 'HandleVisibility', 'off');
+	plot(rowAxes, manyTime, thisRow, 'd', 'MarkerSize', 9, 'MarkerFaceColor', 'w', 'MarkerEdgeColor', thisColor, 'LineWidth', 2, 'HandleVisibility', 'off');
+	plot(rowAxes, fourTime, thisRow, 'o', 'MarkerSize', 9, 'MarkerFaceColor', 'w', 'MarkerEdgeColor', thisColor, 'LineWidth', 2, 'HandleVisibility', 'off');
+	fcn_INTERNAL_labelTime(rowAxes, manyTime, thisRow);
+	fcn_INTERNAL_labelTime(rowAxes, fourTime, thisRow);
+end
+for ith_model = 1:numberOfModels
+	libraryTime = toMicroseconds*runtimes.Library(ith_model);
+	plot(rowAxes, libraryTime, ith_model, 'o', 'MarkerSize', 9, 'MarkerFaceColor', modelColors(ith_model,:), 'MarkerEdgeColor', 'k', 'HandleVisibility', 'off');
+	fcn_INTERNAL_labelTime(rowAxes, libraryTime, ith_model);
+end
+% The legend names the markers, not the models (their names are at the left)
+plot(rowAxes, nan, nan, 'ko', 'MarkerFaceColor', 'k', 'DisplayName', 'library call, 4 tires');
+plot(rowAxes, nan, nan, 'ko', 'MarkerFaceColor', 'w', 'LineWidth', 1.5, 'DisplayName', 'equations alone, 4 tires');
+plot(rowAxes, nan, nan, 'kd', 'MarkerFaceColor', 'w', 'LineWidth', 1.5, 'DisplayName', 'equations alone, 1,000,000 tires at once');
+set(rowAxes, 'XScale', 'log', 'XLim', [10^floor(log10(min(allTimes)/1.5)) 10^ceil(log10(max(allTimes)*1.5))], 'YDir', 'reverse', ...
+	'YLim', [0.4 numberOfModels + 0.6], 'YTick', 1:numberOfModels, 'YTickLabel', sceneData.LibraryModels, 'TickLabelInterpreter', 'tex');
+xlabel(rowAxes, 'Time per tire [\mus], log scale: each power of 10 is 10 times longer', 'Interpreter', 'tex');
+legendHandle = legend(rowAxes, 'Interpreter', 'none', 'FontSize', 8, 'Orientation', 'horizontal', 'Location', 'none');
+set(legendHandle, 'Units', 'normalized');
+legendSize = get(legendHandle, 'Position');
+set(legendHandle, 'Position', [0.5 - legendSize(3)/2, plotBox(2) - 0.02, legendSize(3), legendSize(4)]);
+set(rowAxes, 'InnerPosition', rowBox);
+end % Ends fcn_INTERNAL_drawRuntimes
+
+%% fcn_INTERNAL_labelTime
+function fcn_INTERNAL_labelTime(rowAxes, microseconds, row)
+% The time over its marker, two digits: it is a rough size
+text(rowAxes, microseconds, row - 0.3, sprintf('%s \\mus', num2str(round(microseconds, 2, 'significant'))), ...
+	'HorizontalAlignment', 'center', 'FontSize', 8, 'Interpreter', 'tex');
+end % Ends fcn_INTERNAL_labelTime
 
 %% fcn_INTERNAL_makeColumns
 function [sketchAxes, plotAxes] = fcn_INTERNAL_makeColumns(demoAxes, flagSketches)

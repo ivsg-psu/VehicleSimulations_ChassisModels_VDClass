@@ -348,6 +348,11 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('tires');
 evalin('base', 'clear demoPauseSeconds');
+% The runtime panel's claim, "most of a library call is the MATLAB code
+% around" the equations: only the claim, since times change at every run
+runtimesHere = evalin('base', 'runtimes');
+assert(all(runtimesHere.EquationShares > 0 & runtimesHere.EquationShares < 0.5));
+assert(all(runtimesHere.EquationsMany < runtimesHere.EquationsFour));   % "many tires at once take less time each"
 % (Since 2026-12-21, D244: one tire, every force per newton of load)
 frictionsHere = evalin('base', 'frictionCoefficients');
 anglesHere = evalin('base', 'slipAngles');            % rad
@@ -530,6 +535,8 @@ assert(all(gentlePeaks < zoneHere.LaneMargin));
 % The claim on screen at the end is the one the runs support
 headlineHere = evalin('base', 'headline');
 assert(startsWith(headlineHere{1}, '10. On standard tapers both drivers handle gravel; very short tapers push them out toward the shoulder edge'));
+% ... and it names the exception, since a patch does push the tuned driver toward the cones (Q328)
+assert(contains(headlineHere{1}, 'one gravel patch can: step 7'));
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 

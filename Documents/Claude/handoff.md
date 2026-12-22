@@ -1,23 +1,24 @@
-# Handoff — 2026-12-22 07:32 ET
-Was doing: Sean's clean-up batch of 2026-12-22 6:10 AM and his 7:17 to 7:59 AM additions (D250 to D256, W141): done, committed and pushed on `claude/2026-12-22-records`; waiting for Sean's merge (MRG011).
+# Handoff — 2026-12-22 10:14 ET
+Was doing: finishing the demo work (D257, D258): Work Zone legends, faster brush tire, the runtime panel in the Tires demo (W143), the steering-lag sentence. All tested, on `claude/2026-12-22-records2`, waiting for Sean's merge (MRG012).
 Files touched (uncommitted): none.
 Running now: nothing.
-Next step: after the merge, Sean's look at the two demos (Tires panels 3, 4, 6; steering lag, the menu's last item). Then cut the release notes (D135) if Sean wants a release, or start card #3 stage 2 (W131, relaxation length) from `origin/main`.
-Open questions: Q323, SUB-Q001 to SUB-Q003 (work queue, "Waiting on the user"); Q325 (W142, the friction estimators). G5 and G6 done-when (Q260 B).
-Waiting on the user: the merge; the stage 1 review; card #1 LA3 to LA5 (work zone); card #2 T008; older looks in the work queue; W060 held on Sean's word.
+Next step: Q333 (Work Zone panels 10 and 11; then card #1 closes). After the merge, card #3 stage 2 (W131, relaxation length) on a new branch from `origin/main`.
+Open questions: Q333, Q325 (W142, the friction estimators), Q323, SUB-Q001 to SUB-Q003 (work queue, "Waiting on the user"). G5 and G6 done-when (Q260 B).
+Waiting on the user: whether to make a release (its notes are cut first, D135); MRG012; Q333 (card #1); card #2 T008; older looks in the work queue; W060 held on Sean's word.
 Waiting on other repos: REQ_VDClass_W112 (Templates, no receipt); REQ_VDClass_W034 (VDCore took it as W152); W102 (DebugTools), W104 (_Kit).
 Commit message ready: none pending.
-Context not carried over: the chat was compacted several times; the decisions are in D241 to D253. Nothing else known to be missing.
+Context not carried over: the chat was compacted several times; the decisions are in D241 to D256. Nothing else known to be missing.
 
 ## State of the 2026-12-22 batch
 - W141: the aligning moment takes the wheel slip in both MATLAB functions (optional fifth input) and the four Simulink blocks; blocks match MATLAB to 1E-13 N-m. Scripts: `scratch\claudeRun_simMoment.m`, `claudeRun_mfVsBrush.m`, `claudeRun_estimatorBias.m`. Model tests that read the base workspace must run from a script's top level (`claudeRun_simTopA.m`, `B`), not inside a function.
 - Full suite in parallel parts: only the five older failures (2DOFBicycleModelRK4, bicycle2dofModel, derivatives2DOFBicycleModelStateSpace, rotateReachabilityTree, wheelVelocitiesBicycleModel). Menu-test case 14 needs case 13's variables: run them together (`scratch\claudeRun_cases13and14.m`); the splitter reports a false failure.
 - The five MATLAB vs Simulink comparisons that involve the changed code or solvers agree within 1E-6.
 - Estimated, not from data: the brush friction's exponent and speed scale, the Magic Formula's q1. Neither model has been compared with tire data.
+- Two demos (look-ahead tuning, work zone gravel) store the vehicle they ran with: when a value in the vehicle file changes, they rebuild `Data/demoData_*.mat`, which must then be committed.
 - Section 5 of `Documentation_VDClass_TireAnchors.md` still has the older one-friction brush figure (it says so).
 - The thesis PDF: `LargeData/References/` (git-ignored; public repo, never commit it). It is the 2003 licentiate thesis. An old stash on `claude/2026-12-21-tires-demo` holds only another copy; Sean may discard it.
 - The GitHub release note of VDClass_2026_12_21 says "(Svendenius, 2007)"; Sean can change it to 2003.
-- `claude/2026-12-21-subsystems-0fd909` (728fabd) is fully re-applied here; its worktree can go after the merge.
+- `claude/2026-12-21-subsystems-0fd909` (728fabd) is fully re-applied here; its worktree can go now.
 
 ## What happened 2026-12-21 (details in decisions D241 to D249)
 - Card #3 runs in three stages, each with a demo and Sean's review (D241); the ABS form and two new Someday cards, #8 and #9 (D242).

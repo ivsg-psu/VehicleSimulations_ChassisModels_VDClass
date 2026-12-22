@@ -1313,3 +1313,15 @@ Affects: fcn_VD_tireAnchors, Data/vehicleParameters_2013ToyotaPriusFour.mat (Tir
 ## D256 · 2026-12-22 08:03 ET · Sean Brennan  (the brush tire's friction fall; ← Q324)
 Sean (7:59 AM): "Switch, then merge". Eq. (4.14)'s exponent 2 and speed scale V/2 replace 1 and V/ln 20 (D250). Front tire, static load: cornering peak 0.836 Fz (was 0.820; anchor 0.8625), locked wheel 0.752 (was 0.758; anchor 0.75), braking peak at slip 0.119 (was 0.113; anchor 0.12). The whole patch now slides at 0.304 rad; anchor 10 stays 0.298 as Sean chose (D255). Still estimates, not from tire data. The vehicle models are not affected.
 Affects: fcn_VD_tireBrush, TireAnchors 3, 4, 6.5, 6.9, 6.11, the Tires demo.
+
+## D257 · 2026-12-22 09:40 ET · Sean Brennan  (finishing the demo work: scope, Work Zone fixes, brush speed; ← Q329 B, Q328 A, Q327 A)
+Sean (9:18 AM): "Let's finish up the demo work". Q329 B: cards #1 and #2, plus the steering-lag demo's review (card #3, stage 1). Q328 A: fix all three flaws in the Work Zone demo's last panel. Q327 A: speed up the brush tire, then the runtime panel, a mockup for Sean first (W143).
+Built: the Work Zone summary and step 10 name the patch exception; the gentle driver's note is in its line's color; the taper charts' gray lines are in the legend, each with its own marker. fcn_VD_tireBrush keeps each solved static friction and reuses it: forces identical, bit for bit, in 7200 cases. In one run, 4 tires took 0.57 ms a call against 2.4 ms when every call had a new friction. The load does not matter, since the library sets C_x in proportion to it.
+Also measured: the equations-alone code matches the library to 1E-10 N. Library times moved between runs (the brush: 0.51, 0.85 and 0.57 ms), so a time on a panel is a rough size, not a number to quote.
+Affects: script_demo_VD_workZoneGravel, fcn_VD_tireBrush, their tests, W143, cards #1 to #3.
+
+## D258 · 2026-12-22 10:14 ET · Sean Brennan  (the last demo fixes; ← Q330 B, Q331 A, Q332 A)
+Q330 B, Sean (10:04 AM), with a picture of Work Zone panel 11: "For the work zone demo, this panel's grey plot at bottom is still not labeled in legend". D257 had fixed only the taper charts. Now every chart names its gray lines: panels 10 and 11 as well.
+Q331 A: the Tires demo has a runtime panel (panel 8 of 9), timed live when the demo starts. New function fcn_VD_tireEquationsAlone, the Magic Formula's and the brush tire's equations with nothing around them; its test holds it to the library's forces (within 1E-9 of the load, 303 slips, 18 cases each).
+Q332 A: the steering-lag demo is accepted with one added sentence on panel 2: with a driver in the loop, the same lag can matter more. Card #3 stage 1 is done; stage 2 (W131) may start.
+Affects: script_demo_VD_workZoneGravel, script_demo_VD_tires, script_demo_VD_steeringLag, fcn_VD_tireEquationsAlone, W143 (done), cards #1 to #3.

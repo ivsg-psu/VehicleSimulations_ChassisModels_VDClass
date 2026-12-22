@@ -82,6 +82,16 @@
 %   %   thesis cited as "Svendenius 2007" in the VDClass_2026_12_21 notes is
 %   %   his 2003 licentiate thesis
 %   % * README: a References section (with a misprint in the thesis), and where the LargeData folder is kept
+%   % * Faster: fcn_VD_tireBrush keeps the static friction it solves and
+%   %   reuses it, so a call at the same road friction takes about a
+%   %   quarter of the time; the forces are the same (W143)
+%   % * Work Zone demo: its summary names the exception to "never toward
+%   %   the cones" (a gravel patch), the gentle driver's note has its
+%   %   line's color, and the gray lines are in every legend
+%   % * Tires demo: a new panel 8, how long each tire model takes, timed
+%   %   on the reader's computer. New function for it:
+%   %   fcn_VD_tireEquationsAlone, the Magic Formula's and the brush
+%   %   tire's equations with nothing around them, for many slips at once
 %
 % TO-DO:
 %

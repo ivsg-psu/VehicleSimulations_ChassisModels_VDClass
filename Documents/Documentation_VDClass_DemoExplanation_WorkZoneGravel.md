@@ -34,7 +34,7 @@ The question (Sean, 2026-12-08): "for a controller that is fairly well tuned on 
 | 9 of 13 | Step 7: one 20 m gravel patch moved along a paved road, tuned driver, one run per place | It pushes the tuned driver over the line, on both sides (up to 1.40 m toward the shoulder, 1.38 m toward the cones); the cone-side crossings come with the patch at a taper's corner (X 95 m, and 280–290 m). One cone-side crossing (patch at the start of the first taper) is beside the cones, about 0.20 m from one; the others are past the last cone (design doc 7.14). |
 | 10 of 13 | Step 8: the same patch, gentle driver | It stays in its lane (at most 0.91 m): it had grip to spare, so the patch cost it grip (friction use 0.41 to 0.72), not path. |
 | 11 of 13 | Step 9: gravel also softens the tires (cornering stiffness scaled with friction, D090) | Even the gentle driver leaves its lane toward the shoulder on the shortest taper (about 1.34 m). |
-| 12 of 13 | Step 10: what it means, by taper length | On standard tapers both drivers handle gravel; tapers shorter than 30 m (shaded) push them out, toward the shoulder edge, never toward the cones (the taper cases; the patch of step 7 is the exception above). |
+| 12 of 13 | Step 10: what it means, by taper length | On standard tapers both drivers handle gravel; tapers shorter than 30 m (shaded) push them out, toward the shoulder edge, never toward the cones (the taper cases; the patch of step 7 is the exception, named on screen). Gray lines: earlier steps, named in the legend. |
 | 13 of 13 | Summary, on step 10's figure | A driver tuned on pavement is fine on gravel until the road asks for more grip than gravel has. |
 
 ## The idea
@@ -92,6 +92,7 @@ The demo's runs and claims: `script_test_fcn_VD_demoRunExample`, TEST 20017 (the
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; panel table, how to run it, the idea, try this; the picture is now the demo's own last panel, `..._lastPanel.png` (L024), not the design doc's storyboard.
 
 - 2026-12-19 2:53 AM, Claude (W132, card #1, unattended batch): the panel numbers rerun with D209's tires (from the demo's own narration and stored runs); panel 9's new finding, a cone-side crossing beside the cones; the last-panel picture redrawn (30 m shading). Panel check PASS.
+- 2026-12-22 9:40 AM, Claude (D257, Q328 A): the demo's step 10 and summary name the patch exception; the gentle driver's note has its line's color; the gray lines are in the legend; the last-panel picture redrawn. Panel check PASS.
 
 ## Sources
 - `Documents/Documentation_VDClass_DemoWorkZoneGravel.md` (the design doc, sections 1–4).
