@@ -99,9 +99,22 @@
 %   %   tire's rolling radius) or a number in m. Off by default: calls without
 %   %   it give the same results, bit for bit. New function:
 %   %   fcn_VD_tireRelaxationLength
-%   % * New menu demo, the last item: script_demo_VD_tireRelaxation, what a
+%   % * New menu demo: script_demo_VD_tireRelaxation, what a
 %   %   relaxation length is and what it does to st2dof, and its
 %   %   explanation, Documentation_VDClass_DemoExplanation_TireRelaxation.md
+%   % * Anti-lock brakes (W138, D242): fcn_VD_st5dofRK4 and
+%   %   fcn_VD_dt7dofRK4 take a new option, BrakeSubsystem=, for a brake
+%   %   controller between the torques asked for and the wheels. New
+%   %   function: fcn_VD_controllerSubsystemABSSlipThreshold, the
+%   %   slip-threshold rule of early ABS systems
+%   % * A tire with a friction peak in the same two solvers: the option
+%   %   TirePeakOverSliding= (1.15 is the tire library's anchor, an
+%   %   estimate). Both options are off by default: calls without them give
+%   %   the same results, bit for bit. New function:
+%   %   fcn_VD_tireBrushStaticRatio, now shared with fcn_VD_tireBrush
+%   % * New menu demo, the last item: script_demo_VD_ABS, what ABS does to a
+%   %   wheel and to the car, and its explanation,
+%   %   Documentation_VDClass_DemoExplanation_ABS.md
 %
 % TO-DO:
 %

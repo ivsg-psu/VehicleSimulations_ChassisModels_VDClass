@@ -1,6 +1,6 @@
 # Demo: tire relaxation length, what it is and what it does to the car
 
-*`DemoScripts/script_demo_VD_tireRelaxation.m` (menu: "Subsystems: tire relaxation length, what it is and what it does to the car", the last item); it shows `fcn_VD_tireRelaxation` on one tire, then the option `TireRelaxationLength=` of `fcn_VD_st2dofClosedLoopRK4` (W131, D261). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical design is in `Documentation_VDClass_TireRelaxation.md`.*
+*`DemoScripts/script_demo_VD_tireRelaxation.m` (menu: "Subsystems: tire relaxation length, what it is and what it does to the car"); it shows `fcn_VD_tireRelaxation` on one tire, then the option `TireRelaxationLength=` of `fcn_VD_st2dofClosedLoopRK4` (W131, D261). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical design is in `Documentation_VDClass_TireRelaxation.md`.*
 
 **Status:** 2026-12-22, Sean Brennan (drafted with Claude); accepted by Sean (Q340 A).
 

@@ -1354,3 +1354,7 @@ Affects: fcn_VD_tireRelaxationLength, the three solvers' headers and tests, scri
 ## D264 · 2026-12-22 12:01 ET · Sean Brennan  (the tire relaxation demo accepted and merged; ← Q340 A)
 Sean (11:59 AM): "A: Accept"; (12:00 PM): "Merged". MRG013 is on main as e98bdf2 (PR #31). Card #2 stage 2 (W131) is done; stage 3, the ABS controller (W138), starts with its plan, Documentation_VDClass_ABSSubsystem.md.
 Affects: W131, W138, card #2.
+
+## D265 · 2026-12-22 12:43 ET · Sean Brennan  (the ABS stage: a friction peak, two plain panels; ← Q341 A, Q342 A)
+Q341 A: the tire library's friction peak (1.15 x sliding, an estimate) becomes an option in st5dof and dt7dof, off by default, and the ABS demo uses it: with their constant friction ABS can never shorten a stop. Q342 A: the demo has two plain panels (one wheel; braking while steering on a wet road). W114, the animated wet-road scene, goes to Someday.
+Affects: W138, W114, Documentation_VDClass_ABSSubsystem.md.

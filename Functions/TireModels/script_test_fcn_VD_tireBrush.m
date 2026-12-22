@@ -171,13 +171,13 @@ for peakOverSliding = [1.05 1.15 1.3]
 end
 % The solved static friction is kept between calls (W143): a repeated call,
 % and calls for other tires in between, must not change a tire's forces
-clear fcn_VD_tireBrush   % forget the kept answers (this function only)
+clear fcn_VD_tireBrushStaticRatio   % forget the kept answers (this function only)
 firstForces = fcn_VD_tireBrush([0.1 -0.1], Ca, Cx, mu, load4, PeakOverSliding=1.15);
 otherLoad = fcn_VD_tireBrush([0.1 -0.1], Ca, Cx, mu, 0.5*load4, PeakOverSliding=1.15);
 otherPeak = fcn_VD_tireBrush([0.1 -0.1], Ca, Cx, mu, load4, PeakOverSliding=1.3);
 assert(isequal(firstForces, fcn_VD_tireBrush([0.1 -0.1], Ca, Cx, mu, load4, PeakOverSliding=1.15)));
 assert(~isequal(firstForces, otherLoad) && ~isequal(firstForces, otherPeak));
-clear fcn_VD_tireBrush
+clear fcn_VD_tireBrushStaticRatio
 assert(isequal(otherPeak, fcn_VD_tireBrush([0.1 -0.1], Ca, Cx, mu, load4, PeakOverSliding=1.3)));
 
 % PeakOverSliding of 1 is one constant friction

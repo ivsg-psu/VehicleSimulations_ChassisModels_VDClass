@@ -1,4 +1,4 @@
-function [dStatesDt, acceleration, tireForce, steadyLateralForce] = fcn_VD_st5dofDerivatives(states, inputs, vehicle, delayedAcceleration, frictionCoefficient, roadProperties, loadTransfer, varargin)
+function [dStatesDt, acceleration, tireForce, steadyLateralForce, wheelSlip] = fcn_VD_st5dofDerivatives(states, inputs, vehicle, delayedAcceleration, frictionCoefficient, roadProperties, loadTransfer, varargin)
 %% fcn_VD_st5dofDerivatives
 % The derivative of the 5-DOF single-track (bicycle) model with brush
 % tires: longitudinal velocity U, lateral velocity V, yaw rate r, and the
@@ -33,7 +33,7 @@ function [dStatesDt, acceleration, tireForce, steadyLateralForce] = fcn_VD_st5do
 %
 % FORMAT:
 %
-%      [dStatesDt, acceleration, tireForce, steadyLateralForce] = fcn_VD_st5dofDerivatives(states, ...
+%      [dStatesDt, acceleration, tireForce, steadyLateralForce, wheelSlip] = fcn_VD_st5dofDerivatives(states, ...
 %          inputs, vehicle, delayedAcceleration, frictionCoefficient, ...
 %          roadProperties, loadTransfer, (figNum))
 %
@@ -55,6 +55,11 @@ function [dStatesDt, acceleration, tireForce, steadyLateralForce] = fcn_VD_st5do
 %      h_cg, Ca, Cx (Iw, Re, Ca, Cx are 2 x 1 or 1 x 1, per axle), and
 %      optionally AeroDragFactor (N per (m/s)^2) and
 %      RollingResistanceCoefficient.
+%
+%      Optional fields BrushStaticRatio (one per tire), BrushSpeedScale and
+%      BrushVelocityExponent, all from fcn_VD_tireBrushStaticRatio: the
+%      friction then falls with the sliding speed, so braking has a peak
+%      (W138). Without them the friction is constant, as before.
 %
 %      delayedAcceleration: 2 x 1 [ax; ay] of the previous time step, in
 %      m/s^2, for the load transfer. Use [0; 0] at the start.
@@ -88,6 +93,9 @@ function [dStatesDt, acceleration, tireForce, steadyLateralForce] = fcn_VD_st5do
 %      this instant's slip; the same as tireForce(:,2) unless the forces
 %      lag. dStatesDt has the lagged forces' rates at its end when states
 %      has the forces.
+%
+%      wheelSlip: one per tire, the slip ratio (Re omega - V)/V these
+%      derivatives used, limited to -0.99 (locked) to 1.
 %
 % DEPENDENCIES:
 %
@@ -133,6 +141,12 @@ function [dStatesDt, acceleration, tireForce, steadyLateralForce] = fcn_VD_st5do
 %   % * Lagged lateral forces as two more states: the tire's relaxation
 %   %   length (W131, D261); a fourth output, the tire model's own lateral
 %   %   force. With 8 states nothing changes, bit for bit.
+
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofDerivatives
+%   % * Optional friction peak (fields BrushStaticRatio, ...; W138, D265)
+%   %   and a fifth output, the wheel slip, for the ABS. Without the fields
+%   %   nothing changes, bit for bit.
 
 % TO-DO:
 %
@@ -216,6 +230,14 @@ wheelSlip(rollingForward) = (rollingRadius(rollingForward).*omega(rollingForward
 % divides by (1 + wheel slip), so a fully locked wheel (-1) gave
 % infinities and NaN forces. At -0.99 the tire is fully sliding anyway.
 wheelSlip = min(max(wheelSlip, -0.99), 1);
+
+% Friction that falls with the sliding speed (optional, W138): higher while
+% the patch still grips, so the braking force has a peak (Svendenius 2003,
+% eq. 4.14, p. 74; fcn_VD_tireBrushStaticRatio)
+if isfield(vehicle, 'BrushStaticRatio')
+	slidingSpeedRatios = hypot(wheelSlip, tan(slipAngle));
+	mu = mu.*(1 + (vehicle.BrushStaticRatio(:) - 1).*exp(-(slidingSpeedRatios/vehicle.BrushSpeedScale).^vehicle.BrushVelocityExponent));
+end
 
 % Normal forces (fcn_VD_st5dofNormalForces): grade and bank, then load transfer
 staticShare = g*cos(roadProperties.bank_angle)*cos(roadProperties.grade)/vehicle.L;

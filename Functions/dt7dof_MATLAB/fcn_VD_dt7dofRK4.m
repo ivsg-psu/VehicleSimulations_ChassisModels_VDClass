@@ -40,7 +40,8 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %          (BankAngle=...), (LoadTransfer=...), (StopSpeed=...), ...
 %          (DriveFrontShare=...), (Substeps=...), (InputSampling=...), ...
 %          (SteeringController=...), (TorqueController=...), ...
-%          (SteeringSubsystem=...), (TireRelaxationLength=...), ...
+%          (SteeringSubsystem=...), (BrakeSubsystem=...), ...
+%          (TireRelaxationLength=...), (TirePeakOverSliding=...), ...
 %          (RoadSurface=...), ...
 %          (StiffnessReferenceFriction=...), (FigNum=...))
 %
@@ -153,6 +154,18 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %      The same structure as in fcn_VD_st5dofRK4 and
 %      fcn_VD_st2dofClosedLoopRK4.
 %
+%      BrakeSubsystem: [] (default: none; the wheel torques asked for go
+%      straight to the wheels) or a structure that puts an anti-lock brake
+%      controller between them and the wheels (W138, D242). Fields: Function
+%      (a function handle or name, called as [wheelTorques, states] =
+%      Function(torqueCommands, wheelSlips, vehicleSpeed, states, Parameters,
+%      deltaT, FigNum=-1), for example
+%      @fcn_VD_controllerSubsystemABSSlipThreshold), Parameters (for it:
+%      fcn_VD_controllerSubsystemABSSlipThreshold("defaults"), then edited),
+%      and optionally InitialStates (default []). It runs every
+%      Parameters.SampleTime (every deltaT without that field), inside the
+%      step, and is given each wheel's true slip.
+%
 %      TireRelaxationLength: [] (default: none; the tires' forces follow the
 %      slip at once) or the distance a tire rolls before its lateral force
 %      has gone 63% of the way to a new value (W131, D261):
@@ -164,6 +177,14 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %      the friction circle leaves after them (Q337 A), so the total force
 %      never passes mu Fz: when braking starts in a turn, or the friction
 %      drops, the lateral force falls at once.
+%
+%      TirePeakOverSliding: 1 (default: one constant friction, no peak, so a
+%      locked wheel brakes as hard as any) or the braking curve's peak over
+%      its sliding force, 1 to 2.5 (the tire library's anchor: 1.15, an
+%      estimate). The friction then falls with the sliding speed
+%      (fcn_VD_tireBrushStaticRatio), solved at each tire's static load; mu
+%      stays the sliding friction. With another load the peak differs a
+%      little (W138, D265).
 %
 %      RoadSurface: [] (default: friction from FrictionCoefficient) or a
 %      road structure (fcn_VD_fillStandardRoadSurface, fcn_VD_roadSurface)
@@ -210,6 +231,11 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %          TireForcesLateralSteady: the same, from the tire model alone,
 %              before the lag; only with TireRelaxationLength
 %              (TireForcesLateral is then the lagged force on the ground)
+%          TorqueCommand: N x 4, the wheel torques asked for, N-m; only
+%              with BrakeSubsystem (inputsUsed then has the torques it let
+%              through, the mean over each step)
+%          WheelSlips: N x 4 slip ratio of each wheel (-0.99: locked);
+%              only with BrakeSubsystem or TirePeakOverSliding above 1
 %          FlagStopped: true if the vehicle stopped (U and V both below
 %              StopSpeed)
 %          EndReason: "end of time", "stopped", or "spun out" (U below
@@ -243,6 +269,8 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %      the SteeringSubsystem's Function (only with SteeringSubsystem)
 %      fcn_VD_roadSurface (only with RoadSurface)
 %      fcn_VD_tireRelaxationLength (only with TireRelaxationLength)
+%      fcn_VD_tireBrushStaticRatio (only with TirePeakOverSliding above 1)
+%      the BrakeSubsystem's Function (only with BrakeSubsystem)
 %
 % EXAMPLES:
 %
@@ -343,6 +371,13 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %   %   with it. Off by default; calls without it are unchanged, bit for
 %   %   bit.
 
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofRK4
+%   % * New options BrakeSubsystem, an anti-lock brake controller, and
+%   %   TirePeakOverSliding, a friction peak for the tires (W138, D242,
+%   %   D265). Off by default; calls without them are unchanged, bit for
+%   %   bit.
+
 % TO-DO:
 %
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu
@@ -371,7 +406,9 @@ arguments
 	options.SteeringController = []
 	options.TorqueController = []
 	options.SteeringSubsystem = []
+	options.BrakeSubsystem = []
 	options.TireRelaxationLength = []
+	options.TirePeakOverSliding = 1
 	options.RoadSurface = []
 	options.StiffnessReferenceFriction = []
 	options.FigNum = []
@@ -434,6 +471,10 @@ if flag_check_inputs
 			~all(isfield(options.SteeringSubsystem, {'Function','Parameters'})))
 		error('fcn_VD_dt7dofRK4:steeringSubsystem', 'SteeringSubsystem must be [] or a structure with fields Function and Parameters.');
 	end
+	if ~isempty(options.BrakeSubsystem) && (~isstruct(options.BrakeSubsystem) || ...
+			~all(isfield(options.BrakeSubsystem, {'Function','Parameters'})))
+		error('fcn_VD_dt7dofRK4:brakeSubsystem', 'BrakeSubsystem must be [] or a structure with fields Function and Parameters.');
+	end
 	if ~isempty(options.RoadSurface)
 		% A full check of the road, once, before the loop runs it in fast mode
 		fcn_VD_roadSurface(options.RoadSurface, initialStates(end-2:end-1));
@@ -467,6 +508,14 @@ flagRelaxation = ~isempty(options.TireRelaxationLength);
 if flagRelaxation
 	vehicle.TireRelaxationLength = fcn_VD_tireRelaxationLength(options.TireRelaxationLength, rollingRadius);
 end
+% The friction peak (optional, W138): the static friction is solved for each
+% tire at its static load, and again when the friction under it changes
+flagFrictionPeak = options.TirePeakOverSliding ~= 1;
+if ~flagFrictionPeak && isfield(vehicle, 'BrushStaticRatio')
+	vehicle = rmfield(vehicle, 'BrushStaticRatio');   % left in a structure from an earlier run: off means off
+end
+staticLoads = 0.5*[vehicle.b; vehicle.a; vehicle.a; vehicle.b]*vehicle.m*g/vehicle.L;   % N
+frictionSolved = [];
 % A grade that changes along a road (optional, W115): looked up each step
 flagGradeAlongRoad = isstruct(options.Grade);
 if flagGradeAlongRoad
@@ -521,6 +570,27 @@ if flagTorqueController
 	if isfield(torqueController,'InitialStates')
 		torqueControllerStates = torqueController.InitialStates;
 	end
+end
+
+% The anti-lock brakes (optional, W138): their starting states, and how
+% often they run
+flagBrakeSubsystem = ~isempty(options.BrakeSubsystem);
+flagRecordSlips = flagBrakeSubsystem || flagFrictionPeak;
+if flagRecordSlips
+	wheelSlipHistory = nan(Ntimes, 4);
+end
+if flagBrakeSubsystem
+	brakeSubsystem = options.BrakeSubsystem;
+	brakeSubsystemStates = [];
+	if isfield(brakeSubsystem,'InitialStates')
+		brakeSubsystemStates = brakeSubsystem.InitialStates;
+	end
+	brakeSampleTime = deltaT;
+	if isfield(brakeSubsystem.Parameters,'SampleTime')
+		brakeSampleTime = brakeSubsystem.Parameters.SampleTime;
+	end
+	torqueCommandHistory = nan(Ntimes, 4);
+	torquesHeld = [];
 end
 
 % The steering actuator (optional, W010): its starting states, and whether
@@ -638,6 +708,13 @@ for ith_time = 1:Ntimes
 		stiffnessHistory(ith_time,:) = vehicle.Ca';
 	end
 
+	% The friction peak's static friction, for the friction under each tire
+	if flagFrictionPeak && ~isequal(mu, frictionSolved)
+		[vehicle.BrushStaticRatio, vehicle.BrushSpeedScale, vehicle.BrushVelocityExponent] = ...
+			fcn_VD_tireBrushStaticRatio(vehicle.Cx(:)./(mu(:).*staticLoads), options.TirePeakOverSliding);
+		frictionSolved = mu;
+	end
+
 	% The lagged lateral forces start at the tire model's forces at the
 	% first instant
 	if flagRelaxation && ith_time==1
@@ -647,10 +724,21 @@ for ith_time = 1:Ntimes
 
 	% The acceleration at the start of this step: recorded, and used as the
 	% load-transfer memory for the NEXT step (as the old model did)
-	[~, accelerationNow, tireForceNow, steadyForceNow] = fcn_VD_dt7dofDerivatives(currentStates, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+	[~, accelerationNow, tireForceNow, steadyForceNow, wheelSlipNow] = fcn_VD_dt7dofDerivatives(currentStates, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
 	accelerationHistory(ith_time,:) = accelerationNow(1:2)';
 	tireForceHistory(ith_time,:) = [tireForceNow(:,1)' tireForceNow(:,2)'];
 	steadyForceHistory(ith_time,:) = steadyForceNow';
+	if flagRecordSlips
+		wheelSlipHistory(ith_time,:) = wheelSlipNow';
+	end
+	if flagBrakeSubsystem
+		torqueCommandHistory(ith_time,:) = thisInput(2:end);
+		if ~isempty(torquesHeld)
+			% (kept only for the last row, which takes no step: the brakes'
+			% last torques, and never more braking than is asked for now)
+			inputsUsed(ith_time,2:end) = max(torquesHeld', thisInput(2:end));
+		end
+	end
 
 	if ith_time==Ntimes
 		break;
@@ -686,6 +774,13 @@ for ith_time = 1:Ntimes
 		end
 		Nsubsteps = min(max(ceil(thisDeltaT/(1.5*wheelTimeConstant)), 1), 2000);
 	end
+	% The brakes' controller runs every whole number of substeps
+	if flagBrakeSubsystem
+		samplesPerStep = max(round(thisDeltaT/brakeSampleTime), 1);
+		substepsPerSample = ceil(Nsubsteps/samplesPerStep);
+		Nsubsteps = substepsPerSample*samplesPerStep;
+		torqueSum = zeros(4, 1);
+	end
 	maxSubstepsUsed = max(maxSubstepsUsed, Nsubsteps);
 	subDeltaT = thisDeltaT/Nsubsteps;
 
@@ -701,6 +796,20 @@ for ith_time = 1:Ntimes
 			inputMiddle = fcn_INTERNAL_stageInput(substepStart + subDeltaT/2, thisInput, inputsVsTime, frontShare, flagClosedLoop || flagSteeringSubsystem, flagTorqueController);
 			inputEnd = fcn_INTERNAL_stageInput(substepStart + subDeltaT, thisInput, inputsVsTime, frontShare, flagClosedLoop || flagSteeringSubsystem, flagTorqueController);
 		end
+		% The anti-lock brakes: at each of their samples, the torques asked
+		% for and the slips now give the torques to hold until the next one
+		if flagBrakeSubsystem
+			if ~flagStageInputs
+				inputStart = thisInput;
+			end
+			if mod(ith_substep - 1, substepsPerSample) == 0
+				[~, ~, ~, ~, wheelSlipNow] = fcn_VD_dt7dofDerivatives(currentStates, inputStart, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+				[torquesHeld, brakeSubsystemStates] = feval(brakeSubsystem.Function, inputStart(2:end)', wheelSlipNow, currentStates(1), ...
+					brakeSubsystemStates, brakeSubsystem.Parameters, thisDeltaT/samplesPerStep, 'FigNum', -1);
+				torqueSum = torqueSum + torquesHeld;
+			end
+			inputStart(2:end) = torquesHeld'; inputMiddle(2:end) = torquesHeld'; inputEnd(2:end) = torquesHeld';
+		end
 		if flagRelaxation
 			% (the lagged lateral forces go on from their capped values)
 			[k1, ~, groundForce] = fcn_VD_dt7dofDerivatives(currentStates,                  inputStart,  vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
@@ -714,6 +823,9 @@ for ith_time = 1:Ntimes
 		currentStates = currentStates + (subDeltaT/6)*(k1 + 2*k2 + 2*k3 + k4);
 		% A braked wheel locks; it does not spin backward
 		currentStates(4:7) = max(currentStates(4:7), 0);
+	end
+	if flagBrakeSubsystem
+		inputsUsed(ith_time,2:end) = torqueSum'/samplesPerStep;   % the mean let through in this step
 	end
 	delayedAcceleration = accelerationNow(1:2);
 end
@@ -756,6 +868,12 @@ if flagClosedLoop
 end
 if flagRoadSurface
 	results.FrictionAtWheels = frictionHistory(1:lastRow,:);
+end
+if flagRecordSlips
+	results.WheelSlips = wheelSlipHistory(1:lastRow,:);
+end
+if flagBrakeSubsystem
+	results.TorqueCommand = torqueCommandHistory(1:lastRow,:);
 end
 if flagRelaxation
 	results.TireForcesLateralSteady = steadyForceHistory;

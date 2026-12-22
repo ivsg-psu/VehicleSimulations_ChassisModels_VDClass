@@ -1,13 +1,13 @@
-# Handoff — 2026-12-22 12:01 ET
-Was doing: W138, the ABS controller (card #2, stage 3), on `claude/2026-12-22-abs-controller`: the plan is written (`Documents/Documentation_VDClass_ABSSubsystem.md`), no code yet. W131 is merged (MRG013, e98bdf2).
+# Handoff — 2026-12-22 12:58 ET
+Was doing: W138, the ABS controller (card #2, stage 3), on `claude/2026-12-22-abs-controller`: built (D265; `Documents/Documentation_VDClass_ABSSubsystem.md`), its demo waiting for Sean's review (Q343).
 Files touched (uncommitted): none.
 Running now: nothing.
-Next step: Q341 and Q342, then that plan's section 5 from step 1.
-Open questions: Q341, Q342, Q325 (W142, the friction estimators), Q323, SUB-Q001 to SUB-Q003 (work queue, "Waiting on the user"). G5 and G6 done-when (Q260 B).
+Next step: Q343, then the merge (MRG014). Then card #2 has only its small open questions left (Q325, SUB-Q001 to SUB-Q003).
+Open questions: Q343, Q325 (W142, the friction estimators), Q323, SUB-Q001 to SUB-Q003 (work queue, "Waiting on the user"). G5 and G6 done-when (Q260 B).
 Waiting on the user: whether to make a release (its notes are cut first, D135); card #1 (was #2) T008; older looks in the work queue; W060 held on Sean's word.
-Waiting on other repos: REQ_VDClass_W112 (Templates took it: its W044, W045; items 4 and 5 not promised); REQ_VDClass_W034 (VDCore took it as W152); W102 (DebugTools), W104 (_Kit).
+Waiting on other repos: REQ_VDClass_W112 (Done 2026-12-22; its release Templates_2026_12_22 is not taken here yet); REQ_VDClass_W034 (VDCore took it as W152); W102 (DebugTools), W104 (_Kit).
 Commit message ready: none pending.
-Context not carried over: the chat was compacted several times; the decisions are in D241 to D264. Nothing else known to be missing.
+Context not carried over: the chat was compacted several times; the decisions are in D241 to D265. Nothing else known to be missing.
 
 ## State of the 2026-12-22 batch
 - W141: the aligning moment takes the wheel slip in both MATLAB functions (optional fifth input) and the four Simulink blocks; blocks match MATLAB to 1E-13 N-m. Scripts: `scratch\claudeRun_simMoment.m`, `claudeRun_mfVsBrush.m`, `claudeRun_estimatorBias.m`. Model tests that read the base workspace must run from a script's top level (`claudeRun_simTopA.m`, `B`), not inside a function.
