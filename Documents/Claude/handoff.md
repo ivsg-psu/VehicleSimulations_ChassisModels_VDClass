@@ -1,5 +1,5 @@
-# Handoff — 2026-12-22 12:58 ET
-Was doing: W138, the ABS controller (card #2, stage 3), on `claude/2026-12-22-abs-controller`: built (D265; `Documents/Documentation_VDClass_ABSSubsystem.md`), its demo waiting for Sean's review (Q343).
+# Handoff — 2026-12-22 13:55 ET
+Was doing: W138, the ABS controller (card #2, stage 3), on `claude/2026-12-22-abs-controller`: built (D265), its demo reworked after Sean's review (D266; `Documents/Documentation_VDClass_ABSSubsystem.md`), waiting for a second look (Q343).
 Files touched (uncommitted): none.
 Running now: nothing.
 Next step: Q343, then the merge (MRG014). Then card #2 has only its small open questions left (Q325, SUB-Q001 to SUB-Q003).

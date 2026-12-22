@@ -694,6 +694,14 @@ assert(max(absRunsHere{1,1}.SlipSize) > 0.98);       % "the wheel is locked"
 isFast = absRunsHere{2,1}.U > 3;
 assert(max(absRunsHere{2,1}.SlipSize(isFast)) < 0.3);   % "the wheel keeps rolling"
 assert(stopDistancesHere(2,1) < 0.95*stopDistancesHere(1,1));
+% "ABS runs back and forth over the peak": the slip passes the peak's slip
+% many times, and every used point lies on the tire's own curve
+isCyclingHere = evalin('base', 'isCycling');
+usedSlipsHere = absRunsHere{2,1}.SlipSize(isCyclingHere);
+usedForcesHere = absRunsHere{2,1}.ForcePerLoad(isCyclingHere);
+assert(sum(diff(usedSlipsHere > evalin('base', 'peakSlip')) ~= 0) > 20);
+curveAtUsed = interp1(evalin('base', 'curveSlips'), evalin('base', 'curveForces'), usedSlipsHere);
+assert(max(abs(curveAtUsed - usedForcesHere)) < 0.01*evalin('base', 'peakForce'));
 assert(isequal(evalin('base', 'flagHits'), [true false]));   % the locked car hits the stopped car, the other passes it
 assert(max(abs(absRunsHere{1,2}.Y)) < 0.5 && absRunsHere{2,2}.Y(end) > 5);   % "goes straight", "turns", m
 assert(numel(findall(groot, 'Type', 'figure')) == 1);

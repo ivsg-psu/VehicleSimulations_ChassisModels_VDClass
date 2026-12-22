@@ -56,12 +56,13 @@ Thresholds 0.15 and 0.08. Change in stopping distance against locked wheels:
 
 The estimated times hardly matter: `CutTime` from 0.03 to 0.10 s with `RestoreTime` from 0.1 to 0.4 s moves these stops by at most 2.5%. Braking while steering 0.05 rad on the wet road from 20 m/s, the locked car moves 0.01 m sideways, the car with ABS 9.1 m.
 
-## 4. The demo (Q342)
-`script_demo_VD_ABS`, the menu's last item, two panels on dt7dof:
-1. **What ABS does to one wheel:** brake torque, wheel speed against car speed, and slip against time, locked and with ABS.
-2. **Why it matters:** braking hard while steering around something on a wet road: with locked wheels the car goes straight on; with ABS it turns.
+## 4. The demo (Q342, D266)
+`script_demo_VD_ABS`, the menu's last item, three panels on dt7dof:
+1. **What ABS does to one wheel:** brake torque, wheel speed against car speed, and slip against time, locked and with ABS; then its braking force against its slip, on the tire's own curve.
+2. **The two straight stops side by side,** from above, in neighboring lanes.
+3. **Why it matters:** braking hard while steering around something on a wet road: with locked wheels the car goes straight on; with ABS it turns.
 
-**W114, explained (Sean, D241: "lacks context"):** the model-ladder demo draws a road scene (lanes, shading, trees, colored zones) with code inside that demo. W114 would move that drawing into one shared function, then use it for a longer animated film of a wet-road stop. It makes the demo prettier, not more correct; panel 2 shows the same lesson without it.
+**W114, explained (Sean, D241: "lacks context"):** the model-ladder demo draws a road scene (lanes, shading, trees, colored zones) with code inside that demo. W114 would move that drawing into one shared function, then use it for a longer animated film of a wet-road stop. It makes the demo prettier, not more correct; panels 2 and 3 show the same lesson without it.
 
 ## 5. Plan (the work follows this list; results written in as each step ends)
 1. List the callers of both solvers; save the fingerprint of their outputs; run the MATLAB-vs-Simulink comparisons. *Done: the 13-call fingerprint and the comparisons saved for W131 serve, since the merged code gave the same.*

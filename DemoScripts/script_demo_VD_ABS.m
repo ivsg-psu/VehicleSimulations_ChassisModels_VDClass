@@ -2,7 +2,9 @@
 % Demo: what anti-lock brakes (ABS) do. The driver brakes harder than a wet
 % road allows. Panel 1: a straight stop, one front wheel: its brake torque,
 % its speed beside the car's, and its slip, first with no ABS (the wheel
-% locks), then with ABS. Panel 2: the same braking while steering around a
+% locks), then with ABS, then the braking force against the slip, on the
+% tire's own curve. Panel 2: the two straight stops in neighboring lanes.
+% Panel 3: the same braking while steering around a
 % stopped car: with locked wheels the car slides straight on, with ABS it
 % turns.
 %
@@ -37,6 +39,9 @@
 % - In script_demo_VD_ABS
 %   % * First write (W138, Q342 A), in the style of
 %   %   script_demo_VD_steeringLag
+%   % * Sean's review (Q343): the ABS car blue and the stopped car red; new
+%   %   panel 2, the two straight stops side by side; panel 1, step 3, the
+%   %   braking force against the slip on the tire's curve
 
 % TO-DO:
 %
@@ -50,10 +55,10 @@ startSpeed = 20;                     % m/s
 brakeTime = 0.5;                     % s, when the driver starts to brake
 brakeRiseTime = 0.15;                % s, to press the pedal
 brakeOverRoad = 1.6;                 % the braking asked for, over what the sliding road can give
-steeringAngle = 0.05;                % rad, road-wheel angle, panel 2 (2.9 deg)
-steerTime = 0.7;                     % s, when the steering starts, panel 2
+steeringAngle = 0.05;                % rad, road-wheel angle, panel 3 (2.9 deg)
+steerTime = 0.7;                     % s, when the steering starts, panel 3
 steerRiseTime = 0.2;                 % s, to turn the wheels
-obstacleDistance = 48;               % m, from the start to the stopped car's rear, panel 2
+obstacleDistance = 48;               % m, from the start to the stopped car's rear, panel 3
 deltaT = 0.005;                      % s
 secondsPerStep = 5;                  % how long each step shows while playing
 
@@ -107,12 +112,38 @@ for ith_maneuver = 1:2
 		thisRun.WheelTorque = -inputsUsed(:,2);                          % N-m, front left, braking positive
 		thisRun.WheelSpeed = thisRun.omegaFL*wheelValues.Re(1);          % m/s, front left
 		thisRun.SlipSize = -results.WheelSlips(:,1);                     % front left: 0 rolls, 1 is locked
+		thisRun.BrakingForce = -sum(results.TireForcesLongitudinal, 2);  % N, all four tires
+		% The front left wheel's braking force per newton of its load; the
+		% load as the model has it, from the step before's deceleration
+		loadTransfer = [0; -results.Acceleration(1:end-1,1)]*wheelValues.h_cg/wheelValues.L;
+		wheelLoad = 0.5*wheelValues.m*(9.81*wheelValues.b/wheelValues.L + loadTransfer);
+		thisRun.WheelLoad = wheelLoad;                                   % N
+		thisRun.ForcePerLoad = -results.TireForcesLongitudinal(:,1)./wheelLoad;
 		thisRun.LateralForce = sum(results.TireForcesLateral(:,[1 4]), 2);   % N, both front tires
 		carRuns{ith_case, ith_maneuver} = thisRun;
 		stopDistances(ith_case, ith_maneuver) = results.StopDistance;
 	end
 end
 stopGain = 100*(1 - stopDistances(2,1)/stopDistances(1,1));             % percent shorter with ABS
+
+% The front left tire's own curve, braking force per newton of load against
+% slip, at its mean load while the ABS works (from the same force and
+% friction equations as the run)
+absRun = carRuns{2,1};
+isCycling = absRun.t > brakeTime + 0.5 & absRun.U > absParameters.MinimumSpeed + 1;   % the ABS at work, the load settled
+curveLoad = mean(absRun.WheelLoad(isCycling));                           % N
+[staticRatio, speedScale, velocityExponent] = fcn_VD_tireBrushStaticRatio( ...
+	wheelValues.Cx(1)/(roadFriction*0.5*wheelValues.m*9.81*wheelValues.b/wheelValues.L), tirePeakOverSliding);
+curveSlips = (0:0.001:0.99)';
+curveForces = zeros(size(curveSlips));
+for ith_slip = 1:numel(curveSlips)
+	frictionHere = roadFriction*(1 + (staticRatio - 1)*exp(-(curveSlips(ith_slip)/speedScale)^velocityExponent));
+	pairForces = fcn_VD_st5dofTireForcesBrush([0; 0], -curveSlips(ith_slip)*[1; 1], curveLoad*[1; 1], frictionHere*[1; 1], ...
+		struct('Ca', wheelValues.Ca(1)*[1; 1], 'Cx', wheelValues.Cx(1)*[1; 1]));
+	curveForces(ith_slip) = -pairForces(1,1)/curveLoad;
+end
+[peakForce, peakIndex] = max(curveForces);
+peakSlip = curveSlips(peakIndex);
 
 % The stopped car on the road ahead: does each car touch it? Each car is a
 % rectangle; the obstacle is the same car, in the lane's middle
@@ -134,7 +165,8 @@ for ith_case = 1:2
 end
 
 % What the drawing functions need, in one structure
-sceneData = struct('CarRuns', {carRuns}, 'StopDistances', stopDistances, 'StopGain', stopGain, 'AbsParameters', absParameters, ...
+sceneData = struct('CarRuns', {carRuns}, 'IsCycling', isCycling, 'CurveSlips', curveSlips, 'CurveForces', curveForces, ...
+	'PeakSlip', peakSlip, 'PeakForce', peakForce, 'StopDistances', stopDistances, 'StopGain', stopGain, 'AbsParameters', absParameters, ...
 	'BodySize', bodySize, 'RearToCG', rearToCG, 'ObstacleOutline', obstacleOutline, ...
 	'FlagHits', flagHits, 'HitSpeeds', hitSpeeds, 'StartSpeed', startSpeed);
 
@@ -147,9 +179,11 @@ end
 drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
 panels = [ ...
 	fcn_INTERNAL_makePanel({sprintf(['1. A straight stop from %g m/s on a wet road (friction %.1f; %s). The driver asks for %.1f times ' ...
-	'the braking the road can give. The front left wheel:'], startSpeed, roadFriction, tireText, brakeOverRoad)}, 2, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel({sprintf(['2. Why it matters most: a locked wheel cannot steer. The same braking, and the driver steers %.0f deg ' ...
-	'to pass a stopped car.'], steeringAngle*180/pi)}, 2, secondsPerStep, drawStage(2))];
+	'the braking the road can give. The front left wheel:'], startSpeed, roadFriction, tireText, brakeOverRoad)}, 3, secondsPerStep, drawStage(1)); ...
+	fcn_INTERNAL_makePanel({'2. The two stops side by side, seen from above, in neighboring lanes: the same car, the same road, the same brake pedal.'}, ...
+	2, secondsPerStep, drawStage(2)); ...
+	fcn_INTERNAL_makePanel({sprintf(['3. Why it matters most: a locked wheel cannot steer. The same braking, and the driver steers %.0f deg ' ...
+	'to pass a stopped car.'], steeringAngle*180/pi)}, 2, secondsPerStep, drawStage(3))];
 
 %% Play the panels
 fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_ABS', StartPanel=startPanel);
@@ -187,10 +221,15 @@ end % Ends fcn_INTERNAL_carOutline
 
 %% fcn_INTERNAL_drawScene
 function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex)
-% Draws one panel, from scratch: 1 one wheel (no ABS, then ABS); 2 the car
+% Draws one panel, from scratch: 1 one wheel (no ABS, then ABS, then its
+% force against its slip); 2 the two straight stops side by side; 3 the car
 % passing an obstacle (no ABS, then ABS too)
-if stage == 1
+if stage == 1 && stepIndex == 3
+	stepLines = fcn_INTERNAL_drawSlipForce(demoAxes, sceneData);
+elseif stage == 1
 	stepLines = fcn_INTERNAL_drawWheel(demoAxes, sceneData, stepIndex);
+elseif stage == 2
+	stepLines = fcn_INTERNAL_drawStops(demoAxes, sceneData, stepIndex);
 else
 	stepLines = fcn_INTERNAL_drawTurn(demoAxes, sceneData, stepIndex);
 end
@@ -201,7 +240,7 @@ function stepLines = fcn_INTERNAL_drawWheel(demoAxes, sceneData, stepIndex)
 % Panel 1: one front wheel's torque, speed and slip against time, and the
 % car's speed against distance (both cases, to compare the stops)
 tiles = fcn_INTERNAL_makeTiles(demoAxes, 2, 2);
-caseColors = [0 0 0; 0.85 0.33 0.10];
+caseColors = fcn_INTERNAL_caseColors();
 names = {'no ABS', 'with ABS'};
 runs = sceneData.CarRuns(:,1);
 thisRun = runs{stepIndex};
@@ -246,24 +285,119 @@ else
 end
 end % Ends fcn_INTERNAL_drawWheel
 
+%% fcn_INTERNAL_caseColors
+function caseColors = fcn_INTERNAL_caseColors()
+% One color per case, the same on every panel: no ABS black, with ABS blue
+% (red is kept for the stopped car)
+caseColors = [0 0 0; 0 0.40 0.85];
+end % Ends fcn_INTERNAL_caseColors
+
+%% fcn_INTERNAL_drawSlipForce
+function stepLines = fcn_INTERNAL_drawSlipForce(demoAxes, sceneData)
+% Panel 1, step 3: the front left wheel's braking force per newton of load
+% against its slip, on the tire's own curve. Left: the whole range, with
+% the locked wheel. Right: the part the ABS works in
+tiles = fcn_INTERNAL_makeTiles(demoAxes, 1, 2);
+caseColors = fcn_INTERNAL_caseColors();
+gray = [0.70 0.70 0.70];
+absRun = sceneData.CarRuns{2,1};
+lockedRun = sceneData.CarRuns{1,1};
+usedSlips = absRun.SlipSize(sceneData.IsCycling);
+usedForces = absRun.ForcePerLoad(sceneData.IsCycling);
+isLocked = lockedRun.SlipSize > 0.98 & lockedRun.U > 3;
+for ith_tile = 1:2
+	plot(tiles(ith_tile), sceneData.CurveSlips, sceneData.CurveForces, '-', 'LineWidth', 6, 'Color', gray, 'DisplayName', 'what the tire can give');
+	plot(tiles(ith_tile), usedSlips, usedForces, '.', 'MarkerSize', 7, 'Color', caseColors(2,:), 'DisplayName', 'used, with ABS');
+	plot(tiles(ith_tile), mean(lockedRun.SlipSize(isLocked)), mean(lockedRun.ForcePerLoad(isLocked)), 'o', 'MarkerSize', 9, ...
+		'MarkerFaceColor', caseColors(1,:), 'MarkerEdgeColor', caseColors(1,:), 'DisplayName', 'used, no ABS (locked)');
+	plot(tiles(ith_tile), sceneData.PeakSlip, sceneData.PeakForce, 'p', 'MarkerSize', 14, 'MarkerFaceColor', [1 0.8 0], 'MarkerEdgeColor', 'k', 'DisplayName', 'the peak');
+	xlabel(tiles(ith_tile), 'Slip (0: rolling freely, 1: locked)', 'Interpreter', 'none');
+	ylabel(tiles(ith_tile), 'Braking force / load on the wheel', 'Interpreter', 'none');
+end
+zoomSlip = 1.25*max(usedSlips);
+xlim(tiles(1), [0 1.02]); ylim(tiles(1), [0 1.15*sceneData.PeakForce]);
+xlim(tiles(2), [0 zoomSlip]); ylim(tiles(2), sceneData.PeakForce*[0.70 1.06]);
+thresholds = [sceneData.AbsParameters.RestoreSlip sceneData.AbsParameters.CutSlip];
+thresholdNames = {'restore below', 'cut above'};
+for ith_threshold = 1:2
+	xline(tiles(2), thresholds(ith_threshold), '-', sprintf('%s %.2f', thresholdNames{ith_threshold}, thresholds(ith_threshold)), 'Color', [0.35 0.35 0.35], ...
+		'LineWidth', 1, 'FontSize', 8, 'LabelVerticalAlignment', 'bottom', 'LabelOrientation', 'aligned', 'HandleVisibility', 'off');
+end
+title(tiles(1), 'The whole range of slip', 'Interpreter', 'none', 'FontSize', 9);
+title(tiles(2), 'Where the ABS works (zoomed in)', 'Interpreter', 'none', 'FontSize', 9);
+legend(tiles(1), 'Location', 'south', 'Interpreter', 'none', 'FontSize', 8);
+stepLines = {sprintf(['The force the tire gives against its slip. A locked wheel sits at the far right, at the sliding force. ABS runs back and ' ...
+	'forth over the peak (slip %.2f), between %.2f and %.2f, and gets %.0f%% of the peak force on average.'], sceneData.PeakSlip, ...
+	min(usedSlips), max(usedSlips), 100*mean(usedForces)/sceneData.PeakForce)};
+end % Ends fcn_INTERNAL_drawSlipForce
+
+%% fcn_INTERNAL_drawStops
+function stepLines = fcn_INTERNAL_drawStops(demoAxes, sceneData, stepIndex)
+% Panel 2: the two straight stops from above, each in its own lane, the
+% cars every 0.5 s and where they stop; below, the four tires' braking force
+tiles = fcn_INTERNAL_makeTiles(demoAxes, 2, 1);
+caseColors = fcn_INTERNAL_caseColors();
+names = {'no ABS', 'with ABS'};
+laneWidth = 3.66;                    % m
+laneCenters = laneWidth*[-0.5 0.5];  % m: no ABS in the right lane, ABS in the left
+runs = sceneData.CarRuns(:,1);
+farthest = max([runs{1}.X; runs{2}.X]) + sceneData.BodySize(1);
+for ith_line = -1:1
+	plot(tiles(1), [-5 farthest + 5], ith_line*laneWidth*[1 1], '-', 'LineWidth', 1.5, 'Color', [0.75 0.75 0.75], 'HandleVisibility', 'off');
+end
+for ith_case = 1:stepIndex
+	thisRun = runs{ith_case};
+	thisRun.Y = thisRun.Y + laneCenters(ith_case);
+	plot(tiles(1), thisRun.X, thisRun.Y, '-', 'LineWidth', 2, 'Color', caseColors(ith_case,:), 'HandleVisibility', 'off');
+	fcn_INTERNAL_drawCars(tiles(1), thisRun, sceneData, caseColors(ith_case,:));
+	plot(tiles(2), thisRun.t, thisRun.BrakingForce, '-', 'LineWidth', 1.5, 'Color', caseColors(ith_case,:), 'DisplayName', names{ith_case});
+end
+axis(tiles(1), 'equal');
+xlim(tiles(1), [-5 farthest + 5]);
+ylim(tiles(1), 1.15*laneWidth*[-1 1]);
+set(tiles(1), 'YTick', laneCenters, 'YTickLabel', names);   % each lane by its car
+xlim(tiles(2), [0 max(runs{1}.t(end), runs{2}.t(end))]);
+ylim(tiles(2), [0 1.3*max([runs{1}.BrakingForce; runs{2}.BrakingForce])]);
+xlabel(tiles(1), 'X [m]', 'Interpreter', 'none');
+xlabel(tiles(2), 'Time [s]', 'Interpreter', 'none'); ylabel(tiles(2), 'Force [N]', 'Interpreter', 'none');
+title(tiles(1), 'From above (true scale), the cars every 0.5 s', 'Interpreter', 'none', 'FontSize', 9);
+title(tiles(2), 'Braking force of the four tires', 'Interpreter', 'none', 'FontSize', 9);
+legend(tiles(2), 'Location', 'northeast', 'Interpreter', 'none', 'FontSize', 7);
+if stepIndex == 1
+	stepLines = {sprintf('No ABS: the wheels lock and slide. The car stops after %.1f m.', sceneData.StopDistances(1,1))};
+else
+	stepLines = {sprintf('With ABS: the car stops after %.1f m, %.1f m shorter, since the rolling tires brake harder than sliding ones.', ...
+		sceneData.StopDistances(2,1), sceneData.StopDistances(1,1) - sceneData.StopDistances(2,1))};
+	if sceneData.StopGain <= 0.5
+		stepLines = {sprintf('With ABS: the car stops after %.1f m, no shorter: this tire has no friction peak to use.', sceneData.StopDistances(2,1))};
+	end
+end
+end % Ends fcn_INTERNAL_drawStops
+
+%% fcn_INTERNAL_drawCars
+function fcn_INTERNAL_drawCars(roadAxes, run, sceneData, color)
+% The car's body every 0.5 s of a run, and, darkest, where it stops
+rowsPerOutline = round(0.5/(run.t(2) - run.t(1)));
+for row = unique([1:rowsPerOutline:numel(run.t) numel(run.t)])
+	faceAlpha = 0.08 + 0.45*(row == numel(run.t));
+	plot(roadAxes, fcn_INTERNAL_carOutline(run, row, sceneData.BodySize, sceneData.RearToCG), 'FaceColor', color, ...
+		'FaceAlpha', faceAlpha, 'EdgeColor', color, 'HandleVisibility', 'off');
+end
+end % Ends fcn_INTERNAL_drawCars
+
 %% fcn_INTERNAL_drawTurn
 function stepLines = fcn_INTERNAL_drawTurn(demoAxes, sceneData, stepIndex)
-% Panel 2: the road from above, the cars every 0.5 s and where they stop;
+% Panel 3: the road from above, the cars every 0.5 s and where they stop;
 % below, the sideways force of the two front tires
 tiles = fcn_INTERNAL_makeTiles(demoAxes, 2, 1);
-caseColors = [0 0 0; 0.85 0.33 0.10];
+caseColors = fcn_INTERNAL_caseColors();
 names = {'no ABS', 'with ABS'};
 runs = sceneData.CarRuns(:,2);
-plot(tiles(1), sceneData.ObstacleOutline, 'FaceColor', [0.55 0.10 0.10], 'FaceAlpha', 0.8, 'DisplayName', 'stopped car');
+plot(tiles(1), sceneData.ObstacleOutline, 'FaceColor', [0.90 0.05 0.05], 'FaceAlpha', 0.95, 'DisplayName', 'stopped car');
 for ith_case = 1:stepIndex
 	thisRun = runs{ith_case};
 	plot(tiles(1), thisRun.X, thisRun.Y, '-', 'LineWidth', 2, 'Color', caseColors(ith_case,:), 'DisplayName', names{ith_case});
-	rowsPerOutline = round(0.5/(thisRun.t(2) - thisRun.t(1)));
-	for row = unique([1:rowsPerOutline:numel(thisRun.t) numel(thisRun.t)])
-		faceAlpha = 0.08 + 0.45*(row == numel(thisRun.t));   % the last one, where it stops, darkest
-		plot(tiles(1), fcn_INTERNAL_carOutline(thisRun, row, sceneData.BodySize, sceneData.RearToCG), 'FaceColor', caseColors(ith_case,:), ...
-			'FaceAlpha', faceAlpha, 'EdgeColor', caseColors(ith_case,:), 'HandleVisibility', 'off');
-	end
+	fcn_INTERNAL_drawCars(tiles(1), thisRun, sceneData, caseColors(ith_case,:));
 	plot(tiles(2), thisRun.t, thisRun.LateralForce, '-', 'LineWidth', 1.5, 'Color', caseColors(ith_case,:), 'DisplayName', names{ith_case});
 end
 axis(tiles(1), 'equal');
