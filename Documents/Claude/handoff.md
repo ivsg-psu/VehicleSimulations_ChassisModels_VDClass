@@ -1,5 +1,5 @@
 # Handoff — 2026-12-22 07:32 ET
-Was doing: Sean's clean-up batch of 2026-12-22 6:10 AM and his 7:17 and 7:24 AM additions (D250 to D254, W141): done, committed and pushed on `claude/2026-12-22-records`; waiting for Sean's merge (MRG011).
+Was doing: Sean's clean-up batch of 2026-12-22 6:10 AM and his 7:17 to 7:45 AM additions (D250 to D255, W141): done, committed and pushed on `claude/2026-12-22-records`; waiting for Sean's merge (MRG011).
 Files touched (uncommitted): none.
 Running now: nothing.
 Next step: after the merge, Sean's look at the two demos (Tires panels 3, 4, 6; steering lag, the menu's last item). Then cut the release notes (D135) if Sean wants a release, or start card #3 stage 2 (W131, relaxation length) from `origin/main`.

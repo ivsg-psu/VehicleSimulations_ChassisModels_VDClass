@@ -65,7 +65,10 @@
 %   %   drops abruptly past its peak; its moment uses both slips.
 %   %   magicFormula, with both slips at once: Bakker's 1989 method, so a
 %   %   sliding tire's force points against the sliding; at a locked wheel
-%   %   its lateral force was about 25 percent too small
+%   %   its lateral force was about 25 percent too small. Its aligning
+%   %   moment returns to zero at 0.298 rad, where the brush tire's whole
+%   %   patch slides, no longer at 0.16 (MomentZeroCrossing, also in the
+%   %   Prius data file)
 %   % * Fixed: with one tire in the air, the library's brush gave zero force
 %   %   for another tire on the ground (B015)
 %   % * Fixed: the aligning moment of st5dof and dt7dof ignored wheel slip,

@@ -21,6 +21,10 @@
 % - In script_test_fcn_VD_tireAnchors
 %   % * Follows D217: the smooth corner of the load rule, the per-axle
 %   %   longitudinal coefficient, the moment's peak; new cases for them
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireAnchors
+%   % * Follows the moment's new zero crossing, 0.298 rad (D255)
 
 % TO-DO:
 %
@@ -174,7 +178,7 @@ anchors = fcn_VD_tireAnchors(vehicleParameters, [4000; 3000], ["front"; "rear"],
 assert(all([anchors.LongitudinalStiffnessCoefficient] == 18));
 % The moment's peak fraction
 anchors = fcn_VD_tireAnchors(vehicleParameters, 4000, "front", MomentPeakFraction=0.3);
-assert(abs(anchors.SlipAngleAtMomentPeak - 0.3*0.16) < 1E-12);
+assert(abs(anchors.SlipAngleAtMomentPeak - 0.3*0.298) < 1E-12);
 
 
 %% Fast Mode Tests

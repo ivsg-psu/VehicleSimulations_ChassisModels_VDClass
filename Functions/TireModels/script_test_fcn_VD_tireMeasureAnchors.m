@@ -35,6 +35,10 @@
 % - In script_test_fcn_VD_tireMeasureAnchors
 %   % * The brush's rows: friction falling with sliding speed (Svendenius
 %   %   2003, eq. 4.14) in place of a constant static friction
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireMeasureAnchors
+%   % * The moment's zero crossing is 0.298 rad (D255): the brush meets it
 
 % TO-DO:
 %
@@ -145,7 +149,7 @@ expectedTable = [ ...
 	"saturatedLinear",  "m m m m x x m x x m z m x"; ...
 	"dugoff",           "m m m p p m p p m m z m p"; ...   % textbook form (D245): rises toward sliding, no peak
 	"mfSimple",         "m m m m m m m m m m m m m"; ...
-	"brush",            "m m m m x m m x m m x m x"];   % static friction (D247): peaks met, their slips missed
+	"brush",            "m m m m x m m x m m m m x"];   % peak heights and the moment's zero met; the peaks' slips missed (D250, D255)
 verdictLetters = dictionary(["meets","misses","no peak","no zero crossing","not modeled"], ["m","x","p","z","n"]);
 anchor = fcn_VD_tireAnchors(vehicleParameters, 4086, "front");
 for ith_model = 1:size(expectedTable, 1)

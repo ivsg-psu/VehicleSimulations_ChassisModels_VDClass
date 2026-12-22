@@ -91,7 +91,9 @@ function anchors = fcn_VD_tireAnchors(vehicleParameters, normalForces, axles, op
 %
 %      SlipRatioAtPeak: Default 0.12.
 %
-%      MomentZeroCrossing: rad. Default 0.16.
+%      MomentZeroCrossing: rad. Default 0.298: where the library's brush
+%      tire (front, static load) slides over its whole patch, so its
+%      lever arm is gone (D255). Not from tire data.
 %
 %      MomentPeakFraction: where the aligning moment peaks, as a fraction
 %      of MomentZeroCrossing, between 0 and 1. Default 0.25 (D217).
@@ -175,6 +177,11 @@ function anchors = fcn_VD_tireAnchors(vehicleParameters, normalForces, axles, op
 % - In fcn_VD_tireAnchors
 %   % * Header reworded: the variations left between the models illustrate
 %   %   how they differ (D249); no code changed
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireAnchors
+%   % * The aligning moment's zero crossing moves from 0.16 to 0.298 rad
+%   %   (Sean, Q326, D255), where the brush tire's whole patch slides
 
 % TO-DO:
 %
@@ -198,7 +205,7 @@ arguments
 	options.PeakOverSliding = 1.15
 	options.SlipAngleAtPeak = 0.16
 	options.SlipRatioAtPeak = 0.12
-	options.MomentZeroCrossing = 0.16
+	options.MomentZeroCrossing = 0.298
 	options.MomentPeakFraction = 0.25
 	options.LongitudinalStiffnessCoefficient = []
 	options.FigNum = []

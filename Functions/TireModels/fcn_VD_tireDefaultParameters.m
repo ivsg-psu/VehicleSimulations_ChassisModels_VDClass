@@ -19,8 +19,8 @@ function [tireFront, tireRear] = fcn_VD_tireDefaultParameters(vehicleParameters,
 %                           a vehicle without a tire size)
 %   RatedLoad 5690 N (load index 89, from the sidewall, D209),
 %   RatedLoadFraction 0.8, PeakOverSliding 1.15, SlipAngleAtPeak 0.16 rad
-%   (D209), SlipRatioAtPeak 0.12, MomentZeroCrossing 0.16 rad (moved with
-%   the peak, Claude's assumption, D209): taken from fcn_VD_tireAnchors at
+%   (D209), SlipRatioAtPeak 0.12, MomentZeroCrossing 0.298 rad (the brush
+%   tire's full slide, D255): taken from fcn_VD_tireAnchors at
 %   each axle's static load, so the values have one home.
 %
 % FORMAT:
@@ -81,6 +81,11 @@ function [tireFront, tireRear] = fcn_VD_tireDefaultParameters(vehicleParameters,
 % - In fcn_VD_tireDefaultParameters
 %   % * The anchor values now come from fcn_VD_tireAnchors (one home);
 %   %   the longitudinal coefficient is per axle by the patch rule (D217)
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireDefaultParameters
+%   % * Moment zero crossing 0.298 rad, was 0.16 (D255); header only, the
+%   %   value comes from fcn_VD_tireAnchors
 
 % TO-DO:
 %
