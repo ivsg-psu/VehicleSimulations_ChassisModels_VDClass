@@ -1,13 +1,13 @@
-# Handoff — 2026-12-22 10:14 ET
+# Handoff — 2026-12-22 10:33 ET
 Was doing: finishing the demo work (D257, D258): Work Zone legends, faster brush tire, the runtime panel in the Tires demo (W143), the steering-lag sentence. All tested, on `claude/2026-12-22-records2`, waiting for Sean's merge (MRG012).
 Files touched (uncommitted): none.
 Running now: nothing.
-Next step: Q333 (Work Zone panels 10 and 11; then card #1 closes). After the merge, card #3 stage 2 (W131, relaxation length) on a new branch from `origin/main`.
-Open questions: Q333, Q325 (W142, the friction estimators), Q323, SUB-Q001 to SUB-Q003 (work queue, "Waiting on the user"). G5 and G6 done-when (Q260 B).
-Waiting on the user: whether to make a release (its notes are cut first, D135); MRG012; Q333 (card #1); card #2 T008; older looks in the work queue; W060 held on Sean's word.
-Waiting on other repos: REQ_VDClass_W112 (Templates, no receipt); REQ_VDClass_W034 (VDCore took it as W152); W102 (DebugTools), W104 (_Kit).
+Next step: after Sean merges MRG012, card #2 (was #3) stage 2 (W131, relaxation length) on a new branch from `origin/main`. The cards moved up one rank on 2026-12-22 when card #1 closed (Q333 A).
+Open questions: Q325 (W142, the friction estimators), Q323, SUB-Q001 to SUB-Q003 (work queue, "Waiting on the user"). G5 and G6 done-when (Q260 B).
+Waiting on the user: whether to make a release (its notes are cut first, D135); MRG012; card #1 (was #2) T008; older looks in the work queue; W060 held on Sean's word.
+Waiting on other repos: REQ_VDClass_W112 (Templates took it: its W044, W045; items 4 and 5 not promised); REQ_VDClass_W034 (VDCore took it as W152); W102 (DebugTools), W104 (_Kit).
 Commit message ready: none pending.
-Context not carried over: the chat was compacted several times; the decisions are in D241 to D256. Nothing else known to be missing.
+Context not carried over: the chat was compacted several times; the decisions are in D241 to D259. Nothing else known to be missing.
 
 ## State of the 2026-12-22 batch
 - W141: the aligning moment takes the wheel slip in both MATLAB functions (optional fifth input) and the four Simulink blocks; blocks match MATLAB to 1E-13 N-m. Scripts: `scratch\claudeRun_simMoment.m`, `claudeRun_mfVsBrush.m`, `claudeRun_estimatorBias.m`. Model tests that read the base workspace must run from a script's top level (`claudeRun_simTopA.m`, `B`), not inside a function.

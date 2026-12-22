@@ -1325,3 +1325,7 @@ Q330 B, Sean (10:04 AM), with a picture of Work Zone panel 11: "For the work zon
 Q331 A: the Tires demo has a runtime panel (panel 8 of 9), timed live when the demo starts. New function fcn_VD_tireEquationsAlone, the Magic Formula's and the brush tire's equations with nothing around them; its test holds it to the library's forces (within 1E-9 of the load, 303 slips, 18 cases each).
 Q332 A: the steering-lag demo is accepted with one added sentence on panel 2: with a driver in the loop, the same lag can matter more. Card #3 stage 1 is done; stage 2 (W131) may start.
 Affects: script_demo_VD_workZoneGravel, script_demo_VD_tires, script_demo_VD_steeringLag, fcn_VD_tireEquationsAlone, W143 (done), cards #1 to #3.
+
+## D259 · 2026-12-22 10:33 ET · Sean Brennan  (card #1 closes; ← Q333 A)
+Sean (10:32 AM): "A: Yes, close card 1". The Work Zone demo's gray lines read right. The other cards move up one rank: old #2 (tire modeling) is #1, old #3 (subsystems) is #2, and so on. Earlier entries keep the old numbers.
+Affects: work_queue.md.
