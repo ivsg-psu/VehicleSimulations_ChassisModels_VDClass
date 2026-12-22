@@ -1350,3 +1350,7 @@ Sean (11:42 AM), on the demo: "(Panel 2, step 1) Avoid dotted lines. (Panel 2, s
 Found: the equation is solved exactly; one circumference (2 m) was too long a length. The equation's length is to 63% of the force; one full turn is about where the force is complete. Q339 A: the default is one rolling radius, 0.32 m for the Prius ("rollingRadius" in place of "circumference"), and the demo steers through the 3.5 Hz actuator. The yaw rate at 5 m/s then passes its steady value by 7%, not 43%, and settles in 0.33 s. Replaces D261's default.
 Sean (11:54 AM): "Sean checked typical relaxation lengths, and it looks like (online) most reported values are around 0.3 meters. Sean will have to update his notes with this." So W144 keeps only the comparison with cornering stiffness over carcass stiffness, and a citable source.
 Affects: fcn_VD_tireRelaxationLength, the three solvers' headers and tests, script_demo_VD_tireRelaxation, its documents, W131, W144, B016.
+
+## D264 · 2026-12-22 12:01 ET · Sean Brennan  (the tire relaxation demo accepted and merged; ← Q340 A)
+Sean (11:59 AM): "A: Accept"; (12:00 PM): "Merged". MRG013 is on main as e98bdf2 (PR #31). Card #2 stage 2 (W131) is done; stage 3, the ABS controller (W138), starts with its plan, Documentation_VDClass_ABSSubsystem.md.
+Affects: W131, W138, card #2.

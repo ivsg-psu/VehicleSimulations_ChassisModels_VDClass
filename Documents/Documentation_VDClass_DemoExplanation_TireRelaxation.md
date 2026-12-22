@@ -2,10 +2,10 @@
 
 *`DemoScripts/script_demo_VD_tireRelaxation.m` (menu: "Subsystems: tire relaxation length, what it is and what it does to the car", the last item); it shows `fcn_VD_tireRelaxation` on one tire, then the option `TireRelaxationLength=` of `fcn_VD_st2dofClosedLoopRK4` (W131, D261). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical design is in `Documentation_VDClass_TireRelaxation.md`.*
 
-**Status:** DRAFT, 2026-12-22, Sean Brennan (drafted with Claude); waiting for Sean's review.
+**Status:** 2026-12-22, Sean Brennan (drafted with Claude); accepted by Sean (Q340 A).
 
 ## Review now
-- **(Claude to user)** The rebuilt demo (B016): one rolling radius, the steering through its actuator, solid lines on panel 2.
+(none)
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:

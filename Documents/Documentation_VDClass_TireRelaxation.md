@@ -4,10 +4,10 @@
 
 *Words: the **steady force** is what a tire model gives for the slip of this instant; the **ground force** is what the road actually pushes with, after the lag; the **relaxation length** sigma [m] is how far the tire must roll to cover 63% of a change in force.*
 
-**Status:** BUILT, 2026-12-22, Claude; waiting for Sean's review of its demo before stage 3 (W138) starts (D241).
+**Status:** BUILT, 2026-12-22, Claude; its demo accepted by Sean (Q340 A, D264); merged as e98bdf2.
 
 ## Review now
-- **(Claude to user)** The rebuilt demo, `script_demo_VD_tireRelaxation` (menu, last item), after B016.
+(none)
 
 ## 1. What it is for
 A tire does not make its force the instant the slip changes: its carcass must first deflect, which takes some rolling. All VDClass vehicle models leave this out. This stage adds it as a switch, off by default.
