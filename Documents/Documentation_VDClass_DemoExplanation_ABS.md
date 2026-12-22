@@ -2,10 +2,10 @@
 
 *`DemoScripts/script_demo_VD_ABS.m` (menu: "Subsystems: anti-lock brakes (ABS), what they do to a wheel and to the car", the last item); it shows `fcn_VD_controllerSubsystemABSSlipThreshold` in `fcn_VD_dt7dofRK4` through the option `BrakeSubsystem=` (W138, D242, D265). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical design is in `Documentation_VDClass_ABSSubsystem.md`.*
 
-**Status:** DRAFT, 2026-12-22, Sean Brennan (drafted with Claude); waiting for Sean's review.
+**Status:** 2026-12-22, Sean Brennan (drafted with Claude); accepted by Sean (Q343 A).
 
 ## Review now
-- **(Claude to user)** The rework of 2026-12-22 1:49 PM (D266): panel 1's new step 3, the new panel 2, and the colors.
+Nothing open.
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:

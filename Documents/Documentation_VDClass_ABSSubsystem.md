@@ -4,10 +4,10 @@
 
 *Words: **wheel slip** here is a size, 0 for a freely rolling wheel, 1 for a locked one; the **brake command** is the torque the driver asks for at a wheel; the **brake torque** is what the ABS lets through.*
 
-**Status:** BUILT, 2026-12-22, Claude; waiting for Sean's review of its demo.
+**Status:** BUILT, 2026-12-22, Claude; its demo accepted by Sean (Q343 A, D267).
 
 ## Review now
-- **(Claude to user)** The demo, `script_demo_VD_ABS` (menu, last item), and the question in its explanation, `Documentation_VDClass_DemoExplanation_ABS.md`.
+Nothing open.
 
 ## 1. What it is for
 Braking hard locks the wheels, and a locked wheel cannot steer. ABS cuts the brake torque of a wheel about to lock and restores it when the wheel spins up again.

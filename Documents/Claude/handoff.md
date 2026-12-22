@@ -1,13 +1,13 @@
-# Handoff — 2026-12-22 13:55 ET
-Was doing: W138, the ABS controller (card #2, stage 3), on `claude/2026-12-22-abs-controller`: built (D265), its demo reworked after Sean's review (D266; `Documents/Documentation_VDClass_ABSSubsystem.md`), waiting for a second look (Q343).
+# Handoff — 2026-12-22 18:48 ET
+Was doing: W138, the ABS controller (card #2, stage 3), on `claude/2026-12-22-abs-controller`: built, its demo accepted by Sean (D265 to D267; `Documents/Documentation_VDClass_ABSSubsystem.md`).
 Files touched (uncommitted): none.
 Running now: nothing.
-Next step: Q343, then the merge (MRG014). Then card #2 has only its small open questions left (Q325, SUB-Q001 to SUB-Q003).
-Open questions: Q343, Q325 (W142, the friction estimators), Q323, SUB-Q001 to SUB-Q003 (work queue, "Waiting on the user"). G5 and G6 done-when (Q260 B).
+Next step: Sean merges MRG014; then a new branch from main. Then card #2 has only its small open questions left (Q325, SUB-Q001 to SUB-Q003).
+Open questions: Q325 (W142, the friction estimators), Q323, SUB-Q001 to SUB-Q003 (work queue, "Waiting on the user"). G5 and G6 done-when (Q260 B).
 Waiting on the user: whether to make a release (its notes are cut first, D135); card #1 (was #2) T008; older looks in the work queue; W060 held on Sean's word.
 Waiting on other repos: REQ_VDClass_W112 (Done 2026-12-22; its release Templates_2026_12_22 is not taken here yet); REQ_VDClass_W034 (VDCore took it as W152); W102 (DebugTools), W104 (_Kit).
 Commit message ready: none pending.
-Context not carried over: the chat was compacted several times; the decisions are in D241 to D265. Nothing else known to be missing.
+Context not carried over: the chat was compacted several times; the decisions are in D241 to D267. Nothing else known to be missing.
 
 ## State of the 2026-12-22 batch
 - W141: the aligning moment takes the wheel slip in both MATLAB functions (optional fifth input) and the four Simulink blocks; blocks match MATLAB to 1E-13 N-m. Scripts: `scratch\claudeRun_simMoment.m`, `claudeRun_mfVsBrush.m`, `claudeRun_estimatorBias.m`. Model tests that read the base workspace must run from a script's top level (`claudeRun_simTopA.m`, `B`), not inside a function.
