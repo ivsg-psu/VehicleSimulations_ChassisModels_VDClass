@@ -40,7 +40,8 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %          (BankAngle=...), (LoadTransfer=...), (StopSpeed=...), ...
 %          (DriveFrontShare=...), (Substeps=...), (InputSampling=...), ...
 %          (SteeringController=...), (TorqueController=...), ...
-%          (SteeringSubsystem=...), (RoadSurface=...), ...
+%          (SteeringSubsystem=...), (TireRelaxationLength=...), ...
+%          (RoadSurface=...), ...
 %          (StiffnessReferenceFriction=...), (FigNum=...))
 %
 % INPUTS:
@@ -152,6 +153,18 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %      The same structure as in fcn_VD_st5dofRK4 and
 %      fcn_VD_st2dofClosedLoopRK4.
 %
+%      TireRelaxationLength: [] (default: none; the tires' forces follow the
+%      slip at once) or the distance a tire rolls before its lateral force
+%      has gone 63% of the way to a new value (W131, D261):
+%      "circumference", one turn of the tire (about 2 m), or a number in m,
+%      one or one per tire (fcn_VD_tireRelaxationLength). Each lateral force
+%      F then follows dF/dt = (|V|/sigma)(F_steady - F), solved with the
+%      vehicle's motion; it starts at the first instant's steady force. The
+%      longitudinal forces do not lag; each lateral force is capped at what
+%      the friction circle leaves after them (Q337 A), so the total force
+%      never passes mu Fz: when braking starts in a turn, or the friction
+%      drops, the lateral force falls at once.
+%
 %      RoadSurface: [] (default: friction from FrictionCoefficient) or a
 %      road structure (fcn_VD_fillStandardRoadSurface, fcn_VD_roadSurface)
 %      that gives the friction under each wheel from where the wheel is:
@@ -194,6 +207,9 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %              each wheel (forward +), N, in the wheel's own frame
 %          TireForcesLateral: N x 4 [FL RL RR FR] tire force across each
 %              wheel (to its left +), N, in the wheel's own frame
+%          TireForcesLateralSteady: the same, from the tire model alone,
+%              before the lag; only with TireRelaxationLength
+%              (TireForcesLateral is then the lagged force on the ground)
 %          FlagStopped: true if the vehicle stopped (U and V both below
 %              StopSpeed)
 %          EndReason: "end of time", "stopped", or "spun out" (U below
@@ -226,6 +242,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %      the TorqueController's Function (only with TorqueController)
 %      the SteeringSubsystem's Function (only with SteeringSubsystem)
 %      fcn_VD_roadSurface (only with RoadSurface)
+%      fcn_VD_tireRelaxationLength (only with TireRelaxationLength)
 %
 % EXAMPLES:
 %
@@ -319,6 +336,13 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %   %   and results.SteeringSubsystemOutputs with it. Off by default; calls
 %   %   without it are unchanged, bit for bit.
 
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofRK4
+%   % * New option TireRelaxationLength (W131, D261): the tires' lateral
+%   %   forces lag over a rolling distance; results.TireForcesLateralSteady
+%   %   with it. Off by default; calls without it are unchanged, bit for
+%   %   bit.
+
 % TO-DO:
 %
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu
@@ -347,6 +371,7 @@ arguments
 	options.SteeringController = []
 	options.TorqueController = []
 	options.SteeringSubsystem = []
+	options.TireRelaxationLength = []
 	options.RoadSurface = []
 	options.StiffnessReferenceFriction = []
 	options.FigNum = []
@@ -436,6 +461,12 @@ else
 end
 g = 9.81;
 rollingRadius = vehicle.Re(:).*ones(4,1);
+% The tires' relaxation length (optional, W131): their lateral forces lag,
+% as more states after the vehicle's own
+flagRelaxation = ~isempty(options.TireRelaxationLength);
+if flagRelaxation
+	vehicle.TireRelaxationLength = fcn_VD_tireRelaxationLength(options.TireRelaxationLength, rollingRadius);
+end
 % A grade that changes along a road (optional, W115): looked up each step
 flagGradeAlongRoad = isstruct(options.Grade);
 if flagGradeAlongRoad
@@ -526,6 +557,7 @@ stateTrajectory = nan(Ntimes, 10);
 inputsUsed = nan(Ntimes, 5);
 accelerationHistory = nan(Ntimes, 2);
 tireForceHistory = nan(Ntimes, 8);   % [Fx of FL RL RR FR, Fy of FL RL RR FR], wheel frame
+steadyForceHistory = nan(Ntimes, 4);   % the tire model's Fy, before any lag
 delayedAcceleration = [0; 0];
 maxSubstepsUsed = 0;
 flagStopped = false;
@@ -534,7 +566,7 @@ endReason = "end of time";
 lastRow = Ntimes;
 
 for ith_time = 1:Ntimes
-	stateTrajectory(ith_time,:) = currentStates';
+	stateTrajectory(ith_time,:) = currentStates(1:10)';
 
 	% What the driver controllers see: the vehicle now
 	if flagClosedLoop || flagTorqueController
@@ -606,11 +638,19 @@ for ith_time = 1:Ntimes
 		stiffnessHistory(ith_time,:) = vehicle.Ca';
 	end
 
+	% The lagged lateral forces start at the tire model's forces at the
+	% first instant
+	if flagRelaxation && ith_time==1
+		[~, ~, ~, steadyForceNow] = fcn_VD_dt7dofDerivatives(currentStates, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+		currentStates = [currentStates; steadyForceNow]; %#ok<AGROW>
+	end
+
 	% The acceleration at the start of this step: recorded, and used as the
 	% load-transfer memory for the NEXT step (as the old model did)
-	[~, accelerationNow, tireForceNow] = fcn_VD_dt7dofDerivatives(currentStates, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+	[~, accelerationNow, tireForceNow, steadyForceNow] = fcn_VD_dt7dofDerivatives(currentStates, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
 	accelerationHistory(ith_time,:) = accelerationNow(1:2)';
 	tireForceHistory(ith_time,:) = [tireForceNow(:,1)' tireForceNow(:,2)'];
+	steadyForceHistory(ith_time,:) = steadyForceNow';
 
 	if ith_time==Ntimes
 		break;
@@ -640,6 +680,10 @@ for ith_time = 1:Ntimes
 	else
 		speedForStiffness = max(abs(currentStates(1)), options.StopSpeed);
 		wheelTimeConstant = min(vehicle.Iw(:).*speedForStiffness./(rollingRadius.^2.*vehicle.Cx(:)));
+		% (the lagged lateral forces have the time constant sigma/speed)
+		if flagRelaxation
+			wheelTimeConstant = min(wheelTimeConstant, min(vehicle.TireRelaxationLength)/speedForStiffness);
+		end
 		Nsubsteps = min(max(ceil(thisDeltaT/(1.5*wheelTimeConstant)), 1), 2000);
 	end
 	maxSubstepsUsed = max(maxSubstepsUsed, Nsubsteps);
@@ -657,7 +701,13 @@ for ith_time = 1:Ntimes
 			inputMiddle = fcn_INTERNAL_stageInput(substepStart + subDeltaT/2, thisInput, inputsVsTime, frontShare, flagClosedLoop || flagSteeringSubsystem, flagTorqueController);
 			inputEnd = fcn_INTERNAL_stageInput(substepStart + subDeltaT, thisInput, inputsVsTime, frontShare, flagClosedLoop || flagSteeringSubsystem, flagTorqueController);
 		end
-		k1 = fcn_VD_dt7dofDerivatives(currentStates,                  inputStart,  vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+		if flagRelaxation
+			% (the lagged lateral forces go on from their capped values)
+			[k1, ~, groundForce] = fcn_VD_dt7dofDerivatives(currentStates,                  inputStart,  vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+			currentStates(11:14) = groundForce(:,2);
+		else
+			k1 = fcn_VD_dt7dofDerivatives(currentStates,                  inputStart,  vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
+		end
 		k2 = fcn_VD_dt7dofDerivatives(currentStates + (subDeltaT/2)*k1, inputMiddle, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
 		k3 = fcn_VD_dt7dofDerivatives(currentStates + (subDeltaT/2)*k2, inputMiddle, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
 		k4 = fcn_VD_dt7dofDerivatives(currentStates + subDeltaT*k3,     inputEnd,    vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
@@ -673,6 +723,7 @@ stateTrajectory = stateTrajectory(1:lastRow,:);
 inputsUsed = inputsUsed(1:lastRow,:);
 accelerationHistory = accelerationHistory(1:lastRow,:);
 tireForceHistory = tireForceHistory(1:lastRow,:);
+steadyForceHistory = steadyForceHistory(1:lastRow,:);
 t = simulationTimes(1:lastRow);
 
 % The vehicle as given (Ca as measured), for the results
@@ -705,6 +756,9 @@ if flagClosedLoop
 end
 if flagRoadSurface
 	results.FrictionAtWheels = frictionHistory(1:lastRow,:);
+end
+if flagRelaxation
+	results.TireForcesLateralSteady = steadyForceHistory;
 end
 if flagSteeringSubsystem
 	results.SteeringCommand = steeringCommandHistory(1:lastRow,:);

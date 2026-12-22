@@ -24,6 +24,11 @@ function dXdt = fcn_VD_st2dofDerivatives( X, inputFrontRoadWheelAngleRadians, ve
 %         phi: Global yaw angle in radians, measured positive from X axis
 %         to Y axis
 %
+%         Or 1x7, with the lateral ground forces [FyFront FyRear] (N) after
+%         them: the tires then have a relaxation length (W131),
+%         vehicleParameters.TireRelaxationLength (m, 1 or 2 values), and
+%         those forces move the car. dXdt then has their rates at its end.
+%
 %      inputFrontRoadWheelAngleRadians: the angle of the front wheel of the
 %      vehicle relative to the ground (input: rad)
 %
@@ -94,6 +99,11 @@ function dXdt = fcn_VD_st2dofDerivatives( X, inputFrontRoadWheelAngleRadians, ve
 % 2026_11_12 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_VD_st2dofDerivatives
 %   % * Updated plotting outputs
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofDerivatives
+%   % * Lagged tire forces as two more states: the tire's relaxation
+%   %   length (W131, D261). With 5 states nothing changes, bit for bit
 
 % TO-DO:
 % - 2026_10_21 by Sean Brennan, sbrennan@psu.edu
@@ -149,8 +159,16 @@ if 0==flag_max_speed
 		% Are there the right number of inputs?
 		narginchk(MAX_NARGIN-1,MAX_NARGIN);
 
-		% Check the X input to be sure it has 1 column, 3 rows
-		fcn_DebugTools_checkInputsToFunctions(X, '5column_of_numbers',[1 1]);
+		% Check the X input to be sure it has 1 row, 5 columns (7 with the
+		% lagged tire forces)
+		if numel(X)==7
+			fcn_DebugTools_checkInputsToFunctions(X, '7column_of_numbers',[1 1]);
+			if ~isfield(vehicleParameters, 'TireRelaxationLength')
+				error('fcn_VD_st2dofDerivatives:relaxation', 'With lagged tire forces in X, vehicleParameters needs the field TireRelaxationLength (m).');
+			end
+		else
+			fcn_DebugTools_checkInputsToFunctions(X, '5column_of_numbers',[1 1]);
+		end
 
 		% Check the inputFrontRoadWheelAngleRadians input to be sure it has 1 column and 1 row
 		fcn_DebugTools_checkInputsToFunctions(inputFrontRoadWheelAngleRadians, '1column_of_numbers',[1 1]);
@@ -234,6 +252,16 @@ slipAnglesInRadians = fcn_VD_st2dofSlipAngles(U, V, r, steeringAnglesRadians, ve
 %% Tire Forces
 lateralForces = fcn_VD_st2dofTireForcesLinear(slipAnglesInRadians, vehicleParameters, (-1));
 
+% With a relaxation length, the ground pushes with the lagged forces, two
+% more states, not with the tire model's forces of this instant:
+% dF/dt = (U/sigma)(F_steady - F) (fcn_VD_tireRelaxation)
+flagRelaxation = numel(X) == 7;
+if flagRelaxation
+	steadyForces = lateralForces;
+	lateralForces = X(6:7);
+	DforcesDt = (U./reshape(vehicleParameters.TireRelaxationLength, 1, [])).*(steadyForces - lateralForces);
+end
+
 %% Newtonian Dynamics
 DvelDt = fcn_VD_st2dofLateralDynamics(X(1,1:2), U, lateralForces, vehicleParameters, (-1));
 
@@ -275,6 +303,9 @@ DposeDt = fcn_VD_body2GlobalCoordinatesDerivatives( pose', [U V r]', (-1));
 
 %% Output
 dXdt = [DvelDt DposeDt'];
+if flagRelaxation
+	dXdt = [dXdt DforcesDt];
+end
 
 
 %% Plot the results (for debugging)?

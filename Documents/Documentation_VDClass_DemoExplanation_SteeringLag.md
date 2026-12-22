@@ -1,6 +1,6 @@
 # Demo: steering lag, what it is and what it does to the car
 
-*`DemoScripts/script_demo_VD_steeringLag.m` (menu: "Subsystems: steering lag, what it is and what it does to the car", the last item); it shows `fcn_VD_controllerSubsystemSteeringSecondOrder`, alone and in `fcn_VD_st2dofClosedLoopRK4` through the option `SteeringSubsystem=` (W010, D175; card #3 stage 1, D241). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical design is in `Documentation_VDClass_SteeringSubsystem.md`.*
+*`DemoScripts/script_demo_VD_steeringLag.m` (menu: "Subsystems: steering lag, what it is and what it does to the car"); it shows `fcn_VD_controllerSubsystemSteeringSecondOrder`, alone and in `fcn_VD_st2dofClosedLoopRK4` through the option `SteeringSubsystem=` (W010, D175; card #3 stage 1, D241). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical design is in `Documentation_VDClass_SteeringSubsystem.md`.*
 
 **Status:** 2026-12-22, Sean Brennan (drafted with Claude). Built on Sean's two panels; accepted by Sean with one added sentence (Q332 A).
 

@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q337 · S001 · W144 · D261 · T009 · B016 · L035 · R001**
+**ID ledger: next Q339 · S001 · W145 · D263 · T009 · B016 · L035 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -25,7 +25,7 @@
 ## Priorities
 *As of: 2026-12-22 10:33. Card #1 (demos and their documents) closed, so every card moved up one rank; notes and decisions before this time use the old numbers (old #2 is #1, old #3 is #2, and so on). Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030).*
 
-**Agents working now:** none (2026-12-22 10:36). MRG012 merged by Sean as 0093374. W131 (tire relaxation length) is on `claude/2026-12-22-tire-relaxation`: the plan is written, no code yet.
+**Agents working now:** none (2026-12-22 11:34). W131 (tire relaxation length) is built on `claude/2026-12-22-tire-relaxation`, waiting for Sean's review of its demo (Q338).
 
 ### #1 Tire modeling: one family, physically justified, compared on one plot
 *Done 2026-12-19 (unattended, D217): the anchor comparison rerun with D209's anchors; section 6's open questions all settled (the longitudinal coefficient per axle by the patch rule, 17.96 / 35.48; a smooth load corner; anchor 12, the moment's peak at a quarter of its zero crossing); B005 fixed in the same re-save of the Prius file. Branch `claude/2026-12-19-batch`, not merged.*
@@ -48,13 +48,13 @@
 - **Goal:** G2
 - **What:** three stages, each built, given a demo, then reviewed by Sean before the next (D241): (1) the steering lag `SteeringSubsystem=` (W010, D175); (2) the tire relaxation length as a subsystem switch (W131); (3) the slip-threshold ABS controller (W138, D242), then the wet-road ABS demo.
 - **Why:** real steering lags and real brakes modulate; controllers tuned without them hide that.
-- **Next by:** Claude
-- **Next:** stage 2, the tire relaxation length (W131): the plan is `Documents/Documentation_VDClass_TireRelaxation.md`; Claude builds it after Q334 to Q336. SUB-Q001 to SUB-Q003 stay open below.
+- **Next by:** Sean
+- **Next:** stage 2, the tire relaxation length (W131): the plan is `Documents/Documentation_VDClass_TireRelaxation.md`; built (D261, D262); Sean reviews its demo (Q338), then stage 3, the ABS controller (W138). SUB-Q001 to SUB-Q003 stay open below.
 - **Sean's part:** a review after each stage (3 reviews).
 - **Duration:** not estimated yet
 - **Can start:** now
 - **As of:** 2026-12-22 07:08
-- **ID:** W010, W141 (done 2026-12-22, D254: the vehicle models' aligning moment takes the wheel slip, MATLAB and Simulink), W142 (the friction estimators, MATLAB and Simulink, assume no wheel slip; extend them the same way, Q325), W131 (relaxation length, D203; `fcn_VD_tireRelaxation` already built, unused), W138 (ABS, slip thresholds), W114 (undecided, D241)
+- **ID:** W010, W141 (done 2026-12-22, D254: the vehicle models' aligning moment takes the wheel slip, MATLAB and Simulink), W142 (the friction estimators, MATLAB and Simulink, assume no wheel slip; extend them the same way, Q325), W131 (relaxation length, D203; `fcn_VD_tireRelaxation` already built, unused), W138 (ABS, slip thresholds), W114 (undecided, D241), W144 (Someday, D261: check the relaxation length against the literature, and against cornering stiffness over carcass stiffness, which grows with the load; Sean: 2 to 2.5 m typical)
 
 ### #3 Simulink models: parameters and inputs set at every call
 *Done 2026-12-20: W018, dt7dof's wheels in README C5 order FL RL RR FR everywhere, MATLAB and Simulink, with 6 shared Subsystem Reference files (PR #25); W137, every Simulink wrapper closes a stale loaded model (PR #26); released as VDClass_2026_12_20.*
@@ -143,7 +143,7 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- Q334 to Q336 (W131, `Documents/Documentation_VDClass_TireRelaxation.md`): Q334, which tire forces lag: (A, recommended) the lateral one only; (B) both. Q335, the relaxation length: (A, recommended) a number the user gives, 0.5 m suggested (E); (B) from the tire's stiffness, growing with load. Q336, the demo: (A, recommended) two panels, one tire, then the car at 5 and 20 m/s; (B) plus a third, a driver following a path.
+- Q338: the tire relaxation demo (W131, menu, last item; `Documents/Documentation_VDClass_DemoExplanation_TireRelaxation.md`). At 5 m/s the car swings about its turn for seconds, as the equation gives with a 2.0 m length. (A, recommended) accept it, with a sentence on panel 2 that this long swing comes from an estimated length, not yet checked; (B) accept as it is; (C) change something (Sean says what).
 - Q325: the friction estimators assume no wheel slip (W142). (A, recommended) extend them after the merge, in card #2; (B) leave them, with the note now in their headers.
 - G5 and G6 have no done-when (D154; G1, G2, G6 accepted as written, D214): Sean words them himself (Q260 B, D215).
 - Q323: may Claude download Svendenius's 2007 PhD thesis ("Tire Modeling and Friction Estimation") from Lund University? The vehicle models' brush code cites it, unchecked. (A) yes; (B) no, the 2003 thesis is enough.

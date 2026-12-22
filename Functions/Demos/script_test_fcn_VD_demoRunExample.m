@@ -163,7 +163,7 @@ assert(issorted(groupOrder));
 % The demos that exist are on the list and built
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
-		"steeringLag"]
+		"steeringLag" "tireRelaxation"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -656,6 +656,27 @@ assert(abs(diff(evalin('base', 'finalYawRates'))) < 0.01*evalin('base', 'finalYa
 % A slow input is delayed by 2 zeta/wn, 0.091 s at 3.5 Hz; the yaw rate
 % follows a step, so only about that
 assert(abs(evalin('base', 'yawRateDelay') - 2/(2*pi*3.5)) < 0.03);
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+
+%% TEST case: the tire relaxation demo's numbers support its narration
+figNum = 20021;
+titleString = sprintf('TEST case: the tire relaxation demo runs; the slow car changes the most (W131)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_VD_demoRunExample('tireRelaxation');
+tireRunsHere = evalin('base', 'tireRuns');
+assert(max(abs(tireRunsHere(1).Forces - tireRunsHere(2).Forces)) < 1E-9*evalin('base', 'steadyForce'));   % "the curves on the left lie on each other"
+overshootsHere = evalin('base', 'overshoots');       % percent; rows: no lag, lag; columns: 20, 5 m/s
+halfwayTimesHere = evalin('base', 'halfwayTimes');
+addedDelaysHere = diff(halfwayTimesHere);
+assert(all(addedDelaysHere > 0) && addedDelaysHere(2) > addedDelaysHere(1));                     % later, and the slow car more so
+assert(all(diff(overshootsHere) > 0) && diff(overshootsHere(:,2)) > diff(overshootsHere(:,1)));
+% "at 5 m/s it swings for seconds": still 5 percent off its steady value 2 s after the step
+slowRunHere = evalin('base', 'carRuns{2,2}');
+timesHere = evalin('base', 'times');
+lateRows = timesHere >= evalin('base', 'stepTime') + 2;
+assert(max(abs(slowRunHere.r(lateRows)/evalin('base', 'steadyYawRates(2)') - 1)) > 0.05);
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 

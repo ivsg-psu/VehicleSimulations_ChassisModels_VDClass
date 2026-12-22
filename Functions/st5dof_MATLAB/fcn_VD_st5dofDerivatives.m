@@ -1,4 +1,4 @@
-function [dStatesDt, acceleration, tireForce] = fcn_VD_st5dofDerivatives(states, inputs, vehicle, delayedAcceleration, frictionCoefficient, roadProperties, loadTransfer, varargin)
+function [dStatesDt, acceleration, tireForce, steadyLateralForce] = fcn_VD_st5dofDerivatives(states, inputs, vehicle, delayedAcceleration, frictionCoefficient, roadProperties, loadTransfer, varargin)
 %% fcn_VD_st5dofDerivatives
 % The derivative of the 5-DOF single-track (bicycle) model with brush
 % tires: longitudinal velocity U, lateral velocity V, yaw rate r, and the
@@ -33,14 +33,18 @@ function [dStatesDt, acceleration, tireForce] = fcn_VD_st5dofDerivatives(states,
 %
 % FORMAT:
 %
-%      [dStatesDt, acceleration, tireForce] = fcn_VD_st5dofDerivatives(states, ...
+%      [dStatesDt, acceleration, tireForce, steadyLateralForce] = fcn_VD_st5dofDerivatives(states, ...
 %          inputs, vehicle, delayedAcceleration, frictionCoefficient, ...
 %          roadProperties, loadTransfer, (figNum))
 %
 % INPUTS:
 %
 %      states: 8 x 1 column [U; V; r; omegaFront; omegaRear; X; Y; Phi],
-%      in m/s, m/s, rad/s, rad/s, rad/s, m, m, rad.
+%      in m/s, m/s, rad/s, rad/s, rad/s, m, m, rad. Or 10 x 1, with the
+%      lateral ground forces [FyFront; FyRear] (N) after them: the tires
+%      then have a relaxation length (W131), vehicle.TireRelaxationLength
+%      (m, 1 x 1 or 2 x 1), and those forces, not the tire model's, move
+%      the car. The longitudinal forces do not lag (D261).
 %
 %      inputs: 3 values [delta, torqueFront, torqueRear]: the front
 %      road-wheel steering angle (rad) and the drive (+) or brake (-)
@@ -77,7 +81,13 @@ function [dStatesDt, acceleration, tireForce] = fcn_VD_st5dofDerivatives(states,
 %
 %      tireForce: 2 x 2 [Fx Fy] per axle, rows [front; rear], in N, in
 %      each wheel's own frame (Fx along the wheel, forward; Fy to its
-%      left): the brush-tire forces these derivatives used.
+%      left): the brush-tire forces these derivatives used (with a
+%      relaxation length, Fy is the lagged ground force).
+%
+%      steadyLateralForce: 2 x 1 [front; rear], N, the tire model's Fy for
+%      this instant's slip; the same as tireForce(:,2) unless the forces
+%      lag. dStatesDt has the lagged forces' rates at its end when states
+%      has the forces.
 %
 % DEPENDENCIES:
 %
@@ -117,6 +127,12 @@ function [dStatesDt, acceleration, tireForce] = fcn_VD_st5dofDerivatives(states,
 %   % * A third output, tireForce: the wheel-frame [Fx Fy] of each axle,
 %   %   so a run can give out the forces it used (W107). The first two
 %   %   outputs are unchanged.
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofDerivatives
+%   % * Lagged lateral forces as two more states: the tire's relaxation
+%   %   length (W131, D261); a fourth output, the tire model's own lateral
+%   %   force. With 8 states nothing changes, bit for bit.
 
 % TO-DO:
 %
@@ -150,8 +166,11 @@ end
 
 if 0==flag_max_speed && flag_check_inputs
 	narginchk(MAX_NARGIN-1, MAX_NARGIN);
-	if ~isnumeric(states) || ~isequal(size(states),[8 1])
-		error('fcn_VD_st5dofDerivatives:states', 'states must be an 8 x 1 column [U; V; r; omegaF; omegaR; X; Y; Phi].');
+	if ~isnumeric(states) || ~any(numel(states)==[8 10]) || ~iscolumn(states)
+		error('fcn_VD_st5dofDerivatives:states', 'states must be an 8 x 1 column [U; V; r; omegaF; omegaR; X; Y; Phi], or 10 x 1 with the lagged lateral forces [FyF; FyR] after it.');
+	end
+	if numel(states)==10 && ~isfield(vehicle, 'TireRelaxationLength')
+		error('fcn_VD_st5dofDerivatives:relaxation', 'With lagged lateral forces in the states, vehicle needs the field TireRelaxationLength (m).');
 	end
 	if ~isnumeric(inputs) || numel(inputs)~=3
 		error('fcn_VD_st5dofDerivatives:inputs', 'inputs must have 3 values [delta, torqueFront, torqueRear].');
@@ -221,6 +240,16 @@ slidingY = -(sigmaY./sigma).*mu.*slidingNormal;
 tireForce = [adhesionX + slidingX, adhesionY + slidingY];   % wheel frame [Fx Fy]
 
 % Wheel frame to body frame (fcn_VD_st5dofWheel2BodyCoordinates)
+% (With a relaxation length, the ground pushes sideways with the lagged
+% force, a state, not with the tire model's force of this instant. It is
+% capped at what the friction circle leaves after the longitudinal force,
+% which does not lag; the lag's equation has no such limit: Q337 A)
+steadyLateralForce = tireForce(:,2);
+flagRelaxation = numel(states) == 10;
+if flagRelaxation
+	largestLateralForce = sqrt(max((mu.*max(normalForce, 0)).^2 - tireForce(:,1).^2, 0));
+	tireForce(:,2) = min(max(states(9:10), -largestLateralForce), largestLateralForce);
+end
 bodyForce = [tireForce(:,1).*cos(steeringAngle) - tireForce(:,2).*sin(steeringAngle), ...
 	tireForce(:,1).*sin(steeringAngle) + tireForce(:,2).*cos(steeringAngle)];
 
@@ -243,6 +272,12 @@ acceleration = [ax; ay; dRdt; dOmegaDt];
 % States (fcn_VD_st5dofStateEquation) and pose (fcn_VD_body2GlobalCoordinatesDerivatives)
 dStatesDt = [ax + r*V; ay - r*U; dRdt; dOmegaDt; ...
 	U*cos(Phi) - V*sin(Phi); U*sin(Phi) + V*cos(Phi); r];
+
+% The lagged lateral forces: dF/dt = (|V|/sigma)(F_steady - F), V each
+% wheel's rolling speed (fcn_VD_tireRelaxation)
+if flagRelaxation
+	dStatesDt = [dStatesDt; abs(wheelForwardVelocity)./vehicle.TireRelaxationLength(:).*(steadyLateralForce - tireForce(:,2))];
+end
 
 if flag_do_debug
 	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);

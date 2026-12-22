@@ -58,6 +58,10 @@
 %   %   larger; with an actuator, stage sampling holds the steering; the
 %   %   limits act
 
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofRK4
+%   % * Test 20016 for TireRelaxationLength (W131)
+
 % TO-DO:
 %
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu
@@ -610,6 +614,63 @@ assert(max(abs(results.SteeringCommand)) > actuatorParameters.MaxSteeringAngle);
 assert(max(abs(inputsUsed(:,1))) <= actuatorParameters.MaxSteeringAngle);
 assert(max(abs(diff(inputsUsed(:,1))))/0.01 <= actuatorParameters.MaxSteeringRate*(1 + 1E-9));
 assert(any([results.SteeringSubsystemOutputs.FlagRateLimited]) && any([results.SteeringSubsystemOutputs.FlagAngleLimited]));
+
+
+%% TEST case: TireRelaxationLength: off changes nothing; on, the lateral forces lag and stay in the friction circle
+figNum = 20016;
+titleString = sprintf('TEST case: TireRelaxationLength, lateral forces that lag over a rolling distance (W131)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+sineTimes = (0:0.01:4)';
+sineInputs = [sineTimes 0.03*sin(2*pi*0.5*sineTimes) zeros(size(sineTimes))];
+% (1) Off (the default) is the same as no option, bit for bit
+[statesPlain, ~, ~, resultsPlain] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 4], sineInputs, vehicleParameters, FigNum=-1);
+[statesOff, ~, ~, resultsOff] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 4], sineInputs, vehicleParameters, TireRelaxationLength=[], FigNum=-1);
+assert(isequal(statesOff, statesPlain) && isequaln(resultsOff, resultsPlain));   % isequaln: StopTime is NaN
+assert(~isfield(resultsOff, 'TireForcesLateralSteady'));
+% (2) A very short length is almost no lag
+statesShort = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 4], sineInputs, vehicleParameters, TireRelaxationLength=0.005, FigNum=-1);
+assert(max(abs(statesShort(:,3) - statesPlain(:,3))) < 0.005*max(abs(statesPlain(:,3))));
+% (3) The force on the ground is the tire model's force passed through
+% fcn_VD_tireRelaxation (a second source), at each wheel's rolling speed
+for relaxationLength = {0.5, "circumference"}
+	[states, t, inputsUsed, results] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 4], sineInputs, vehicleParameters, ...
+		TireRelaxationLength=relaxationLength{1}, FigNum=-1);
+	vehicleUsed = results.Vehicle;
+	run = fcn_VD_statesToStruct(states, 'dt7dof', FigNum=-1);
+	steering = inputsUsed(:,1);
+	forwardSpeeds = run.U + run.r*[-1 -1 1 1]*vehicleUsed.d/2;                       % m/s, at each wheel
+	isFront = logical([1 0 0 1]);
+	rollingSpeeds = forwardSpeeds;
+	rollingSpeeds(:,isFront) = forwardSpeeds(:,isFront).*cos(steering) + (run.V + vehicleUsed.a*run.r).*sin(steering);
+	for ith_tire = 1:numel(isFront)
+		laggedForce = fcn_VD_tireRelaxation(t, results.TireForcesLateralSteady(:,ith_tire), ...
+			vehicleUsed.TireRelaxationLength(ith_tire), rollingSpeeds(:,ith_tire));
+		largestForce = max(abs(results.TireForcesLateral(:,ith_tire)));
+		assert(max(abs(laggedForce - results.TireForcesLateral(:,ith_tire))) < 0.02*largestForce);
+		assert(max(abs(results.TireForcesLateralSteady(:,ith_tire) - results.TireForcesLateral(:,ith_tire))) > 0.02*largestForce);   % it does lag
+	end
+end
+assert(all(abs(vehicleUsed.TireRelaxationLength - 2*pi*vehicleUsed.Re(:)) < 1E-12));
+% (4) Braking hard in a turn: the lagged force is capped, so the total
+% stays in the friction circle (without the cap: up to 1.43 mu Fz, Q337)
+friction = 0.75;
+turnTimes = (0:0.01:4)';
+[~, ~, ~, results] = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 4], [turnTimes 0.04*(turnTimes >= 0.5) -6000*(turnTimes >= 2)], vehicleParameters, ...
+	FrictionCoefficient=friction, LoadTransfer="none", TireRelaxationLength="circumference", FigNum=-1);
+staticLoads = 0.5*[results.Vehicle.b results.Vehicle.a results.Vehicle.a results.Vehicle.b]*results.Vehicle.m*9.81/results.Vehicle.L;
+totalForces = hypot(results.TireForcesLongitudinal, results.TireForcesLateral);
+assert(all(totalForces <= friction*staticLoads*(1 + 1E-9), 'all'));
+assert(max(totalForces./(friction*staticLoads), [], 'all') > 0.99);   % and the brakes do reach it
+% (5) A bad length stops with an error
+flagStopped = false;
+try
+	fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 1], sineInputs, vehicleParameters, TireRelaxationLength=-1);
+catch badCall
+	flagStopped = strcmp(badCall.identifier, 'fcn_VD_tireRelaxationLength:badLength');
+end
+assert(flagStopped);
 
 
 %% Fast Mode Tests
