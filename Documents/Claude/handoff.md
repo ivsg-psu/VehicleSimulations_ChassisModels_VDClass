@@ -1,10 +1,10 @@
-# Handoff — 2026-12-22 09:40 ET
-Was doing: finishing the demo work (Q329 B, D257): the Work Zone panel fixed and `fcn_VD_tireBrush` sped up, both tested, on `claude/2026-12-22-records2` (not merged).
+# Handoff — 2026-12-22 10:14 ET
+Was doing: finishing the demo work (D257, D258): Work Zone legends, faster brush tire, the runtime panel in the Tires demo (W143), the steering-lag sentence. All tested, on `claude/2026-12-22-records2`, waiting for Sean's merge (MRG012).
 Files touched (uncommitted): none.
 Running now: nothing.
-Next step: Q330 to Q332 (work queue): the Work Zone look, the runtime panel mockup (W143), the steering-lag review. If Q331 is A or B: build the panel before the summary of `script_demo_VD_tires` from `scratch\claudeRun_W143_mockup.m`; its equations-alone code (`claudeRun_W143_bare.m`) matches the library to 1E-10 N, and moves into the repo with a test that keeps it so. Then card #3 stage 2 (W131). New branches start from `origin/main` once this one is merged.
-Open questions: Q330 to Q332, Q325 (W142, the friction estimators), Q323, SUB-Q001 to SUB-Q003 (work queue, "Waiting on the user"). G5 and G6 done-when (Q260 B).
-Waiting on the user: whether to make a release (its notes are cut first, D135); the stage 1 review (steering lag demo, the menu's last item); card #1 LA3 to LA5 (work zone); card #2 T008; older looks in the work queue; W060 held on Sean's word.
+Next step: Q333 (Work Zone panels 10 and 11; then card #1 closes). After the merge, card #3 stage 2 (W131, relaxation length) on a new branch from `origin/main`.
+Open questions: Q333, Q325 (W142, the friction estimators), Q323, SUB-Q001 to SUB-Q003 (work queue, "Waiting on the user"). G5 and G6 done-when (Q260 B).
+Waiting on the user: whether to make a release (its notes are cut first, D135); MRG012; Q333 (card #1); card #2 T008; older looks in the work queue; W060 held on Sean's word.
 Waiting on other repos: REQ_VDClass_W112 (Templates, no receipt); REQ_VDClass_W034 (VDCore took it as W152); W102 (DebugTools), W104 (_Kit).
 Commit message ready: none pending.
 Context not carried over: the chat was compacted several times; the decisions are in D241 to D256. Nothing else known to be missing.

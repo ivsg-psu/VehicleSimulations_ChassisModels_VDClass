@@ -103,8 +103,8 @@
 %   %   cones": a gravel patch can push the tuned driver that way (Q328 A)
 %   % * The gentle driver's note takes the color of its line (purple where
 %   %   only the softer-tire run is drawn)
-%   % * Taper charts: the gray lines from earlier steps are in the legend,
-%   %   each with its own marker
+%   % * Every chart: the gray lines from earlier steps are in the legend
+%   %   (panels 6, 10 to 13; Q328, Q330)
 
 % TO-DO:
 %
@@ -774,9 +774,11 @@ for thisAxes = [errorAxes useAxes]
 	xlabel(thisAxes, 'X along the road [m]  (lined up with the map above; dotted: taper corners)');
 end
 for k = 1:numel(state.Faint)
-	run = fcn_INTERNAL_lineRun(zone, fcn_INTERNAL_lineSpec(zone, state.Faint{k}), state.TraceTaper);
-	plot(errorAxes, run.X, run.Error, '-', 'Color', zone.FaintColor, 'LineWidth', 1.2, 'HandleVisibility', 'off');
-	plot(useAxes, run.X, run.Utilization, '-', 'Color', zone.FaintColor, 'LineWidth', 1.2, 'HandleVisibility', 'off');
+	spec = fcn_INTERNAL_lineSpec(zone, state.Faint{k});
+	run = fcn_INTERNAL_lineRun(zone, spec, state.TraceTaper);
+	faintLabel = ['earlier: ' spec.Label];   % gray, and named so in the legend
+	plot(errorAxes, run.X, run.Error, '-', 'Color', zone.FaintColor, 'LineWidth', 1.2, 'DisplayName', faintLabel);
+	plot(useAxes, run.X, run.Utilization, '-', 'Color', zone.FaintColor, 'LineWidth', 1.2, 'DisplayName', faintLabel);
 end
 for k = 1:numel(state.Bold)
 	spec = fcn_INTERNAL_lineSpec(zone, state.Bold{k});
@@ -865,27 +867,27 @@ keys = [state.Faint, state.Bold];
 isBold = [false(1, numel(state.Faint)), true(1, numel(state.Bold))];
 for k = 1:numel(keys)
 	d = 1 + startsWith(keys{k}, 'gentle');
-	color = zone.Colors{d}; visibility = 'on';
-	if ~isBold(k), color = zone.FaintColor; visibility = 'off'; end
+	color = zone.Colors{d}; labelStart = '';
+	if ~isBold(k), color = zone.FaintColor; labelStart = 'earlier: '; end   % gray, and named so in the legend
 	if endsWith(keys{k}, 'NoPatch')
 		% The run with no patch: step 4's paved run on this taper
 		noPatch = zone.Sweep{numel(zone.Tapers), d, 1};
 		yline(errorAxes, noPatch.MaxLeft, '--', 'Color', color, 'LineWidth', 2, ...
-			'DisplayName', sprintf('%s driver, no patch', zone.Names{d}), 'HandleVisibility', visibility);
+			'DisplayName', sprintf('%s%s driver, no patch', labelStart, zone.Names{d}));
 		yline(errorAxes, noPatch.MaxRight, '--', 'Color', color, 'LineWidth', 2, 'HandleVisibility', 'off');
 		yline(useAxes, noPatch.PeakUtilization, '--', 'Color', color, 'LineWidth', 2, ...
-			'DisplayName', sprintf('%s driver, no patch', zone.Names{d}), 'HandleVisibility', visibility);
+			'DisplayName', sprintf('%s%s driver, no patch', labelStart, zone.Names{d}));
 	elseif state.PatchShownUpTo(d) > 0
 		shown = 1:state.PatchShownUpTo(d);
 		lefts = cellfun(@(run) run.MaxLeft, zone.PatchRuns{d}(shown));
 		rights = cellfun(@(run) run.MaxRight, zone.PatchRuns{d}(shown));
 		uses = cellfun(@(run) run.PeakUtilization, zone.PatchRuns{d}(shown));
-		label = sprintf('%s driver, with the patch', zone.Names{d});
+		label = sprintf('%s%s driver, with the patch', labelStart, zone.Names{d});
 		plot(errorAxes, centers(shown), lefts, 'o', 'Color', color, 'MarkerFaceColor', color, 'MarkerSize', 4, ...
-			'DisplayName', label, 'HandleVisibility', visibility);
+			'DisplayName', label);
 		plot(errorAxes, centers(shown), rights, 'o', 'Color', color, 'MarkerFaceColor', color, 'MarkerSize', 4, 'HandleVisibility', 'off');
 		plot(useAxes, centers(shown), uses, 'o', 'Color', color, 'MarkerFaceColor', color, 'MarkerSize', 4, ...
-			'DisplayName', label, 'HandleVisibility', visibility);
+			'DisplayName', label);
 	end
 end
 fcn_INTERNAL_laneLines(errorAxes, zone, 'right');

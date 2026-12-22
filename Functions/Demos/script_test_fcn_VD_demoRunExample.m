@@ -348,6 +348,11 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('tires');
 evalin('base', 'clear demoPauseSeconds');
+% The runtime panel's claim, "most of a library call is the MATLAB code
+% around" the equations: only the claim, since times change at every run
+runtimesHere = evalin('base', 'runtimes');
+assert(all(runtimesHere.EquationShares > 0 & runtimesHere.EquationShares < 0.5));
+assert(all(runtimesHere.EquationsMany < runtimesHere.EquationsFour));   % "many tires at once take less time each"
 % (Since 2026-12-21, D244: one tire, every force per newton of load)
 frictionsHere = evalin('base', 'frictionCoefficients');
 anglesHere = evalin('base', 'slipAngles');            % rad
