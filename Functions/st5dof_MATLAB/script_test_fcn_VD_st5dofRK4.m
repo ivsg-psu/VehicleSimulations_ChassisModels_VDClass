@@ -540,7 +540,7 @@ statesShort = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 4], sineInputs, vehicleP
 assert(max(abs(statesShort(:,3) - statesPlain(:,3))) < 0.005*max(abs(statesPlain(:,3))));
 % (3) The force on the ground is the tire model's force passed through
 % fcn_VD_tireRelaxation (a second source), at each wheel's rolling speed
-for relaxationLength = {0.5, "circumference"}
+for relaxationLength = {0.5, "rollingRadius"}
 	[states, t, inputsUsed, results] = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 4], sineInputs, vehicleParameters, ...
 		TireRelaxationLength=relaxationLength{1}, FigNum=-1);
 	vehicleUsed = results.Vehicle;
@@ -558,13 +558,13 @@ for relaxationLength = {0.5, "circumference"}
 		assert(max(abs(results.TireForcesLateralSteady(:,ith_tire) - results.TireForcesLateral(:,ith_tire))) > 0.02*largestForce);   % it does lag
 	end
 end
-assert(all(abs(vehicleUsed.TireRelaxationLength - 2*pi*vehicleUsed.Re(:)) < 1E-12));
+assert(all(abs(vehicleUsed.TireRelaxationLength - vehicleUsed.Re(:)) < 1E-12));
 % (4) Braking hard in a turn: the lagged force is capped, so the total
 % stays in the friction circle (without the cap: up to 1.43 mu Fz, Q337)
 friction = 0.75;
 turnTimes = (0:0.01:4)';
 [~, ~, ~, results] = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 4], [turnTimes 0.04*(turnTimes >= 0.5) -6000*(turnTimes >= 2)], vehicleParameters, ...
-	FrictionCoefficient=friction, LoadTransfer="none", TireRelaxationLength="circumference", FigNum=-1);
+	FrictionCoefficient=friction, LoadTransfer="none", TireRelaxationLength="rollingRadius", FigNum=-1);
 staticLoads = [results.Vehicle.b results.Vehicle.a]*results.Vehicle.m*9.81/results.Vehicle.L;
 totalForces = hypot(results.TireForcesLongitudinal, results.TireForcesLateral);
 assert(all(totalForces <= friction*staticLoads*(1 + 1E-9), 'all'));

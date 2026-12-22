@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q339 · S001 · W145 · D263 · T009 · B016 · L035 · R001**
+**ID ledger: next Q341 · S001 · W145 · D264 · T009 · B017 · L035 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -25,7 +25,7 @@
 ## Priorities
 *As of: 2026-12-22 10:33. Card #1 (demos and their documents) closed, so every card moved up one rank; notes and decisions before this time use the old numbers (old #2 is #1, old #3 is #2, and so on). Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030).*
 
-**Agents working now:** none (2026-12-22 11:34). W131 (tire relaxation length) is built on `claude/2026-12-22-tire-relaxation`, waiting for Sean's review of its demo (Q338).
+**Agents working now:** none (2026-12-22 11:57). W131 (tire relaxation length) is built on `claude/2026-12-22-tire-relaxation`, waiting for Sean's review of its demo (Q340).
 
 ### #1 Tire modeling: one family, physically justified, compared on one plot
 *Done 2026-12-19 (unattended, D217): the anchor comparison rerun with D209's anchors; section 6's open questions all settled (the longitudinal coefficient per axle by the patch rule, 17.96 / 35.48; a smooth load corner; anchor 12, the moment's peak at a quarter of its zero crossing); B005 fixed in the same re-save of the Prius file. Branch `claude/2026-12-19-batch`, not merged.*
@@ -49,12 +49,12 @@
 - **What:** three stages, each built, given a demo, then reviewed by Sean before the next (D241): (1) the steering lag `SteeringSubsystem=` (W010, D175); (2) the tire relaxation length as a subsystem switch (W131); (3) the slip-threshold ABS controller (W138, D242), then the wet-road ABS demo.
 - **Why:** real steering lags and real brakes modulate; controllers tuned without them hide that.
 - **Next by:** Sean
-- **Next:** stage 2, the tire relaxation length (W131): the plan is `Documents/Documentation_VDClass_TireRelaxation.md`; built (D261, D262); Sean reviews its demo (Q338), then stage 3, the ABS controller (W138). SUB-Q001 to SUB-Q003 stay open below.
+- **Next:** stage 2, the tire relaxation length (W131): the plan is `Documents/Documentation_VDClass_TireRelaxation.md`; built (D261, D262); Sean reviews its demo (Q340), then stage 3, the ABS controller (W138). SUB-Q001 to SUB-Q003 stay open below.
 - **Sean's part:** a review after each stage (3 reviews).
 - **Duration:** not estimated yet
 - **Can start:** now
 - **As of:** 2026-12-22 07:08
-- **ID:** W010, W141 (done 2026-12-22, D254: the vehicle models' aligning moment takes the wheel slip, MATLAB and Simulink), W142 (the friction estimators, MATLAB and Simulink, assume no wheel slip; extend them the same way, Q325), W131 (relaxation length, D203; `fcn_VD_tireRelaxation` already built, unused), W138 (ABS, slip thresholds), W114 (undecided, D241), W144 (Someday, D261: check the relaxation length against the literature, and against cornering stiffness over carcass stiffness, which grows with the load; Sean: 2 to 2.5 m typical)
+- **ID:** W010, W141 (done 2026-12-22, D254: the vehicle models' aligning moment takes the wheel slip, MATLAB and Simulink), W142 (the friction estimators, MATLAB and Simulink, assume no wheel slip; extend them the same way, Q325), W131 (relaxation length, D203; `fcn_VD_tireRelaxation` already built, unused), W138 (ABS, slip thresholds), W114 (undecided, D241), W144 (Someday, D261, D263: compare the relaxation length, one rolling radius, with cornering stiffness over carcass stiffness, which grows with the load, and find a citable source; Sean, 2026-12-22, online: most reported values are around 0.3 m)
 
 ### #3 Simulink models: parameters and inputs set at every call
 *Done 2026-12-20: W018, dt7dof's wheels in README C5 order FL RL RR FR everywhere, MATLAB and Simulink, with 6 shared Subsystem Reference files (PR #25); W137, every Simulink wrapper closes a stale loaded model (PR #26); released as VDClass_2026_12_20.*
@@ -143,7 +143,7 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- Q338: the tire relaxation demo (W131, menu, last item; `Documents/Documentation_VDClass_DemoExplanation_TireRelaxation.md`). At 5 m/s the car swings about its turn for seconds, as the equation gives with a 2.0 m length. (A, recommended) accept it, with a sentence on panel 2 that this long swing comes from an estimated length, not yet checked; (B) accept as it is; (C) change something (Sean says what).
+- Q340: the rebuilt tire relaxation demo (W131, B016; menu, last item): one rolling radius (0.32 m), steering through the 3.5 Hz actuator, solid lines on panel 2. (A, recommended) accept it: Sean merges MRG013, then the ABS controller (W138) starts; (B) change something (Sean says what).
 - Q325: the friction estimators assume no wheel slip (W142). (A, recommended) extend them after the merge, in card #2; (B) leave them, with the note now in their headers.
 - G5 and G6 have no done-when (D154; G1, G2, G6 accepted as written, D214): Sean words them himself (Q260 B, D215).
 - Q323: may Claude download Svendenius's 2007 PhD thesis ("Tire Modeling and Friction Estimation") from Lund University? The vehicle models' brush code cites it, unchecked. (A) yes; (B) no, the 2003 thesis is enough.
@@ -947,6 +947,7 @@
 - From the former "Blocked" section (until 2026-12-15 01:58; the item is finished and also listed under Finished): [x] ~~W065~~ DONE 2026-12-08 1:47 PM: the kit's receipt says Done (Kit commit 8b9520d, installed by Sean 12:53), and the installed `%USERPROFILE%\.claude\CLAUDE.md` line 38 holds "Results for review go in one Markdown file, GitHub-ready" (checked by Claude). Still to come on the kit's side, as its own items: `design-files.md` and the figure resolution. Was: Waiting on _Kit: REQ_VDClass_W065 (sent 2026-12-08 12:11; Sean 12:11: send L013, Markdown docs as GitHub-ready previews with embedded figures, to the kit for the global rules and skills). Closes on the kit's Done receipt, checked through its Check line. Taken as Kit W052 (12:11); Check after install: `%USERPROFILE%\.claude\CLAUDE.md` contains "Results for review go in one Markdown file, GitHub-ready". Kit Q218 answered A (12:43): `Images/`, linked `../Images/<name>.png`, as VDClass already does; Templates asked to widen `README_IMAGES.md`.
 
 ## Bugs (open)
+- B016 FIXED 2026-12-22 (D263; test: BUG case 90001 of `script_test_fcn_VD_st2dofClosedLoopRK4`) (Sean, 2026-12-22 11:42 AM, Q338 C, on the tire relaxation demo, panel 2, step 2): "Adding lag should not cause yaw rate to oscillate - this is a very odd behavior. Looks wrong. Was lag added as a 1st order term? Seems like it was. Low speed behavior, in particular, would never oscillate this way." Repro: `script_demo_VD_tireRelaxation`, 5 m/s, "circumference". Expected: no lasting swing. Actual: 50% overshoot, still swinging 3.4 s later. Found (`scratch\claudeRun_B016_yawSwing.m`, `claudeRun_B016_fixes.m`): the code solves its equation exactly; the swing comes from the loop (lagged force, car motion, slip) with a length of 2.0 m, which makes the tire side-ways as soft as 33 kN/m per axle. With one rolling radius (0.32 m; Pacejka's guideline, as quoted by Wikipedia) and a 3.5 Hz steering actuator the overshoot is 7%, settled in 0.33 s. Also from Sean: no dotted lines on panel 2 (done: solid).
 - ~~B015~~ FIXED 2026-12-22 (D250): with one tire in the air, the tire library's brush gave zero force for another tire on the ground. Expected: the grounded tire keeps its force. Test: `script_test_fcn_VD_tireModel`, BUG case 90001.
 *Full B-items are kept here until closed (skill debugging).*
 - ~~B014~~ FIXED, confirmed by Sean 2026-12-12 4:13 AM; remove from this list at the next tidy. (found 2026-12-12 3:38 AM by Sean, rerunning demo 7) "if the demo is rerun and the figures are already open, they move around all over the place". Repro: draw `fcn_VD_plotDriveOnMap` in a figure, move it, draw again. Expected: it stays. Actual (old code): back to [0 0 660 720], and undocked. Cause: the function set the figure's Position at every call. Fix: size and place only for a new figure. Guard: BUG case 90002 in `script_test_fcn_VD_plotDriveOnMap`, and menu test 20018 for the demo's three windows. Closes when Sean sees it; the same in three other demos is W106.

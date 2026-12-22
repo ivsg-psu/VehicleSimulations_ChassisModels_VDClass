@@ -7,7 +7,7 @@
 **Status:** BUILT, 2026-12-22, Claude; waiting for Sean's review of its demo before stage 3 (W138) starts (D241).
 
 ## Review now
-- **(Claude to user)** The demo, `script_demo_VD_tireRelaxation` (menu, last item), and the question in its explanation, `Documentation_VDClass_DemoExplanation_TireRelaxation.md`: is the long swing at 5 m/s the picture you want?
+- **(Claude to user)** The rebuilt demo, `script_demo_VD_tireRelaxation` (menu, last item), after B016.
 
 ## 1. What it is for
 A tire does not make its force the instant the slip changes: its carcass must first deflect, which takes some rolling. All VDClass vehicle models leave this out. This stage adds it as a switch, off by default.
@@ -23,14 +23,14 @@ For each tire, with V its rolling speed:
       dF/dt = (|V|/sigma) (F_steady - F)
 
 `fcn_VD_tireRelaxation` (2026-12-17, tested, unused) applies this to a force history that is already known. In a vehicle the force changes the motion, and the motion changes the slip, so the lag must be solved together with the vehicle:
-1. **New option `TireRelaxationLength=[]`** in `fcn_VD_st2dofClosedLoopRK4`, `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4`: empty (default) is off; `"circumference"`, one turn of the tire (1.99 m for the Prius, Q335), or a number [m], one or one per axle or wheel, is on (`fcn_VD_tireRelaxationLength`). No function and parameters as `SteeringSubsystem` has: there is one equation, and no choice of actuator.
+1. **New option `TireRelaxationLength=[]`** in `fcn_VD_st2dofClosedLoopRK4`, `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4`: empty (default) is off; `"rollingRadius"`, the tire's rolling radius (0.32 m for the Prius, Q339; first one circumference, Q335), or a number [m], one or one per axle or wheel, is on (`fcn_VD_tireRelaxationLength`). No function and parameters as `SteeringSubsystem` has: there is one equation, and no choice of actuator.
 2. **The ground forces become extra states**, one per lagged force, integrated by the same Runge-Kutta steps. They start at the steady forces of the first instant.
 3. **The derivative functions** take the ground forces as those extra states (st2dof 7 instead of 5, st5dof 10 instead of 8, dt7dof 14 instead of 10): the motion uses them, and st5dof and dt7dof also return the steady ones. Without them, nothing they compute changes.
 4. **The substeps** also keep below the lag's time constant sigma/|V|, as they do for the wheel slip.
 5. **What the solvers report:** `results.TireForcesLateral` becomes the ground force; a new field, `results.TireForcesLateralSteady`, the tire model's.
 6. **The cap (Q337 A):** in st5dof and dt7dof each lagged force is kept within what the friction circle leaves after the longitudinal force, sqrt((mu Fz)^2 - Fx^2). It is not part of the relaxation equation; it acts only at the limit. A force that was cut does not come back when the brakes let go.
 
-**The weakest point, measured:** only the lateral force lags, so when hard braking starts in a turn the old lateral force would add to the full braking force. Without the cap the total reached 1.43 mu Fz in dt7dof and 1.22 in st5dof, above 1.05 for 2.3 m of rolling (20 m/s, 0.04 rad, then 6000 N-m of braking). With the cap it is at most 1.00.
+**The weakest point, measured:** only the lateral force lags, so when hard braking starts in a turn the old lateral force would add to the full braking force. Without the cap the total reached 1.43 mu Fz in dt7dof and 1.22 in st5dof, above 1.05 for 2.3 m of rolling (one circumference, 20 m/s, 0.04 rad, then 6000 N-m of braking). With the cap it is at most 1.00.
 
 ## 3. Numbers behind the choices (2026-12-22, linear tires, Prius; `scratch\claudeRun_W131_planNumbers.m`)
 **If the braking force also lagged,** the wheel's spin would ring. A wheel's inertia is small and the tire's longitudinal stiffness is large, and today the slip itself damps the spin:
@@ -61,12 +61,19 @@ Whether a real wheel rings this much is not known here (no tire data). It would 
 | 20 m/s | 0.10 s | 6 / 23 % | 0.35 |
 | 30 m/s | 0.07 s | 23 / 36 % | 0.47 |
 
-So the lag matters most at **low** speed, since it is over a distance; at 20 m/s its delay is about that of the 3.5 Hz steering actuator. This is the demo's message. Whether a real car swings this long at 5 m/s is not checked (W144).
+**This is wrong for a real car (Sean, B016):** "Low speed behavior, in particular, would never oscillate this way." The equation is solved exactly; the length was wrong. The lagged force moves the car, the car's motion sets the slip, and at 2 m this loop makes each axle a side spring of only about 33 kN/m, which slow rolling hardly damps. With one rolling radius (0.32 m) and the 3.5 Hz steering actuator (`scratch\claudeRun_B016_fixes.m`):
+
+| Speed | overshoot: no lag / 0.32 m / 2.0 m | settled within 5% after |
+|---|---|---|
+| 5 m/s | 0 / 7 / 43 % | 0.29 / 0.33 / 3.19 s |
+| 20 m/s | 6 / 6 / 20 % | 0.63 / 0.63 / 1.05 s |
+
+So the lag matters most at **low** speed, since it is over a distance, and little even there. This is the demo's message.
 
 ## 4. The demo (Q336)
 `script_demo_VD_tireRelaxation`, after the steering-lag demo in the menu, in its style.
 1. **What it is:** one tire, the slip angle steps. The force against distance rolled at two speeds (the curves coincide), then against time (the slow one takes longer).
-2. **What it does to the car:** the same steering step into st2dof at 5 m/s, then 20 m/s, with the lag off and on: a long swing at 5 m/s, a shorter one at 20 m/s.
+2. **What it does to the car:** the same steering step into st2dof at 5 m/s, then 20 m/s, through the steering actuator, with the lag off and on: a small, short overshoot at 5 m/s, nearly nothing at 20 m/s.
 
 ## 5. Plan (the work follows this list; results written in as each step ends)
 1. List the callers of the three solvers (listed 2026-12-21 in `Documentation_VDClass_SteeringSubsystem.md` 3.5; check for new ones) and of the three derivative functions.
@@ -99,6 +106,7 @@ So the lag matters most at **low** speed, since it is over a distance; at 20 m/s
 - 2026-12-22 10:36 AM, Claude: first write, the plan (W131).
 - 2026-12-22, answers by Sean: Q334 (which forces lag; A, the lateral only, against both), Q335 (the length; A, a number, "but default should be the circumference of the tire", against cornering stiffness over carcass stiffness, now W144), Q336 (the demo; A, two panels, against a third with a driver), Q337 (the total force past the friction limit; A, a cap, against leaving it). D261, D262.
 - 2026-12-22, Claude: built (sections 2 to 5 brought up to date).
+- 2026-12-22, Sean (Q338, B016; Q339 A): the slow car's swing looks wrong; the length becomes one rolling radius, against lagging only the slip made by the steering, or taking the option out. Test: BUG case 90001 of `script_test_fcn_VD_st2dofClosedLoopRK4`. The full suite was not rerun after this change; the changed files' tests, the demo's test and the 13-call fingerprint were, all PASS. D263.
 
 ## Sources
 - H. B. Pacejka, *Tire and Vehicle Dynamics*, 3rd ed., 2012, chapter 5 (as cited in `fcn_VD_tireRelaxation`; not re-read for this plan).

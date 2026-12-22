@@ -134,7 +134,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %      TireRelaxationLength: [] (default: none; the tires' forces follow the
 %      slip at once) or the distance a tire rolls before its lateral force
 %      has gone 63% of the way to a new value (W131, D261):
-%      "circumference", one turn of the tire (about 2 m), or a number in m,
+%      "rollingRadius", the tire's rolling radius (about 0.3 m), or a number in m,
 %      one or one per tire (fcn_VD_tireRelaxationLength). Each lateral force
 %      F then follows dF/dt = (|V|/sigma)(F_steady - F), solved with the
 %      vehicle's motion; it starts at the first instant's steady force. The

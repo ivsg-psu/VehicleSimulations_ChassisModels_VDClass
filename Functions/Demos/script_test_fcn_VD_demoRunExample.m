@@ -671,12 +671,14 @@ overshootsHere = evalin('base', 'overshoots');       % percent; rows: no lag, la
 halfwayTimesHere = evalin('base', 'halfwayTimes');
 addedDelaysHere = diff(halfwayTimesHere);
 assert(all(addedDelaysHere > 0) && addedDelaysHere(2) > addedDelaysHere(1));                     % later, and the slow car more so
-assert(all(diff(overshootsHere) > 0) && diff(overshootsHere(:,2)) > diff(overshootsHere(:,1)));
-% "at 5 m/s it swings for seconds": still 5 percent off its steady value 2 s after the step
-slowRunHere = evalin('base', 'carRuns{2,2}');
+assert(diff(overshootsHere(:,2)) > diff(overshootsHere(:,1)) && all(overshootsHere(2,:) < 10));
+% "and settles" (B016): both cars within 2 percent of the steady value from 1 s after the step
 timesHere = evalin('base', 'times');
-lateRows = timesHere >= evalin('base', 'stepTime') + 2;
-assert(max(abs(slowRunHere.r(lateRows)/evalin('base', 'steadyYawRates(2)') - 1)) > 0.05);
+lateRows = timesHere >= evalin('base', 'stepTime') + 1;
+for ith_speed = 1:2
+	yawRatesHere = evalin('base', sprintf('carRuns{2,%d}.r', ith_speed));
+	assert(all(abs(yawRatesHere(lateRows)/evalin('base', sprintf('steadyYawRates(%d)', ith_speed)) - 1) < 0.02));
+end
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 

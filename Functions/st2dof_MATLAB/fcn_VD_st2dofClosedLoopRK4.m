@@ -85,8 +85,8 @@ function [stateTrajectory, t, steeringUsed, lateralOffsets, steeringCommanded] =
 %
 %      TireRelaxationLength: [] (default: none; the tires' forces follow
 %      the slip at once) or the distance a tire rolls before its force has
-%      gone 63% of the way to a new value (W131, D261): "circumference",
-%      one turn of the tire (about 2 m; needs the vehicle's tire sidewall
+%      gone 63% of the way to a new value (W131): "rollingRadius",
+%      its rolling radius (about 0.3 m; needs the vehicle's tire sidewall
 %      code), or a number in m, one or [front rear]
 %      (fcn_VD_tireRelaxationLength). Each axle's force F then follows
 %      dF/dt = (U/sigma)(F_steady - F), solved with the vehicle's motion;
@@ -255,7 +255,7 @@ if flagSteeringSubsystem
 end
 
 % The tires' relaxation length (optional, W131), per axle. Only
-% "circumference" needs the rolling radii (from the tire's sidewall code)
+% "rollingRadius" needs the rolling radii (from the tire's sidewall code)
 flagRelaxation = ~isempty(options.TireRelaxationLength);
 if flagRelaxation
 	axleRadii = [1; 1];   % not used with a length in m

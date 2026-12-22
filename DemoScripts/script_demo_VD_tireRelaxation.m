@@ -1,14 +1,15 @@
 %% script_demo_VD_tireRelaxation
 % Demo: what a tire's relaxation length means, and what it does to a car. A
 % tire does not make its force the instant its slip changes: it must first
-% roll some distance, the relaxation length. Panel 1: one tire, its slip
+% roll some distance, its relaxation length. Panel 1: one tire, its slip
 % angle stepped, at two speeds: over the distance rolled the two forces
 % build up alike, over time the slow one takes longer. Panel 2: the same
-% steering step into st2dof (linear tires) at both speeds, with and without
-% the lag: the slow car is changed the most.
+% steering step, through the 3.5 Hz steering actuator, into st2dof (linear
+% tires) at both speeds, with and without the tires' lag: the slow car is
+% changed the most, and not much.
 %
 % The lag is the solvers' option TireRelaxationLength= (W131, D261), here
-% "circumference", one turn of the tire (an estimate). Explained panel by
+% "rollingRadius", the tire's rolling radius (an estimate). Explained panel by
 % panel in Documents/Documentation_VDClass_DemoExplanation_TireRelaxation.md.
 %
 % How to run: first run script_demo_VD from the repo root (it installs the
@@ -35,6 +36,9 @@
 % - In script_demo_VD_tireRelaxation
 %   % * First write (W131, Q336 A), in the style of
 %   %   script_demo_VD_steeringLag
+%   % * One rolling radius in place of one circumference, which made the
+%   %   slow car swing for seconds; the steering through its actuator, not
+%   %   a jump; solid lines on panel 2 (Sean, B016, Q339 A)
 
 % TO-DO:
 %
@@ -43,13 +47,13 @@
 
 %% Settings for this demo (EDIT HERE)
 speeds = [20 5];                     % m/s: the first is shown first in panel 1
-relaxationLength = "circumference";  % or a number in m
+relaxationLength = "rollingRadius";  % or a number in m
 slipAngleStep = 0.02;                % rad, panel 1
 frictionCoefficient = 0.75;          % panel 1
 steeringStep = 2*pi/180;             % rad, road-wheel angle, panel 2 (2 deg)
 stepTime = 0.5;                      % s, when the steering steps; straight driving before it
 deltaT = 0.005;                      % s
-endTime = 4;                         % s
+endTime = 2.5;                       % s
 secondsPerStep = 4;                  % how long each step shows while playing
 
 %% Check that this repo is set up
@@ -88,22 +92,26 @@ numberOfSpeeds = numel(speeds);
 tireLoad = axleValues.m*9.81*axleValues.b/axleValues.L/2;                                % N
 steadyForces = fcn_VD_tireModel('brush', [slipAngleStep 0], tireLoad, frictionCoefficient, vehicleParameters.TireFront, FigNum=-1);
 steadyForce = abs(steadyForces(2));                                                      % N, its size
-largestDistance = 5*lengthInMeters(1);                                                   % m, five relaxation lengths
+oneTurn = 2*pi*axleValues.Re(1);                                                         % m, one full turn of the tire
 tireRuns = struct('Times', cell(1, numberOfSpeeds), 'Distances', [], 'Forces', []);
 for ith_speed = 1:numberOfSpeeds
-	tireTimes = linspace(0, largestDistance/speeds(ith_speed), 501)';                    % s after the slip step
+	tireTimes = linspace(0, oneTurn/speeds(ith_speed), 501)';                    % s after the slip step
 	tireRuns(ith_speed).Times = tireTimes;
 	tireRuns(ith_speed).Distances = speeds(ith_speed)*tireTimes;                         % m rolled
 	tireRuns(ith_speed).Forces = fcn_VD_tireRelaxation(tireTimes, steadyForce*ones(size(tireTimes)), lengthInMeters(1), ...
 		speeds(ith_speed), InitialForce=0, FigNum=-1);
 end
 timeConstants = lengthInMeters(1)./speeds;                                               % s, to 63 percent
+shareAfterOneTurn = 100*(1 - exp(-oneTurn/lengthInMeters(1)));                            % percent of the steady force
 
 % 2. The same steering step into the car: st2dof (linear tires) at each
-% speed, straight until the step, without and with the lag. The "driver"
+% speed, straight until the step, through the 3.5 Hz steering actuator
+% (script_demo_VD_steeringLag), without and with the tires' lag. The "driver"
 % only makes the step; it does not watch the road
 stepDriver = @(vehicleState, referencePath, controllerParameters) ...
 	controllerParameters.StepAngle*(vehicleState.X >= controllerParameters.StepStation);   % straight driving: X = speed x time
+steeringActuator = struct('Function', @fcn_VD_controllerSubsystemSteeringSecondOrder, ...
+	'Parameters', fcn_VD_controllerSubsystemSteeringSecondOrder("defaults"));
 times = (0:deltaT:endTime)';
 carRuns = cell(2, numberOfSpeeds);           % (1 without, 2 with the lag; speed)
 overshoots = zeros(2, numberOfSpeeds);       % percent of the steady yaw rate
@@ -119,10 +127,10 @@ for ith_speed = 1:numberOfSpeeds
 	for ith_case = 1:2
 		if ith_case == 1
 			carStates = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], deltaT, [0 endTime], stepDriver, [0 0; 1000 0], ...
-				stepParameters, vehicleParameters, speed, FigNum=-1);
+				stepParameters, vehicleParameters, speed, SteeringSubsystem=steeringActuator, FigNum=-1);
 		else
 			carStates = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], deltaT, [0 endTime], stepDriver, [0 0; 1000 0], ...
-				stepParameters, vehicleParameters, speed, TireRelaxationLength=relaxationLength, FigNum=-1);
+				stepParameters, vehicleParameters, speed, SteeringSubsystem=steeringActuator, TireRelaxationLength=relaxationLength, FigNum=-1);
 		end
 		carRuns{ith_case, ith_speed} = fcn_VD_statesToStruct(carStates, 'st2dof', FigNum=-1);   % the states by name
 		yawRates = carRuns{ith_case, ith_speed}.r;
@@ -134,18 +142,19 @@ end
 [~, fastest] = max(speeds);
 
 % What the drawing functions need, in one structure
-sceneData = struct('Speeds', speeds, 'LengthInMeters', lengthInMeters(1), 'SteadyForce', steadyForce, 'TireRuns', {tireRuns}, ...
+sceneData = struct('Speeds', speeds, 'LengthInMeters', lengthInMeters(1),'ShareAfterOneTurn', shareAfterOneTurn,  'SteadyForce', steadyForce, 'TireRuns', {tireRuns}, ...
 	'TimeConstants', timeConstants, 'Times', times, 'CarRuns', {carRuns}, 'Overshoots', overshoots, 'HalfwayTimes', halfwayTimes, ...
 	'SteadyYawRates', steadyYawRates, 'PanelOrder', [slowest fastest]);
 
 %% The panels: one per step of the story
 drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
 panels = [ ...
-	fcn_INTERNAL_makePanel({sprintf(['1. A tire makes its force only after rolling some distance, its relaxation length (here %.1f m, one ' ...
-	'turn of the tire). The slip angle steps to %.2f rad: the tire model''s force steps at once, the force on the ground follows.'], ...
+	fcn_INTERNAL_makePanel({sprintf(['1. A tire makes its force only after rolling some distance, its relaxation length (here %.2f m, its ' ...
+	'rolling radius). The slip angle steps to %.2f rad: the tire model''s force steps at once, the force on the ground follows.'], ...
 	lengthInMeters(1), slipAngleStep)}, numberOfSpeeds, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel({sprintf(['2. So the lag changes a slow car the most. The same %.0f-deg steering step at %g and %g m/s ' ...
-	'(st2dof, linear tires, nobody correcting the steering).'], steeringStep*180/pi, speeds(slowest), speeds(fastest))}, ...
+	fcn_INTERNAL_makePanel({sprintf(['2. The lag changes a slow car the most, and even that one little. The same %.0f-deg steering step at %g and ' ...
+	'%g m/s, turned by the 3.5 Hz steering actuator (st2dof, linear tires, nobody correcting the steering).'], ...
+	steeringStep*180/pi, speeds(slowest), speeds(fastest))}, ...
 	2, secondsPerStep, drawStage(2))];
 
 %% Play the panels
@@ -200,7 +209,7 @@ for ith_speed = 1:stepIndex
 	plot(tiles(2), sceneData.TimeConstants(ith_speed), (1 - exp(-1))*sceneData.SteadyForce, 'ko', 'MarkerFaceColor', speedColors(ith_speed,:), 'MarkerSize', 7);
 end
 plot(tiles(1), sceneData.LengthInMeters, (1 - exp(-1))*sceneData.SteadyForce, 'ko', 'MarkerFaceColor', 'w', 'MarkerSize', 8, 'LineWidth', 1.5, ...
-	'DisplayName', sprintf('63%% after %.1f m', sceneData.LengthInMeters));
+	'DisplayName', sprintf('63%% after %.2f m', sceneData.LengthInMeters));
 xlim(tiles(1), [0 sceneData.TireRuns(1).Distances(end)]);
 xlim(tiles(2), [0 largestTime]);
 xlabel(tiles(1), 'Distance rolled since the slip step [m]', 'Interpreter', 'none');
@@ -213,10 +222,11 @@ for ith_tile = 1:2
 end
 legend(tiles(1), 'Location', 'southeast', 'Interpreter', 'none', 'FontSize', 8);
 if stepIndex == 1
-	stepLines = {sprintf('At %g m/s the force is 63%% of the way there after %.2f s.', sceneData.Speeds(1), sceneData.TimeConstants(1))};
+	stepLines = {sprintf('At %g m/s the force is 63%% of the way there after %.3f s, and %.1f%% after one full turn of the tire (where the plots end).', ...
+		sceneData.Speeds(1), sceneData.TimeConstants(1), sceneData.ShareAfterOneTurn)};
 else
 	stepLines = {sprintf(['At %g m/s the force needs the same distance, so the curves on the left lie on each other; ' ...
-		'in time it needs %.2f s instead of %.2f s.'], sceneData.Speeds(stepIndex), sceneData.TimeConstants(stepIndex), sceneData.TimeConstants(1))};
+		'in time it needs %.3f s instead of %.3f s.'], sceneData.Speeds(stepIndex), sceneData.TimeConstants(stepIndex), sceneData.TimeConstants(1))};
 end
 end % Ends fcn_INTERNAL_drawTire
 
@@ -226,22 +236,22 @@ function stepLines = fcn_INTERNAL_drawCar(demoAxes, sceneData, stepIndex)
 % and the path on the road; without the lag, then with it
 tiles = fcn_INTERNAL_makeTiles(demoAxes, 2, 2);
 caseColors = [0 0 0; 0.85 0.33 0.10];
-styles = {'--', '-'};
-names = {'no lag', sprintf('relaxation length %.1f m', sceneData.LengthInMeters)};
+lineWidths = [4 2];   % both solid (Sean); the first wider, to show under the second
+names = {'no lag', sprintf('relaxation length %.2f m', sceneData.LengthInMeters)};
 for ith_column = 1:2
 	thisSpeed = sceneData.PanelOrder(ith_column);
 	yawAxes = tiles(ith_column);
 	pathAxes = tiles(ith_column + 2);
 	for ith_case = 1:stepIndex
 		thisRun = sceneData.CarRuns{ith_case, thisSpeed};
-		details = {styles{ith_case}, 'LineWidth', 2, 'Color', caseColors(ith_case,:), 'DisplayName', names{ith_case}};
+		details = {'-', 'LineWidth', lineWidths(ith_case), 'Color', caseColors(ith_case,:), 'DisplayName', names{ith_case}};
 		plot(yawAxes, sceneData.Times, thisRun.r, details{:});
 		plot(pathAxes, thisRun.X, thisRun.Y, details{:});
 	end
 	% The same limits in both steps, so the second curve lands on a still plot
 	bothRuns = [sceneData.CarRuns{:, thisSpeed}];
 	xlim(yawAxes, sceneData.Times([1 end]));
-	ylim(yawAxes, [-0.1 1.75]*sceneData.SteadyYawRates(thisSpeed));
+	ylim(yawAxes, [-0.1 1.35]*sceneData.SteadyYawRates(thisSpeed));
 	xlim(pathAxes, [0 1.02*max([bothRuns.X], [], 'all')]);
 	ylim(pathAxes, [-0.05 1.15]*max([bothRuns.Y], [], 'all'));
 	title(yawAxes, sprintf('%g m/s', sceneData.Speeds(thisSpeed)), 'Interpreter', 'none', 'FontSize', 10);
@@ -253,13 +263,13 @@ end
 legend(tiles(2), 'Location', 'southeast', 'Interpreter', 'none', 'FontSize', 8);
 slow = sceneData.PanelOrder(1); fast = sceneData.PanelOrder(2);
 if stepIndex == 1
-	stepLines = {sprintf('No lag: the turn starts at once; the yaw rate passes its steady value by %.0f%% at %g m/s and %.0f%% at %g m/s.', ...
+	stepLines = {sprintf('Tires without lag: the yaw rate passes its steady value by %.0f%% at %g m/s and %.0f%% at %g m/s.', ...
 		sceneData.Overshoots(1,slow), sceneData.Speeds(slow), sceneData.Overshoots(1,fast), sceneData.Speeds(fast))};
 else
 	addedDelays = 1000*(sceneData.HalfwayTimes(2,:) - sceneData.HalfwayTimes(1,:));   % ms
-	stepLines = {sprintf(['With the lag: the turn builds %.0f ms later at %g m/s and %.0f ms later at %g m/s; the yaw rate now passes its ' ...
-		'steady value by %.0f%% and %.0f%%, and at %g m/s it swings for seconds.'], addedDelays(slow), sceneData.Speeds(slow), addedDelays(fast), ...
-		sceneData.Speeds(fast), sceneData.Overshoots(2,slow), sceneData.Overshoots(2,fast), sceneData.Speeds(slow))};
+	stepLines = {sprintf(['With the lag: the turn builds %.0f ms later at %g m/s and %.0f ms later at %g m/s; the yaw rate passes its ' ...
+		'steady value by %.0f%% and %.0f%%, and settles.'], addedDelays(slow), sceneData.Speeds(slow), addedDelays(fast), ...
+		sceneData.Speeds(fast), sceneData.Overshoots(2,slow), sceneData.Overshoots(2,fast))};
 end
 end % Ends fcn_INTERNAL_drawCar
 

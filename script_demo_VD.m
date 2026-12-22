@@ -95,8 +95,8 @@
 %   % * Tire relaxation length (W131): the closed-loop solvers
 %   %   fcn_VD_st2dofClosedLoopRK4, fcn_VD_st5dofRK4 and fcn_VD_dt7dofRK4
 %   %   take a new option, TireRelaxationLength=, that makes the tires'
-%   %   lateral forces lag over a rolling distance: "circumference" (one
-%   %   turn of the tire) or a number in m. Off by default: calls without
+%   %   lateral forces lag over a rolling distance: "rollingRadius" (the
+%   %   tire's rolling radius) or a number in m. Off by default: calls without
 %   %   it give the same results, bit for bit. New function:
 %   %   fcn_VD_tireRelaxationLength
 %   % * New menu demo, the last item: script_demo_VD_tireRelaxation, what a

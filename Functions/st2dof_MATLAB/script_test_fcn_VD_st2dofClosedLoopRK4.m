@@ -361,12 +361,12 @@ for speed = [5 20]
 		assert(max(abs(states(:,1:2) - exactMotion), [], 'all') < 1E-5);
 	end
 end
-% (3) "circumference" is one turn of the tire
+% (3) "rollingRadius" is the axle's rolling radius
 brushParameters = fcn_VD_brushModelParameters(vehicleParameters, FigNum=-1);
 statesWord = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], deltaT, [0 3], @fcn_VD_controllerDriverPathLookAhead, lanePath, controllerParameters, vehicleParameters, U, ...
-	TireRelaxationLength="circumference");
+	TireRelaxationLength="rollingRadius");
 statesNumber = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], deltaT, [0 3], @fcn_VD_controllerDriverPathLookAhead, lanePath, controllerParameters, vehicleParameters, U, ...
-	TireRelaxationLength=2*pi*brushParameters.Re(:)');
+	TireRelaxationLength=brushParameters.Re(:)');
 assert(isequal(statesWord, statesNumber));
 
 %% Fast Mode Tests
@@ -435,6 +435,24 @@ assert(~any(figHandles==figNum));
 % close all;
 
 %% BUG
+
+%% BUG case: a slow car must not swing for seconds when the tires lag (B016)
+figNum = 90001;
+titleString = sprintf('BUG case: the yaw rate settles at 5 m/s with TireRelaxationLength="rollingRadius"');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% A 2-degree steering step through the 3.5 Hz actuator. With the first
+% default, one tire circumference (2 m), the yaw rate passed its steady
+% value by 43 percent and still swung 3 s later
+vehicleParameters = fcn_INTERNAL_sharedSettings();
+steeringActuator = struct('Function', @fcn_VD_controllerSubsystemSteeringSecondOrder, ...
+	'Parameters', fcn_VD_controllerSubsystemSteeringSecondOrder("defaults"));
+stepDriver = @(vehicleState, referencePath, parameters) parameters.StepAngle*(vehicleState.X >= 0.5*vehicleState.U);   % after 0.5 s
+[states, t] = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], 0.01, [0 4], stepDriver, [0 0; 100 0], struct('StepAngle', 2*pi/180), ...
+	vehicleParameters, 5, SteeringSubsystem=steeringActuator, TireRelaxationLength="rollingRadius");
+yawRatios = states(:,2)/states(end,2);
+assert(max(yawRatios) < 1.1);
+assert(all(abs(yawRatios(t >= 1) - 1) < 0.05));   % within 5 percent from 0.5 s after the step
 
 %% Fail conditions
 if 1==0

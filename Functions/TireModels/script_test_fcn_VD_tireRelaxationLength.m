@@ -34,16 +34,16 @@ close all
 
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: one turn of the tire
+%% DEMO case: one rolling radius
 figNum = 10001;
-fprintf(1,'Figure %.0f: DEMO case: one turn of the tire\n',figNum);
+fprintf(1,'Figure %.0f: DEMO case: one rolling radius\n',figNum);
 
 % Inputs: the length asked for; each tire's rolling radius [m]
-relaxationLengths = fcn_VD_tireRelaxationLength("circumference", [0.316; 0.317]);
+relaxationLengths = fcn_VD_tireRelaxationLength("rollingRadius", [0.316; 0.317]);
 
-% Check variable sizes and values: 2 pi R
+% Check variable sizes and values
 assert(isequal(size(relaxationLengths), [2 1]));
-assert(max(abs(relaxationLengths - 2*pi*[0.316; 0.317])) < 1E-12);
+assert(isequal(relaxationLengths, [0.316; 0.317]));
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -66,7 +66,7 @@ figNum = 20001;
 fprintf(1,'Figure %.0f: TEST case: numbers in meters\n',figNum);
 assert(isequal(fcn_VD_tireRelaxationLength(0.5, [0.3; 0.3; 0.3; 0.3]), 0.5*ones(4,1)));
 assert(isequal(fcn_VD_tireRelaxationLength([0.5 0.7], [0.3 0.3]), [0.5; 0.7]));
-assert(isequal(fcn_VD_tireRelaxationLength('Circumference', 1), 2*pi));
+assert(isequal(fcn_VD_tireRelaxationLength('RollingRadius', 0.3), 0.3));
 
 %% TEST case: bad lengths stop with an error
 figNum = 20002;

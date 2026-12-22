@@ -4,7 +4,7 @@ function relaxationLengths = fcn_VD_tireRelaxationLength(requestedLength, rollin
 % tire rolls before its lateral force has gone 63% of the way to a new
 % value (fcn_VD_tireRelaxation has the equation). The three solvers
 % fcn_VD_st2dofClosedLoopRK4, fcn_VD_st5dofRK4 and fcn_VD_dt7dofRK4 read
-% their option TireRelaxationLength with it, so "circumference" means the
+% their option TireRelaxationLength with it, so "rollingRadius" means the
 % same in each (W131, D261).
 %
 % FORMAT:
@@ -14,11 +14,13 @@ function relaxationLengths = fcn_VD_tireRelaxationLength(requestedLength, rollin
 %
 % INPUTS:
 %
-%      requestedLength: "circumference", one turn of the tire, 2 pi x its
-%      rolling radius (Sean Brennan, 2026-12-22: 2 to 2.5 m is typical in
-%      his experience, and exact values are not required; an estimate, not
-%      yet checked against the literature, W144); or a number in m, more
-%      than 0, one for every tire or one per tire (or axle).
+%      requestedLength: "rollingRadius", each tire's rolling radius
+%      (Pacejka's guideline as quoted by Wikipedia, "Relaxation length";
+%      an estimate, not yet checked in the book, W144): the force is 63%
+%      there after one radius of rolling and 99.8% after one full turn. Or
+%      a number in m, more than 0, one for every tire or one per tire (or
+%      axle). A length of a full turn (2 m) makes a slow car swing for
+%      seconds, since the tires then act as soft springs (B016).
 %
 %      rollingRadii: N x 1, each tire's (or axle's) rolling radius, in m.
 %
@@ -37,7 +39,7 @@ function relaxationLengths = fcn_VD_tireRelaxationLength(requestedLength, rollin
 %
 % EXAMPLES:
 %
-%      fcn_VD_tireRelaxationLength("circumference", [0.316; 0.317])   % [1.99; 1.99] m
+%      fcn_VD_tireRelaxationLength("rollingRadius", [0.316; 0.317])   % [0.316; 0.317] m
 %      fcn_VD_tireRelaxationLength(0.5, [0.316; 0.317])               % [0.5; 0.5] m
 %
 %     See the script: script_test_fcn_VD_tireRelaxationLength
@@ -53,6 +55,7 @@ function relaxationLengths = fcn_VD_tireRelaxationLength(requestedLength, rollin
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_tireRelaxationLength
 %   % * First write (W131, D261)
+%   % * "rollingRadius" in place of "circumference" (B016, Q339 A)
 
 % TO-DO:
 %
@@ -91,23 +94,23 @@ if flag_do_debug
 	fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
 end
 
-flagCircumference = ischar(requestedLength) || isstring(requestedLength);
+flagRollingRadius = ischar(requestedLength) || isstring(requestedLength);
 if flag_check_inputs
-	if flagCircumference
-		isGood = isscalar(string(requestedLength)) && strcmpi(requestedLength, "circumference");
+	if flagRollingRadius
+		isGood = isscalar(string(requestedLength)) && strcmpi(requestedLength, "rollingRadius");
 	else
 		isGood = isnumeric(requestedLength) && any(numel(requestedLength) == [1 numel(rollingRadii)]) ...
 			&& all(isfinite(requestedLength(:))) && all(requestedLength(:) > 0);
 	end
 	if ~isGood
 		error('fcn_VD_tireRelaxationLength:badLength', ...
-			'The relaxation length must be "circumference", or a number of meters more than 0: one, or one per tire (%d).', numel(rollingRadii));
+			'The relaxation length must be "rollingRadius", or a number of meters more than 0: one, or one per tire (%d).', numel(rollingRadii));
 	end
 end
 
 %% Main code starts here
-if flagCircumference
-	relaxationLengths = 2*pi*rollingRadii(:);
+if flagRollingRadius
+	relaxationLengths = rollingRadii(:);
 else
 	relaxationLengths = requestedLength(:).*ones(numel(rollingRadii), 1);
 end
