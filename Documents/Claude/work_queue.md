@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q327 · S001 · W143 · D256 · T009 · B016 · L035 · R001**
+**ID ledger: next Q328 · S001 · W144 · D257 · T009 · B016 · L035 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -25,7 +25,7 @@
 ## Priorities
 *As of: 2026-12-22 05:48. Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030).*
 
-**Agents working now:** none (2026-12-22 07:32). The clean-up batch (D250 to D255) is on `claude/2026-12-22-records`, waiting for Sean's merge (MRG011).
+**Agents working now:** none (2026-12-22 07:32). The clean-up batch (D250 to D256) is on `claude/2026-12-22-records`, waiting for Sean's merge (MRG011).
 
 ### #1 Demos and their documents say what the code does now
 *Done 2026-12-19 (unattended, branch `claude/2026-12-19-batch`): W132, the work-zone and tire demo documents rerun with D209's tires, both last-panel pictures redrawn. New finding in the work zone: on the gravel patch one cone-side crossing is beside the cones (about 0.20 m from one), not past the last cone as the doc said.*
@@ -159,7 +159,7 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- Q324: the brush tire's friction fall. (A, recommended) exponent 2, speed scale V/2: cornering peak 0.836 Fz (anchor 0.8625), locked wheel 0.752 (anchor 0.75); (B) keep exponent 1, scale V/ln 20: 0.820 and 0.758. Table: `Documentation_VDClass_TireAnchors.md` 6.9.
+- Q327: a runtime panel in the Tires demo, just before the summary (Sean, 2026-12-22 8:08 AM; W143)? Measured: the equations alone take 34 ns per tire (Magic Formula) and 25 ns (brush), 1,000,000 tires at once; the library call for 4 tires takes 0.27 and 2.1 ms, since the brush solves its static friction again at every call (about three quarters of its time). (A, recommended) merge first; then solve that friction once, and build the panel with both bars; (B) build the panel now, before the merge, on today's code; (C) no panel. Script: `scratch\claudeRun_runtimes.m`.
 - Q325: the friction estimators assume no wheel slip (W142). (A, recommended) extend them after the merge, in card #3; (B) leave them, with the note now in their headers.
 - G5 and G6 have no done-when (D154; G1, G2, G6 accepted as written, D214): Sean words them himself (Q260 B, D215).
 - Q323: may Claude download Svendenius's 2007 PhD thesis ("Tire Modeling and Friction Estimation") from Lund University? The vehicle models' brush code cites it, unchecked. (A) yes; (B) no, the 2003 thesis is enough.
@@ -1037,6 +1037,7 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- Brush tire's friction fall switched to exponent 2, scale V/2 2026-12-22, awaiting merge (card #2; Q324 A, D256).
 - Anchor 10, the moment's zero crossing, moved from 0.16 to 0.298 rad 2026-12-22, awaiting merge (card #2; Q326 A, D255).
 - W141 FINISHED 2026-12-22, awaiting merge (card #3; D254): the aligning moment of st5dof and dt7dof takes the wheel slip, MATLAB and Simulink; Tires demo panels 6 and 7 list the anchors first; README misprint note; TireAnchors 6.11 (brush against Magic Formula).
 - Clean-up batch built 2026-12-22, awaiting merge (D250 to D253): brush tire and Magic Formula follow the 2003 thesis; second-order steering actuator and 2-panel demo; README References and LargeData location.

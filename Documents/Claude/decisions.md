@@ -1309,3 +1309,7 @@ Affects: W141, W142, README.md, TireAnchors 6.9 to 6.11, script_demo_VD_tires.
 ## D255 · 2026-12-22 07:49 ET · Sean Brennan  (anchor 10: the aligning moment's zero crossing; ← Q326)
 Sean (7:45 AM): "Move it to 0.298", after asking (7:43 AM) "Why are the moments then so different between two models that give almost the same forces?" The zero crossing goes from 0.16 rad (Claude's assumption, D209) to the brush tire's full slide, front tire, static load. One value for both axles and every load; the rear brush tire's own full slide is 0.222 rad. Anchor 12 follows: 0.0745 rad. Changes the Magic Formula's moment only. Replaces D209 for this value.
 Affects: fcn_VD_tireAnchors, Data/vehicleParameters_2013ToyotaPriusFour.mat (TireFront, TireRear), TireAnchors 6.5, the Tires demo.
+
+## D256 · 2026-12-22 08:03 ET · Sean Brennan  (the brush tire's friction fall; ← Q324)
+Sean (7:59 AM): "Switch, then merge". Eq. (4.14)'s exponent 2 and speed scale V/2 replace 1 and V/ln 20 (D250). Front tire, static load: cornering peak 0.836 Fz (was 0.820; anchor 0.8625), locked wheel 0.752 (was 0.758; anchor 0.75), braking peak at slip 0.119 (was 0.113; anchor 0.12). The whole patch now slides at 0.304 rad; anchor 10 stays 0.298 as Sean chose (D255). Still estimates, not from tire data. The vehicle models are not affected.
+Affects: fcn_VD_tireBrush, TireAnchors 3, 4, 6.5, 6.9, 6.11, the Tires demo.

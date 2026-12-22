@@ -1,9 +1,9 @@
 # Handoff — 2026-12-22 07:32 ET
-Was doing: Sean's clean-up batch of 2026-12-22 6:10 AM and his 7:17 to 7:45 AM additions (D250 to D255, W141): done, committed and pushed on `claude/2026-12-22-records`; waiting for Sean's merge (MRG011).
+Was doing: Sean's clean-up batch of 2026-12-22 6:10 AM and his 7:17 to 7:59 AM additions (D250 to D256, W141): done, committed and pushed on `claude/2026-12-22-records`; waiting for Sean's merge (MRG011).
 Files touched (uncommitted): none.
 Running now: nothing.
 Next step: after the merge, Sean's look at the two demos (Tires panels 3, 4, 6; steering lag, the menu's last item). Then cut the release notes (D135) if Sean wants a release, or start card #3 stage 2 (W131, relaxation length) from `origin/main`.
-Open questions: Q323, SUB-Q001 to SUB-Q003 (work queue, "Waiting on the user"); Q324 (brush friction values), Q325 (W142, the friction estimators). G5 and G6 done-when (Q260 B).
+Open questions: Q323, SUB-Q001 to SUB-Q003 (work queue, "Waiting on the user"); Q325 (W142, the friction estimators). G5 and G6 done-when (Q260 B).
 Waiting on the user: the merge; the stage 1 review; card #1 LA3 to LA5 (work zone); card #2 T008; older looks in the work queue; W060 held on Sean's word.
 Waiting on other repos: REQ_VDClass_W112 (Templates, no receipt); REQ_VDClass_W034 (VDCore took it as W152); W102 (DebugTools), W104 (_Kit).
 Commit message ready: none pending.

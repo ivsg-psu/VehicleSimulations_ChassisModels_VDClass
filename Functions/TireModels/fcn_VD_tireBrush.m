@@ -127,6 +127,8 @@ function tireForces = fcn_VD_tireBrush(tireSlips, corneringStiffnesses, longitud
 %   %   (3.41), so wheel slip now lowers it; it was the slip angle's alone
 %   % * Every step names its equation and page. The thesis is his 2003
 %   %   licentiate thesis; it was cited here by mistake as his 2007 one
+%   % * The friction's fall: exponent 2 and speed scale V/2 (Sean, Q324,
+%   %   D256), first tried with 1 and V/ln(20)
 
 % TO-DO:
 %
@@ -288,9 +290,11 @@ end
 % The thesis fixes them too, to fit its truck tire (epsilon = 0.5, v_st =
 % 30 m/s, p. 75); that friction is still far above mu_k at a locked wheel,
 % where this repo's anchors ask for the sliding force. So (E, estimated):
-velocityExponent = 1;                    % epsilon
-speedScale = 1/log(20);                  % v_st/v_x, about 0.33: at a locked wheel
-                                         % (|v_s| = v_x) 95 percent of the fall is done
+velocityExponent = 2;                    % epsilon
+speedScale = 0.5;                        % v_st/v_x: at a locked wheel (|v_s| = v_x)
+                                         % 98 percent of the fall is done, exp(-4) is left
+% Of the pairs tried, this one comes close to both the cornering peak and
+% the sliding force (D256; the table is in TireAnchors 6.9).
 
 % mu_s, from the peak of the pure braking curve; the same for every tire
 % with the same C_x/(mu Fz)

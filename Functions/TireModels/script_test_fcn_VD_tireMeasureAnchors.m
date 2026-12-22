@@ -39,6 +39,8 @@
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_tireMeasureAnchors
 %   % * The moment's zero crossing is 0.298 rad (D255): the brush meets it
+%   % * The brush's friction fall, exponent 2 and scale V/2 (D256): it now
+%   %   meets the braking peak's slip too
 
 % TO-DO:
 %
@@ -87,8 +89,8 @@ assert(all(isfield(results, {'Anchor','Units','Target','Measured','RelativeError
 
 % Check variable values: the brush tire's friction falls with the sliding
 % speed (Svendenius 2003, eq. 4.14, p. 74), set so the BRAKING peak meets
-% its anchor. The cornering peak then follows: about 5 percent low, at
-% about 0.25 rad where the anchor has 0.16, since the softer tire reaches
+% its anchor. The cornering peak then follows: about 3 percent low, at
+% about 0.26 rad where the anchor has 0.16, since the softer tire reaches
 % its peak at a larger slip, where the friction has fallen further
 verdicts = [results.Verdict];
 assert(verdicts(2) == "meets" && verdicts(5) == "misses" && verdicts(7) == "meets");
@@ -149,7 +151,7 @@ expectedTable = [ ...
 	"saturatedLinear",  "m m m m x x m x x m z m x"; ...
 	"dugoff",           "m m m p p m p p m m z m p"; ...   % textbook form (D245): rises toward sliding, no peak
 	"mfSimple",         "m m m m m m m m m m m m m"; ...
-	"brush",            "m m m m x m m x m m m m x"];   % peak heights and the moment's zero met; the peaks' slips missed (D250, D255)
+	"brush",            "m m m m x m m m m m m m x"];   % missed: the cornering peak's slip and the moment's peak (D250, D255, D256)
 verdictLetters = dictionary(["meets","misses","no peak","no zero crossing","not modeled"], ["m","x","p","z","n"]);
 anchor = fcn_VD_tireAnchors(vehicleParameters, 4086, "front");
 for ith_model = 1:size(expectedTable, 1)
