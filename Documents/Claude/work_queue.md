@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q344 · S001 · W147 · D269 · T009 · B017 · L036 · R001**
+**ID ledger: next Q347 · S001 · W147 · D270 · T009 · B017 · L037 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -25,7 +25,7 @@
 ## Priorities
 *As of: 2026-12-22 10:33. Card #1 (demos and their documents) closed, so every card moved up one rank; notes and decisions before this time use the old numbers (old #2 is #1, old #3 is #2, and so on). Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030).*
 
-**Agents working now:** none (2026-12-22 20:38). MRG014 (ABS) is merged (180e9ae). W142 and W145 are built on `claude/2026-12-22-subsystems-close`; merge MRG015 waits for Sean.
+**Agents working now:** none (2026-12-22 20:38). MRG014 (ABS) is merged (180e9ae). W142 and W145 are built on `claude/2026-12-22-subsystems-close`; MRG015 is WITHDRAWN (D269) until their demo items are shown to Sean and approved.
 
 ### #1 Tire modeling: one family, physically justified, compared on one plot
 *Done 2026-12-19 (unattended, D217): the anchor comparison rerun with D209's anchors; section 6's open questions all settled (the longitudinal coefficient per axle by the patch rule, 17.96 / 35.48; a smooth load corner; anchor 12, the moment's peak at a quarter of its zero crossing); B005 fixed in the same re-save of the Prius file. Branch `claude/2026-12-19-batch`, not merged.*
@@ -49,8 +49,8 @@
 - **What:** three stages, each built, given a demo, then reviewed by Sean before the next (D241): (1) the steering lag `SteeringSubsystem=` (W010, D175); (2) the tire relaxation length as a subsystem switch (W131); (3) the slip-threshold ABS controller (W138, D242), then the wet-road ABS demo.
 - **Why:** real steering lags and real brakes modulate; controllers tuned without them hide that.
 - **Next by:** Sean
-- **Next:** all three stages merged (180e9ae); W142 and W145 (D268) built, Sean merges MRG015; then W146 (one steering lag in every dt7dof model; Item notes) and SUB-Q002 (below) are what is left of this card.
-- **Sean's part:** the merge and one short question.
+- **Next:** all three stages merged (180e9ae); W142 and W145 (D268) built, NOT merged: their demo items come first (D269); W146 (one steering lag in every dt7dof model; Item notes) and SUB-Q002 (below) are what is left of this card.
+- **Sean's part:** approve the demo items, then the merge; one short question.
 - **Duration:** not estimated yet
 - **Can start:** now
 - **As of:** 2026-12-22 20:49
@@ -986,6 +986,7 @@
 - W021 ← VDC-W033: Simulink twins of the closed loops, compared at 1E-6. Parked by D004 (MATLAB only this semester).
 
 ## Rules learned (to place into the kit)
+- L036 (Sean, 2026-12-22 8:51 PM, D269) "Please add a hard rule: there should be no merges until demo items of the code being merged have been completed and approved." → placed in CLAUDE.md, Git section. For the kit: `git-workflow` section 3 step 3 and the merge checklist that its hook prints after a push should ask for the demo approval first.
 - L035 (Sean, 2026-12-22 8:48 PM, on the leftover steering filter) "The models should not have inconsistencies between each other in terms of implementation details like this." → when Claude changes a mechanism in some models, it lists every model that has its own version, and the ones not changed become a W-item in the same turn, not only a sentence in a message.
 - L033 (Sean, 2026-12-20 9:40 PM, Q285 A: "We should probably clear this variable before running demos, for whichever variables the demo is testing. One purpose of the demos is to perform exactly these kinds of tests - has anything broken due to a recent fix? - so these types of hidden errors are particularly troublesome.") Rule: code that runs a Simulink model makes sure the copy it runs is the file on disk (a model loaded before a pull stays old in memory and hides breakage); in this repo, `fcn_VD_reloadIfStale` in every wrapper (W137, D239). Found when demo 7 reported a difference of 8 from a stale loaded `mdl_VD_dt7dofModel`. → proposed layer: profile (matlab, Simulink), and this repo's wrappers.
 - L032 (Sean, 2026-12-20 12:47 AM, with Q280: "for future questions, especially as we build out changes in the Simulink diagram: let's chose whichever answers match to the MATLAB function behaviors. Our goal is to "test" the Simulink models by side-by-side comparison with the RungeKutta codes, so at every Simulink choice, let's choose the situation that maintains this match.") Rule: in this repo, any Simulink choice (block contents, parameters, signal forms) follows the MATLAB function's behavior, so MATLAB vs Simulink comparisons keep testing both; Claude asks only where MATLAB does not settle it → layer: this repo's `CLAUDE.md` Conventions (repo rule, not a kit rule).
@@ -1024,8 +1025,8 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
-- W145 FINISHED 2026-12-22, merge MRG015 pending (card #2; D268 ← SUB-Q001, SUB-Q003): option `SteeringSubsystem` in `fcn_VD_st2dofClosedLoopControllerRK4`, `fcn_VD_controllerDriverPathEvaluate`, `...Tune`, `fcn_VD_st2dofClosedLoopSimulink`, `fcn_VD_st5dofSimulink` and `fcn_VD_dt7dofSimulink`; the shared part `sub_VD_steeringActuator.slx`.
-- W142 FINISHED 2026-12-22, merge MRG015 pending (card #2; D268 ← Q325): the friction estimators take the wheel slip, `fcn_VD_tireBrushFrictionFromMoment` and `sfcn_VD_frictionFromMoment` (five Simulink models).
+- W145 BUILT 2026-12-22, not merged: waits for its demo item (D269) (card #2; D268 ← SUB-Q001, SUB-Q003): option `SteeringSubsystem` in `fcn_VD_st2dofClosedLoopControllerRK4`, `fcn_VD_controllerDriverPathEvaluate`, `...Tune`, `fcn_VD_st2dofClosedLoopSimulink`, `fcn_VD_st5dofSimulink` and `fcn_VD_dt7dofSimulink`; the shared part `sub_VD_steeringActuator.slx`.
+- W142 BUILT 2026-12-22, not merged: waits for its demo item (D269) (card #2; D268 ← Q325): the friction estimators take the wheel slip, `fcn_VD_tireBrushFrictionFromMoment` and `sfcn_VD_frictionFromMoment` (five Simulink models).
 - W138 FINISHED 2026-12-22, accepted (D267), merged 180e9ae (card #2, stage 3; D265, D266): options `BrakeSubsystem` and `TirePeakOverSliding` in `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4`, off by default; `fcn_VD_controllerSubsystemABSSlipThreshold`; the menu demo `script_demo_VD_ABS`.
 - W131 FINISHED 2026-12-22, merged e98bdf2 (card #2, stage 2; D261 to D264, B016): option `TireRelaxationLength` in the three closed-loop solvers, off by default; `fcn_VD_tireRelaxationLength`; the menu demo `script_demo_VD_tireRelaxation`.
 - Card "Demos and their documents say what the code does now" CLOSED 2026-12-22 (then card #1; Q333 A; merged 0093374): the Work Zone demo's summary and legends fixed (D257, D258); earlier W132, W110, W126, W078, W128, W127. LA3 to LA5 done.
