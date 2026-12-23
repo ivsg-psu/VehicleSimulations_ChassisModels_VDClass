@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q361 · S001 · W158 · D280 · T009 · B017 · L039 · R001**
+**ID ledger: next Q362 · S001 · W158 · D280 · T009 · B017 · L039 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -45,14 +45,14 @@
 *Counted again today: 239 old files, the same as on December 6, and no live code calls any of them. The five tests that fail in every run all test code in `Functions/DEPRECATED`.*
 - **Status:** Waiting
 - **Goal:** G4
-- **What:** (1) the old files, by group: 125 in `ToAddFromOld/`; 39 small files in `Functions/DEPRECATED` that keep old function names working; 75 other old functions, plots and scripts in `Functions/` (W012); (2) two old Magic Formula coefficient functions whose figures mix two different tires (W086, bugs B010 and B011); (3) 13 pairs of single-track and double-track twins merged into one function each (W017), and the component folders finished (W016).
+- **What:** (1) 75 old files inside `Functions/` moved to `Archive/` (W012); the 39 old names that still work (with their test) and the 124 files of `ToAddFromOld/`, already off the MATLAB path, stay. Every file is in [retired_files_list.md](retired_files_list.md); (2) two old Magic Formula coefficient functions whose figures mix two different tires (W086, bugs B010 and B011); (3) 13 pairs of single-track and double-track twins merged into one function each (W017), and the component folders finished (W016).
 - **Why:** a suite with no failures is worth more than one with five that must be explained each time.
 - **Next by:** Sean
-- **Next:** Q360: move the old files to `Archive/`, off the MATLAB path, or delete them.
-- **Sean's part:** Light: Q360. An older note (2026-11-29) keeps the old code because it is "needed to compare names with student theses".
-- **Waits on:** Q360
+- **Next:** Q361: read group A of `retired_files_list.md`; may its 75 files move?
+- **Sean's part:** Light: Q361. An older note (2026-11-29) keeps the old code because it is "needed to compare names with student theses".
+- **Waits on:** Q361
 - **Duration:** not estimated yet
-- **Can start:** when Q360 is answered
+- **Can start:** when Q361 is answered
 - **As of:** 2026-12-23 00:10
 - **ID:** W012, W086, W017, W016
 
@@ -88,7 +88,7 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- Q360 (card #2): the 239 old files. (A, recommended) move them to `Archive/`, which is not on the MATLAB path: the names stay for comparing with student theses, and the five failing tests leave the suite; (B) delete them, git keeps them; (C) leave them. The 39 files that keep old names working would stop doing so under A and B; Sean says if other repos or students still use those names.
+- Q361 (card #2; replaces Q360, withdrawn 2026-12-23: too many files at once, Sean 12:14 AM): may the 75 old files of group A in `retired_files_list.md` move to `Archive/`, off the MATLAB path? (A, recommended) yes, all 75; the five failing tests leave the suite with them; (B) yes, except the numbers Sean names; (C) leave them all. Nothing is deleted, and old names keep working.
 - Q359: which of twelve older items stay (Sean, Q357: "Keep some")? Claude suggests keeping W037 (more vehicle parameters) and W113 (kingpin geometry) and closing the rest: W009 (a walkthrough of the bigger models), W021 (Simulink twins of the closed loops: st2dof and dt7dof have them), W023 and W024 (a tire homework and a class project: VDCore's), W028 (tune on a simple model, check with steering limits: possible now), W036 b (st5dof run time), W077 (a figure for the hard Magic Formula: needs a paywalled parameter set), W085 and W089 (patch length and tire references against the literature), W114 (an animated wet-road ABS scene).
 - SUB-Q002: a driver who looks far ahead first tracks better with a small steering delay (0.29 m with none, 0.10 m at 0.3 s), then diverges by 0.6 s. (A, recommended) leave it in the design document; (B) add panels; (C) a later demo.
 - Q323: may Claude download Svendenius's 2007 PhD thesis ("Tire Modeling and Friction Estimation") from Lund University? The brush code cites it, unchecked. (A) yes; (B) no, the 2003 thesis is enough.

@@ -1,9 +1,9 @@
-# Handoff — 2026-12-23 00:10 ET
+# Handoff — 2026-12-23 00:17 ET
 Was doing: clearing the cards with Sean for a clean slate (D277, D279), on `claude/2026-12-22-clean-slate` (records only, pushed; no merge request needed, it travels with the next one). Four cards are left; Sean reviews them. No new cards until they are cleared.
 Files touched (uncommitted): none.
 Running now: nothing.
-Next step: take Sean's answers on the four cards (Q360, Q359, SUB-Q002, Q323, T008). Work Claude can start without an answer: W146 (card #1); keep working on this branch, since the renewed cards are only here until it is merged. The suspension models (W155 to W157) come only after the slate is clear; their plan is parked in `Documentation_VDClass_SuspensionModels.md`.
-Open questions: Q360, Q359, SUB-Q002, Q323; G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
+Next step: take Sean's answers on the four cards (Q361, on `Documents/Claude/retired_files_list.md`, Q359, SUB-Q002, Q323, T008). Work Claude can start without an answer: W146 (card #1); keep working on this branch, since the renewed cards are only here until it is merged. The suspension models (W155 to W157) come only after the slate is clear; their plan is parked in `Documentation_VDClass_SuspensionModels.md`.
+Open questions: Q361, Q359, SUB-Q002, Q323; G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
 Waiting on the user: card #3 (T008 and the questions); one review of the delete list (`Project_VDClass\delete_ready.txt`, 15 lines, among them three `.slx.r2019b` backups); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one was re-applied and can go, the tire-anchors one is not checked.
 Waiting on other repos: W102 (DebugTools), W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus). Templates_2026_12_22 and its new menu parts are not taken here yet (card #4).
 Commit message ready: none pending.
