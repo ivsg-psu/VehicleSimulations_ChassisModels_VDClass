@@ -12,7 +12,7 @@ First run `script_demo_VD` from the repo root (it installs the libraries and put
 ```matlab
 script_demo_VD_brakeAndSwerve
 ```
-It computes everything first (about 10 s; it prints one line saying so). To open it at a panel, for example the lane change while braking:
+It opens at once, from stored results (`demoRecompute = true` first runs everything again). To open it at a panel, for example the lane change while braking:
 ```matlab
 demoStartPanel = 6; script_demo_VD_brakeAndSwerve
 ```
@@ -78,6 +78,7 @@ The models: `script_test_fcn_VD_st5dofRK4`, `script_test_fcn_VD_dt7dofRK4`, `scr
 - (none open)
 
 ## Change log
+- 2026-12-23, Claude (L041): opens at once, from stored results.
 - 2026-12-11, Claude: first write (W082, D114), from the demo's printed tables and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; one panel per step, the lane change dry then wet as two steps; the printed tables moved into the panels; the picture is the new last panel, `..._lastPanel.png` (L024).
 - 2026-12-23, Claude (W147): solid lines only (the lane to follow is wide grey under the paths); the picture redrawn, and the panels' numbers from the same run (they were from before the tire parameters changed).

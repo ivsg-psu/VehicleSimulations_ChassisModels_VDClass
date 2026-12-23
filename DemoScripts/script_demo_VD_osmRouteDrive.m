@@ -79,6 +79,11 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Solid lines only, told apart by color and width (L037, W147)
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The slow part is computed once and kept in
+%   % Data/demoData_osmRouteDrive.mat, so the demo opens at once (Sean, 2026-12-23
+%   % 5:27 AM); a changed setting or vehicle computes it again
+
 % TO-DO:
 %
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu
@@ -131,43 +136,39 @@ else
 	startPanel = 1;
 end
 
-%% The work: every result the panels show, computed first
-fprintf(1, 'Reading the map, planning the speed and driving the route with dt7dof (about 1 minute)...\n');
-
-% 1. Read the map and find the two places
-osmData = fcn_VD_osmRead(osmFile);
-[startLatLon, startName, startPlace] = fcn_VD_osmFindPlace(osmData, startName);
-[endLatLon, endName, endPlace] = fcn_VD_osmFindPlace(osmData, endName);
-
-% 2. The shortest drivable route, and its speed limits
-roadNetwork = fcn_VD_osmRoadGraph(osmData);
-route = fcn_VD_osmRoute(osmData, roadNetwork, startLatLon, endLatLon, FigNum=-1);
-
-% 3. The route as a reference path in meters, with its speed limits
-[referencePath, speedLimits, referenceLLA] = fcn_VD_osmRouteToPath(route);
-
-% 4. The fastest speed plan the tires allow
+%% The work: every result the panels show
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
-speedPlan = fcn_VD_planSpeedFrictionLimited(referencePath, vehicleParameters, ...
-	FrictionCoefficient=frictionCoefficient, FrictionUse=frictionUse, FigNum=-1);
-
-% 5. Drive it with dt7dof
-steeringController = struct('Type', 'lookAheadP', 'ReferencePath', speedPlan.Path, 'Parameters', ...
-	struct('LookAheadDistance', lookAheadDistance, 'ProportionalGain', steeringGain, 'MaxSteeringAngle', 30*pi/180));
-torqueController = struct('Function', @fcn_VD_controllerDriverSpeedPlan, 'InitialStates', 1, ...
-	'Parameters', fcn_VD_controllerDriverSpeedPlan("defaults", vehicleParameters, speedPlan));
-startHeading = atan2(speedPlan.Path(6,2)-speedPlan.Path(1,2), speedPlan.Path(6,1)-speedPlan.Path(1,1));
-endTime = ceil(1.3*speedPlan.PlanTime + 15);   % room to spare; the run ends when the car stops
-[states, timeHistory, inputsUsed, results] = fcn_VD_dt7dofRK4([speedPlan.Speed(1) 0 0 speedPlan.Path(1,:) startHeading], ...
-	deltaT, [0 endTime], [0 0 0; endTime 0 0], vehicleParameters, FrictionCoefficient=frictionCoefficient, StopSpeed=0.3, ...
-	SteeringController=steeringController, TorqueController=torqueController, FigNum=-1);
-drive = fcn_VD_statesToStruct(states, 'dt7dof', FigNum=-1);
-drive.Time = timeHistory;
-drive.SteeringAngles = inputsUsed(:,1);
-postedLimitTime = sum(diff(speedPlan.Station)./speedLimits(1:end-1), 'omitnan');
-
-% Where the car was along the plan's path, and how far off it
-[driveStation, pathOffset] = fcn_INTERNAL_stationAlong(speedPlan.Path, speedPlan.Station, [drive.X(:) drive.Y(:)]);
+% The map file's size and a sum over its bytes: another map computes again
+mapBytes = double(char(fileread(osmFile)));
+mapFingerprint = [numel(mapBytes) sum(mapBytes.*mod(1:numel(mapBytes), 65521))];
+clear mapBytes
+% The slow part is done once and kept in Data/demoData_osmRouteDrive.mat, so the
+% demo opens at once (fcn_VD_demoStoredResults). It is done again when a
+% setting or the vehicle changes, or after typing demoRecompute = true
+% before running this script; the menu's test does that
+runsFile = fullfile('Data', 'demoData_osmRouteDrive.mat');
+resultSettings = struct('osmFile', osmFile, 'mapFingerprint', mapFingerprint, 'startName', startName, 'endName', endName, ...
+	'frictionCoefficient', frictionCoefficient, 'frictionUse', frictionUse, 'lookAheadDistance', lookAheadDistance, ...
+	'steeringGain', steeringGain, 'deltaT', deltaT, 'vehicleParameters', vehicleParameters);
+flagRecompute = exist('demoRecompute','var') && isequal(demoRecompute, true);
+clear demoRecompute
+storedResults = fcn_VD_demoStoredResults(runsFile, resultSettings, @fcn_INTERNAL_computeResults, ...
+	Recompute=flagRecompute, ComputeTime="about 10 s");
+startName = storedResults.startName;
+endName = storedResults.endName;
+placesShown = storedResults.placesShown;
+route = storedResults.route;
+referencePath = storedResults.referencePath;
+speedLimits = storedResults.speedLimits;
+referenceLLA = storedResults.referenceLLA;
+speedPlan = storedResults.speedPlan;
+drive = storedResults.drive;
+timeHistory = storedResults.timeHistory;
+runResults = storedResults.runResults;
+postedLimitTime = storedResults.postedLimitTime;
+driveStation = storedResults.driveStation;
+pathOffset = storedResults.pathOffset;
+results = runResults;   % how the run ended
 
 % The drive's steps: one per frameStep of driving, the end included
 frameTimes = (timeHistory(1):frameStep:timeHistory(end))';
@@ -188,7 +189,7 @@ if ~isempty(gifFolder)
 		fprintf(1, 'Writing the %s animation to %s (about 1 minute)...\n', thisScheme, gifFolder);
 		fcn_VD_plotDriveOnMap(drive, referenceLLA, View="all", ColorScheme=thisScheme, FrameStep=1, TileWait=0.2, ...
 			SpeedPlan=speedPlan, SpeedLimits=speedLimits, VehicleParameters=vehicleParameters, RouteLatLon=route.LatLon, ...
-			Places=osmData.Places([startPlace endPlace]), SteeringDrawGain=steeringDrawGain, ...
+			Places=placesShown, SteeringDrawGain=steeringDrawGain, ...
 			GifFile=fullfile(gifFolder, "osmRouteDrive_" + thisScheme + ".gif"));
 	end
 end
@@ -207,7 +208,7 @@ sceneData.Drive = drive;
 sceneData.DriveStation = driveStation;
 sceneData.ReferenceLLA = referenceLLA;
 sceneData.RouteLatLon = route.LatLon;
-sceneData.Places = osmData.Places([startPlace endPlace]);
+sceneData.Places = placesShown;
 sceneData.VehicleParameters = vehicleParameters;
 sceneData.SteeringDrawGain = steeringDrawGain;
 sceneData.FrameTimes = frameTimes;
@@ -274,6 +275,74 @@ fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_osmRouteDrive
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_computeResults
+function results = fcn_INTERNAL_computeResults(settings)
+% Steps 1 to 5: from the map to the drive
+osmFile = settings.osmFile;
+startName = settings.startName;
+endName = settings.endName;
+frictionCoefficient = settings.frictionCoefficient;
+frictionUse = settings.frictionUse;
+lookAheadDistance = settings.lookAheadDistance;
+steeringGain = settings.steeringGain;
+deltaT = settings.deltaT;
+vehicleParameters = settings.vehicleParameters;
+
+% 1. Read the map and find the two places
+osmData = fcn_VD_osmRead(osmFile);
+[startLatLon, startName, startPlace] = fcn_VD_osmFindPlace(osmData, startName);
+[endLatLon, endName, endPlace] = fcn_VD_osmFindPlace(osmData, endName);
+
+% 2. The shortest drivable route, and its speed limits
+roadNetwork = fcn_VD_osmRoadGraph(osmData);
+route = fcn_VD_osmRoute(osmData, roadNetwork, startLatLon, endLatLon, FigNum=-1);
+
+% 3. The route as a reference path in meters, with its speed limits
+[referencePath, speedLimits, referenceLLA] = fcn_VD_osmRouteToPath(route);
+
+% 4. The fastest speed plan the tires allow
+speedPlan = fcn_VD_planSpeedFrictionLimited(referencePath, vehicleParameters, ...
+	FrictionCoefficient=frictionCoefficient, FrictionUse=frictionUse, FigNum=-1);
+
+% 5. Drive it with dt7dof
+steeringController = struct('Type', 'lookAheadP', 'ReferencePath', speedPlan.Path, 'Parameters', ...
+	struct('LookAheadDistance', lookAheadDistance, 'ProportionalGain', steeringGain, 'MaxSteeringAngle', 30*pi/180));
+torqueController = struct('Function', @fcn_VD_controllerDriverSpeedPlan, 'InitialStates', 1, ...
+	'Parameters', fcn_VD_controllerDriverSpeedPlan("defaults", vehicleParameters, speedPlan));
+startHeading = atan2(speedPlan.Path(6,2)-speedPlan.Path(1,2), speedPlan.Path(6,1)-speedPlan.Path(1,1));
+endTime = ceil(1.3*speedPlan.PlanTime + 15);   % room to spare; the run ends when the car stops
+[states, timeHistory, inputsUsed, results] = fcn_VD_dt7dofRK4([speedPlan.Speed(1) 0 0 speedPlan.Path(1,:) startHeading], ...
+	deltaT, [0 endTime], [0 0 0; endTime 0 0], vehicleParameters, FrictionCoefficient=frictionCoefficient, StopSpeed=0.3, ...
+	SteeringController=steeringController, TorqueController=torqueController, FigNum=-1);
+drive = fcn_VD_statesToStruct(states, 'dt7dof', FigNum=-1);
+drive.Time = timeHistory;
+drive.SteeringAngles = inputsUsed(:,1);
+postedLimitTime = sum(diff(speedPlan.Station)./speedLimits(1:end-1), 'omitnan');
+
+% Where the car was along the plan's path, and how far off it
+[driveStation, pathOffset] = fcn_INTERNAL_stationAlong(speedPlan.Path, speedPlan.Station, [drive.X(:) drive.Y(:)]);
+placesShown = osmData.Places([startPlace endPlace]);
+results = struct('EndReason', results.EndReason);   % all the demo and its test need of them
+runResults = results;
+
+% What the panels need
+results = struct;
+results.startName = startName;
+results.endName = endName;
+results.placesShown = osmData.Places([startPlace endPlace]);
+results.route = route;
+results.referencePath = referencePath;
+results.speedLimits = speedLimits;
+results.referenceLLA = referenceLLA;
+results.speedPlan = speedPlan;
+results.drive = drive;
+results.timeHistory = timeHistory;
+results.runResults = runResults;
+results.postedLimitTime = postedLimitTime;
+results.driveStation = driveStation;
+results.pathOffset = pathOffset;
+end % Ends fcn_INTERNAL_computeResults
 
 %% fcn_INTERNAL_makePanel
 function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction, markSteps)

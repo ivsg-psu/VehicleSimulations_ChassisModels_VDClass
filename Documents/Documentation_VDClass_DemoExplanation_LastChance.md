@@ -16,7 +16,7 @@ To open it at a panel, for example where the curves cross:
 ```matlab
 demoStartPanel = 6; script_demo_VD_lastChance
 ```
-It first prints one line while it finds the 36 points of no return (about 10 s). The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
+It opens at once, from stored results (`demoRecompute = true` first runs everything again). The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
 
 ## Panel by panel
 A car (2013 Prius) drives straight at a 10 in (0.254 m) cube in its lane. Each curve is the gap from the front bumper to the cube at the **point of no return**, against speed (4 to 81 mph); blue is a dry road, orange a wet one.
@@ -83,6 +83,7 @@ The envelope functions: `script_test_fcn_VD_maneuverEnvelopesCapability`, `..._P
 - (none open)
 
 ## Change log
+- 2026-12-23, Claude (L041): opens at once, from stored results.
 - 2026-12-11, Claude: first write (W082, D114), from the demo's printed summary and its figure.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; panel table, how to run it, the idea, try this; the crossing speeds marked on the plot instead of printed; the picture is the new last panel, `..._lastPanel.png` (L024). The highway numbers are now given at the top speed, 81 mph (19 m dry, 24 m wet); the old text's 13 m and 17 m came from a lower speed.
 - 2026-12-23, Claude (W147): solid lines only, told apart by shade and width; the picture redrawn.

@@ -43,6 +43,11 @@
 %   %   panel 2, the two straight stops side by side; panel 1, step 3, the
 %   %   braking force against the slip on the tire's curve
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The slow part is computed once and kept in
+%   % Data/demoData_ABS.mat, so the demo opens at once (Sean, 2026-12-23
+%   % 5:27 AM); a changed setting or vehicle computes it again
+
 % TO-DO:
 %
 % (none)
@@ -86,11 +91,94 @@ else
 	startPanel = 1;
 end
 
-%% The work: every result the panels show, computed first
+%% The work: every result the panels show
 loadedVehicle = load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
 vehicleParameters = loadedVehicle.vehicleParameters;
-wheelValues = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof", FigNum=-1);
 absParameters = fcn_VD_controllerSubsystemABSSlipThreshold("defaults");
+
+% The slow part is done once and kept in Data/demoData_ABS.mat, so the
+% demo opens at once (fcn_VD_demoStoredResults). It is done again when a
+% setting or the vehicle changes, or after typing demoRecompute = true
+% before running this script; the menu's test does that
+runsFile = fullfile('Data', 'demoData_ABS.mat');
+resultSettings = struct('roadFriction', roadFriction, 'tirePeakOverSliding', tirePeakOverSliding, 'startSpeed', startSpeed, ...
+	'brakeTime', brakeTime, 'brakeRiseTime', brakeRiseTime, 'brakeOverRoad', brakeOverRoad, 'steeringAngle', steeringAngle, ...
+	'steerTime', steerTime, 'steerRiseTime', steerRiseTime, 'obstacleDistance', obstacleDistance, 'deltaT', deltaT, ...
+	'absParameters', absParameters, 'vehicleParameters', vehicleParameters);
+flagRecompute = exist('demoRecompute','var') && isequal(demoRecompute, true);
+clear demoRecompute
+storedResults = fcn_VD_demoStoredResults(runsFile, resultSettings, @fcn_INTERNAL_computeResults, ...
+	Recompute=flagRecompute, ComputeTime="about 5 s");
+carRuns = storedResults.carRuns;
+stopDistances = storedResults.stopDistances;
+stopGain = storedResults.stopGain;
+isCycling = storedResults.isCycling;
+curveSlips = storedResults.curveSlips;
+curveForces = storedResults.curveForces;
+peakForce = storedResults.peakForce;
+peakSlip = storedResults.peakSlip;
+bodySize = storedResults.bodySize;
+rearToCG = storedResults.rearToCG;
+flagHits = storedResults.flagHits;
+hitSpeeds = storedResults.hitSpeeds;
+obstacleOutline = polyshape(obstacleDistance + [0 1 1 0]*bodySize(1), [-0.5 -0.5 0.5 0.5]*bodySize(2));
+
+% What the drawing functions need, in one structure
+sceneData = struct('CarRuns', {carRuns}, 'IsCycling', isCycling, 'CurveSlips', curveSlips, 'CurveForces', curveForces, ...
+	'PeakSlip', peakSlip, 'PeakForce', peakForce, 'StopDistances', stopDistances, 'StopGain', stopGain, 'AbsParameters', absParameters, ...
+	'BodySize', bodySize, 'RearToCG', rearToCG, 'ObstacleOutline', obstacleOutline, ...
+	'FlagHits', flagHits, 'HitSpeeds', hitSpeeds, 'StartSpeed', startSpeed);
+
+%% The panels: one per step of the story
+if tirePeakOverSliding > 1
+	tireText = sprintf('a tire whose braking force peaks at %.2f x its sliding force', tirePeakOverSliding);
+else
+	tireText = 'a tire with no friction peak';
+end
+drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
+panels = [ ...
+	fcn_INTERNAL_makePanel({sprintf(['1. A straight stop from %g m/s on a wet road (friction %.1f; %s). The driver asks for %.1f times ' ...
+	'the braking the road can give. The front left wheel:'], startSpeed, roadFriction, tireText, brakeOverRoad)}, 3, secondsPerStep, drawStage(1)); ...
+	fcn_INTERNAL_makePanel({'2. The two stops side by side, seen from above, in neighboring lanes: the same car, the same road, the same brake pedal.'}, ...
+	2, secondsPerStep, drawStage(2)); ...
+	fcn_INTERNAL_makePanel({sprintf(['3. Why it matters most: a locked wheel cannot steer. The same braking, and the driver steers %.0f deg ' ...
+	'to pass a stopped car.'], steeringAngle*180/pi)}, 2, secondsPerStep, drawStage(3))];
+
+%% Play the panels
+fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_ABS', StartPanel=startPanel);
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_computeResults
+function results = fcn_INTERNAL_computeResults(settings)
+% The four stops (without and with ABS, straight and steering), the front
+% left tire's curve, and whether each car hits the stopped one
+roadFriction = settings.roadFriction;
+tirePeakOverSliding = settings.tirePeakOverSliding;
+startSpeed = settings.startSpeed;
+brakeTime = settings.brakeTime;
+brakeRiseTime = settings.brakeRiseTime;
+brakeOverRoad = settings.brakeOverRoad;
+steeringAngle = settings.steeringAngle;
+steerTime = settings.steerTime;
+steerRiseTime = settings.steerRiseTime;
+obstacleDistance = settings.obstacleDistance;
+deltaT = settings.deltaT;
+absParameters = settings.absParameters;
+vehicleParameters = settings.vehicleParameters;
+
+wheelValues = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof", FigNum=-1);
 antiLockBrakes = struct('Function', @fcn_VD_controllerSubsystemABSSlipThreshold, 'Parameters', absParameters);
 brakeCases = {[], antiLockBrakes};   % no ABS; ABS
 brakeTorque = -brakeOverRoad*roadFriction*wheelValues.m*9.81*wheelValues.Re(1);   % N-m, all four wheels
@@ -164,42 +252,21 @@ for ith_case = 1:2
 	end
 end
 
-% What the drawing functions need, in one structure
-sceneData = struct('CarRuns', {carRuns}, 'IsCycling', isCycling, 'CurveSlips', curveSlips, 'CurveForces', curveForces, ...
-	'PeakSlip', peakSlip, 'PeakForce', peakForce, 'StopDistances', stopDistances, 'StopGain', stopGain, 'AbsParameters', absParameters, ...
-	'BodySize', bodySize, 'RearToCG', rearToCG, 'ObstacleOutline', obstacleOutline, ...
-	'FlagHits', flagHits, 'HitSpeeds', hitSpeeds, 'StartSpeed', startSpeed);
-
-%% The panels: one per step of the story
-if tirePeakOverSliding > 1
-	tireText = sprintf('a tire whose braking force peaks at %.2f x its sliding force', tirePeakOverSliding);
-else
-	tireText = 'a tire with no friction peak';
-end
-drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
-panels = [ ...
-	fcn_INTERNAL_makePanel({sprintf(['1. A straight stop from %g m/s on a wet road (friction %.1f; %s). The driver asks for %.1f times ' ...
-	'the braking the road can give. The front left wheel:'], startSpeed, roadFriction, tireText, brakeOverRoad)}, 3, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel({'2. The two stops side by side, seen from above, in neighboring lanes: the same car, the same road, the same brake pedal.'}, ...
-	2, secondsPerStep, drawStage(2)); ...
-	fcn_INTERNAL_makePanel({sprintf(['3. Why it matters most: a locked wheel cannot steer. The same braking, and the driver steers %.0f deg ' ...
-	'to pass a stopped car.'], steeringAngle*180/pi)}, 2, secondsPerStep, drawStage(3))];
-
-%% Play the panels
-fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_ABS', StartPanel=startPanel);
-
-
-%% Functions follow
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   ______                _   _
-%  |  ____|              | | (_)
-%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
-%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
-%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
-%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
-%
-% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% What the panels need
+results = struct;
+results.carRuns = carRuns;
+results.stopDistances = stopDistances;
+results.stopGain = stopGain;
+results.isCycling = isCycling;
+results.curveSlips = curveSlips;
+results.curveForces = curveForces;
+results.peakForce = peakForce;
+results.peakSlip = peakSlip;
+results.bodySize = bodySize;
+results.rearToCG = rearToCG;
+results.flagHits = flagHits;
+results.hitSpeeds = hitSpeeds;
+end % Ends fcn_INTERNAL_computeResults
 
 %% fcn_INTERNAL_makePanel
 function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction)

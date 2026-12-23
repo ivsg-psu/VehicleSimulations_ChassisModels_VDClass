@@ -16,7 +16,7 @@ To open it at a panel, for example the drive itself:
 ```matlab
 demoStartPanel = 6; script_demo_VD_osmRouteDrive
 ```
-It first prints one line while it reads the map, plans the speed and drives the route (about 1 minute); then the panels play, about 1 minute more. When the drive first moves (panel 6), it stops for some seconds while the map pictures along the whole route are loaded, so that the drive itself plays without stops; a bar shows how long. The map pictures need the internet; without it, the drive is drawn on a blank background. This is a simulation only: the posted limit is 15 mph all the way, and the plots show it.
+It opens at once, from a stored drive (`demoRecompute = true` first reads the map, plans the speed and drives the route again), and the panels play. When the drive first moves (panel 6), it stops for some seconds while the map pictures along the whole route are loaded, so that the drive itself plays without stops; a bar shows how long. The map pictures need the internet; without it, the drive is drawn on a blank background. This is a simulation only: the posted limit is 15 mph all the way, and the plots show it.
 
 ## 1. What it is for
 
@@ -128,6 +128,7 @@ The steps are numbered as in the demo script. The speed functions are in `Functi
 - (none open)
 
 ## Change log
+- 2026-12-23, Claude (L041): opens at once, from stored results.
 - 2026-12-23, Claude (W097, D290): the drive is drawn by PlotRoad, in PlotRoad's own format; the last panel's picture and both animations redrawn; section 2.3, design question 8 and section 4 say what changed; the most steering and the distance from the path brought up to date (they were from before the tire parameters changed).
 - 2026-12-23, Claude (W147): solid lines only, told apart by color; the last panel's picture and the two animations redrawn, and the drive's time from the same run. The speed plan's picture (section 4) is the function's own plot, unchanged.
 - 2026-12-17, Claude (W110, T006): the route panels 1 to 3 are drawn on a street map (Sean, 11:27 PM: "the maps are missing"; the first panel version drew them in meters, by choice, and no check looked for maps). TEST 20018 now fails when a map panel shows no map picture. Design question 9 rewritten.

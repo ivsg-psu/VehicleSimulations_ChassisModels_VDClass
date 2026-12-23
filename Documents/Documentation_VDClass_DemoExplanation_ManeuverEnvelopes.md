@@ -12,7 +12,7 @@ First run `script_demo_VD` from the repo root (it installs the libraries and put
 ```matlab
 script_demo_VD_maneuverEnvelopes
 ```
-It computes everything first (about 10 s, and it says so), then plays. To open it at a panel, for example the last chance at every speed:
+It opens in about 2 s: the points of no return are stored (`demoRecompute = true` first finds them again); the timings shown are measured on the computer it runs on. To open it at a panel, for example the last chance at every speed:
 ```matlab
 demoStartPanel = 10; script_demo_VD_maneuverEnvelopes
 ```
@@ -84,6 +84,7 @@ Each function's own test script in `Functions/ManeuverEnvelopes/` (`script_test_
 - (none open)
 
 ## Change log
+- 2026-12-23, Claude (L041): opens at once, from stored results.
 - 2026-12-11, Claude: first write (W082, D114), from the demo's own printed tables and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; panel table, how to run it, the idea, try this; the picture is now the last panel, `..._lastPanel.png` (L024); the timing now runs one untimed call first.
 - 2026-12-23, Claude (W147): solid lines only, told apart by color, shade and width; the picture redrawn.

@@ -27,8 +27,8 @@
 % demoStartPanel first:
 %       demoStartPanel = 6; script_demo_VD_brakeAndSwerve
 %
-% It computes everything first (about 10 s, most of it the closed-loop
-% runs of step 5), then shows its work as panels in one figure, played by
+% It loads its stored runs (see The work, below), then shows them as
+% panels in one figure, played by
 % fcn_VD_demoPanels: the text at the top narrates each panel, and the
 % buttons along the bottom go back and forward, pause, and change speed.
 % It ends when the reader presses Close (or q, or Escape) or closes the
@@ -96,6 +96,11 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Solid lines only, told apart by color and width (L037, W147)
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The slow part is computed once and kept in
+%   % Data/demoData_brakeAndSwerve.mat, so the demo opens at once (Sean, 2026-12-23
+%   % 5:27 AM); a changed setting or vehicle computes it again
+
 % TO-DO:
 %
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu
@@ -143,9 +148,7 @@ else
 	startPanel = 1;
 end
 
-%% The work: every result the panels show, computed first
-fprintf(1, 'Simulating the braking, swerving and lane-change runs (about 10 s)...\n');
-
+%% The work: every result the panels show
 % 1. Parameters: where the brush-tire numbers come from. The standard
 % Prius file has no tire stiffnesses, wheel inertia or rolling radius in
 % the form the brush model needs, so fcn_VD_brushModelParameters works
@@ -158,6 +161,153 @@ vehicleDoubleTrack = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7do
 muDry = fcn_VD_roadFrictionCoefficient('dry');
 muWet = fcn_VD_roadFrictionCoefficient('wet');
 muIce = fcn_VD_roadFrictionCoefficient('ice');
+
+% The slow part is done once and kept in Data/demoData_brakeAndSwerve.mat, so the
+% demo opens at once (fcn_VD_demoStoredResults). It is done again when a
+% setting or the vehicle changes, or after typing demoRecompute = true
+% before running this script; the menu's test does that
+runsFile = fullfile('Data', 'demoData_brakeAndSwerve.mat');
+resultSettings = struct('speedStart', speedStart, 'brakeTorques', brakeTorques, 'steeringSizesDeg', steeringSizesDeg, ...
+	'steeringPeriod', steeringPeriod, 'splitBrakeTorque', splitBrakeTorque, 'laneChangeLength', laneChangeLength, ...
+	'laneController', laneController, 'swerveBrakeTorques', swerveBrakeTorques, 'muDry', muDry, 'muWet', muWet, 'muIce', muIce, ...
+	'vehicleParameters', vehicleParameters);
+flagRecompute = exist('demoRecompute','var') && isequal(demoRecompute, true);
+clear demoRecompute
+storedResults = fcn_VD_demoStoredResults(runsFile, resultSettings, @fcn_INTERNAL_computeResults, ...
+	Recompute=flagRecompute, ComputeTime="about 15 s");
+stoppingSingleTrack = storedResults.stoppingSingleTrack;
+stoppingDoubleTrack = storedResults.stoppingDoubleTrack;
+peakDeceleration = storedResults.peakDeceleration;
+textbookDistance = storedResults.textbookDistance;
+levelIndex = storedResults.levelIndex;
+swerveEnds = storedResults.swerveEnds;
+splitMu = storedResults.splitMu;
+splitTimes = storedResults.splitTimes;
+splitRun = storedResults.splitRun;
+splitResults = storedResults.splitResults;
+roadCases = storedResults.roadCases;
+lanePath = storedResults.lanePath;
+lanePathInfo = storedResults.lanePathInfo;
+laneEnds = storedResults.laneEnds;
+laneLocked = storedResults.laneLocked;
+laneFarthest = storedResults.laneFarthest;
+laneStops = storedResults.laneStops;
+laneXY = storedResults.laneXY;
+
+% What the drawing function needs, in one structure. Per-wheel values are
+% in README C5's order [FL RL RR FR]: [1 2] is one front and one rear wheel
+sceneData.ParameterRows = {
+	'Tire (sidewall)',                 vehicleParameters.TireSidewallMarkings;
+	'Cornering stiffness Ca',          sprintf('%.0f / %.0f N/rad', vehicleDoubleTrack.Ca([1 2]));
+	'Longitudinal stiffness Cx',       sprintf('%.0f / %.0f N', vehicleDoubleTrack.Cx([1 2]));
+	'Contact patch length',            sprintf('%.1f / %.1f mm', 1000*tireGeometry.ContactPatchLength);
+	'Rolling radius Re',               sprintf('%.4f / %.4f m', vehicleDoubleTrack.Re([1 2]));
+	'Wheel spin inertia Iw',           sprintf('%.3f / %.3f kg-m^2', vehicleDoubleTrack.Iw([1 2]));
+	'CG height',                       sprintf('%.3f m', vehicleSingleTrack.h_cg);
+	'Drag factor',                     sprintf('%.3f N/(m/s)^2', vehicleSingleTrack.AeroDragFactor);
+	'Rolling resistance',              sprintf('%.4f', vehicleSingleTrack.RollingResistanceCoefficient);
+	'Road friction: dry / wet / ice',  sprintf('%.2f / %.2f / %.2f', muDry, muWet, muIce)};
+sceneData.BrakeTorques = brakeTorques;
+sceneData.StoppingSingleTrack = stoppingSingleTrack;
+sceneData.StoppingDoubleTrack = stoppingDoubleTrack;
+sceneData.PeakDeceleration = peakDeceleration;
+sceneData.TextbookDistance = textbookDistance;
+sceneData.SpeedStart = speedStart;
+sceneData.SteeringSizesDeg = steeringSizesDeg;
+sceneData.SwerveEnds = swerveEnds;
+sceneData.LaneWidth = laneWidth;
+sceneData.SplitTimes = splitTimes;
+sceneData.SplitHeading = splitRun.Phi;   % rad (card #44)
+sceneData.SplitEndReason = splitResults.EndReason;
+sceneData.LanePath = lanePath;
+sceneData.LaneXY = laneXY;
+sceneData.LaneLocked = laneLocked;
+sceneData.LaneEnds = laneEnds;
+sceneData.LaneFarthest = laneFarthest;
+sceneData.LaneStops = laneStops;
+sceneData.RoadCases = roadCases;
+sceneData.SwerveBrakeTorques = swerveBrakeTorques;
+
+%% The panels: one per step of the story
+% Each panel's drawing function draws the whole scene up to that panel
+% (its "stage"), from scratch, so any panel can be shown again.
+drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
+lockText = fcn_INTERNAL_lockText(laneLocked, swerveBrakeTorques, roadCases);
+panels = [ ...
+	fcn_INTERNAL_makePanel({'Goal: what do the brush-tire models (st5dof, dt7dof) show that the linear-tire st2dof cannot? Braking, sliding, split friction, and braking and steering competing for the same grip.'}, ...
+	1, secondsPerStep, drawStage(1)); ...
+	fcn_INTERNAL_makePanel({sprintf(['1. Brush tires from the sidewall (%s) by fcn_VD_brushModelParameters: per wheel, cornering ' ...
+	'stiffness %.0f / %.0f kN/rad front / rear. Roads: dry friction %.2f, wet %.2f (fcn_VD_roadFrictionCoefficient).'], ...
+	vehicleParameters.TireSidewallMarkings, vehicleDoubleTrack.Ca([1 2])/1000, muDry, muWet)}, ...
+	1, secondsPerStep, drawStage(2)); ...
+	fcn_INTERNAL_makePanel({sprintf(['2. Braking from %.0f mph (st5dof; dt7dof the same): %.0f m at %.0f N-m; from %.0f N-m on, ' ...
+	'more torque no longer helps: %.0f m, near the textbook locked-wheel U^2/(2 mu g) = %.0f m.'], speedStart/0.44704, ...
+	stoppingSingleTrack(1), brakeTorques(1), brakeTorques(levelIndex), stoppingSingleTrack(end), textbookDistance)}, ...
+	1, secondsPerStep, drawStage(3)); ...
+	fcn_INTERNAL_makePanel({sprintf(['3. One sine of steering, open loop (not a lane change): at %.4f rad (%.1f deg) the models end ' ...
+	'%.2f / %.2f / %.2f m over (st2dof / st5dof / dt7dof); at %.4f rad (%.1f deg) %.1f / %.1f / %.1f m. Linear and brush ' ...
+	'tires part as the steer grows.'], ...
+	steeringSizesDeg(1)*pi/180, steeringSizesDeg(1), swerveEnds(1,:), steeringSizesDeg(end)*pi/180, steeringSizesDeg(end), ...
+	swerveEnds(end,:))}, ...
+	1, secondsPerStep, drawStage(4)); ...
+	fcn_INTERNAL_makePanel({sprintf(['4. Split mu (dt7dof only: one wheel per side): braking %.0f N-m from 20 m/s, left wheels dry, ' ...
+	'right on ice. No steering, yet after %.1f s the car points %.2f rad (%.0f deg) left; ended: %s.'], splitBrakeTorque, ...
+	splitTimes(end), splitRun.Phi(end), splitRun.Phi(end)*180/pi, splitResults.EndReason)}, ...
+	1, secondsPerStep, drawStage(5)); ...
+	fcn_INTERNAL_makePanel({sprintf(['5. A driver steers a %.2f m lane change at %.0f mph while braking (dt7dof, closed loop), ' ...
+	'brakes on where the lane change starts: %s N-m.'], lanePathInfo.LaneWidth, speedStart/0.44704, ...
+	strjoin(compose('%.0f', swerveBrakeTorques), ' / '))}, ...
+	numel(roadCases), secondsPerStep, drawStage(6)); ...
+	fcn_INTERNAL_makePanel({sprintf(['Summary: the lane changes end left, brake %s N-m: dry %s m; wet %s m. %s'], ...
+	strjoin(compose('%.0f', swerveBrakeTorques), ' / '), strjoin(compose('%.2f', laneEnds(1,:)), ' / '), ...
+	strjoin(compose('%.2f', laneEnds(2,:)), ' / '), lockText); ...
+	'Notice: braking uses the grip steering needs; a locked wheel cannot steer at all (why cars have ABS). A linear-tire model cannot show any of this.'}, ...
+	1, secondsPerStep, drawStage(7))];
+
+%% Play the panels
+fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_brakeAndSwerve', StartPanel=startPanel);
+
+%% Make it yours
+% * Change the EDIT HERE values: speeds, torques, steering sizes, roads.
+% * Pass your own brush parameters: change a choice in
+%   fcn_VD_brushModelParameters (for example TirePressureFront=45*6894.76,
+%   or WheelMass) and give the resulting structure to the RK4 functions.
+% * Give each wheel its own torque: inputsVsTime with 6 columns
+%   [t steer torqueFL torqueRL torqueRR torqueFR] for fcn_VD_dt7dofRK4
+%   (try braking only the left wheels).
+% * Grade and BankAngle (radians) tilt the road.
+% * Step 5: try another controller ('lookAheadP' with LookAheadDistance 10
+%   and ProportionalGain 0.05), a shorter lane change (40 m), or a brake
+%   torque between 2500 and 6000 N-m: where does the lane change fail?
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_computeResults
+function results = fcn_INTERNAL_computeResults(settings)
+% Steps 2 to 5: every run of this demo
+speedStart = settings.speedStart;
+brakeTorques = settings.brakeTorques;
+steeringSizesDeg = settings.steeringSizesDeg;
+steeringPeriod = settings.steeringPeriod;
+splitBrakeTorque = settings.splitBrakeTorque;
+laneChangeLength = settings.laneChangeLength;
+laneController = settings.laneController;
+swerveBrakeTorques = settings.swerveBrakeTorques;
+muDry = settings.muDry;
+muWet = settings.muWet;
+muIce = settings.muIce;
+vehicleParameters = settings.vehicleParameters;
 
 % 2. Braking: stopping distance vs brake torque. Straight braking from 55
 % mph. One total brake torque is split front and rear by the load on each
@@ -259,105 +409,29 @@ for ith_road = 1:numel(roadCases)
 		laneXY{ith_road, ith_brake} = [laneRun.X laneRun.Y];
 	end
 end
+splitResults = struct('EndReason', splitResults.EndReason);   % all the panels need of it
 
-% What the drawing function needs, in one structure. Per-wheel values are
-% in README C5's order [FL RL RR FR]: [1 2] is one front and one rear wheel
-sceneData.ParameterRows = {
-	'Tire (sidewall)',                 vehicleParameters.TireSidewallMarkings;
-	'Cornering stiffness Ca',          sprintf('%.0f / %.0f N/rad', vehicleDoubleTrack.Ca([1 2]));
-	'Longitudinal stiffness Cx',       sprintf('%.0f / %.0f N', vehicleDoubleTrack.Cx([1 2]));
-	'Contact patch length',            sprintf('%.1f / %.1f mm', 1000*tireGeometry.ContactPatchLength);
-	'Rolling radius Re',               sprintf('%.4f / %.4f m', vehicleDoubleTrack.Re([1 2]));
-	'Wheel spin inertia Iw',           sprintf('%.3f / %.3f kg-m^2', vehicleDoubleTrack.Iw([1 2]));
-	'CG height',                       sprintf('%.3f m', vehicleSingleTrack.h_cg);
-	'Drag factor',                     sprintf('%.3f N/(m/s)^2', vehicleSingleTrack.AeroDragFactor);
-	'Rolling resistance',              sprintf('%.4f', vehicleSingleTrack.RollingResistanceCoefficient);
-	'Road friction: dry / wet / ice',  sprintf('%.2f / %.2f / %.2f', muDry, muWet, muIce)};
-sceneData.BrakeTorques = brakeTorques;
-sceneData.StoppingSingleTrack = stoppingSingleTrack;
-sceneData.StoppingDoubleTrack = stoppingDoubleTrack;
-sceneData.PeakDeceleration = peakDeceleration;
-sceneData.TextbookDistance = textbookDistance;
-sceneData.SpeedStart = speedStart;
-sceneData.SteeringSizesDeg = steeringSizesDeg;
-sceneData.SwerveEnds = swerveEnds;
-sceneData.LaneWidth = laneWidth;
-sceneData.SplitTimes = splitTimes;
-sceneData.SplitHeading = splitRun.Phi;   % rad (card #44)
-sceneData.SplitEndReason = splitResults.EndReason;
-sceneData.LanePath = lanePath;
-sceneData.LaneXY = laneXY;
-sceneData.LaneLocked = laneLocked;
-sceneData.LaneEnds = laneEnds;
-sceneData.LaneFarthest = laneFarthest;
-sceneData.LaneStops = laneStops;
-sceneData.RoadCases = roadCases;
-sceneData.SwerveBrakeTorques = swerveBrakeTorques;
-
-%% The panels: one per step of the story
-% Each panel's drawing function draws the whole scene up to that panel
-% (its "stage"), from scratch, so any panel can be shown again.
-drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
-lockText = fcn_INTERNAL_lockText(laneLocked, swerveBrakeTorques, roadCases);
-panels = [ ...
-	fcn_INTERNAL_makePanel({'Goal: what do the brush-tire models (st5dof, dt7dof) show that the linear-tire st2dof cannot? Braking, sliding, split friction, and braking and steering competing for the same grip.'}, ...
-	1, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel({sprintf(['1. Brush tires from the sidewall (%s) by fcn_VD_brushModelParameters: per wheel, cornering ' ...
-	'stiffness %.0f / %.0f kN/rad front / rear. Roads: dry friction %.2f, wet %.2f (fcn_VD_roadFrictionCoefficient).'], ...
-	vehicleParameters.TireSidewallMarkings, vehicleDoubleTrack.Ca([1 2])/1000, muDry, muWet)}, ...
-	1, secondsPerStep, drawStage(2)); ...
-	fcn_INTERNAL_makePanel({sprintf(['2. Braking from %.0f mph (st5dof; dt7dof the same): %.0f m at %.0f N-m; from %.0f N-m on, ' ...
-	'more torque no longer helps: %.0f m, near the textbook locked-wheel U^2/(2 mu g) = %.0f m.'], speedStart/0.44704, ...
-	stoppingSingleTrack(1), brakeTorques(1), brakeTorques(levelIndex), stoppingSingleTrack(end), textbookDistance)}, ...
-	1, secondsPerStep, drawStage(3)); ...
-	fcn_INTERNAL_makePanel({sprintf(['3. One sine of steering, open loop (not a lane change): at %.4f rad (%.1f deg) the models end ' ...
-	'%.2f / %.2f / %.2f m over (st2dof / st5dof / dt7dof); at %.4f rad (%.1f deg) %.1f / %.1f / %.1f m. Linear and brush ' ...
-	'tires part as the steer grows.'], ...
-	steeringSizesDeg(1)*pi/180, steeringSizesDeg(1), swerveEnds(1,:), steeringSizesDeg(end)*pi/180, steeringSizesDeg(end), ...
-	swerveEnds(end,:))}, ...
-	1, secondsPerStep, drawStage(4)); ...
-	fcn_INTERNAL_makePanel({sprintf(['4. Split mu (dt7dof only: one wheel per side): braking %.0f N-m from 20 m/s, left wheels dry, ' ...
-	'right on ice. No steering, yet after %.1f s the car points %.2f rad (%.0f deg) left; ended: %s.'], splitBrakeTorque, ...
-	splitTimes(end), splitRun.Phi(end), splitRun.Phi(end)*180/pi, splitResults.EndReason)}, ...
-	1, secondsPerStep, drawStage(5)); ...
-	fcn_INTERNAL_makePanel({sprintf(['5. A driver steers a %.2f m lane change at %.0f mph while braking (dt7dof, closed loop), ' ...
-	'brakes on where the lane change starts: %s N-m.'], lanePathInfo.LaneWidth, speedStart/0.44704, ...
-	strjoin(compose('%.0f', swerveBrakeTorques), ' / '))}, ...
-	numel(roadCases), secondsPerStep, drawStage(6)); ...
-	fcn_INTERNAL_makePanel({sprintf(['Summary: the lane changes end left, brake %s N-m: dry %s m; wet %s m. %s'], ...
-	strjoin(compose('%.0f', swerveBrakeTorques), ' / '), strjoin(compose('%.2f', laneEnds(1,:)), ' / '), ...
-	strjoin(compose('%.2f', laneEnds(2,:)), ' / '), lockText); ...
-	'Notice: braking uses the grip steering needs; a locked wheel cannot steer at all (why cars have ABS). A linear-tire model cannot show any of this.'}, ...
-	1, secondsPerStep, drawStage(7))];
-
-%% Play the panels
-fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_brakeAndSwerve', StartPanel=startPanel);
-
-%% Make it yours
-% * Change the EDIT HERE values: speeds, torques, steering sizes, roads.
-% * Pass your own brush parameters: change a choice in
-%   fcn_VD_brushModelParameters (for example TirePressureFront=45*6894.76,
-%   or WheelMass) and give the resulting structure to the RK4 functions.
-% * Give each wheel its own torque: inputsVsTime with 6 columns
-%   [t steer torqueFL torqueRL torqueRR torqueFR] for fcn_VD_dt7dofRK4
-%   (try braking only the left wheels).
-% * Grade and BankAngle (radians) tilt the road.
-% * Step 5: try another controller ('lookAheadP' with LookAheadDistance 10
-%   and ProportionalGain 0.05), a shorter lane change (40 m), or a brake
-%   torque between 2500 and 6000 N-m: where does the lane change fail?
-
-
-%% Functions follow
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   ______                _   _
-%  |  ____|              | | (_)
-%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
-%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
-%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
-%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
-%
-% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% What the panels need
+results = struct;
+results.stoppingSingleTrack = stoppingSingleTrack;
+results.stoppingDoubleTrack = stoppingDoubleTrack;
+results.peakDeceleration = peakDeceleration;
+results.textbookDistance = textbookDistance;
+results.levelIndex = levelIndex;
+results.swerveEnds = swerveEnds;
+results.splitMu = splitMu;
+results.splitTimes = splitTimes;
+results.splitRun = splitRun;
+results.splitResults = splitResults;
+results.roadCases = roadCases;
+results.lanePath = lanePath;
+results.lanePathInfo = lanePathInfo;
+results.laneEnds = laneEnds;
+results.laneLocked = laneLocked;
+results.laneFarthest = laneFarthest;
+results.laneStops = laneStops;
+results.laneXY = laneXY;
+end % Ends fcn_INTERNAL_computeResults
 
 %% fcn_INTERNAL_makePanel
 function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction)

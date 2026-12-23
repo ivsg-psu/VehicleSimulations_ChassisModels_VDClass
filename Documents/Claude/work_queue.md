@@ -77,7 +77,7 @@
 - **What:** the map drawing calls PlotRoad's own function (W097; the PlotRoad release it needs is installed); then the release notes; then Sean makes the release.
 - **Why:** other repos install releases, not `main`.
 - **Next by:** Claude
-- **Next:** the release notes are cut (VDClass_2026_12_23); then the seven demos, the full suite, the merge request (MRG017), the release.
+- **Next:** Sean merges MRG017 (branch `claude/2026-12-22-clean-slate`); then the release VDClass_2026_12_23.
 - **Sean's part:** Light: make the release.
 - **Waits on:** card #1, so the release holds one steering actuator and normal tires
 - **Duration:** not estimated yet
@@ -137,7 +137,7 @@
 - W114 (Someday, D265): the animated wet-road ABS scene. W144 (Someday, D261, D263): compare the relaxation length, one rolling radius, with cornering stiffness over carcass stiffness, and find a citable source (Sean, online: most values are around 0.3 m). The LuGre forms and the hard Magic Formula (D203).
 
 ## Rules learned (to place into the kit)
-- L041 (Sean, 2026-12-23 5:27 AM) demos open within a few seconds, from stored results → CLAUDE.md, Conventions. Start times measured for all demos; eight were over 3 s: Demo 3 done, seven in work.
+- L041 (Sean, 2026-12-23 5:27 AM) demos open within a few seconds, from stored results → CLAUDE.md, Conventions. Start times measured for all demos but the parameter window; eight were over 4 s and open in under 2 s now, with the same pictures. The menu test computes them again.
 - L040 (Sean, 2026-12-23 4:56 AM) "Rule: do not ask other repos for changes without checking with Sean first" → CLAUDE.md, Related repos. REQ_VDClass_W162 (PlotRoad, 4:54 AM) had already gone out without asking. For the kit's weekly review: the skill `change-requests` has no such step.
 - L039 (Claude's own slip, 2026-12-23, found 2:32 AM) Scripts that edit records wrote a literal dollar-sign-one where kept text belonged, and seven lines in three files lost their beginnings; restored from git the same night. Guard: such a script stops when its result holds that mark, and the lines `git diff` shows as removed are read before each commit of records.
 - L038 (Sean, 2026-12-22 9:38 PM, D271) "lag usually implies pure delays. This is steering dynamics." → CLAUDE.md, Conventions.

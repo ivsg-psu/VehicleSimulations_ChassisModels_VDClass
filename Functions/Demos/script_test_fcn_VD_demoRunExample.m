@@ -103,6 +103,12 @@
 % - In script_test_fcn_VD_demoRunExample
 %   % * rk4VsSimulink: checks the new panel's runs (W135)
 
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * Eight demos that now load stored results are computed again here,
+%   %   and their files must still match (fcn_INTERNAL_runComputedAgain)
+
 % TO-DO:
 %
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu
@@ -262,7 +268,7 @@ figNum = 20005;
 titleString = sprintf('TEST case: the last-chance demo runs by itself (W042)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-fcn_VD_demoRunExample('lastChance');
+fcn_INTERNAL_runComputedAgain('lastChance');
 fcn_INTERNAL_assertSolidLines('lastChance');
 gapEither = evalin('base', 'gapEither');
 gapBraking = evalin('base', 'gapBraking');
@@ -334,7 +340,7 @@ titleString = sprintf('TEST case: the RK4-vs-Simulink demo runs; the two tools a
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');
-fcn_VD_demoRunExample('rk4VsSimulink');
+fcn_INTERNAL_runComputedAgain('rk4VsSimulink');
 fcn_INTERNAL_assertSolidLines('rk4VsSimulink');
 evalin('base', 'clear demoPauseSeconds');
 % All five models (W069): every pair agrees within the tolerance
@@ -600,7 +606,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'clear gifFolder');   % no animation files
 startTime = tic;
-fcn_VD_demoRunExample('osmRouteDrive');
+fcn_INTERNAL_runComputedAgain('osmRouteDrive');
 fcn_INTERNAL_assertSolidLines('osmRouteDrive');
 fprintf(1, '   osmRouteDrive took %.0f s\n', toc(startTime));
 routeHere = evalin('base', 'route');
@@ -671,7 +677,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 % not a side, on the ice, and the car would no longer turn as the
 % narration says.
 evalin('base', 'demoPauseSeconds = 0;');
-fcn_VD_demoRunExample('brakeAndSwerve');
+fcn_INTERNAL_runComputedAgain('brakeAndSwerve');
 fcn_INTERNAL_assertSolidLines('brakeAndSwerve');
 evalin('base', 'clear demoPauseSeconds');
 % Step 4: left wheels dry, right on ice, so the car turns left by itself
@@ -680,7 +686,7 @@ assert(isequal(splitMuHere, evalin('base', '[muDry; muDry; muIce; muIce]')));
 assert(evalin('base', 'splitRun.Phi(end)') > 0.1, 'split mu: the car did not turn left');
 close all
 evalin('base', 'demoPauseSeconds = 0;');
-fcn_VD_demoRunExample('lowFrictionPatch');
+fcn_INTERNAL_runComputedAgain('lowFrictionPatch');
 fcn_INTERNAL_assertSolidLines('lowFrictionPatch');
 evalin('base', 'clear demoPauseSeconds');
 % Step 2: on the ice patch the front left wheel (column 2 of iceFriction)
@@ -835,7 +841,7 @@ figNum = 20022;
 titleString = sprintf('TEST case: the ABS demo runs; ABS keeps the wheel rolling and the car steering (W138)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-fcn_VD_demoRunExample('ABS');
+fcn_INTERNAL_runComputedAgain('ABS');
 fcn_INTERNAL_assertSolidLines('ABS');
 absRunsHere = evalin('base', 'carRuns');             % (1 no ABS, 2 ABS; 1 straight, 2 steering)
 stopDistancesHere = evalin('base', 'stopDistances');
@@ -864,10 +870,10 @@ figNum = 20025;
 titleString = sprintf('TEST case: the demos that no other case runs also draw solid lines only');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-fcn_VD_demoRunExample('maneuverEnvelopes');
+fcn_INTERNAL_runComputedAgain('maneuverEnvelopes');
 fcn_INTERNAL_assertSolidLines('maneuverEnvelopes');
 close all
-fcn_VD_demoRunExample('modelLadderAnimated');
+fcn_INTERNAL_runComputedAgain('modelLadderAnimated');
 fcn_INTERNAL_assertSolidLines('modelLadderAnimated');
 close all
 
@@ -951,6 +957,23 @@ for ith_panel = 1:numel(stepCounts)
 	end
 end
 end % Ends fcn_INTERNAL_assertSolidLines
+
+%% fcn_INTERNAL_runComputedAgain
+function fcn_INTERNAL_runComputedAgain(demoName)
+% Runs a demo that loads stored results (fcn_VD_demoStoredResults), with
+% everything computed again, so that the test runs the library's code and
+% not only the stored numbers. When the new results are the same, the
+% function leaves the file alone; a rewritten file means that the code
+% gives other results now: look at the demo, then commit the new file.
+runsFile = fullfile('Data', ['demoData_' demoName '.mat']);
+assert(isfile(runsFile), '%s has no stored results: %s is missing', demoName, runsFile);
+fileBefore = dir(runsFile);
+evalin('base', 'demoRecompute = true;');
+fcn_VD_demoRunExample(demoName);
+fileAfter = dir(runsFile);
+assert(isequal(fileBefore.datenum, fileAfter.datenum), ...
+	'%s: the stored results no longer match the code; %s was rewritten', demoName, runsFile);
+end % Ends fcn_INTERNAL_runComputedAgain
 
 %% fcn_INTERNAL_mapDrawnShare
 function changedShare = fcn_INTERNAL_mapDrawnShare(mapAxes)

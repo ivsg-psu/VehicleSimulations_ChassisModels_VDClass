@@ -31,7 +31,7 @@
 % demoStartPanel first:
 %       demoStartPanel = 5; script_demo_VD_lowFrictionPatch
 %
-% It computes everything first (about 10 s), then shows its work as panels
+% It loads its stored runs (see The work, below), then shows them as panels
 % in one figure, played by fcn_VD_demoPanels: the text at the top narrates
 % each panel, and the buttons along the bottom go back and forward, pause,
 % and change speed. It ends when the reader presses Close (or q, or
@@ -83,6 +83,11 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Solid lines only, told apart by color and width (L037, W147)
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The slow part is computed once and kept in
+%   % Data/demoData_lowFrictionPatch.mat, so the demo opens at once (Sean, 2026-12-23
+%   % 5:27 AM); a changed setting or vehicle computes it again
+
 % TO-DO:
 %
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu
@@ -131,15 +136,140 @@ else
 	startPanel = 1;
 end
 
-%% The work: every result the panels show, computed first
-fprintf(1, 'Simulating the ice-patch, lane-patch and split-mu runs (about 10 s)...\n');
-
+%% The work: every result the panels show
 % 1. The roads: where is the friction low? Each standard road is one
 % call, by name; any number in it can be changed by Name=Value (see
 % fcn_VD_fillStandardRoadSurface). The name may be written in any common
 % spelling: 'splitMu', 'split mu', 'Split-mu'.
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
 allRoads = fcn_VD_fillStandardRoadSurface('list');
+
+% The slow part is done once and kept in Data/demoData_lowFrictionPatch.mat, so the
+% demo opens at once (fcn_VD_demoStoredResults). It is done again when a
+% setting or the vehicle changes, or after typing demoRecompute = true
+% before running this script; the menu's test does that
+runsFile = fullfile('Data', 'demoData_lowFrictionPatch.mat');
+resultSettings = struct('speedStart', speedStart, 'patchBrakeTorque', patchBrakeTorque, 'patchStartAhead', patchStartAhead, ...
+	'patchLength', patchLength, 'lanePatchFriction', lanePatchFriction, 'lanePatchStation', lanePatchStation, ...
+	'lanePatchLength', lanePatchLength, 'laneBrakeTorques', laneBrakeTorques, 'splitSpeed', splitSpeed, ...
+	'splitBrakeTorque', splitBrakeTorque, 'splitIceFriction', splitIceFriction, 'vehicleParameters', vehicleParameters);
+flagRecompute = exist('demoRecompute','var') && isequal(demoRecompute, true);
+clear demoRecompute
+storedResults = fcn_VD_demoStoredResults(runsFile, resultSettings, @fcn_INTERNAL_computeResults, ...
+	Recompute=flagRecompute, ComputeTime="about 10 s");
+roadDry = storedResults.roadDry;
+roadIce = storedResults.roadIce;
+roadLanePatch = storedResults.roadLanePatch;
+roadSplit = storedResults.roadSplit;
+modelNames = storedResults.modelNames;
+stopDistances = storedResults.stopDistances;
+lockedTexts = storedResults.lockedTexts;
+brakeRuns = storedResults.brakeRuns;
+iceFriction = storedResults.iceFriction;
+lanePath = storedResults.lanePath;
+laneEndsB = storedResults.laneEndsB;
+laneFarthestB = storedResults.laneFarthestB;
+laneLockedB = storedResults.laneLockedB;
+laneRunsB = storedResults.laneRunsB;
+openRun = storedResults.openRun;
+heldRun = storedResults.heldRun;
+openResults = storedResults.openResults;
+heldResults = storedResults.heldResults;
+mostSteeringDeg = storedResults.mostSteeringDeg;
+
+% What the drawing function needs, in one structure
+sceneData.RoadIce = roadIce;
+sceneData.RoadLanePatch = roadLanePatch;
+sceneData.RoadSplit = roadSplit;
+sceneData.BrakeRuns = brakeRuns;
+sceneData.ModelNames = modelNames;
+sceneData.RoadNamesA = {roadDry.Name, roadIce.Name};
+sceneData.IceFriction = iceFriction;
+sceneData.PatchStartAhead = patchStartAhead;
+sceneData.PatchLength = patchLength;
+sceneData.LanePath = lanePath;
+sceneData.LaneRunsB = laneRunsB;
+sceneData.RoadNamesB = {roadDry.Name, roadLanePatch.Name};
+sceneData.LaneBrakeTorques = laneBrakeTorques;
+sceneData.OpenXYPhi = [openRun.X openRun.Y openRun.Phi];
+sceneData.HeldXY = [heldRun.X heldRun.Y];
+
+%% The panels: one per step of the story
+% Each panel's drawing function draws the whole scene up to that panel
+% (its "stage"), from scratch, so any panel can be shown again.
+drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
+splitLine = sprintf(['4. Split mu, braking %.0f N-m from %.0f m/s, left wheels on mu %.2f: with no steering the car ' ...
+	'turns %.0f deg right (%s). A driver holding the lane needs at most %.1f deg of steering and stays within %.2f m (%s).'], ...
+	splitBrakeTorque, splitSpeed, splitIceFriction, abs(openRun.Phi(end))*180/pi, openResults.EndReason, ...
+	mostSteeringDeg, max(abs(heldRun.Y)), heldResults.EndReason);
+panels = [ ...
+	fcn_INTERNAL_makePanel({'Goal: what happens when the friction changes from place to place under the car? Ice patches, a slippery lane, split friction: the models look up the friction under each wheel at every step.'}, ...
+	1, secondsPerStep, drawStage(1)); ...
+	fcn_INTERNAL_makePanel({sprintf(['1. Roads by name: road = fcn_VD_fillStandardRoadSurface(name), names: %s. Give it to a model ' ...
+	'(RoadSurface=road): the friction under each wheel is looked up every step. The three patched roads of this demo, ' ...
+	'shaded by friction (ice almost white):'], strjoin(allRoads, ', '))}, ...
+	1, secondsPerStep, drawStage(2)); ...
+	fcn_INTERNAL_makePanel({sprintf(['2. Braking %.0f N-m from %.0f mph: dry road, stopped in %.1f m; ice from %.0f to %.0f m ahead: ' ...
+	'the wheels lock (%s m) and the stop takes %.1f m (st5dof and dt7dof: %.1f and %.1f).'], patchBrakeTorque, ...
+	speedStart/0.44704, stopDistances(1,1), patchStartAhead, patchStartAhead + patchLength, lockedTexts{2,2}, ...
+	stopDistances(2,2), stopDistances(1,2), stopDistances(2,2)); ...
+	'Right: dt7dof''s front left wheel reaches the ice first, the rear left wheel about a wheelbase later.'}, ...
+	1, secondsPerStep, drawStage(3)); ...
+	fcn_INTERNAL_makePanel({sprintf(['3. Lane change over a mu %.2f patch in the right lane (dt7dof, closed loop): no brake, ' ...
+	'farthest off the lane %.2f m (dry %.2f); braking %.0f N-m on the patch: %.2f m off, ends at Y = %.2f m%s.'], ...
+	lanePatchFriction, laneFarthestB(2,1), laneFarthestB(1,1), laneBrakeTorques(2), laneFarthestB(2,2), ...
+	laneEndsB(2,2), repmat(', wheels lock', 1, laneLockedB(2,2)))}, ...
+	1, secondsPerStep, drawStage(4)); ...
+	fcn_INTERNAL_makePanel({splitLine}, ...
+	1, secondsPerStep, drawStage(5)); ...
+	fcn_INTERNAL_makePanel({'Summary: friction is a property of the road, place by place, not of the vehicle: the same braking that is safe on one stretch locks the wheels on the next.'; ...
+	sprintf('Notice: on split friction a driver needs only %.1f deg of steering to stop straight, if they steer.', mostSteeringDeg)}, ...
+	1, secondsPerStep, drawStage(5))];
+
+%% Play the panels
+fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_lowFrictionPatch', StartPanel=startPanel);
+
+%% Make it yours
+% * Change the EDIT HERE values: speeds, torques, patch places and frictions.
+% * Draw any standard road on its own figure:
+%   fcn_VD_fillStandardRoadSurface('icePatch', FigNum=2).
+% * Any standard road takes Name=Value changes, for example
+%   fcn_VD_fillStandardRoadSurface('gravelShoulder', ShoulderFriction=0.4, FigNum=2).
+% * Build your own road: a structure with Friction.Type 'stRegions' and
+%   one box per row [sStart sEnd tLow tHigh mu] (fcn_VD_roadSurface). Where
+%   boxes overlap, the lowest mu wins.
+% * Give the road a curved ReferencePath: the boxes follow the curve.
+% * Step 3: move the patch into the left lane (tLow -LaneWidth, tHigh 0),
+%   where the lane change ends: is that harder or easier?
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_computeResults
+function results = fcn_INTERNAL_computeResults(settings)
+% Steps 2 to 4: every run of this demo
+speedStart = settings.speedStart;
+patchBrakeTorque = settings.patchBrakeTorque;
+patchStartAhead = settings.patchStartAhead;
+patchLength = settings.patchLength;
+lanePatchFriction = settings.lanePatchFriction;
+lanePatchStation = settings.lanePatchStation;
+lanePatchLength = settings.lanePatchLength;
+laneBrakeTorques = settings.laneBrakeTorques;
+splitSpeed = settings.splitSpeed;
+splitBrakeTorque = settings.splitBrakeTorque;
+splitIceFriction = settings.splitIceFriction;
+vehicleParameters = settings.vehicleParameters;
 
 % 2. Ice patch: braking that crosses it. Firm braking from 55 mph,
 % starting at once, below the brake torque that locks the wheels on a dry
@@ -246,84 +376,31 @@ holdLaneController.ReferencePath = straightLane;
 openRun = fcn_VD_statesToStruct(openStates, 'dt7dof', FigNum=-1);   % the states by name
 heldRun = fcn_VD_statesToStruct(heldStates, 'dt7dof', FigNum=-1);
 mostSteeringDeg = max(abs(heldInputs(:,1)))*180/pi;
+openResults = struct('EndReason', openResults.EndReason);   % all the panels need of them
+heldResults = struct('EndReason', heldResults.EndReason);
 
-% What the drawing function needs, in one structure
-sceneData.RoadIce = roadIce;
-sceneData.RoadLanePatch = roadLanePatch;
-sceneData.RoadSplit = roadSplit;
-sceneData.BrakeRuns = brakeRuns;
-sceneData.ModelNames = modelNames;
-sceneData.RoadNamesA = {roadDry.Name, roadIce.Name};
-sceneData.IceFriction = iceFriction;
-sceneData.PatchStartAhead = patchStartAhead;
-sceneData.PatchLength = patchLength;
-sceneData.LanePath = lanePath;
-sceneData.LaneRunsB = laneRunsB;
-sceneData.RoadNamesB = {roadDry.Name, roadLanePatch.Name};
-sceneData.LaneBrakeTorques = laneBrakeTorques;
-sceneData.OpenXYPhi = [openRun.X openRun.Y openRun.Phi];
-sceneData.HeldXY = [heldRun.X heldRun.Y];
-
-%% The panels: one per step of the story
-% Each panel's drawing function draws the whole scene up to that panel
-% (its "stage"), from scratch, so any panel can be shown again.
-drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
-splitLine = sprintf(['4. Split mu, braking %.0f N-m from %.0f m/s, left wheels on mu %.2f: with no steering the car ' ...
-	'turns %.0f deg right (%s). A driver holding the lane needs at most %.1f deg of steering and stays within %.2f m (%s).'], ...
-	splitBrakeTorque, splitSpeed, splitIceFriction, abs(openRun.Phi(end))*180/pi, openResults.EndReason, ...
-	mostSteeringDeg, max(abs(heldRun.Y)), heldResults.EndReason);
-panels = [ ...
-	fcn_INTERNAL_makePanel({'Goal: what happens when the friction changes from place to place under the car? Ice patches, a slippery lane, split friction: the models look up the friction under each wheel at every step.'}, ...
-	1, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel({sprintf(['1. Roads by name: road = fcn_VD_fillStandardRoadSurface(name), names: %s. Give it to a model ' ...
-	'(RoadSurface=road): the friction under each wheel is looked up every step. The three patched roads of this demo, ' ...
-	'shaded by friction (ice almost white):'], strjoin(allRoads, ', '))}, ...
-	1, secondsPerStep, drawStage(2)); ...
-	fcn_INTERNAL_makePanel({sprintf(['2. Braking %.0f N-m from %.0f mph: dry road, stopped in %.1f m; ice from %.0f to %.0f m ahead: ' ...
-	'the wheels lock (%s m) and the stop takes %.1f m (st5dof and dt7dof: %.1f and %.1f).'], patchBrakeTorque, ...
-	speedStart/0.44704, stopDistances(1,1), patchStartAhead, patchStartAhead + patchLength, lockedTexts{2,2}, ...
-	stopDistances(2,2), stopDistances(1,2), stopDistances(2,2)); ...
-	'Right: dt7dof''s front left wheel reaches the ice first, the rear left wheel about a wheelbase later.'}, ...
-	1, secondsPerStep, drawStage(3)); ...
-	fcn_INTERNAL_makePanel({sprintf(['3. Lane change over a mu %.2f patch in the right lane (dt7dof, closed loop): no brake, ' ...
-	'farthest off the lane %.2f m (dry %.2f); braking %.0f N-m on the patch: %.2f m off, ends at Y = %.2f m%s.'], ...
-	lanePatchFriction, laneFarthestB(2,1), laneFarthestB(1,1), laneBrakeTorques(2), laneFarthestB(2,2), ...
-	laneEndsB(2,2), repmat(', wheels lock', 1, laneLockedB(2,2)))}, ...
-	1, secondsPerStep, drawStage(4)); ...
-	fcn_INTERNAL_makePanel({splitLine}, ...
-	1, secondsPerStep, drawStage(5)); ...
-	fcn_INTERNAL_makePanel({'Summary: friction is a property of the road, place by place, not of the vehicle: the same braking that is safe on one stretch locks the wheels on the next.'; ...
-	sprintf('Notice: on split friction a driver needs only %.1f deg of steering to stop straight, if they steer.', mostSteeringDeg)}, ...
-	1, secondsPerStep, drawStage(5))];
-
-%% Play the panels
-fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_lowFrictionPatch', StartPanel=startPanel);
-
-%% Make it yours
-% * Change the EDIT HERE values: speeds, torques, patch places and frictions.
-% * Draw any standard road on its own figure:
-%   fcn_VD_fillStandardRoadSurface('icePatch', FigNum=2).
-% * Any standard road takes Name=Value changes, for example
-%   fcn_VD_fillStandardRoadSurface('gravelShoulder', ShoulderFriction=0.4, FigNum=2).
-% * Build your own road: a structure with Friction.Type 'stRegions' and
-%   one box per row [sStart sEnd tLow tHigh mu] (fcn_VD_roadSurface). Where
-%   boxes overlap, the lowest mu wins.
-% * Give the road a curved ReferencePath: the boxes follow the curve.
-% * Step 3: move the patch into the left lane (tLow -LaneWidth, tHigh 0),
-%   where the lane change ends: is that harder or easier?
-
-
-%% Functions follow
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   ______                _   _
-%  |  ____|              | | (_)
-%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
-%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
-%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
-%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
-%
-% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% What the panels need
+results = struct;
+results.roadDry = roadDry;
+results.roadIce = roadIce;
+results.roadLanePatch = roadLanePatch;
+results.roadSplit = roadSplit;
+results.modelNames = modelNames;
+results.stopDistances = stopDistances;
+results.lockedTexts = lockedTexts;
+results.brakeRuns = brakeRuns;
+results.iceFriction = iceFriction;
+results.lanePath = lanePath;
+results.laneEndsB = laneEndsB;
+results.laneFarthestB = laneFarthestB;
+results.laneLockedB = laneLockedB;
+results.laneRunsB = laneRunsB;
+results.openRun = openRun;
+results.heldRun = heldRun;
+results.openResults = openResults;
+results.heldResults = heldResults;
+results.mostSteeringDeg = mostSteeringDeg;
+end % Ends fcn_INTERNAL_computeResults
 
 %% fcn_INTERNAL_makePanel
 function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction)

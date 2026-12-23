@@ -1,8 +1,8 @@
-# Handoff — 2026-12-23 05:53 ET
+# Handoff — 2026-12-23 06:15 ET
 Was doing: clearing the cards with Sean for a clean slate (D277, D279), on `claude/2026-12-22-clean-slate` (code and records, pushed, not merged). Four cards are left; Sean reviews them. No new cards until they are cleared.
 Files touched (uncommitted): none.
 Running now: nothing.
-Next step: W147 and W148 are approved (Q371, D288). W135 with W160 is built and committed (all six groups); approved (Q373, D292). W097 is installed: VDClass draws the map through PlotRoad, in PlotRoad's format (D290). A background agent of this session makes seven slow demos open from stored results (L041; it edits those demo scripts, the menu and its test). Release notes for VDClass_2026_12_23 are cut. Then the full suite, the merge request MRG017 (each change with its approval, D269), the release (card #4). After that W159, then the suspension models (W155 to W157).
+Next step: Sean merges MRG017 (branch `claude/2026-12-22-clean-slate`; every change has its approval, Q-IDs in the request). Then Claude posts the GitHub release notes for VDClass_2026_12_23 (from `Documentation_VDClass_ReleaseNotes.md`) and Sean makes the release. After it, on a new branch from main: W159 (maneuver envelope stages, `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7), then W037 and the suspension models (W155 to W157).
 Open questions: G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
 Waiting on the user: card #3 (the questions); one review of the delete list (`Project_VDClass\delete_ready.txt`, 15 lines, among them three `.slx.r2019b` backups); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one was re-applied and can go, the tire-anchors one is not checked.
 Waiting on other repos: W102 (DebugTools), W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus). Templates_2026_12_22 and its new menu parts are not taken here yet (card #4).

@@ -51,6 +51,11 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Solid lines only, told apart by color and width (L037, W147)
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The slow part is computed once and kept in
+%   % Data/demoData_lastChance.mat, so the demo opens at once (Sean, 2026-12-23
+%   % 5:27 AM); a changed setting or vehicle computes it again
+
 % TO-DO:
 %
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu
@@ -86,48 +91,23 @@ else
 	startPanel = 1;
 end
 
-%% The work: every result the panels show, computed first
-fprintf(1, 'Finding the point of no return at %d speeds on %d surfaces (about 10 s)...\n', ...
-	numel(speedsLastChance), numel(surfaces));
-
-% The vehicle and the 10 in (0.254 m) test cube, 160 m ahead
+%% The work: every result the panels show
 load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
-cube = 0.127*[-1 -1; 1 -1; 1 1; -1 1];
-cubeFar = cube + [160 0];
-pathXFar = (0:0.1:159)';
-pathPosesFar = [pathXFar zeros(size(pathXFar)) zeros(size(pathXFar))];
-timesLong = (0:0.01:3)';
-[~, growthPrius] = fcn_VD_maneuverEnvelopesGrowObstacle(cubeFar, VehicleParameters=vehicleParameters, FigNum=-1);
-nearFace = 160 - 0.127;
 
-% The point of no return at each speed, on each surface
-gapBraking = nan(numel(surfaces), numel(speedsLastChance));
-gapSteering = nan(numel(surfaces), numel(speedsLastChance));
-gapEither = nan(numel(surfaces), numel(speedsLastChance));
-for ith_surface = 1:numel(surfaces)
-	muHere = fcn_VD_roadFrictionCoefficient(surfaces(ith_surface));
-	for ith_speed = 1:numel(speedsLastChance)
-		capabilityHere = fcn_VD_maneuverEnvelopesCapability(vehicleParameters, speedsLastChance(ith_speed), ...
-			FrictionCoefficient=muHere, FigNum=-1);
-		envelopeHere = fcn_VD_maneuverEnvelopesSimulate(capabilityHere, timesLong, ...
-			fcn_VD_maneuverEnvelopesPrimitives(capabilityHere, timesLong, NumberOfPrimitives=41, FigNum=-1), FigNum=-1);
-		noReturn = fcn_VD_maneuverEnvelopesPointOfNoReturn(envelopeHere, pathPosesFar, cubeFar, ...
-			FrictionCoefficient=muHere, VehicleParameters=vehicleParameters, FigNum=-1);
-		% Gap from the front bumper to the cube at the point of no return
-		gapBraking(ith_surface, ith_speed) = nearFace - noReturn.StationBraking - growthPrius.CGToFrontBumper;
-		gapSteering(ith_surface, ith_speed) = nearFace - noReturn.StationSteering - growthPrius.CGToFrontBumper;
-		gapEither(ith_surface, ith_speed) = nearFace - noReturn.StationEither - growthPrius.CGToFrontBumper;
-	end
-end
-
-% Where steering starts to beat braking, on each surface
-crossoverSpeed = nan(1, numel(surfaces));
-for ith_surface = 1:numel(surfaces)
-	crossoverIndex = find(gapSteering(ith_surface,:) < gapBraking(ith_surface,:), 1, 'first');
-	if ~isempty(crossoverIndex)
-		crossoverSpeed(ith_surface) = speedsLastChance(crossoverIndex);
-	end
-end
+% The slow part is done once and kept in Data/demoData_lastChance.mat, so the
+% demo opens at once (fcn_VD_demoStoredResults). It is done again when a
+% setting or the vehicle changes, or after typing demoRecompute = true
+% before running this script; the menu's test does that
+runsFile = fullfile('Data', 'demoData_lastChance.mat');
+resultSettings = struct('speedsLastChance', speedsLastChance, 'surfaces', surfaces, 'vehicleParameters', vehicleParameters);
+flagRecompute = exist('demoRecompute','var') && isequal(demoRecompute, true);
+clear demoRecompute
+storedResults = fcn_VD_demoStoredResults(runsFile, resultSettings, @fcn_INTERNAL_computeResults, ...
+	Recompute=flagRecompute, ComputeTime="about 10 s");
+gapBraking = storedResults.gapBraking;
+gapSteering = storedResults.gapSteering;
+gapEither = storedResults.gapEither;
+crossoverSpeed = storedResults.crossoverSpeed;
 mphPerMps = 1/0.44704;
 
 % What the drawing function needs, in one structure
@@ -186,6 +166,59 @@ fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_lastChance', 
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_computeResults
+function results = fcn_INTERNAL_computeResults(settings)
+% The point of no return at each speed, on each surface
+speedsLastChance = settings.speedsLastChance;
+surfaces = settings.surfaces;
+vehicleParameters = settings.vehicleParameters;
+
+% The 10 in (0.254 m) test cube, 160 m ahead
+cube = 0.127*[-1 -1; 1 -1; 1 1; -1 1];
+cubeFar = cube + [160 0];
+pathXFar = (0:0.1:159)';
+pathPosesFar = [pathXFar zeros(size(pathXFar)) zeros(size(pathXFar))];
+timesLong = (0:0.01:3)';
+[~, growthPrius] = fcn_VD_maneuverEnvelopesGrowObstacle(cubeFar, VehicleParameters=vehicleParameters, FigNum=-1);
+nearFace = 160 - 0.127;
+
+% The point of no return at each speed, on each surface
+gapBraking = nan(numel(surfaces), numel(speedsLastChance));
+gapSteering = nan(numel(surfaces), numel(speedsLastChance));
+gapEither = nan(numel(surfaces), numel(speedsLastChance));
+for ith_surface = 1:numel(surfaces)
+	muHere = fcn_VD_roadFrictionCoefficient(surfaces(ith_surface));
+	for ith_speed = 1:numel(speedsLastChance)
+		capabilityHere = fcn_VD_maneuverEnvelopesCapability(vehicleParameters, speedsLastChance(ith_speed), ...
+			FrictionCoefficient=muHere, FigNum=-1);
+		envelopeHere = fcn_VD_maneuverEnvelopesSimulate(capabilityHere, timesLong, ...
+			fcn_VD_maneuverEnvelopesPrimitives(capabilityHere, timesLong, NumberOfPrimitives=41, FigNum=-1), FigNum=-1);
+		noReturn = fcn_VD_maneuverEnvelopesPointOfNoReturn(envelopeHere, pathPosesFar, cubeFar, ...
+			FrictionCoefficient=muHere, VehicleParameters=vehicleParameters, FigNum=-1);
+		% Gap from the front bumper to the cube at the point of no return
+		gapBraking(ith_surface, ith_speed) = nearFace - noReturn.StationBraking - growthPrius.CGToFrontBumper;
+		gapSteering(ith_surface, ith_speed) = nearFace - noReturn.StationSteering - growthPrius.CGToFrontBumper;
+		gapEither(ith_surface, ith_speed) = nearFace - noReturn.StationEither - growthPrius.CGToFrontBumper;
+	end
+end
+
+% Where steering starts to beat braking, on each surface
+crossoverSpeed = nan(1, numel(surfaces));
+for ith_surface = 1:numel(surfaces)
+	crossoverIndex = find(gapSteering(ith_surface,:) < gapBraking(ith_surface,:), 1, 'first');
+	if ~isempty(crossoverIndex)
+		crossoverSpeed(ith_surface) = speedsLastChance(crossoverIndex);
+	end
+end
+
+% What the panels need
+results = struct;
+results.gapBraking = gapBraking;
+results.gapSteering = gapSteering;
+results.gapEither = gapEither;
+results.crossoverSpeed = crossoverSpeed;
+end % Ends fcn_INTERNAL_computeResults
 
 %% fcn_INTERNAL_makePanel
 function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction)

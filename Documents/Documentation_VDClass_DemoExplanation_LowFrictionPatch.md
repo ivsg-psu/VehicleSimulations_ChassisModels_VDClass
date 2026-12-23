@@ -12,7 +12,7 @@ First run `script_demo_VD` from the repo root (it installs the libraries and put
 ```matlab
 script_demo_VD_lowFrictionPatch
 ```
-It computes everything first (about 10 s; it prints one line saying so). To open it at a panel, for example split μ:
+It opens at once, from stored results (`demoRecompute = true` first runs everything again). To open it at a panel, for example split μ:
 ```matlab
 demoStartPanel = 5; script_demo_VD_lowFrictionPatch
 ```
@@ -80,6 +80,7 @@ The roads: `script_test_fcn_VD_fillStandardRoadSurface`, `script_test_fcn_VD_roa
 - (none open)
 
 ## Change log
+- 2026-12-23, Claude (L041): opens at once, from stored results.
 - 2026-12-11, Claude: first write (W082, D114), from the demo's printed tables and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; one panel per step, plus the three road maps (panel 2); the printed tables moved into the narration; legends moved off the maps; the picture is the new last panel, `..._lastPanel.png` (L024).
 - 2026-12-23, Claude (W147): solid lines only (the lane to follow is a wide white line); the picture redrawn, and the panels' numbers from the same run (they were from before the tire parameters changed).

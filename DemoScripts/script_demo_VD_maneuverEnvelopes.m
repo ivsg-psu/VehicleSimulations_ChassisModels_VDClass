@@ -81,6 +81,11 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Solid lines only, told apart by color and width (L037, W147)
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The slow part is computed once and kept in
+%   % Data/demoData_maneuverEnvelopes.mat, so the demo opens at once (Sean, 2026-12-23
+%   % 5:27 AM); a changed setting or vehicle computes it again
+
 % TO-DO:
 %
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu
@@ -134,10 +139,10 @@ else
 	startPanel = 1;
 end
 
-%% The work: every result the panels show, computed first
-% (About 10 s in all: the 100 000-maneuver call of step 3 and the 36
-% points of no return of step 8 are most of it.)
-fprintf(1, 'Computing the envelopes and points of no return (about 10 s)...\n');
+%% The work: every result the panels show
+% (Steps 1 to 6 are computed each time, about 2 s, so that the times in
+% steps 3 and 5 are this computer's; the points of no return of steps 7
+% and 8 are stored.)
 
 % 1. Capability: how sharply, and how fast, can this vehicle turn? Two
 % limits on curvature (1 / turn radius): the steering stops, tan(30
@@ -244,66 +249,26 @@ grownParkedCar = fcn_VD_maneuverEnvelopesGrowObstacle(parkedCarSeen, VehiclePara
 flagBlocked = fcn_VD_maneuverEnvelopesBlocked(envelope, grownParkedCar, FigNum=-1);
 placedHere = fcn_VD_maneuverEnvelopesPlace(envelope, vehiclePose, FigNum=-1);
 
-% 7. The point of no return. The 10 in (0.254 m) highway test cube, grown
-% by the Prius's size so the vehicle can be treated as one point (D041 to
-% D043). Driving straight at the cube, 80 m ahead: from which point can
-% neither braking nor steering avoid it? Braking needs U^2/(2 mu g), which
-% grows with the square of the speed; steering needs only to move one
-% half-width sideways, which grows about linearly.
-cube = 0.127*[-1 -1; 1 -1; 1 1; -1 1];
-cubeAhead = cube + [80 0];
-pathX = (0:0.05:79)';
-pathPoses = [pathX zeros(size(pathX)) zeros(size(pathX))];
-timesLong = (0:0.01:3)';
-metersBeforeBraking = nan(size(speedsNoReturn));
-metersBeforeSteering = nan(size(speedsNoReturn));
-metersBeforeCube = nan(size(speedsNoReturn));
-for ith_speed = 1:numel(speedsNoReturn)
-	speedHere = speedsNoReturn(ith_speed);
-	capabilityHere = fcn_VD_maneuverEnvelopesCapability(vehicleParameters, speedHere, FrictionCoefficient=frictionCoefficient, FigNum=-1);
-	envelopeHere = fcn_VD_maneuverEnvelopesSimulate(capabilityHere, timesLong, ...
-		fcn_VD_maneuverEnvelopesPrimitives(capabilityHere, timesLong, NumberOfPrimitives=41, FigNum=-1), FigNum=-1);
-	noReturn = fcn_VD_maneuverEnvelopesPointOfNoReturn(envelopeHere, pathPoses, cubeAhead, ...
-		FrictionCoefficient=frictionCoefficient, VehicleParameters=vehicleParameters, FigNum=-1);
-	metersBeforeBraking(ith_speed) = 80 - noReturn.StationBraking;
-	metersBeforeSteering(ith_speed) = 80 - noReturn.StationSteering;
-	metersBeforeCube(ith_speed) = 80 - noReturn.StationEither;
-end
-
-% 8. The last chance, at every speed (D059). Driving straight at a small
-% object in the lane, how close can it get before nothing the driver does
-% will miss it? The gap from the front bumper to the object at the point
-% of no return, found as in step 7 for many speeds, on a dry and a wet
-% road.
-cubeFar = cube + [160 0];                          % far enough for braking from 36 m/s
-pathXFar = (0:0.1:159)';
-pathPosesFar = [pathXFar zeros(size(pathXFar)) zeros(size(pathXFar))];
-[~, growthPrius] = fcn_VD_maneuverEnvelopesGrowObstacle(cubeFar, VehicleParameters=vehicleParameters, FigNum=-1);
-nearFace = 160 - 0.127;
-gapBraking = nan(numel(surfaces), numel(speedsLastChance));
-gapSteering = nan(numel(surfaces), numel(speedsLastChance));
-gapEither = nan(numel(surfaces), numel(speedsLastChance));
-for ith_surface = 1:numel(surfaces)
-	muHere = fcn_VD_roadFrictionCoefficient(surfaces(ith_surface));
-	for ith_speed = 1:numel(speedsLastChance)
-		speedHere = speedsLastChance(ith_speed);
-		capabilityHere = fcn_VD_maneuverEnvelopesCapability(vehicleParameters, speedHere, FrictionCoefficient=muHere, FigNum=-1);
-		envelopeHere = fcn_VD_maneuverEnvelopesSimulate(capabilityHere, timesLong, ...
-			fcn_VD_maneuverEnvelopesPrimitives(capabilityHere, timesLong, NumberOfPrimitives=41, FigNum=-1), FigNum=-1);
-		noReturn = fcn_VD_maneuverEnvelopesPointOfNoReturn(envelopeHere, pathPosesFar, cubeFar, ...
-			FrictionCoefficient=muHere, VehicleParameters=vehicleParameters, FigNum=-1);
-		% Gap from the front bumper to the cube at the point of no return
-		gapBraking(ith_surface, ith_speed) = nearFace - noReturn.StationBraking - growthPrius.CGToFrontBumper;
-		gapSteering(ith_surface, ith_speed) = nearFace - noReturn.StationSteering - growthPrius.CGToFrontBumper;
-		gapEither(ith_surface, ith_speed) = nearFace - noReturn.StationEither - growthPrius.CGToFrontBumper;
-	end
-end
-crossoverSpeeds = nan(1, numel(surfaces));
-for ith_surface = 1:numel(surfaces)
-	crossoverIndex = find(gapSteering(ith_surface,:) < gapBraking(ith_surface,:), 1, 'first');
-	crossoverSpeeds(ith_surface) = speedsLastChance(crossoverIndex);
-end
-gapsAtHighway = interp1(speedsLastChance', gapEither', 55*0.44704)';   % [dry; wet]
+% 7 and 8. The points of no return
+% The slow part is done once and kept in Data/demoData_maneuverEnvelopes.mat, so the
+% demo opens at once (fcn_VD_demoStoredResults). It is done again when a
+% setting or the vehicle changes, or after typing demoRecompute = true
+% before running this script; the menu's test does that
+runsFile = fullfile('Data', 'demoData_maneuverEnvelopes.mat');
+resultSettings = struct('speedsNoReturn', speedsNoReturn, 'speedsLastChance', speedsLastChance, 'surfaces', surfaces, ...
+	'frictionCoefficient', frictionCoefficient, 'vehicleParameters', vehicleParameters);
+flagRecompute = exist('demoRecompute','var') && isequal(demoRecompute, true);
+clear demoRecompute
+storedResults = fcn_VD_demoStoredResults(runsFile, resultSettings, @fcn_INTERNAL_computeResults, ...
+	Recompute=flagRecompute, ComputeTime="about 10 s");
+metersBeforeBraking = storedResults.metersBeforeBraking;
+metersBeforeSteering = storedResults.metersBeforeSteering;
+metersBeforeCube = storedResults.metersBeforeCube;
+gapBraking = storedResults.gapBraking;
+gapSteering = storedResults.gapSteering;
+gapEither = storedResults.gapEither;
+crossoverSpeeds = storedResults.crossoverSpeeds;
+gapsAtHighway = storedResults.gapsAtHighway;
 
 % What the drawing function needs, in one structure
 sceneData.SpeedsSmooth = speedsSmooth;
@@ -404,6 +369,88 @@ fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_maneuverEnvel
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_computeResults
+function results = fcn_INTERNAL_computeResults(settings)
+% Steps 7 and 8: the points of no return
+speedsNoReturn = settings.speedsNoReturn;
+speedsLastChance = settings.speedsLastChance;
+surfaces = settings.surfaces;
+frictionCoefficient = settings.frictionCoefficient;
+vehicleParameters = settings.vehicleParameters;
+
+% 7. The point of no return. The 10 in (0.254 m) highway test cube, grown
+% by the Prius's size so the vehicle can be treated as one point (D041 to
+% D043). Driving straight at the cube, 80 m ahead: from which point can
+% neither braking nor steering avoid it? Braking needs U^2/(2 mu g), which
+% grows with the square of the speed; steering needs only to move one
+% half-width sideways, which grows about linearly.
+cube = 0.127*[-1 -1; 1 -1; 1 1; -1 1];
+cubeAhead = cube + [80 0];
+pathX = (0:0.05:79)';
+pathPoses = [pathX zeros(size(pathX)) zeros(size(pathX))];
+timesLong = (0:0.01:3)';
+metersBeforeBraking = nan(size(speedsNoReturn));
+metersBeforeSteering = nan(size(speedsNoReturn));
+metersBeforeCube = nan(size(speedsNoReturn));
+for ith_speed = 1:numel(speedsNoReturn)
+	speedHere = speedsNoReturn(ith_speed);
+	capabilityHere = fcn_VD_maneuverEnvelopesCapability(vehicleParameters, speedHere, FrictionCoefficient=frictionCoefficient, FigNum=-1);
+	envelopeHere = fcn_VD_maneuverEnvelopesSimulate(capabilityHere, timesLong, ...
+		fcn_VD_maneuverEnvelopesPrimitives(capabilityHere, timesLong, NumberOfPrimitives=41, FigNum=-1), FigNum=-1);
+	noReturn = fcn_VD_maneuverEnvelopesPointOfNoReturn(envelopeHere, pathPoses, cubeAhead, ...
+		FrictionCoefficient=frictionCoefficient, VehicleParameters=vehicleParameters, FigNum=-1);
+	metersBeforeBraking(ith_speed) = 80 - noReturn.StationBraking;
+	metersBeforeSteering(ith_speed) = 80 - noReturn.StationSteering;
+	metersBeforeCube(ith_speed) = 80 - noReturn.StationEither;
+end
+
+% 8. The last chance, at every speed (D059). Driving straight at a small
+% object in the lane, how close can it get before nothing the driver does
+% will miss it? The gap from the front bumper to the object at the point
+% of no return, found as in step 7 for many speeds, on a dry and a wet
+% road.
+cubeFar = cube + [160 0];                          % far enough for braking from 36 m/s
+pathXFar = (0:0.1:159)';
+pathPosesFar = [pathXFar zeros(size(pathXFar)) zeros(size(pathXFar))];
+[~, growthPrius] = fcn_VD_maneuverEnvelopesGrowObstacle(cubeFar, VehicleParameters=vehicleParameters, FigNum=-1);
+nearFace = 160 - 0.127;
+gapBraking = nan(numel(surfaces), numel(speedsLastChance));
+gapSteering = nan(numel(surfaces), numel(speedsLastChance));
+gapEither = nan(numel(surfaces), numel(speedsLastChance));
+for ith_surface = 1:numel(surfaces)
+	muHere = fcn_VD_roadFrictionCoefficient(surfaces(ith_surface));
+	for ith_speed = 1:numel(speedsLastChance)
+		speedHere = speedsLastChance(ith_speed);
+		capabilityHere = fcn_VD_maneuverEnvelopesCapability(vehicleParameters, speedHere, FrictionCoefficient=muHere, FigNum=-1);
+		envelopeHere = fcn_VD_maneuverEnvelopesSimulate(capabilityHere, timesLong, ...
+			fcn_VD_maneuverEnvelopesPrimitives(capabilityHere, timesLong, NumberOfPrimitives=41, FigNum=-1), FigNum=-1);
+		noReturn = fcn_VD_maneuverEnvelopesPointOfNoReturn(envelopeHere, pathPosesFar, cubeFar, ...
+			FrictionCoefficient=muHere, VehicleParameters=vehicleParameters, FigNum=-1);
+		% Gap from the front bumper to the cube at the point of no return
+		gapBraking(ith_surface, ith_speed) = nearFace - noReturn.StationBraking - growthPrius.CGToFrontBumper;
+		gapSteering(ith_surface, ith_speed) = nearFace - noReturn.StationSteering - growthPrius.CGToFrontBumper;
+		gapEither(ith_surface, ith_speed) = nearFace - noReturn.StationEither - growthPrius.CGToFrontBumper;
+	end
+end
+crossoverSpeeds = nan(1, numel(surfaces));
+for ith_surface = 1:numel(surfaces)
+	crossoverIndex = find(gapSteering(ith_surface,:) < gapBraking(ith_surface,:), 1, 'first');
+	crossoverSpeeds(ith_surface) = speedsLastChance(crossoverIndex);
+end
+gapsAtHighway = interp1(speedsLastChance', gapEither', 55*0.44704)';   % [dry; wet]
+
+% What the panels need
+results = struct;
+results.metersBeforeBraking = metersBeforeBraking;
+results.metersBeforeSteering = metersBeforeSteering;
+results.metersBeforeCube = metersBeforeCube;
+results.gapBraking = gapBraking;
+results.gapSteering = gapSteering;
+results.gapEither = gapEither;
+results.crossoverSpeeds = crossoverSpeeds;
+results.gapsAtHighway = gapsAtHighway;
+end % Ends fcn_INTERNAL_computeResults
 
 %% fcn_INTERNAL_makePanel
 function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction)
