@@ -53,6 +53,10 @@
 %   %   model's path query is fixed at 0.01 s)
 %   % * The two runs moved to fcn_VD_dt7dofPathFollowing, which the demo
 %   %   script_demo_VD_rk4VsSimulink also uses
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_dt7dofPathFollowing_MATvsSIM
+%   % * Solid lines only (L037)
 
 % TO-DO:
 %
@@ -134,9 +138,9 @@ figHandle = figure(figNum); clf;
 tiledlayout(figHandle, 1, 2);
 pathAxes = nexttile;
 hold(pathAxes,'on'); grid(pathAxes,'on');
-plot(pathAxes, resultsMAT.ReferencePath(:,1), resultsMAT.ReferencePath(:,2), 'k--', 'DisplayName', 'reference path');
-plot(pathAxes, resultsMAT.Pose(:,1), resultsMAT.Pose(:,2), '-', 'LineWidth', 1.5, 'DisplayName', 'MATLAB (RK4)');
-plot(pathAxes, resultsSIM.Pose(:,1), resultsSIM.Pose(:,2), ':', 'LineWidth', 2.5, 'DisplayName', 'Simulink (ode4)');
+plot(pathAxes, resultsMAT.ReferencePath(:,1), resultsMAT.ReferencePath(:,2), '-', 'Color', [0.75 0.75 0.75], 'LineWidth', 8, 'DisplayName', 'reference path');
+plot(pathAxes, resultsMAT.Pose(:,1), resultsMAT.Pose(:,2), 'k-', 'LineWidth', 5, 'DisplayName', 'MATLAB (RK4)');
+plot(pathAxes, resultsSIM.Pose(:,1), resultsSIM.Pose(:,2), '-', 'Color', [0.85 0.10 0.10], 'LineWidth', 1.5, 'DisplayName', 'Simulink (ode4)');
 xlim(pathAxes, [0 max(resultsMAT.Pose(:,1))]);
 xlabel(pathAxes, 'East [m]'); ylabel(pathAxes, 'North [m]');
 legend(pathAxes, 'Location','best');
@@ -145,7 +149,7 @@ title(pathAxes, 'Path following at 25 m/s, actuator off');
 differenceAxes = nexttile;
 semilogy(differenceAxes, resultsMAT.Time, max(largestDifferenceVsTime, eps), '-');
 hold(differenceAxes,'on'); grid(differenceAxes,'on');
-yline(differenceAxes, tolerance, 'r--', 'Tolerance');
+yline(differenceAxes, tolerance, 'r-', 'Tolerance', 'HandleVisibility', 'off');
 title(differenceAxes, 'Largest difference of any signal, MATLAB - Simulink', 'Interpreter','none');
 xlabel(differenceAxes, 'Time [s]'); ylabel(differenceAxes, 'Difference [SI units]');
 sgtitle(figHandle, titleString, 'Interpreter','none');

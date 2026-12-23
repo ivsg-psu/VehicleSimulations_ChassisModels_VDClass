@@ -10,6 +10,10 @@
 %   % * First write (W146)
 %   % * The actuator runs last 2 s (1 s before): with the driver's smaller
 %   %   gain (W154) the car has hardly begun to steer after 1 s
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofPathFollowing
+%   % * TEST 20004: Simulink at 0.005 and 0.02 s (W135)
 
 % TO-DO:
 %
@@ -94,10 +98,20 @@ end
 fprintf(1,'Figure 20002: TEST case: no memory between runs (no plot)\n');
 assert(isequal(fcn_VD_dt7dofPathFollowing("MATLAB", 1), fcn_VD_dt7dofPathFollowing("MATLAB", 1)));
 
-%% TEST case: a wrong tool name, or a step Simulink cannot take, stops with a clear error
+%% TEST case: MATLAB and Simulink agree at other time steps too
+fprintf(1,'Figure 20004: TEST case: time steps of 0.005 and 0.02 s (no plot)\n');
+for thisStep = [0.005 0.02]
+	resultsMATLAB = fcn_VD_dt7dofPathFollowing("MATLAB", 2, DeltaT=thisStep);
+	resultsSimulink = fcn_VD_dt7dofPathFollowing("Simulink", 2, DeltaT=thisStep);
+	assert(numel(resultsSimulink.Time) == round(2/thisStep) + 1);
+	for fieldName = ["Time" "Pose" "States" "SteeringCommanded" "Delta" "Alpha" "Kappa" "Fz" "Fx" "Fy"]
+		assert(max(abs(resultsMATLAB.(fieldName) - resultsSimulink.(fieldName)), [], 'all') < fcn_VD_getTestTolerances('MATLABvsSimulink'));
+	end
+end
+
+%% TEST case: a wrong tool name stops with a clear error
 fprintf(1,'Figure 20003: TEST case: clear errors (no plot)\n');
-wrongCalls = {@() fcn_VD_dt7dofPathFollowing("Excel", 1), 'fcn_VD_dt7dofPathFollowing:toolName'; ...
-	@() fcn_VD_dt7dofPathFollowing("Simulink", 1, DeltaT=0.005), 'fcn_VD_dt7dofPathFollowing:deltaT'};
+wrongCalls = {@() fcn_VD_dt7dofPathFollowing("Excel", 1), 'fcn_VD_dt7dofPathFollowing:toolName'};
 for ith_call = 1:size(wrongCalls,1)
 	errorID = '';
 	try
@@ -146,8 +160,8 @@ assert(isempty(findall(groot, 'Type', 'figure', 'Number', figNum)));
 
 %% Fail conditions
 if 1==0
-	% Simulink at another time step
-	fcn_VD_dt7dofPathFollowing("Simulink", 1, DeltaT=0.005);
+	% Not a tool this function knows
+	fcn_VD_dt7dofPathFollowing("Excel", 1);
 end
 
 

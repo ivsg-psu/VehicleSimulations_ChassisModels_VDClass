@@ -40,6 +40,11 @@
 %   %   fcn_VD_dt7dofPathFollowing)
 %   % * The rear tires are now RL and RR: the stiffnesses and the
 %   %   torque were still in the old order FL FR RL RR (B018)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_dt7dofModelWithSteeringControl
+%   % * The last step's acceleration is passed to the model, not kept in
+%   %   global variables (W135)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -119,8 +124,7 @@ matlab_Fz = nan(N_timeSteps,4); matlab_Mz = nan(N_timeSteps,4);
 matlab_Fx = nan(N_timeSteps,4); matlab_Fy = nan(N_timeSteps,4);
 matlab_friction = nan(N_timeSteps,4);
 
-global flag_update global_acceleration
-global_acceleration = zeros(7,1);
+previous_acceleration = [0; 0]; % ax, ay of the step before (load transfer): none yet
 input_states = [U;V;r;omega;east;north;heading]; % initial conditions
 counter = 1;
 for t = 0:deltaT:TotalTime
@@ -144,21 +148,19 @@ for t = 0:deltaT:TotalTime
     matlab_kappa(counter,:) = wheel_slip';
 
     %% 7-DoF Vehicle Model
-    flag_update = true; % set it to to true before every call to RK4 method
     % One Runge-Kutta step, from t to t+deltaT, with the column-wise solver
     % (W005). This for loop does the time stepping, as in
-    % fcn_VD_st2dofClosedLoopRK4, so the controller and the global
-    % acceleration memory are updated before every step. FigNum=-1 skips the
-    % solver's input checks, which would call the model once more and so
-    % change the global acceleration memory.
-    stepStates = fcn_VD_simulateRungeKutta(@(t,y,~) fcn_VD_dt7dofModelForController(t,y,...
+    % fcn_VD_st2dofClosedLoopRK4
+    model_rates = @(t,y,~) fcn_VD_dt7dofModelForController(t,y,...
         steering_angle,wheel_torque,...
-        vehicle,road_properties,friction_coefficient',type_of_transfer),...
-        input_states,[t; t+deltaT],FigNum=-1);
+        vehicle,road_properties,friction_coefficient',type_of_transfer,previous_acceleration);
+    stepStates = fcn_VD_simulateRungeKutta(model_rates,input_states,[t; t+deltaT],FigNum=-1);
+    [~, acceleration] = model_rates(t,input_states); % at the step's start
     y = stepStates(end,:)';
     U = y(1); V = y(2); r = y(3); omega = y(4:7);
     input_states = y; clear y;
-    matlab_States(counter,8:9) = global_acceleration(1:2)';
+    matlab_States(counter,8:9) = acceleration(1:2)';
+    previous_acceleration = acceleration(1:2);
 
     %% Estimate Normal Forces for time 't'
     if 1==counter

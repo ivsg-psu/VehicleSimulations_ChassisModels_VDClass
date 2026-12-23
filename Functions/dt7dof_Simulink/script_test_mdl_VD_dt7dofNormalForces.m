@@ -37,6 +37,11 @@
 % - In script_test_mdl_VD_dt7dofNormalForces
 %   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
 %   %   stiffnesses (W154)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofNormalForces
+%   % * The model takes signals from outside; random ones are checked against
+%   %   the MATLAB functions (W135)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -121,6 +126,28 @@ for first = 1:3
 	for second = first+1:4
 		assert(max(abs(expectedFz(:,first) - expectedFz(:,second))) > 1, 'Wheels %d and %d carry the same load', first, second);
 	end
+end
+
+%% Signals from outside, against the MATLAB functions (W135, D227)
+% The model takes a table of any signals, one row per time: time, then
+% [ax ay].
+% Random ones at every step test every wheel's wiring at once. (Without a
+% table, externalInputs.FlagOn = 0 in the model's own workspace, the model
+% makes the signals above itself.)
+randomStream = RandStream('mt19937ar', 'Seed', 1);
+tableTimes = (0:deltaT:2)'; N_rows = numel(tableTimes);
+tableA = 6*rand(randomStream,N_rows,2) - 3;            % m/s^2
+previousA = [0 0; tableA(1:end-1,:)];                  % load transfer uses the step before (D233)
+simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofNormalForces');
+simulationInput = simulationInput.setVariable('externalInputs', ...
+	struct('FlagOn', 1, 'InputsVsTime', [tableTimes tableA]), 'Workspace', 'mdl_VD_dt7dofNormalForces');
+simulationInput = simulationInput.setModelParameter('StopTime', '2');
+simulationOutput = sim(simulationInput);
+simulated_Fz = simulationOutput.get('Fz');
+assert(size(simulated_Fz,1) == N_rows);
+for ith_time = 1:N_rows
+	expectedFz = fcn_VD_dt7dofNormalForces(previousA(ith_time,:)', vehicle, road_properties, 'both');
+	assert(max(abs(simulated_Fz(ith_time,:)' - expectedFz)) < 1E-8);
 end
 
 %% Plot the results

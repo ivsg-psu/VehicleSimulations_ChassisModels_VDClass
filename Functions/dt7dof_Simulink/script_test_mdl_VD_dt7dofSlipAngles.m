@@ -32,6 +32,11 @@
 % - In script_test_mdl_VD_dt7dofSlipAngles
 %   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
 %   %   stiffnesses (W154)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofSlipAngles
+%   % * The model takes signals from outside; random ones are checked against
+%   %   the MATLAB functions (W135)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -113,6 +118,30 @@ assert(sum(usableRows) > 10, 'Too few times with slip on every wheel to check le
 assert(max(abs(crossFront - crossRear)./abs(crossFront)) < 1e-9, 'Left and right are swapped on one axle (expected FL RL RR FR)');
 % ... and the check could see a swap: left and right differ on each axle
 assert(max(abs(tanSlip(usableRows,1) - tanSlip(usableRows,4))) > 1e-4, 'Front left and right have the same slip: the check cannot tell them apart');
+
+%% Signals from outside, against the MATLAB functions (W135, D227)
+% The model takes a table of any signals, one row per time: time, then
+% [U V r, 4 steering angles].
+% Random ones at every step test every wheel's wiring at once. (Without a
+% table, externalInputs.FlagOn = 0 in the model's own workspace, the model
+% makes the signals above itself.)
+randomStream = RandStream('mt19937ar', 'Seed', 1);
+tableTimes = (0:deltaT:2)'; N_rows = numel(tableTimes);
+tableU = 15 + 15*rand(randomStream,N_rows,1);          % m/s
+tableV = 2*rand(randomStream,N_rows,1) - 1;            % m/s
+tableR = 0.8*rand(randomStream,N_rows,1) - 0.4;        % rad/s
+tableDelta = 0.1*rand(randomStream,N_rows,4) - 0.05;   % rad, FL RL RR FR
+simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofSlipAngles');
+simulationInput = simulationInput.setVariable('externalInputs', ...
+	struct('FlagOn', 1, 'InputsVsTime', [tableTimes tableU tableV tableR tableDelta]), 'Workspace', 'mdl_VD_dt7dofSlipAngles');
+simulationInput = simulationInput.setModelParameter('StopTime', '2');
+simulationOutput = sim(simulationInput);
+simulated_alpha = simulationOutput.get('alpha');
+assert(size(simulated_alpha,1) == N_rows);
+for ith_time = 1:N_rows
+	expectedAlpha = fcn_VD_dt7dofSlipAngles(tableU(ith_time), tableV(ith_time), tableR(ith_time), tableDelta(ith_time,:)', vehicle);
+	assert(max(abs(simulated_alpha(ith_time,:)' - expectedAlpha)) < 1E-12);
+end
 
 %% Plot the results
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

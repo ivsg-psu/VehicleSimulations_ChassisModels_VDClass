@@ -3,8 +3,6 @@
 %   Finds the pose on the interpolated trajectory that is nearest to the
 %   input vehicle position
 %
-%   Note: Change the sample time depending on the simulation.
-%
 % INPUTS:
 %   INPUT 1: 'ref_trajectory' is the complete vehicle_trajectory
 %   INPUT 2: 'vehicle_cg_ahead' is the cg of the vehicle in EN
@@ -17,12 +15,23 @@
 %   numbers
 %   Parameter 2: Parameter limiting the search range for nearest neighbour
 %   Parameter 3: Size of INPUT 1
+%   Parameter 4: The time step of the model, in s (one lookup per step)
 %
 % DEPENDENCIES:
-%   fcn_Path_snapPointOntoNearestTraversal
+%   fcn_Path_snapPointOntoNearestPath
 %
 % Author: Satya Prasad (szm888@psu.edu)
 % Created: 2021/07/20
+%
+% REVISION HISTORY:
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In sfcn_VD_snapPointOntoNearestTrajectory
+%   % * Parameter 4, the time step (W135): it was fixed at 0.01 s, so the
+%   %   three path-following models stopped with an error at any other
+%   % * Calls fcn_Path_snapPointOntoNearestPath instead of PathClass's
+%   %   retired ...NearestTraversal, which printed a warning; same results
+%
 % ======== to do list ============
 % 1. Method to compute 'length_of_search_window' need to be updated
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -40,8 +49,8 @@ block.NumInputPorts  = 2;
 block.NumOutputPorts = 1;
 
 % Register the parameters
-block.NumDialogPrms     = 3;
-block.DialogPrmsTunable = {'Nontunable', 'Nontunable', 'Nontunable'};
+block.NumDialogPrms     = 4;
+block.DialogPrmsTunable = {'Nontunable', 'Nontunable', 'Nontunable', 'Nontunable'};
 
 % Setup functional port properties to dynamically inherited
 block.SetPreCompInpPortInfoToDynamic;
@@ -54,8 +63,8 @@ block.InputPort(2).Dimensions = 2;
 % Override output port properties
 block.OutputPort(1).Dimensions = block.DialogPrm(3).Data(2);
 
-% Set block sample time to be inherited
-block.SampleTimes = [0.01, 0];
+% One lookup per time step of the model
+block.SampleTimes = [block.DialogPrm(4).Data, 0];
 
 % Set the block simStateCompliance to default (i.e., same as a built-in block)
 block.SimStateCompliance = 'DefaultSimState';
@@ -110,8 +119,9 @@ if block.Dwork(1).Data
     reference_traversal.Station = ref_trajectory(:,fields_trajectory.station);
     reference_traversal.Yaw     = ref_trajectory(:,fields_trajectory.yaw);
 
-    [closest_path_point,s_coordinate,path_point_yaw,first_path_point_index,~,~] = ...
-        fcn_Path_snapPointOntoNearestTraversal(vehicle_cg,reference_traversal,-1); % call to the snap function
+    [closest_path_point,s_coordinate,~,first_path_point_index] = ...
+        fcn_Path_snapPointOntoNearestPath(vehicle_cg,[reference_traversal.X, reference_traversal.Y],-1); % call to the snap function
+    path_point_yaw = reference_traversal.Yaw(min(first_path_point_index,length(reference_traversal.Yaw))); % the trajectory's own heading there
 
     output_index = first_path_point_index; % index that decides ouput properties other than pose, velocity, and station
     start_index_for_local_search = first_path_point_index; % shift start_index depending on the nearest neighbour
@@ -143,8 +153,9 @@ else
     reference_traversal.Yaw     = ref_trajectory(start_index_for_local_search:end_index_for_local_search,...
         fields_trajectory.yaw);
 
-    [closest_path_point,s_coordinate,path_point_yaw,first_path_point_index,~,~] = ...
-        fcn_Path_snapPointOntoNearestTraversal(vehicle_cg, reference_traversal,-1); % call to the snap function
+    [closest_path_point,s_coordinate,~,first_path_point_index] = ...
+        fcn_Path_snapPointOntoNearestPath(vehicle_cg,[reference_traversal.X, reference_traversal.Y],-1); % call to the snap function
+    path_point_yaw = reference_traversal.Yaw(min(first_path_point_index,length(reference_traversal.Yaw))); % the trajectory's own heading there
 
     output_index = start_index_for_local_search+first_path_point_index-1; % index that decides ouput properties other than pose, velocity, and station
     start_index_for_local_search = output_index; % shift start_index depending on the nearest neighbour

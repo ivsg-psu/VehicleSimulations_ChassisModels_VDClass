@@ -30,6 +30,11 @@
 % - In script_test_mdl_VD_dt7dofModelFriction
 %   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
 %   %   stiffnesses (W154)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModelFriction
+%   % * The model takes steering and torques from outside; checked against
+%   %   fcn_VD_dt7dofRK4 (W135)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -54,7 +59,6 @@ close all; % close all the plots
 %% Define vehicle properties
 % The structure that holds the car's physical values
 vehicle = fcn_VD_fillTestCar2021("dt7dof"); % the 2021 test car: 1600 kg; per wheel, [FL; RL; RR; FR]
-vdParam.frictionCoefficientRatio = 1;
 vdParam.sampling_time_gps = 0.01; % [seconds]
 vdParam.sampling_time_imu = 0.01;
 
@@ -98,6 +102,24 @@ deltaT = 0.01; % simulation step size
 % Run the simulation in SIMULINK
 fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
 sim('mdl_VD_dt7dofModelFriction.slx', TotalTime);
+
+%% Steering and torques from outside (W135, D227)
+% The model takes a table instead of its built-in sine: [time, front
+% steering, four wheel torques], the same table as fcn_VD_dt7dofRK4. Here a step of
+% steering that slowly unwinds
+tableTimes = (0:deltaT:4)'; N_rows = numel(tableTimes);
+tableSteering = 0.03*(tableTimes >= 0.5).*exp(-0.4*tableTimes);
+inputsVsTime = [tableTimes tableSteering zeros(N_rows,1) 60*ones(N_rows,2) zeros(N_rows,1)];
+simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofModelFriction');
+simulationInput = simulationInput.setVariable('externalInputs', struct('FlagOn', 1, 'InputsVsTime', inputsVsTime), 'Workspace', 'mdl_VD_dt7dofModelFriction');
+simulationInput = simulationInput.setModelParameter('StopTime', '4');
+simulationOutput = sim(simulationInput);
+simulatedStates = simulationOutput.get('States'); simulatedPose = simulationOutput.get('pose'); simulatedDelta = simulationOutput.get('delta');
+assert(max(abs(simulatedDelta(:,1) - tableSteering)) < 1E-12);
+statesMATLAB = fcn_VD_dt7dofRK4([initial.longitudinalSpeed 0 0 initial.wheelSpeeds 0 0 0], deltaT, [0 4], inputsVsTime, vehicle, ...
+	FrictionCoefficient=friction_coefficient(:), LoadTransfer="both", Substeps=1, StopSpeed=0.1, FigNum=-1);
+assert(max(abs([simulatedStates(:,1:7) simulatedPose] - statesMATLAB), [], 'all') < fcn_VD_getTestTolerances('MATLABvsSimulink'));
+assert(max(abs(simulatedPose(:,2))) > 1); % the car really turns
 
 %% Plot the results
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

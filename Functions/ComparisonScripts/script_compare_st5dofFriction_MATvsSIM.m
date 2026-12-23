@@ -30,6 +30,11 @@
 % - In script_compare_st5dofFriction_MATvsSIM
 %   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
 %   %   stiffnesses (W154)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_st5dofFriction_MATvsSIM
+%   % * The last step's acceleration is passed to the MATLAB model, not kept
+%   %   in global variables (W135)
 
 % TO-DO:
 %
@@ -172,8 +177,7 @@ modelVariables.vehicle = vehicle;
 modelVariables.initial = initial;
 modelVariables.road_properties = struct('grade', 0, 'bank_angle', 0);
 modelVariables.friction_coefficient = [0.9, 0.9];
-modelVariables.vdParam = struct('longitudinalTransfer', 1, 'sampling_time_gps', 0, 'sampling_time_imu', 0, ...
-	'contactPatchLength', vehicle.contact_patch_length, 'frictionCoefficientRatio', vehicle.friction_ratio); % the last two: read by the constant-speed model;
+modelVariables.vdParam = struct('longitudinalTransfer', 1, 'sampling_time_gps', 0, 'sampling_time_imu', 0);
 modelVariables.steering_amplitude = 2*pi/180; % rad
 modelVariables.Period = 3; % s
 modelVariables.wheel_torque = [0, 5]; % N-m
@@ -242,10 +246,9 @@ resultsMAT = struct('Time', simulationTimes, 'States', nan(N_timeSteps,7), 'Pose
 	'Alpha', nan(N_timeSteps,2), 'Kappa', nan(N_timeSteps,2), 'Fz', nan(N_timeSteps,2), ...
 	'Fx', nan(N_timeSteps,2), 'Fy', nan(N_timeSteps,2), 'Mz', nan(N_timeSteps,2));
 
-% fcn_VD_st5dofModel keeps the accelerations of the last step in these
-% globals (they set the load transfer of the next step)
-global flag_update global_acceleration %#ok<GVMIS>
-global_acceleration = zeros(5,1);
+% The accelerations [ax; ay] of the step before set the load transfer; none
+% yet at the start
+previousAcceleration = [0; 0];
 
 initial = modelVariables.initial;
 states = [initial.longitudinalSpeed; 0; 0; initial.wheelSpeeds(:); initial.east; initial.north; initial.heading];
@@ -284,22 +287,20 @@ for ith_time = 1:N_timeSteps
 	aligningMoment = fcn_VD_st5dofAligningMomentsBrush(slipAngle,normalForce,frictionCoefficient,vehicle,wheelSlip);
 	resultsMAT.Mz(ith_time,:) = aligningMoment';
 
-	% One Runge-Kutta step, from t to t+deltaT. FigNum=-1 skips the
-	% solver's input checks, which would call the model once more and so
-	% change the global acceleration memory.
+	% One Runge-Kutta step, from t to t+deltaT
 	if flagConstantSpeed
 		ratesNow = @(t,y,~) fcn_INTERNAL_constantSpeedRates(t,y,normalForce,steeringAmplitude,period,vehicle,roadProperties,frictionCoefficient);
 		stepStates = fcn_VD_simulateRungeKutta(ratesNow, states, [t; t+deltaT], FigNum=-1);
 		[~, acceleration] = ratesNow(t, states);
-		global_acceleration(1:2) = acceleration(1:2);
 	else
-		flag_update = true; % set to true before every Runge-Kutta step
-		stepStates = fcn_VD_simulateRungeKutta(@(t,y,~) fcn_VD_st5dofModel(t,y, ...
-			steeringAmplitude,period,wheelTorque,vehicle,roadProperties,frictionCoefficient,typeOfTransfer), ...
-			states,[t; t+deltaT],FigNum=-1);
+		modelRates = @(t,y,~) fcn_VD_st5dofModel(t,y, ...
+			steeringAmplitude,period,wheelTorque,vehicle,roadProperties,frictionCoefficient,typeOfTransfer,[],previousAcceleration);
+		stepStates = fcn_VD_simulateRungeKutta(modelRates, states, [t; t+deltaT], FigNum=-1);
+		[~, acceleration] = modelRates(t, states); % at the step's start
 	end
 	states = stepStates(end,:)';
-	resultsMAT.States(ith_time,6:7) = global_acceleration(1:2)';
+	resultsMAT.States(ith_time,6:7) = acceleration(1:2)';
+	previousAcceleration = acceleration(1:2);
 end
 end % Ends fcn_INTERNAL_st5dofMATLAB
 

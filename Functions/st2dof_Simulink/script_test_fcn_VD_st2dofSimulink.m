@@ -32,6 +32,10 @@
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st2dofSimulink
 %   % * States read by name (vehicleMATLAB.Y), not by column number (W006)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofSimulink
+%   % * TEST 20003: time steps of 0.005 and 0.02 s (W135)
 
 % TO-DO:
 %
@@ -234,6 +238,17 @@ for ith_case = 1:numel(allCaseNames)
 			break  % the amplitude does not change the zero case
 		end
 	end
+end
+
+%% TEST case: other time steps, against MATLAB
+figNum = 20003;
+fprintf(1,'Figure %.0f: TEST case: time steps of 0.005 and 0.02 s (no plot)\n',figNum);
+testCase = fcn_VD_fillStandardTestCase("singleSine", FigNum=-1);
+for thisStep = [0.005 0.02]
+	[statesMATLAB, timeMATLAB] = fcn_VD_st2dofRK4([0 0 0 0 0], thisStep, testCase.TimeInterval, testCase.SteeringInputsVsTime, testCase.VehicleParameters, testCase.U, -1);
+	[statesSimulink, timeSimulink] = fcn_VD_st2dofSimulink([0 0 0 0 0], thisStep, testCase.TimeInterval, testCase.SteeringInputsVsTime, testCase.VehicleParameters, testCase.U, -1);
+	assert(max(abs(timeMATLAB - timeSimulink)) < 1E-9);
+	assert(max(abs(statesMATLAB - statesSimulink), [], 'all') < fcn_VD_getTestTolerances('MATLABvsSimulink'));
 end
 
 %% Fast Mode Tests

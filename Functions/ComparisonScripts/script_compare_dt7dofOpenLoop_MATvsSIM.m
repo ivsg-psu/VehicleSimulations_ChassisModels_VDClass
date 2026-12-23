@@ -29,6 +29,12 @@
 % - In script_compare_dt7dofOpenLoop_MATvsSIM
 %   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
 %   %   stiffnesses (W154)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_dt7dofOpenLoop_MATvsSIM
+%   % * The last step's acceleration is passed to the MATLAB model, not kept
+%   %   in global variables (W135)
+%   % * Solid lines only (L037)
 
 % TO-DO:
 %
@@ -109,8 +115,8 @@ for ith_case = 1:size(loadTransferCases,1)
 	% Plot: the two paths, and the largest difference of any signal
 	pathAxes = nexttile;
 	hold(pathAxes,'on'); grid(pathAxes,'on');
-	plot(pathAxes, resultsMAT.Pose(:,1), resultsMAT.Pose(:,2), '-', 'LineWidth', 1.5, 'DisplayName', 'MATLAB (RK4)');
-	plot(pathAxes, resultsSIM.Pose(:,1), resultsSIM.Pose(:,2), ':', 'LineWidth', 2.5, 'DisplayName', 'Simulink (ode4)');
+	plot(pathAxes, resultsMAT.Pose(:,1), resultsMAT.Pose(:,2), 'k-', 'LineWidth', 5, 'DisplayName', 'MATLAB (RK4)');
+	plot(pathAxes, resultsSIM.Pose(:,1), resultsSIM.Pose(:,2), '-', 'Color', [0.85 0.10 0.10], 'LineWidth', 1.5, 'DisplayName', 'Simulink (ode4)');
 	title(pathAxes, loadTransferCases{ith_case,1}, 'Interpreter','none');
 	xlabel(pathAxes, 'East [m]'); ylabel(pathAxes, 'North [m]');
 	legend(pathAxes, 'Location','best');
@@ -118,7 +124,7 @@ for ith_case = 1:size(loadTransferCases,1)
 	differenceAxes = nexttile;
 	semilogy(differenceAxes, resultsMAT.Time, max(largestDifferenceVsTime, eps), '-');
 	hold(differenceAxes,'on'); grid(differenceAxes,'on');
-	yline(differenceAxes, tolerance, 'r--', 'Tolerance');
+	yline(differenceAxes, tolerance, 'r-', 'Tolerance', 'HandleVisibility', 'off');
 	title(differenceAxes, 'Largest difference of any signal, MATLAB - Simulink', 'Interpreter','none');
 	xlabel(differenceAxes, 'Time [s]'); ylabel(differenceAxes, 'Difference [SI units]');
 end
@@ -186,10 +192,9 @@ resultsMAT = struct('Time', simulationTimes, 'States', nan(N_timeSteps,9), 'Pose
 	'Alpha', nan(N_timeSteps,4), 'Kappa', nan(N_timeSteps,4), 'Fz', nan(N_timeSteps,4), ...
 	'Fx', nan(N_timeSteps,4), 'Fy', nan(N_timeSteps,4));
 
-% fcn_VD_dt7dofModel keeps the accelerations of the last step in these
-% globals (they set the load transfer of the next step)
-global flag_update global_acceleration %#ok<GVMIS>
-global_acceleration = zeros(7,1);
+% The accelerations [ax; ay] of the step before set the load transfer; none
+% yet at the start
+previousAcceleration = [0; 0];
 
 initial = modelVariables.initial;
 states = [initial.longitudinalSpeed; 0; 0; initial.wheelSpeeds(:); initial.east; initial.north; initial.heading];
@@ -224,14 +229,13 @@ for ith_time = 1:N_timeSteps
 	resultsMAT.Fx(ith_time,:) = tireForce(:,1)';
 	resultsMAT.Fy(ith_time,:) = tireForce(:,2)';
 
-	% One Runge-Kutta step, from t to t+deltaT. FigNum=-1 skips the
-	% solver's input checks, which would call the model once more and so
-	% change the global acceleration memory.
-	flag_update = true; % set to true before every Runge-Kutta step
-	stepStates = fcn_VD_simulateRungeKutta(@(t,y,~) fcn_VD_dt7dofModel(t,y, ...
-		steeringAmplitude,period,wheelTorque,vehicle,roadProperties,frictionCoefficient,typeOfTransfer), ...
-		states,[t; t+deltaT],FigNum=-1);
+	% One Runge-Kutta step, from t to t+deltaT
+	modelRates = @(t,y,~) fcn_VD_dt7dofModel(t,y, ...
+		steeringAmplitude,period,wheelTorque,vehicle,roadProperties,frictionCoefficient,typeOfTransfer,previousAcceleration);
+	stepStates = fcn_VD_simulateRungeKutta(modelRates, states, [t; t+deltaT], FigNum=-1);
+	[~, acceleration] = modelRates(t, states); % at the step's start
 	states = stepStates(end,:)';
-	resultsMAT.States(ith_time,8:9) = global_acceleration(1:2)';
+	resultsMAT.States(ith_time,8:9) = acceleration(1:2)';
+	previousAcceleration = acceleration(1:2);
 end
 end % Ends fcn_INTERNAL_dt7dofMATLAB

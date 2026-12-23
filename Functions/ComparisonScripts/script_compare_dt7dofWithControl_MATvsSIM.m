@@ -34,6 +34,12 @@
 %   % * The driver's gain is 0.05 rad/m (was 0.1), for the softer tires:
 %   %   it settles with a steering actuator too (search in
 %   %   fcn_VD_dt7dofPathFollowing)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_dt7dofWithControl_MATvsSIM
+%   % * The last step's acceleration is passed to the MATLAB model, not kept
+%   %   in global variables (W135)
+%   % * TEST case: lower limits, and time steps of 0.005 and 0.02 s (W135)
 
 % TO-DO:
 %
@@ -148,6 +154,27 @@ sgtitle(figHandle, titleString, 'Interpreter','none');
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
+%% TEST case: other limits and other time steps, in both tools (W135)
+% The steering and torque limits come from the controller structure, and
+% the time step from deltaT, in the models as in MATLAB
+for ith_case = 1:size(cases,1)
+	for thisStep = [0.005 0.02]
+		modelVariables = fcn_INTERNAL_variables;
+		modelVariables.deltaT = thisStep;
+		modelVariables.controller.MaxSteeringAngle = 0.02; % rad
+		modelVariables.controller.MaxDriveTorque = 30;     % N-m, one wheel
+		resultsSIM = fcn_INTERNAL_runSimulink(cases{ith_case,2}, modelVariables, 3, signalNames);
+		resultsMAT = fcn_INTERNAL_runMATLAB(modelVariables, 3, cases{ith_case,3});
+		for signalName = ["Time" "States" "Pose" "Delta" "WheelTorque" "Alpha" "Kappa" "Fz" "Fx" "Fy"]
+			assert(max(abs(resultsMAT.(signalName) - resultsSIM.(signalName)), [], 'all') < tolerance, '%s, step %g s: %s differs', cases{ith_case,1}, thisStep, signalName);
+		end
+		assert(max(resultsSIM.Delta, [], 'all') == 0.02);                     % the steering limit was reached
+		if cases{ith_case,3}
+			assert(max(resultsSIM.WheelTorque, [], 'all') == 30);             % and the torque limit
+		end
+	end
+end
+
 fprintf(1,'The controlled dt7dof models agree within %.1e.\n', tolerance);
 
 
@@ -260,10 +287,9 @@ resultsMAT = struct('Time', simulationTimes, 'Pose', nan(N_timeSteps,3), 'States
 	'Alpha', nan(N_timeSteps,4), 'Kappa', nan(N_timeSteps,4), 'Fz', nan(N_timeSteps,4), ...
 	'Fx', nan(N_timeSteps,4), 'Fy', nan(N_timeSteps,4));
 
-% fcn_VD_dt7dofModelForController keeps the accelerations of the last step
-% in these globals (they set the load transfer of the next step)
-global flag_update global_acceleration %#ok<GVMIS>
-global_acceleration = zeros(7,1);
+% The accelerations [ax; ay] of the step before set the load transfer; none
+% yet at the start
+previousAcceleration = [0; 0];
 
 initial = modelVariables.initial;
 states = [initial.longitudinalSpeed; 0; 0; initial.wheelSpeeds(:); initial.east; initial.north; initial.heading];
@@ -291,15 +317,14 @@ for ith_time = 1:N_timeSteps
 	resultsMAT.Alpha(ith_time,:) = slipAngle';
 	resultsMAT.Kappa(ith_time,:) = wheelSlip';
 
-	% One Runge-Kutta step, from t to t+deltaT. FigNum=-1 skips the
-	% solver's input checks, which would call the model once more and so
-	% change the global acceleration memory.
-	flag_update = true; % set to true before every Runge-Kutta step
-	stepStates = fcn_VD_simulateRungeKutta(@(t,y,~) fcn_VD_dt7dofModelForController(t,y, ...
-		steeringAngle,wheelTorque,vehicle,roadProperties,frictionCoefficient,typeOfTransfer), ...
-		states,[t; t+deltaT],FigNum=-1);
+	% One Runge-Kutta step, from t to t+deltaT
+	modelRates = @(t,y,~) fcn_VD_dt7dofModelForController(t,y, ...
+		steeringAngle,wheelTorque,vehicle,roadProperties,frictionCoefficient,typeOfTransfer,previousAcceleration);
+	stepStates = fcn_VD_simulateRungeKutta(modelRates, states, [t; t+deltaT], FigNum=-1);
+	[~, acceleration] = modelRates(t, states); % at the step's start
 	states = stepStates(end,:)';
-	resultsMAT.States(ith_time,8:9) = global_acceleration(1:2)';
+	resultsMAT.States(ith_time,8:9) = acceleration(1:2)';
+	previousAcceleration = acceleration(1:2);
 
 	% Normal forces at time t, from the accelerations of the step before
 	% (as the Simulink model does)

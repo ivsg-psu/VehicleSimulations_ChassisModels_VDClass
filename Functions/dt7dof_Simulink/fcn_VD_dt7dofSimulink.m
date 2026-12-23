@@ -12,7 +12,7 @@ function simulinkResults = fcn_VD_dt7dofSimulink(modelVariables, totalTime, opti
 % FORMAT:
 %
 %      simulinkResults = fcn_VD_dt7dofSimulink(modelVariables, totalTime, ...
-%          (SteeringSubsystem=...), (FigNum=...))
+%          (SteeringSubsystem=...), (InputsVsTime=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -54,6 +54,14 @@ function simulinkResults = fcn_VD_dt7dofSimulink(modelVariables, totalTime, opti
 %      InitialStates: the same structure as in fcn_VD_dt7dofRK4.
 %      The sine steering is then the actuator's command, taken once per
 %      deltaT, and Delta is the angle the tires got.
+%
+%      InputsVsTime (Name=Value): [] (default: the sine steering and the
+%      constant wheel_torque above) or a table of any other inputs, one row
+%      per time: [time (s), front steering (rad), the four wheel torques [FL RL RR FR]
+%      (N-m)], 6 columns, the same table as fcn_VD_dt7dofRK4 takes. Each
+%      time step uses the value at its start, as fcn_VD_dt7dofRK4 does by
+%      default. steering_amplitude, Period and wheel_torque are then not
+%      used, and may be left out.
 %
 %      FigNum (Name=Value): a figure number to plot the path into. Empty
 %      (the default) plots nothing; -1 skips input checks (fast mode).
@@ -128,6 +136,12 @@ function simulinkResults = fcn_VD_dt7dofSimulink(modelVariables, totalTime, opti
 %   % * New option SteeringSubsystem (SUB-Q003), through the shared part
 %   %   sub_VD_steeringActuator. Off by default; runs without it are
 %   %   unchanged.
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofSimulink
+%   % * New option InputsVsTime (W135, D227): any steering and torques, not
+%   %   only the model's built-in sine. Off by default; runs without it are
+%   %   unchanged.
 
 % TO-DO:
 %
@@ -138,6 +152,7 @@ arguments
 	modelVariables (1,1) struct
 	totalTime (1,1) double {mustBePositive}
 	options.SteeringSubsystem = []
+	options.InputsVsTime double = []
 	options.FigNum = []
 end
 
@@ -156,6 +171,18 @@ recordedSignals = { ... % {name in the model, field name in simulinkResults}
 	'steeringCommanded','SteeringCommanded'};
 % End of EDIT HERE
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Inputs from a table: the model still wants its built-in input's variables,
+% but does not use them
+flag_table_inputs = ~isempty(options.InputsVsTime);
+if flag_table_inputs
+	modelVariables.steering_amplitude = 0;
+	modelVariables.Period = 1;
+	modelVariables.wheel_torque = zeros(1,4);
+	if size(options.InputsVsTime,1) < 2 || size(options.InputsVsTime,2) ~= 6 || any(diff(options.InputsVsTime(:,1)) <= 0)
+		error('fcn_VD_dt7dofSimulink:inputsVsTime', 'InputsVsTime must have 6 columns, [time steering torques], and at least two rows, with increasing times.');
+	end
+end
 
 if ~flag_max_speed
 	% Every variable the model reads must be given: a missing one would
@@ -179,6 +206,11 @@ end
 % "off" one kept in the model's own workspace
 simulationInput = simulationInput.setVariable('steeringActuator', ...
 	fcn_VD_steeringActuatorForSimulink(options.SteeringSubsystem, modelVariables.deltaT, FigNum=options.FigNum), 'Workspace', modelName);
+% The input table (off when InputsVsTime is []), in the same way
+if flag_table_inputs
+	simulationInput = simulationInput.setVariable('externalInputs', ...
+		struct('FlagOn', 1, 'InputsVsTime', options.InputsVsTime), 'Workspace', modelName);
+end
 simulationInput = simulationInput.setModelParameter('StopTime', num2str(totalTime, 17));
 
 % Simulink's working files (.slxc, slprj) go to a scratch folder outside

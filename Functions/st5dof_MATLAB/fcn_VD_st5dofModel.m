@@ -1,4 +1,4 @@
-function dydt = fcn_VD_st5dofModel( t, y,...
+function [dydt, acceleration] = fcn_VD_st5dofModel( t, y,...
     steering_amplitude ,Period, wheel_torque,...
     vehicle, road_properties, friction_coefficient, type_of_transfer, varargin)
 
@@ -10,9 +10,9 @@ function dydt = fcn_VD_st5dofModel( t, y,...
 %
 % FORMAT:
 %
-%       dydt = fcn_VD_st5dofModel( t, y,...
+%       [dydt, acceleration] = fcn_VD_st5dofModel( t, y,...
 %       steering_amplitude, Period, wheel_torque,...
-%       vehicle, road_properties, friction_coefficient, type_of_transfer, (figNum))
+%       vehicle, road_properties, friction_coefficient, type_of_transfer, (figNum), (previous_acceleration))
 % with
 %       dydt ~ [dUdt; dVdt; drdt; domegadt1 (to 4); dXdt; dYdt; dPhidt];
 %
@@ -50,7 +50,14 @@ function dydt = fcn_VD_st5dofModel( t, y,...
 %
 %     (OPTIONAL INPUTS)
 %
-%     figNum: a figure number to plot results.
+%     figNum: a figure number to plot results. If -1, skips input checks
+%     (fast mode).
+%
+%     previous_acceleration: the longitudinal and lateral accelerations of
+%     the time step before, 2x1, m/s^2: they set the load transfer. Use
+%     [0; 0] in the first step. Without this input the model takes them
+%     from global variables, as it did until 2026-12-23, warns once, and
+%     can be changed by an earlier run.
 %
 % OUTPUTS:
 %
@@ -60,6 +67,11 @@ function dydt = fcn_VD_st5dofModel( t, y,...
 %            yaw acceleration;
 %            wheel angular acceleration_Front; 
 %            wheel_angular_acceleration_Rear] 
+%
+%      acceleration: the accelerations at time t, 5x1: [longitudinal;
+%           lateral (m/s^2); yaw; front wheel; rear wheel (rad/s^2)].
+%           Give acceleration(1:2) back as previous_acceleration in the next
+%           time step.
 %
 % DEPENDENCIES:
 %
@@ -97,21 +109,27 @@ function dydt = fcn_VD_st5dofModel( t, y,...
 %   % * Input checks use fcn_DebugTools_checkInputsToFunctions instead of
 %   %   the deprecated fcn_VD_checkInputsToFunctions: same sizes and
 %   %   signs; NaN inputs are now refused (W007)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofModel
+%   % * The last step's acceleration goes in as previous_acceleration and
+%   %   comes out as a second output (W135): the model keeps no memory, so
+%   %   one run cannot change the next. Calls without it work as before,
+%   %   and warn once
 
 % TO-DO:
 %
 % 2025_11_21 by Sean Brennan, sbrennan@psu.edu
 % - Need to update the output argument list correctly (with clarity)
-% - Need to remove use of global variables
 
 %% Debugging and Input checks
 
 % Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
+% argument (varargin{1}) is given a number of -1, which is not a valid figure
 % number.
-MAX_NARGIN = 10; % The largest Number of argument inputs to the function
+MAX_NARGIN = 11; % The largest Number of argument inputs to the function
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if (nargin>=10 && isequal(varargin{1},-1))
     flag_do_debug = 0; % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -226,10 +244,16 @@ end
 %     end
 % end
 
+% Did the user give the last step's acceleration?
+flag_old_way = nargin<11 || isempty(varargin{2});
+if ~flag_old_way
+    previous_acceleration = varargin{2};
+end
+
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
-    temp = varargin{end};
+if (0==flag_max_speed) && (10 <= nargin) 
+    temp = varargin{1};
     if ~isempty(temp) % Did the user NOT give an empty figure number?
         figNum = temp; %#ok<NASGU>
         flag_do_plots = 1;
@@ -246,13 +270,6 @@ end
 %  |_|  |_|\__,_|_|_| |_|
 % 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-% flag_update: A global variable to decide the value of acceleration at a
-% time-step 't'
-% global_acceleration: A global variable that stores accelerations at a
-% time-step 't'
-global flag_update global_acceleration %#ok<GVMIS> % change the variable name based on the matlab script
-persistent delayed_acceleration % variable to store acceleration in the previous time-step
 
 
 %% Implement 5-DoF Vehicle Model
@@ -282,12 +299,12 @@ slip_angle = fcn_VD_st5dofSlipAngles(U,V,r,steering_angle,vehicle);
 wheel_slip = fcn_VD_st5dofWheelSlips(U,V,r,omega,steering_angle,vehicle);
 
 %% Normal Forces
-if flag_update
-    % load transfer is calculated based on the acceleration in the previous
-    % time-step 't-deltaT'
-    delayed_acceleration = global_acceleration;
+% Load transfer is calculated from the acceleration of the previous time-step
+flag_first_call = false;
+if flag_old_way
+    [previous_acceleration, flag_first_call] = fcn_INTERNAL_oldWayAcceleration();
 end
-normal_force = fcn_VD_st5dofNormalForces(delayed_acceleration(1:2),vehicle,...
+normal_force = fcn_VD_st5dofNormalForces(previous_acceleration(1:2),vehicle,...
     road_properties,type_of_transfer);
 
 %% Tire Forces
@@ -298,11 +315,8 @@ tire_force = fcn_VD_st5dofTireForcesBrush(slip_angle,wheel_slip,normal_force,...
 acceleration = fcn_VD_st5dofForceEquation(tire_force,wheel_torque,...
     steering_angle,vehicle,road_properties);
 DvelDt = fcn_VD_st5dofStateEquation(t,y(1:5),acceleration);
-if flag_update
-    % 'global_acceleration' will be updated only in the first call to the
-    % function in RK4 method i.e., while computing k1 in 'fcn_VD_RungeKutta'
-    global_acceleration = acceleration;
-    flag_update = false;
+if flag_old_way && flag_first_call
+    fcn_INTERNAL_oldWaySave(acceleration);
 end
 
 %% Body2Global coordinates
@@ -459,3 +473,33 @@ end % Ends main function
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
+%% fcn_INTERNAL_oldWayAcceleration
+function [previous_acceleration, flag_first_call] = fcn_INTERNAL_oldWayAcceleration()
+% The way until 2026-12-23, for callers that do not give
+% previous_acceleration: the caller sets the global flag_update to true
+% before each Runge-Kutta step, and the acceleration travels in the global
+% global_acceleration. The model then remembers the run before: start each
+% run with global_acceleration = zeros
+global flag_update global_acceleration %#ok<GVMIS>
+persistent delayed_acceleration flag_warned
+if isempty(flag_warned)
+	warning('VDClass:deprecatedCall', ['fcn_VD_st5dofModel was called without previous_acceleration, so it takes the last ' ...
+		'step''s acceleration from global variables, and one run can change the next. Give it as the last input: ' ...
+		'[dydt, acceleration] = fcn_VD_st5dofModel(..., type_of_transfer, figNum, previous_acceleration). To silence: warning(''off'', ''VDClass:deprecatedCall'')']);
+	flag_warned = true;
+end
+flag_first_call = flag_update;
+if flag_update
+	delayed_acceleration = global_acceleration;
+end
+previous_acceleration = delayed_acceleration;
+end % Ends fcn_INTERNAL_oldWayAcceleration
+
+%% fcn_INTERNAL_oldWaySave
+function fcn_INTERNAL_oldWaySave(acceleration)
+% Saves this step's acceleration for the next step, on the step's first
+% call only
+global flag_update global_acceleration %#ok<GVMIS>
+global_acceleration = acceleration;
+flag_update = false;
+end % Ends fcn_INTERNAL_oldWaySave

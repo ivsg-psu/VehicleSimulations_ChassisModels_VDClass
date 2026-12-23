@@ -117,6 +117,11 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofSimulink(initialState
 % 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Calls fcn_VD_reloadIfStale before staging the model, so a copy loaded
 %   before its file changed (a pull, a merge) is never run (W137, D239)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofSimulink
+%   % * Runs at any deltaT (W135): the model's input table was fixed at
+%   %   0.01 s, so any other step stopped with an error
 
 % TO-DO:
 % - 2026_11_12 by Sean Brennan, sbrennan@psu.edu
@@ -309,6 +314,15 @@ modelWithParameters = modelWithParameters.setVariable('deltaT', deltaT);        
 modelWithParameters = modelWithParameters.setVariable('U', U);                              % makes U available to model
 modelWithParameters = modelWithParameters.setVariable('inputsVsTime', inputsVsTime);        % makes inputsVsTime available to model
 modelWithParameters = modelWithParameters.setVariable('parameters', parameters);            % makes parameters available to model
+
+% The model's input table and two of its recordings have a sample time of
+% 0.01 s typed in. Set them to deltaT for this run: the model files (one per
+% MATLAB release) stay as they are
+load_system(erase(modelToUse, '.slx'));
+blocksWithFixedStep = find_system(erase(modelToUse, '.slx'), 'LookUnderMasks', 'all', 'SampleTime', '.01');
+for ith_block = 1:numel(blocksWithFixedStep)
+	modelWithParameters = modelWithParameters.setBlockParameter(blocksWithFixedStep{ith_block}, 'SampleTime', 'deltaT');
+end
 
 % Simulink's working files (.slxc, slprj) go to a scratch folder outside
 % the repository, not the current folder (W035)

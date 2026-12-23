@@ -40,6 +40,11 @@
 % - In script_test_mdl_VD_dt7dofTireForcesBrush
 %   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
 %   %   stiffnesses (W154)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofTireForcesBrush
+%   % * The model takes signals from outside; random ones are checked against
+%   %   the MATLAB functions (W135)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -150,6 +155,40 @@ assert(sum(usableRows) > 10, 'Too few times with slip on every wheel to check le
 crossFront = tanSlip(usableRows,1).*tanSlip(usableRows,3);
 crossRear  = tanSlip(usableRows,4).*tanSlip(usableRows,2);
 assert(max(abs(crossFront - crossRear)./abs(crossFront)) < 1e-9, 'Left and right slip angles are swapped on one axle (expected FL RL RR FR)');
+
+%% Signals from outside, against the MATLAB functions (W135, D227)
+% The model takes a table of any signals, one row per time: time, then
+% [U V r, 4 wheel speeds, ax ay, 4 steering angles].
+% Random ones at every step test every wheel's wiring at once. (Without a
+% table, externalInputs.FlagOn = 0 in the model's own workspace, the model
+% makes the signals above itself.)
+randomStream = RandStream('mt19937ar', 'Seed', 1);
+tableTimes = (0:deltaT:2)'; N_rows = numel(tableTimes);
+tableU = 15 + 15*rand(randomStream,N_rows,1);          % m/s
+tableV = 2*rand(randomStream,N_rows,1) - 1;            % m/s
+tableR = 0.8*rand(randomStream,N_rows,1) - 0.4;        % rad/s
+tableOmega = tableU/vehicle.Re.*(0.95 + 0.1*rand(randomStream,N_rows,4)); % rad/s
+tableA = 6*rand(randomStream,N_rows,2) - 3;            % m/s^2
+previousA = [0 0; tableA(1:end-1,:)];                  % load transfer uses the step before (D233)
+tableDelta = 0.1*rand(randomStream,N_rows,4) - 0.05;   % rad, FL RL RR FR
+simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofTireForcesBrush');
+simulationInput = simulationInput.setVariable('externalInputs', ...
+	struct('FlagOn', 1, 'InputsVsTime', [tableTimes tableU tableV tableR tableOmega tableA tableDelta]), 'Workspace', 'mdl_VD_dt7dofTireForcesBrush');
+simulationInput = simulationInput.setModelParameter('StopTime', '2');
+simulationOutput = sim(simulationInput);
+simulated_Fz = simulationOutput.get('Fz');
+simulated_Fx = simulationOutput.get('Fx');
+simulated_Fy = simulationOutput.get('Fy');
+assert(size(simulated_Fz,1) == N_rows);
+for ith_time = 1:N_rows
+	expectedAlpha = fcn_VD_dt7dofSlipAngles(tableU(ith_time), tableV(ith_time), tableR(ith_time), tableDelta(ith_time,:)', vehicle);
+	expectedKappa = fcn_VD_dt7dofWheelSlips(tableU(ith_time), tableV(ith_time), tableR(ith_time), tableOmega(ith_time,:)', tableDelta(ith_time,:)', vehicle);
+	expectedFz = fcn_VD_dt7dofNormalForces(previousA(ith_time,:)', vehicle, road_properties, 'both');
+	expectedForces = fcn_VD_dt7dofTireForcesBrush(expectedAlpha, expectedKappa, expectedFz, friction_coefficient', vehicle);
+	assert(max(abs(simulated_Fz(ith_time,:)' - expectedFz)) < 1E-8);
+	assert(max(abs(simulated_Fx(ith_time,:)' - expectedForces(:,1))) < 1E-8);
+	assert(max(abs(simulated_Fy(ith_time,:)' - expectedForces(:,2))) < 1E-8);
+end
 
 %% Plot the results
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -22,6 +22,10 @@
 % 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofVelocityController
 %   % * Wheels in README C5's order FL RL RR FR (W018 stage 3)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofVelocityController
+%   % * TEST 20004: the controller's own torque limits (W135)
 
 % TO-DO:
 %
@@ -103,6 +107,13 @@ controller = struct('velocity_Pgain', 50);
 assert(isequal(fcn_VD_dt7dofVelocityController(0, 30, controller), [0; 200; 200; 0]));
 assert(isequal(fcn_VD_dt7dofVelocityController(30, 0, controller), [0; -400; -400; 0]));
 assert(isequal(fcn_VD_dt7dofVelocityController(22, 20, controller), [0; -100; -100; 0]));   % inside the limits
+
+%% TEST case: the controller's own torque limits
+figNum = 20004;
+fprintf(1,'Figure %.0f: TEST case: own torque limits\n',figNum);
+controller = struct('velocity_Pgain', 50, 'MaxDriveTorque', 80, 'MaxBrakeTorque', 120);
+assert(isequal(fcn_VD_dt7dofVelocityController(0, 30, controller), [0; 80; 80; 0]));
+assert(isequal(fcn_VD_dt7dofVelocityController(30, 0, controller), [0; -120; -120; 0]));
 
 %% TEST case: bad inputs stop with an error
 figNum = 20003;

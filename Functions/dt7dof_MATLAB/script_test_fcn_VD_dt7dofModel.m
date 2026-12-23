@@ -18,6 +18,11 @@
 % 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofModel
 %   % * Wheels in README C5's order FL RL RR FR (W018 stage 3)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofModel
+%   % * previous_acceleration is given in every case but the old-way one;
+%   %   TEST 20005: no memory between calls (W135)
 
 % TO-DO:
 %
@@ -60,8 +65,7 @@ y = [20; 0.3; 0.1; 67; 66; 68; 67.5; 1; 2; 0.2];
 wheelTorque = [0; 50; 50; 0];   % rear wheels drive: [FL RL RR FR] (README C5)
 time = period/4;                           % sine at its peak
 
-fcn_INTERNAL_resetModel('fcn_VD_dt7dofModel');
-dydt = fcn_VD_dt7dofModel(time, y, steeringAmplitude, period, wheelTorque, vehicle, road, 0.9*ones(4,1), 'both');
+dydt = fcn_VD_dt7dofModel(time, y, steeringAmplitude, period, wheelTorque, vehicle, road, 0.9*ones(4,1), 'both', [0; 0]);
 
 % Check variable types and sizes
 assert(isnumeric(dydt));
@@ -69,10 +73,8 @@ assert(isequal(size(dydt), [10 1]));
 
 % Check variable values: the same as the controller version, front wheels
 % steered by the full amplitude
-fcn_INTERNAL_resetModel('fcn_VD_dt7dofModelForController');
-expected = fcn_VD_dt7dofModelForController(time, y, steeringAmplitude*[1; 0; 0; 1], wheelTorque, vehicle, road, 0.9*ones(4,1), 'both');
+expected = fcn_VD_dt7dofModelForController(time, y, steeringAmplitude*[1; 0; 0; 1], wheelTorque, vehicle, road, 0.9*ones(4,1), 'both', [0; 0]);
 assert(max(abs(dydt - expected)) < 1E-9);
-clear global flag_update global_acceleration
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -104,12 +106,9 @@ steeringAmplitude = 2*pi/180; period = 2;
 y = [20; 0.3; 0.1; 67; 66; 68; 67.5; 1; 2; 0.2];
 time = 1.25*period;                        % sine would be at its peak, but the steer is over
 
-fcn_INTERNAL_resetModel('fcn_VD_dt7dofModel');
-dydt = fcn_VD_dt7dofModel(time, y, steeringAmplitude, period, zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both');
-fcn_INTERNAL_resetModel('fcn_VD_dt7dofModelForController');
-expected = fcn_VD_dt7dofModelForController(time, y, zeros(4,1), zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both');
+dydt = fcn_VD_dt7dofModel(time, y, steeringAmplitude, period, zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both', [0; 0]);
+expected = fcn_VD_dt7dofModelForController(time, y, zeros(4,1), zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both', [0; 0]);
 assert(max(abs(dydt - expected)) < 1E-9);
-clear global flag_update global_acceleration
 
 %% TEST case: rolling straight at t = 0 (sine is zero): only the position moves
 figNum = 20002;
@@ -118,10 +117,23 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 [vehicle, road] = fcn_INTERNAL_vehicleAndRoad();
 U = 20;
-fcn_INTERNAL_resetModel('fcn_VD_dt7dofModel');
-dydt = fcn_VD_dt7dofModel(0, [U; 0; 0; U/vehicle.Re*ones(4,1); 0; 0; 0], 2*pi/180, 2, zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both');
+dydt = fcn_VD_dt7dofModel(0, [U; 0; 0; U/vehicle.Re*ones(4,1); 0; 0; 0], 2*pi/180, 2, zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both', [0; 0]);
 assert(max(abs(dydt - [0; 0; 0; 0; 0; 0; 0; U; 0; 0])) < 1E-9);
-clear global flag_update global_acceleration
+
+%% TEST case: no memory: a run before does not change this one (W135)
+figNum = 20005;
+fprintf(1,'Figure %.0f: TEST case: no memory between calls\n',figNum);
+
+[vehicle, road] = fcn_INTERNAL_vehicleAndRoad();
+y = [20; 0.3; 0.1; 67; 66; 68; 67.5; 1; 2; 0.2];
+[firstRates, firstAcceleration] = fcn_VD_dt7dofModel(0.5, y, 0.02, 2, zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both', [0; 0]);
+otherRates = fcn_VD_dt7dofModel(0.5, y, 0.02, 2, zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both', [3; 5]);   % as after a hard turn
+againRates = fcn_VD_dt7dofModel(0.5, y, 0.02, 2, zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both', [0; 0]);
+assert(isequal(firstRates, againRates));
+assert(isequal(size(firstAcceleration), [7 1]));
+assert(~isequal(firstRates, otherRates));   % the last step's acceleration does move load
+% ... and that load transfer is fcn_VD_dt7dofNormalForces': nothing else changes
+assert(isequal(firstRates(8:10), otherRates(8:10)));
 
 %% TEST case: bad inputs stop with an error
 figNum = 20003;
@@ -129,12 +141,11 @@ titleString = sprintf('TEST case: bad inputs');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 [vehicle, road] = fcn_INTERNAL_vehicleAndRoad();
-fcn_INTERNAL_resetModel('fcn_VD_dt7dofModel');
 y = [20; 0; 0; 66*ones(4,1); 0; 0; 0];
 badCalls = { ...
-	@() fcn_VD_dt7dofModel(0, y(1:7), 0.03, 2, zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both'); ...
-	@() fcn_VD_dt7dofModel(-1, y, 0.03, 2, zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both'); ...
-	@() fcn_VD_dt7dofModel(0, y, 0.03, 2, zeros(4,1), vehicle, road, 0.9*ones(2,1), 'both'); ...
+	@() fcn_VD_dt7dofModel(0, y(1:7), 0.03, 2, zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both', [0; 0]); ...
+	@() fcn_VD_dt7dofModel(-1, y, 0.03, 2, zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both', [0; 0]); ...
+	@() fcn_VD_dt7dofModel(0, y, 0.03, 2, zeros(4,1), vehicle, road, 0.9*ones(2,1), 'both', [0; 0]); ...
 	@() fcn_VD_dt7dofModel(0, y, 0.03, 2, zeros(4,1), vehicle, road, 0.9*ones(4,1))};
 for ith_call = 1:numel(badCalls)
 	didError = false;
@@ -145,7 +156,6 @@ for ith_call = 1:numel(badCalls)
 	end
 	assert(didError, 'Bad call %d did not error.', ith_call);
 end
-clear global flag_update global_acceleration
 
 
 %% Fast Mode Tests
@@ -191,7 +201,7 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 if 1==0
 	% Seven states instead of ten errors
 	[vehicle, road] = fcn_INTERNAL_vehicleAndRoad();
-	fcn_VD_dt7dofModel(0, zeros(7,1), 0.03, 2, zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both');
+	fcn_VD_dt7dofModel(0, zeros(7,1), 0.03, 2, zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both', [0; 0]);
 end
 
 
@@ -216,13 +226,3 @@ vehicle = struct('m', 1500, 'Izz', 2500, 'a', 1.2, 'b', 1.4, 'L', 2.6, 'd', 1.6,
 	'contact_patch_length', 0.15, 'friction_ratio', 1);
 road = struct('bank_angle', 0, 'grade', 0);
 end % Ends fcn_INTERNAL_vehicleAndRoad
-
-%% fcn_INTERNAL_resetModel
-function fcn_INTERNAL_resetModel(modelName)
-% Forgets the model's remembered acceleration (its persistent variable) and
-% starts a new step with zero acceleration remembered (its two globals)
-global flag_update global_acceleration %#ok<GVMIS>
-clear(modelName);
-flag_update = true;
-global_acceleration = zeros(7,1);
-end % Ends fcn_INTERNAL_resetModel

@@ -26,6 +26,10 @@
 %   %   stiffnesses (W154)
 %   % * The rear tires are now RL and RR: the stiffnesses and the
 %   %   torque were still in the old order FL FR RL RR (B018)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofSimulink
+%   % * TEST 20005 and 20006: inputs from a table (W135)
 
 % TO-DO:
 %
@@ -192,6 +196,40 @@ for ith_actuator = 1:numel(steeringSubsystems)
 	assert(max(abs(simulinkResults.SteeringCommanded - simulinkResults.Delta(:,1))) > 1E-3);   % it did something
 end
 
+
+%% TEST case: any steering and torques, from a table, against fcn_VD_dt7dofRK4 (W135)
+figNum = 20005;
+fprintf(1,'Figure %.0f: TEST case: inputs from a table (no plot)\n',figNum);
+
+modelVariables = rmfield(fcn_INTERNAL_sineSteerVariables(), {'steering_amplitude','Period','wheel_torque'});
+% A step in steering that slowly unwinds, and a torque that differs per wheel
+tableTimes = (0:0.01:4)';
+tableSteering = 0.03*(tableTimes >= 0.5).*exp(-0.4*tableTimes);
+inputsVsTime = [tableTimes tableSteering -10*tableTimes 40*sin(tableTimes) 60*ones(size(tableTimes)) -5*tableTimes];
+speed = modelVariables.initial.longitudinalSpeed;
+for thisStep = [0.01 0.005]
+	modelVariables.deltaT = thisStep;
+	simulinkResults = fcn_VD_dt7dofSimulink(modelVariables, 4, InputsVsTime=inputsVsTime);
+	[statesMATLAB, timeMATLAB] = fcn_VD_dt7dofRK4([speed 0 0 speed/modelVariables.vehicle.Re*ones(1,4) 0 0 0], thisStep, [0 4], inputsVsTime, modelVariables.vehicle, ...
+		FrictionCoefficient=0.9*ones(4,1), LoadTransfer="both", Substeps=1, StopSpeed=0.1, FigNum=-1);
+	largestDifference = max(abs([simulinkResults.States(:,1:7) simulinkResults.Pose] - statesMATLAB), [], 'all');
+	fprintf(1,'   step %.3f s: largest difference of any state from fcn_VD_dt7dofRK4 %.1e\n', thisStep, largestDifference);
+	assert(isequal(size(simulinkResults.Time), size(timeMATLAB)));
+	assert(largestDifference < fcn_VD_getTestTolerances('MATLABvsSimulink'));
+	assert(max(abs(simulinkResults.Pose(:,2))) > 1);   % the car really turns
+	assert(size(simulinkResults.WheelTorque,1) == numel(simulinkResults.Time));
+end
+
+%% TEST case: a table with the wrong columns stops with a clear error
+figNum = 20006;
+fprintf(1,'Figure %.0f: TEST case: wrong table (no plot)\n',figNum);
+errorID = '';
+try
+	fcn_VD_dt7dofSimulink(modelVariables, 1, InputsVsTime=inputsVsTime(:,1:2));
+catch thisError
+	errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'fcn_VD_dt7dofSimulink:inputsVsTime'));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

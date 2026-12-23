@@ -31,6 +31,10 @@
 % - In script_test_fcn_VD_dt7dofLookAheadLatController
 %   % * The controller has no lag and no memory any more (W146): the first
 %   %   call gives the full angle, and repeated calls give the same one
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofLookAheadLatController
+%   % * TEST 20006: the controller's own steering limit (W135)
 
 % TO-DO:
 %
@@ -128,6 +132,13 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 controller = struct('steering_Pgain', 5, 'look_ahead_distance', 10);
 steeringAngle = fcn_VD_dt7dofLookAheadLatController([0; 0; 0], [10; 5; 0], controller);
 assert(isequal(steeringAngle, [pi/6; 0; 0; pi/6]));   % [FL; RL; RR; FR]
+
+%% TEST case: the controller's own steering limit
+figNum = 20006;
+fprintf(1,'Figure %.0f: TEST case: own steering limit\n',figNum);
+limitedController = struct('look_ahead_distance', 20, 'steering_Pgain', 0.1, 'MaxSteeringAngle', 0.05);
+limitedAngle = fcn_VD_dt7dofLookAheadLatController([0; 0; 0], [20; 100; 0], limitedController);
+assert(isequal(limitedAngle, [0.05; 0; 0; 0.05]));
 
 %% TEST case: bad inputs stop with an error
 figNum = 20004;

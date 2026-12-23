@@ -43,6 +43,11 @@
 % - In script_test_mdl_VD_dt7dofAligningMomentsBrush
 %   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
 %   %   stiffnesses (W154)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofAligningMomentsBrush
+%   % * The model takes signals from outside; random ones are checked against
+%   %   the MATLAB functions (W135)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -157,6 +162,37 @@ for ith_time = 1:numel(time)
 	expectedMz(ith_time,:) = fcn_VD_dt7dofAligningMomentsBrush(alpha(ith_time,:)', Fz(ith_time,:)', friction_coefficient', vehicle, wheel_slips)';
 end
 assert(max(abs(Mz - expectedMz), [], 'all') < 1e-9*max(abs(expectedMz), [], 'all'), 'Aligning moments differ from fcn_VD_dt7dofAligningMomentsBrush');
+
+%% Signals from outside, against the MATLAB functions (W135, D227)
+% The model takes a table of any signals, one row per time: time, then
+% [U V r, ax ay, 4 steering angles, 4 wheel slips].
+% Random ones at every step test every wheel's wiring at once. (Without a
+% table, externalInputs.FlagOn = 0 in the model's own workspace, the model
+% makes the signals above itself.)
+randomStream = RandStream('mt19937ar', 'Seed', 1);
+tableTimes = (0:deltaT:2)'; N_rows = numel(tableTimes);
+tableU = 15 + 15*rand(randomStream,N_rows,1);          % m/s
+tableV = 2*rand(randomStream,N_rows,1) - 1;            % m/s
+tableR = 0.8*rand(randomStream,N_rows,1) - 0.4;        % rad/s
+tableA = 6*rand(randomStream,N_rows,2) - 3;            % m/s^2
+previousA = [0 0; tableA(1:end-1,:)];                  % load transfer uses the step before (D233)
+tableDelta = 0.1*rand(randomStream,N_rows,4) - 0.05;   % rad, FL RL RR FR
+tableKappa = 0.2*rand(randomStream,N_rows,4) - 0.1;    % no units, FL RL RR FR
+simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofAligningMomentsBrush');
+simulationInput = simulationInput.setVariable('externalInputs', ...
+	struct('FlagOn', 1, 'InputsVsTime', [tableTimes tableU tableV tableR tableA tableDelta tableKappa]), 'Workspace', 'mdl_VD_dt7dofAligningMomentsBrush');
+simulationInput = simulationInput.setModelParameter('StopTime', '2');
+simulationOutput = sim(simulationInput);
+simulated_Fz = simulationOutput.get('Fz');
+simulated_Mz = simulationOutput.get('Mz');
+assert(size(simulated_Fz,1) == N_rows);
+for ith_time = 1:N_rows
+	expectedAlpha = fcn_VD_dt7dofSlipAngles(tableU(ith_time), tableV(ith_time), tableR(ith_time), tableDelta(ith_time,:)', vehicle);
+	expectedFz = fcn_VD_dt7dofNormalForces(previousA(ith_time,:)', vehicle, road_properties, 'both');
+	expectedMz = fcn_VD_dt7dofAligningMomentsBrush(expectedAlpha, expectedFz, friction_coefficient', vehicle, tableKappa(ith_time,:)');
+	assert(max(abs(simulated_Fz(ith_time,:)' - expectedFz)) < 1E-8);
+	assert(max(abs(simulated_Mz(ith_time,:)' - expectedMz)) < 1E-8);
+end
 
 %% Plot the results
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -13,7 +13,9 @@ function wheel_torque = fcn_VD_dt7dofVelocityController(longitudinal_velocity,..
 %
 %   longitudinal_velocity: Longitudinal velocity of the vehicle [m/s].
 %   target_longitudinal_velocity: Desired longitudinal velocity of the vehicle [m/s].
-%   controller: MATLAB structure containing controller parameters.
+%   controller: MATLAB structure containing controller parameters:
+%       velocity_Pgain (N-m per m/s) and, if wanted, MaxDriveTorque and
+%       MaxBrakeTorque (N-m, one wheel; defaults 200 and 400).
 %
 % OUTPUTS:
 %
@@ -42,6 +44,11 @@ function wheel_torque = fcn_VD_dt7dofVelocityController(longitudinal_velocity,..
 % - In fcn_VD_dt7dofVelocityController
 %   % * Wheels in README C5's order FL RL RR FR (W018, D223): the rear
 %   %   (driven) wheels are now slots 2 and 3
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofVelocityController
+%   % * The torque limits are controller settings (W135), 200 and 400 N-m
+%   %   when not given, as before
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -97,9 +104,12 @@ Kp = controller.velocity_Pgain; % proportional gain
 
 wheel_torque = Kp*(target_longitudinal_velocity-longitudinal_velocity)*[0; 1; 1; 0];   % rear wheels drive: [FL; RL; RR; FR] (README C5)
 
-% Saturation (Maximum acceleration torque is 200Nm and brake torque is 400Nm)
-wheel_torque(200<wheel_torque)  = 200;
-wheel_torque(-400>wheel_torque) = -400;
+% Saturation, each wheel (controller.MaxDriveTorque and MaxBrakeTorque; 200
+% and 400 N-m when not given)
+max_drive_torque = fcn_VD_dt7dofControllerLimit(controller, "MaxDriveTorque", FigNum=-1);
+max_brake_torque = fcn_VD_dt7dofControllerLimit(controller, "MaxBrakeTorque", FigNum=-1);
+wheel_torque(max_drive_torque<wheel_torque)  = max_drive_torque;
+wheel_torque(-max_brake_torque>wheel_torque) = -max_brake_torque;
 
 %% Any debugging?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

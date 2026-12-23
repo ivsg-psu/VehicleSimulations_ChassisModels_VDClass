@@ -39,6 +39,12 @@ function target_lookAhead_pose = ...
 %   % * Input checks can be switched off with the environment
 %   %   flags MATLABFLAG_VD_FLAG_CHECK_INPUTS and ..._DO_DEBUG, as in
 %   %   the IVSG template (Q121)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofSnapLookAheadPoseOnToTraversal
+%   % * Calls fcn_Path_snapPointOntoNearestPath instead of PathClass's
+%   %   retired ...NearestTraversal, which printed a warning; same point
+%   %   and heading (W135)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -93,9 +99,11 @@ end
 lookAhead_pose = pose+...
     controller.look_ahead_distance*[cos(pose(3)); sin(pose(3)); 0];
 % point on the traversal that is nearest to 'lookAhead_pose'
-[closest_path_point,~,path_point_yaw] = ...
-    fcn_Path_snapPointOntoNearestTraversal(lookAhead_pose(1:2)',...
-    reference_traversal, -1);
+[closest_path_point,~,~,first_path_point_index] = ...
+    fcn_Path_snapPointOntoNearestPath(lookAhead_pose(1:2)',...
+    [reference_traversal.X, reference_traversal.Y], -1);
+% its heading is the traversal's own, where the segment it lies on starts
+path_point_yaw = reference_traversal.Yaw(min(first_path_point_index,length(reference_traversal.Yaw)));
 target_lookAhead_pose = [closest_path_point, path_point_yaw]';
 
 %% Any debugging?

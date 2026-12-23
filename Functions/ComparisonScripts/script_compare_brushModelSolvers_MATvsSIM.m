@@ -54,6 +54,10 @@
 % - In script_compare_brushModelSolvers_MATvsSIM
 %   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
 %   %   stiffnesses (W154)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_brushModelSolvers_MATvsSIM
+%   % * Solid lines only (L037)
 
 % TO-DO:
 %
@@ -120,10 +124,10 @@ for ith_case = 1:size(modelCases,1)
 	% Plot the last case of each model
 	if ith_case == 2 || ith_case == 5
 		differenceAxes = nexttile;
-		semilogy(differenceAxes, timeHistory, max(heldVsTime, eps), 'k:', 'LineWidth', 1.5, 'DisplayName', 'public solver, inputs held each step');
+		semilogy(differenceAxes, timeHistory, max(heldVsTime, eps), 'k-', 'LineWidth', 1.5, 'DisplayName', 'public solver, inputs held each step');
 		hold(differenceAxes, 'on'); grid(differenceAxes, 'on');
-		semilogy(differenceAxes, timeHistory, max(stageVsTime, eps), '-', 'LineWidth', 1.5, 'DisplayName', 'same equations, inputs at each stage');
-		yline(differenceAxes, tolerance, 'r--', 'Tolerance');
+		semilogy(differenceAxes, timeHistory, max(stageVsTime, eps), '-', 'Color', [0.85 0.33 0.10], 'LineWidth', 1.5, 'DisplayName', 'same equations, inputs at each stage');
+		yline(differenceAxes, tolerance, 'r-', 'Tolerance', 'HandleVisibility', 'off');
 		title(differenceAxes, caseName, 'Interpreter', 'none');
 		xlabel(differenceAxes, 'Time [s]'); ylabel(differenceAxes, 'Largest state difference [SI]');
 		legend(differenceAxes, 'Location', 'east');

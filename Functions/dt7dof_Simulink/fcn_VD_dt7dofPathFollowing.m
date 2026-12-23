@@ -14,7 +14,7 @@ function results = fcn_VD_dt7dofPathFollowing(toolName, totalTime, options)
 % FORMAT:
 %
 %      results = fcn_VD_dt7dofPathFollowing(toolName, totalTime, ...
-%          (SteeringSubsystem=...), (DeltaT=...), (FigNum=...))
+%          (SteeringSubsystem=...), (Controller=...), (DeltaT=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -28,8 +28,11 @@ function results = fcn_VD_dt7dofPathFollowing(toolName, totalTime, options)
 %      the front wheels), or a structure with fields Function and
 %      Parameters, as in fcn_VD_dt7dofRK4.
 %
-%      DeltaT: the time step, in s. Default 0.01. "Simulink" takes 0.01
-%      only: the model's path lookup has that step fixed inside it.
+%      Controller: a structure whose fields replace those of the driver:
+%      look_ahead_distance (m, 20), steering_Pgain (rad/m, 0.05),
+%      MaxSteeringAngle (rad, 30 degrees). Default struct (no change).
+%
+%      DeltaT: the time step, in s. Default 0.01.
 %
 %      FigNum: a figure number to plot the path driven. If -1, skips input
 %      checks and plotting (fast mode). Default [].
@@ -76,6 +79,11 @@ function results = fcn_VD_dt7dofPathFollowing(toolName, totalTime, options)
 %   %   stiffnesses (W154)
 %   % * The driver's gain is 0.05 rad/m (was 0.1), for the softer tires:
 %   %   it settles with a steering actuator too (see the settings below)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofPathFollowing
+%   % * "Simulink" runs at any DeltaT (W135); it took only 0.01 s
+%   % * New option Controller: the driver's settings, limits included (W135)
 
 % TO-DO:
 %
@@ -86,6 +94,7 @@ arguments
 	toolName (1,1) string
 	totalTime (1,1) double {mustBePositive}
 	options.SteeringSubsystem = []
+	options.Controller (1,1) struct = struct
 	options.DeltaT (1,1) double {mustBePositive} = 0.01
 	options.FigNum = []
 end
@@ -114,9 +123,6 @@ if flag_check_inputs
 	if ~any(toolName == ["MATLAB" "Simulink"])
 		error('fcn_VD_dt7dofPathFollowing:toolName', 'toolName must be "MATLAB" or "Simulink".');
 	end
-	if toolName == "Simulink" && options.DeltaT ~= 0.01
-		error('fcn_VD_dt7dofPathFollowing:deltaT', 'The Simulink model runs only with a time step of 0.01 s: its path lookup has that step fixed inside it.');
-	end
 end
 
 flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
@@ -124,6 +130,9 @@ flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
 %% Main code starts here
 modelVariables = fcn_INTERNAL_variables;
 modelVariables.deltaT = options.DeltaT;
+for controllerField = string(fieldnames(options.Controller))'
+	modelVariables.controller.(controllerField) = options.Controller.(controllerField);
+end
 if toolName == "Simulink"
 	results = fcn_INTERNAL_runSimulink(modelVariables, totalTime, options.SteeringSubsystem);
 else
@@ -257,10 +266,9 @@ resultsMAT = struct('Time', simulationTimes, 'Pose', nan(N_timeSteps,3), 'States
 	'Alpha', nan(N_timeSteps,4), 'Kappa', nan(N_timeSteps,4), 'Fz', nan(N_timeSteps,4), ...
 	'Fx', nan(N_timeSteps,4), 'Fy', nan(N_timeSteps,4));
 
-% fcn_VD_dt7dofModelForController keeps the accelerations of the last step
-% in these globals (they set the load transfer of the next step)
-global flag_update global_acceleration %#ok<GVMIS>
-global_acceleration = zeros(7,1);
+% The accelerations [ax; ay] of the step before set the load transfer; none
+% yet at the start
+previousAcceleration = [0; 0];
 
 initial = modelVariables.initial;
 states = [initial.longitudinalSpeed; 0; 0; initial.wheelSpeeds(:); initial.east; initial.north; initial.heading];
@@ -292,15 +300,14 @@ for ith_time = 1:N_timeSteps
 	resultsMAT.Alpha(ith_time,:) = slipAngle';
 	resultsMAT.Kappa(ith_time,:) = wheelSlip';
 
-	% One Runge-Kutta step, from t to t+deltaT. FigNum=-1 skips the
-	% solver's input checks, which would call the model once more and so
-	% change the global acceleration memory.
-	flag_update = true; % set to true before every Runge-Kutta step
-	stepStates = fcn_VD_simulateRungeKutta(@(t,y,~) fcn_VD_dt7dofModelForController(t,y, ...
-		steeringAngle,wheelTorque,vehicle,roadProperties,frictionCoefficient,typeOfTransfer), ...
-		states,[t; t+deltaT],FigNum=-1);
+	% One Runge-Kutta step, from t to t+deltaT
+	modelRates = @(t,y,~) fcn_VD_dt7dofModelForController(t,y, ...
+		steeringAngle,wheelTorque,vehicle,roadProperties,frictionCoefficient,typeOfTransfer,previousAcceleration);
+	stepStates = fcn_VD_simulateRungeKutta(modelRates, states, [t; t+deltaT], FigNum=-1);
+	[~, acceleration] = modelRates(t, states); % at the step's start
 	states = stepStates(end,:)';
-	resultsMAT.States(ith_time,8:9) = global_acceleration(1:2)';
+	resultsMAT.States(ith_time,8:9) = acceleration(1:2)';
+	previousAcceleration = acceleration(1:2);
 
 	% Normal forces at time t, from the accelerations of the step before
 	% (as the Simulink model does)

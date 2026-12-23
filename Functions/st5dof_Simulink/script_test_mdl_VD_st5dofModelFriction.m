@@ -20,6 +20,11 @@
 %   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
 %   %   stiffnesses (W154)
 %   % * Two tires per axle, as in every other st5dof file (one before)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_st5dofModelFriction
+%   % * The model takes steering and torques from outside; checked against
+%   %   fcn_VD_st5dofRK4 (W135)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -82,6 +87,24 @@ deltaT = 0.01; % simulation step size
 % Run the simulation in SIMULINK
 fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
 sim('mdl_VD_st5dofModelFriction.slx', TotalTime);
+
+%% Steering and torques from outside (W135, D227)
+% The model takes a table instead of its built-in sine: [time, front
+% steering, two axle torques], the same table as fcn_VD_st5dofRK4. Here a step of
+% steering that slowly unwinds
+tableTimes = (0:deltaT:4)'; N_rows = numel(tableTimes);
+tableSteering = 0.03*(tableTimes >= 0.5).*exp(-0.4*tableTimes);
+inputsVsTime = [tableTimes tableSteering zeros(N_rows,1) 120*ones(N_rows,1)];
+simulationInput = Simulink.SimulationInput('mdl_VD_st5dofModelFriction');
+simulationInput = simulationInput.setVariable('externalInputs', struct('FlagOn', 1, 'InputsVsTime', inputsVsTime), 'Workspace', 'mdl_VD_st5dofModelFriction');
+simulationInput = simulationInput.setModelParameter('StopTime', '4');
+simulationOutput = sim(simulationInput);
+simulatedStates = simulationOutput.get('States'); simulatedPose = simulationOutput.get('pose'); simulatedDelta = simulationOutput.get('delta');
+assert(max(abs(simulatedDelta(:,1) - tableSteering)) < 1E-12);
+statesMATLAB = fcn_VD_st5dofRK4([initial.longitudinalSpeed 0 0 initial.wheelSpeeds 0 0 0], deltaT, [0 4], inputsVsTime, vehicle, ...
+	FrictionCoefficient=friction_coefficient(:), LoadTransfer="longitudinal", Substeps=1, StopSpeed=0.1, FigNum=-1);
+assert(max(abs([simulatedStates(:,1:5) simulatedPose] - statesMATLAB), [], 'all') < fcn_VD_getTestTolerances('MATLABvsSimulink'));
+assert(max(abs(simulatedPose(:,2))) > 1); % the car really turns
 
 %% Plot the results
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

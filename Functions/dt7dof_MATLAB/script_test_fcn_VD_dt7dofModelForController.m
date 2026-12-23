@@ -23,16 +23,15 @@
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofModelForController
 %   % * Calls the path-following controllers by their new names, fcn_VD_controllerDriverPath... (W064, D102)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofModelForController
+%   % * previous_acceleration is given in every case but the old-way one;
+%   %   TEST 20005: no memory between calls (W135)
 
 % TO-DO:
 %
 % 2026_12_03 by Sean Brennan, sbrennan@psu.edu
-% - The function keeps the last acceleration (for load transfer) in two
-%   GLOBAL variables, flag_update and global_acceleration, and one
-%   PERSISTENT variable. Each case below resets them first
-%   (fcn_INTERNAL_resetModel) and clears the globals at its end. Passing
-%   this memory in and out, as fcn_VD_controllerDriverPath does (VDClass
-%   D016), would remove the globals.
 % - OLD-style vehicle and road structures, built by hand here (W006,
 %   W017). No FigNum: FAST cases wait for W007.
 
@@ -64,10 +63,9 @@ titleString = sprintf('DEMO case: rolling straight');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 [vehicle, road] = fcn_INTERNAL_vehicleAndRoad();
-fcn_INTERNAL_resetModel('fcn_VD_dt7dofModelForController');
 U = 20;
-y = [U; 0; 0; U/vehicle.Re*ones(4,1); 0; 0; 0];   % [U V r omega(FL FR RL RR) X Y Phi]
-dydt = fcn_VD_dt7dofModelForController(0, y, zeros(4,1), zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both');
+y = [U; 0; 0; U/vehicle.Re*ones(4,1); 0; 0; 0];   % [U V r omega(FL RL RR FR) X Y Phi]
+dydt = fcn_VD_dt7dofModelForController(0, y, zeros(4,1), zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both', [0; 0]);
 
 % Check variable types and sizes
 assert(isnumeric(dydt));
@@ -75,7 +73,6 @@ assert(isequal(size(dydt), [10 1]));
 
 % Check variable values: nothing changes except X, which grows at U
 assert(max(abs(dydt - [0; 0; 0; 0; 0; 0; 0; U; 0; 0])) < 1E-9);
-clear global flag_update global_acceleration
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -103,12 +100,10 @@ titleString = sprintf('TEST case: heading 90 deg');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 [vehicle, road] = fcn_INTERNAL_vehicleAndRoad();
-fcn_INTERNAL_resetModel('fcn_VD_dt7dofModelForController');
 U = 20;
 y = [U; 0; 0; U/vehicle.Re*ones(4,1); 5; 7; pi/2];
-dydt = fcn_VD_dt7dofModelForController(0, y, zeros(4,1), zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both');
+dydt = fcn_VD_dt7dofModelForController(0, y, zeros(4,1), zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both', [0; 0]);
 assert(max(abs(dydt(8:10) - [0; U; 0])) < 1E-9);
-clear global flag_update global_acceleration
 
 %% TEST case: same answer as calling the building blocks one by one
 figNum = 20002;
@@ -116,12 +111,11 @@ titleString = sprintf('TEST case: same as the building blocks');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 [vehicle, road] = fcn_INTERNAL_vehicleAndRoad();
-fcn_INTERNAL_resetModel('fcn_VD_dt7dofModelForController');
 y = [20; 0.3; 0.1; 67; 66; 68; 67.5; 1; 2; 0.2];
-steeringAngle = [0.03; 0.03; 0; 0];
-wheelTorque = [0; 0; 80; 80];
-friction = [0.9; 0.9; 0.8; 0.8];
-dydt = fcn_VD_dt7dofModelForController(0, y, steeringAngle, wheelTorque, vehicle, road, friction, 'both');
+steeringAngle = [0.03; 0; 0; 0.03]; % [FL; RL; RR; FR] (README C5)
+wheelTorque = [0; 80; 80; 0];
+friction = [0.9; 0.8; 0.8; 0.9];
+dydt = fcn_VD_dt7dofModelForController(0, y, steeringAngle, wheelTorque, vehicle, road, friction, 'both', [0; 0]);
 
 % By hand, with no load transfer yet (the remembered acceleration starts at zero)
 slipAngle = fcn_VD_dt7dofSlipAngles(y(1), y(2), y(3), steeringAngle, vehicle);
@@ -132,9 +126,9 @@ acceleration = fcn_VD_dt7dofForceEquation(tireForce, wheelTorque, steeringAngle,
 expected = [fcn_VD_dt7dofStateEquation(0, y(1:7), acceleration); ...
 	y(1)*cos(y(10)) - y(2)*sin(y(10)); y(1)*sin(y(10)) + y(2)*cos(y(10)); y(3)];
 assert(max(abs(dydt - expected)) < 1E-9);
-clear global flag_update global_acceleration
 
-%% TEST case: load-transfer memory: saved on the first call of a step only
+%% TEST case: the old way, without previous_acceleration: works as before, and warns
+% (the memory in two global variables, saved on the first call of a step only)
 figNum = 20003;
 titleString = sprintf('TEST case: load-transfer memory');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
@@ -142,8 +136,11 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 global flag_update global_acceleration %#ok<GVMIS>
 [vehicle, road] = fcn_INTERNAL_vehicleAndRoad();
 fcn_INTERNAL_resetModel('fcn_VD_dt7dofModelForController');
+lastwarn('');
 y = [20; 0.3; 0.1; 67; 66; 68; 67.5; 1; 2; 0.2];
 fcn_VD_dt7dofModelForController(0, y, [0.03; 0.03; 0; 0], [0; 0; 80; 80], vehicle, road, 0.9*ones(4,1), 'both');
+[~, warningID] = lastwarn;
+assert(strcmp(warningID, 'VDClass:deprecatedCall'));
 assert(flag_update==false);                      % turned off after the first call
 assert(isequal(size(global_acceleration), [7 1]));
 assert(any(global_acceleration~=0));             % this step's acceleration was saved
@@ -152,18 +149,32 @@ fcn_VD_dt7dofModelForController(0, 2*y, [0.1; 0.1; 0; 0], zeros(4,1), vehicle, r
 assert(isequal(global_acceleration, savedAcceleration));   % later calls in the step leave it alone
 clear global flag_update global_acceleration
 
+%% TEST case: no memory: a run before does not change this one (W135)
+figNum = 20005;
+fprintf(1,'Figure %.0f: TEST case: no memory between calls\n',figNum);
+
+[vehicle, road] = fcn_INTERNAL_vehicleAndRoad();
+y = [20; 0.3; 0.1; 67; 66; 68; 67.5; 1; 2; 0.2];
+[firstRates, firstAcceleration] = fcn_VD_dt7dofModelForController(0, y, 0.02*[1; 0; 0; 1], zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both', [0; 0]);
+otherRates = fcn_VD_dt7dofModelForController(0, y, 0.02*[1; 0; 0; 1], zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both', [3; 5]);   % as after a hard turn
+againRates = fcn_VD_dt7dofModelForController(0, y, 0.02*[1; 0; 0; 1], zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both', [0; 0]);
+assert(isequal(firstRates, againRates));
+assert(isequal(size(firstAcceleration), [7 1]));
+assert(~isequal(firstRates, otherRates));   % the last step's acceleration does move load
+% ... and that load transfer is fcn_VD_dt7dofNormalForces': nothing else changes
+assert(isequal(firstRates(8:10), otherRates(8:10)));
+
 %% TEST case: bad inputs stop with an error
 figNum = 20004;
 titleString = sprintf('TEST case: bad inputs');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 [vehicle, road] = fcn_INTERNAL_vehicleAndRoad();
-fcn_INTERNAL_resetModel('fcn_VD_dt7dofModelForController');
 y = [20; 0; 0; 66*ones(4,1); 0; 0; 0];
 badCalls = { ...
-	@() fcn_VD_dt7dofModelForController(0, y(1:7), zeros(4,1), zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both'); ...
-	@() fcn_VD_dt7dofModelForController(0, y, zeros(2,1), zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both'); ...
-	@() fcn_VD_dt7dofModelForController(-1, y, zeros(4,1), zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both'); ...
+	@() fcn_VD_dt7dofModelForController(0, y(1:7), zeros(4,1), zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both', [0; 0]); ...
+	@() fcn_VD_dt7dofModelForController(0, y, zeros(2,1), zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both', [0; 0]); ...
+	@() fcn_VD_dt7dofModelForController(-1, y, zeros(4,1), zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both', [0; 0]); ...
 	@() fcn_VD_dt7dofModelForController(0, y, zeros(4,1), zeros(4,1), vehicle, road, 0.9*ones(4,1))};
 for ith_call = 1:numel(badCalls)
 	didError = false;
@@ -174,7 +185,6 @@ for ith_call = 1:numel(badCalls)
 	end
 	assert(didError, 'Bad call %d did not error.', ith_call);
 end
-clear global flag_update global_acceleration
 
 
 %% Fast Mode Tests
@@ -220,7 +230,7 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 if 1==0
 	% Seven states instead of ten errors
 	[vehicle, road] = fcn_INTERNAL_vehicleAndRoad();
-	fcn_VD_dt7dofModelForController(0, zeros(7,1), zeros(4,1), zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both');
+	fcn_VD_dt7dofModelForController(0, zeros(7,1), zeros(4,1), zeros(4,1), vehicle, road, 0.9*ones(4,1), 'both', [0; 0]);
 end
 
 
