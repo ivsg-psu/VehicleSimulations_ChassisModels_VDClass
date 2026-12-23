@@ -1415,3 +1415,8 @@ Affects: W149, W151, W154, fcn_VD_demoStoredResults.
 ## D276 · 2026-12-22 23:27 ET · Sean Brennan  (every demo item approved; the merge may be asked for; ← Q351 A, Q354 A, Q355 A)
 Q351 A: script_demo_VD_steeringControllerWithDynamics approved. Q355 A: the map, panel 3 of script_demo_VD_frictionFromMoment, approved. Q354 A "Tests are enough" for the friction estimators in the five Simulink models. With Q348 A (steering actuator dynamics), Q350 A (the menu's groups) and Q352 A (the actuator in MATLAB and Simulink), every change on claude/2026-12-22-subsystems-close is approved (D269): merge request MRG016.
 Affects: W142, W145, W149 to W152.
+
+## D277 · 2026-12-22 23:54 ET · Sean Brennan  (a clean work slate; two features come forward)
+Sean, 11:51 PM: "MRG016 merged. Please update the cards so Sean has a sense of what's remaining. The goal is to clear out to-do items and have, as much as possible, a clean work slate. There's two significant feature additions that are needed to wrap up the core library functions, and these need to come forward quickly."
+Done: MRG016 is on main (a21aa9c). The work queue is rebuilt into seven cards; the listings of 2026-12-17 and the closed bugs left the file (git keeps them). Card #1 holds the two features, which Sean has not named yet (Q356); twelve old items are proposed for closing (Q357).
+Affects: every card; W155.
