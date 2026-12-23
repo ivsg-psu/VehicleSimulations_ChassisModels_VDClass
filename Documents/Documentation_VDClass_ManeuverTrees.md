@@ -1,6 +1,6 @@
 # Maneuver trees: fast paths on any curve, and the last moment to swerve
 
-*Words: a **maneuver tree** is the set of paths a car can follow in the next few seconds, one per steering command. The **template** is the tree of a car going straight. A **correction** is how far one point of one path moves when the car is already in a turn. **Station S** is the distance along the road, **transverse T** the distance to the left of the pavement's centre. The **CG** is the car's centre of gravity, the point whose path is drawn.*
+*Words: a **maneuver tree** is the set of paths a car can follow in the next few seconds, one per steering command. The **template** is the tree of a car going straight. A **correction** is how far one point of one path moves when the car is already in a turn. **Station S** is the distance along the road, **transverse T** the distance to the left of the pavement's center. The **CG** is the car's center of gravity, the point whose path is drawn.*
 
 **Status:** 2026-12-23, Claude. Part 1 (the method) and part 3 (the keep-out zone, in the form of section 3.6) are BUILT and tested, and shown in `script_demo_VD_lastMomentSwerve`. Part 2 and sections 3.1 to 3.5 are the trials that led there.
 
@@ -57,7 +57,7 @@ The tree is laid out along the **road**, not along the car's nose. In a steady t
 ## 2.1 The idea, in Sean's steps (2026-12-23, 7:09 AM)
 
 1. **Grow the box, shrink the car to a point.** The 10 cm box grows sideways by the car's half width (0.873 m), and toward the car by the distance from the CG to the front bumper (1.994 m). The car is then one point, and "does it hit?" is "does its path enter the grown box?"
-2. **One maneuver instead of a tree.** The box is on the right side of the pavement and the recovery is always to the left, toward the centre. So only the leftmost path matters: the last one that still clears the box.
+2. **One maneuver instead of a tree.** The box is on the right side of the pavement and the recovery is always to the left, toward the center. So only the leftmost path matters: the last one that still clears the box.
 3. **Limit its acceleration.** Its steering target is the one that holds 0.5 g.
 4. **Slide it up against the box.** The last moment is where that path just touches the near left corner of the grown box.
 5. **Wider objects push that point up the road.** A wider object needs more sideways movement, which is read further along the same path. No new simulation is needed.
@@ -98,9 +98,9 @@ The check shares nothing with the shortcut: st5dof simulated again for each curv
 
 ## 2.4 The weakest point: hard left is not yet a recovery
 
-When it clears the small box, the car points 0.165 rad (9 degrees) to the left, and it will cross the whole pavement. A real recovery steers back and ends along the road. One was tried, on a straight road: hard left, then hard right, ending on the pavement's centre (1.8 m to the left), pointing along the road:
+When it clears the small box, the car points 0.165 rad (9 degrees) to the left, and it will cross the whole pavement. A real recovery steers back and ends along the road. One was tried, on a straight road: hard left, then hard right, ending on the pavement's center (1.8 m to the left), pointing along the road:
 
-| Object width | Hard left only | Ends on the centre line |
+| Object width | Hard left only | Ends on the center line |
 |---|---|---|
 | 0.1 m | 20.6 m | 21.5 m |
 | 0.5 m | 23.7 m | 26.6 m |
@@ -108,7 +108,7 @@ When it clears the small box, the car points 0.165 rad (9 degrees) to the left, 
 
 *(length of the swerve, CG to the grown box)*
 
-For the small box the two nearly agree. For wider objects, hard left gives an answer that is too late: 6.5 m at 0.8 m. An object wider than about 0.98 m cannot be passed at all by a swerve that ends on the centre line; the car would have to end further left, or stop.
+For the small box the two nearly agree. For wider objects, hard left gives an answer that is too late: 6.5 m at 0.8 m. An object wider than about 0.98 m cannot be passed at all by a swerve that ends on the center line; the car would have to end further left, or stop.
 
 **Not covered:** speeds other than 55 mph, traffic coming the other way, the driver's reaction time, braking during the swerve, and a car that is not in the middle of its lane.
 
@@ -131,7 +131,10 @@ At 55 mph and 0.5 g on a straight road:
 | 2.6 s | 3.0 deg | 6.6 m | 0.005 rad |
 
 - **It is a true recovery.** The car ends within 0.017 rad (1 degree) of the road's direction, on curves up to 0.4 g too. Tested for swerves up to 0.5 g; at 0.7 g, near the grip limit, it was 0.13 rad off, so there the sine alone does not bring the car back.
-- **The simple formula** (limit x period^2 / 2 pi) gives too little movement: 1.1 m instead of 2.3 m at 1.2 s, and 12 % too little at 4 s.
+- **Three equations** (P the period, A the amplitude), checked against st5dof on a straight road at 55 mph:
+  - Largest steering rate: 2 pi A / P. Exact.
+  - Moves over: about G A P^2 / (2 pi), with G = 0.22 g per degree, the sideways acceleration of a steady turn. Compared with the table's paths: within 5 % at a quarter of the full amplitude; at the full amplitude 7 to 10 % too large for periods of 2 to 4 s, and 27 % at 0.8 s.
+  - Largest acceleration: H(P) A, and H(P) must be measured. H is less than G because the car cannot follow quick steering: 0.10 g per degree at P = 1.2 s. Using G there would give 1.1 g instead of 0.5 g.
 - **The steering rate** (0.52 rad/s) rules out periods under about 1.2 s on a straight road.
 - **The table still works.** Stored for nine curves and nine periods and looked up halfway between, the path is at most 0.11 m off (median 0.03 m), if the stored paths are lined up by their share of the period.
 
@@ -145,7 +148,7 @@ A car that keeps its place in the lane (constant T, also on a curve) has one las
 
 All swerves go through the same point, the near left corner of the grown object. On a straight road the outline is therefore one curve for every object, slid to that corner; only a long object can need more, because the car must stay clear until it has passed.
 
-**Choices made here:** lane 3.6 m wide; the parked car is another Prius, 1.2 m of its 1.75 m inside the lane; 0.1 m of space beside the object. Swerves go left only: beside the box there is no room to pass on the right within the lane.
+**Choices made here (the trial's; the demo now uses 12 ft lanes, two in one direction, and 4 ft shoulders):** lane 3.6 m wide; the parked car is another Prius, 1.2 m of its 1.75 m inside the lane; 0.1 m of space beside the object. Swerves go left only: beside the box there is no room to pass on the right within the lane.
 
 ## 3.3 On a curve
 
@@ -173,9 +176,9 @@ The outline (60 places) takes 19 ms from stored paths, not optimized.
 
 ## 3.5 The weakest point: the swerves go into the other lane
 
-The shortest swerve is often one that goes further left than needed. From the middle of the lane, the CG ends 0.54 m beyond the centre line, on a road where someone may be coming. Limiting how far left it may go moves the outline (straight road, bumper to object; both amplitude and period are free here, on a coarse grid of six limits from 0.1 to 0.5 g):
+The shortest swerve is often one that goes further left than needed. From the middle of the lane, the CG ends 0.54 m beyond the center line, on a road where someone may be coming. Limiting how far left it may go moves the outline (straight road, bumper to object; both amplitude and period are free here, on a coarse grid of six limits from 0.1 to 0.5 g):
 
-| Object, car's place | No limit | CG stays right of the centre line | Whole car stays in its lane |
+| Object, car's place | No limit | CG stays right of the center line | Whole car stays in its lane |
 |---|---|---|---|
 | Box, T = -2.73 | 27.9 m | 28.1 m | not possible |
 | Box, T = -2.20 | 23.4 m | 27.1 m | not possible |
@@ -184,11 +187,11 @@ The shortest swerve is often one that goes further left than needed. From the mi
 | Parked car, T = -2.20 | 17.6 m | 19.3 m | 22.9 m |
 | Parked car, T = -1.80 | 13.2 m | 13.7 m | 15.3 m |
 
-The pictures above have no limit. Sean chose the centre line (D300).
+The pictures above have no limit. Sean chose the center line (D300).
 
 **Not covered:** speeds other than 55 mph, frictions other than 0.75, braking, reaction time, curves whose radius changes, and a car not yet running parallel to the road when it reaches the outline.
 
-## 3.6 Built, with the centre line as the limit
+## 3.6 Built, with the center line as the limit
 
 Sean, Q384: "To the centre line" (D300). The pictures above are from the trial, without that limit; the functions and the demo use it.
 
@@ -202,10 +205,11 @@ zone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, parkedCar, linspace(-2.7
 plot(zone.LastStations, zone.Transverse)
 ```
 
-- **One change from the trial:** the swerve for each period is the hardest one that stays within the acceleration limit, the steering rate, and the centre line.
-- **Does it work, generally?** 150 cases: 35, 55 and 75 mph; dry and wet; 0.3 to 0.65 g; straight, left and right curves that use half of the limit; the box and the parked car; five places in the lane. The outline is never late. It is early by 0.3 to 6.3 m. The smallest reserve is at 0.65 g, near the grip limit.
-- **The work:** one outline of 60 places takes about 7 ms. Simulating each swerve once takes about 0.6 s. A search that simulates every try needs about 4300 simulations, 3 to 4 minutes.
-- **What the table costs:** 1250 simulations, once. It pays after about 105 outlines against simulating each swerve once per outline.
+- **One change from the trial:** the swerve for each period is the hardest one that stays within the acceleration limit, the steering rate, and the center line.
+- **Does it work, generally?** 150 cases: 35, 55 and 75 mph; dry and wet; 0.3 to 0.65 g; straight, left and right curves that use half of the limit; the box and the parked car; five places in the lane. The outline is never late. It is early by 0.3 to 6.1 m. The smallest reserve is at 0.65 g, near the grip limit.
+- **The work:** one outline of 60 places takes about 7 ms. Simulating each swerve once takes about 0.6 s. A search that simulates every try needs about 3600 simulations, 3 to 5 minutes. (Lane of 12 ft; times vary from run to run.)
+- **What the table costs:** 1250 simulations, once. That is less than one such search.
+- **The looked-up paths** are worst halfway between two stored turns. Over the whole table: within 7 cm for periods up to 2.3 s, the ones the demo's outlines use, and within 20 cm for the slowest, 4 s.
 
 ![All 150 cases: the looked-up last moment against the real car's, and how early it is in each condition](../Images/DemoExplanation_LastMomentSwerve_lastPanel.png)
 
@@ -225,8 +229,8 @@ plot(zone.LastStations, zone.Transverse)
 
 ## Change log
 
-- 2026-12-23 11:46 AM, Claude: section 3.6. Q384 (how far left: centre line, own lane, or no limit) answered by Sean at 11:12 AM: "To the centre line" (D300).
-- 2026-12-23 10:30 AM, Claude: part 3, on Sean's requests of 10:18 and 10:22 AM. Q383 (which swerve: ends on the centre line, or hard left only) is closed by Sean's sine swerve (D299).
+- 2026-12-23 11:46 AM, Claude: section 3.6. Q384 (how far left: center line, own lane, or no limit) answered by Sean at 11:12 AM: "To the center line" (D300).
+- 2026-12-23 10:30 AM, Claude: part 3, on Sean's requests of 10:18 and 10:22 AM. Q383 (which swerve: ends on the center line, or hard left only) is closed by Sean's sine swerve (D299).
 - 2026-12-23, Claude: first version, on Sean's request of 7:09 AM (D298).
 
 ## Sources

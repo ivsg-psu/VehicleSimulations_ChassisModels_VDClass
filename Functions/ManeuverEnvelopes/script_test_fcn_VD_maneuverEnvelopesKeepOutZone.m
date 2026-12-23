@@ -113,12 +113,12 @@ figNum = 20002;
 titleString = sprintf('TEST case: FarthestLeft');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-toCentre = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, smallBox, places);
+toCenter = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, smallBox, places);
 noLimit = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, smallBox, places, FarthestLeft=Inf);
 inLane = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, smallBox, places, FarthestLeft=-swerveTable.HalfWidth);
-assert(max(toCentre.SwerveTransverse(:)) < 0.01);
+assert(max(toCenter.SwerveTransverse(:)) < 0.01);
 assert(max(noLimit.SwerveTransverse(:)) > 0.1);
-assert(all(toCentre.BumperDistances >= noLimit.BumperDistances - 1E-9));    % a limit can only bring the last moment forward
+assert(all(toCenter.BumperDistances >= noLimit.BumperDistances - 1E-9));    % a limit can only bring the last moment forward
 assert(all(inLane.FlagImpossible) && isempty(inLane.ZonePath));             % the box in mid-lane cannot be passed within the lane
 
 %% TEST case: a wider object needs an earlier swerve; beside the object none is needed

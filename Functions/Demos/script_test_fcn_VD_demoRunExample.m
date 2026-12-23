@@ -892,10 +892,14 @@ swerveSceneHere = evalin('base', 'sceneData');
 swerveChecksHere = swerveSceneHere.Checks;
 assert(numel(swerveChecksHere.Early) == 150 && all(swerveChecksHere.Early > 0));   % "in 150 cases ... always on the safe side"
 assert(~any(swerveChecksHere.FlagImpossible));
-assert(swerveSceneHere.PathCheck.LargestError < 0.1);                              % "they differ by at most"
-assert(max(swerveSceneHere.BoxMiddle.SwerveTransverse) < 0.01);                    % "no further left than the centre line"
+assert(swerveSceneHere.PathCheck.LargestShort < 0.1);                              % "agree within", for the swerves the outlines use
+assert(swerveSceneHere.PathCheck.LargestError < 0.25);                             % and for the slowest in the table
+assert(max([vertcat(swerveSceneHere.CarZones.Periods); vertcat(swerveSceneHere.BoxZones.Periods)]) < swerveSceneHere.PathCheck.ShortPeriod + 0.05);
+laterHere = [swerveSceneHere.CarZones([2 3]).BumperDistances] - swerveSceneHere.CarZones(1).BumperDistances;
+assert(all(laterHere(~isnan(laterHere)) > 0));                                     % "on a curve it comes earlier", at every place in the lane
+assert(max(swerveSceneHere.BoxMiddle.SwerveTransverse) < 0.01);                    % "no further left than the dashed center line"
 assert(swerveSceneHere.HardShift > swerveSceneHere.BoxMiddle.BumperDistances);     % "it may even start a little later"
-assert(swerveSceneHere.SimulationsBySearch > swerveSceneHere.SimulationsForTable); % "within one against the search"
+assert(swerveSceneHere.SimulationsBySearch > swerveSceneHere.SimulationsForTable); % the table costs less than one search
 assert(swerveSceneHere.SecondsPerLookUp < 0.2*swerveSceneHere.SimulationsPerOutline*swerveSceneHere.SecondsPerSimulation);
 close all
 

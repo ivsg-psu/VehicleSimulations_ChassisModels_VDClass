@@ -166,7 +166,7 @@ In the demo, step 2 would stop at 100 places: 1000 places take about 2 s to simu
 
 - `fcn_VD_maneuverEnvelopesPlace` moves a whole tree to one place. Its TO-DO already lists many places at once.
 - `fcn_VD_convertTrajectoryToRelativeTransform` answers another question: one 4x4 matrix per time step of one path. For one path of 201 steps it took 13 ms, against about 2 ms to simulate all 21 paths. Nearly all of that is a self-check in `fcn_VD_createTransformMatrix` (line 182, `if 1==1`), which builds every matrix two more ways on every call, also in fast mode. The same lines without it ran about 30 times faster (one timing) and gave the same matrix.
-- `fcn_VD_rotateReachabilityTree` (A1.6) is an old copy of the second one, still with bug B017. Its unfinished test is the last one that fails in the suite.
+- `fcn_VD_rotateReachabilityTree` (A1.6) was an old copy of the second one, still with bug B017. It and its failing test are in `Archive/` since 2026-12-23 (Q379 A, D303).
 
 ## 6. Plan
 
@@ -196,7 +196,7 @@ Not built yet: many places in one call (plan step 2), the panel (step 3), and W1
 
 ## Open questions
 
-- **Q379.** What happens to the old copy `fcn_VD_rotateReachabilityTree` and its failing test? **A** *Recommended*: both go to `Archive/`, and the two working functions stay, since they answer different questions. **B**: they stay until all five stages are done.
+(none)
 
 ## Change log
 
@@ -211,6 +211,8 @@ Not built yet: many places in one call (plan step 2), the panel (step 3), and W1
 - 2026-12-23, Claude: section 7, the three functions. Q382 closed: "st5dof, five turns" (Sean, 7:01 AM, D297).
 
 - 2026-12-23, Claude: the table's paths follow the road, not the car's nose (section 7). Q377 closed without an answer of its own: the demo tells the method step by step instead of one error panel (D298). Section 3's mockups are superseded.
+
+- 2026-12-23, Claude: Q379 closed as A: the old copy and its test are archived (D303).
 
 ## Sources
 

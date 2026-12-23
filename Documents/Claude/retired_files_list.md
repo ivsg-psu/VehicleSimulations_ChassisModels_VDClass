@@ -1,6 +1,6 @@
 # The retired files: what would move, and what would stay
 
-*List for Q361 (card #2, W012). Made 2026-12-23 00:17 by Claude, by script (`Project_VDClass/scratch/Q361_list.pl`). **Moved to `Archive/` (Sean, 2026-12-23): 73 files, all of group A except A1.6 and A1.11, which stay (W159).** File names are links.*
+*List for Q361 (card #2, W012). Made 2026-12-23 00:17 by Claude, by script (`Project_VDClass/scratch/Q361_list.pl`). **Moved to `Archive/` (Sean, 2026-12-23): 73 files on 2026-12-23, then A1.6 and A1.11 the same day (Q379 A): all of group A.** File names are links.*
 
 | Group | Files | On the MATLAB path today | Proposal |
 |---|---|---|---|
@@ -41,12 +41,12 @@ Holds the five tests that fail in every run (A1.8 to A1.12). The names in the la
 | A1.3 | [fcn_VD_bicycle2dofModel.m](../../Archive/fcn_VD_bicycle2dofModel.m), moved | `fcn_VD_st2dofDerivatives` |
 | A1.4 | [fcn_VD_checkInputsToFunctions.m](../../Archive/fcn_VD_checkInputsToFunctions.m), moved | checks inside each function |
 | A1.5 | [fcn_VD_derivatives2DOFBicycleModelStateSpace.m](../../Archive/fcn_VD_derivatives2DOFBicycleModelStateSpace.m), moved | `fcn_VD_st2dofStateSpace` |
-| A1.6 | [fcn_VD_rotateReachabilityTree.m](../../Functions/DEPRECATED/fcn_VD_rotateReachabilityTree.m) | nothing by that name |
+| A1.6 | [fcn_VD_rotateReachabilityTree.m](../../Archive/fcn_VD_rotateReachabilityTree.m), moved | `fcn_VD_convertTrajectoryToRelativeTransform` |
 | A1.7 | [mdl_VD_BicycleModel.slx](../../Archive/mdl_VD_BicycleModel.slx), moved | nothing by that name |
 | A1.8 | [script_test_fcn_VD_2DOFBicycleModelRK4.m](../../Archive/script_test_fcn_VD_2DOFBicycleModelRK4.m), moved | a test of the old code |
 | A1.9 | [script_test_fcn_VD_bicycle2dofModel.m](../../Archive/script_test_fcn_VD_bicycle2dofModel.m), moved | a test of the old code |
 | A1.10 | [script_test_fcn_VD_derivatives2DOFBicycleModelStateSpace.m](../../Archive/script_test_fcn_VD_derivatives2DOFBicycleModelStateSpace.m), moved | a test of the old code |
-| A1.11 | [script_test_fcn_VD_rotateReachabilityTree.m](../../Functions/DEPRECATED/script_test_fcn_VD_rotateReachabilityTree.m) | a test of the old code |
+| A1.11 | [script_test_fcn_VD_rotateReachabilityTree.m](../../Archive/script_test_fcn_VD_rotateReachabilityTree.m), moved | a test of the old code |
 | A1.12 | [script_test_fcn_VD_wheelVelocitiesBicycleModel.m](../../Archive/script_test_fcn_VD_wheelVelocitiesBicycleModel.m), moved | a test of the old code |
 | A1.13 | [script_test_mdl_VD_BicycleModel.m](../../Archive/script_test_mdl_VD_BicycleModel.m), moved | a test of the old code |
 

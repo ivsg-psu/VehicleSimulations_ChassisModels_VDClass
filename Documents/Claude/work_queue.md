@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q385 · S001 · W165 · D302 · T010 · B020 · L042 · R001**
+**ID ledger: next Q385 · S001 · W165 · D304 · T010 · B020 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -35,13 +35,13 @@
 - **Why:** Sean: "The goal is to show that the transformation method is much faster than recalculating the trajectories over and over."
 - **How:** `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7, with Sean's rules for the friction margin and for many boxes (D284).
 - **Next by:** Sean
-- **Next:** T009, Sean's look at the new demo. The sine swerves, the keep-out zone and the demo are built and tested (D299 to D301).
+- **Next:** T009b, Sean's second look at the new demo, reworked to Sean's notes of 5:05 PM (D302).
 - **Then:** several objects and winding roads (stages 3 and 5); Claude also takes the self-check of `fcn_VD_createTransformMatrix` out of fast mode (W164).
-- **Waits on:** T009 (the demo), Q379 (the old copy)
+- **Waits on:** T009b (the demo)
 - **Sean's part:** Heavy: "the design and layout may take some back and forth discussion with Sean".
 - **Duration:** not estimated yet
 - **Can start:** now
-- **As of:** 2026-12-23 11:46
+- **As of:** 2026-12-23 17:38
 - **ID:** W159, W164
 
 ### #2 Three older clean-ups are done
@@ -61,10 +61,9 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- Q379: What happens to the old copy `fcn_VD_rotateReachabilityTree` and its failing test? A (recommended) both go to `Archive/`; B they stay until all five stages are done.
 - G5 and G6 have no "done when": Sean words them (Q260 B, D215).
 ### Tests to run
-- T009: Look at the new demo, the last one in the menu ("The last moment to swerve around an object, looked up instead of simulated", or type `script_demo_VD_lastMomentSwerve`; about 2 minutes). (1) Does the story run in a good order? (2) Does the last panel answer "does this method work, generally?" clearly? (3) Approve it for the merge, or say what to change. Code has checked the numbers and that every panel draws.
+- T009b: Look again at the last demo in the menu (or type `script_demo_VD_lastMomentSwerve`; about 2 min 20 s), reworked to Sean's notes (D302). (1) Does the dashed white line work as the target, or is the thin purple line needed? (2) Is panel 7, with the equations, clear? (3) Is panel 13 (check 1) clear now? (4) Is anything missed now that the tradeoffs panel is gone? (5) Approve it for the merge, or say what to change. Code has checked the numbers and that every panel draws.
 ### Waiting on other repos (nothing to do here)
 - PlotRoad: a receipt that W162 is dropped (W163).
 - The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004). Templates: a held request, on Sean's word (W060).
@@ -154,7 +153,7 @@
 - W135, W160 FINISHED 2026-12-23 05:42 (Sean: "Approve", Q373, Demo 3, panel 8): the st5dof and dt7dof Simulink models take their values from the call. Card #1 is done.
 - B019 FIXED 2026-12-23 05:39 (Sean, 5:27 AM: Demo 3 "is sometimes throwing errors"). Symptom: "Dialog parameter index must be in the range from 1 through 3" in the path-following model. Cause: the repo's files changed while MATLAB was open, and Simulink kept the old model in memory with the new functions. Reproduced with the old model in a temporary folder. Real cause: the guard for this, `fcn_VD_reloadIfStale` (W137, D239), existed since 2026-12-20, but the new `fcn_VD_dt7dofPathFollowing` and 21 scripts did not call it. Fix, second version (the first, a duplicate guard, is taken out again): all of them call it. Guard: TEST 20007 in its test finds any file that runs a model without it.
 - W147, W148 FINISHED 2026-12-23 04:14 (Sean: "Approve", Q371): solid lines in every demo, checked by the menu test; "lag" only for a pure delay. The output name `laggedForces` of `fcn_VD_tireRelaxation` and some test variables keep their names.
-- B017 FIXED 2026-12-23 03:02: `fcn_VD_convertTrajectoryToRelativeTransform` is right for a car that starts anywhere (before, 16 m off for a start at [20, 5] m). BUG case 90001 in its test failed before the fix and passes after it. The unfinished copy, `fcn_VD_rotateReachabilityTree` (A1.6), still has the error; it is dealt with in W159.
+- B017 FIXED 2026-12-23 03:02: `fcn_VD_convertTrajectoryToRelativeTransform` is right for a car that starts anywhere (before, 16 m off for a start at [20, 5] m). BUG case 90001 in its test failed before the fix and passes after it. The unfinished copy, `fcn_VD_rotateReachabilityTree` (A1.6), still has the error; it is in `Archive/` since 2026-12-23 (D303).
 - W154 FINISHED 2026-12-23 3:00 AM (Sean: "Approve", Q369): the 2021 test car's normal tires, one function; Demo 3, panel 7, step 2 approved as it looks now.
 - B018 FIXED 2026-12-23 02:32 (with W154): four dt7dof test scripts had the old wheel order (stiffness, and torque in three of them); they take the car from `fcn_VD_fillTestCar2021` now.
 - Q323, Q365 FINISHED 2026-12-23: Svendenius's 2007 thesis is in `LargeData/References/` (git-ignored); equations (4.10), (4.13), (4.14) on p. 44 and (4.17), (4.18) on p. 46 match the brush tire code of st5dof and dt7dof, whose headers now say so.

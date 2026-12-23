@@ -10,7 +10,7 @@ function zone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, objectBox, tran
 %   1. The object is grown by the car's size, so the car becomes a point:
 %      its CG (fcn_VD_maneuverEnvelopesGrowObstacle does the same).
 %   2. For each period, the swerve is as hard as allowed, but goes no
-%      further left than FarthestLeft (the centre of the pavement, D300).
+%      further left than FarthestLeft (the center of the pavement, D300).
 %   3. The best swerve reaches the object's left side, at its near corner,
 %      in the shortest distance, and stays clear until the car has passed.
 %   4. That swerve is slid up to the corner. Where it starts is the last
@@ -31,18 +31,18 @@ function zone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, objectBox, tran
 %      vehicle, the speed, the friction and the acceleration limit.
 %
 %      objectBox: [nearStation farStation rightT leftT], m. Stations are
-%      along the centre of the pavement; T is measured from that centre,
+%      along the center of the pavement; T is measured from that center,
 %      positive to the left.
 %
 %      transversePositions: M x 1, rising, where the car's CG may be, m.
 %
 %      (OPTIONAL INPUTS, Name=Value)
 %
-%      RoadCurvature: of the centre of the pavement, 1/m, positive for a
+%      RoadCurvature: of the center of the pavement, 1/m, positive for a
 %      curve to the left. Default 0.
 %
 %      FarthestLeft: the furthest left the CG may go, T in m. Default 0,
-%      the centre of the pavement. Inf for no limit.
+%      the center of the pavement. Inf for no limit.
 %
 %      SideSpace: room to leave between car and object, m. Default 0.1.
 %
@@ -154,7 +154,7 @@ flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
 roadCurvature = options.RoadCurvature;
 Npositions = numel(transversePositions);
 
-% The swerves on this curve. A car right of the centre of a left curve
+% The swerves on this curve. A car right of the center of a left curve
 % drives a slightly wider circle; the middle position stands for all
 % (across a 3.6 m lane on a 150 m curve their curvatures differ by 1 %)
 middleT = mean(transversePositions([1 end]));
@@ -187,7 +187,7 @@ for ith_position = find(flagNeedsSwerve)'
 	startT = transversePositions(ith_position);
 	needed = grownBox(4) - startT;                % how far left it must move
 	allowed = options.FarthestLeft - startT;      % how far left it may move
-	stationPerMeter = 1/(1 - roadCurvature*startT);   % stations are along the centre, not along the car's own line
+	stationPerMeter = 1/(1 - roadCurvature*startT);   % stations are along the center, not along the car's own line
 
 	% For each period: the hardest swerve that goes no further than allowed
 	share = fcn_INTERNAL_largestShare(furthest, swerves.AmplitudeShares, allowed);

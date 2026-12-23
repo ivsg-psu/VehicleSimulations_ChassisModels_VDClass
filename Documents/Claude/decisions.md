@@ -1531,3 +1531,13 @@ Affects: W159, fcn_VD_maneuverEnvelopesKeepOutZone (FarthestLeft = 0).
 ## D301 · 2026-12-23 11:16 ET · Sean Brennan  (what the new demo shows)
 "When ready, Claude can use the results to begin a demo to be added to the list that illustrates the main concepts, differences between lane-change and hard steering, shows a few verifications including a panel that compares computational difficulty of the method versus iterative search using simulations, and discusses tradeoffs. The demo should finish with a summary figure that has a plot or plots that answer the question: does this method work, generally?"
 Affects: W159, script_demo_VD_lastMomentSwerve.
+
+## D302 · 2026-12-23 17:05 ET · Sean Brennan  (first look at the last-moment demo, T009: what changes)
+Every road panel: equal axes; the stick-figure cars of the earlier demos for both cars; a light grey road, "two 12-foot lanes, solid yellow on left, dotted white down the middle (in 10ft stripe/20ft gap repeated pattern), and solid white on right", 4 ft shoulders; the parked car "straddling the shoulder into the slow lane". "center is correct spelling". The center of the pavement is the dashed white line: "Sean's preference is to use the dashed white for now, but it might be confusing - we'll have to see how it lays out" (the other choice: a thin purple line, "target recovery offset").
+A new panel after panel 1: the car shrunk to a point and the obstacle grown, before and after. The followed path swerves left. The followed path shown lightly on every placed tree, and "radius" after 250 m. The lane change set by its period and amplitude, with equations. One panel for the corner to miss, the next for the paths that just miss it. The keep-out zone closed by a thin line. New words for the curve panels and for check 1.
+The tradeoffs panel: "it might be getting into levels of detail that confuse more than help". Claude removed it; the table's cost is one sentence in the panel on the work. The last panel: "Good last panel - very clear."
+Affects: W159, T009b, script_demo_VD_lastMomentSwerve.
+
+## D303 · 2026-12-23 17:05 ET · Sean Brennan  (the old rotate function and its failing test are archived; ← Q379 A)
+"Q379 (A)": `fcn_VD_rotateReachabilityTree` and its test are in `Archive/`.
+Affects: W159, retired_files_list.md.

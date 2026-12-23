@@ -1,10 +1,10 @@
-# Handoff — 2026-12-23 11:46 ET
-Was doing: card #1, W159 stage 1. The table of path corrections (D296, D297) is built and tested: three new functions in `Functions/ManeuverEnvelopes`. The method and a trial of the last swerve past an obstacle are in `Documentation_VDClass_ManeuverTrees.md` (D298). Part 3 there is Sean's sine swerve and the last-moment outline (keep-out zone), now library code: `fcn_VD_maneuverEnvelopesSwerveTable`, `...SwervePaths`, `...KeepOutZone` (D299, D300), shown by the new demo `script_demo_VD_lastMomentSwerve` (D301). 150 cases, none late. The full suite has not been run since.
+# Handoff — 2026-12-23 17:38 ET
+Was doing: card #1, W159 stage 1. The table of path corrections (D296, D297) is built and tested: three new functions in `Functions/ManeuverEnvelopes`. The method and a trial of the last swerve past an obstacle are in `Documentation_VDClass_ManeuverTrees.md` (D298). Part 3 there is Sean's sine swerve and the last-moment outline (keep-out zone), now library code: `fcn_VD_maneuverEnvelopesSwerveTable`, `...SwervePaths`, `...KeepOutZone` (D299, D300), shown by the new demo `script_demo_VD_lastMomentSwerve` (D301). 150 cases, none late. The demo was reworked at 5:05 PM to Sean's notes (D302). The full suite has not been run since.
 Files touched: the three functions and tests above, the demo with `Data/demoData_lastMomentSwerve.mat`, the menu and its test (case 20026), the documents and records; committed on `claude/2026-12-23-after-release`.
 Running now: nothing.
-Next step: Sean looks at the new demo (T009) and answers Q379; the full suite runs before a merge is asked for; then the Plan in `Documentation_VDClass_ManeuverTrees.md`. After card #1's stages: the suspension models, starting with W037 (high priority).
-Open questions: Q379; G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
-Waiting on the user: T009 and Q379; one review of the delete list (`Project_VDClass\delete_ready.txt`); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one can go, the tire-anchors one is not checked.
+Next step: Sean looks at the reworked demo again (T009b); the full suite runs before a merge is asked for; then the Plan in `Documentation_VDClass_ManeuverTrees.md`. After card #1's stages: the suspension models, starting with W037 (high priority).
+Open questions: G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
+Waiting on the user: T009b; one review of the delete list (`Project_VDClass\delete_ready.txt`); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one can go, the tire-anchors one is not checked.
 Waiting on other repos: W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus). PlotRoad: a receipt that W162 is dropped (W163). Templates_2026_12_22 is done, but its new menu parts are not taken here yet; ask Sean whether to.
 Found this session: Demo 22's bend is 0.41 g, where a tree made for a car going straight is 0.87 m off; the st2dof tree uses only 0.42 g of the 0.75 available, which matters from stage 2 on.
 Commit message ready: none pending.
@@ -16,7 +16,7 @@ Context not carried over: none.
 - A mechanism changed in some models becomes a W-item for the others in the same turn (L035).
 
 ## How the checks run (all in `Project_VDClass\scratch`)
-- Full suite in five MATLABs side by side: `claudeRun_suite_demos1..3.m`, `claudeRun_suite_others1..2.m` (logs `suite_*.txt`), 8 to 12 min; start them as five background commands. One old test fails, `script_test_fcn_VD_rotateReachabilityTree` (W159). Menu case 14 needs case 13: `claudeRun_cases13and14.m`.
+- Full suite in five MATLABs side by side: `claudeRun_suite_demos1..3.m`, `claudeRun_suite_others1..2.m` (logs `suite_*.txt`), 8 to 12 min; start them as five background commands. The old test that always failed is archived (D303), so the suite should now have no failures (not run yet). Menu case 14 needs case 13: `claudeRun_cases13and14.m`.
 - Off means unchanged: `claudeRun_W131_fingerprint.m` (13 solver runs) and `claudeRun_W131_compareA/B.m` (five MATLAB vs Simulink comparisons).
 - A demo's panels: `claudeRun_W109_panelCheck('<script>')`; its limit is 6 GB of memory, 8 GB for the Simulink demo.
 - Thirteen demos load stored results (`Data/demoData_*.mat`); `demoRecompute = true` first computes them again, and the menu test does so for the eight newest and fails when a file no longer matches. A changed vehicle file rebuilds them, and they must then be committed.
@@ -30,6 +30,5 @@ Context not carried over: none.
 - Estimated, not from data: the brush friction's exponent and speed scale, the Magic Formula's q1, the friction peak 1.15, the ABS thresholds, the relaxation length, the friction map's sensor error. Nothing has been compared with measured tire data.
 - The thesis PDF in `LargeData/References/` is git-ignored; the repo is public: never commit it.
 - Small things seen, not fixed: `README.md` line 13 points to a logo file that is not in the repo; the README's look-ahead tuning GIF shows results from before the tire change; the seven demos sped up last (2, 8, 17, 18, 19, 22, 23) were not run by Sean since.
-- `fcn_VD_rotateReachabilityTree` (A1.6) still has the error of B017; it is dealt with in W159.
 - Process entries 51256 and 86208 (MATLAB) have ended but still show in Windows; harmless, gone at the next restart.
 - `sfcn_estimateFrictionForce` and `..._Bicycle` are called by no model any more (card #2).

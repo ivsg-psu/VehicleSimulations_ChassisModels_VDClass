@@ -220,15 +220,15 @@ end
 %% fcn_INTERNAL_simulate
 function [distances, offsets] = fcn_INTERNAL_simulate(steadyTurn, amplitude, period, curvature, vehicleParameters)
 % One swerve with st5dof, laid out along the car's own lane line: a circle
-% through the start, whose centre is found from the direction of motion
+% through the start, whose center is found from the direction of motion
 times = (0:0.01:period+1)';
 steering = steadyTurn.Steering + amplitude*sin(2*pi*times/period).*(times < period);
 states = fcn_VD_st5dofRK4(steadyTurn.InitialStates, 0.01, [0 times(end)], ...
 	[times steering repmat([steadyTurn.FrontTorque 0], numel(times), 1)], vehicleParameters, FrictionCoefficient=0.75);
 direction = atan2(states(1,2), states(1,1));
-centre = [-sin(direction) cos(direction)]/curvature;
-fromCentre = states(:,6:7) - centre;
-angles = unwrap(atan2(fromCentre(:,2), fromCentre(:,1)));
+center = [-sin(direction) cos(direction)]/curvature;
+fromCenter = states(:,6:7) - center;
+angles = unwrap(atan2(fromCenter(:,2), fromCenter(:,1)));
 distances = (angles - angles(1))/curvature;
-offsets = 1/curvature - sign(curvature)*vecnorm(fromCentre, 2, 2);
+offsets = 1/curvature - sign(curvature)*vecnorm(fromCenter, 2, 2);
 end % Ends fcn_INTERNAL_simulate
