@@ -1383,3 +1383,8 @@ Q344, Sean: "The steering lag should not be changed. Rather, the demo should sho
 Q345 A: a new three-panel demo of the friction estimator. Q346 B: the demos first, then W146.
 Claude's readings, open to correction: bandwidth is the -3 dB one (natural frequency 4.66 Hz), and the library's default actuator stays as it is. Both demos built the same evening; they wait for Sean's review, and nothing merges before it (D269).
 Affects: script_demo_VD_steeringLag, script_demo_VD_frictionFromMoment, their explanations, W142, W145, W146.
+
+## D271 · 2026-12-22 21:38 ET · Sean Brennan  (the steering demo's review: name, lines, gain)
+Sean: "Technically, this is not steering lag - lag usually implies pure delays. This is steering dynamics. Demo and titles in demo need to be renamed to "steering actuator dynamics"." "Avoid dotted lines (this should be a general rule in demos). Choose a color for without actuator (black?) that will be consistent throughout all panels." "Gain is not shown in panel 3 step 2 [...] but gain is shown in Step 3. Gain should be shown, and in same format, in both locations."
+Done: renamed to script_demo_VD_steeringActuatorDynamics (menu, explanation, picture and the texts that point to it); solid lines in this demo and in the friction demo, black without and orange with the actuator throughout; gain and preview in the plot title and the narration of every step of panel 3. The rules are in CLAUDE.md (L037, L038). The other demos and functions: W147, W148.
+Affects: script_demo_VD_steeringActuatorDynamics, script_demo_VD_frictionFromMoment, CLAUDE.md, W147, W148.

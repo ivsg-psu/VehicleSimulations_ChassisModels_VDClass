@@ -137,11 +137,11 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 % - In fcn_VD_demoRunExample
 %   % * Tires: its text follows the demo's new story (D244); the load-rule
 %   %   panel is gone
-%   % * steeringLag added at the end of the list (script_demo_VD_steeringLag,
+%   % * steeringActuatorDynamics added at the end of the list (script_demo_VD_steeringActuatorDynamics,
 %   %   W010): a step of the steering through an actuator, then into st2dof
 %   % * tireRelaxation added after it (script_demo_VD_tireRelaxation, W131)
 %   % * ABS added after that (script_demo_VD_ABS, W138)
-%   % * frictionFromMoment added after that (W142); steeringLag's text
+%   % * frictionFromMoment added after that (W142); steeringActuatorDynamics's text
 %   %   follows its three new panels (Q344)
 
 % TO-DO:
@@ -417,14 +417,14 @@ examples(end).RunTime = 'about 25 s';
 examples(end).Script = 'script_demo_VD_lastChance';
 
 % (last, so no other demo's menu number changes)
-examples(end+1).Name = 'steeringLag';
+examples(end+1).Name = 'steeringActuatorDynamics';
 examples(end).Group = "programmers";
-examples(end).Title = 'Subsystems: steering lag, what it is and what it does to a car and its driver';
+examples(end).Title = 'Subsystems: steering actuator dynamics, and what they do to a car and its driver';
 examples(end).Description = ['A step of the steering, instantaneous and through an actuator (3 Hz bandwidth, critically damped); ' ...
 	'both into dt7dof at 20 m/s, open loop (SteeringSubsystem=): the same motion, a little later; then a driver tuned ' ...
 	'without the actuator drives a lane change with it, and the car weaves (W010, Q344).'];
 examples(end).RunTime = 'about 20 s';
-examples(end).Script = 'script_demo_VD_steeringLag';
+examples(end).Script = 'script_demo_VD_steeringActuatorDynamics';
 
 examples(end+1).Name = 'tireRelaxation';
 examples(end).Group = "programmers";

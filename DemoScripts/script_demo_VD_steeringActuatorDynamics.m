@@ -1,4 +1,4 @@
-%% script_demo_VD_steeringLag
+%% script_demo_VD_steeringActuatorDynamics
 % Demo: what a steering actuator does to the steering, to a car nobody
 % corrects, and to a car with a driver. The road wheels do not jump to the
 % angle asked for: an actuator turns them there.
@@ -13,15 +13,15 @@
 % The actuator is fcn_VD_controllerSubsystemSteeringSecondOrder, put
 % between the driver and the tires by the solvers' option
 % SteeringSubsystem= (W010, D175). Explained panel by panel in
-% Documents/Documentation_VDClass_DemoExplanation_SteeringLag.md.
+% Documents/Documentation_VDClass_DemoExplanation_SteeringActuatorDynamics.md.
 %
 % How to run: first run script_demo_VD from the repo root (it installs the
 % libraries this repo needs and puts its folders on the path), then either
 % choose this demo from its menu, or type:
-%       script_demo_VD_steeringLag
+%       script_demo_VD_steeringActuatorDynamics
 % To open it at a chosen panel (as its explanation file may ask), set
 % demoStartPanel first:
-%       demoStartPanel = 2; script_demo_VD_steeringLag
+%       demoStartPanel = 2; script_demo_VD_steeringActuatorDynamics
 %
 % It shows its work as panels in one figure, played by fcn_VD_demoPanels:
 % the text at the top narrates each panel, and the buttons along the
@@ -36,12 +36,12 @@
 % REVISION HISTORY:
 %
 % 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - In script_demo_VD_steeringLag
+% - In script_demo_VD_steeringActuatorDynamics
 %   % * First write (W010, card #3 stage 1, D241): the same driver and
 %   %   lane change with no steering lag and with growing lag
 %
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - In script_demo_VD_steeringLag
+% - In script_demo_VD_steeringActuatorDynamics
 %   % * Rebuilt on Sean's two panels: what lag means (a step, ideal and
 %   %   through a second-order actuator), then both into st2dof at 20 m/s.
 %   %   The first version (a driver in the loop on dt7dof, growing lag) is
@@ -52,6 +52,10 @@
 %   % * Rebuilt on Sean's three panels (Q344, D270): the step; the same two
 %   %   inputs into dt7dof, open loop; a driver tuned without the actuator,
 %   %   then with it. One actuator throughout, 3 Hz bandwidth
+%   % * Renamed from script_demo_VD_steeringLag: a lag usually means a pure
+%   %   delay (Sean, 9:38 PM). Solid lines only, black without and orange
+%   %   with the actuator in every panel; the gain is shown the same way in
+%   %   every step of panel 3
 
 % TO-DO:
 %
@@ -91,7 +95,7 @@ if exist('demoMenuChoice','var')
 else
 	demoLabel = 'Demo';
 end
-goalText = sprintf('%s: Steering lag: what it is, and what it does to a car and its driver', demoLabel);
+goalText = sprintf('%s: Steering actuator dynamics, and what they do to a car and its driver', demoLabel);
 if exist('demoStartPanel','var')
 	startPanel = demoStartPanel;
 	clear demoStartPanel
@@ -189,12 +193,12 @@ panels = [ ...
 	fcn_INTERNAL_makePanel({sprintf(['2. Open loop: the same two steering inputs into a four-wheel car (dt7dof) at %g m/s, with ' ...
 	'nobody correcting. The actuator makes the car do the same thing, %.2f s later.'], speed, yawRateDelay)}, ...
 	2, secondsPerStep, drawStage(2)); ...
-	fcn_INTERNAL_makePanel({sprintf(['3. Closed loop: a driver looks %g s ahead and steers by the error there, through a lane change ' ...
-	'at %g m/s. The driver was tuned WITHOUT the actuator; then the same driver drives with it.'], previewTime, speed)}, ...
+	fcn_INTERNAL_makePanel({sprintf(['3. Closed loop: a driver steers in proportion (the gain) to the path error seen %g s ahead (the preview), ' ...
+	'through a lane change at %g m/s. Same gain and preview without and with the actuator.'], previewTime, speed)}, ...
 	3, secondsPerStep, drawStage(3))];
 
 %% Play the panels
-fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_steeringLag', StartPanel=startPanel);
+fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_steeringActuatorDynamics', StartPanel=startPanel);
 
 
 %% Functions follow
@@ -213,7 +217,8 @@ fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_steeringLag',
 function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex)
 % Draws one panel, from scratch: 1 the steering step against time; 2 the
 % car's answer, open loop; 3 the driver's lane change, closed loop. The
-% same two colors throughout: black without the actuator, orange with it
+% same two lines in every panel: black and thick without the actuator,
+% orange and thin on top with it, so both show where they coincide
 colors = [0 0 0; 0.85 0.33 0.10];
 names = {'without actuator', sprintf('with actuator, %g Hz', sceneData.Bandwidth)};
 switch stage
@@ -231,11 +236,11 @@ function stepLines = fcn_INTERNAL_drawSteering(demoAxes, sceneData, stepIndex, c
 % Panel 1: road-wheel angle against time, one large plot
 stepAxes = fcn_INTERNAL_makeTiles(demoAxes, 1, 1);
 stepAngle = sceneData.StepAngle;
-plot(stepAxes, [0 sceneData.StepTime sceneData.StepTime sceneData.Times(end)], [0 0 stepAngle stepAngle], '--', ...
-	'LineWidth', 2, 'Color', colors(1,:), 'DisplayName', names{1});
+plot(stepAxes, [0 sceneData.StepTime sceneData.StepTime sceneData.Times(end)], [0 0 stepAngle stepAngle], '-', ...
+	'LineWidth', 4, 'Color', colors(1,:), 'DisplayName', names{1});
 stepLines = {'Without the actuator, the road wheels are at the new angle the moment it is asked for.'};
 if stepIndex > 1
-	plot(stepAxes, sceneData.Times, sceneData.ActuatorAngles, '-', 'LineWidth', 2.5, 'Color', colors(2,:), 'DisplayName', names{2});
+	plot(stepAxes, sceneData.Times, sceneData.ActuatorAngles, '-', 'LineWidth', 2, 'Color', colors(2,:), 'DisplayName', names{2});
 	stepLines = {sprintf(['With it: no overshoot, the same final angle, and 90 percent of the step after %.2f s. ' ...
 		'(%g Hz bandwidth, critically damped, is a natural frequency of %.1f Hz.)'], sceneData.TimeTo90Percent, ...
 		sceneData.Bandwidth, sceneData.NaturalFrequency)};
@@ -255,9 +260,9 @@ function stepLines = fcn_INTERNAL_drawOpenLoop(demoAxes, sceneData, stepIndex, c
 tiles = fcn_INTERNAL_makeTiles(demoAxes, 1, 3);
 times = sceneData.Times;
 runs = sceneData.OpenLoop;
-styles = {'--', '-'};
+widths = [4 2];
 for ith_run = 1:stepIndex
-	details = {styles{ith_run}, 'LineWidth', 2, 'Color', colors(ith_run,:), 'DisplayName', names{ith_run}};
+	details = {'-', 'LineWidth', widths(ith_run), 'Color', colors(ith_run,:), 'DisplayName', names{ith_run}};
 	plot(tiles(1), times, runs{ith_run}.r, details{:});
 	plot(tiles(2), times, runs{ith_run}.V, details{:});
 	plot(tiles(3), runs{ith_run}.X, runs{ith_run}.Y, details{:});
@@ -293,9 +298,10 @@ function stepLines = fcn_INTERNAL_drawClosedLoop(demoAxes, sceneData, stepIndex,
 tiles = fcn_INTERNAL_makeTiles(demoAxes, 3, 1);
 gainRow = 1 + (stepIndex == 3);
 runs = sceneData.ClosedLoop(gainRow,:);
-plot(tiles(1), sceneData.LanePath(:,1), sceneData.LanePath(:,2), '-', 'Color', [0.65 0.65 0.65], 'LineWidth', 5, 'DisplayName', 'the path to follow');
-for ith_run = min(stepIndex,2):-1:1   % the calm run drawn last, on top
-	details = {'LineWidth', 1.5, 'Color', colors(ith_run,:), 'DisplayName', names{ith_run}};
+plot(tiles(1), sceneData.LanePath(:,1), sceneData.LanePath(:,2), '-', 'Color', [0.75 0.75 0.75], 'LineWidth', 8, 'DisplayName', 'the path to follow');
+widths = [4 2];
+for ith_run = 1:min(stepIndex,2)
+	details = {'LineWidth', widths(ith_run), 'Color', colors(ith_run,:), 'DisplayName', names{ith_run}};
 	plot(tiles(1), runs{ith_run}.X, runs{ith_run}.Y, '-', details{:});
 	plot(tiles(2), runs{ith_run}.Times, runs{ith_run}.LateralOffset, '-', details{:});
 	plot(tiles(3), runs{ith_run}.Times, runs{ith_run}.Steering, '-', details{:});
@@ -307,7 +313,8 @@ largestSteering = 1.15*max(cellfun(@(run) max(abs(run.Steering)), sceneData.Clos
 set(tiles(1), 'XLim', [0 endTime*sceneData.Speed], 'YLim', [-0.7 max(sceneData.LanePath(:,2)) + 0.7]);
 set(tiles(2), 'XLim', [0 endTime], 'YLim', largestError*[-1 1]);
 set(tiles(3), 'XLim', [0 endTime], 'YLim', largestSteering*[-1 1]);
-titles = {'Path: Y [m] against X [m]', 'Lateral offset from the path [m], + left', 'Road-wheel angle [rad] against time [s]'};
+driverText = sprintf('gain %g rad/m, preview %g s', sceneData.Gains(gainRow), sceneData.PreviewTime);
+titles = {['Driver: ' driverText '.  Path: Y [m] against X [m]'], 'Lateral offset from the path [m], + left', 'Road-wheel angle [rad] against time [s]'};
 for ith_tile = 1:3
 	title(tiles(ith_tile), titles{ith_tile}, 'Interpreter', 'none', 'FontSize', 9);
 end
@@ -315,15 +322,16 @@ legend(tiles(1), 'Location', 'southeast', 'Interpreter', 'none', 'FontSize', 8);
 fcn_VD_plotAddDegreeAxis(tiles(3), Axis='y', FigNum=-1);
 switch stepIndex
 	case 1
-		stepLines = {sprintf(['Without the actuator, gain %g rad/m: the best of the gains and previews tried. The car stays ' ...
-			'within %.2f m of the path and settles.'], sceneData.Gains(1), sceneData.WorstErrors(1,1))};
+		stepLines = {sprintf(['Driver with %s, tuned without the actuator (the best of about 100 settings). Without the ' ...
+			'actuator: at most %.2f m off the path, and it settles.'], driverText, sceneData.WorstErrors(1,1))};
 	case 2
-		stepLines = {sprintf(['With it, the same gain and preview: the steering arrives late, the driver overcorrects, and the swings grow ' ...
-			'until the steering hits its %.0f deg limit. The car weaves and never settles (still %.2f m off in the last 2 s).'], ...
-			sceneData.MaxSteeringAngle*180/pi, sceneData.EndErrors(1,2))};
+		stepLines = {sprintf(['The same driver, %s. With the actuator: the steering arrives late, the driver overcorrects, and ' ...
+			'the swings grow to the %.0f deg steering limit. Still %.2f m off in the last 2 s: it never settles.'], ...
+			driverText, sceneData.MaxSteeringAngle*180/pi, sceneData.EndErrors(1,2))};
 	otherwise
-		stepLines = {sprintf(['A gentler driver, gain %g rad/m: %.2f m without the actuator, %.2f m with it. Tune with the ' ...
-			'actuator in the loop, or leave room for it.'], sceneData.Gains(2), sceneData.WorstErrors(2,1), sceneData.WorstErrors(2,2))};
+		stepLines = {sprintf(['A gentler driver, %s (%.2g times less gain). At most %.2f m off without the actuator, %.2f m with it, ' ...
+			'and both settle. Tune with the actuator in the loop, or leave room for it.'], driverText, ...
+			sceneData.Gains(1)/sceneData.Gains(2), sceneData.WorstErrors(2,1), sceneData.WorstErrors(2,2))};
 end
 end % Ends fcn_INTERNAL_drawClosedLoop
 

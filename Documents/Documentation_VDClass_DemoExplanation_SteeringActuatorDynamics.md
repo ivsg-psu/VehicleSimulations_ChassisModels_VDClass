@@ -1,8 +1,8 @@
-# Demo: steering lag, what it is and what it does to a car and its driver
+# Demo: steering actuator dynamics, and what they do to a car and its driver
 
-*`DemoScripts/script_demo_VD_steeringLag.m` (menu: "Subsystems: steering lag, what it is and what it does to a car and its driver"); it shows `fcn_VD_controllerSubsystemSteeringSecondOrder`, alone and in `fcn_VD_dt7dofRK4` through the option `SteeringSubsystem=` (W010, D175). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical design is in `Documentation_VDClass_SteeringSubsystem.md`.*
+*`DemoScripts/script_demo_VD_steeringActuatorDynamics.m` (menu: "Subsystems: steering actuator dynamics, and what they do to a car and its driver"); it shows `fcn_VD_controllerSubsystemSteeringSecondOrder`, alone and in `fcn_VD_dt7dofRK4` through the option `SteeringSubsystem=` (W010, D175). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical design is in `Documentation_VDClass_SteeringSubsystem.md`.*
 
-**Status:** 2026-12-22, Sean Brennan (drafted with Claude). Rebuilt on Sean's three panels (Q344, D270); **waiting for Sean's review** (no merge before it, D269).
+**Status:** 2026-12-22, Sean Brennan (drafted with Claude). Rebuilt on Sean's three panels (Q344, D270), changed after the first review (D271); **waiting for Sean's second look** (no merge before it, D269).
 
 ## Review now
 - The three panels, and the two questions under "Tests for the user".
@@ -10,11 +10,11 @@
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:
 ```matlab
-script_demo_VD_steeringLag
+script_demo_VD_steeringActuatorDynamics
 ```
 To open it at panel 2:
 ```matlab
-demoStartPanel = 2; script_demo_VD_steeringLag
+demoStartPanel = 2; script_demo_VD_steeringActuatorDynamics
 ```
 The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
 
@@ -36,7 +36,7 @@ steeringActuator = struct('Function', @fcn_VD_controllerSubsystemSteeringSecondO
 Then give a solver `SteeringSubsystem=steeringActuator`. Leave it out and the steering is instantaneous.
 
 ## The last panel
-![The steering-lag demo's last panel: the path, the lateral offset and the road-wheel angle of a gentle driver through a lane change, without and with a 3 Hz steering actuator; the two nearly coincide.](../Images/DemoExplanation_SteeringLag_lastPanel.png)
+![The steering-actuator demo's last panel: the path, the lateral offset and the road-wheel angle of a gentle driver through a lane change, without and with a 3 Hz steering actuator; the two nearly coincide.](../Images/DemoExplanation_SteeringActuatorDynamics_lastPanel.png)
 
 **What to take away:** with nobody correcting, a steering actuator only delays the car. With a driver tuned as if there were none, the same delay can make the car weave. Tune with the actuator in the loop, or leave room for it.
 
@@ -46,6 +46,8 @@ Then give a solver `SteeringSubsystem=steeringActuator`. Leave it out and the st
 3. **Is that gain realistic?** It is high: 1 m of error asks for 40&deg;. Tuning on a model without steering dynamics favors such gains; that is the point of panel 3.
 4. **Is the weaving a numerical artifact?** No: it stays at time steps of 0.01, 0.005 and 0.002 s.
 5. **Why a 2&deg; step?** On dt7dof's tires, 5&deg; at 20 m/s asks for 0.64 g; 2&deg; stays at 0.3 g, well within their grip.
+6. **Why not "steering lag"?** A lag usually means a pure delay: the same signal, later. An actuator also changes the signal's shape, so this is dynamics (Sean, D271).
+7. **Which line is which?** Black and thick without the actuator, orange and thin on top with it, in every panel; no dotted or dashed lines (L037).
 
 **Left out on purpose:** the slew rate (the actuator has none here); the first-order lag; the same runs in Simulink, and tuning with the lag in the loop, which only their tests check so far.
 
@@ -65,3 +67,4 @@ The actuator: `script_test_fcn_VD_controllerSubsystemSteeringSecondOrder`. The d
 - 2026-12-22, Claude: rebuilt on Sean's two panels.
 - 2026-12-22, Claude (Q332 A): panel 2 says the lag can matter more with a driver in the loop; the last-panel picture redrawn. Closed: is "hardly changes what the car does, only when" the message? Sean: yes, with that sentence added.
 - 2026-12-22, Claude (Q344, D270): rebuilt on Sean's three panels: the step, open loop on dt7dof, closed loop; 3 Hz bandwidth. The earlier version is in commit 366e5de.
+- 2026-12-22, Claude (D271): renamed from "steering lag"; solid lines, one color per case; the gain and preview shown the same way in every step of panel 3.

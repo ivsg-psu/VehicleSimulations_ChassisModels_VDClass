@@ -257,7 +257,7 @@ end % Ends fcn_INTERNAL_drawPrinciple
 %% fcn_INTERNAL_plotReading
 function fcn_INTERNAL_plotReading(axesHandle, friction, moment, color, label)
 % A reading: across from the moment axis, down to the friction axis
-plot(axesHandle, [0 friction friction], [moment moment 0], '--', 'Color', color, 'LineWidth', 1.2, 'HandleVisibility', 'off');
+plot(axesHandle, [0 friction friction], [moment moment 0], '-', 'Color', color, 'LineWidth', 1.2, 'HandleVisibility', 'off');
 plot(axesHandle, friction, moment, 'o', 'Color', color, 'MarkerFaceColor', color, 'MarkerSize', 7, 'DisplayName', label);
 end % Ends fcn_INTERNAL_plotReading
 
@@ -329,7 +329,7 @@ switch stepIndex
 			'estimator answers %.2f: the true friction is that or less.'], sceneData.ReadIcy, sceneData.ReadIcy)};
 	otherwise
 		plot(limitAxes, sceneData.Frictions, sceneData.MomentsTwo, 'k-', 'LineWidth', 2, 'DisplayName', 'moment, braking hard (8% slip)');
-		plot(limitAxes, sceneData.Frictions([1 end]), sceneData.MeasuredTwo*[1 1], '--', 'LineWidth', 1.2, 'Color', colors.True, 'DisplayName', 'the moment measured');
+		plot(limitAxes, sceneData.Frictions([1 end]), sceneData.MeasuredTwo*[1 1], '-', 'LineWidth', 1.2, 'Color', colors.True, 'DisplayName', 'the moment measured');
 		plot(limitAxes, sceneData.TwoTrueFriction, sceneData.MeasuredTwo, 's', 'MarkerSize', 11, 'Color', colors.True, 'MarkerFaceColor', colors.True, 'DisplayName', sprintf('the true friction, %.1f', sceneData.TwoTrueFriction));
 		plot(limitAxes, sceneData.ReadTwo, sceneData.MeasuredTwo, 'o', 'MarkerSize', 9, 'Color', colors.Aware, 'MarkerFaceColor', colors.Aware, 'DisplayName', sprintf('reads %.2f', sceneData.ReadTwo));
 		stepLines = {sprintf(['A tire stiffer sideways than lengthwise, braking hard: two frictions give the same moment. The estimator ' ...

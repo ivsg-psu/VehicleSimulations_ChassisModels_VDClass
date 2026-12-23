@@ -77,14 +77,14 @@
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST 20012 reads the tires demo's new results (D244: one tire, per
 %   %   newton of load; the g-g plot for every library model)
-%   % * steeringLag is on the list and built; TEST 20020: the steering-lag
+%   % * steeringActuatorDynamics is on the list and built; TEST 20020: the steering-actuator
 %   %   demo runs and its numbers say what its narration says (W010)
 %
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST 20012: the brush meets the peak in braking; its cornering peak
 %   %   is lower (friction falling with sliding speed, Q321)
-%   % * TEST 20020: the steering-lag demo's three panels (Q344)
+%   % * TEST 20020: the steering-actuator demo's three panels (Q344)
 %   % * TEST 20023: the friction-from-moment demo (W142)
 
 % TO-DO:
@@ -164,7 +164,7 @@ assert(issorted(groupOrder));
 % The demos that exist are on the list and built
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
-		"steeringLag" "tireRelaxation" "ABS"]
+		"steeringActuatorDynamics" "tireRelaxation" "ABS"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -640,13 +640,13 @@ assert(firstRearOnIce > firstFrontOnIce, 'ice patch: the rear left wheel reached
 assert(evalin('base', 'openRun.Phi(end)') < -0.1, 'split mu from the road: the car did not turn right');
 close all
 
-%% TEST case: the steering-lag demo: what its narration says is what its runs show
+%% TEST case: the steering-actuator demo: what its narration says is what its runs show
 figNum = 20020;
-titleString = sprintf('TEST case: the steering-lag demo runs; same steady turn, a little later (W010)');
+titleString = sprintf('TEST case: the steering-actuator demo runs; same steady turn, a little later (W010)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');
-fcn_VD_demoRunExample('steeringLag');
+fcn_VD_demoRunExample('steeringActuatorDynamics');
 evalin('base', 'clear demoPauseSeconds');
 actuatorAnglesHere = evalin('base', 'actuatorAngles');
 stepAngleHere = evalin('base', 'stepAngle');

@@ -33,7 +33,7 @@ close all
 % Figures start with 1
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: the first-order steering lag, made ready for a Simulink model
+%% DEMO case: the first-order steering actuator, made ready for a Simulink model
 figNum = 10001;
 fprintf(1,'Figure %.0f: DEMO case: an actuator for Simulink (no plot)\n',figNum);
 

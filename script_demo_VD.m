@@ -44,7 +44,7 @@
 %
 % 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Release in progress (after VDClass_2026_12_21)
-%   % * Steering lag (W010, D175): the closed-loop solvers
+%   % * Steering actuator dynamics (W010, D175): the closed-loop solvers
 %   %   fcn_VD_st2dofClosedLoopRK4, fcn_VD_st5dofRK4 and fcn_VD_dt7dofRK4
 %   %   take a new option, SteeringSubsystem=, that puts a steering
 %   %   actuator (fcn_VD_controllerSubsystemSteeringFirstOrder, a
@@ -55,9 +55,9 @@
 %   % * New: fcn_VD_controllerSubsystemSteeringSecondOrder, a steering
 %   %   actuator with the natural frequency (3.5 Hz by default), damping
 %   %   ratio and slew rate set by the user, for the same option
-%   % * New menu demo: script_demo_VD_steeringLag, what
-%   %   steering lag is and what it does to st2dof, and its explanation,
-%   %   Documentation_VDClass_DemoExplanation_SteeringLag.md
+%   % * New menu demo: script_demo_VD_steeringActuatorDynamics, what
+%   %   they are and what they do to a car and its driver, and its explanation,
+%   %   Documentation_VDClass_DemoExplanation_SteeringActuatorDynamics.md
 %   % * WHAT MAY BREAK: two models of the tire library, fcn_VD_tireModel and
 %   %   fcn_VD_tireFromAnchors, give different forces than before:
 %   %   brush: its friction falls with sliding speed (Svendenius 2003, eq.
@@ -131,7 +131,7 @@
 %   %   fcn_VD_tireBrushFrictionFromMoment (W142)
 %   % * New menu demo, the last item: script_demo_VD_frictionFromMoment, and
 %   %   its explanation, Documentation_VDClass_DemoExplanation_FrictionFromMoment.md
-%   % * Steering-lag demo rebuilt: a step of the steering, the same into
+%   % * Steering-actuator demo rebuilt: a step of the steering, the same into
 %   %   dt7dof open loop, and a driver tuned without the actuator who then
 %   %   drives with it (3 Hz bandwidth throughout)
 %

@@ -1,6 +1,6 @@
 # Design: the ABS subsystem (a slip-threshold anti-lock brake controller)
 
-*Card "Subsystems", stage 3 of 3 (D241): W138. Stages 1 (steering lag) and 2 (tire relaxation length) are done.*
+*Card "Subsystems", stage 3 of 3 (D241): W138. Stages 1 (steering actuator dynamics) and 2 (tire relaxation length) are done.*
 
 *Words: **wheel slip** here is a size, 0 for a freely rolling wheel, 1 for a locked one; the **brake command** is the torque the driver asks for at a wheel; the **brake torque** is what the ABS lets through.*
 

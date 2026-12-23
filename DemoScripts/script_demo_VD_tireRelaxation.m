@@ -35,7 +35,7 @@
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_demo_VD_tireRelaxation
 %   % * First write (W131, Q336 A), in the style of
-%   %   script_demo_VD_steeringLag
+%   %   script_demo_VD_steeringActuatorDynamics
 %   % * One rolling radius in place of one circumference, which made the
 %   %   slow car swing for seconds; the steering through its actuator, not
 %   %   a jump; solid lines on panel 2 (Sean, B016, Q339 A)
@@ -106,7 +106,7 @@ shareAfterOneTurn = 100*(1 - exp(-oneTurn/lengthInMeters(1)));                  
 
 % 2. The same steering step into the car: st2dof (linear tires) at each
 % speed, straight until the step, through the 3.5 Hz steering actuator
-% (script_demo_VD_steeringLag), without and with the tires' lag. The "driver"
+% (script_demo_VD_steeringActuatorDynamics), without and with the tires' lag. The "driver"
 % only makes the step; it does not watch the road
 stepDriver = @(vehicleState, referencePath, controllerParameters) ...
 	controllerParameters.StepAngle*(vehicleState.X >= controllerParameters.StepStation);   % straight driving: X = speed x time

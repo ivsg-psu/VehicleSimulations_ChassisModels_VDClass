@@ -1,6 +1,6 @@
 # Design: the steering subsystem (a lagging steering actuator in the closed-loop solvers)
 
-*Card #3 "Subsystems", stage 1 of 3 (D241): W010, the steering lag. Stage 2 (tire relaxation length, W131) and stage 3 (the slip-threshold ABS controller, W138, D242) start only after Sean has reviewed this stage.*
+*Card #3 "Subsystems", stage 1 of 3 (D241): W010, steering actuator dynamics (called "steering lag" until 2026-12-22). Stage 2 (tire relaxation length, W131) and stage 3 (the slip-threshold ABS controller, W138, D242) start only after Sean has reviewed this stage.*
 
 *Words: the **steering command** is the road-wheel angle a driver (or a driver controller, or an open-loop table) asks for; the **steering angle** is the road-wheel angle the actuator actually reaches, which is what the tires see. With no subsystem the two are the same.*
 
@@ -12,7 +12,7 @@ One change per item, to look at one at a time (Sean, 2026-12-21):
 1. **The option, in one solver:** `SteeringSubsystem` in `Functions/dt7dof_MATLAB/fcn_VD_dt7dofRK4.m` (its header, and the block "The steering actuator (optional)" in the step loop). st5dof is the same; st2dof differs only in its fifth output (section 3.3).
 2. **Off means unchanged:** the before/after proof (section 5, steps 3 and 5).
 3. **What a lag does, and a surprise:** section 3.6; the long-look-ahead driver's peak error first falls (SUB-Q002).
-4. **The demo:** menu's last item, `script_demo_VD_steeringLag`, rebuilt 2026-12-22 on Sean's two panels; its explanation file, `Documentation_VDClass_DemoExplanation_SteeringLag.md`.
+4. **The demo:** menu's last item, `script_demo_VD_steeringActuatorDynamics`, rebuilt 2026-12-22 on Sean's three panels; its explanation file, `Documentation_VDClass_DemoExplanation_SteeringActuatorDynamics.md`.
 5. **The open question** below: SUB-Q002.
 
 ## 1. What it is for
@@ -98,7 +98,7 @@ Every lag makes the car reach the middle of the two lanes later (all three test 
 
 ## 4. The demo
 
-`DemoScripts/script_demo_VD_steeringLag.m`, 2 panels, explained in `Documents/Documentation_VDClass_DemoExplanation_SteeringLag.md`; the last item of the menu, so no other demo's number changes. Panel 1: a 5-degree step, ideal and through the second-order actuator (3.5 Hz, then 7 Hz). Panel 2: the ideal step and the 3.5 Hz one into st2dof at 20 m/s. The first version (2026-12-21, a driver in the loop on dt7dof with growing lag; section 3.6 has its numbers) is in commit 728fabd.
+`DemoScripts/script_demo_VD_steeringActuatorDynamics.m`, 3 panels since 2026-12-22 (Q344, D270, D271): the step, open loop on dt7dof, and a driver tuned without the actuator. Its explanation has the choices and numbers: `Documents/Documentation_VDClass_DemoExplanation_SteeringActuatorDynamics.md`.
 
 ## 5. Plan (the work follows this list; results written in as each step ends)
 
@@ -133,7 +133,7 @@ Every lag makes the car reach the middle of the two lanes later (all three test 
 
 ### Question list
 
-**SUB-Q002.** With a long-look-ahead driver, a small steering lag *lowers* the peak error before raising it (section 3.6: 0.29 m with none, 0.10 m at 0.3 s, then divergence by 0.6 s). The demo avoids it by using the short-look-ahead driver. What to do with the finding?
+**SUB-Q002.** With a long-look-ahead driver, a slightly slow steering actuator *lowers* the peak error before raising it (section 3.6: 0.29 m with none, 0.10 m at 0.3 s, then divergence by 0.6 s). The demo avoids it by using the short-look-ahead driver. What to do with the finding?
 - (A) Leave it in the docs (section 3.6 and the demo explanation's design question 2) for now. *Recommended:* it is one finding on one model, not yet understood beyond "the lag delays the corner cut".
 - (B) Add panels to this demo that show the long-look-ahead driver gaining from a small lag.
 - (C) Make it a later demo of its own (card #7, menu ideas), with steering controller example 4's tuning rerun with a lag.
