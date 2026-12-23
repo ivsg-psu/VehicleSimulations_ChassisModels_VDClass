@@ -2,11 +2,11 @@
 
 *Words: a **path tree** is the set of paths a car can follow in the next 2 s, one per steering command, all from the same start. A **place** is a position and heading on the map. **Moving** a tree means turning and shifting it to a place with one matrix, without simulating again. **Already turning** means the car is in a steady turn when the tree starts, given in g of sideways acceleration.*
 
-**Status:** DESIGN, 2026-12-23, Claude. A proposal with mockup pictures for the design talk with Sean. No library or demo code is changed.
+**Status:** 2026-12-23, Claude. The table of corrections (sections 2.5 and 2.6) is BUILT, as three functions with tests (section 7). The demo panel is still DESIGN, with mockup pictures for the talk with Sean.
 
 ## Review now
 
-- **(Claude to user)** The three pictures in section 3, which would replace the one picture of panel 7 ("5. Placing") in Demo 22. **New: section 2.6**, the table of corrections with brush tires up to the grip limit, and Q382.
+- **(Claude to user)** The three pictures in section 3, which would replace the one picture of panel 7 ("5. Placing") in Demo 22. **Next: Q377**, what the panel should show.
 
 ## 1. What stage 1 has to show
 
@@ -152,7 +152,7 @@ The settings stand in the same place in every step. Blue is always the moved tre
 
 In the demo, step 2 would stop at 100 places: 1000 places take about 2 s to simulate one at a time, and a demo has to open quickly (L041).
 
-*On hold: Sean wants the error understood first (section 2.4); the pictures change with the answer to Q382.*
+*On hold: Sean wants the error understood first (section 2.4); the pictures change with the answer to Q377, and to st5dof.*
 
 ## 4. The weakest points
 
@@ -170,11 +170,25 @@ In the demo, step 2 would stop at 100 places: 1000 places take about 2 s to simu
 
 ## 6. Plan
 
-1. The design talk: Q382 first, then Q377 and Q379.
-2. `fcn_VD_maneuverEnvelopesPlace` takes many places; `fcn_VD_maneuverEnvelopesSimulate` can start in a steady turn; the table of corrections (D296), with its stored turns spaced evenly in steering. Each with its test: moved equals simulated to 1E-9 m, corrected within the errors of sections 2.5 and 2.6.
+1. The design talk: Q377 and Q379.
+2. `fcn_VD_maneuverEnvelopesPlace` takes many places; the table of corrections (D296, D297), built (section 7).
 3. Panel 7 of Demo 22 with the three steps, and its explanation file.
 4. The self-check in `fcn_VD_createTransformMatrix` moves out of fast mode (W164).
 5. Sean looks at the demo item before any merge request (D269).
+
+## 7. What is built
+
+All in `Functions/ManeuverEnvelopes/`, each with its test script:
+
+| Function | What it does |
+|---|---|
+| `fcn_VD_maneuverEnvelopesSteadyTurn` | The steering, sideways velocity, wheel speeds and torque that hold st5dof in a turn of a given curvature; an error when the tires cannot |
+| `fcn_VD_maneuverEnvelopesTurnTable` | Makes the table once, for one speed and one friction: the paths of a car going straight, and the correction of every path point at five turns, spaced evenly in steering, up to 0.93 of the grip |
+| `fcn_VD_maneuverEnvelopesCorrectForCurve` | The paths for any curvature inside the table, left or right; an error outside it |
+
+Tested at 55 mph, halfway between the stored turns, against st5dof simulated again: at most 0.044 m off for five of the 21 paths, 2.9 m without the correction. Looking up and placing all 21 paths took 0.7 ms; simulating one path took 28 ms. The tests of the new functions run at 55 mph only; 35 and 75 mph are covered by the scratch study of section 2.6.
+
+Not built yet: many places in one call (plan step 2), the panel (step 3), and W164 (step 4).
 
 ## Tests for the user
 
@@ -183,8 +197,6 @@ In the demo, step 2 would stop at 100 places: 1000 places take about 2 s to simu
 ## Open questions
 
 - **Q377.** Which error should the new panel of Demo 22 show? **A** *Recommended*: the car is already turning when the tree starts (the mockup). **B**: small-angle matrices against exact ones, over the heading angle. **C**: both, as four steps.
-
-- **Q382.** Which car model should the table of corrections and Demo 22's panel use? **A** *Recommended*: st5dof with five stored turns, spaced evenly in steering (0.04 to 0.08 m up to 0.70 g, real loss of grip near the limit; the table is stored in a data file). **B**: st2dof with three stored turns (0.02 to 0.04 m, computed as the demo opens, but too optimistic above about 0.5 g).
 
 - **Q379.** What happens to the old copy `fcn_VD_rotateReachabilityTree` and its failing test? **A** *Recommended*: both go to `Archive/`, and the two working functions stay, since they answer different questions. **B**: they stay until all five stages are done.
 
@@ -197,6 +209,8 @@ In the demo, step 2 would stop at 100 places: 1000 places take about 2 s to simu
 - 2026-12-23, Claude: section 2.5 (a table of offsets per path point), on Sean's idea of 6:41 AM. Q380 is replaced by Q381, unanswered; Claude's recommendation moves from road coordinates to the table, which is about four times as accurate and does not depend on the model being linear.
 
 - 2026-12-23, Claude: section 2.6 (st5dof), on Sean's request of 6:52 AM. Q381 closed as A, the table (D296). Q382 added. Section 4 corrected: the capability function already has an st2dof limit.
+
+- 2026-12-23, Claude: section 7, the three functions. Q382 closed: "st5dof, five turns" (Sean, 7:01 AM, D297).
 
 ## Sources
 

@@ -1506,3 +1506,7 @@ Affects: card #4 of the 2026-12-23 slate.
 6:41 AM: "For each path-point (each having a different arc) there will be a unique offset." 6:52 AM: "Before moving forward with functionalizing this method, let's check Claude's note" (st5dof).
 Claude reads this as Q381 A; Sean did not name the option. The check: the table holds with st5dof if the stored turns lie closer together near the grip limit (Documentation_VDClass_PathTrees.md section 2.6).
 Affects: W159, Q382.
+
+## D297 · 2026-12-23 07:01 ET · Sean Brennan  (the table of path corrections and Demo 22's panel use st5dof; ← Q382 A)
+"st5dof, five turns": five stored turns, spaced evenly in the steering that holds the turn; the table is kept in a data file for the demo.
+Affects: W159, Demo 22.
