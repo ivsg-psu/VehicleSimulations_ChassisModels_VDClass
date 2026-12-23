@@ -139,9 +139,15 @@ Sean's stages (2026-12-23, 1:39 AM; his words in D283), and what exists today. *
 | 4 | The point of no return in front of one box (10 cm to each side), as a function of box and vehicle width | step 7 and section 7.6 have it for one 10 in cube, from constant steering, not lane changes; no map over widths |
 | 5 | Any object as a set of boxes, whose zones together bound where the car must not be | missing |
 
-**To settle with Sean before building** (Claude's notes, not tested)
-1. **Stage 3 is an approximation, stage 1 is not.** Turning and moving a path is exact when the motion does not depend on the place (section 3). Bending it along a road is not: the road's own curvature adds steering and lateral acceleration, about speed squared times curvature. At 25 m/s on a 500 m bend that is 1.25 m/s^2, already part of the friction available. The demo should show where that error stays small.
-2. **Stage 5: the zones of single boxes cannot simply be laid over each other.** With one box, the car may escape to the left; with a second box there, it cannot, yet neither box's own zone says so. So the union of the zones is too small, which is the unsafe side. What does add up is one step earlier: for each maneuver, mark the starts from which it hits any box; a start is past the point of no return when every maneuver is marked. That is still one table per box, computed once and shifted.
+**Agreed with Sean (D284, 2026-12-23), and Claude's notes**
+1. **Stage 3, a friction margin for the curve.** Turning and moving a path is exact when the motion does not depend on the place (section 3); bending it along a road is not, because the curve itself uses friction. Sean's rule: build the tree with the road's friction minus the largest friction demand of staying in the lane. With 0.9 and 0.2, the tree uses at most 0.7 g (6.87 m/s^2). At 25 m/s, 0.2 g is a curve of 319 m radius.
+   - *Note:* subtracting is exact for a swerve toward the inside of the curve. Toward the outside, and for braking (0.88 g by the friction circle), more is left. So the rule is safe everywhere: it only makes the point of no return come a little early. A swerve pushes first one way and then the other, so it needs the margin on both sides in any case.
+2. **Stage 5, one direction at a time, and a shift up the road.** Sean's rule, for **road recovery** only (swerves back toward the middle of the lane, mostly to the left): place the maneuver at its latest start for box A. If it hits a box B, shift it up the road until it does not, and repeat until it hits nothing. That station is one point of the boundary. Intentional road departure can be done the same way later.
+   - *The shift needs no search.* The swerve climbs steadily, so it clears box B when it reaches B's left edge just as it reaches B's near edge: start = (B's near station) - (the distance the swerve needs to move that far left).
+   - *It ends.* A box passed on its left stays passed when the start moves further up the road, so there are at most as many shifts as boxes.
+   - *One case a shift cannot fix:* the swerve ends inside box B's width. Then another end offset has to be tried; if none is free, the car can only stop. So the tree is a set of swerves with different end offsets.
+   - *Tested* (`Project_VDClass/scratch/claudeRun_W159_shift.m`: 60 random scenes of 1 to 6 boxes, 12 end offsets, straight road, 25 m/s, 0.7 g): the same start as brute force in all 720 cases, within its 0.1 m grid, with 1.4 shifts on average and 4 at most; 0.4 ms per scene against 37 ms for a simple brute force. Laying the boxes' separate answers over each other was too late in 5 of the 60 scenes.
+   - *How far to look:* Sean's rule is at least the stopping distance (35 m at 25 m/s and 0.9; 45 m at 0.7). Claude's note: count it from the END of the swerve, not the start. A 3.5 m swerve is itself 36 m long, and a wall just beyond it must still leave room to stop.
 3. **Where the reachability function fits:** `fcn_VD_convertTrajectoryToRelativeTransform` (and A1.6, its copy) should give the matrices of stage 1, after bug B017 is fixed; `fcn_VD_maneuverEnvelopesPlace` does the same with one rotation and one shift. One of the two should stay.
 
 ## 8. Plan
@@ -166,6 +172,7 @@ Key: see `Documentation_VDClass_template.md`.
 (none open)
 
 ## Change log
+- 2026-12-23 02:09, Claude: section 7.7, Sean's friction margin and shift rule (D284), with a test of the shift.
 - 2026-12-23 01:41, Claude: section 7.7, Sean's next stages (D283, W159).
 
 - 2026-12-04 04:02, Claude: first draft, from Sean's 03:37 reframing (D039: show where blocks connect and what signals they pass, including UPWARD constraints) and 04:01 (D040: maneuver envelopes, transforms and the plainly exposed, vectorizable RK solver are the heart of the repo; "pick something that we can do well").
