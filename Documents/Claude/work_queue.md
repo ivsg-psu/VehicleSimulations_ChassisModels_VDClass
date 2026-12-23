@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q358 · S001 · W156 · D278 · T009 · B017 · L039 · R001**
+**ID ledger: next Q360 · S001 · W158 · D279 · T009 · B017 · L039 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -23,24 +23,24 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-22 23:53. Rebuilt for a clean slate (Sean, 2026-12-22 11:51 PM, D277): seven cards; ranks proposed by Claude. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-23 00:03. Rebuilt for a clean slate (Sean, 2026-12-22 11:51 PM, D277): seven cards; ranks proposed by Claude. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
 **Agents working now:** none (2026-12-22 23:53). MRG016 is merged (a21aa9c).
 
-### #1 The two features that complete the core library are built
-*Sean, 2026-12-22 11:51 PM: "There's two significant feature additions that are needed to wrap up the core library functions, and these need to come forward quickly."*
-- **Status:** Waiting
+### #1 The car rides on a suspension, and terrain moves it
+*The two features that complete the core library, named by Sean on 2026-12-23 (D278). Today load moves between the tires at once, with no body motion and no road height.*
+- **Status:** Now
 - **Goal:** G2
-- **What:** two feature additions, each with its tests, demo and explanation. Which two: Sean names them (Q356).
-- **Why:** they wrap up the core library.
-- **Next by:** Sean
-- **Next:** name the two features (Q356); then Claude writes a one-page plan for each.
-- **Sean's part:** Light: name them; agree each plan; approve each demo.
-- **Waits on:** Q356
-- **Duration:** not estimated until they are named
-- **Can start:** when Q356 is answered
-- **As of:** 2026-12-22 23:53
-- **ID:** W155
+- **What:** (1) suspension models: one wheel on a moving road with tire lift-off (W155), then a suspension at every wheel of the four-wheel car (W156); (2) the suspension's kinematics in that model, for anti-dive and anti-squat (W157).
+- **Why:** dynamic load transfer and terrain; the standard maneuvers are of little use before them (Sean).
+- **How:** `Documentation_VDClass_SuspensionModels.md`: equations, checks and demos of each step.
+- **Next by:** Claude
+- **Next:** W155, the one-wheel model in MATLAB, with its checks.
+- **Sean's part:** Light: Q358 (how many degrees of freedom the whole-car model has); approve each step's demo.
+- **Duration:** not estimated yet
+- **Can start:** now
+- **As of:** 2026-12-23 00:03
+- **ID:** W155, W156, W157; W124 follows (the low-friction demo with moving weight)
 
 ### #2 Every model does the same thing in the same way
 *The steering actuator, tire relaxation, anti-lock brakes and friction estimate are in and merged. What is left is places that still do it their own way.*
@@ -56,14 +56,14 @@
 - **As of:** 2026-12-22 23:53
 - **ID:** W146, W154, W135, W148, W147
 
-### #3 The retired code is gone, and with it the five tests that always fail
-*A survey of 2026-12-06 sorted 239 old files. The five known test failures all sit in `Functions/DEPRECATED`: they test code nobody uses.*
+### #3 The retired code is out of the way, and the test suite has no failures
+*A survey of 2026-12-06 sorted 239 old files. The five known test failures all sit in `Functions/DEPRECATED`: they test code nobody uses. An older note (2026-11-29, in script_demo_VD.m) keeps the old code, because it is "needed to compare names with student theses": so moving it off the MATLAB path may fit better than deleting it.*
 - **Status:** Waiting
 - **Goal:** G4
-- **What:** the survey's deletes and moves applied (W012); two old Magic Formula coefficient functions whose figures mix two different tires retired (W086, bugs B010 and B011); then the single-track and double-track twins merged (W017) and the component folders finished (W016).
+- **What:** the old code moved out of `Functions` (or deleted where Sean says so), with its tests (W012); two old Magic Formula coefficient functions whose figures mix two different tires retired (W086, bugs B010 and B011); then the single-track and double-track twins merged (W017) and the component folders finished (W016).
 - **Why:** a full suite with no failures is worth more than one with five that are always explained away; less code to keep consistent.
 - **Next by:** Claude
-- **Next:** bring the survey up to date and show Sean one table: what goes, what stays, who still calls it. Files leave with `git rm`, only after Sean's yes.
+- **Next:** bring the survey up to date and show Sean one table: what moves, what goes, what stays, who still calls it. Nothing moves before Sean's yes.
 - **Sean's part:** Light: one yes or no per group of files.
 - **Waits on:** Sean's decision on the table
 - **Duration:** not estimated yet
@@ -108,7 +108,7 @@
 - **Next by:** Claude
 - **Next:** a list of the standard tests, each with a checked source, and which of them the library can run today.
 - **Sean's part:** Light: choose which ones.
-- **Waits on:** card #1, unless it is one of the two features
+- **Waits on:** card #1 (Sean, 2026-12-23: not useful before load transfer and terrain)
 - **Duration:** not estimated yet
 - **Can start:** after card #1
 - **As of:** 2026-12-22 23:53
@@ -130,8 +130,8 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- Q356: which two features complete the core library (card #1)?
-- Q357: may Claude close these older items? None blocks anything. W009 (a walkthrough of the bigger models), W021 (Simulink twins of the closed loops: st2dof and dt7dof have them), W023 and W024 (a tire homework and a class project: VDCore's), W028 (tune on a simple model, check on one with steering limits: possible since today), W036 b (st5dof run time), W037 (more vehicle parameters: added as needed since), W077 (a published figure for the hard Magic Formula: needs a paywalled parameter set, and Sean avoids that model, D203), W085 and W089 (patch length and tire references against the literature), W113 (kingpin geometry as parameters), W114 (an animated wet-road ABS scene).
+- Q358: the whole-car suspension model's degrees of freedom. (A, recommended) 14: dt7dof's 7, the 4 wheels up and down, and the body's heave, pitch and roll; (B) another count for 15 that Sean names (`Documentation_VDClass_SuspensionModels.md`, section 3).
+- Q359 (from Q357, answered "Keep some"): which of these stay? Claude suggests keeping W037 and W113 (the suspension needs more vehicle parameters and its geometry) and closing the other ten. W009 (a walkthrough of the bigger models), W021 (Simulink twins of the closed loops: st2dof and dt7dof have them), W023 and W024 (a tire homework and a class project: VDCore's), W028 (tune on a simple model, check on one with steering limits: possible since today), W036 b (st5dof run time), W037 (more vehicle parameters: added as needed since), W077 (a published figure for the hard Magic Formula: needs a paywalled parameter set, and Sean avoids that model, D203), W085 and W089 (patch length and tire references against the literature), W113 (kingpin geometry as parameters), W114 (an animated wet-road ABS scene).
 - G5 and G6 have no done-when (D154; G1, G2, G6 accepted as written, D214): Sean words them himself (Q260 B, D215).
 - Q323: may Claude download Svendenius's 2007 PhD thesis ("Tire Modeling and Friction Estimation") from Lund University? The vehicle models' brush code cites it, unchecked. (A) yes; (B) no, the 2003 thesis is enough.
 - SUB-Q002: with a long-look-ahead driver a small lag first lowers the peak error (0.29 m with none, 0.10 m at 0.3 s, diverging by 0.6 s). (A, recommended) leave it in the design document; (B) add panels; (C) a later demo.

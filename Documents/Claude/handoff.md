@@ -1,13 +1,13 @@
-# Handoff — 2026-12-22 23:54 ET
+# Handoff — 2026-12-23 00:03 ET
 Was doing: rebuilding the cards for a clean slate (Sean, 11:51 PM, D277), on `claude/2026-12-22-clean-slate` (records only, from main a21aa9c). MRG016 is merged.
 Files touched (uncommitted): none.
 Running now: nothing.
-Next step: Sean names the two core features (Q356, card #1) and says whether the old items may close (Q357). Without an answer: W146 (card #2) on its own branch, one steering actuator in every dt7dof model; its details are in the work queue, Item notes.
-Open questions: Q356, Q357, SUB-Q002, Q323; G5 and G6 done-when (Q260 B).
+Next step: W155, the one-wheel suspension model with lift-off (card #1; `Documentation_VDClass_SuspensionModels.md`, section 2), on its own branch; its demo is approved before any merge request. Q358 (14 or 15 degrees of freedom) is needed before W156.
+Open questions: Q358, Q359, SUB-Q002, Q323; G5 and G6 done-when (Q260 B).
 Waiting on the user: card #4, about 30 min of looks (T008 and the pictures); when to release (card #5); three leftover `.slx.r2019b` files on the delete list (`Project_VDClass\delete_ready.txt`).
 Waiting on other repos: W102 (DebugTools), W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus). Templates_2026_12_22 and PlotRoad's newest release are not taken here yet (card #5).
 Commit message ready: none pending.
-Context not carried over: the chat was compacted several times; the decisions are in D241 to D277. Nothing else known to be missing.
+Context not carried over: the chat was compacted several times; the decisions are in D241 to D278. Nothing else known to be missing.
 
 ## Rules that bite (CLAUDE.md has the words)
 - No merge request before Sean has seen and approved a demo item for every change (D269, L036). Demos: solid lines only, one color per thing, settings shown in every step (L037). "Lag" only for a pure delay (L038).

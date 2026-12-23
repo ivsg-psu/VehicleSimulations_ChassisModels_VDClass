@@ -1420,3 +1420,9 @@ Affects: W142, W145, W149 to W152.
 Sean, 11:51 PM: "MRG016 merged. Please update the cards so Sean has a sense of what's remaining. The goal is to clear out to-do items and have, as much as possible, a clean work slate. There's two significant feature additions that are needed to wrap up the core library functions, and these need to come forward quickly."
 Done: MRG016 is on main (a21aa9c). The work queue is rebuilt into seven cards; the listings of 2026-12-17 and the closed bugs left the file (git keeps them). Card #1 holds the two features, which Sean has not named yet (Q356); twelve old items are proposed for closing (Q357).
 Affects: every card; W155.
+
+## D278 · 2026-12-23 00:03 ET · Sean Brennan  (the two features: suspension models, then their kinematics; ← Q356, Q357 B)
+Q356, Sean: "We need 1) a range of suspension models (2DOF base-excited suspension example, e.g. one wheel, that includes lift-off testing; and a suspension at each wheel - this adds 8 states, 2 for each tire, and thus produces a 15DOF model) and 2) once the 15dof is done, a combined suspension with kinematics so that anti-dive, anti-pitch, and anti-squat behavior can be included within the 15dof model. NOTE: the standard maneuvers work would follow, but is not really critical or useful until we can start adding dynamic load transfer effects and terrain-aware response, which is the focus of the 2 big code additions above."
+Q357 B "Keep some": Sean has not said which, so none of the twelve is closed yet (Q359).
+Claude's note: 7 + 8 adds states to degrees of freedom; with the body's heave, pitch and roll, which anti-dive needs, the count is 14 (Q358).
+Affects: card #1, W153, W155 to W157, W124, Documentation_VDClass_SuspensionModels.md.
