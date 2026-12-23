@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q372 · S001 · W162 · D289 · T009 · B019 · L040 · R001**
+**ID ledger: next Q373 · S001 · W162 · D289 · T009 · B019 · L040 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -88,6 +88,7 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
+- Q372 (card #4, W097): may the release go out before the map drawing moves to PlotRoad? PlotRoad's installed version (v2026_12_20) draws the planned route dotted, which would undo Q371 in Demo 18 (Campus drive, panel 6), and Demo 18 would need Sean's look again; VDClass's own drawing works as it is. (A, recommended) release first; ask PlotRoad for a solid route line now; W097 after the release; (B) W097 before the release: wait for PlotRoad's change.
 - Q367 (cards #2 and #4): should the release wait for W159, the reachability stages? (A, recommended) release first, with bug B017 fixed; W159 right after, before the suspension; (B) W159 first, then the release.
 - Q359: which of twelve older items stay (Sean, Q357: "Keep some")? Claude suggests keeping W037 (more vehicle parameters) and W113 (kingpin geometry) and closing the rest: W009 (a walkthrough of the bigger models), W021 (Simulink twins of the closed loops: st2dof and dt7dof have them), W023 and W024 (a tire homework and a class project: VDCore's), W028 (tune on a simple model, check with steering limits: possible now), W036 b (st5dof run time), W077 (a figure for the hard Magic Formula: needs a paywalled parameter set), W085 and W089 (patch length and tire references against the literature), W114 (an animated wet-road ABS scene).
 - G5 and G6 have no "done when": Sean words them (Q260 B, D215).

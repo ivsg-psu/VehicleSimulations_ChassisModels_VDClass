@@ -3,7 +3,7 @@ Was doing: clearing the cards with Sean for a clean slate (D277, D279), on `clau
 Files touched (uncommitted): none.
 Running now: nothing.
 Next step: W147 and W148 are approved (Q371, D288). W135 with W160 is built and committed (all six groups); its demo items (Demo 3, a new panel) are being built by a background agent of this session, and another brings Documents/ and Images/ in line with W147. Then Sean's looks, W097, the merge request (each change with its approval, D269), the release (card #4). After that W159, then the suspension models (W155 to W157).
-Open questions: Q367 (release before or after W159), Q359 (older items); G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
+Open questions: Q372 (W097 before or after the release), Q367 (release before or after W159), Q359 (older items); G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
 Waiting on the user: card #3 (the questions); one review of the delete list (`Project_VDClass\delete_ready.txt`, 15 lines, among them three `.slx.r2019b` backups); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one was re-applied and can go, the tire-anchors one is not checked.
 Waiting on other repos: W102 (DebugTools), W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus). Templates_2026_12_22 and its new menu parts are not taken here yet (card #4).
 Commit message ready: none pending.
