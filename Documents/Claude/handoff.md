@@ -1,10 +1,10 @@
-# Handoff — 2026-12-23 07:16 ET
-Was doing: card #1, W159 stage 1. The table of path corrections (D296, D297) is built and tested: three new functions in `Functions/ManeuverEnvelopes`. The method and a trial of the last swerve past an obstacle are in `Documentation_VDClass_ManeuverTrees.md` (D298). The demo is not built, and the obstacle part is not library code.
-Files touched: `Documents/Documentation_VDClass_PathTrees.md`, three `Images/PathTrees_*.png`, the records; committed on `claude/2026-12-23-after-release`.
+# Handoff — 2026-12-23 10:30 ET
+Was doing: card #1, W159 stage 1. The table of path corrections (D296, D297) is built and tested: three new functions in `Functions/ManeuverEnvelopes`. The method and a trial of the last swerve past an obstacle are in `Documentation_VDClass_ManeuverTrees.md` (D298). Part 3 there tries Sean's sine swerve and the last-moment outline (keep-out zone) for a box and a parked car (D299). The demo is not built, and parts 2 and 3 are not library code.
+Files touched: `Documents/Documentation_VDClass_ManeuverTrees.md`, five `Images/ManeuverTrees_*.png`, the records; committed on `claude/2026-12-23-after-release`.
 Running now: nothing.
-Next step: Sean answers Q383 (which swerve) and Q379; then Claude follows the Plan in `Documentation_VDClass_ManeuverTrees.md`. After card #1's stages: the suspension models, starting with W037 (high priority).
-Open questions: Q383, Q379; G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
-Waiting on the user: Q383 and Q379; one review of the delete list (`Project_VDClass\delete_ready.txt`); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one can go, the tire-anchors one is not checked.
+Next step: Sean answers Q384 (how far left the swerve may go) and Q379; then Claude follows the Plan in `Documentation_VDClass_ManeuverTrees.md`. After card #1's stages: the suspension models, starting with W037 (high priority).
+Open questions: Q384, Q379; G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
+Waiting on the user: Q384 and Q379; one review of the delete list (`Project_VDClass\delete_ready.txt`); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one can go, the tire-anchors one is not checked.
 Waiting on other repos: W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus). PlotRoad: a receipt that W162 is dropped (W163). Templates_2026_12_22 is done, but its new menu parts are not taken here yet; ask Sean whether to.
 Found this session: Demo 22's bend is 0.41 g, where a tree made for a car going straight is 0.87 m off; the st2dof tree uses only 0.42 g of the 0.75 available, which matters from stage 2 on.
 Commit message ready: none pending.

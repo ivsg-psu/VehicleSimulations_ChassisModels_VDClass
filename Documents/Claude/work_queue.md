@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q384 · S001 · W165 · D299 · T009 · B020 · L042 · R001**
+**ID ledger: next Q385 · S001 · W165 · D300 · T009 · B020 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -35,13 +35,13 @@
 - **Why:** Sean: "The goal is to show that the transformation method is much faster than recalculating the trajectories over and over."
 - **How:** `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7, with Sean's rules for the friction margin and for many boxes (D284).
 - **Next by:** Sean
-- **Next:** Q383, which swerve decides the last moment. The method is documented and the obstacle tried (`Documents/Documentation_VDClass_ManeuverTrees.md`, D298).
+- **Next:** Q384, how far left the swerve may go. The sine swerve and the keep-out zone are tried for a box and a parked car, straight and curved (`Documents/Documentation_VDClass_ManeuverTrees.md` part 3, D299).
 - **Then:** Claude builds it (section 6 there), and takes the self-check of `fcn_VD_createTransformMatrix` out of fast mode (W164).
-- **Waits on:** Q383 (the swerve), Q379 (the old copy)
+- **Waits on:** Q384 (how far left), Q379 (the old copy)
 - **Sean's part:** Heavy: "the design and layout may take some back and forth discussion with Sean".
 - **Duration:** not estimated yet
 - **Can start:** now
-- **As of:** 2026-12-23 07:16
+- **As of:** 2026-12-23 10:30
 - **ID:** W159, W164
 
 ### #2 Three older clean-ups are done
@@ -61,7 +61,7 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- Q383: Which swerve decides the last moment to avoid an object on the right side of the pavement? A (recommended) one that ends on the pavement's centre line, pointing along the road (a true recovery; earlier for wide objects); B hard left only (simpler; right for small objects, up to 6.5 m too late for one 0.8 m wide).
+- Q384: How far left may the last-moment swerve past an object on the right go? A (recommended) the car's CG no further than the pavement's centre line; B the whole car stays in its lane (not possible for a 10 cm box in the middle of the lane; up to 5.3 m earlier for the parked car); C no limit (the car's CG may cross the centre line by about 0.5 m).
 - Q379: What happens to the old copy `fcn_VD_rotateReachabilityTree` and its failing test? A (recommended) both go to `Archive/`; B they stay until all five stages are done.
 - G5 and G6 have no "done when": Sean words them (Q260 B, D215).
 ### Tests to run

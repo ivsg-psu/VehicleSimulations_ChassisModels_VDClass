@@ -2,11 +2,11 @@
 
 *Words: a **maneuver tree** is the set of paths a car can follow in the next few seconds, one per steering command. The **template** is the tree of a car going straight. A **correction** is how far one point of one path moves when the car is already in a turn. **Station S** is the distance along the road, **transverse T** the distance to the left of the pavement's centre. The **CG** is the car's centre of gravity, the point whose path is drawn.*
 
-**Status:** 2026-12-23, Claude. Part 1 (the method) is BUILT and tested. Part 2 (the obstacle) is a TRIAL in scratch, not library code. Together they are the draft story of a demo (D298).
+**Status:** 2026-12-23, Claude. Part 1 (the method) is BUILT and tested. Parts 2 and 3 (the obstacle, the keep-out zone) are TRIALS in scratch, not library code. Together they are the draft story of a demo (D298).
 
 ## Review now
 
-- **(Claude to user)** The flow chart (1.2), the step pictures (1.3), the obstacle trial (part 2), and Q383 below.
+- **(Claude to user)** The flow chart (1.2), the step pictures (1.3), the obstacle trial (part 2), the keep-out zone (part 3), and Q384 below.
 
 # Part 1. A maneuver tree for any curve, without simulating again
 
@@ -112,11 +112,87 @@ For the small box the two nearly agree. For wider objects, hard left gives an an
 
 **Not covered:** speeds other than 55 mph, traffic coming the other way, the driver's reaction time, braking during the swerve, and a car that is not in the middle of its lane.
 
+*Section 2.4 is answered by part 3: the sine swerve ends along the road (D299).*
+
+# Part 3. The keep-out zone in front of an object (trial)
+
+## 3.1 The swerve: one period of a sine
+
+Sean's template (D299): the steering follows one period of a sine, left then right, and ends where it began. Two numbers describe it: **amplitude** (how hard) and **period** (how long; frequency = 1/period). The acceleration limit fixes the amplitude for each period, so only the period is left to choose, and it sets how far the car moves over. On a curve, the sine is added to the steering that holds the curve.
+
+![Steering of three sine swerves, and the sideways movement each one gives](../Images/ManeuverTrees_sineSwerve.png)
+
+At 55 mph and 0.5 g on a straight road:
+
+| Period | Amplitude | Moves left | Direction left over at the end |
+|---|---|---|---|
+| 1.2 s | 5.1 deg | 2.3 m | 0.005 rad |
+| 1.8 s | 3.7 deg | 4.0 m | 0.008 rad |
+| 2.6 s | 3.0 deg | 6.6 m | 0.005 rad |
+
+- **It is a true recovery.** The car ends within 0.017 rad (1 degree) of the road's direction, on curves up to 0.4 g too. Tested for swerves up to 0.5 g; at 0.7 g, near the grip limit, it was 0.13 rad off, so there the sine alone does not bring the car back.
+- **The simple formula** (limit x period^2 / 2 pi) gives too little movement: 1.1 m instead of 2.3 m at 1.2 s, and 12 % too little at 4 s.
+- **The steering rate** (0.52 rad/s) rules out periods under about 1.2 s on a straight road.
+- **The table still works.** Stored for nine curves and nine periods and looked up halfway between, the path is at most 0.11 m off (median 0.03 m), if the stored paths are lined up by their share of the period.
+
+## 3.2 The outline
+
+A car that keeps its place in the lane (constant T, also on a curve) has one last moment to start the swerve. Doing this for every T gives a line in front of the object: the **last-moment outline**. Between it and the object is the **keep-out zone**: once the CG is inside, no swerve to the left within the limit gets the car past.
+
+![Outline in front of the 10 cm box, with three last-moment swerves](../Images/ManeuverTrees_keepOutBox.png)
+
+![Outline in front of a car parked 1.2 m into the lane](../Images/ManeuverTrees_keepOutParkedCar.png)
+
+All swerves go through the same point, the near left corner of the grown object. On a straight road the outline is therefore one curve for every object, slid to that corner; only a long object can need more, because the car must stay clear until it has passed.
+
+**Choices made here:** lane 3.6 m wide; the parked car is another Prius, 1.2 m of its 1.75 m inside the lane; 0.1 m of space beside the object. Swerves go left only: beside the box there is no room to pass on the right within the lane.
+
+## 3.3 On a curve
+
+![The parked car's outline on a left and a right curve of 250 m radius, seen from above](../Images/ManeuverTrees_keepOutCurveMap.png)
+
+![The three outlines laid out along the road](../Images/ManeuverTrees_keepOutCompare.png)
+
+Front bumper to the parked car at the last moment:
+
+| Car's place in the lane | Straight | Left curve, 250 m | Right curve, 250 m |
+|---|---|---|---|
+| Right edge (T = -2.73 m) | 22.4 m | 33.3 m | 29.2 m |
+| T about -2.3 m | 18.7 m | 26.7 m | 22.2 m |
+| T about -1.9 m | 14.4 m | 18.8 m | 15.2 m |
+
+**Both curves are harder than the straight road.** The curve takes 0.25 g of the 0.5 g. The sine goes as far left as right, so its smaller side sets the amplitude: the left half on a left curve, the right half on a right curve. On a right curve a harder left half would be possible; one amplitude cannot use it.
+
+**The tail.** On a left curve the car's nose points into the curve and its tail hangs out to the right: 0.05 m at 250 m radius, 0.09 m at 0.4 g. The grown object includes this. Without it, two points of the outline were 0.5 to 0.6 m late.
+
+## 3.4 How it was checked
+
+As in 2.3: st5dof simulated again, and the car's real turning rectangle slid toward the ungrown object. Two objects, three roads, seven places in the lane, 42 cases. In 36 the outline is on the safe side, 0.7 to 3.7 m early. In the other 6, next to the outline's left end, the real car misses the object even without the 0.1 m of space. None is late.
+
+The outline (60 places) takes 19 ms from stored paths, not optimized.
+
+## 3.5 The weakest point: the swerves go into the other lane
+
+The shortest swerve is often one that goes further left than needed. From the middle of the lane, the CG ends 0.54 m beyond the centre line, on a road where someone may be coming. Limiting how far left it may go moves the outline (straight road, bumper to object; both amplitude and period are free here, on a coarse grid of six limits from 0.1 to 0.5 g):
+
+| Object, car's place | No limit | CG stays right of the centre line | Whole car stays in its lane |
+|---|---|---|---|
+| Box, T = -2.73 | 27.9 m | 28.1 m | not possible |
+| Box, T = -2.20 | 23.4 m | 27.1 m | not possible |
+| Box, T = -1.80 | 19.9 m | 22.5 m | not possible |
+| Parked car, T = -2.73 | 22.4 m | 22.4 m | 25.9 m |
+| Parked car, T = -2.20 | 17.6 m | 19.3 m | 22.9 m |
+| Parked car, T = -1.80 | 13.2 m | 13.7 m | 15.3 m |
+
+The pictures above have no limit. Q384 asks which to use.
+
+**Not covered:** speeds other than 55 mph, frictions other than 0.75, braking, reaction time, curves whose radius changes, and a car not yet running parallel to the road when it reaches the outline.
+
 ## Plan
 
-1. Q383, then the recovery as the maneuver in the turn table.
-2. The obstacle part as a library function with its test.
-3. The demo: part 1's six steps as panels, then the obstacle.
+1. Q384, then the sine swerves as the maneuvers in the turn table.
+2. The last-moment outline as a library function with its test.
+3. The demo: part 1's six steps, then the panels of part 3 (box, parked car, curves).
 
 ## Tests for the user
 
@@ -124,13 +200,14 @@ For the small box the two nearly agree. For wider objects, hard left gives an an
 
 ## Open questions
 
-- **Q383.** Which swerve decides the last moment? **A** *Recommended*: one that ends on the pavement's centre line, pointing along the road (a true recovery; earlier for wide objects). **B**: hard left only (simpler; right for small objects, up to 6.5 m too late at 0.8 m width).
+- **Q384.** How far left may the last-moment swerve go? **A** *Recommended*: the CG no further than the centre line. **B**: the whole car stays in its lane (impossible for the box in the middle of the lane). **C**: no limit, as in the pictures.
 
 ## Change log
 
+- 2026-12-23 10:30 AM, Claude: part 3, on Sean's requests of 10:18 and 10:22 AM. Q383 (which swerve: ends on the centre line, or hard left only) is closed by Sean's sine swerve (D299).
 - 2026-12-23, Claude: first version, on Sean's request of 7:09 AM (D298).
 
 ## Sources
 
-- Sean's words: D283, D284, D296 to D298. The studies behind the table: `Documentation_VDClass_PathTrees.md`.
-- `Project_VDClass\scratch\claudeRun_W159_method.m` (the flow chart and step pictures), `claudeRun_W159_lastSwerve.m` (all of part 2).
+- Sean's words: D283, D284, D296 to D299. The studies behind the table: `Documentation_VDClass_PathTrees.md`.
+- `Project_VDClass\scratch\claudeRun_W159_method.m` (the flow chart and step pictures), `claudeRun_W159_lastSwerve.m` (all of part 2), `claudeRun_W159_sine.m`, `_keepOut.m`, `_tail.m`, `_howFarLeft.m` (part 3).
