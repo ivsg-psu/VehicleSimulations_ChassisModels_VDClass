@@ -1,10 +1,10 @@
 # Design: suspension models, from one wheel to the whole car
 
-*Card #1 (D278). Three steps: one wheel on a moving road (W155); a suspension at every wheel of the four-wheel car (W156); the suspension's kinematics, which give anti-dive and anti-squat (W157).*
+*Parked until the slate is clear (D279), then next (D278). Three steps: one wheel on a moving road (W155); a suspension at every wheel of the four-wheel car (W156); the suspension's kinematics, which give anti-dive and anti-squat (W157).*
 
 *Words: the **body** (sprung mass) is what the springs carry; a **wheel** here includes the hub and brake that move with it (unsprung mass). **Heave** is the body moving straight up and down. **Lift-off** is a tire leaving the road: it can push, never pull. **Wheel hop** is the wheel bouncing between road and spring, near 10 Hz on a car.*
 
-**Status:** PLAN, 2026-12-23 00:03, Claude. Nothing is built. Needs Sean's answer to Q358 before step 2; step 1 does not depend on it.
+**Status:** PARKED PLAN, 2026-12-23 00:03, Claude. Nothing is built. Needs Sean's answer to Q358 before step 2; step 1 does not depend on it.
 
 ## Review now
 1. **Q358, how many degrees of freedom the whole-car model has** (section 3). Claude's count does not come to 15.

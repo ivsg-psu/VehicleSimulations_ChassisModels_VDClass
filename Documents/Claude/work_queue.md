@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q360 · S001 · W158 · D279 · T009 · B017 · L039 · R001**
+**ID ledger: next Q361 · S001 · W158 · D280 · T009 · B017 · L039 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -23,123 +23,78 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-23 00:03. Rebuilt for a clean slate (Sean, 2026-12-22 11:51 PM, D277): seven cards; ranks proposed by Claude. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-23 00:10. Clean slate (Sean, 2026-12-23 12:09 AM, D279): only open work is a card, four in all, each checked against the code today. New ideas wait under "Parked", as one line each, until these are cleared. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
-**Agents working now:** none (2026-12-22 23:53). MRG016 is merged (a21aa9c).
+**Agents working now:** none (2026-12-23 00:10). MRG016 is merged (a21aa9c).
 
-### #1 The car rides on a suspension, and terrain moves it
-*The two features that complete the core library, named by Sean on 2026-12-23 (D278). Today load moves between the tires at once, with no body motion and no road height.*
+### #1 Every model does the same thing in the same way
+*The steering actuator, tire relaxation, anti-lock brakes and friction estimate are merged. What is left is places that still do it their own way.*
 - **Status:** Now
 - **Goal:** G2
-- **What:** (1) suspension models: one wheel on a moving road with tire lift-off (W155), then a suspension at every wheel of the four-wheel car (W156); (2) the suspension's kinematics in that model, for anti-dive and anti-squat (W157).
-- **Why:** dynamic load transfer and terrain; the standard maneuvers are of little use before them (Sean).
-- **How:** `Documentation_VDClass_SuspensionModels.md`: equations, checks and demos of each step.
-- **Next by:** Claude
-- **Next:** W155, the one-wheel model in MATLAB, with its checks.
-- **Sean's part:** Light: Q358 (how many degrees of freedom the whole-car model has); approve each step's demo.
-- **Duration:** not estimated yet
-- **Can start:** now
-- **As of:** 2026-12-23 00:03
-- **ID:** W155, W156, W157; W124 follows (the low-friction demo with moving weight)
-
-### #2 Every model does the same thing in the same way
-*The steering actuator, tire relaxation, anti-lock brakes and friction estimate are in and merged. What is left is places that still do it their own way.*
-- **Status:** Now
-- **Goal:** G2
-- **What:** five clean-ups, in this order: the private steering filter of four dt7dof pieces replaced by the shared actuator (W146); normal tire stiffnesses for the 2021 test car (W154); no hard-coded values in the Simulink models (W135); "lag" only for a pure delay (W148); solid lines in the 17 older demos (W147).
+- **What:** five clean-ups, in this order: (1) the private steering filter in three dt7dof Simulink models and one MATLAB controller replaced by the shared actuator (W146); (2) normal tire stiffnesses for the 2021 test car, in 31 files (W154); (3) no hard-coded values in the dt7dof Simulink models (W135); (4) "lag" only for a pure delay (W148); (5) solid lines in the 16 older demos that still have dotted or dashed ones (W147).
 - **Why:** Sean: "The models should not have inconsistencies between each other in terms of implementation details like this." (L035)
 - **Next by:** Claude
-- **Next:** W146, on its own branch.
-- **Sean's part:** Light: agree the new stiffness values and which Simulink values become inputs; look at the changed demo panels.
-- **Duration:** Claude: W146 is about the size of today's actuator work; the others not estimated yet
+- **Next:** W146, on the records branch `claude/2026-12-22-clean-slate`.
+- **Sean's part:** Light: agree the stiffness values and which Simulink values become inputs; look at the changed demo panels.
+- **Duration:** not estimated yet
 - **Can start:** now
-- **As of:** 2026-12-22 23:53
+- **As of:** 2026-12-23 00:10
 - **ID:** W146, W154, W135, W148, W147
 
-### #3 The retired code is out of the way, and the test suite has no failures
-*A survey of 2026-12-06 sorted 239 old files. The five known test failures all sit in `Functions/DEPRECATED`: they test code nobody uses. An older note (2026-11-29, in script_demo_VD.m) keeps the old code, because it is "needed to compare names with student theses": so moving it off the MATLAB path may fit better than deleting it.*
+### #2 The retired code is out of the way, and the test suite has no failures
+*Counted again today: 239 old files, the same as on December 6, and no live code calls any of them. The five tests that fail in every run all test code in `Functions/DEPRECATED`.*
 - **Status:** Waiting
 - **Goal:** G4
-- **What:** the old code moved out of `Functions` (or deleted where Sean says so), with its tests (W012); two old Magic Formula coefficient functions whose figures mix two different tires retired (W086, bugs B010 and B011); then the single-track and double-track twins merged (W017) and the component folders finished (W016).
-- **Why:** a full suite with no failures is worth more than one with five that are always explained away; less code to keep consistent.
-- **Next by:** Claude
-- **Next:** bring the survey up to date and show Sean one table: what moves, what goes, what stays, who still calls it. Nothing moves before Sean's yes.
-- **Sean's part:** Light: one yes or no per group of files.
-- **Waits on:** Sean's decision on the table
+- **What:** (1) the old files, by group: 125 in `ToAddFromOld/`; 39 small files in `Functions/DEPRECATED` that keep old function names working; 75 other old functions, plots and scripts in `Functions/` (W012); (2) two old Magic Formula coefficient functions whose figures mix two different tires (W086, bugs B010 and B011); (3) 13 pairs of single-track and double-track twins merged into one function each (W017), and the component folders finished (W016).
+- **Why:** a suite with no failures is worth more than one with five that must be explained each time.
+- **Next by:** Sean
+- **Next:** Q360: move the old files to `Archive/`, off the MATLAB path, or delete them.
+- **Sean's part:** Light: Q360. An older note (2026-11-29) keeps the old code because it is "needed to compare names with student theses".
+- **Waits on:** Q360
 - **Duration:** not estimated yet
-- **Can start:** now
-- **As of:** 2026-12-22 23:53
+- **Can start:** when Q360 is answered
+- **As of:** 2026-12-23 00:10
 - **ID:** W012, W086, W017, W016
 
-### #4 Sean's open looks are done
-*Small things that only Sean can judge, collected so they can be cleared in one sitting.*
+### #3 Sean's open questions and looks are done
+*Only what Sean alone can judge or decide.*
 - **Status:** Now
 - **Goal:** G3
-- **What:** the three tire comparison plots (T008); the pictures of three reworked demos and of the braking and low-friction demos; whether to keep a finding about small steering delays in the design document (SUB-Q002); one download question (Q323); the finish line of goals G5 and G6.
-- **Why:** they hold otherwise finished work open.
+- **What:** the tire comparison plots (T008, about 15 min) and five short questions, all under "Waiting on the user"; then the delete list, one review.
+- **Why:** they hold finished work open.
 - **Next by:** Sean
-- **Next:** the list under "Waiting on the user".
-- **Sean's part:** Light: about 30 min in all.
+- **Next:** T008.
+- **Sean's part:** Light: about 30 min.
 - **Duration:** Sean 30 min
 - **Can start:** now
-- **As of:** 2026-12-22 23:53
-- **ID:** T008, W144
+- **As of:** 2026-12-23 00:10
+- **ID:** T008
 
-### #5 The work since 2026-12-21 is released
-*Steering actuator dynamics, tire relaxation, anti-lock brakes, the friction estimate, the regrouped menu: merged, not released.*
+### #4 The work since 2026-12-21 is released
+*Steering actuator dynamics, tire relaxation, anti-lock brakes, the friction estimate and the regrouped menu are merged, not released.*
 - **Status:** Waiting
 - **Goal:** G5
-- **What:** take the newest Templates and PlotRoad releases first (the map drawing then calls PlotRoad's, W097), cut the release notes, and ask Sean for the release.
+- **What:** the map drawing calls PlotRoad's own function (W097; the PlotRoad release it needs is installed); then the release notes; then Sean makes the release.
 - **Why:** other repos install releases, not `main`.
 - **Next by:** Claude
-- **Next:** W097, then the release notes.
-- **Sean's part:** Light: say when; make the release.
-- **Waits on:** Sean's word on when: before or after the two features
+- **Next:** W097.
+- **Sean's part:** Light: make the release.
+- **Waits on:** card #1, so the release holds one steering actuator and normal tires
 - **Duration:** not estimated yet
-- **Can start:** now
-- **As of:** 2026-12-22 23:53
+- **Can start:** now (W097)
+- **As of:** 2026-12-23 00:10
 - **ID:** W097
-
-### #6 The standard test maneuvers are in the library
-- **Status:** Waiting
-- **Goal:** G2
-- **What:** the ISO, SAE, ASTM and similar standard maneuvers as named test cases, with the maneuver and assessment demos built on them (W153).
-- **Why:** Sean: "many are missing from ISO / SAE / ASTM / etc. standards."
-- **Next by:** Claude
-- **Next:** a list of the standard tests, each with a checked source, and which of them the library can run today.
-- **Sean's part:** Light: choose which ones.
-- **Waits on:** card #1 (Sean, 2026-12-23: not useful before load transfer and terrain)
-- **Duration:** not estimated yet
-- **Can start:** after card #1
-- **As of:** 2026-12-22 23:53
-- **ID:** W153
-
-### #7 Simulated sensors, and an ABS that works from them
-- **Status:** Someday
-- **Goal:** G2
-- **What:** simulated measurements with realistic noise (W140); then an ABS that tracks a slip estimated from them (W139).
-- **Why:** today the ABS and the friction estimator are told the true wheel slip; a real car must estimate it (D242).
-- **Next by:** Claude
-- **Next:** a plan: which sensors, which noise, sources for the values.
-- **Sean's part:** Light: agree the plan.
-- **Duration:** not estimated yet
-- **Can start:** someday
-- **As of:** 2026-12-22 23:53
-- **ID:** W140, W139
 
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- Q358: the whole-car suspension model's degrees of freedom. (A, recommended) 14: dt7dof's 7, the 4 wheels up and down, and the body's heave, pitch and roll; (B) another count for 15 that Sean names (`Documentation_VDClass_SuspensionModels.md`, section 3).
-- Q359 (from Q357, answered "Keep some"): which of these stay? Claude suggests keeping W037 and W113 (the suspension needs more vehicle parameters and its geometry) and closing the other ten. W009 (a walkthrough of the bigger models), W021 (Simulink twins of the closed loops: st2dof and dt7dof have them), W023 and W024 (a tire homework and a class project: VDCore's), W028 (tune on a simple model, check on one with steering limits: possible since today), W036 b (st5dof run time), W037 (more vehicle parameters: added as needed since), W077 (a published figure for the hard Magic Formula: needs a paywalled parameter set, and Sean avoids that model, D203), W085 and W089 (patch length and tire references against the literature), W113 (kingpin geometry as parameters), W114 (an animated wet-road ABS scene).
-- G5 and G6 have no done-when (D154; G1, G2, G6 accepted as written, D214): Sean words them himself (Q260 B, D215).
-- Q323: may Claude download Svendenius's 2007 PhD thesis ("Tire Modeling and Friction Estimation") from Lund University? The vehicle models' brush code cites it, unchecked. (A) yes; (B) no, the 2003 thesis is enough.
-- SUB-Q002: with a long-look-ahead driver a small lag first lowers the peak error (0.29 m with none, 0.10 m at 0.3 s, diverging by 0.6 s). (A, recommended) leave it in the design document; (B) add panels; (C) a later demo.
-### Looks and reviews
-- Three demos (menu numbers of 2026-12-06: 10, 12, 13) reworked to the L010 figure rules (W050): pictures `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W033c_script_demo_VD_<name>.png`.
-- Brake-and-swerve figures (W045) and low-friction patch figures (W048).
+- Q360 (card #2): the 239 old files. (A, recommended) move them to `Archive/`, which is not on the MATLAB path: the names stay for comparing with student theses, and the five failing tests leave the suite; (B) delete them, git keeps them; (C) leave them. The 39 files that keep old names working would stop doing so under A and B; Sean says if other repos or students still use those names.
+- Q359: which of twelve older items stay (Sean, Q357: "Keep some")? Claude suggests keeping W037 (more vehicle parameters) and W113 (kingpin geometry) and closing the rest: W009 (a walkthrough of the bigger models), W021 (Simulink twins of the closed loops: st2dof and dt7dof have them), W023 and W024 (a tire homework and a class project: VDCore's), W028 (tune on a simple model, check with steering limits: possible now), W036 b (st5dof run time), W077 (a figure for the hard Magic Formula: needs a paywalled parameter set), W085 and W089 (patch length and tire references against the literature), W114 (an animated wet-road ABS scene).
+- SUB-Q002: a driver who looks far ahead first tracks better with a small steering delay (0.29 m with none, 0.10 m at 0.3 s), then diverges by 0.6 s. (A, recommended) leave it in the design document; (B) add panels; (C) a later demo.
+- Q323: may Claude download Svendenius's 2007 PhD thesis ("Tire Modeling and Friction Estimation") from Lund University? The brush code cites it, unchecked. (A) yes; (B) no, the 2003 thesis is enough.
+- G5 and G6 have no "done when": Sean words them (Q260 B, D215).
 ### Tests to run
-- T008 (2026-12-19, card #4): the three template plots of `Documentation_VDClass_TireAnchors.md` section 4: do the differences read as modeling differences; is the moment panel's scale useful; do the dotted anchor-12 lines help or clutter?
+- T008 (card #3): the three plots of `Documentation_VDClass_TireAnchors.md` section 4 (sections 6.5 and 6.9 to 6.11 changed on 2026-12-22): do the differences read as modeling differences, and is the moment panel's scale useful? (Its dotted lines go anyway, L037.)
 ### Waiting on other repos (nothing to do here)
 - DebugTools: the release check for uncut notes (W102). The kit: the same as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004). Templates: a held request, on Sean's word (W060).
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).
@@ -147,20 +102,22 @@
 ## Bugs (open)
 - B010 (found 2026-12-09 10:18 AM by Sean, reading TireCurves section 5.1 item 1) The 1989-form load-stage figure and test pair two different tires: the lateral curves come from Claude's illustration a-set (peak Fy/Fz = 1.0), the longitudinal curves from Racer's Genta (Ferrari) b-set (peak Fx/Fz = 1.69). Sean: "the friction ellipse does not allow significant variation in the peak lateral force versus the peak longitudinal force [...] That isn't physically possible." Repro: `script_test_fcn_VD_tireMagicFormulaCoefficients1989`, DEMO figure (`Images/W077_magicFormulaLoad1989.png`). Expected: one tire in both directions, peak Fx about 5 % (at most 10 %) above peak Fy (Sean). Actual: 69 % above. The function computes each direction from whatever coefficients it is given; the mix is in the test's DEMO and the doc, which present it as one tire (the doc does not say so plainly). Also: the lateral formula is Lesson 26's 1987 form, while the longitudinal and moment forms are Racer's 1989 ones. Fix: W086. Guard (planned): a test that the figure's Fx and Fy peaks are within 10 % of each other.
 - B011 (found 2026-12-09 10:18 AM by Sean, section 5.1 item 2) The MF 5.2 figure pairs TNO's fitted longitudinal set (peak Fx/Fz 1.222, 1.189, 1.155 at 2, 4, 6 kN) with Racer's lateral example extract (PDY1 1.04, so peak Fy/Fz 1.04 at every load): Fx peaks 11 %, 14 % and 18 % above Fy (Claude's arithmetic from the doc's numbers), past the 10 % Sean gives as the most for a real tire, and again two different tires. Repro: `script_test_fcn_VD_tireMagicFormulaCoefficientsMF52`, DEMO figure. Fix: W086. Guard (planned): as B010.
-*Both leave with the two old functions if Sean agrees (card #3). Closed since the last tidy: B002 to B009, B012 to B016; their records are in git (see the top of this file).*
+*Both leave with the two old functions if Sean agrees (card #2). Closed since the last tidy: B002 to B009, B012 to B016; their records are in git (see the top of this file).*
 
 ## Item notes
-- **W153** (Sean, 2026-12-22, D272; card #6; a list first) **Standard maneuvers from ISO, SAE, ASTM and others.** Today: five paths (lane change, corner, eased corner, work zone, winding road) and five steering cases (zero, constant, single sine, repeated sine, PRBS), none tied to a standard. First step: a list of the standard tests with their sources checked, which of them this library can run, and Sean's choice.
-- **W154** (Sean, 2026-12-22 11:10 PM, D275; card #2; Off, numbers for Sean to agree) **The 2021 test car's tires are the wrong way round.** Its cornering stiffness (95000 and 110000 N/rad) is larger than its longitudinal one (65000 N); normal tires are about twice as stiff lengthwise (Sean; the Prius file here has 2.2 to 3.2). About 40 `.m` files hold these numbers (a search for 65000: Simulink tests, comparisons, solver tests, the MATLAB vs Simulink demo). First step: list them, propose one set of values in one place, then change them together, since the stored expected values move too.
-- **W147** (Sean, 2026-12-22 9:38 PM, L037; card #2; Off) **Solid lines in every demo.** The two new demos follow it; a first search found dotted or dashed lines in 17 more demo scripts (the most in the Work Zone, Tires, maneuver-envelope, model-ladder and RK4-vs-Simulink demos). Give each curve its own color, and a width where curves coincide; check lines drawn by the plotting functions too. Done when: no demo figure holds a dotted or dashed line, a test over all demos checks it, and Sean has looked at the changed panels.
-- **W148** (Sean, 2026-12-22 9:38 PM, L038; card #2; Off) **"Lag" only for a pure delay.** The demo, its documents and the test titles are renamed; still to do: comments and names elsewhere that call the actuator's or the tire's dynamics a lag (the option descriptions in the solvers, `fcn_VD_controllerSubsystemSteeringFirstOrder`, `Documentation_VDClass_SteeringSubsystem.md` section 3.6, the tire relaxation demo). `...SteeringLag` stays the name for the planned pure delay.
-- **W146** (Sean, 2026-12-22 8:48 PM; card #2; Off, no question needed to start) **One steering actuator in every dt7dof model.** Found with W145: three Simulink models, `mdl_VD_dt7dofModelPathFollowing`, `...WithSteeringControl` and `...WithFullControl`, have a block "Steering Lag" of their own (each step moves halfway to the command: y = 0.5 u + 0.5 y_before), and the MATLAB controller `fcn_VD_dt7dofLookAheadLatController` has the same filter inside it (`delta_f = 0.5*(delta_f + ...)`, kept in a persistent variable). Its time constant is deltaT/ln 2, 14 ms at 0.01 s, so the car changes when only the time step does; the other models use `SteeringSubsystem`.
+- **W153** (Sean, 2026-12-22, D272; parked; a list first) **Standard maneuvers from ISO, SAE, ASTM and others.** Today: five paths (lane change, corner, eased corner, work zone, winding road) and five steering cases (zero, constant, single sine, repeated sine, PRBS), none tied to a standard. First step: a list of the standard tests with their sources checked, which of them this library can run, and Sean's choice.
+- **W154** (Sean, 2026-12-22 11:10 PM, D275; card #1; Off, numbers for Sean to agree) **The 2021 test car's tires are the wrong way round.** Its cornering stiffness (95000 and 110000 N/rad) is larger than its longitudinal one (65000 N); normal tires are about twice as stiff lengthwise (Sean; the Prius file here has 2.2 to 3.2). 31 live `.m` files hold these numbers (a search for 65000: Simulink tests, comparisons, solver tests, the MATLAB vs Simulink demo). First step: list them, propose one set of values in one place, then change them together, since the stored expected values move too.
+- **W147** (Sean, 2026-12-22 9:38 PM, L037; card #1; Off) **Solid lines in every demo.** The two new demos follow it; a first search found dotted or dashed lines in 16 older demo scripts (the most in the Work Zone, Tires, maneuver-envelope, model-ladder and RK4-vs-Simulink demos). Give each curve its own color, and a width where curves coincide; check lines drawn by the plotting functions too. Done when: no demo figure holds a dotted or dashed line, a test over all demos checks it, and Sean has looked at the changed panels.
+- **W148** (Sean, 2026-12-22 9:38 PM, L038; card #1; Off) **"Lag" only for a pure delay.** The demo, its documents and the test titles are renamed; still to do: comments and names elsewhere that call the actuator's or the tire's dynamics a lag (the option descriptions in the solvers, `fcn_VD_controllerSubsystemSteeringFirstOrder`, `Documentation_VDClass_SteeringSubsystem.md` section 3.6, the tire relaxation demo). `...SteeringLag` stays the name for the planned pure delay.
+- **W146** (Sean, 2026-12-22 8:48 PM; card #1; Off, no question needed to start) **One steering actuator in every dt7dof model.** Found with W145: three Simulink models, `mdl_VD_dt7dofModelPathFollowing`, `...WithSteeringControl` and `...WithFullControl`, have a block "Steering Lag" of their own (each step moves halfway to the command: y = 0.5 u + 0.5 y_before), and the MATLAB controller `fcn_VD_dt7dofLookAheadLatController` has the same filter inside it (`delta_f = 0.5*(delta_f + ...)`, kept in a persistent variable). Its time constant is deltaT/ln 2, 14 ms at 0.01 s, so the car changes when only the time step does; the other models use `SteeringSubsystem`.
   - *Fix:* take the filter out of the three models and the controller, and put the shared part `sub_VD_steeringActuator.slx` in its place (off by default, as everywhere else); MATLAB callers get the lag from `SteeringSubsystem`. Results change by design: the old lag can be had with the first-order actuator, but not bit for bit, since the shared one gives the step's mean angle.
   - *Touches:* `script_compare_dt7dofPathFollowing_MATvsSIM`, `script_test_dt7dofModelWithSteeringControl`, `script_test_fcn_VD_dt7dofLookAheadLatController` (it expects half the angle at the first step), the three models' test scripts, `Documentation_VDClass_RK4vsSimulink.md` section 5, `Documentation_VDClass_SteeringSubsystem.md` section 6. Check for callers outside this list first.
   - *Also:* look through the other models for further differences of this kind (a private filter, limit or constant that its twins do not have) and list them here before fixing any.
   - *Done when:* no model or controller has a steering lag of its own; MATLAB and Simulink agree within 1E-6 with the actuator off and on; halving deltaT no longer changes the lag.
 
 ## Parked / Someday
+- **Next after the clean slate (Sean, D278):** suspension models, one wheel (W155), then every wheel of the four-wheel car (W156), then their kinematics for anti-dive and anti-squat (W157). Plan and its open question (Q358): `Documentation_VDClass_SuspensionModels.md`. After them the standard maneuvers from ISO, SAE, ASTM and others (W153; Sean: "not really critical or useful until" then) and the low-friction demo with moving weight (W124).
+- Simulated sensor measurements (W140), then an ABS that tracks a slip estimated from them (W139, D242).
 *Someday items stay here, not as cards (cards.md §4 step 3).*
 - W121 (Sean, 2026-12-17 11:28 AM, D173, someday): demo 12 (brake and swerve), panel 3 shown beside the AASHTO curve-geometry guideline, "which is essentially the same curve in the lateral direction ... both curves foundationally come from the relationship of tire behavior to road friction".
 - W122 (Sean, 2026-12-17 11:28 AM, D173, someday): demo 12, panel 4 as 3D animations of vehicles making an offset maneuver with an open-loop steering input, from the AnimateCar3D repo (in development); "hold our edits on this particular demo item until that repo is ready".
@@ -216,7 +173,8 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
-- Cards "Tire modeling" (Sean's look, T008, moved to card #4), "Subsystems", "Simulink models", "Menus and demos" and "Other repos" rebuilt into the seven cards of 2026-12-22 23:53 (D277). Closed with them, each with its evidence: W010 (D258), W030 (the friction grid, D207 to D210), W032 and W084 (one interface, one folder, D204, D205), W076 (the Tires demo, D260), W079 (Dugoff is on the plot; LuGre is parked, D203), W092 (D198, D203), W100 (DebugTools_2026_12_12), W112 (Templates_2026_12_22), W133 (D218).
+- Looks closed 2026-12-23 as out of date: the pictures of three demos (W050), brake-and-swerve (W045) and low-friction patches (W048) date from 2026-12-04 to 12-06; the demos were rebuilt as panels since, and Sean went through the menu on 2026-12-17 (D171 to D173, D188).
+- Cards "Tire modeling" (Sean's look, T008, moved to card #3), "Subsystems", "Simulink models", "Menus and demos" and "Other repos" rebuilt into the seven cards of 2026-12-22 23:53 (D277). Closed with them, each with its evidence: W010 (D258), W030 (the friction grid, D207 to D210), W032 and W084 (one interface, one folder, D204, D205), W076 (the Tires demo, D260), W079 (Dugoff is on the plot; LuGre is parked, D203), W092 (D198, D203), W100 (DebugTools_2026_12_12), W112 (Templates_2026_12_22), W133 (D218).
 - W152 FINISHED 2026-12-22 (D273 ← Q350), merged a21aa9c (MRG016): the demo menu in six groups by topic.
 - W149, W150, W151 FINISHED 2026-12-22 (D272 to D276), merged a21aa9c (MRG016): the demo script_demo_VD_steeringControllerWithDynamics; the actuator panel in script_demo_VD_rk4VsSimulink; the friction demo's map (its Simulink panel taken out again, D275; tests cover the Simulink estimators, Q354 A).
 - W145 FINISHED 2026-12-22, approved (D272, D274, D276), merged a21aa9c (MRG016) (card #2; D268 ← SUB-Q001, SUB-Q003): option `SteeringSubsystem` in `fcn_VD_st2dofClosedLoopControllerRK4`, `fcn_VD_controllerDriverPathEvaluate`, `...Tune`, `fcn_VD_st2dofClosedLoopSimulink`, `fcn_VD_st5dofSimulink` and `fcn_VD_dt7dofSimulink`; the shared part `sub_VD_steeringActuator.slx`.

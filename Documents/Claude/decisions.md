@@ -1426,3 +1426,8 @@ Q356, Sean: "We need 1) a range of suspension models (2DOF base-excited suspensi
 Q357 B "Keep some": Sean has not said which, so none of the twelve is closed yet (Q359).
 Claude's note: 7 + 8 adds states to degrees of freedom; with the body's heave, pitch and roll, which anti-dive needs, the count is 14 (Q358).
 Affects: card #1, W153, W155 to W157, W124, Documentation_VDClass_SuspensionModels.md.
+
+## D279 · 2026-12-23 00:10 ET · Sean Brennan  (no new cards while the slate is cleared)
+Sean, 12:09 AM: "Please remove the card and return back to original goal: we are trying to clear out cards now for a fresh slate. Adding card right now only confuses this issue. Are the old cards up to date so Sean can review? We'll need to do a context refresh soon (session restart) anyway."
+Done: the suspension card is out; its plan and W155 to W157 are parked as one line, with the standard maneuvers and the simulated sensors. Four cards are left, each checked against the code: the retired files counted again (239, none called by live code), 31 files with the 2021 car's tires, 16 demos with dotted or dashed lines; three outdated looks closed.
+Affects: every card; W139, W140, W153, W155 to W157.
