@@ -28,7 +28,7 @@ The case: a sharp 45 m lane change at 25 m/s (one steering period of 1.8 s), on 
 | 3 of 8 | The controller, frozen where its look-ahead error is largest | The orange dot is the point it looks at; the orange bar is its error, what it steers on. The plots below stop at the same moment. |
 | 4 of 8 | The drive, one frame per 0.1 s (81 frames), the camera on the car | Each step's line gives the time, station, error and steering rate. Blue marks jump to the peak error and the peak rate. |
 | 5 of 8 | The whole run: graded versus seen | The error the controller *acts on* (orange, at the look-ahead point) and the error the car is *graded on* (black, at the CG) differ in shape and timing: the controller sees the curve coming before the car gets there. |
-| 6 of 8 | The two numbers (stars) | Peak graded error about 0.44 m, inside the ±1 m band; peak steering rate about 5.6°/s, far below the 30°/s limit. The star on the road marks where the peak error happened, just after the change. |
+| 6 of 8 | The two numbers (stars) | Peak graded error about 0.49 m, inside the ±1 m band; peak steering rate about 6.3°/s, far below the 30°/s limit. The star on the road marks where the peak error happened, just after the change. |
 | 7 of 8 | One dot on the trade-off plane | The run, reduced to its two peaks; a dot in the white corner passes both limits. |
 | 8 of 8 | Summary | A whole simulation becomes one dot. |
 
@@ -85,6 +85,7 @@ peakError = max(abs(cgErrors));
 ## Change log
 - 2026-12-11, Claude: first write (W082, D114), from the demo's own story lines and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; the drive is one animated panel with marks at the peak error and peak rate; the road legend moved above the road; the picture is the new last panel, `..._lastPanel.png` (L024).
+- 2026-12-23, Claude (W147): solid lines only (the reference path is wide grey under the driven path); the picture redrawn, and panel 6's numbers from the same run (they were from before the tire parameters changed).
 
 ## Sources
 - `DemoScripts/script_demo_VD_trackOneSetting.m` and its panels (hidden run, 2026-12-17).

@@ -25,10 +25,10 @@ The run: the look-ahead driver drives st2dof on the 60 m lane change at 20 m/s f
 |---|---|---|
 | 1 of 7 | The goal; the reference path | Each test is a limit on one signal inside a time window. |
 | 2 of 7 | The run to judge: the path and where st2dof went | The same run as Workflow 2. |
-| 3 of 7 | 1. Where, `fcn_VD_errorAssessment`: the lateral error, three tests | Within 1 m over the whole run (largest 0.31 m: PASS); within a strict 0.25 m (FAIL, first at 3.9 s, circle); within 0.05 m over the last 2 s, "settled" (0.002 m: PASS). The same signal passes one test and fails another: the limit and the window are the test. |
-| 4 of 7 | 2. When: the same call with `Signal='arrivalTimeError'` | Largest 0.001 s, limit 0.1 s: PASS. At constant speed it arrives on time; a driver who slowed down would fail here and still pass test 1. |
-| 5 of 7 | 3. How hard, `fcn_VD_inputAssessment`: steering angle (top) and rate (bottom), zoomed in | Up to 1.6° (limit 30°) and 3.2°/s (limit 30°/s): both PASS; the limits are far outside the plots. |
-| 6 of 7 | 4. All at once, `fcn_VD_driverAssessment`: each test's largest value as a share of its limit | Past 1 is a failure. The strict lateral test is at 124 % of its limit, so the run FAILS overall: every test must pass. |
+| 3 of 7 | 1. Where, `fcn_VD_errorAssessment`: the lateral error, three tests | Within 1 m over the whole run (largest 0.43 m: PASS); within a strict 0.25 m (FAIL, first at 3.6 s, circle); within 0.05 m over the last 2 s, "settled" (0.006 m: PASS). The same signal passes one test and fails another: the limit and the window are the test. |
+| 4 of 7 | 2. When: the same call with `Signal='arrivalTimeError'` | Largest 0.002 s, limit 0.1 s: PASS. At constant speed it arrives on time; a driver who slowed down would fail here and still pass test 1. |
+| 5 of 7 | 3. How hard, `fcn_VD_inputAssessment`: steering angle (top) and rate (bottom), zoomed in | Up to 1.9° (limit 30°) and 3.6°/s (limit 30°/s): both PASS; the limits are far outside the plots. |
+| 6 of 7 | 4. All at once, `fcn_VD_driverAssessment`: each test's largest value as a share of its limit | Past 1 is a failure. The strict lateral test is at 172 % of its limit, so the run FAILS overall: every test must pass. |
 | 7 of 7 | Summary | 5 of 6 tests pass; the run fails overall. |
 
 ## The idea
@@ -80,6 +80,7 @@ The functions: `script_test_fcn_VD_errorAssessment`, `script_test_fcn_VD_inputAs
 ## Change log
 - 2026-12-11, Claude: first write (W082, D114), from the demo's own story lines and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; one panel per kind of test; panel table, how to run it, the idea, try this; the picture is the new last panel, `..._lastPanel.png` (L024).
+- 2026-12-23, Claude (W147): solid lines only (the reference path wide grey, the strict limit red); the picture redrawn, and the panels' numbers from the same run (they were from before the tire parameters changed).
 
 ## Sources
 - `DemoScripts/script_demo_VD_assessment.m` and its panels (hidden run, 2026-12-17).

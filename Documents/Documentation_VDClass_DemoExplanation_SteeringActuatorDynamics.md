@@ -49,7 +49,7 @@ Then give a solver `SteeringSubsystem=steeringActuator`. Leave it out and the st
 6. **Why not "steering lag"?** A lag usually means a pure delay: the same signal, later. An actuator also changes the signal's shape, so this is dynamics (Sean, D271).
 7. **Which line is which?** Black and thick without the actuator, orange and thin on top with it, in every panel; no dotted or dashed lines (L037).
 
-**Left out on purpose:** the slew rate (the actuator has none here); the first-order lag; the same runs in Simulink, and tuning with the lag in the loop, which only their tests check so far.
+**Left out on purpose:** the slew rate (the actuator has none here); the first-order actuator; the same runs in Simulink, and tuning with the actuator in the loop, which only their tests check so far.
 
 ## Tests for the user
 1. Panel 3: is the tuned driver (gain 0.7 rad/m) one Sean would call "fairly well tuned", or should it be a milder one?
@@ -69,3 +69,4 @@ The actuator: `script_test_fcn_VD_controllerSubsystemSteeringSecondOrder`. The d
 - 2026-12-22, Claude (Q344, D270): rebuilt on Sean's three panels: the step, open loop on dt7dof, closed loop; 3 Hz bandwidth. The earlier version is in commit 366e5de.
 - 2026-12-22, Claude (D271): renamed from "steering lag"; solid lines, one color per case; the gain and preview shown the same way in every step of panel 3.
 - 2026-12-22, Claude (D275): the results are stored in `Data/demoData_steeringActuatorDynamics.mat`, so the demo starts at once; set `demoRecompute = true;` first to compute them again.
+- 2026-12-23, Claude (W148): "lag" replaced in "Left out on purpose".

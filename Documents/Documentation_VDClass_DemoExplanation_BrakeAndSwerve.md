@@ -23,11 +23,11 @@ The buttons along the bottom (or the arrow keys) step back and forward, pause, a
 | Panel | What it shows | What to notice |
 |---|---|---|
 | 1 of 7 | The goal, and the five steps as a list | What can the brush-tire models show that st2dof cannot? |
-| 2 of 7 | 1. The brush-tire parameters, as a table | `fcn_VD_brushModelParameters` works them out from the sidewall (P195/65R15), the pressures and the axle loads: about 42 / 38 kN/rad of cornering stiffness per wheel, front / rear. The road's friction comes from its own table (dry 0.75, wet 0.45, ice 0.07), not from the vehicle. |
+| 2 of 7 | 1. The brush-tire parameters, as a table | `fcn_VD_brushModelParameters` works them out from the sidewall (P195/65R15), the pressures and the axle loads: about 33 / 30 kN/rad of cornering stiffness per wheel, front / rear. The road's friction comes from its own table (dry 0.75, wet 0.45, ice 0.07), not from the vehicle. |
 | 3 of 7 | 2. Stopping distance against brake torque, from 55 mph, dry; each point labeled with its peak deceleration | More torque stops shorter, 125 m at 1000 N·m, until about 4000 N·m; past that the wheels lock and more torque no longer helps: 40 m, close to the textbook U²/(2μg) = 41 m. st5dof and dt7dof lie on top of each other. |
-| 4 of 7 | 3. One sine of steering, open loop, at 0.5°, 1.5° and 3° | At 0.5° all three models end about 1.7 m over; at 3° st2dof ends 10.2 m over and the brush-tire models about 9.3 m. Not a lane change: open-loop steering does not land on a lane (technical doc, section 3). |
-| 5 of 7 | 4. Split μ: heading while braking 4000 N·m from 20 m/s, left wheels dry, right on ice (dt7dof) | Nobody steers, yet within 1.4 s the car has turned 89° left and spun. Only a model with a wheel on each side can show this. |
-| 6 of 7, steps 1 and 2 | 5. A closed-loop lane change while braking 0, 2500 and 6000 N·m: the dry road, then the wet one | Dry: with no braking or 2500 N·m the car changes lanes; at 6000 N·m the wheels lock and it slides straight on (0.05 m over). Wet: even 2500 N·m locks the wheels. Each step's line gives the end, the farthest from the lane and the stopping distance. |
+| 4 of 7 | 3. One sine of steering, open loop, at 0.5°, 1.5° and 3° | At 0.5° all three models end about 1.5 m over; at 3° st2dof ends 9.4 m over and the brush-tire models about 8.6 m. Not a lane change: open-loop steering does not land on a lane (technical doc, section 3). |
+| 5 of 7 | 4. Split μ: heading while braking 4000 N·m from 20 m/s, left wheels dry, right on ice (dt7dof) | Nobody steers, yet within 1.4 s the car has turned 88° left and spun. Only a model with a wheel on each side can show this. |
+| 6 of 7, steps 1 and 2 | 5. A closed-loop lane change while braking 0, 2500 and 6000 N·m: the dry road, then the wet one | Dry: with no braking or 2500 N·m the car changes lanes; at 6000 N·m the wheels lock and it slides straight on (0.04 m over). Wet: even 2500 N·m locks the wheels. Each step's line gives the end, the farthest from the lane and the stopping distance. |
 | 7 of 7 | Summary: both roads | Braking uses the grip steering needs; a locked wheel cannot steer at all (why cars have ABS). |
 
 ## The idea
@@ -80,6 +80,7 @@ The models: `script_test_fcn_VD_st5dofRK4`, `script_test_fcn_VD_dt7dofRK4`, `scr
 ## Change log
 - 2026-12-11, Claude: first write (W082, D114), from the demo's printed tables and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; one panel per step, the lane change dry then wet as two steps; the printed tables moved into the panels; the picture is the new last panel, `..._lastPanel.png` (L024).
+- 2026-12-23, Claude (W147): solid lines only (the lane to follow is wide grey under the paths); the picture redrawn, and the panels' numbers from the same run (they were from before the tire parameters changed).
 
 ## Sources
 - `DemoScripts/script_demo_VD_brakeAndSwerve.m` and its panels (hidden run, 2026-12-17).

@@ -79,7 +79,7 @@ loadCases = struct('Name', {"Front, half static load", "Front, static load", "Fr
 modelNames = fcn_VD_tireFromAnchors([], "list");
 % The plots show Sean's five models (D203)
 plotModels = modelNames;
-lineStyles = dictionary(plotModels, ["-", "-", "-", "--", "-"]);
+lineStyles = dictionary(plotModels, ["-", "-", "-", "-", "-"]);
 
 % Sean's grid (D201, with D203's changes): for each of his five models and
 % each of the 11 anchors, f: the anchor sets the model's parameters;

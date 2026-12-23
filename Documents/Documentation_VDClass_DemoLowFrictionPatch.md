@@ -12,7 +12,7 @@
 
 A car on a road whose friction changes from place to place. The road is set up by name with `fcn_VD_fillStandardRoadSurface` (design: `Documents/Documentation_VDClass_RoadSurface.md` section 4.1), and the models `fcn_VD_dt7dofRK4` and `fcn_VD_st5dofRK4` look up the friction under each wheel every 0.01 s step (option `RoadSurface`, D067). Friction patches are boxes in station-transverse coordinates along the road's centerline (README C9), so they follow a curved road. Vehicle: the Prius (`Data/vehicleParameters_2013ToyotaPriusFour.mat`). Default frictions come from `fcn_VD_roadFrictionCoefficient`: dry 0.75, ice 0.075 (D052).
 
-In the X-Y figures the road is drawn in colors that look like it (`fcn_VD_roadFrictionColormap`, Sean 14:03): dry pavement grey, wet blue-grey, snow white-blue, ice almost white; the lane to follow is a white dashed line, like a lane marking.
+In the X-Y figures the road is drawn in colors that look like it (`fcn_VD_roadFrictionColormap`, Sean 14:03): dry pavement grey, wet blue-grey, snow white-blue, ice almost white; the lane to follow is a wide white line.
 
 The demo covers Sean's three scenes (D068): A, braking across a patch; B, a lane change over a patch; C, split-μ braking.
 
@@ -127,6 +127,7 @@ T-steps: none yet. Whether the figures teach the point is Sean's call (Review no
 
 ## Change log
 
+- 2026-12-23, Claude (W147): the lane to follow is a solid line, as every line in the demos.
 - 2026-12-05 14:08, Claude: figures recolored with the road friction colors (Sean's ASIDE 14:03).
 - 2026-12-05 14:02, Claude: file written (W048).
 

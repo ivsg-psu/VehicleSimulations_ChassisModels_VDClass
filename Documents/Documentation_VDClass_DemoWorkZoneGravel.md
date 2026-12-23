@@ -55,7 +55,7 @@ One figure, `Demo <n>: work-zone lane shift onto a gravel shoulder`, with three 
 
 | Row | Axes | Shows |
 |---|---|---|
-| 1 | road map | pavement grey, gravel tan, off the road green, white lane lines; the path to follow (dashed); cones; the cars, their traces and their look-ahead points. Its title says what it shows: which drivers, which taper, which road, and what the charts' x-axis is (D093) |
+| 1 | road map | pavement grey, gravel tan, off the road green, white lane lines; the path to follow (thin black); cones; the cars, their traces and their look-ahead points. Its title says what it shows: which drivers, which taper, which road, and what the charts' x-axis is (D093) |
 | 2 | lateral error, signed: how far each car is from its path, + toward the cones, − toward the shoulder (D100) | the step's two lines; the two lane-departure lines, ±0.96 m; y from −1.5 to 1.5 m |
 | 3 | friction use: how much of the grip it uses | the same two lines; the friction limit at 1; y from 0 to 1.2 on every step (D100) |
 
@@ -66,7 +66,7 @@ Error and friction use are always separate rows, never two y-axes on one chart (
 | Layout | Steps | x-axis of rows 2 and 3 | Each line is |
 |---|---|---|---|
 | road only | 1, 2 | (no charts: nothing to show yet) | — |
-| along the road | 3, 6, 9 | X along the road, lined up with the map above; taper corners dotted | one run, at every moment |
+| along the road | 3, 6, 9 | X along the road, lined up with the map above; taper corners in teal | one run, at every moment |
 | by taper length | 4, 5, 10 | shift taper length, MUTCD at the left | one run per point, its peak |
 | by the patch's place | 7, 8 | where the gravel patch's center is, X along the road | one run per dot (dots only, no line), its peak |
 
@@ -92,13 +92,13 @@ Each claim below is the round 4 storyboard's (friction-only tires unless it says
 
 | Step | Claim (the headline) | Layout | The two lines compared (bold) | Evidence (what changes in the figure) |
 |---|---|---|---|---|
-| 1. The work zone | "Cones shift the right lane onto the shoulder." | road only | — | The road map with a paved (grey) shoulder; the cones appear, then the path the cars follow (dashed). |
+| 1. The work zone | "Cones shift the right lane onto the shoulder." | road only | — | The road map with a paved (grey) shoulder; the cones appear, then the path the cars follow (thin black). |
 | 2. Two drivers | "Now the shoulder is gravel, and two drivers will drive it." | road only | — | The shoulder turns from grey to tan. Both drivers appear just before the first corner, each with its look-ahead point and that point's offset from the path (D094). A text box names them. |
 | 3. The standard taper, driven | "On the standard taper, both drivers stay close to their path on gravel." | along the road | tuned vs gentle, gravel | Camera animation of the two cars (true scale), then the still: both traces, and under them their error and friction use along the road, far below the lane line and the limit. It shows the viewer how to read the stack before it matters. |
 | 4. Shorter tapers | "On shorter tapers, gravel pushes the tuned driver out of its lane." | by taper length | tuned: paved vs gravel shoulder | For each taper from 82.3 m down to 20.6 m: the road is redrawn with the tuned car's gravel trace (earlier ones fade), and one point joins each line. On gravel the tuned driver reaches the friction limit near 30 m and leaves the lane at 20.6 m; on a paved shoulder it does neither. |
 | 5. The worst case | "On the same gravel, the gentle driver stays in its lane." | by taper length | tuned vs gentle, gravel | The paved line turns grey; the gentle driver's gravel line joins. Both 20.6 m points are circled: the taper the next steps use. |
 | 6. The worst case, driven (D095) | "Driven: the tuned car runs off the edge of the shoulder; the gentle car stays on it." | along the road | tuned vs gentle, gravel, 20.6 m | Camera animation as in step 3, then the still: the tuned car's worst moment circled on the map, its error peak and its friction peak circled under it, a few meters apart. |
-| 7. Where the gravel is | "One short gravel patch at the end of a taper pushes the tuned driver over the lane line on both sides." (Q108 A) | by the patch's place | tuned: no patch (dashed) vs with the patch (dots) | Same taper and driver as step 6; only the gravel changes: the shoulder is paved and one 20 m patch lies across the road. The patch steps along every 5 m, each place a new run, one dot per run. |
+| 7. Where the gravel is | "One short gravel patch at the end of a taper pushes the tuned driver over the lane line on both sides." (Q108 A) | by the patch's place | tuned: no patch (line) vs with the patch (dots) | Same taper and driver as step 6; only the gravel changes: the shoulder is paved and one 20 m patch lies across the road. The patch steps along every 5 m, each place a new run, one dot per run. |
 | 8. The gentle driver, same patch (D096) | "The gentle driver crosses the same patch and stays in its lane." | by the patch's place | tuned vs gentle, with the patch | The gentle driver's dots join the tuned driver's: its error stays flat below the lane line while its friction use climbs; the tuned driver's friction use is pinned at the limit and its error jumps. |
 | 9. Softer tires | "If gravel also softens the tires, even the gentle driver leaves its lane toward the shoulder on the shortest taper." (Q108 A) | along the road | gentle on gravel: grip-only vs softer tires | The gentle driver on the 20.6 m gravel taper twice: grip-only tires (blue) and softer tires (purple, cornering stiffness scaled with μ, `StiffnessReferenceFriction`, D090). The purple error crosses the shoulder-side line (−0.96 m) at the second taper's end, although it uses less grip than the blue one. The tuned driver's line from step 6 stays in grey. |
 | 10. What it means | "On standard tapers both drivers handle gravel; very short tapers push them out toward the shoulder edge, never toward the cones." (Q108 A) | by taper length | tuned on gravel vs gentle on gravel with softer tires | The two cases that leave the lane, against taper length; tapers shorter than the shortest where every case stays in its lane (30 m since D209's tires; 25 m before) are shaded. A note: which tire model is closer to real gravel needs tire data. It stays until a key press, a click or the figure is closed (5 s under `matlab -batch`). |
@@ -109,7 +109,7 @@ Pace: at least 2 s per step (`demoPauseSeconds`, EDIT HERE, as in the other demo
 
 *A mock-up of the figure at the end of each step, drawn from the study's saved runs (no new simulation) by Claude's scratch script `claudeRun_W061_storyboard.m`, 2026-12-08; round 2 (12:39) after Sean's 12:24–12:28 notes; round 3 (13:36) adds step 8 (Sean 13:24); round 4 (2:56 PM) after Sean's 2:01–2:48 PM notes (D097–D099). The demo itself will simulate; its own screenshots replace these after the build. Five steps also have an animated GIF.*
 
-**Step 1. The work zone.** Road only. The paved road, the cones (orange squares, every 20 ft, on the left edge of the coned lane) and the path to follow (dashed). The unused left lane is cut to a third; green below the shoulder is off the road.
+**Step 1. The work zone.** Road only. The paved road, the cones (orange squares, every 20 ft, on the left edge of the coned lane) and the path to follow (thin black). The unused left lane is cut to a third; green below the shoulder is off the road.
 
 ![Step 1: the road with a paved shoulder, cones and the path to follow](../Images/script_demo_VD_workZoneGravel_step1.png)
 
@@ -143,7 +143,7 @@ The end of step 6, the stack along the road: the tuned car's friction use passes
 
 ![Step 6: the tuned car's worst moment circled on the map, in its error and in its friction use](../Images/script_demo_VD_workZoneGravel_step6.png)
 
-**Step 7. Where the gravel is.** Same 20.6 m taper, tuned driver only (the text box and the road title say so); the shoulder is paved and one 20 m patch lies across the road. The animation: the patch steps along, every 10 m shown (every 5 m simulated), each place a new run, one dot per run in each chart; the red trace is the run with that patch, the grey one the run with no patch (dashed in the charts). The car leaves its lane only when the patch covers the end of a taper; there its friction use is above the limit.
+**Step 7. Where the gravel is.** Same 20.6 m taper, tuned driver only (the text box and the road title say so); the shoulder is paved and one 20 m patch lies across the road. The animation: the patch steps along, every 10 m shown (every 5 m simulated), each place a new run, one dot per run in each chart; the red trace is the run with that patch, the grey one the run with no patch (red lines in the charts). The car leaves its lane only when the patch covers the end of a taper; there its friction use is above the limit.
 
 ![Step 7 animation: one gravel patch moves along the 20.6 m-taper road; one dot per run fills the charts](../Images/script_demo_VD_workZoneGravel_step7.gif)
 
@@ -155,7 +155,7 @@ The end of step 6, the stack along the road: the tuned car's friction use passes
 
 ![Step 8: tuned vs gentle with the patch, error and friction use by where the patch is](../Images/script_demo_VD_workZoneGravel_step8.png)
 
-**Step 9. Softer tires.** Back to the 20.6 m gravel taper, gentle driver only, run twice: grip-only tires (blue) and tires whose cornering stiffness drops with the grip (purple). Along the road, the purple error is larger after both taper ends and crosses the lane line at the end of the second, although the purple friction use is lower than the blue. Softer tires need a larger slip angle for the same force, so the car lags its path before the grip runs out. The tuned driver's line from step 6 stays in grey.
+**Step 9. Softer tires.** Back to the 20.6 m gravel taper, gentle driver only, run twice: grip-only tires (blue) and tires whose cornering stiffness drops with the grip (purple). Along the road, the purple error is larger after both taper ends and crosses the lane line at the end of the second, although the purple friction use is lower than the blue. Softer tires need a larger slip angle for the same force, so the car falls behind its path before the grip runs out. The tuned driver's line from step 6 stays in grey.
 
 ![Step 9: the gentle driver with grip-only and with softer tires, along the road](../Images/script_demo_VD_workZoneGravel_step9.png)
 
@@ -283,6 +283,7 @@ Key: options lettered, the recommended one first. Answers in parentheses.
 - 2026-12-08 4:34 PM, Sean Brennan: "This looks great! Let's push this into the demos now as a release. [...] we can look at the visibility bug later. It's a known issue with the kit agent."
 - 2026-12-08 4:49 PM, Claude: built (Plan steps 2–4). The demo simulates live and picks each claim's wording from the run values, as the storyboard did; the storyboard images in `Images/` stay as this file's pictures.
 - 2026-12-19 2:53 AM, Claude (W132, card #1, unattended batch): section 7.14 rerun from the demo's stored runs with D209's tires. New: a fourth cone-side crossing on the patch, beside the cones (patch at X 95 m, peak at X 114 m, 0.02 m over the line, about 0.20 m from a cone); the other numbers moved a little (gentle +0.83 m toward the cones, was +0.73). Step 10's shading reads 30 m (section 4 table). The demo's own panel check PASS.
+- 2026-12-23, Claude (W147, W148): solid lines only. The storyboard's 10 pictures and 5 animations (section 4.1) redrawn from the same saved runs of 2026-12-08, so their numbers did not change; the study's summary figure (section 3) is left as it was.
 
 ## Sources
 

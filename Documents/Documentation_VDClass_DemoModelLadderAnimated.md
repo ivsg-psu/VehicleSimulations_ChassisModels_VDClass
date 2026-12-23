@@ -153,6 +153,7 @@ The code tests below check the details. What is left for a person is the look: t
 - 2026-12-11 1:30 PM, Claude: Sean's review of the first GIF recorded in section 4, in his words (1:25 PM: "exactly the right style"). The build order is set as D128: the maneuver and its timing (W095), then the stick figures (W072). The file was renamed from `Documentation_VDClass_ModelLadderAnimation.md` to the demo-doc name, as Sean asked ("rename the file according to the template suggestions to indicate that this is going to be associated with a demo"). The new name follows the other demo design files (`Documentation_VDClass_DemoBrakeAndSwerve.md` and others).
 
 - 2026-12-14 10:30 AM, Claude: W072's drawing function built and tested (section 4.3.1), with the comparison sheet `Images/DemoModelLadderAnimated_stickFigures.png`; order changed to W072 before W095 (D141).
+- 2026-12-23, Claude (W147): the picture of the five drawings redrawn with solid lines.
 
 ## Sources
 

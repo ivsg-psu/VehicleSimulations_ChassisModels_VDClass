@@ -144,6 +144,7 @@ Trace it from the top; the first "yes" names the model. When in doubt, run the n
 - 2026-12-17, Claude (W075, unattended run D157): first write, from the code, `README.md`, the demos' explanation files and the animated ladder's run.
 - 2026-12-17, Sean's review (D174, 11:41 AM): a stick figure in each model's subsection; no example-bound numbers; block diagrams for speed as input or parameter; comparative diagrams for section 4; "rung" explained or reworded; section 5 as a flowchart.
 - 2026-12-17, Claude (W075, unattended batch D176): second draft as D174 asked. Section 2: one picture per model; the example-bound numbers (the lane-change and parking figures) removed. Section 3: the old table of one run's numbers replaced by what the demo shows in general (its numbers stay in its explanation file). Section 4: a picture beside each item, items made subsections 4.1 to 4.6. Section 5: a flowchart. "Rung" replaced by "model", with "ladder" explained at the top. New images: `ModelLadder_*.png` (made by `scratch\claudeRun_W075_docFigures.m`) and `ModelLadder_*.svg` (drawn by hand in the README's diagram style).
+- 2026-12-23, Claude (W147): the pictures of the models and of the tire curves redrawn with solid lines; the tire curves use today's tire parameters.
 
 ## Sources
 - The functions named above (help headers and code), `fcn_VD_getStateNames` (the state lists), `README.md` "Functions" and "Vehicle and road parameters" (the CG's two places, B005).

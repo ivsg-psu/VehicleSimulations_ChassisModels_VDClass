@@ -30,7 +30,7 @@ It first prints one line while it reads the map, plans the speed and drives the 
 | 2 of 8 | The route (steps 1 to 3), on the street map | 1,476 m: North Burrowes Road, then Curtin Road, the shortest route a car may drive (one-way streets and roads closed to cars respected). A building's middle is not on a road, so each end moves to the nearest road point: 30 m from Reber, 31 m from the Creamery. |
 | 3 of 8 | The route colored by its speed limits | The limits are the ones written in the map itself: 15 mph all the way on this route, so it has one color. |
 | 4 of 8 | The speed plan (step 4) | See 2.1. It takes 53.3 s, with a top speed of 100 mph. |
-| 5 of 8 | dt7dof's speed against the plan (step 5) | See 2.2. 59.2 s, top 91 mph; 220 s at the posted limits. |
+| 5 of 8 | dt7dof's speed against the plan (step 5) | See 2.2. 59.3 s, top 91 mph; 220 s at the posted limits. |
 | 6 of 8 | The drive, red (slow) to green (fast), 120 steps | See 2.3. Blue ticks on the progress bar mark the top speed and the most steering. |
 | 7 of 8 | The same drive in one blue hue, 120 steps | For readers who cannot tell red from green. |
 | 8 of 8 | Summary, on the drive's last moment | The picture below. |
@@ -39,13 +39,13 @@ It first prints one line while it reads the map, plans the speed and drives the 
 
 "As fast as possible" means using the tires' grip fully, but never more than there is.
 
-1. **The dotted grey line is the cornering limit.** In a curve of curvature κ the sideways acceleration is U²κ, and it may not pass the grip. On a straight there is no limit, so the line leaves the plot.
+1. **The grey line is the cornering limit.** In a curve of curvature κ the sideways acceleration is U²κ, and it may not pass the grip. On a straight there is no limit, so the line leaves the plot.
 2. **The blue line is the plan.** It touches the grey line only in the curves. Between them it climbs, then falls early: grip used for cornering is not left for braking, so braking must be finished before the curve.
 3. **The climbs flatten out at high speed.** There the engine's power is the limit, not the tires.
 
 ### 2.2 The drive's speed (panel 5)
 
-1. dt7dof drives the route in 59.2 s, to a full stop. At the posted limit it would take 220 s.
+1. dt7dof drives the route in 59.3 s, to a full stop. At the posted limit it would take 220 s.
 2. The car (orange) stays a little under the plan (blue), with a top speed of 91 mph. The speed controller looks 1 s ahead and takes the lowest planned speed it sees, so it eases off early.
 3. It stays within 1.0 m of the path. Its total acceleration peaks at 7.2 m/s², just under the grip (7.4 m/s²) (from the run of 2026-12-12; the demo does not show this number).
 
@@ -57,7 +57,7 @@ Each step is half a second of driving, played at 3 times real time; the car move
 
 - **Top left:** the whole route. The light labels (200 m, 400 m, ...) are distances along it, the same marks as on the bottom panel's axis.
 - **Top right:** the camera follows the car, over a satellite picture. The car is drawn to scale in a view 44 m wide; its front wheels are drawn at 4 times their angle, so they can be seen to turn (the line above gives the true angle). The most steering is 0.098 rad (5.6°), 35 s into the drive.
-- **Bottom:** the car's speed (colored) against the plan (grey), the cornering limit (dotted) and the posted limit (dashed).
+- **Bottom:** the car's speed (colored) against the plan (blue), the cornering limit (grey) and the posted limit (black).
 - The car can look off the road's center under the camera: the map's line and the satellite picture do not line up exactly.
 
 To save the two animations as GIF files too (about 2 minutes more), name a folder before running it. The GIFs show the same three views, in a window of their own:
@@ -128,6 +128,7 @@ The steps are numbered as in the demo script. The speed functions are in `Functi
 - (none open)
 
 ## Change log
+- 2026-12-23, Claude (W147): solid lines only, told apart by color; the last panel's picture and the two animations redrawn, and the drive's time from the same run. The speed plan's picture (section 4) is the function's own plot, unchanged.
 - 2026-12-17, Claude (W110, T006): the route panels 1 to 3 are drawn on a street map (Sean, 11:27 PM: "the maps are missing"; the first panel version drew them in meters, by choice, and no check looked for maps). TEST 20018 now fails when a map panel shows no map picture. Design question 9 rewritten.
 - 2026-12-17, Claude (W110, D190): rewritten for the panel form: one figure of 8 panels instead of three windows; the drive drawn live, one moment per step, by `fcn_VD_plotDriveOnMap`'s new option `Axes`; how to run it, the panel table, design question 8; the picture is the new last panel, `..._lastPanel.png` (L024). The route and plan pictures stay, as what their functions draw on their own.
 - 2026-12-12, Claude: the drive is played live, in one window with three linked views and both color schemes; windows have names and stay where they are put; distance labels on the route (W105, B014; Sean, 3:38 AM). Sections 2 and 3 rewritten to match.

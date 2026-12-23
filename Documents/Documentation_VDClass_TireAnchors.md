@@ -116,9 +116,9 @@ Marks: **ok** meets; **miss** misses (measured value, error); **no peak**: still
 
 ## 4. The five models on the template plot, with the anchors as targets
 
-Black **x**: the peaks (lateral at &plusmn;0.16 rad; longitudinal at slip ratio -0.12 braking and +0.12 traction, drawn at -12% and +10.7% on the template's slip axis) and the moment's zero crossings (&plusmn;0.298 rad). Thin black dotted vertical lines on the moment panel: where the moment should peak (&plusmn;0.0745 rad, anchor 12). Thick black dotted lines through zero: the anchor slopes (C&alpha;/Fz, Cx/Fz, and t C&alpha;/(Fz Lp) on the moment panel, Lp = 6t = 0.18 m). Gray: peak (solid) and sliding (dashed) friction. The linear tire's straight lines leave the view.
+Black **x**: the peaks (lateral at &plusmn;0.16 rad; longitudinal at slip ratio -0.12 braking and +0.12 traction, drawn at -12% and +10.7% on the template's slip axis) and the moment's zero crossings (&plusmn;0.298 rad). Thin grey vertical lines on the moment panel: where the moment should peak (&plusmn;0.0745 rad, anchor 12). Thick black lines through zero: the anchor slopes (C&alpha;/Fz, Cx/Fz, and t C&alpha;/(Fz Lp) on the moment panel, Lp = 6t = 0.18 m). Gray: peak (light) and sliding (dark) friction. The linear tire's straight lines leave the view.
 
-What to notice: all five start on the same slope, yet bend over in very different places, and only the simple Magic Formula passes through every target. Saturated linear jumps to the peak and stays there; Dugoff rises toward the sliding line from below and has no peak; the brush tire reaches the peak force, but later than the target. On the moment panel the fixed-trail moments (saturated linear, Dugoff) level off with the force and never come back, while the brush and Magic Formula moments rise, fall and cross zero: the Magic Formula's at the targets, peaking on the dotted lines; the brush tire's close to them (peak 0.08 rad), and then exactly zero, since the whole patch slides.
+What to notice: all five start on the same slope, yet bend over in very different places, and only the simple Magic Formula passes through every target. Saturated linear jumps to the peak and stays there; Dugoff rises toward the sliding line from below and has no peak; the brush tire reaches the peak force, but later than the target. On the moment panel the fixed-trail moments (saturated linear, Dugoff) level off with the force and never come back, while the brush and Magic Formula moments rise, fall and cross zero: the Magic Formula's at the targets, peaking on the thin grey lines; the brush tire's close to them (peak 0.08 rad), and then exactly zero, since the whole patch slides.
 
 ![The five tire models fitted to the anchors, front tire at half its static load, 2043 N](../Images/TireAnchors_frontHalfLoad.png)
 
@@ -214,7 +214,7 @@ So yes, roughly: in braking they already agree, and moving the lateral peak clos
 | `Functions/TireModels/fcn_VD_tireDefaultParameters.m` | the vehicle file's `TireFront`, `TireRear`, now taken from `fcn_VD_tireAnchors` (one home of the values) | its test: PASS |
 | `Data/vehicleParameters_2013ToyotaPriusFour.mat` | re-saved 2026-12-19: `TireFront`/`TireRear` (longitudinal coefficient 17.96 / 35.48), the axle masses (B005), one help text (B004); the other 203 fields checked unchanged | `scratch\claudeRun_B005_resave.m` (Claude's work folder) |
 | `Functions/TireModels/script_compare_tireModelsToAnchors.m` | the tables of section 3 and the four images it makes | ran hidden, 12 s; images saved only when their pixels change |
-| `Functions/TireModels/fcn_VD_tireRelaxation.m` and its test | a relaxation-length lag, built before D203 moved it to the subsystems work; not used by anything | its test PASSes; kept as the subsystems work's starting point (Sean, Q243 A) |
+| `Functions/TireModels/fcn_VD_tireRelaxation.m` and its test | the relaxation length applied to a known force history, built before D203 moved it to the subsystems work; not used by anything | its test PASSes; kept as the subsystems work's starting point (Sean, Q243 A) |
 
 Seventeen tire and parameter tests ran hidden in one `matlab -batch` (2026-12-19, 2:18 AM): all PASS. Not changed: the vehicle models and their brush tire (they never read the anchors), the menu demos' numbers. Workaround in the comparison script: in the template plot's tiled layout, the degree axes that `fcn_VD_plotTireCurves` adds cannot be placed (MATLAB warns "Unable to set 'Position' ... TiledChartLayout") and the moment panel's lands on the lateral panel; the script removes them and puts the titles back. The fix belongs in `fcn_VD_plotTireCurves` / `fcn_VD_plotAddDegreeAxis`.
 
@@ -224,7 +224,7 @@ Seventeen tire and parameter tests ran hidden in one `matlab -batch` (2026-12-19
 3. Done (D204, D205): the five models on one interface, `fcn_VD_tireModel` (with `fcn_VD_tireLinear`, `fcn_VD_tireBrush`, the load rule `fcn_VD_tireLoadSensitivity`); the tire parameters in the vehicle file (`TireFront`, `TireRear`, from `fcn_VD_tireDefaultParameters`); the tire demo's library panels (`Documentation_VDClass_DemoExplanation_Tires.md`).
 
 ## Tests for the user
-- **T008** (2026-12-19): look at the three template plots in section 4. Do the curves' differences read as modeling differences (same starting slope, different bend and end)? Is the moment panel's scale useful, and do the dotted lines at &plusmn;0.0745 rad (anchor 12) help or clutter? Setup, if a rerun is wanted: from the repo root, `script_compare_tireModelsToAnchors`.
+- **T008** (2026-12-19): look at the three template plots in section 4. Do the curves' differences read as modeling differences (same starting slope, different bend and end)? Is the moment panel's scale useful, and do the thin grey lines at &plusmn;0.0745 rad (anchor 12) help or clutter? Setup, if a rerun is wanted: from the repo root, `script_compare_tireModelsToAnchors`.
 
 ## Open questions
 (none: section 6's six questions were settled by D209, D212 and D217)
@@ -241,3 +241,4 @@ Seventeen tire and parameter tests ran hidden in one `matlab -batch` (2026-12-19
 - 2026-12-22, Claude (D255): anchor 10 from 0.16 to 0.298 rad, and anchor 12 with it to 0.0745 (6.5); tables and the three plots of section 4 redone.
 - 2026-12-22, Claude (D256): the brush tire's friction fall, exponent 2 and speed scale V/2; brush rows, the plots, 6.5, 6.9 and 6.11 redone.
 - 2026-12-22, Claude (W142, Q325 A): the friction estimators take the wheel slip (6.9).
+- 2026-12-23, Claude (W147, W148): solid lines only in the three pictures of section 4, redrawn; "lag" kept for a pure delay.

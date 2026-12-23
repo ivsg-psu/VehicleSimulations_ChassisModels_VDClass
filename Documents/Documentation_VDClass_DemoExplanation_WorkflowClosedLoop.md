@@ -24,11 +24,11 @@ The path is on top (the Y axis is stretched), the lateral error below. This is t
 | Panel | What it shows | What to notice |
 |---|---|---|
 | 1 of 6 | The goal | Nothing is drawn yet. |
-| 2 of 6 | 1. Maneuver: the reference path (dashed) | The standard 60 m lane change at 20 m/s (45 mph), with straight road added after it. This time it is a *path to follow*, not steering planned in advance. |
+| 2 of 6 | 1. Maneuver: the reference path (wide grey) | The standard 60 m lane change at 20 m/s (45 mph), with straight road added after it. This time it is a *path to follow*, not steering planned in advance. |
 | 3 of 6 | 2. Driver: the car at the start (blue dot) and the point it looks at (triangle) | A look-ahead proportional driver ("lookAheadP"): it looks 10 m ahead, finds how far that point is off the path, and steers 0.05 rad per meter of that offset. Its knobs: `LookAheadDistance`, `ProportionalGain`, `MaxSteeringAngle`. |
 | 4 of 6 | 3. Chassis: where st2dof went (blue), for 12.4 s | It lands on the new lane, with a small overshoot just after the lane change. |
-| 5 of 6 | 4. Assessment: the lateral error along the path (below), inside a green band of ±1 m | The largest error is about 0.31 m (circle, at the overshoot, on both plots); the steering stays under 1.6° and 3.2°/s, far inside the 30° and 30°/s limits. Result: PASS. |
-| 6 of 6 | Summary | The same st2dof that missed the lane by 1.1 m open loop (Workflow 1) now lands on it. |
+| 5 of 6 | 4. Assessment: the lateral error along the path (below), inside a green band of ±1 m | The largest error is about 0.43 m (circle, at the overshoot, on both plots); the steering stays under 2° and 4°/s, far inside the 30° and 30°/s limits. Result: PASS. |
+| 6 of 6 | Summary | The same st2dof that missed the lane by 1.3 m open loop (Workflow 1) now lands on it. |
 
 ## The idea
 The driver keeps correcting, so the error stays small; the price is a small overshoot, and the assessment decides whether that is good enough. The closed loop and its assessment, as a student would type them:
@@ -41,7 +41,7 @@ vehicle = fcn_VD_statesToStruct(stateHistory, 'st2dof', FigNum=-1);
 ```
 
 ## The last panel
-![Workflow 2's last panel: the reference lane change (dashed), the st2dof path driven by a look-ahead driver (blue), the largest error (circle), and the lateral error along the path inside its allowed band (bottom).](../Images/DemoExplanation_WorkflowClosedLoop_lastPanel.png)
+![Workflow 2's last panel: the reference lane change (wide grey), the st2dof path driven by a look-ahead driver (blue), the largest error (circle), and the lateral error along the path inside its allowed band (bottom).](../Images/DemoExplanation_WorkflowClosedLoop_lastPanel.png)
 
 **What to take away:** feedback turns a plan that misses into one that lands. Changing the knobs changes the trade between error and steering effort, which Workflow 3 searches.
 
@@ -80,6 +80,7 @@ The functions: `script_test_fcn_VD_st2dofClosedLoopControllerRK4`, `script_test_
 ## Change log
 - 2026-12-11, Claude: first write (W082, D114), from the demo's own story lines and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; panel table, how to run it, the idea, try this; the driver panel marks the look-ahead point; nothing printed to the Command Window; the picture is the new last panel, `..._lastPanel.png` (L024); legends sit where there is no data (W093).
+- 2026-12-23, Claude (W147): solid lines only, told apart by color and width; the picture redrawn, and panel 5's and 6's numbers from the same run (they were from before the tire parameters changed).
 
 ## Sources
 - `DemoScripts/script_demo_VD_workflowClosedLoop.m` and its panels (hidden run, 2026-12-17).

@@ -1,4 +1,4 @@
-# Design: the steering subsystem (a lagging steering actuator in the closed-loop solvers)
+# Design: the steering subsystem (steering actuator dynamics in the closed-loop solvers)
 
 *Card #3 "Subsystems", stage 1 of 3 (D241): W010, steering actuator dynamics (called "steering lag" until 2026-12-22). Stage 2 (tire relaxation length, W131) and stage 3 (the slip-threshold ABS controller, W138, D242) start only after Sean has reviewed this stage.*
 
@@ -11,13 +11,13 @@
 One change per item, to look at one at a time (Sean, 2026-12-21):
 1. **The option, in one solver:** `SteeringSubsystem` in `Functions/dt7dof_MATLAB/fcn_VD_dt7dofRK4.m` (its header, and the block "The steering actuator (optional)" in the step loop). st5dof is the same; st2dof differs only in its fifth output (section 3.3).
 2. **Off means unchanged:** the before/after proof (section 5, steps 3 and 5).
-3. **What a lag does, and a surprise:** section 3.6; the long-look-ahead driver's peak error first falls (SUB-Q002).
+3. **What a slower actuator does, and a surprise:** section 3.6; the long-look-ahead driver's peak error first falls (SUB-Q002).
 4. **The demo:** menu's last item, `script_demo_VD_steeringActuatorDynamics`, rebuilt 2026-12-22 on Sean's three panels; its explanation file, `Documentation_VDClass_DemoExplanation_SteeringActuatorDynamics.md`.
 5. SUB-Q002 is answered (Sean, 2026-12-23: C, a later demo, W161).
 
 ## 1. What it is for
 
-Real steering does not jump to the angle asked for: an electric power-steering motor, the rack and the tires' own twist take time, so the wheels follow the command with a lag. A path-following controller tuned on a model with no lag looks better than it will on a car. This stage lets any closed-loop run put a steering actuator between the driver and the vehicle, so a student (or a research run) can see how much lag a controller tolerates.
+Real steering does not jump to the angle asked for: an electric power-steering motor, the rack and the tires' own twist take time, so the wheels follow the command with dynamics of their own. A path-following controller tuned on a model without them looks better than it will on a car. This stage lets any closed-loop run put a steering actuator between the driver and the vehicle, so a student (or a research run) can see how slow an actuator a controller tolerates.
 
 Decided:
 - **D175 (Q198 A):** the first-order actuator plugs into the st2dof, st5dof and dt7dof closed-loop solvers as a new option `SteeringSubsystem=`, beside `SteeringController=`, **off by default**.
@@ -50,7 +50,7 @@ Decided:
 | Field | Meaning |
 |---|---|
 | `Function` | a function handle or name, called once per deltaT as `[steeringAngle, states, outputs] = Function(steeringCommand, states, Parameters, deltaT, 'FigNum', -1)`; for now `@fcn_VD_controllerSubsystemSteeringFirstOrder`. The third output is optional: st5dof and dt7dof record it when the function has one (`nargout`); st2dof asks for two outputs only |
-| `Parameters` | the actuator's parameters (for the first-order lag: `fcn_VD_controllerSubsystemSteeringFirstOrder("defaults")`, edited) |
+| `Parameters` | the actuator's parameters (for the first-order actuator: `fcn_VD_controllerSubsystemSteeringFirstOrder("defaults")`, edited) |
 | `InitialStates` | optional; `[]` (the default) lets the actuator start from its `Parameters.InitialSteeringAngle` |
 
 The same structure, with the same fields, in all three solvers; it mirrors `TorqueController` (`Function`, `Parameters`, `InitialStates`), so a pure delay or a second-order actuator (D083's `...SteeringLag`, `...SteeringSecondOrder`) can be swapped in later without changing any solver.
@@ -84,17 +84,17 @@ The change adds one optional Name=Value input (and, for st2dof, one optional tra
 
 Not in scope: `fcn_VD_st2dofClosedLoopControllerRK4` (the st2dof solver that picks its controller by name) does not get the option in this stage; see "Open questions".
 
-### 3.6 What a lag does (measured 2026-12-21)
+### 3.6 What a slower actuator does (measured 2026-12-21)
 
 The same lane change (60 m at 25 m/s, mu 0.75), drivers never retuned:
 
-| Model and driver | no lag | 0.1 s | 0.2 s | 0.3 s | 0.4 s |
+| Model and driver (columns: the actuator's time constant) | no actuator | 0.1 s | 0.2 s | 0.3 s | 0.4 s |
 |---|---|---|---|---|---|
 | dt7dof, `stateFeedback`, 5 m look-ahead: peak offset | 0.53 m | 0.66 m | 0.99 m | 2.0 m, does not settle | 4.8 m |
 | dt7dof, `stateFeedback`, 10 m look-ahead | 0.25 m | 0.20 m | 0.22 m | 0.35 m | 1.2 m, does not settle |
 | st2dof, `fcn_VD_controllerDriverPathLookAhead`, 18.8 m look-ahead (as long as steering controller example 3's; its gain, controller and model differ), gain 0.05 rad/m | 0.29 m | 0.22 m | 0.12 m | 0.10 m | 0.36 m (diverges by 0.6 s) |
 
-Every lag makes the car reach the middle of the two lanes later (all three test scripts check it), but **the peak offset does not always grow**: a driver with a long look-ahead cuts the corner, and a small lag delays the cut, so its peak first falls. Only the short-look-ahead driver shows "more lag, more error" plainly; the tests that check the peak use it (st5dof 20013, dt7dof 20015). This is SUB-Q002.
+Every actuator tried makes the car reach the middle of the two lanes later (all three test scripts check it), but **the peak offset does not always grow**: a driver with a long look-ahead cuts the corner, and a slightly slow actuator delays the cut, so its peak first falls. Only the short-look-ahead driver shows "slower actuator, more error" plainly; the tests that check the peak use it (st5dof 20013, dt7dof 20015). This is SUB-Q002.
 
 ## 4. The demo
 
@@ -107,11 +107,11 @@ Every lag makes the car reach the middle of the two lanes later (all three test 
 3. Before any code change: list the callers (section 3.5, done), save the fingerprint of the three solvers' outputs, and run each solver's test script and the MATLAB-vs-Simulink comparison scripts, recording their results. *Done 2026-12-21 2:42 PM: 13 solver calls saved (`scratch\W010_fingerprint_before.mat`); 3 solver tests and 5 comparison scripts PASS (`scratch\W010_before_scripts.txt`). Script: `scratch\claudeRun_W010_beforeAfter.m`.*
 4. Wire the option into `fcn_VD_st2dofClosedLoopRK4`, `fcn_VD_st5dofRK4`, `fcn_VD_dt7dofRK4` (sections 3.1 to 3.3). Tests in each solver's test script:
    - off equals the old result (a call with `SteeringSubsystem=[]` is `isequal` to a call without it);
-   - a lag changes the path: a larger time constant gives a larger peak lateral error, reached later;
+   - an actuator changes the path: a larger time constant gives a larger peak lateral error, reached later;
    - the rate and angle limits act (the steering never moves faster, or farther, than they allow);
    - the step-size check of section 3.2 (deltaT 0.01 vs 0.001 s).
 
-   *Done 2026-12-21 3:00 PM: st2dof tests 20006 to 20009, st5dof 20013, dt7dof 20015, and a bad call in each; all four test scripts (with the actuator's own) PASS. Changed from the plan, after measuring (section 3.6): "reached later" is tested as the time the car reaches the middle of the two lanes (later with every lag, in all three); "a larger peak error" is tested only with the short-look-ahead driver (st5dof, dt7dof), since a long-look-ahead driver's peak first falls with lag. In st5dof the step response is checked exactly (63 % at one time constant); in dt7dof, that with an actuator InputSampling="stage" holds the steering (bit for bit the same as "held").*
+   *Done 2026-12-21 3:00 PM: st2dof tests 20006 to 20009, st5dof 20013, dt7dof 20015, and a bad call in each; all four test scripts (with the actuator's own) PASS. Changed from the plan, after measuring (section 3.6): "reached later" is tested as the time the car reaches the middle of the two lanes (later with every actuator, in all three); "a larger peak error" is tested only with the short-look-ahead driver (st5dof, dt7dof), since a long-look-ahead driver's peak first falls as the actuator gets slower. In st5dof the step response is checked exactly (63 % at one time constant); in dt7dof, that with an actuator InputSampling="stage" holds the steering (bit for bit the same as "held").*
 5. After the change: the same fingerprint (must be `isequal`) and the same scripts (same results). *Done 2026-12-21 2:49 PM: 13 of 13 calls `isequaln` to the baseline (SAME); the 8 scripts' printed output, the MATLAB-vs-Simulink differences included, is identical line for line (`scratch\W010_after_fingerprint.txt`, `W010_after_scripts.txt`).*
 6. The demo (section 4), its menu entry in `fcn_VD_demoRunExample` and the menu's test, its DemoExplanation doc; hidden panel check PASS; pictures for review in `Project_VDClass\scratch\`, only the doc's last-panel picture in `Images/` (L024). *Done 2026-12-21 3:15 PM: panel check C1 to C8 PASS (`scratch\claudeRun_W010_panelCheck.m`; pictures of every step in `scratch\W010_demo\`); menu test 20020 checks the demo's numbers against its narration; the four runs take 0.7 s, so the demo prints nothing.*
 7. The full test suite once, under `matlab -batch -noFigureWindows`, from the repo root. *Done 2026-12-21 3:13 to 3:31 PM: 206 test scripts, 201 PASS, 5 FAIL, all 5 failing the same way in the run of 2026-12-18 (before this branch) and none calling a changed file: `script_test_fcn_VD_2DOFBicycleModelRK4`, `..._bicycle2dofModel`, `..._derivatives2DOFBicycleModelStateSpace`, `..._rotateReachabilityTree`, `..._wheelVelocitiesBicycleModel` (`scratch\allTests_W010.txt`, `allTests_D209.txt`). No new failure.*
@@ -119,7 +119,7 @@ Every lag makes the car reach the middle of the two lanes later (all three test 
 
 ## 6. Added after the stage (W145, 2026-12-22), and left for later
 
-- **The driver solver** `fcn_VD_st2dofClosedLoopControllerRK4` takes `SteeringSubsystem` (SUB-Q001 A), and so do `fcn_VD_controllerDriverPathEvaluate` and `...Tune`, which run on it. It matters: on the lane change at 20 m/s with a 10 m look-ahead, a 0.2 s lag moves the best gain from 0.178 to 0.1, and 0.178 no longer passes.
+- **The driver solver** `fcn_VD_st2dofClosedLoopControllerRK4` takes `SteeringSubsystem` (SUB-Q001 A), and so do `fcn_VD_controllerDriverPathEvaluate` and `...Tune`, which run on it. It matters: on the lane change at 20 m/s with a 10 m look-ahead, an actuator with a 0.2 s time constant moves the best gain from 0.178 to 0.1, and 0.178 no longer passes.
 - **Simulink** (SUB-Q003: "Fix it now"). `fcn_VD_st2dofClosedLoopSimulink`, `fcn_VD_st5dofSimulink` and `fcn_VD_dt7dofSimulink` take the same `SteeringSubsystem` structure as their MATLAB twins. One shared part, `Functions/ControllersSubsystem/sub_VD_steeringActuator.slx`, sits between the steering command and the tires: it calls the actuator's MATLAB function once per deltaT and holds the mean angle it returns, as MATLAB does. So the comparison tests the wiring and the timing, not the actuator's own equation, which has its own tests. Off, a switch passes the command through, and the three models' outputs are the same as before, bit for bit. On, MATLAB and Simulink differ by 3E-13 at most, rate and angle limits included.
 - **One steering actuator in every dt7dof model** (W146, 2026-12-23). The three path-following models (`...PathFollowing`, `...WithSteeringControl`, `...WithFullControl`) and the MATLAB controller `fcn_VD_dt7dofLookAheadLatController` had a filter of their own that moved halfway to the command each step: a time constant of 14 ms at a 0.01 s step, 7 ms at 0.005 s. It is gone. The models now hold the shared `sub_VD_steeringActuator.slx`, after the 30 degree steering limit, off by default; a plain hold keeps the driver's one decision per step. On the saved path at 25 m/s, the peak offset goes from 0.9837 to 0.9834 m and the peak steering from 1.317 to 1.313 deg with the actuator off; with the first-order actuator (0.1 s) they are 0.9880 m and 1.387 deg. (Measured with the car's old tires and a gain of 0.1. With the tires and gain of 2026-12-23, W154, the peak steering is 2.15 deg off and 2.45 deg on.)
 - The pure delay (`...SteeringLag`) and the fine-scale actuator (`...Steering`), D083.
@@ -139,6 +139,7 @@ Every lag makes the car reach the middle of the two lanes later (all three test 
 - (C) Make it a later demo of its own (card #7, menu ideas), with steering controller example 4's tuning rerun with a lag.
 
 ## Change log
+- 2026-12-23, Claude (W148): "actuator dynamics" in place of "lag", which is kept for a pure delay; the question SUB-Q002 keeps the words it was asked in.
 - 2026-12-23: section 6, the private steering filter of the dt7dof path-following models replaced by the shared actuator (W146, Claude).
 
 - 2026-12-21 2:39 PM, Claude (VDClass·Subsystems session): first write, from the template; plan for stage 1 (W010).

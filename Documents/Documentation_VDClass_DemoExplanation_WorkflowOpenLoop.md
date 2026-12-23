@@ -23,10 +23,10 @@ The road is on top (the Y axis is stretched), the steering below. This is the fi
 
 | Panel | What it shows | What to notice |
 |---|---|---|
-| 1 of 5 | The goal; the road, its lane lines and the new lane's center (dotted) | Nothing is driven yet. |
-| 2 of 5 | 1. Maneuver: the plan (dashed) and its steering (below) | A one-lane change (3.66 m) at 20 m/s. The steering, one sine period of about 1° at the road wheels, is planned on the kinematic bicycle; on that model it gives exactly the dashed path, ending on the new lane's center. |
+| 1 of 5 | The goal; the road, its lane lines and the new lane's center (green) | Nothing is driven yet. |
+| 2 of 5 | 1. Maneuver: the plan (black) and its steering (below) | A one-lane change (3.66 m) at 20 m/s. The steering, one sine period of about 1° at the road wheels, is planned on the kinematic bicycle; on that model it gives exactly the black path, ending on the new lane's center. |
 | 3 of 5 | 2. Chassis: st2dof (blue) gets exactly that steering, open loop | It turns less than the plan. |
-| 4 of 5 | 3. Assessment: where the plan ends (circle) and 3 s later (square) | st2dof is about 1.1 m short of the new lane's center, and 3 s later it is still there, heading straight (0.0°): nothing corrects it. |
+| 4 of 5 | 3. Assessment: where the plan ends (circle) and 3 s later (square) | st2dof is about 1.3 m short of the new lane's center, and 3 s later it is still there, heading straight (0.0°): nothing corrects it. |
 | 5 of 5 | Summary, with the reason | The plan assumed tires that never slip; st2dof's tires must slip to turn. |
 
 ## The idea
@@ -42,7 +42,7 @@ st2dof = fcn_VD_statesToStruct(st2dofStates, 'st2dof', FigNum=-1);             %
 ```
 
 ## The last panel
-![Workflow 1's last panel: the planned lane change (dashed), where st2dof went (blue), where the plan ends and 3 s later, and the planned steering below.](../Images/DemoExplanation_WorkflowOpenLoop_lastPanel.png)
+![Workflow 1's last panel: the planned lane change (black), where st2dof went (blue), where the plan ends and 3 s later, and the planned steering below.](../Images/DemoExplanation_WorkflowOpenLoop_lastPanel.png)
 
 **What to take away:** steering planned in advance is only as good as the model it was planned on. Workflow 2 adds a driver that watches the path.
 
@@ -80,6 +80,7 @@ The functions: `script_test_fcn_VD_fillStandardReferencePath`, `script_test_fcn_
 ## Change log
 - 2026-12-11, Claude: first write (W082, D114), from the demo's own story lines and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; panel table, how to run it, the idea, try this; the picture is the new last panel, `..._lastPanel.png` (L024); the story lines now wrap (D158); the legend sits above the road (W093).
+- 2026-12-23, Claude (W147): solid lines only, told apart by color; the picture redrawn, and panel 4's number from the same run (it was from before the tire parameters changed).
 
 ## Sources
 - `DemoScripts/script_demo_VD_workflowOpenLoop.m` and its panels (hidden run, 2026-12-17).
