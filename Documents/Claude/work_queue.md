@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q377 · S001 · W164 · D296 · T009 · B020 · L042 · R001**
+**ID ledger: next Q380 · S001 · W165 · D296 · T009 · B020 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -23,24 +23,26 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-23 06:22. The slate of 2026-12-23 is cleared: all four cards are done, and VDClass_2026_12_23 is released. Two cards are left, both older than that slate. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-23 06:30. The slate of 2026-12-23 is cleared: all four cards are done, and VDClass_2026_12_23 is released. Two cards are left, both older than that slate. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
-**Agents working now:** none (2026-12-23 06:22). Released: VDClass_2026_12_23 (main 1d72fd1, MRG017).
+**Agents working now:** none (2026-12-23 06:30). Released: VDClass_2026_12_23 (main 1d72fd1, MRG017).
 
 ### #1 A family of path trees says where the car can no longer avoid a collision
 *Release first, then this (Sean, Q367). It also clears the last failing test of the suite.*
-- **Status:** Now
+- **Status:** Waiting
 - **Goal:** G6
 - **What:** W159, five stages: (1) a tree of paths moved by matrices, with its speed and its error; (2) lane changes on a straight road; (3) the same in station-transverse coordinates on a winding road; (4) the point of no return in front of a box, over box and vehicle width; (5) objects as many boxes, whose boundaries the car must not cross.
 - **Why:** Sean: "The goal is to show that the transformation method is much faster than recalculating the trajectories over and over."
 - **How:** `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7, with Sean's rules for the friction margin and for many boxes (D284).
-- **Next by:** Claude
-- **Next:** a proposal for stage 1, its panel in Demo 22 (Maneuver envelopes) drawn as a mockup, for the design talk with Sean.
+- **Next by:** Sean
+- **Next:** the design talk on stage 1: look at the three mockup pictures in `Documents/Documentation_VDClass_PathTrees.md` and answer Q377 to Q379.
+- **Then:** Claude builds it (section 6 there), and takes the self-check of `fcn_VD_createTransformMatrix` out of fast mode (W164).
+- **Waits on:** Q377, Q378, Q379
 - **Sean's part:** Heavy: "the design and layout may take some back and forth discussion with Sean".
 - **Duration:** not estimated yet
 - **Can start:** now
-- **As of:** 2026-12-23 06:22
-- **ID:** W159
+- **As of:** 2026-12-23 06:30
+- **ID:** W159, W164
 
 ### #2 Three older clean-ups are done
 - **Status:** Waiting
@@ -59,12 +61,15 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
+- Q377: Which error should the new panel of Demo 22 show? A (recommended) the car is already turning when the tree of paths starts, as in the mockup; B small-angle matrices against exact ones; C both.
+- Q378: What should the library keep for one speed? A (recommended) a few trees for different present turns, blended (error 0.021 m, 5 to 20 times faster than simulating); B one tree made for a car going straight (20 to 90 times faster, 0.87 m off on the demo's bend).
+- Q379: What happens to the old copy `fcn_VD_rotateReachabilityTree` and its failing test? A (recommended) both go to `Archive/`; B they stay until all five stages are done.
 - G5 and G6 have no "done when": Sean words them (Q260 B, D215).
 ### Tests to run
 - (none)
 ### Waiting on other repos (nothing to do here)
 - PlotRoad: a receipt that W162 is dropped (W163).
-- DebugTools: the release check for uncut notes (W102). The kit: the same as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004). Templates: a held request, on Sean's word (W060).
+- The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004). Templates: a held request, on Sean's word (W060).
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).
 
 ## Bugs (open)
@@ -145,6 +150,7 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- W102 CLOSED 2026-12-23 06:30: DebugTools' receipt says Done, in release DebugTools_2026_12_23 (its release check warns of uncut release notes). Not tried on VDClass yet.
 - **The slate of 2026-12-23 is cleared; VDClass_2026_12_23 released** (2026-12-23 06:22; MRG017, main 1d72fd1): old card #1 (W146, W147, W148, W154, W135, W160), #2 without its older clean-ups (W012, W158, B017), #3 (T008, Q359, Q323, SUB-Q002), #4 (W097 and the release).
 - W009, W021, W023, W024, W028, W036 (b), W077 CLOSED 2026-12-23 05:50 without being done (Sean, Q359): model walkthrough, Simulink closed-loop twins, tire homework, class project, tuning against steering limits, st5dof run time, the hard Magic Formula figure. Their text: `git show a21aa9c:Documents/Claude/work_queue.md`.
 - W135, W160 FINISHED 2026-12-23 05:42 (Sean: "Approve", Q373, Demo 3, panel 8): the st5dof and dt7dof Simulink models take their values from the call. Card #1 is done.

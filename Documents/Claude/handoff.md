@@ -1,13 +1,14 @@
-# Handoff — 2026-12-23 06:22 ET (HANDOFF by Sean, before a session restart)
-Was doing: cleared the cards, merged MRG017 and released VDClass_2026_12_23 (D295); now on `claude/2026-12-23-after-release`, from main 1d72fd1 (records only so far).
-Files touched (uncommitted): none.
+# Handoff — 2026-12-23 06:30 ET
+Was doing: card #1, W159 stage 1. The proposal, its measurements and three mockup pictures are written; waiting for the design talk with Sean. No library or demo code changed.
+Files touched: `Documents/Documentation_VDClass_PathTrees.md`, three `Images/PathTrees_*.png`, the records; committed on `claude/2026-12-23-after-release`.
 Running now: nothing.
-Next step: card #1, W159 stage 1: a proposal and a mockup of its panel in Demo 22 for the design talk with Sean (`Documentation_VDClass_ManeuverEnvelopes.md` section 7.7, D283, D284). Then the suspension models, starting with W037 (high priority).
-Open questions: G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
-Waiting on the user: one review of the delete list (`Project_VDClass\delete_ready.txt`); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one can go, the tire-anchors one is not checked.
-Waiting on other repos: W102 (DebugTools), W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus). PlotRoad: a receipt that W162 is dropped (W163). Templates_2026_12_22 is done, but its new menu parts are not taken here yet; ask Sean whether to.
+Next step: Sean answers Q377 to Q379 (PathTrees.md, Open questions); then Claude builds section 6 of that file. After card #1's stages: the suspension models, starting with W037 (high priority).
+Open questions: Q377, Q378, Q379; G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
+Waiting on the user: the three questions; one review of the delete list (`Project_VDClass\delete_ready.txt`); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one can go, the tire-anchors one is not checked.
+Waiting on other repos: W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus). PlotRoad: a receipt that W162 is dropped (W163). Templates_2026_12_22 is done, but its new menu parts are not taken here yet; ask Sean whether to.
+Found this session: Demo 22's bend is 0.41 g, where a tree made for a car going straight is 0.87 m off; the st2dof tree uses only 0.42 g of the 0.75 available, which matters from stage 2 on.
 Commit message ready: none pending.
-Context not carried over: the chat was compacted several times; the decisions are in D241 to D295. Nothing else known to be missing.
+Context not carried over: none.
 
 ## Rules that bite (CLAUDE.md has the words)
 - No request to another repo before Sean says yes (L040). Demos open within a few seconds, from stored results (L041).
