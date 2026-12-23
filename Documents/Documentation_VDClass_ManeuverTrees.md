@@ -2,11 +2,11 @@
 
 *Words: a **maneuver tree** is the set of paths a car can follow in the next few seconds, one per steering command. The **template** is the tree of a car going straight. A **correction** is how far one point of one path moves when the car is already in a turn. **Station S** is the distance along the road, **transverse T** the distance to the left of the pavement's centre. The **CG** is the car's centre of gravity, the point whose path is drawn.*
 
-**Status:** 2026-12-23, Claude. Part 1 (the method) is BUILT and tested. Parts 2 and 3 (the obstacle, the keep-out zone) are TRIALS in scratch, not library code. Together they are the draft story of a demo (D298).
+**Status:** 2026-12-23, Claude. Part 1 (the method) and part 3 (the keep-out zone, in the form of section 3.6) are BUILT and tested, and shown in `script_demo_VD_lastMomentSwerve`. Part 2 and sections 3.1 to 3.5 are the trials that led there.
 
 ## Review now
 
-- **(Claude to user)** The flow chart (1.2), the step pictures (1.3), the obstacle trial (part 2), the keep-out zone (part 3), and Q384 below.
+- **(Claude to user)** The flow chart (1.2), the step pictures (1.3), the obstacle trial (part 2), the keep-out zone (part 3, above all 3.6), and the demo (T009).
 
 # Part 1. A maneuver tree for any curve, without simulating again
 
@@ -184,30 +184,52 @@ The shortest swerve is often one that goes further left than needed. From the mi
 | Parked car, T = -2.20 | 17.6 m | 19.3 m | 22.9 m |
 | Parked car, T = -1.80 | 13.2 m | 13.7 m | 15.3 m |
 
-The pictures above have no limit. Q384 asks which to use.
+The pictures above have no limit. Sean chose the centre line (D300).
 
 **Not covered:** speeds other than 55 mph, frictions other than 0.75, braking, reaction time, curves whose radius changes, and a car not yet running parallel to the road when it reaches the outline.
 
+## 3.6 Built, with the centre line as the limit
+
+Sean, Q384: "To the centre line" (D300). The pictures above are from the trial, without that limit; the functions and the demo use it.
+
+```matlab
+% Once (about a minute)
+swerveTable = fcn_VD_maneuverEnvelopesSwerveTable(capability, vehicleParameters);          % up to 0.5 g
+
+% At every place on the road (about 10 ms)
+parkedCar = [0 4.48 -4.145 -2.4];           % [near station, far station, right T, left T]
+zone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, parkedCar, linspace(-2.7,-1.4,40)', RoadCurvature=1/250);
+plot(zone.LastStations, zone.Transverse)
+```
+
+- **One change from the trial:** the swerve for each period is the hardest one that stays within the acceleration limit, the steering rate, and the centre line.
+- **Does it work, generally?** 150 cases: 35, 55 and 75 mph; dry and wet; 0.3 to 0.65 g; straight, left and right curves that use half of the limit; the box and the parked car; five places in the lane. The outline is never late. It is early by 0.3 to 6.3 m. The smallest reserve is at 0.65 g, near the grip limit.
+- **The work:** one outline of 60 places takes about 7 ms. Simulating each swerve once takes about 0.6 s. A search that simulates every try needs about 4300 simulations, 3 to 4 minutes.
+- **What the table costs:** 1250 simulations, once. It pays after about 105 outlines against simulating each swerve once per outline.
+
+![All 150 cases: the looked-up last moment against the real car's, and how early it is in each condition](../Images/DemoExplanation_LastMomentSwerve_lastPanel.png)
+
 ## Plan
 
-1. Q384, then the sine swerves as the maneuvers in the turn table.
-2. The last-moment outline as a library function with its test.
-3. The demo: part 1's six steps, then the panels of part 3 (box, parked car, curves).
+1. ~~The sine swerves as a table, and the outline as a library function, each with a test.~~ 2026-12-23.
+2. ~~The demo.~~ 2026-12-23; waits for Sean's look (T009).
+3. Several objects (Sean's shift rule, D284), and winding roads.
 
 ## Tests for the user
 
-(none yet; the demo's panels will be the first)
+- T009, in `Documents/Claude/work_queue.md`.
 
 ## Open questions
 
-- **Q384.** How far left may the last-moment swerve go? **A** *Recommended*: the CG no further than the centre line. **B**: the whole car stays in its lane (impossible for the box in the middle of the lane). **C**: no limit, as in the pictures.
+(none)
 
 ## Change log
 
+- 2026-12-23 11:46 AM, Claude: section 3.6. Q384 (how far left: centre line, own lane, or no limit) answered by Sean at 11:12 AM: "To the centre line" (D300).
 - 2026-12-23 10:30 AM, Claude: part 3, on Sean's requests of 10:18 and 10:22 AM. Q383 (which swerve: ends on the centre line, or hard left only) is closed by Sean's sine swerve (D299).
 - 2026-12-23, Claude: first version, on Sean's request of 7:09 AM (D298).
 
 ## Sources
 
-- Sean's words: D283, D284, D296 to D299. The studies behind the table: `Documentation_VDClass_PathTrees.md`.
+- Sean's words: D283, D284, D296 to D301. The studies behind the table: `Documentation_VDClass_PathTrees.md`.
 - `Project_VDClass\scratch\claudeRun_W159_method.m` (the flow chart and step pictures), `claudeRun_W159_lastSwerve.m` (all of part 2), `claudeRun_W159_sine.m`, `_keepOut.m`, `_tail.m`, `_howFarLeft.m` (part 3).

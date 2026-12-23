@@ -109,6 +109,10 @@
 %   % * Eight demos that now load stored results are computed again here,
 %   %   and their files must still match (fcn_INTERNAL_runComputedAgain)
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * TEST 20026: the last-moment swerve demo (W159)
+
 % TO-DO:
 %
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu
@@ -195,7 +199,7 @@ end
 % The demos that exist are on the list and built
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
-		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics"]
+		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -875,6 +879,24 @@ fcn_INTERNAL_assertSolidLines('maneuverEnvelopes');
 close all
 fcn_INTERNAL_runComputedAgain('modelLadderAnimated');
 fcn_INTERNAL_assertSolidLines('modelLadderAnimated');
+close all
+
+%% TEST case: the last-moment swerve demo's numbers support its narration
+figNum = 20026;
+titleString = sprintf('TEST case: the last-moment swerve demo runs; its outline is never late (W159)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_runComputedAgain('lastMomentSwerve');
+fcn_INTERNAL_assertSolidLines('lastMomentSwerve');
+swerveSceneHere = evalin('base', 'sceneData');
+swerveChecksHere = swerveSceneHere.Checks;
+assert(numel(swerveChecksHere.Early) == 150 && all(swerveChecksHere.Early > 0));   % "in 150 cases ... always on the safe side"
+assert(~any(swerveChecksHere.FlagImpossible));
+assert(swerveSceneHere.PathCheck.LargestError < 0.1);                              % "they differ by at most"
+assert(max(swerveSceneHere.BoxMiddle.SwerveTransverse) < 0.01);                    % "no further left than the centre line"
+assert(swerveSceneHere.HardShift > swerveSceneHere.BoxMiddle.BumperDistances);     % "it may even start a little later"
+assert(swerveSceneHere.SimulationsBySearch > swerveSceneHere.SimulationsForTable); % "within one against the search"
+assert(swerveSceneHere.SecondsPerLookUp < 0.2*swerveSceneHere.SimulationsPerOutline*swerveSceneHere.SecondsPerSimulation);
 close all
 
 %% Fast Mode Tests

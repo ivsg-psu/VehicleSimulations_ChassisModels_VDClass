@@ -1523,3 +1523,11 @@ Affects: W159, Q383, Documentation_VDClass_ManeuverTrees.md.
 "this 'last moment' outline around an object creates the keep-out zone for vehicle control systems - any entry into this area, while following the road (e.g. 'straight line' means constant transverse position, even on curving roads)." To do: the 10 cm box, then a car parked partially in the right-hand lane, on a straight road and then on a curved one. "We'd use these results as panels for a demo addition."
 Closes Q383 (Claude's reading: the sine swerve is the recovery that decides the last moment).
 Affects: W159, Q384, Documentation_VDClass_ManeuverTrees.md part 3.
+
+## D300 · 2026-12-23 11:12 ET · Sean Brennan  (the last-moment swerve goes no further left than the centre line; ← Q384 A)
+"To the centre line": the car's CG stays on the right of the pavement's centre.
+Affects: W159, fcn_VD_maneuverEnvelopesKeepOutZone (FarthestLeft = 0).
+
+## D301 · 2026-12-23 11:16 ET · Sean Brennan  (what the new demo shows)
+"When ready, Claude can use the results to begin a demo to be added to the list that illustrates the main concepts, differences between lane-change and hard steering, shows a few verifications including a panel that compares computational difficulty of the method versus iterative search using simulations, and discusses tradeoffs. The demo should finish with a summary figure that has a plot or plots that answer the question: does this method work, generally?"
+Affects: W159, script_demo_VD_lastMomentSwerve.
