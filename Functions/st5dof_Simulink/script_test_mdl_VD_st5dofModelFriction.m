@@ -14,7 +14,21 @@
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Calls fcn_VD_setSimulinkFileFolders before sim, so Simulink's working
 %   files (.slxc, slprj) go to a scratch folder, not the repository (W035)
-
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_st5dofModelFriction
+%   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
+%   %   stiffnesses (W154)
+%   % * Two tires per axle, as in every other st5dof file (one before)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_st5dofModelFriction
+%   % * The model takes steering and torques from outside; checked against
+%   %   fcn_VD_st5dofRK4 (W135)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_st5dofModelFriction
+%   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -37,22 +51,8 @@ close all % close all the plots
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Define vehicle properties
-% Define a MATLAB structure that specifies the physical values for a vehicle.
-% For convenience, we ask that you call this stucture 'vehicle'.
-vehicle.m   = 1600; % mass (kg)
-vehicle.Izz = 2500; % mass moment of inertia (kg m^2)
-vehicle.Iw  = 1.2; % mass moment of inertia of a wheel (kg m^2)
-vehicle.Re  = 0.32; % effective radius of a wheel (m)
-vehicle.a   = 1.3; % length from front axle to CG (m)
-vehicle.L   = 2.6; % wheelbase (m)
-vehicle.b   = 1.3; % length from rear axle to CG (m)
-vehicle.d   = 1.5; % track width (m)
-vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = [95000; 110000]; % wheel cornering stiffnesses
-vehicle.Cx  = [65000; 65000]; % longitudinal stiffnesses
-
-vehicle.contact_patch_length = 0.15;
-vehicle.friction_ratio = 1; % [No units]
+% The structure that holds the car's physical values
+vehicle = fcn_VD_fillTestCar2021("st5dof"); % the 2021 test car: 1600 kg; per axle, [front; rear]
 vdParam.sampling_time_gps = 0.01; % [seconds]
 vdParam.sampling_time_imu = 0.01;
 
@@ -90,7 +90,27 @@ deltaT = 0.01; % simulation step size
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Run the simulation in SIMULINK
 fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
+fcn_VD_reloadIfStale('mdl_VD_st5dofModelFriction'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 sim('mdl_VD_st5dofModelFriction.slx', TotalTime);
+
+%% Steering and torques from outside (W135, D227)
+% The model takes a table instead of its built-in sine: [time, front
+% steering, two axle torques], the same table as fcn_VD_st5dofRK4. Here a step of
+% steering that slowly unwinds
+tableTimes = (0:deltaT:4)'; N_rows = numel(tableTimes);
+tableSteering = 0.03*(tableTimes >= 0.5).*exp(-0.4*tableTimes);
+inputsVsTime = [tableTimes tableSteering zeros(N_rows,1) 120*ones(N_rows,1)];
+fcn_VD_reloadIfStale('mdl_VD_st5dofModelFriction'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
+simulationInput = Simulink.SimulationInput('mdl_VD_st5dofModelFriction');
+simulationInput = simulationInput.setVariable('externalInputs', struct('FlagOn', 1, 'InputsVsTime', inputsVsTime), 'Workspace', 'mdl_VD_st5dofModelFriction');
+simulationInput = simulationInput.setModelParameter('StopTime', '4');
+simulationOutput = sim(simulationInput);
+simulatedStates = simulationOutput.get('States'); simulatedPose = simulationOutput.get('pose'); simulatedDelta = simulationOutput.get('delta');
+assert(max(abs(simulatedDelta(:,1) - tableSteering)) < 1E-12);
+statesMATLAB = fcn_VD_st5dofRK4([initial.longitudinalSpeed 0 0 initial.wheelSpeeds 0 0 0], deltaT, [0 4], inputsVsTime, vehicle, ...
+	FrictionCoefficient=friction_coefficient(:), LoadTransfer="longitudinal", Substeps=1, StopSpeed=0.1, FigNum=-1);
+assert(max(abs([simulatedStates(:,1:5) simulatedPose] - statesMATLAB), [], 'all') < fcn_VD_getTestTolerances('MATLABvsSimulink'));
+assert(max(abs(simulatedPose(:,2))) > 1); % the car really turns
 
 %% Plot the results
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -12,7 +12,7 @@ First run `script_demo_VD` from the repo root (it installs the libraries and put
 ```matlab
 script_demo_VD_maneuverEnvelopes
 ```
-It computes everything first (about 10 s, and it says so), then plays. To open it at a panel, for example the last chance at every speed:
+It opens in about 2 s: the points of no return are stored (`demoRecompute = true` first finds them again); the timings shown are measured on the computer it runs on. To open it at a panel, for example the last chance at every speed:
 ```matlab
 demoStartPanel = 10; script_demo_VD_maneuverEnvelopes
 ```
@@ -31,7 +31,7 @@ The vehicle is the Prius, friction 0.75 unless the panel says wet; "55 mph" is 2
 | 6 of 11 | 4. Where the car can be in 2 s at 55 mph, three ways | Sideways reach: 13.8 m (kinematic, 30°/s), 10.3 m (a comfortable 3°/s), 7.3 m (st2dof, whose tires take time to build up yaw). The simpler model promises more than the car can do. |
 | 7 of 11 | 5. One envelope placed at six poses along a 150 m bend | A transform: about 0.002 s, against about 0.04 s to simulate again. Computed once, used anywhere. |
 | 8 of 11 | 6. A parked car 30 m ahead and 1.5 m right | Moved into the vehicle's frame and grown by the Prius's size, it blocks 9 of the 21 maneuvers (red); the green ones are still open. |
-| 9 of 11 | 7. The last moment to act, driving at a 10 in cube, at four speeds | 4.5 m before it (at the CG) at 6 m/s, but 15.5 m at 55 mph. Braking's line climbs with the square of the speed; above about 33 mph steering alone sets the last chance (its dotted line lies under the black one). |
+| 9 of 11 | 7. The last moment to act, driving at a 10 in cube, at four speeds | 4.5 m before it (at the CG) at 6 m/s, but 15.5 m at 55 mph. Braking's line climbs with the square of the speed; above about 33 mph steering alone sets the last chance (its magenta line lies on the black one). |
 | 10 of 11 | 8. The gap from the front bumper at the point of no return, every speed, dry and wet | Steering beats braking from about 27 mph (dry) and 18 mph (wet). At 55 mph the driver must act at least 13 m (dry) or 17 m (wet) before the cube. |
 | 11 of 11 | Summary, on the plot of panel 10 | Braking wins at low speed, steering at high speed, and a wet road needs more room for both. |
 
@@ -84,8 +84,10 @@ Each function's own test script in `Functions/ManeuverEnvelopes/` (`script_test_
 - (none open)
 
 ## Change log
+- 2026-12-23, Claude (L041): opens at once, from stored results.
 - 2026-12-11, Claude: first write (W082, D114), from the demo's own printed tables and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; panel table, how to run it, the idea, try this; the picture is now the last panel, `..._lastPanel.png` (L024); the timing now runs one untimed call first.
+- 2026-12-23, Claude (W147): solid lines only, told apart by color, shade and width; the picture redrawn.
 
 ## Sources
 - `DemoScripts/script_demo_VD_maneuverEnvelopes.m` and its panels (hidden run, 2026-12-17).

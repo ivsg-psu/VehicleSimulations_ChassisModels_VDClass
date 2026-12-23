@@ -70,6 +70,9 @@
 %   % axis by fcn_VD_plotAddDegreeAxis (card #44, D187, Q220 C); no "Press
 %   % the x button" closing line (Q222 A)
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Solid lines only, told apart by color and width (L037, W147)
+
 % TO-DO:
 %
 % 2026_12_07 by Sean Brennan, sbrennan@psu.edu
@@ -363,7 +366,7 @@ if 5 == stage
 		'LineWidth', 2.5, 'MarkerSize', 14, 'DisplayName', 'a best point');
 	legendItems(end+1) = patch(demoAxes, [xLimits(1) sceneData.PickError sceneData.PickError xLimits(1)], ...
 		[yLimits(1) yLimits(1) sceneData.PickRate sceneData.PickRate], sceneData.FrontColor, 'FaceAlpha', 0.2, ...
-		'EdgeColor', sceneData.FrontColor, 'LineStyle', '--', 'DisplayName', 'its box: none better');
+		'EdgeColor', sceneData.FrontColor, 'LineStyle', '-', 'LineWidth', 1.5, 'DisplayName', 'its box: none better');
 end
 
 % Stages 6 and 7: the Pareto front of the runs drawn

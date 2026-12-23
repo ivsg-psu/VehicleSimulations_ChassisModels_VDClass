@@ -81,6 +81,14 @@
 % - Its steering tile in radians, degrees on a second axis (card #44,
 %   % D187)
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Solid lines only, told apart by color and width (L037, W147)
+
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The slow part is computed once and kept in
+%   % Data/demoData_modelLadderAnimated.mat, so the demo opens at once (Sean, 2026-12-23
+%   % 5:27 AM); a changed setting or vehicle computes it again
+
 % TO-DO:
 %
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu
@@ -135,7 +143,7 @@ else
 	startPanel = 1;
 end
 
-%% The work: every result the panels show, computed first
+%% The work: every result the panels show
 % Each model's place on the full ladder: its label, drawing and color
 allModels = ["kinematicPointMass" "kinematicBicycle" "st2dof" "st5dof" "dt7dof"];
 allLabels = ["point mass" "kinematic bicycle" "st2dof (linear)" "st5dof" "dt7dof"];   % (D164)
@@ -147,132 +155,33 @@ allColors = [0.45 0.45 0.45; 0.85 0.33 0.10; 0 0.45 0.74; 0.80 0.60 0.05; 0.10 0
 if any(ladderIndex == 0)
 	error('modelsShown may hold only: %s.', strjoin(allModels, ', '));
 end
-secondsPerModel = [1 1 1.5 4 4.5];   % about how long each model's run takes (measured 2026-12-17)
-fprintf(1, 'Driving %d models along the winding road (about %.0f s)...\n', numel(modelsShown), ...
-	sum(secondsPerModel(ladderIndex)) + 1);
 loadedVehicle = load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
 vehicleParameters = loadedVehicle.vehicleParameters;
-% The ladder road (D163): agree, differ, a danger bend passable only by
-% braking first, and a dead man's curve on ice
-[roadPath, roadInfo] = fcn_VD_fillStandardReferencePath('ladderRoad', RoadSeed=roadSeed, FigNum=-1);
-speed = roadInfo.U;
-% One driver for every model (D149): looks 0.75 s ahead, steers toward
-% the road (the same setting as Workflow 3a)
-driverParameters = struct('LookAheadDistance', 0.75*speed, 'ProportionalGain', 10^(-1.25), 'MaxSteeringAngle', 30*pi/180);
-switch driverChoice
-	case "lookAheadP"
-		driverText = sprintf('looks %.0f m ahead', driverParameters.LookAheadDistance);
-	case "lookAheadPCurvature"
-		% The look-ahead shortens where the road curves, never below 4 m
-		driverParameters.MinLookAheadDistance = 4;
-		driverText = sprintf('looks %.0f m ahead, less in tight bends', driverParameters.LookAheadDistance);
-	otherwise
-		error('driverChoice must be "lookAheadP" or "lookAheadPCurvature".');
-end
-driver = struct('Type', char(driverChoice), 'ReferencePath', roadPath, 'Parameters', driverParameters);
-% The speed (D168, W116): one plan for every model, made for DRY grip (80%
-% of mu g, mu 0.75; at 90% dt7dof left the road in the danger bend, at 80%
-% every grip-limited model makes it, Claude's probe 2026-12-17 6:58 AM),
-% at most the cruise speed: it slows for the danger
-% bend, which braking makes passable, and before the iced curve, which no
-% plan can make passable (the ice and the downgrade are not in it, D167).
-% The planner rounds the path's corners slightly, so its stations are
-% within centimeters of the road's (taken as the same).
-endStation = roadInfo.PathLength - driver.Parameters.LookAheadDistance;   % where the look-ahead would pass the road's end
-switch speedChoice
-	case "plan"
-		plannedSpeed = fcn_VD_planSpeedFrictionLimited(roadPath, vehicleParameters, MaxSpeed=speed, FrictionUse=0.8, ...
-			StartSpeed=speed, EndSpeed=speed, FigNum=-1);
-		speedOptions = {'SpeedProfile', [plannedSpeed.Station plannedSpeed.Speed]};
-		endTime = floor(interp1(plannedSpeed.Station, plannedSpeed.Time, endStation));
-		zoneSpeed = @(zoneName) min(plannedSpeed.Speed(plannedSpeed.Station >= roadInfo.Zones(strcmp({roadInfo.Zones.Name}, zoneName)).StationStart - 40 ...
-			& plannedSpeed.Station <= roadInfo.Zones(strcmp({roadInfo.Zones.Name}, zoneName)).StationEnd));
-		speedText = sprintf('one speed plan for all: %g m/s, %.1f for the Danger Bend, %.1f for the Icy Downslope', ...
-			speed, zoneSpeed('danger'), zoneSpeed('ice'));
-	case "constant"
-		speedOptions = {'HoldSpeed', true};
-		endTime = floor(endStation/speed);
-		speedText = sprintf('every model at %g m/s throughout', speed);
-	otherwise
-		error('speedChoice must be "plan" or "constant".');
-end
-% The ice for the models that have friction (st5dof, dt7dof): the road's
-% friction, dry except one box across the whole width over the ice zone
-iceZone = roadInfo.Zones(strcmp({roadInfo.Zones.Name}, 'ice'));
-roadSurface = struct('Type', 'flat', 'ReferencePath', roadPath, 'Friction', struct('Type', 'stRegions', ...
-	'Regions', [iceZone.StationStart iceZone.StationEnd -Inf Inf iceZone.Friction], 'DefaultValue', 0.75));
-speedOptions = [speedOptions, {'RoadSurface', roadSurface}];
-% ... and the road's grade, the icy downgrade (W115, D167): only st5dof
-% and dt7dof have a grade term
-speedOptions = [speedOptions, {'Grade', struct('ReferencePath', roadPath, 'Profile', roadInfo.GradeProfile)}];
+% The slow part is done once and kept in Data/demoData_modelLadderAnimated.mat, so the
+% demo opens at once (fcn_VD_demoStoredResults). It is done again when a
+% setting or the vehicle changes, or after typing demoRecompute = true
+% before running this script; the menu's test does that
+runsFile = fullfile('Data', 'demoData_modelLadderAnimated.mat');
+resultSettings = struct('modelsShown', modelsShown, 'roadSeed', roadSeed, 'driverChoice', driverChoice, ...
+	'speedChoice', speedChoice, 'shoulderWidth', shoulderWidth, 'vehicleParameters', vehicleParameters);
+flagRecompute = exist('demoRecompute','var') && isequal(demoRecompute, true);
+clear demoRecompute
+storedResults = fcn_VD_demoStoredResults(runsFile, resultSettings, @fcn_INTERNAL_computeResults, ...
+	Recompute=flagRecompute, ComputeTime="about 45 s");
+roadPath = storedResults.roadPath;
+roadInfo = storedResults.roadInfo;
+speed = storedResults.speed;
+driverText = storedResults.driverText;
+speedText = storedResults.speedText;
+endTime = storedResults.endTime;
+runs = storedResults.runs;
+roadErrors = storedResults.roadErrors;
+cornerOffsets = storedResults.cornerOffsets;
+crashRows = storedResults.crashRows;
+gripFreeModels = storedResults.gripFreeModels;
+ghostRows = storedResults.ghostRows;
+peakSteering = storedResults.peakSteering;
 modelNames = modelsShown;
-% Start empty: the demo runs in the base workspace, so a runs left by an
-% earlier run (with more models) would otherwise keep its extra elements
-% (Sean, 2026-12-17 4:43 AM: an error, and the player stopped)
-clear runs
-for ith_model = 1:numel(modelNames)
-	runs(ith_model) = fcn_VD_simulateModel(modelNames(ith_model), [0 0 0; endTime 0 0], vehicleParameters, speed, ...
-		'DeltaT', 0.01, 'SteeringController', driver, speedOptions{:}, 'FigNum', -1); %#ok<SAGROW>
-end
-% How closely each follows its road
-roadErrors = zeros(numel(modelNames), 1);
-for ith_model = 1:numel(modelNames)
-	errors = fcn_VD_pathTrackingError([runs(ith_model).X runs(ith_model).Y], roadPath, FigNum=-1);
-	roadErrors(ith_model) = max(abs(errors));
-end
-% The crash rule (D166): a model is crashed the first moment any corner of
-% its body box is farther from the road's centerline than half the lane
-% plus the shoulder; from then on it stays where it crashed
-crashLimit = roadInfo.LaneWidth/2 + shoulderWidth;
-frontReach = vehicleParameters.DistancesWheelbase - vehicleParameters.DistancesCGFromRearAxle + vehicleParameters.DistancesFrontOverhang;
-rearReach = vehicleParameters.DistancesCGFromRearAxle + vehicleParameters.DistancesRearOverhang;
-halfWidth = vehicleParameters.DistancesWidth/2;
-cornerOffsets = [frontReach halfWidth; frontReach -halfWidth; -rearReach -halfWidth; -rearReach halfWidth];
-crashRows = inf(1, numel(runs));
-for ith_model = 1:numel(runs)
-	thisRun = runs(ith_model);
-	farthest = zeros(numel(thisRun.X), 1);
-	for ith_corner = 1:4
-		cornerX = thisRun.X + cornerOffsets(ith_corner,1)*cos(thisRun.Phi) - cornerOffsets(ith_corner,2)*sin(thisRun.Phi);
-		cornerY = thisRun.Y + cornerOffsets(ith_corner,1)*sin(thisRun.Phi) + cornerOffsets(ith_corner,2)*cos(thisRun.Phi);
-		farthest = max(farthest, abs(fcn_VD_pathTrackingError([cornerX cornerY], roadPath, FigNum=-1)));
-	end
-	firstOut = find(farthest > crashLimit, 1, 'first');
-	if ~isempty(firstOut)
-		crashRows(ith_model) = firstOut;
-	end
-end
-% Ghost marks (D168, W117): a model with no grip limit (point mass,
-% kinematic bicycle, linear st2dof) can ask more sideways acceleration than
-% the road's grip, mu g. Where it first does so, in each stretch where it
-% does, a real car would have slid; those rows are marked. The road's
-% friction comes from its zones (dry 0.75 where a zone gives none).
-dryFriction = 0.75;
-gripFreeModels = ["kinematicPointMass" "kinematicBicycle" "st2dof"];
-ghostRows = cell(1, numel(runs));
-for ith_model = 1:numel(runs)
-	if ~ismember(modelNames(ith_model), gripFreeModels)
-		continue
-	end
-	thisRun = runs(ith_model);
-	travelled = [0; cumsum(hypot(diff(thisRun.X), diff(thisRun.Y)))];
-	friction = dryFriction*ones(size(travelled));
-	for ith_zone = 1:numel(roadInfo.Zones)
-		if ~isnan(roadInfo.Zones(ith_zone).Friction)
-			inZone = travelled >= roadInfo.Zones(ith_zone).StationStart & travelled <= roadInfo.Zones(ith_zone).StationEnd;
-			friction(inZone) = roadInfo.Zones(ith_zone).Friction;
-		end
-	end
-	pastGrip = abs(thisRun.U.*thisRun.r) > friction*9.81;
-	pastGrip(min(crashRows(ith_model), end):end) = false;   % nothing after a crash
-	ghostRows{ith_model} = find(diff([false; pastGrip]) == 1)';   % the first row of each stretch
-end
-% Peak steering, up to each model's crash, if any
-peakSteering = zeros(1, numel(runs));
-for ith_model = 1:numel(runs)
-	keptRows = 1:min(numel(runs(ith_model).X), crashRows(ith_model));
-	peakSteering(ith_model) = max(abs(runs(ith_model).SteeringAngles(keptRows,1)));   % rad
-end
 
 % The scene: each model's road is the same road moved up by roadSpacing;
 % trees and rocks between the roads, from a fixed seed
@@ -360,7 +269,7 @@ for ith_model = find(~stayedOn)
 end
 crashText = regexprep(crashText, '^; ', '');
 if any(~stayedOn)
-	crashText = crashText + " (dotted bars)";
+	crashText = crashText + " (vertical bars)";
 end
 if all(ismember(modelNames, ["kinematicPointMass" "kinematicBicycle"]))
 	noticeText = ['Notice: one model said two ways, so one path. Neither knows grip: where they ask more than the road ' ...
@@ -378,7 +287,7 @@ crashedInZone = @(zoneIndex) sceneData.Labels(sceneData.CrashStations >= zoneRan
 if isempty(crashedInZone(3))
 	dangerCrashText = 'no model crashed here';
 else
-	dangerCrashText = sprintf('crashed here: %s, at the dotted bars', fcn_INTERNAL_listOrNone(crashedInZone(3)));
+	dangerCrashText = sprintf('crashed here: %s, at the vertical bars', fcn_INTERNAL_listOrNone(crashedInZone(3)));
 end
 focusLines = { ...
 	sprintf(['Focus 1, gentle bends (%.0f to %.0f m): nearly all the models agree. At this pace no tire is near its ' ...
@@ -433,6 +342,156 @@ fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_modelLadderAn
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_computeResults
+function results = fcn_INTERNAL_computeResults(settings)
+% The road, the driver, the speed plan and every model's run along it, with
+% its crash, if any, and its ghost marks
+modelsShown = settings.modelsShown;
+roadSeed = settings.roadSeed;
+driverChoice = settings.driverChoice;
+speedChoice = settings.speedChoice;
+shoulderWidth = settings.shoulderWidth;
+vehicleParameters = settings.vehicleParameters;
+
+% The ladder road (D163): agree, differ, a danger bend passable only by
+% braking first, and a dead man's curve on ice
+[roadPath, roadInfo] = fcn_VD_fillStandardReferencePath('ladderRoad', RoadSeed=roadSeed, FigNum=-1);
+speed = roadInfo.U;
+% One driver for every model (D149): looks 0.75 s ahead, steers toward
+% the road (the same setting as Workflow 3a)
+driverParameters = struct('LookAheadDistance', 0.75*speed, 'ProportionalGain', 10^(-1.25), 'MaxSteeringAngle', 30*pi/180);
+switch driverChoice
+	case "lookAheadP"
+		driverText = sprintf('looks %.0f m ahead', driverParameters.LookAheadDistance);
+	case "lookAheadPCurvature"
+		% The look-ahead shortens where the road curves, never below 4 m
+		driverParameters.MinLookAheadDistance = 4;
+		driverText = sprintf('looks %.0f m ahead, less in tight bends', driverParameters.LookAheadDistance);
+	otherwise
+		error('driverChoice must be "lookAheadP" or "lookAheadPCurvature".');
+end
+driver = struct('Type', char(driverChoice), 'ReferencePath', roadPath, 'Parameters', driverParameters);
+% The speed (D168, W116): one plan for every model, made for DRY grip (80%
+% of mu g, mu 0.75; at 90% dt7dof left the road in the danger bend, at 80%
+% every grip-limited model makes it, Claude's probe 2026-12-17 6:58 AM),
+% at most the cruise speed: it slows for the danger
+% bend, which braking makes passable, and before the iced curve, which no
+% plan can make passable (the ice and the downgrade are not in it, D167).
+% The planner rounds the path's corners slightly, so its stations are
+% within centimeters of the road's (taken as the same).
+endStation = roadInfo.PathLength - driver.Parameters.LookAheadDistance;   % where the look-ahead would pass the road's end
+switch speedChoice
+	case "plan"
+		plannedSpeed = fcn_VD_planSpeedFrictionLimited(roadPath, vehicleParameters, MaxSpeed=speed, FrictionUse=0.8, ...
+			StartSpeed=speed, EndSpeed=speed, FigNum=-1);
+		speedOptions = {'SpeedProfile', [plannedSpeed.Station plannedSpeed.Speed]};
+		endTime = floor(interp1(plannedSpeed.Station, plannedSpeed.Time, endStation));
+		zoneSpeed = @(zoneName) min(plannedSpeed.Speed(plannedSpeed.Station >= roadInfo.Zones(strcmp({roadInfo.Zones.Name}, zoneName)).StationStart - 40 ...
+			& plannedSpeed.Station <= roadInfo.Zones(strcmp({roadInfo.Zones.Name}, zoneName)).StationEnd));
+		speedText = sprintf('one speed plan for all: %g m/s, %.1f for the Danger Bend, %.1f for the Icy Downslope', ...
+			speed, zoneSpeed('danger'), zoneSpeed('ice'));
+	case "constant"
+		speedOptions = {'HoldSpeed', true};
+		endTime = floor(endStation/speed);
+		speedText = sprintf('every model at %g m/s throughout', speed);
+	otherwise
+		error('speedChoice must be "plan" or "constant".');
+end
+% The ice for the models that have friction (st5dof, dt7dof): the road's
+% friction, dry except one box across the whole width over the ice zone
+iceZone = roadInfo.Zones(strcmp({roadInfo.Zones.Name}, 'ice'));
+roadSurface = struct('Type', 'flat', 'ReferencePath', roadPath, 'Friction', struct('Type', 'stRegions', ...
+	'Regions', [iceZone.StationStart iceZone.StationEnd -Inf Inf iceZone.Friction], 'DefaultValue', 0.75));
+speedOptions = [speedOptions, {'RoadSurface', roadSurface}];
+% ... and the road's grade, the icy downgrade (W115, D167): only st5dof
+% and dt7dof have a grade term
+speedOptions = [speedOptions, {'Grade', struct('ReferencePath', roadPath, 'Profile', roadInfo.GradeProfile)}];
+modelNames = modelsShown;
+for ith_model = 1:numel(modelNames)
+	runs(ith_model) = fcn_VD_simulateModel(modelNames(ith_model), [0 0 0; endTime 0 0], vehicleParameters, speed, ...
+		'DeltaT', 0.01, 'SteeringController', driver, speedOptions{:}, 'FigNum', -1); %#ok<AGROW>
+end
+% How closely each follows its road
+roadErrors = zeros(numel(modelNames), 1);
+for ith_model = 1:numel(modelNames)
+	errors = fcn_VD_pathTrackingError([runs(ith_model).X runs(ith_model).Y], roadPath, FigNum=-1);
+	roadErrors(ith_model) = max(abs(errors));
+end
+% The crash rule (D166): a model is crashed the first moment any corner of
+% its body box is farther from the road's centerline than half the lane
+% plus the shoulder; from then on it stays where it crashed
+crashLimit = roadInfo.LaneWidth/2 + shoulderWidth;
+frontReach = vehicleParameters.DistancesWheelbase - vehicleParameters.DistancesCGFromRearAxle + vehicleParameters.DistancesFrontOverhang;
+rearReach = vehicleParameters.DistancesCGFromRearAxle + vehicleParameters.DistancesRearOverhang;
+halfWidth = vehicleParameters.DistancesWidth/2;
+cornerOffsets = [frontReach halfWidth; frontReach -halfWidth; -rearReach -halfWidth; -rearReach halfWidth];
+crashRows = inf(1, numel(runs));
+for ith_model = 1:numel(runs)
+	thisRun = runs(ith_model);
+	farthest = zeros(numel(thisRun.X), 1);
+	for ith_corner = 1:4
+		cornerX = thisRun.X + cornerOffsets(ith_corner,1)*cos(thisRun.Phi) - cornerOffsets(ith_corner,2)*sin(thisRun.Phi);
+		cornerY = thisRun.Y + cornerOffsets(ith_corner,1)*sin(thisRun.Phi) + cornerOffsets(ith_corner,2)*cos(thisRun.Phi);
+		farthest = max(farthest, abs(fcn_VD_pathTrackingError([cornerX cornerY], roadPath, FigNum=-1)));
+	end
+	firstOut = find(farthest > crashLimit, 1, 'first');
+	if ~isempty(firstOut)
+		crashRows(ith_model) = firstOut;
+	end
+end
+% Ghost marks (D168, W117): a model with no grip limit (point mass,
+% kinematic bicycle, linear st2dof) can ask more sideways acceleration than
+% the road's grip, mu g. Where it first does so, in each stretch where it
+% does, a real car would have slid; those rows are marked. The road's
+% friction comes from its zones (dry 0.75 where a zone gives none).
+dryFriction = 0.75;
+gripFreeModels = ["kinematicPointMass" "kinematicBicycle" "st2dof"];
+ghostRows = cell(1, numel(runs));
+for ith_model = 1:numel(runs)
+	if ~ismember(modelNames(ith_model), gripFreeModels)
+		continue
+	end
+	thisRun = runs(ith_model);
+	travelled = [0; cumsum(hypot(diff(thisRun.X), diff(thisRun.Y)))];
+	friction = dryFriction*ones(size(travelled));
+	for ith_zone = 1:numel(roadInfo.Zones)
+		if ~isnan(roadInfo.Zones(ith_zone).Friction)
+			inZone = travelled >= roadInfo.Zones(ith_zone).StationStart & travelled <= roadInfo.Zones(ith_zone).StationEnd;
+			friction(inZone) = roadInfo.Zones(ith_zone).Friction;
+		end
+	end
+	pastGrip = abs(thisRun.U.*thisRun.r) > friction*9.81;
+	pastGrip(min(crashRows(ith_model), end):end) = false;   % nothing after a crash
+	ghostRows{ith_model} = find(diff([false; pastGrip]) == 1)';   % the first row of each stretch
+end
+% Peak steering, up to each model's crash, if any
+peakSteering = zeros(1, numel(runs));
+for ith_model = 1:numel(runs)
+	keptRows = 1:min(numel(runs(ith_model).X), crashRows(ith_model));
+	peakSteering(ith_model) = max(abs(runs(ith_model).SteeringAngles(keptRows,1)));   % rad
+end
+
+% The histories above are copies out of these, which no panel uses: left
+% out, the stored file is half the size
+runs = rmfield(runs, {'States', 'NamedStates', 'Parameters'});
+
+% What the panels need
+results = struct;
+results.roadPath = roadPath;
+results.roadInfo = roadInfo;
+results.speed = speed;
+results.driverText = driverText;
+results.speedText = speedText;
+results.endTime = endTime;
+results.runs = runs;
+results.roadErrors = roadErrors;
+results.cornerOffsets = cornerOffsets;
+results.crashRows = crashRows;
+results.gripFreeModels = gripFreeModels;
+results.ghostRows = ghostRows;
+results.peakSteering = peakSteering;
+end % Ends fcn_INTERNAL_computeResults
 
 %% fcn_INTERNAL_makePanel
 function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction)
@@ -806,7 +865,7 @@ end
 iceZone = sceneData.Zones(strcmp({sceneData.Zones.Name}, 'ice'));
 gripStations = [0 iceZone.StationStart iceZone.StationStart roadEnd];
 gripValues = 9.81*[0.75 0.75 iceZone.Friction iceZone.Friction];
-plot(demandAxes, gripStations, gripValues, 'k--', 'LineWidth', 1.5, 'DisplayName', 'grip the road has (\mu g)');
+plot(demandAxes, gripStations, gripValues, '-', 'Color', [0.60 0.20 0.70], 'LineWidth', 2, 'DisplayName', 'grip the road has (\mu g)');
 for ith_model = 1:numel(sceneData.Runs)
 	thisRun = sceneData.Runs(ith_model);
 	% A crashed model's run ends where it crashed (D166)
@@ -837,18 +896,21 @@ for ith_model = 1:numel(sceneData.Runs)
 	flagGhostLegend = false;
 end
 % Where each crashed model's run ended: a vertical bar in its own color,
-% in both tiles (Sean, 5:33 AM); dotted, so two bars at one place both show
+% in both tiles (Sean, 5:33 AM); the first bar
+% is the widest, so bars at one place all show
 flagCrashLegend = true;
+crashWidth = 3 + 4*(sum(isfinite(sceneData.CrashStations)) - 1);
 for ith_model = find(isfinite(sceneData.CrashStations))
 	crashAt = sceneData.CrashStations(ith_model);
-	crashHandle = plot(demandAxes, crashAt*[1 1], [0 1000], ':', 'Color', sceneData.Colors(ith_model,:), 'LineWidth', 3, ...
+	crashHandle = plot(demandAxes, crashAt*[1 1], [0 1000], '-', 'Color', sceneData.Colors(ith_model,:), 'LineWidth', crashWidth, ...
 		'DisplayName', 'crashed');
 	if ~flagCrashLegend
 		set(crashHandle, 'HandleVisibility', 'off');   % one legend entry for every crash bar
 	end
 	flagCrashLegend = false;
-	plot(steeringAxes, crashAt*[1 1], [-1000 1000], ':', 'Color', sceneData.Colors(ith_model,:), 'LineWidth', 3, ...
+	plot(steeringAxes, crashAt*[1 1], [-1000 1000], '-', 'Color', sceneData.Colors(ith_model,:), 'LineWidth', crashWidth, ...
 		'HandleVisibility', 'off');
+	crashWidth = crashWidth - 4;
 end
 % The stations shown: the whole road, or one zone (MF6)
 if focusIndex == 0
@@ -1136,7 +1198,7 @@ for ith_sign = 1:size(signKinds, 1)
 	end
 end
 % Ghost marks (D168, W117): where a grip-free model first asked more than
-% the road's grip, its body outline, dashed and hollow in its color, stays
+% the road's grip, its body outline, hollow in its color, stays
 % on the road once it has passed, with "would have slid here"
 for ith_road = drawnRoads
 	thisRun = runs(ith_road);
@@ -1148,7 +1210,7 @@ for ith_road = drawnRoads
 		ghostPhi = thisRun.Phi(ghostRow);
 		cornerX = thisRun.X(ghostRow) + sceneData.BodyCorners(:,1)*cos(ghostPhi) - sceneData.BodyCorners(:,2)*sin(ghostPhi);
 		cornerY = thisRun.Y(ghostRow) + shift + sceneData.BodyCorners(:,1)*sin(ghostPhi) + sceneData.BodyCorners(:,2)*cos(ghostPhi);
-		plot(demoAxes, cornerX([1:end 1]), cornerY([1:end 1]), '--', 'Color', sceneData.Colors(ith_road,:), 'LineWidth', 2, ...
+		plot(demoAxes, cornerX([1:end 1]), cornerY([1:end 1]), '-', 'Color', sceneData.Colors(ith_road,:), 'LineWidth', 2, ...
 			'HandleVisibility', 'off');
 		text(demoAxes, thisRun.X(ghostRow), thisRun.Y(ghostRow) + shift - sceneData.LaneWidth/2 - 0.3, 'would have slid here', ...
 			'Color', sceneData.Colors(ith_road,:)*0.8, 'FontSize', 8, 'FontAngle', 'italic', 'HorizontalAlignment', 'center', ...

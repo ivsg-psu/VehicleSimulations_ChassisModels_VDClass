@@ -8,6 +8,11 @@
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_controllerSubsystemSteeringSecondOrder
 %   % * First write (W010)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_controllerSubsystemSteeringSecondOrder
+%   % * "Lag" only for a pure delay: actuators and tires have
+%   %   dynamics (L038, W148); words only
 
 % TO-DO:
 %
@@ -96,7 +101,7 @@ for dampingRatio = [0.5 1 2]
 		exact = real(1 - exp(-dampingRatio*wn*times).*(cosh(root*wn*times) + dampingRatio/root*sinh(root*wn*times)));
 	end
 	assert(max(abs(anglesAtEnd - command*exact)) < 1E-12);
-	% The mean angles add up to the integral: once settled, the wheels lag
+	% The mean angles add up to the integral: once settled, the wheels trail
 	% a held command by 2 zeta/wn seconds
 	if dampingRatio == 1
 		assert(abs(command*times(end) - sum(meanAngles)*deltaT - command*2/wn) < 1E-6);

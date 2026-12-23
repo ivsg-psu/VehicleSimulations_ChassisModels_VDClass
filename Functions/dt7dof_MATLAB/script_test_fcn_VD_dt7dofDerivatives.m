@@ -21,6 +21,10 @@
 % 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofDerivatives
 %   % * Per-wheel values in README C5's order FL RL RR FR (W018 stage 3)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofDerivatives
+%   % * Gives fcn_VD_dt7dofModel its last acceleration as an input (W135)
 
 % TO-DO:
 %
@@ -101,8 +105,8 @@ figNum = 20001;
 titleString = sprintf('TEST case: same as fcn_VD_dt7dofModel');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% The old model reads its steering from a built-in sine and its
-% load-transfer memory from globals; give it the same values, with drag
+% The old model reads its steering from a built-in sine; give it the same
+% values and the same last acceleration (for load transfer), with drag
 % and rolling resistance off (the old model has neither). Every wheel
 % keeps a positive load here, so the new lift-off limit does not act.
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
@@ -110,7 +114,6 @@ vehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof");
 vehicle.AeroDragFactor = 0;
 vehicle.RollingResistanceCoefficient = 0;
 road = struct('grade', 0.02, 'bank_angle', 0.01);
-global flag_update global_acceleration %#ok<GVMIS>
 randomStream = RandStream('mt19937ar','Seed',1);
 worstDifference = 0;
 transferTypes = {'both','longitudinal','default'};
@@ -121,14 +124,11 @@ for ith_case = 1:60
 	torques = 300*randn(randomStream,4,1); mu = [0.9; 0.85; 0.8; 0.75];
 	delayedAcceleration = 2*randn(randomStream,7,1);
 	thisTransfer = transferTypes{mod(ith_case,3)+1};
-	global_acceleration = delayedAcceleration; flag_update = true;
-	clear fcn_VD_dt7dofModel;   % its persistent load-transfer memory starts fresh
-	oldDerivative = fcn_VD_dt7dofModel(thisTime, states, steeringAmplitude, period, torques, vehicle, road, mu, thisTransfer);
+	oldDerivative = fcn_VD_dt7dofModel(thisTime, states, steeringAmplitude, period, torques, vehicle, road, mu, thisTransfer, delayedAcceleration(1:2));
 	delta = steeringAmplitude*sin((2*pi/period)*thisTime);
 	newDerivative = fcn_VD_dt7dofDerivatives(states, [delta torques'], vehicle, delayedAcceleration(1:2), mu, road, thisTransfer, -1);
 	worstDifference = max(worstDifference, max(abs(oldDerivative - newDerivative)./max(1, abs(oldDerivative))));
 end
-clear global flag_update global_acceleration
 fprintf(1,'   worst relative difference from the old model: %.2g\n', worstDifference);
 assert(worstDifference < 1E-12);
 

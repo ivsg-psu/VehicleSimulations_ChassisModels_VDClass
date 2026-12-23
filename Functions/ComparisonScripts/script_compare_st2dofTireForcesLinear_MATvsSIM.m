@@ -37,6 +37,10 @@
 %   %   but they were passed only inside "parameters", so sim stopped
 %   %   with "Invalid setting ... for parameter 'Gain'". Both are now
 %   %   passed on their own too.
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_st2dofTireForcesLinear_MATvsSIM
+%   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
 
 % TO-DO:
 % - 2026_11_11 by Sean Brennan, sbrennan@psu.edu
@@ -128,6 +132,7 @@ parameters.Caf = Caf;
 parameters.Car = Car;
 inputsVsTime = alphasAndTimeInputs;
 
+fcn_VD_reloadIfStale(erase(modelToUse, '.slx')); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 modelWithParameters = Simulink.SimulationInput(modelToUse); % Copies model from the one given into a "hold" model
 modelWithParameters = modelWithParameters.setVariable('startTime', startTime);              % makes startTime available to model
 modelWithParameters = modelWithParameters.setVariable('endTime', endTime);                  % makes endTime available to model

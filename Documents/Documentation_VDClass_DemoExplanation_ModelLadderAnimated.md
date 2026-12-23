@@ -27,8 +27,8 @@ The drive is one panel of about 115 steps (0.4 s of driving each). The blue tick
 |---|---|---|
 | 1 of 8 | The goal; every model at the start, zoomed out, with the legend of the drawing | Green arrows drive, red brake, purple push sideways; 1 m of arrow is 1000 N. |
 | 2 of 8 | The setup; the whole road and its five copies, the Danger Bend shaded grey and the Icy Downslope shaded blue | One road, copied 10 m apart, one copy per model, simplest at the bottom; four zones, the two special ones visible before the drive starts. |
-| 3 of 8 | The drive | About 1 s of driving before the Danger Bend, a column of sharp-curve signs, from the right of the lowest road to the left of the highest, one in each gap between roads; before the Icy Downslope, slippery-road signs. Dashed outlines ("would have slid here") mark where a model with no grip limit asked more than the road's grip. |
-| 4 of 8 | Summary: lateral acceleration and steering against the station, the whole road | The dashed line is the grip the road has; dotted bars mark crashes. |
+| 3 of 8 | The drive | About 1 s of driving before the Danger Bend, a column of sharp-curve signs, from the right of the lowest road to the left of the highest, one in each gap between roads; before the Icy Downslope, slippery-road signs. Outlines with no fill ("would have slid here"), in the model's color, mark where a model with no grip limit asked more than the road's grip. |
+| 4 of 8 | Summary: lateral acceleration and steering against the station, the whole road | The purple line is the grip the road has; vertical bars in a model's color mark crashes. |
 | 5 of 8 | Focus 1, gentle bends | Nearly all the models agree. |
 | 6 of 8 | Focus 2, tighter bends | The models with more degrees of freedom show higher lateral acceleration, more overshoot, and more steering. |
 | 7 of 8 | Focus 3, the Danger Bend | Passable only by braking first; any crash here is named at its bar. |
@@ -49,7 +49,7 @@ st2dofRun = fcn_VD_simulateModel("st2dof", [0 0 0; 40 0 0], vehicleParameters, 2
 ## The road: four zones
 `fcn_VD_fillStandardReferencePath('ladderRoad')` (D163, D167) gives one road of about 914 m in four zones, each with its lesson:
 1. **Gentle bends** (about 355 m): no tire near its grip, so every model drives them alike.
-2. **Tighter bends** (about 273 m): the tire models lag and need more steering.
+2. **Tighter bends** (about 273 m): the tire models turn in later and need more steering.
 3. **The Danger Bend**: a 36 m radius bend that asks more than dry grip at 20 m/s; passable only by braking first. The speed plan (80% of dry grip, D168) does brake for it.
 4. **The Icy Downslope**: ice (friction 0.15) on a 12° downgrade into a 20 m curve. On that slope even a fully braked car speeds up, so no driver could make the curve: a test of realism, not of the driver.
 
@@ -94,6 +94,7 @@ st2dofRun = fcn_VD_simulateModel("st2dof", [0 0 0; 40 0 0], vehicleParameters, 2
 - 2026-12-17, Claude (W070, W095, unattended, D157): first write.
 - 2026-12-17, Claude (W128, D176): "How to run it" and "Panel by panel" redone for the 8 panels after Sean's menu review (MF3 to MF6).
 - 2026-12-17, Claude (W128, D178): the whole file redone for the current demo (the ladder road, two roads in view, the speed plan) and MF19 to MF26. Q181 (the view's size against the number of roads in view) closed: the setting `roadsInView = 2` came from Sean's 3:36 AM look, and zoom out now reaches all five roads (Claude's reading of the record; Sean may reopen it).
+- 2026-12-23, Claude (W147, W148): solid lines only, told apart by color and width; the picture redrawn; "lag" kept for a pure delay.
 
 ## Sources
 - `DemoScripts/script_demo_VD_modelLadderAnimated.m`; the hidden runs `scratch\claudeRun_W109_panelCheck.m` and `scratch\claudeRun_MF19_ladderCheck.m` (2026-12-17).

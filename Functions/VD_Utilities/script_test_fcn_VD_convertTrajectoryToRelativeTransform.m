@@ -24,6 +24,11 @@
 %   %   failed when run alone (as fcn_DebugTools_testRepoForRelease
 %   %   runs it), and it opened a stray figure. VDCore W065.
 
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_convertTrajectoryToRelativeTransform
+%   % * BUG case 90001: a car that starts away from the origin (B017)
+
 % TO-DO:
 %
 % 2026_09_16 by Sean Brennan, sbrennan@psu.edu
@@ -528,7 +533,33 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG 
+%% BUG case: a car that starts away from the map's origin (B017)
+% Each matrix must carry the car's start pose to its pose at that step: the
+% car's position, and any other point fixed to the car, here one 1 m ahead
+% of it. Until 2026-12-23 the matrices turned about the map's origin, so
+% they were right only for a car that starts there (16 m off in case 3)
+figNum = 90001;
+fprintf(1,'Figure %.0f: BUG case: starts away from the origin (no plot)\n',figNum);
+
+yawRate = 0.4; speed = 10;                          % rad/s, m/s: a steady turn
+turnTimes = (0:0.1:2)';                             % s
+startPoses = [0 0 0; 0 0 pi/4; 20 5 0; -7 30 2.5];  % [X Y yaw], m, m, rad
+for ith_start = 1:size(startPoses,1)
+	thisStart = startPoses(ith_start,:);
+	yaws = thisStart(3) + yawRate*turnTimes;
+	turnTrajectory = [thisStart(1) + speed/yawRate*(sin(yaws) - sin(thisStart(3))), ...
+		thisStart(2) - speed/yawRate*(cos(yaws) - cos(thisStart(3))), yaws];
+	turnMatrices = fcn_VD_convertTrajectoryToRelativeTransform(turnTrajectory, (-1));
+	carAtStart = [thisStart(1:2) 0 1]';
+	pointAheadAtStart = [thisStart(1:2) + [cos(thisStart(3)) sin(thisStart(3))] 0 1]';
+	for ith_time = 1:numel(turnTimes)
+		carNow = turnMatrices{ith_time}*carAtStart;
+		pointAheadNow = turnMatrices{ith_time}*pointAheadAtStart;
+		assert(max(abs(carNow(1:2)' - turnTrajectory(ith_time,1:2))) < 1E-9);
+		assert(max(abs(pointAheadNow(1:2)' - turnTrajectory(ith_time,1:2) - [cos(yaws(ith_time)) sin(yaws(ith_time))])) < 1E-9);
+	end
+end
+
 
 %% Fail conditions
 if 1==0

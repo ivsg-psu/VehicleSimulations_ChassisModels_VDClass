@@ -6,6 +6,163 @@ The shorter notes written for users, from VDClass_2026_12_12 on, are on GitHub's
 
 Each dated entry is kept word for word from the history in `script_demo_VD.m`. Some functions have been renamed since: an entry uses the names of its own time. In older entries, "(new release)" under a date means that a release was made just after that entry.
 
+## VDClass_2026_12_23: steering actuator, tire relaxation, anti-lock brakes; Simulink models that take any input
+
+### 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+
+- WHAT MAY BREAK, added to the tire changes under 2026_12_22 below:
+  * fcn_VD_dt7dofLookAheadLatController has no hidden steering filter any
+    more: it returns the full angle at once, also at its first call (it
+    returned 0). For the dynamics of a steering actuator, use the option
+    SteeringSubsystem= (W146)
+  * fcn_VD_dt7dofModel, fcn_VD_dt7dofModelForController and
+    fcn_VD_st5dofModel take the acceleration of the step before as a last,
+    optional input and return the acceleration as a second output. Calls
+    in the old form still work, with one warning (W160)
+  * fcn_VD_plotDriveOnMap draws through PlotRoad, in its format, and plays
+    in real time by default (it was 4 times faster). It needs PlotRoad's
+    fcn_plotRoad_plotDriveOnMap, in PlotRoad_v2026_12_19 or later (W097)
+  * Old plotting functions, comparison scripts and the old bicycle model
+    moved from Functions to Archive, which is not on the MATLAB path (73
+    files; no code here called them). The old names in
+    Functions/DEPRECATED still work (W012)
+- Simulink: fcn_VD_st5dofSimulink and fcn_VD_dt7dofSimulink take any
+  steering and wheel torques, option InputsVsTime=, in the same table form
+  as the MATLAB solvers. The st2dof, st5dof and dt7dof models run at other
+  time steps than 0.01 s. Steering and torque limits of the path-following
+  models are controller settings (new fcn_VD_dt7dofControllerLimit).
+  Existing runs give the same results, bit for bit (W135)
+- One steering actuator in all dt7dof models, off by default: three
+  path-following models and one controller had a filter of their own,
+  whose speed changed with the time step (W146)
+- New fcn_VD_fillTestCar2021: the made-up car that 32 tests, comparisons
+  and a demo share, with normal tires (estimated); before, its cornering
+  stiffness was about three times too high. Four dt7dof test scripts had
+  the old wheel order (W154, B018)
+- New fcn_VD_dt7dofPathFollowing: dt7dof driven along a path, in MATLAB or
+  in Simulink, with the same settings and outputs
+- New MATLAB vs Simulink comparisons for five models that had none (W158)
+- Demos: script_demo_VD_rk4VsSimulink shows a driver on a path, other
+  inputs, three time steps and a lower steering limit; solid lines only in
+  every demo, checked by the menu test (W147); slow demos open within
+  seconds from stored results (set demoRecompute = true first to compute
+  them again)
+- Words: "lag" only for a pure delay; tires relax, actuators have dynamics
+  (W148)
+- Fixed: fcn_VD_convertTrajectoryToRelativeTransform gave wrong positions
+  unless the vehicle started at the map's origin (B017)
+- Fixed: a Simulink model loaded before the repo was updated could stop
+  the MATLAB vs Simulink demo; every place that runs a model now loads the
+  changed file again, and a test checks that none forgets it (B019)
+- The brush tire's equations checked against Svendenius's 2007 thesis
+
+### 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+
+- Steering actuator dynamics (W010, D175): the closed-loop solvers
+  fcn_VD_st2dofClosedLoopRK4, fcn_VD_st5dofRK4 and fcn_VD_dt7dofRK4
+  take a new option, SteeringSubsystem=, that puts a steering
+  actuator (fcn_VD_controllerSubsystemSteeringFirstOrder, a
+  first-order response with optional rate and angle limits) between the
+  driver and the tires. Off by default: calls without it give the
+  same results, bit for bit. fcn_VD_st2dofClosedLoopRK4 has a new,
+  optional fifth output, the driver's command.
+- New: fcn_VD_controllerSubsystemSteeringSecondOrder, a steering
+  actuator with the natural frequency (3.5 Hz by default), damping
+  ratio and slew rate set by the user, for the same option
+- New menu demo: script_demo_VD_steeringActuatorDynamics, what
+  they are and what they do to a car and its driver, and its explanation,
+  Documentation_VDClass_DemoExplanation_SteeringActuatorDynamics.md
+- WHAT MAY BREAK: two models of the tire library, fcn_VD_tireModel and
+  fcn_VD_tireFromAnchors, give different forces than before:
+  brush: its friction falls with sliding speed (Svendenius 2003, eq.
+  4.14) in place of a constant static friction, so the force no longer
+  drops abruptly past its peak; its moment uses both slips.
+  magicFormula, with both slips at once: Bakker's 1989 method, so a
+  sliding tire's force points against the sliding; at a locked wheel
+  its lateral force was about 25 percent too small. Its aligning
+  moment returns to zero at 0.298 rad, where the brush tire's whole
+  patch slides, no longer at 0.16 (MomentZeroCrossing, also in the
+  Prius data file)
+- Fixed: with one tire in the air, the library's brush gave zero force
+  for another tire on the ground (B015)
+- Fixed: the aligning moment of st5dof and dt7dof ignored wheel slip,
+  so it was wrong for a braking or driving tire. In MATLAB, the two
+  functions fcn_VD_st5dofAligningMomentsBrush and
+  fcn_VD_dt7dofAligningMomentsBrush take it as a new, optional last
+  input; the Simulink models use it always. The vehicle's motion does
+  not change (W141)
+- The vehicle models give the same forces as before. Their brush code
+  now names the thesis equation and page of each line. Correction: the
+  thesis cited as "Svendenius 2007" in the VDClass_2026_12_21 notes is
+  his 2003 licentiate thesis
+- README: a References section (with a misprint in the thesis), and where the LargeData folder is kept
+- Faster: fcn_VD_tireBrush keeps the static friction it solves and
+  reuses it, so a call at the same road friction takes about a
+  quarter of the time; the forces are the same (W143)
+- Work Zone demo: its summary names the exception to "never toward
+  the cones" (a gravel patch), the gentle driver's note has its
+  line's color, and the gray lines are in every legend
+- Tires demo: a new panel 8, how long each tire model takes, timed
+  on the reader's computer. New function for it:
+  fcn_VD_tireEquationsAlone, the Magic Formula's and the brush
+  tire's equations with nothing around them, for many slips at once
+- Tire relaxation length (W131): the closed-loop solvers
+  fcn_VD_st2dofClosedLoopRK4, fcn_VD_st5dofRK4 and fcn_VD_dt7dofRK4
+  take a new option, TireRelaxationLength=, that makes the tires'
+  lateral forces build up over a rolling distance: "rollingRadius" (the
+  tire's rolling radius) or a number in m. Off by default: calls without
+  it give the same results, bit for bit. New function:
+  fcn_VD_tireRelaxationLength
+- New menu demo: script_demo_VD_tireRelaxation, what a
+  relaxation length is and what it does to st2dof, and its
+  explanation, Documentation_VDClass_DemoExplanation_TireRelaxation.md
+- Anti-lock brakes (W138, D242): fcn_VD_st5dofRK4 and
+  fcn_VD_dt7dofRK4 take a new option, BrakeSubsystem=, for a brake
+  controller between the torques asked for and the wheels. New
+  function: fcn_VD_controllerSubsystemABSSlipThreshold, the
+  slip-threshold rule of early ABS systems
+- A tire with a friction peak in the same two solvers: the option
+  TirePeakOverSliding= (1.15 is the tire library's anchor, an
+  estimate). Both options are off by default: calls without them give
+  the same results, bit for bit. New function:
+  fcn_VD_tireBrushStaticRatio, now shared with fcn_VD_tireBrush
+- New menu demo: script_demo_VD_ABS, what ABS does to a
+  wheel and to the car, and its explanation,
+  Documentation_VDClass_DemoExplanation_ABS.md
+- The steering actuator (option SteeringSubsystem=) now also in the
+  driver solver fcn_VD_st2dofClosedLoopControllerRK4, in
+  fcn_VD_controllerDriverPathEvaluate and ...Tune (tune a driver with
+  the actuator in the loop), and in Simulink: fcn_VD_st2dofClosedLoopSimulink,
+  fcn_VD_st5dofSimulink and fcn_VD_dt7dofSimulink, through one shared
+  part, sub_VD_steeringActuator. Off by default: runs without it give
+  the same results, bit for bit (W145)
+- The friction estimators take the wheel slip, so they are right while
+  braking or driving too: a fifth, optional input of
+  fcn_VD_st5dofEstimateFrictionCoefficient and
+  fcn_VD_dt7dofEstimateFrictionCoefficient, and always in the five
+  Simulink models that estimate friction, whose estimates change while
+  braking (they read as low as 0.67 for a true 0.9). New function:
+  fcn_VD_tireBrushFrictionFromMoment (W142)
+- New menu demo: script_demo_VD_frictionFromMoment, and
+  its explanation, Documentation_VDClass_DemoExplanation_FrictionFromMoment.md
+- Steering-actuator demo rebuilt: a step of the steering, the same into
+  dt7dof open loop, and a driver tuned without the actuator who then
+  drives with it (3 Hz bandwidth throughout)
+- The demo menu in six groups by topic (models; the vehicle and its
+  parts; maneuvers, scoring, plotting; drivers; road friction; working
+  backward) instead of "new users" and "programmers": the demos'
+  numbers change (W152)
+- New menu demo: script_demo_VD_steeringControllerWithDynamics, a driver
+  tuned with actuator dynamics and tire relaxation in the loop (W149);
+  for it, the option TireRelaxationLength= also in
+  fcn_VD_st2dofClosedLoopControllerRK4, fcn_VD_controllerDriverPathEvaluate
+  and ...Tune
+- Three demos start at once: their results are stored in Data (new
+  function fcn_VD_demoStoredResults; set demoRecompute = true first to
+  compute them again)
+- New panel in script_demo_VD_rk4VsSimulink: three models with a
+  steering actuator in both tools; its lines are solid now
+
 ## VDClass_2026_12_21: the Tires demo retold, three library tires corrected
 
 ### 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

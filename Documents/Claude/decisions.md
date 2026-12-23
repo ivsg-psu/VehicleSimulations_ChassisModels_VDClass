@@ -1415,3 +1415,85 @@ Affects: W149, W151, W154, fcn_VD_demoStoredResults.
 ## D276 · 2026-12-22 23:27 ET · Sean Brennan  (every demo item approved; the merge may be asked for; ← Q351 A, Q354 A, Q355 A)
 Q351 A: script_demo_VD_steeringControllerWithDynamics approved. Q355 A: the map, panel 3 of script_demo_VD_frictionFromMoment, approved. Q354 A "Tests are enough" for the friction estimators in the five Simulink models. With Q348 A (steering actuator dynamics), Q350 A (the menu's groups) and Q352 A (the actuator in MATLAB and Simulink), every change on claude/2026-12-22-subsystems-close is approved (D269): merge request MRG016.
 Affects: W142, W145, W149 to W152.
+
+## D277 · 2026-12-22 23:54 ET · Sean Brennan  (a clean work slate; two features come forward)
+Sean, 11:51 PM: "MRG016 merged. Please update the cards so Sean has a sense of what's remaining. The goal is to clear out to-do items and have, as much as possible, a clean work slate. There's two significant feature additions that are needed to wrap up the core library functions, and these need to come forward quickly."
+Done: MRG016 is on main (a21aa9c). The work queue is rebuilt into seven cards; the listings of 2026-12-17 and the closed bugs left the file (git keeps them). Card #1 holds the two features, which Sean has not named yet (Q356); twelve old items are proposed for closing (Q357).
+Affects: every card; W155.
+
+## D278 · 2026-12-23 00:03 ET · Sean Brennan  (the two features: suspension models, then their kinematics; ← Q356, Q357 B)
+Q356, Sean: "We need 1) a range of suspension models (2DOF base-excited suspension example, e.g. one wheel, that includes lift-off testing; and a suspension at each wheel - this adds 8 states, 2 for each tire, and thus produces a 15DOF model) and 2) once the 15dof is done, a combined suspension with kinematics so that anti-dive, anti-pitch, and anti-squat behavior can be included within the 15dof model. NOTE: the standard maneuvers work would follow, but is not really critical or useful until we can start adding dynamic load transfer effects and terrain-aware response, which is the focus of the 2 big code additions above."
+Q357 B "Keep some": Sean has not said which, so none of the twelve is closed yet (Q359).
+Claude's note: 7 + 8 adds states to degrees of freedom; with the body's heave, pitch and roll, which anti-dive needs, the count is 14 (Q358).
+Affects: card #1, W153, W155 to W157, W124, Documentation_VDClass_SuspensionModels.md.
+
+## D279 · 2026-12-23 00:10 ET · Sean Brennan  (no new cards while the slate is cleared)
+Sean, 12:09 AM: "Please remove the card and return back to original goal: we are trying to clear out cards now for a fresh slate. Adding card right now only confuses this issue. Are the old cards up to date so Sean can review? We'll need to do a context refresh soon (session restart) anyway."
+Done: the suspension card is out; its plan and W155 to W157 are parked as one line, with the standard maneuvers and the simulated sensors. Four cards are left, each checked against the code: the retired files counted again (239, none called by live code), 31 files with the 2021 car's tires, 16 demos with dotted or dashed lines; three outdated looks closed.
+Affects: every card; W139, W140, W153, W155 to W157.
+
+## D280 · 2026-12-23 00:58 ET · Sean Brennan  (old files, group by group; cards #1 and #3 now; ← Q361)
+12:28 AM: "For A1.6 and A1.11, this will need a demo item and discussion with Claude. It's potentially a core file . The other A1 items are good to Archive." For A2 and A3, check that each original name is not called, "or if it is, that it has a function to receive that call". For A4, "a fast test, and for those that are missing, a W item to back-fill these comparisons".
+12:56 AM: "it seems like Card #1 can be started now as a background process"; "Please post Q panel for Card #3 to guide Sean through reviews quickly"; "Card #4 is goal - put everything into release and have cards cleared out completely."
+Done: 11 files of A1 in `Archive/`; the checks are in `retired_files_list.md`; W158, W159, B017 added. Suite after the move: 23 of 23 menu cases, 208 of 209 other tests; the one failure is A1.11.
+Affects: W012, W158, W159, B017, cards #1 to #4.
+
+## D281 · 2026-12-23 01:14 ET · Sean Brennan  (card #3: T008, SUB-Q002, Q323)
+T008 A "Yes, close it". SUB-Q002 C "A later demo" (W161). Q323 A "Yes, download" (Svendenius 2007). Also, 1:07 AM: a question about a demo names the demo's number, and its panel and step if there is one.
+Affects: card #3, W161.
+
+## D282 · 2026-12-23 01:30 ET · Sean Brennan  (archive, W146's demo item, the thesis; ← Q362, Q364, Q365)
+Q362 A "Yes, all 62": the old plotting functions and comparison scripts are in `Archive/`. Q364 A "Step plus picture": W146 is shown in Demo 3, panel 7, step 2, and in one before-and-after picture in the chat. Q365 A "Yes": the 2007 thesis downloaded (4.6 MB) and the code's citations checked against it.
+Affects: W012, W146, W158, card #1, card #2.
+
+## D283 · 2026-12-23 01:41 ET · Sean Brennan  (W146 approved; what the maneuver envelopes are for; ← Q366 A, Q363)
+Q366 A "Approve" (Demo 3, panel 7, step 2): checked off for the next merge.
+Q363, Sean, 1:39 AM: "The idea behind a maneuver envelope is to calculate a tree of possible paths ahead and indeed move them using matrix transforms. The goal is to show that the transformation method is much faster than recalculating the trajectories over and over. And at least for small angles, the approximation error is quite small. The next goal is to extend this beyond just simple constant radius arc turns and include this as lane change maneuvers for a straight line road. Once this is confirmed, the next idea is to extend this for implementation on roads that have weaves and curves to show how this same transformation technique can be applied in station transverse coordinates directly. [...] And a simple example could show a family of potential lane change maneuvers in ST coordinates and then transform that back into equivalent lane change maneuvers on a winding road. The next step was to show that for a given set of aggressive lane change maneuvers, that a box put in front of the vehicle that is 10 centimeters on each side creates a point of no return [...]. The idea is to map this point of no return as a function of the box and the vehicle width. And then to see how to decompose objects ahead of the vehicle into essentially collection of these boxes and somehow calculate a method of superimposing these points of no return to create boundaries on the road wherein an object on the road maps to constraint sets that the vehicle must not enter, or otherwise a collision must occur. This is a fairly complicated and challenging demonstration, and so Claude is encouraged to tackle it, but probably wait for this to be the last step, since the design and layout may take some back and forth discussion with Sean."
+Affects: W159, B017, Documentation_VDClass_ManeuverEnvelopes.md section 7.7.
+
+## D284 · 2026-12-23 02:09 ET · Sean Brennan  (maneuver trees: friction margin, road recovery first, shift up the road; W159)
+2:05 AM: "The maneuver tree has to be built with an acceleration margin that accounts for the maximum expected curve-keeping forces. For example, if road friction is 0.9, and staying in lane uses up the equivalent of 0.2 of this (e.g. the friction demand), then the maneuver tree needs to be built to use no more than 0.7 of this."
+"My first strategy is to focus ONLY on this road recovery (the same strategy here could be repeated later, by the way, for 'intentional road departure')." "[If] the road recovery strategy to avoid Box A produces a trajectory that intersects another object, call it Box B. Then the entire maneuver tree for Box A is shifted 'up the road' (e.g., in the negative station direction) until Box B is no longer hit. This shift is easy to calculate from the intersection point on Box B. This process is repeated until, within the calculation range of the tree, there are no objects hit. This station-transverse location is then saved as one of the 'point of no return' boundary points. NOTE: the calculation range should include at minimum the stopping distance of the vehicle, so that if the entire roadway is blocked ahead, the vehicle stops, since no swerve action would prevent a collision."
+Affects: W159, Documentation_VDClass_ManeuverEnvelopes.md section 7.7.
+
+## D285 · 2026-12-23 02:09 ET · Sean Brennan  (normal tires for the 2021 test car; ← Q368 A)
+2:08 AM: "Sean agrees with this answer and approach. Proceed." Sideways 30000 and 35000 N/rad, lengthwise 60000 and 70000 N per wheel, estimated, in one function; st5dof's axle inertia 2.4 kg m^2; a smaller path-following gain. Demo 3, panel 7, step 2 is shown to Sean again.
+Affects: W154, B018, card #1.
+
+## D286 · 2026-12-23 03:02 ET · Sean Brennan  (Demo 3, panel 7, step 2 approved with the new tires; ← Q369)
+3:00 AM: "Approve". W154 is checked off for the next merge.
+Affects: W154, card #1.
+
+## D287 · 2026-12-23 03:13 ET · Sean Brennan  (values fixed inside the Simulink models: all six groups before the release; ← Q370 B)
+3:13 AM: "All six before". The groups: (1) other time steps than 0.01 s; (2) steering and torque limits as settings; (3) unused mask numbers out, one model reads its car like the others; (4) no memory between runs in three older MATLAB models; (5) the retiring PathClass call replaced; (6) outside input signals for 10 models (D227, Q272).
+Affects: W135, W160, cards #1 and #4 (the release waits for them).
+
+## D288 · 2026-12-23 04:14 ET · Sean Brennan  (solid lines and the relaxation wording approved; ← Q371)
+4:13 AM: "Approve", for the seven before-and-now sheets (16 demos). W147 and W148 are checked off for the next merge.
+Affects: W147, W148, card #1.
+
+## D289 · 2026-12-23 04:39 ET · Sean Brennan  (a dotted route on the campus-drive map is fine; ← Q372)
+4:39 AM: "This is fine as an exception. Sean's comments about the dotted lines was mostly about having these appear alongside other plots. Dotted lines are especially confusing in XY plotting as they look like lane markings. The exception here is fine."
+Claude's reading: this removes the reason to hold W097 back, so it is done before the release, as card #4 says; no request to PlotRoad for a solid route. Demo 18 is shown to Sean again.
+Affects: W097, L037 (CLAUDE.md), card #4.
+
+## D290 · 2026-12-23 05:10 ET · Sean Brennan  (VDClass follows PlotRoad's map drawing as it is; ← Q374 C)
+5:00 AM: "Use PlotRoad's format. Roughly 10 hours of compute time were spent to optimize this display across PCs, laptops, at different refresh rates, etc. The suggested changes here break many of these fixes. These changes were made carefully and intentionally, and VDClass should follow them if possible."
+Sean also asked whether the two failing tests were content-critical or stylistic. Checked: stylistic. The car, the trace and every distance mark are where they should be, and nothing is left behind when the views are deleted; the tests looked for VDClass's own label names, object counts and one more mark. They check the content now.
+Also: live play runs in real time by default, as PlotRoad's (it was 4 times faster).
+Affects: W097, W162, Q375, Demo 18.
+
+## D291 · 2026-12-23 05:20 ET · Sean Brennan  (the request to PlotRoad is withdrawn; ← Q375)
+5:19 AM: "Yes, withdraw it". REQ_VDClass_W163 asks PlotRoad to change nothing.
+Affects: W162, W163.
+
+## D292 · 2026-12-23 05:42 ET · Sean Brennan  (Demo 3, panel 8, and the hidden-memory picture approved; ← Q373)
+5:42 AM: "Approve". W135 and W160 are checked off for the next merge.
+Affects: W135, W160, card #1.
+
+## D293 · 2026-12-23 05:47 ET · Sean Brennan  (tests stand for two fixes; the release goes first; ← Q376 A, Q367 A)
+Q376 A "Tests are enough": B017 and B019 go into the merge without a demo item. Q367 A "Release first": the maneuver envelope stages (W159) start after the release. Q359: Sean asked for a clickable keep/remove panel with a text box per idea; posted.
+Affects: B017, B019, W159, card #4.
+
+## D294 · 2026-12-23 05:50 ET · Sean Brennan  (older ideas: five kept, seven closed; ← Q359)
+Keep: W037 "High priority"; W113 "Medium priority"; W085 "Someday item. Would like to check these against models"; W089 "Someday item. Would like to add water depth and LuGre models to the tire model set"; W114 "This is in support of the wet-road models of W089". Remove: W009, W021, W023, W024, W028, W036b, W077.

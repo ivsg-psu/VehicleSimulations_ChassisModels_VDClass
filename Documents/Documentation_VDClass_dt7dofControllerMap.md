@@ -4,7 +4,7 @@
 
 *Words: "driver controller" and "subsystem controller" as in D082/D083; "old MATLAB" = Satya Prasad's 2021 functions; "current" = the 2026 library.*
 
-**Status:** DESIGN (a survey; nothing changed), 2026-12-08, drafted by Claude for Sean (W008).
+**Status:** DESIGN (a survey), 2026-12-08, drafted by Claude for Sean (W008). Brought up to date on 2026-12-23 after the models changed (W146, W135, W160).
 
 ## Review now
 
@@ -18,18 +18,18 @@ W008 (from VDCore's W029): one page that shows where the dt7dof driver controlle
 
 | | Old MATLAB (Satya Prasad, 2021) | Simulink (same laws, 2021; files saved 2026-01-05) | Current MATLAB (2026, D016, D063, D082) |
 |---|---|---|---|
-| Vehicle | `fcn_VD_dt7dofModelForController` (global `flag_update`, `global_acceleration`; persistent `delayed_acceleration`) | `mdl_VD_dt7dofModelPathFollowing`, `...WithSteeringControl`, `...WithFullControl` (subsystem "Vehicle Model": Brush, Normal Force, Slips, Body dynamics) | `fcn_VD_dt7dofRK4` (no globals; the previous step's acceleration is passed in) |
-| Steering | `fcn_VD_dt7dofLookAheadLatController` (persistent `delta_f`) | "Vehicle Controller/Driver Model/Steering Control" (plain blocks) | option `SteeringController`, filled by `fcn_VD_controllerDriverPath` (types `lookAheadP`, `lookAheadPID`, `lookAheadPD`, `stateFeedback`; states passed in and out) |
+| Vehicle | `fcn_VD_dt7dofModelForController` (the previous step's acceleration is passed in and the new one comes back; until 2026-12-23 it was kept in global and persistent variables) | `mdl_VD_dt7dofModelPathFollowing`, `...WithSteeringControl`, `...WithFullControl` (subsystem "Vehicle Model": Brush, Normal Force, Slips, Body dynamics) | `fcn_VD_dt7dofRK4` (no globals; the previous step's acceleration is passed in) |
+| Steering | `fcn_VD_dt7dofLookAheadLatController` (no memory since 2026-12-23) | "Vehicle Controller/Driver Model/Steering Control" (plain blocks), then the shared steering actuator `sub_VD_steeringActuator`, off by default | option `SteeringController`, filled by `fcn_VD_controllerDriverPath` (types `lookAheadP`, `lookAheadPID`, `lookAheadPD`, `stateFeedback`; states passed in and out) |
 | Speed | `fcn_VD_dt7dofVelocityController` | "Driver Model/Velocity Control" (Discrete PID block), only in `...WithFullControl` | option `TorqueController`, filled by `fcn_VD_controllerDriverSpeed{PlannedTorque, Proportional, ProportionalIntegral}` |
 | Path query | in the test scripts | "ST Trajectory Query": `sfcn_VD_snapPointOntoNearestTrajectory` on `inputTrajectory` | `fcn_VD_pathLateralOffset` inside the steering controller |
-| Run by | `script_test_dt7dofModelWithSteeringControl.m`, `...WithVelocityControl.m` (`Functions/dt7dof_MATLAB/`) | `script_test_mdl_VD_dt7dofModel{PathFollowing, WithSteeringControl, WithFullControl}.m`: placeholders (only check the model is found; W038) | the demos (`script_demo_VD_trackOneSetting`, `_tuneLookAhead`, `_plotting`, ...) and the RK4 tests |
+| Run by | `script_test_dt7dofModelWithSteeringControl.m`, `...WithVelocityControl.m` (`Functions/dt7dof_MATLAB/`) | `script_test_mdl_VD_dt7dofModel{PathFollowing, WithSteeringControl, WithFullControl}.m`: placeholders until 2026-12-17; now they run the models | the demos (`script_demo_VD_trackOneSetting`, `_tuneLookAhead`, `_plotting`, ...) and the RK4 tests |
 
 ## 3. The laws (the generations agree where they overlap)
 
-**Steering, look-ahead P with a lag.** The point L ahead of the CG along the vehicle's heading is compared with the target pose: e = (Y_t − Y_L) cos ψ_t − (X_t − X_L) sin ψ_t (the look-ahead point's offset from the path). Old MATLAB: δ_k = 0.5 (δ_{k−1} + Kp e_k), first call δ = 0. Simulink: gain `controller.steering_Pgain`, then the discrete filter "Steering Lag", numerator [0.5], denominator [1 −0.5], sample time `deltaT`: the same law, y_k = 0.5 y_{k−1} + 0.5 u_k. Front wheels only (rear steering constant 0). Limit ±30 deg ("Stabilization/steering angle limitation").
-*Current:* `lookAheadP` is δ = −Kp e with NO lag (e positive left of the path, C9), limit `MaxSteeringAngle`. The half-old-half-new lag belongs to the steering actuator, a subsystem model (W010, D083: `fcn_VD_controllerSubsystemSteeringLag`).
+**Steering, look-ahead P.** The point L ahead of the CG along the vehicle's heading is compared with the target pose: e = (Y_t − Y_L) cos ψ_t − (X_t − X_L) sin ψ_t (the look-ahead point's offset from the path). Old MATLAB and Simulink: δ = Kp e, with Kp = `controller.steering_Pgain`. Until 2026-12-23 both also moved the angle only halfway to the command at each step, a filter whose speed changed with the time step; it is gone (W146). Front wheels only (rear steering constant 0). Limit: `controller.MaxSteeringAngle`, ±30 deg when not given ("Stabilization/steering angle limitation").
+*Current:* `lookAheadP` is δ = −Kp e (e positive left of the path, C9), limit `MaxSteeringAngle`. In all three generations the dynamics of the steering actuator are a subsystem model after the controller, off by default (W010, D083: `fcn_VD_controllerSubsystemSteeringFirstOrder` and `...SecondOrder`).
 
-**Speed, P on the rear wheels.** Old MATLAB: torque = `velocity_Pgain` × (U_target − U) on each rear wheel, [0; 0; 1; 1]. Simulink `...WithFullControl`: Discrete PID block, parallel form, P = `controller.velocity_Pgain`, **I = 0, D = 0** (N = 100 unused), no output limit and no anti-windup inside the block; target from the constant `desired_U`; front wheel torque constant 0. Both limit each wheel to +200 / −400 N·m ("Stabilization/torque limitation"; low on purpose for an icy-highway project, D082).
+**Speed, P on the rear wheels.** Old MATLAB: torque = `velocity_Pgain` × (U_target − U) on each rear wheel, [0; 0; 1; 1]. Simulink `...WithFullControl`: Discrete PID block, parallel form, P = `controller.velocity_Pgain`, **I = 0, D = 0** (N = 100 unused), no output limit and no anti-windup inside the block; target from the constant `desired_U`; front wheel torque constant 0. Both limit each wheel to `controller.MaxDriveTorque` and `controller.MaxBrakeTorque`, 200 and 400 N·m when not given ("Stabilization/torque limitation"; low on purpose for an icy-highway project, D082). MATLAB and Simulink read all three limits through `fcn_VD_dt7dofControllerLimit` (W135).
 *Current:* `fcn_VD_controllerDriverSpeedProportional` (same P law, one TOTAL torque, gain m·Re/(2 s), limits from the vehicle: drive power, 1 g braking) and `...ProportionalIntegral` (W063: integral with anti-windup; removes P's 0.52 m/s steady error at 25 m/s).
 
 ## 4. What the Simulink models need in the workspace
@@ -45,16 +45,16 @@ W008 (from VDCore's W029): one page that shows where the dt7dof driver controlle
 
 ## 6. Gaps found (for W009 and later items; not changed here)
 
-1. The three controller models have no real tests (placeholders, W038), so nothing checks that they still match `fcn_VD_dt7dofRK4` with `SteeringController`/`TorqueController`. A comparison like `script_compare_st2dofClosedLoop_MATvsSIM` would close this.
+1. ~~The three controller models have no real tests (placeholders, W038).~~ They have tests, and `script_compare_dt7dofPathFollowing_MATvsSIM` and `script_compare_dt7dofWithControl_MATvsSIM` compare them with the old MATLAB functions. Still open: no comparison with `fcn_VD_dt7dofRK4` and its `SteeringController`/`TorqueController`.
 2. They read the old `vehicle` structure, not the standard `vehicleParameters` (the RK4 path builds `vehicle` with `fcn_VD_brushModelParameters`).
-3. Fixed limits 200/−400 N·m per wheel and ±30 deg live inside the models; the library now takes limits from the vehicle (D082).
-4. The steering lag is inside the driver model; D083 moves lags into subsystem models (W010).
+3. ~~Fixed limits 200/−400 N·m per wheel and ±30 deg live inside the models.~~ They are controller settings since 2026-12-23 (W135). The defaults are still those numbers, while the library's newer controllers take their limits from the vehicle (D082).
+4. ~~The steering filter is inside the driver model.~~ Replaced by the shared steering actuator on 2026-12-23 (W146).
 5. `script_simulateFrictionUtilization.m` (W052) is the only caller that sets these models up end to end, and it does not run today.
 
 ## 7. Plan
 
 1. Sean's walkthrough (W009) uses this page.
-2. Gaps 1–4 become work items only if Sean chooses to keep the Simulink controller models current (they are not queued yet).
+2. The gaps still open become work items only if Sean chooses to keep the Simulink controller models current (they are not queued yet).
 
 ## Tests for the user
 
@@ -69,6 +69,7 @@ Nothing to judge: this page describes existing code. Its facts come from the rea
 ## Change log
 
 - 2026-12-08 04:50, Claude: first write (W008), from the function headers and three read-only model scans.
+- 2026-12-23, Claude (W146, W135, W160): brought up to date: no globals or persistent variables, no private steering filter, the limits as controller settings, the models' tests.
 
 ## Sources
 

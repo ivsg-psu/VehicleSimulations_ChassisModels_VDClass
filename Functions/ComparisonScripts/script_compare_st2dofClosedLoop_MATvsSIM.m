@@ -25,6 +25,10 @@
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_compare_st2dofClosedLoop_MATvsSIM
 %   % * The plot reads X and Y by name, not by column number (W006)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_st2dofClosedLoop_MATvsSIM
+%   % * Solid lines only (L037)
 
 % TO-DO:
 % - 2026_12_02 by Sean Brennan, sbrennan@psu.edu
@@ -100,7 +104,7 @@ for ith_maneuver = 1:size(maneuvers,1)
 
 	trajectoryAxes = nexttile;
 	hold(trajectoryAxes,'on'); grid(trajectoryAxes,'on'); axis(trajectoryAxes,'equal');
-	plot(trajectoryAxes, referencePath(:,1), referencePath(:,2), 'k--', 'DisplayName','Reference path');
+	plot(trajectoryAxes, referencePath(:,1), referencePath(:,2), '-', 'Color', [0.75 0.75 0.75], 'LineWidth', 8, 'DisplayName','Reference path');
 	differenceAxes = nexttile;
 	hold(differenceAxes,'on'); grid(differenceAxes,'on');
 
@@ -137,9 +141,9 @@ for ith_maneuver = 1:size(maneuvers,1)
 
 		vehicleMATLAB = fcn_VD_statesToStruct(statesMAT, 'st2dof', FigNum=-1);     % the states by name
 		vehicleSimulink = fcn_VD_statesToStruct(statesSIM, 'st2dof', FigNum=-1);
-		plot(trajectoryAxes, vehicleMATLAB.X, vehicleMATLAB.Y, '-', ...
+		plot(trajectoryAxes, vehicleMATLAB.X, vehicleMATLAB.Y, '-', 'LineWidth', 4, ...
 			'DisplayName', sprintf('MATLAB, %.1f s look-ahead', lookAheadTime));
-		plot(trajectoryAxes, vehicleSimulink.X, vehicleSimulink.Y, ':', 'LineWidth', 2, ...
+		plot(trajectoryAxes, vehicleSimulink.X, vehicleSimulink.Y, 'k-', 'LineWidth', 1, ...
 			'DisplayName', sprintf('Simulink, %.1f s look-ahead', lookAheadTime));
 		plot(differenceAxes, tMAT, max(stateDifferences,[],2), '-', ...
 			'DisplayName', sprintf('%.1f s look-ahead', lookAheadTime));

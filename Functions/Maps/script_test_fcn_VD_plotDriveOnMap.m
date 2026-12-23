@@ -24,6 +24,12 @@
 %   % times their angle, the text still giving the true angle (W128, MF13)
 % - DEMO 10004 and TEST 20004: one moment drawn in given axes (option
 %   % Axes), the views made once and kept between calls (W110)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotDriveOnMap
+%   % * The drawing is PlotRoad's now (W097): cases 20002 and 20004 check
+%   %   where the car, the trace and every distance mark are, and that
+%   %   nothing is left behind, not VDClass's old names and counts
 
 % TO-DO:
 %
@@ -61,7 +67,7 @@ assert(plotInfo.DriveLatLon(end,1) > plotInfo.DriveLatLon(1,1));   % it drove no
 assert(isempty(plotInfo.DriveStation) && plotInfo.FrameCount == 0);
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(isscalar(findall(groot, 'Type', 'figure', 'Number', figNum)));
 
 %% DEMO case: the follow view, the car drawn to scale
 figNum = 10002;
@@ -73,7 +79,7 @@ times = (0:0.05:10)';
 drive = struct('Time', times, 'X', 2*times, 'Y', 3*times.^2/2 + 5*times, 'Phi', atan2(3*times+5, 2), 'U', hypot(2, 3*times+5), ...
 	'SteeringAngles', 0.1*sin(times));
 fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420], View="follow", VehicleParameters=vehicleParameters, ShowTime=5, FigNum=figNum);
-assert(isequal(get(gcf,'Number'),figNum));
+assert(isscalar(findall(groot, 'Type', 'figure', 'Number', figNum)));
 
 %% DEMO case: both maps and the speed panel in one figure, played live
 figNum = 10003;
@@ -86,10 +92,11 @@ drive = struct('Time', times, 'X', 2*times, 'Y', 3*times.^2/2 + 5*times, 'Phi', 
 	'SteeringAngles', 0.1*sin(times));
 fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420], View="all", VehicleParameters=vehicleParameters, Animate=true, ...
 	WindowName="A short drive", FigNum=figNum);
-assert(isequal(get(gcf,'Number'),figNum));
-assert(strcmp(get(gcf,'Name'), 'A short drive'));
-assert(numel(findall(gcf, 'Type', 'geoaxes')) == 2 && isscalar(findall(gcf, 'Type', 'axes')));
-assert(isscalar(findall(gcf, 'Type', 'colorbar')));   % the two maps share it
+thisFigure = findall(groot, 'Type', 'figure', 'Number', figNum);   % by number: gcf can jump to an earlier figure in a hidden run
+assert(isscalar(thisFigure));
+assert(strcmp(get(thisFigure,'Name'), 'A short drive'));
+assert(numel(findall(thisFigure, 'Type', 'geoaxes')) == 2 && isscalar(findall(thisFigure, 'Type', 'axes')));
+assert(isscalar(findall(thisFigure, 'Type', 'colorbar')));   % the two maps share it
 
 %% DEMO case: one moment of the drive, drawn in axes of your own
 figNum = 10004;
@@ -107,7 +114,7 @@ myAxes = axes(fig, 'Position', [0.05 0.05 0.9 0.9]);
 % only moves the car.
 plotInfo = fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420], View="all", VehicleParameters=vehicleParameters, Axes=myAxes, ShowTime=5);
 assert(numel(plotInfo.Axes) == 3 && strcmp(get(myAxes, 'Visible'), 'off'));
-assert(isequal(get(gcf,'Number'),figNum));
+assert(isscalar(findall(groot, 'Type', 'figure', 'Number', figNum)));
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -163,14 +170,17 @@ drive = struct('Time', times, 'X', zeros(401,1), 'Y', 14*times, 'Phi', pi/2*ones
 fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="all", VehicleParameters=vehicleParameters, SpeedPlan=speedPlan, ...
 	Basemap="none", Animate=true, ColorScheme=["redgreen" "blue"], FigNum=figNum);
 fig = findall(groot, 'Type', 'figure', 'Number', figNum);
-labelHandles = findall(fig, 'Tag', 'stationLabel');
+labelHandles = findall(fig, 'Tag', 'distanceMark');
 labels = strtrim(string(get(labelHandles, 'String')));
-assert(isequal(sort(double(erase(labels, " m"))), (0:100:600)'));   % 600 m gives a label every 100 m
+markDistances = double(erase(labels, " m"));
+assert(isequal(sort(markDistances), (0:100:500)'));   % every 100 m of the 560 m driven
 speedAxes = findall(fig, 'Type', 'axes');
-assert(isequal(speedAxes.XTick, 0:100:600));
-% The label of 300 m is 300 m north of the start
-label300 = labelHandles(labels == "300 m");
-assert(abs((label300.Position(1) - 40.793427)*111050 - 300) < 1.5);
+assert(isequal(speedAxes.XTick, 0:100:500));
+% Each label stands where the car had driven that far, straight north (the
+% drive has a point every 1.4 m)
+for ith_label = 1:numel(labelHandles)
+	assert(abs((labelHandles(ith_label).Position(1) - 40.793427)*111050 - markDistances(ith_label)) < 1.5);
+end
 % Blue was played last, in every map and panel
 allAxes = [findall(fig, 'Type', 'geoaxes'); speedAxes];
 for ith_axes = 1:numel(allAxes)
@@ -178,10 +188,10 @@ for ith_axes = 1:numel(allAxes)
 	assert(all(colorsHere(:,3) >= colorsHere(:,1)));
 end
 % The still left at the end shows the end of the drive
-assert(abs(max(get(findall(speedAxes, 'Type', 'scatter'), 'XData')) - 560) <= 1);
+assert(abs(fcn_INTERNAL_traceEnd(speedAxes) - 560) <= 1);
 % No labels when none are asked for
 fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="speed", SpeedPlan=speedPlan, StationStep=0, Basemap="none", FigNum=figNum);
-assert(isempty(findall(fig, 'Tag', 'stationLabel')));
+assert(isempty(findall(fig, 'Tag', 'distanceMark')));
 
 %% TEST case: the front wheels drawn at SteeringDrawGain times their angle (MF13)
 figNum = 20003;
@@ -221,16 +231,18 @@ drive = struct('Time', times, 'X', zeros(401,1), 'Y', 14*times, 'Phi', pi/2*ones
 fig = figure(figNum); clf(fig);
 givenAxes = axes(fig, 'Position', [0.1 0.3 0.8 0.5]);
 region = [0.01 0.25 0.98 0.55];
+partsBefore = numel(findall(fig));
 % The first moment makes the views: two maps and the speed panel, in the region, tagged
 firstInfo = fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="all", VehicleParameters=vehicleParameters, SpeedPlan=speedPlan, ...
 	Basemap="none", Axes=givenAxes, Region=region, ShowTime=10);
-madeViews = findall(fig, 'Tag', 'fcn_VD_plotDriveOnMap_view');
+madeParts = findall(fig, 'Tag', 'fcn_VD_plotDriveOnMap_view');   % the views and their lines of text
+madeViews = fcn_INTERNAL_onlyAxes(madeParts);
 assert(numel(madeViews) == 3 && numel(findall(fig, 'Type', 'geoaxes')) == 2);
 assert(fcn_INTERNAL_sameHandles(madeViews, firstInfo.Axes));
 assert(strcmp(get(givenAxes, 'Visible'), 'off'));
-assert(isempty(findall(fig, 'Type', 'textboxshape')));   % no text boxes: nothing is left behind when the views are deleted
+assert(isempty(findall(fig, 'Type', 'textboxshape', '-not', 'Tag', 'fcn_VD_plotDriveOnMap_view')));   % every line of text has the Tag too
 assert(firstInfo.ShowRow == 101 && abs(firstInfo.DriveStation(101) - 140) <= 0.5 + 1E-9);
-for ith_view = 1:3   % every view inside the region
+for ith_view = 1:3   % every view inside the region (a line of text may reach a little above it)
 	viewPosition = get(madeViews(ith_view), 'Position');
 	assert(viewPosition(1) >= region(1) - 1E-9 && viewPosition(2) >= region(2) - 1E-9 && ...
 		viewPosition(1) + viewPosition(3) <= region(1) + region(3) + 1E-9 && viewPosition(2) + viewPosition(4) <= region(2) + region(4) + 1E-9);
@@ -250,13 +262,12 @@ for ith_moment = 1:numel(momentTimes)
 end
 fprintf(1,'   a later moment draws in %.0f ms on average (hidden)\n', 1000*mean(drawSeconds));
 assert(fcn_INTERNAL_sameHandles(laterInfo.Axes, firstInfo.Axes));   % kept, not made again
-assert(fcn_INTERNAL_sameHandles(findall(fig, 'Tag', 'fcn_VD_plotDriveOnMap_view'), madeViews));
+assert(fcn_INTERNAL_sameHandles(findall(fig, 'Tag', 'fcn_VD_plotDriveOnMap_view'), madeParts));
 assert(abs(get(carMarker, 'XData') - 14*30) <= 0.5 + 1E-9);
 % Back to an earlier moment: the trace is cut back too
 fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="all", VehicleParameters=vehicleParameters, SpeedPlan=speedPlan, ...
 	Basemap="none", Axes=givenAxes, Region=region, ShowTime=2);
-speedDots = findall(speedAxes, 'Type', 'scatter');
-assert(max(get(speedDots, 'XData')) <= 14*2 + 0.5 + 1E-9);
+assert(abs(fcn_INTERNAL_traceEnd(speedAxes) - 14*2) <= 0.5 + 1E-9);
 % Another color scheme: recolored, still the same axes
 blueInfo = fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="all", VehicleParameters=vehicleParameters, SpeedPlan=speedPlan, ...
 	Basemap="none", Axes=givenAxes, Region=region, ColorScheme="blue", ShowTime=2);
@@ -267,14 +278,15 @@ for ith_view = 1:3
 end
 % The caller deletes the views (to show something else); the next moment makes them again
 delete(findall(fig, 'Tag', 'fcn_VD_plotDriveOnMap_view'));
+assert(numel(findall(fig)) == partsBefore);   % nothing is left behind
 againInfo = fcn_VD_plotDriveOnMap(drive, [40.793427 -77.864420 0], View="all", VehicleParameters=vehicleParameters, SpeedPlan=speedPlan, ...
 	Basemap="none", Axes=givenAxes, Region=region, ShowTime=5);
 assert(numel(againInfo.Axes) == 3 && all(isgraphics(againInfo.Axes)));
-assert(numel(findall(fig, 'Tag', 'fcn_VD_plotDriveOnMap_view')) == 3);
+assert(numel(fcn_INTERNAL_onlyAxes(findall(fig, 'Tag', 'fcn_VD_plotDriveOnMap_view'))) == 3);
 % Another drive in the same axes: the old views go, new ones come
 otherDrive = drive; otherDrive.U = 12*ones(401,1);
 otherInfo = fcn_VD_plotDriveOnMap(otherDrive, [40.793427 -77.864420 0], View="speed", Basemap="none", Axes=givenAxes, Region=region);
-assert(numel(otherInfo.Axes) == 2 && numel(findall(fig, 'Tag', 'fcn_VD_plotDriveOnMap_view')) == 2);
+assert(numel(otherInfo.Axes) == 2 && numel(fcn_INTERNAL_onlyAxes(findall(fig, 'Tag', 'fcn_VD_plotDriveOnMap_view'))) == 2);
 assert(otherInfo.ShowRow == 401);   % no ShowTime: the end
 
 %% Fast Mode Tests
@@ -421,3 +433,17 @@ function isSame = fcn_INTERNAL_sameHandles(firstHandles, secondHandles)
 isSame = numel(firstHandles) == numel(secondHandles) && ...
 	all(arrayfun(@(oneHandle) any(oneHandle == secondHandles(:)), firstHandles(:)));
 end % Ends fcn_INTERNAL_sameHandles
+
+%% fcn_INTERNAL_onlyAxes
+function viewAxes = fcn_INTERNAL_onlyAxes(parts)
+% The maps and the panel among the drawn parts, without their lines of text
+viewAxes = parts(isgraphics(parts, 'axes') | isgraphics(parts, 'geoaxes'));
+end % Ends fcn_INTERNAL_onlyAxes
+
+%% fcn_INTERNAL_traceEnd
+function traceEnd = fcn_INTERNAL_traceEnd(speedAxes)
+% The farthest distance (m) of the colored trace on the speed panel. One of
+% the panel's scatter plots is only the legend's sample, with no points
+scatters = findall(speedAxes, 'Type', 'scatter');
+traceEnd = max(arrayfun(@(oneScatter) max([oneScatter.XData NaN]), scatters));
+end % Ends fcn_INTERNAL_traceEnd

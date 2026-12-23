@@ -12,7 +12,8 @@ function [results, flagLoaded] = fcn_VD_demoStoredResults(runsFile, settings, co
 % FORMAT:
 %
 %      [results, flagLoaded] = fcn_VD_demoStoredResults(runsFile, ...
-%          settings, computeFunction, (Recompute=...), (FigNum=...))
+%          settings, computeFunction, (Recompute=...), (ComputeTime=...), ...
+%          (FigNum=...))
 %
 % INPUTS:
 %
@@ -29,6 +30,10 @@ function [results, flagLoaded] = fcn_VD_demoStoredResults(runsFile, settings, co
 %      settings. If the new ones are the same (to 1E-9 of each value), the
 %      file is left alone; if not, it is rewritten with a warning. Default
 %      false.
+%
+%      ComputeTime: about how long computing takes, as text for the message
+%      the user sees meanwhile, such as "about 10 s". Default "about a
+%      minute".
 %
 %      FigNum: -1 skips the messages. There is no plot. Default [].
 %
@@ -56,6 +61,11 @@ function [results, flagLoaded] = fcn_VD_demoStoredResults(runsFile, settings, co
 % - In fcn_VD_demoStoredResults
 %   % * First write (Sean, 11:10 PM: "Could we simply save the calculations
 %   %   in a mat file once"; D275)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoStoredResults
+%   % * Option ComputeTime: the message says how long this demo takes
+%   %   (it said "about a minute" for all)
 
 % TO-DO:
 %
@@ -68,6 +78,7 @@ arguments
 	settings (1,1) struct
 	computeFunction (1,1) function_handle
 	options.Recompute (1,1) logical = false
+	options.ComputeTime {mustBeTextScalar} = "about a minute"
 	options.FigNum = []
 end
 
@@ -88,7 +99,7 @@ end
 
 if ~flagLoaded || options.Recompute
 	if flag_do_print
-		fprintf(1, 'Computing this demo''s results, for %s (once; about a minute)...\n', runsFile);
+		fprintf(1, 'Computing this demo''s results, for %s (once; %s)...\n', runsFile, options.ComputeTime);
 	end
 	newResults = computeFunction(settings);
 	if flagLoaded && fcn_INTERNAL_isSame(results, newResults)

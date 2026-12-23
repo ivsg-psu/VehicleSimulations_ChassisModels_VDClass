@@ -19,6 +19,10 @@
 % - In script_test_mdl_VD_st2dofSlipAngles
 %   % * Real cases (W001): a DEMO run, MATLAB twin agreement, and the
 %   %   slip angles checked by hand
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_st2dofSlipAngles
+%   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
 
 % TO-DO:
 %
@@ -206,6 +210,7 @@ function [slipAngles, t] = fcn_INTERNAL_runModel(settings)
 % Runs this release's copy of the model with every variable it reads
 % staged by setVariable, and returns [front rear] slip angles and the times
 modelName = ['mdl_VD_st2dofSlipAngles_R' version('-release') '_SLX'];
+fcn_VD_reloadIfStale(modelName); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 simulationInput = Simulink.SimulationInput(modelName);
 simulationInput = simulationInput.setVariable('U', settings.U);
 simulationInput = simulationInput.setVariable('V', settings.V);

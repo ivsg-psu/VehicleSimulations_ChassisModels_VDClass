@@ -49,6 +49,15 @@
 % - In script_compare_brushModelSolvers_MATvsSIM
 %   % * dt7dof's per-wheel stiffness and torque in README C5's order FL
 %   %   RL RR FR (W018, D223): fronts in slots 1 and 4, rears in 2 and 3
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_brushModelSolvers_MATvsSIM
+%   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
+%   %   stiffnesses (W154)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_brushModelSolvers_MATvsSIM
+%   % * Solid lines only (L037)
 
 % TO-DO:
 %
@@ -115,10 +124,10 @@ for ith_case = 1:size(modelCases,1)
 	% Plot the last case of each model
 	if ith_case == 2 || ith_case == 5
 		differenceAxes = nexttile;
-		semilogy(differenceAxes, timeHistory, max(heldVsTime, eps), 'k:', 'LineWidth', 1.5, 'DisplayName', 'public solver, inputs held each step');
+		semilogy(differenceAxes, timeHistory, max(heldVsTime, eps), 'k-', 'LineWidth', 1.5, 'DisplayName', 'public solver, inputs held each step');
 		hold(differenceAxes, 'on'); grid(differenceAxes, 'on');
-		semilogy(differenceAxes, timeHistory, max(stageVsTime, eps), '-', 'LineWidth', 1.5, 'DisplayName', 'same equations, inputs at each stage');
-		yline(differenceAxes, tolerance, 'r--', 'Tolerance');
+		semilogy(differenceAxes, timeHistory, max(stageVsTime, eps), '-', 'Color', [0.85 0.33 0.10], 'LineWidth', 1.5, 'DisplayName', 'same equations, inputs at each stage');
+		yline(differenceAxes, tolerance, 'r-', 'Tolerance', 'HandleVisibility', 'off');
 		title(differenceAxes, caseName, 'Interpreter', 'none');
 		xlabel(differenceAxes, 'Time [s]'); ylabel(differenceAxes, 'Largest state difference [SI]');
 		legend(differenceAxes, 'Location', 'east');
@@ -151,20 +160,17 @@ function [heldDifference, stageDifference, timeHistory, heldVsTime, stageVsTime,
 % the public solver with InputSampling="stage" (W129), compared with
 % Simulink and with the written-out loop fed the same input table. The
 % differences are over every speed and wheel-speed state and the pose.
-vehicle = struct('m', 1600, 'Izz', 2500, 'Iw', 1.2, 'Re', 0.32, 'a', 1.3, 'L', 2.6, 'b', 1.3, 'd', 1.5, ...
-	'h_cg', 0.42, 'contact_patch_length', 0.15, 'friction_ratio', 1);   % no drag or rolling-resistance fields: both off
+vehicle = fcn_VD_fillTestCar2021(modelName);   % no drag or rolling-resistance fields: both off
 period = 3; deltaT = 0.01; totalTime = 1.5*period; speed = 25;
 inputTimes = (0:deltaT/10:totalTime)';
 steering = (inputTimes <= period).*amplitude.*sin(2*pi/period*inputTimes);
 zeroColumn = zeros(size(inputTimes));
 switch modelName
 	case 'st5dof'
-		vehicle.Ca = 2*[95000; 110000]; vehicle.Cx = 2*[65000; 65000];
 		numWheels = 2; wheelTorque = [0 5]; mu = 0.9*ones(2,1);
 		derivativeFunction = @fcn_VD_st5dofDerivatives;
 	case 'dt7dof'
 		% Per-wheel values in README C5's order [FL RL RR FR] (W018)
-		vehicle.Ca = [95000; 110000; 110000; 95000]; vehicle.Cx = 65000*ones(4,1);
 		numWheels = 4; wheelTorque = [0 3 3 0]; mu = 0.9*ones(4,1);   % torque on the rear wheels RL, RR
 		derivativeFunction = @fcn_VD_dt7dofDerivatives;
 end

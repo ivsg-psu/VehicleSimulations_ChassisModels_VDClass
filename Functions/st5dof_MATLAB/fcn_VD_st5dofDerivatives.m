@@ -44,7 +44,7 @@ function [dStatesDt, acceleration, tireForce, steadyLateralForce, wheelSlip] = f
 %      lateral ground forces [FyFront; FyRear] (N) after them: the tires
 %      then have a relaxation length (W131), vehicle.TireRelaxationLength
 %      (m, 1 x 1 or 2 x 1), and those forces, not the tire model's, move
-%      the car. The longitudinal forces do not lag (D261).
+%      the car. The longitudinal forces do not relax (D261).
 %
 %      inputs: 3 values [delta, torqueFront, torqueRear]: the front
 %      road-wheel steering angle (rad) and the drive (+) or brake (-)
@@ -87,11 +87,11 @@ function [dStatesDt, acceleration, tireForce, steadyLateralForce, wheelSlip] = f
 %      tireForce: 2 x 2 [Fx Fy] per axle, rows [front; rear], in N, in
 %      each wheel's own frame (Fx along the wheel, forward; Fy to its
 %      left): the brush-tire forces these derivatives used (with a
-%      relaxation length, Fy is the lagged ground force).
+%      relaxation length, Fy is the relaxed ground force).
 %
 %      steadyLateralForce: 2 x 1 [front; rear], N, the tire model's Fy for
 %      this instant's slip; the same as tireForce(:,2) unless the forces
-%      lag. dStatesDt has the lagged forces' rates at its end when states
+%      relax. dStatesDt has the relaxed forces' rates at its end when states
 %      has the forces.
 %
 %      wheelSlip: one per tire, the slip ratio (Re omega - V)/V these
@@ -147,6 +147,11 @@ function [dStatesDt, acceleration, tireForce, steadyLateralForce, wheelSlip] = f
 %   % * Optional friction peak (fields BrushStaticRatio, ...; W138, D265)
 %   %   and a fifth output, the wheel slip, for the ABS. Without the fields
 %   %   nothing changes, bit for bit.
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofDerivatives
+%   % * "Lag" only for a pure delay: actuators and tires have
+%   %   dynamics (L038, W148); words only
 
 % TO-DO:
 %
@@ -181,10 +186,10 @@ end
 if 0==flag_max_speed && flag_check_inputs
 	narginchk(MAX_NARGIN-1, MAX_NARGIN);
 	if ~isnumeric(states) || ~any(numel(states)==[8 10]) || ~iscolumn(states)
-		error('fcn_VD_st5dofDerivatives:states', 'states must be an 8 x 1 column [U; V; r; omegaF; omegaR; X; Y; Phi], or 10 x 1 with the lagged lateral forces [FyF; FyR] after it.');
+		error('fcn_VD_st5dofDerivatives:states', 'states must be an 8 x 1 column [U; V; r; omegaF; omegaR; X; Y; Phi], or 10 x 1 with the relaxed lateral forces [FyF; FyR] after it.');
 	end
 	if numel(states)==10 && ~isfield(vehicle, 'TireRelaxationLength')
-		error('fcn_VD_st5dofDerivatives:relaxation', 'With lagged lateral forces in the states, vehicle needs the field TireRelaxationLength (m).');
+		error('fcn_VD_st5dofDerivatives:relaxation', 'With relaxed lateral forces in the states, vehicle needs the field TireRelaxationLength (m).');
 	end
 	if ~isnumeric(inputs) || numel(inputs)~=3
 		error('fcn_VD_st5dofDerivatives:inputs', 'inputs must have 3 values [delta, torqueFront, torqueRear].');
@@ -262,10 +267,10 @@ slidingY = -(sigmaY./sigma).*mu.*slidingNormal;
 tireForce = [adhesionX + slidingX, adhesionY + slidingY];   % wheel frame [Fx Fy]
 
 % Wheel frame to body frame (fcn_VD_st5dofWheel2BodyCoordinates)
-% (With a relaxation length, the ground pushes sideways with the lagged
+% (With a relaxation length, the ground pushes sideways with the relaxed
 % force, a state, not with the tire model's force of this instant. It is
 % capped at what the friction circle leaves after the longitudinal force,
-% which does not lag; the lag's equation has no such limit: Q337 A)
+% which does not relax; the relaxation equation has no such limit: Q337 A)
 steadyLateralForce = tireForce(:,2);
 flagRelaxation = numel(states) == 10;
 if flagRelaxation
@@ -295,7 +300,7 @@ acceleration = [ax; ay; dRdt; dOmegaDt];
 dStatesDt = [ax + r*V; ay - r*U; dRdt; dOmegaDt; ...
 	U*cos(Phi) - V*sin(Phi); U*sin(Phi) + V*cos(Phi); r];
 
-% The lagged lateral forces: dF/dt = (|V|/sigma)(F_steady - F), V each
+% The relaxed lateral forces: dF/dt = (|V|/sigma)(F_steady - F), V each
 % wheel's rolling speed (fcn_VD_tireRelaxation)
 if flagRelaxation
 	dStatesDt = [dStatesDt; abs(wheelForwardVelocity)./vehicle.TireRelaxationLength(:).*(steadyLateralForce - tireForce(:,2))];

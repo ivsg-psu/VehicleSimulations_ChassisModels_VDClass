@@ -27,7 +27,20 @@
 %   %   vehicle.Ca follows
 %   % * New check: rear slip angles match fcn_VD_dt7dofSlipAngles, and the
 %   %   two front wheels steer together (the test had no check before)
-
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofSlipAngles
+%   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
+%   %   stiffnesses (W154)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofSlipAngles
+%   % * The model takes signals from outside; random ones are checked against
+%   %   the MATLAB functions (W135)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofSlipAngles
+%   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -50,19 +63,8 @@ close all; % close all the plots
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Define vehicle properties
-% Define a MATLAB structure that specifies the physical properties for a vehicle.
-% For convenience, we ask that you call this stucture 'vehicle'.
-vehicle.m   = 1600; % mass (kg)
-vehicle.Izz = 2500; % mass moment of inertia (kg m^2)
-vehicle.Iw  = 1.2; % mass moment of inertia of a wheel (kg m^2)
-vehicle.Re  = 0.32; % effective radius of a wheel (m)
-vehicle.a   = 1.3; % length from front axle to CG (m)
-vehicle.L   = 2.6; % wheelbase (m)
-vehicle.b   = 1.3; % length from rear axle to CG (m)
-vehicle.d   = 1.5; % track width (m)
-vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = [95000; 110000; 110000; 95000]; % wheel cornering stiffnesses, FL RL RR FR (README C5)
-vehicle.Cx  = [65000; 65000; 65000; 65000]; % longitudinal stiffnesses
+% The structure that holds the car's physical values
+vehicle = fcn_VD_fillTestCar2021("dt7dof"); % the 2021 test car: 1600 kg; per wheel, [FL; RL; RR; FR]
 
 %% Define inputs to the model
 U = 24.59; % longitudinal velocity [m/s]
@@ -87,6 +89,7 @@ deltaT = 0.01; % simulation step size
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Run the simulation in SIMULINK
 fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
+fcn_VD_reloadIfStale('mdl_VD_dt7dofSlipAngles'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 sim('mdl_VD_dt7dofSlipAngles.slx', TotalTime);
 
 %% Check the wheel order: FL RL RR FR (README C5; W018)
@@ -98,6 +101,7 @@ sim('mdl_VD_dt7dofSlipAngles.slx', TotalTime);
 alphaSteered = alpha;
 steeringAmplitudeUsed = steering_amplitude;
 steering_amplitude = 0;
+fcn_VD_reloadIfStale('mdl_VD_dt7dofSlipAngles'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 sim('mdl_VD_dt7dofSlipAngles.slx', TotalTime);
 alphaNoSteer = alpha;
 steering_amplitude = steeringAmplitudeUsed;
@@ -120,6 +124,31 @@ assert(sum(usableRows) > 10, 'Too few times with slip on every wheel to check le
 assert(max(abs(crossFront - crossRear)./abs(crossFront)) < 1e-9, 'Left and right are swapped on one axle (expected FL RL RR FR)');
 % ... and the check could see a swap: left and right differ on each axle
 assert(max(abs(tanSlip(usableRows,1) - tanSlip(usableRows,4))) > 1e-4, 'Front left and right have the same slip: the check cannot tell them apart');
+
+%% Signals from outside, against the MATLAB functions (W135, D227)
+% The model takes a table of any signals, one row per time: time, then
+% [U V r, 4 steering angles].
+% Random ones at every step test every wheel's wiring at once. (Without a
+% table, externalInputs.FlagOn = 0 in the model's own workspace, the model
+% makes the signals above itself.)
+randomStream = RandStream('mt19937ar', 'Seed', 1);
+tableTimes = (0:deltaT:2)'; N_rows = numel(tableTimes);
+tableU = 15 + 15*rand(randomStream,N_rows,1);          % m/s
+tableV = 2*rand(randomStream,N_rows,1) - 1;            % m/s
+tableR = 0.8*rand(randomStream,N_rows,1) - 0.4;        % rad/s
+tableDelta = 0.1*rand(randomStream,N_rows,4) - 0.05;   % rad, FL RL RR FR
+fcn_VD_reloadIfStale('mdl_VD_dt7dofSlipAngles'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
+simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofSlipAngles');
+simulationInput = simulationInput.setVariable('externalInputs', ...
+	struct('FlagOn', 1, 'InputsVsTime', [tableTimes tableU tableV tableR tableDelta]), 'Workspace', 'mdl_VD_dt7dofSlipAngles');
+simulationInput = simulationInput.setModelParameter('StopTime', '2');
+simulationOutput = sim(simulationInput);
+simulated_alpha = simulationOutput.get('alpha');
+assert(size(simulated_alpha,1) == N_rows);
+for ith_time = 1:N_rows
+	expectedAlpha = fcn_VD_dt7dofSlipAngles(tableU(ith_time), tableV(ith_time), tableR(ith_time), tableDelta(ith_time,:)', vehicle);
+	assert(max(abs(simulated_alpha(ith_time,:)' - expectedAlpha)) < 1E-12);
+end
 
 %% Plot the results
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

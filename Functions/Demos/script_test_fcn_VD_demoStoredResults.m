@@ -8,6 +8,9 @@
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_demoStoredResults
 %   % * First write (D275)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - TEST 20003: the message says how long computing takes (ComputeTime)
 
 % TO-DO:
 %
@@ -97,6 +100,15 @@ assert(~flagLoaded && strcmp(warningName, 'fcn_VD_demoStoredResults:changed') &&
 [results, flagLoaded] = fcn_VD_demoStoredResults(runsFile, settings, changed, FigNum=-1);
 assert(flagLoaded && results.Curve{1}(3) == 3.001);
 
+
+%% TEST case: the message says how long computing takes (ComputeTime)
+figNum = 20003;
+fprintf(1,'Figure %.0f: TEST case: ComputeTime\n',figNum);
+runsFile = [tempname '.mat'];
+printedText = evalc('fcn_VD_demoStoredResults(runsFile, struct(''Speed'', 1), @(settings) settings, ComputeTime="about 10 s");');
+assert(contains(printedText, '(once; about 10 s)'));
+printedText = evalc('fcn_VD_demoStoredResults(runsFile, struct(''Speed'', 1), @(settings) settings, ComputeTime="about 10 s");');
+assert(isempty(printedText));   % loaded: nothing to wait for
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

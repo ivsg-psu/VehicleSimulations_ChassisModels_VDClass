@@ -147,6 +147,20 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   % * The menu in six groups by topic, in place of "newUsers" and
 %   %   "programmers"; new field GroupTitle; steeringControllerWithDynamics
 %   %   added (Q350, W152, W149)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * "Lag" only for a pure delay: actuators and tires have
+%   %   dynamics (L038, W148); words only
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * rk4VsSimulink's text and run time follow its new panel (W135)
+
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * RunTime of the eight demos that now open at once from stored results
 
 % TO-DO:
 %
@@ -282,7 +296,7 @@ examples(end).Description = ['Point mass, kinematic bicycle, st2dof, st5dof and 
 	'the most detailed; buttons under the drive jump the camera to any two neighboring models. Each is drawn as a ' ...
 	'stick figure: wheels, slip and tire forces where the model has them. A summary, then one panel per zone of ' ...
 	'the road (W070, W095, W128).'];
-examples(end).RunTime = 'about 1.5 min';
+examples(end).RunTime = 'about 1 min 10 s';
 examples(end).Script = 'script_demo_VD_modelLadderAnimated';
 
 examples(end+1).Name = 'rk4VsSimulink';
@@ -290,8 +304,8 @@ examples(end).Group = "models";
 examples(end).Title = 'Every model run by RK4 in MATLAB and by Simulink, and their difference';
 examples(end).Description = ['All five models, each on one simple maneuver, run by RK4 in MATLAB and by Simulink: ' ...
 	'they agree to round-off, while a coarser time step, or holding an input for each step, changes the answer ' ...
-	'far more; then three of them with a steering actuator (W069, W150). Needs Simulink.'];
-examples(end).RunTime = 'about 55 s';
+	'far more; then runs with a steering actuator, other inputs, time steps and limits (W069, W150, W135). Needs Simulink.'];
+examples(end).RunTime = 'about 50 s';
 examples(end).Script = 'script_demo_VD_rk4VsSimulink';
 
 
@@ -330,7 +344,7 @@ examples(end).Group = "parts";
 examples(end).Title = 'Tire relaxation length, what it is and what it does to the car';
 examples(end).Description = ['A tire''s force builds up only after it has rolled some distance: one tire after a step of its ' ...
 	'slip angle, at 20 and 5 m/s, over distance and over time; then the same steering step into st2dof at both speeds, ' ...
-	'without and with the lag (TireRelaxationLength=): the slow car changes the most (W131).'];
+	'without and with relaxation (TireRelaxationLength=): the slow car changes the most (W131).'];
 examples(end).RunTime = 'about 20 s';
 examples(end).Script = 'script_demo_VD_tireRelaxation';
 
@@ -339,7 +353,7 @@ examples(end).Group = "parts";
 examples(end).Title = 'Anti-lock brakes (ABS), what they do to a wheel and to the car';
 examples(end).Description = ['Braking harder than a wet road allows, on dt7dof: one front wheel locking, then kept rolling by ABS ' ...
 	'(BrakeSubsystem=); then the same braking while steering around a stopped car, without and with ABS (W138).'];
-examples(end).RunTime = 'about 25 s';
+examples(end).RunTime = 'about 35 s';
 examples(end).Script = 'script_demo_VD_ABS';
 
 
@@ -422,7 +436,7 @@ examples(end).Group = "drivers";
 examples(end).Title = 'Braking and swerving with st5dof and dt7dof';
 examples(end).Description = ['Brush-tire parameters, stopping distance against brake torque, an open-loop swerve, ' ...
 	'a closed-loop lane change while braking, and split-mu braking with friction set per wheel.'];
-examples(end).RunTime = 'about 40 s';
+examples(end).RunTime = 'about 35 s';
 examples(end).Script = 'script_demo_VD_brakeAndSwerve';
 
 examples(end+1).Name = 'osmRouteDrive';
@@ -432,7 +446,7 @@ examples(end).Description = ['OpenStreetMap data gives the road route from the R
 	'Creamery and its speed limits; a speed plan keeps within the tires'' grip; dt7dof drives it. The drive is played as ' ...
 	'panels, three ways at once: along the route, from above the car, and as speed against distance (W096, W105, W110). ' ...
 	'The map pictures need the internet.'];
-examples(end).RunTime = 'about 2 min 10 s';
+examples(end).RunTime = 'about 1 min 25 s';
 examples(end).Script = 'script_demo_VD_osmRouteDrive';
 
 
@@ -443,7 +457,7 @@ examples(end).Title = 'Driving over low-friction patches';
 examples(end).Description = ['Roads whose friction changes from place to place: braking across an ice patch, ' ...
 	'a lane change over a slippery patch, and split-mu braking with and without a driver steering. ' ...
 	'The friction under each wheel is looked up every step.'];
-examples(end).RunTime = 'about 30 s';
+examples(end).RunTime = 'about 25 s';
 examples(end).Script = 'script_demo_VD_lowFrictionPatch';
 
 examples(end+1).Name = 'workZoneGravel';
@@ -473,7 +487,7 @@ examples(end).Title = 'Maneuver envelopes and the point of no return';
 examples(end).Description = ['What can this vehicle do from here, and what can it no longer avoid? Turning ' ...
 	'capability, steering primitives, one solver call for thousands of maneuvers, the envelope, placing it by a ' ...
 	'transform, an obstacle seen from the vehicle, and the point of no return.'];
-examples(end).RunTime = 'about 50 s';
+examples(end).RunTime = 'about 45 s';
 examples(end).Script = 'script_demo_VD_maneuverEnvelopes';
 
 examples(end+1).Name = 'lastChance';
@@ -482,7 +496,7 @@ examples(end).Title = 'The last chance to avoid an obstacle in the lane, at ever
 examples(end).Description = ['Driving straight at a 10 in cube in the lane: how close can it get before nothing ' ...
 	'the driver does will miss it? The gap from the front bumper at the point of no return, for braking only, ' ...
 	'steering only and either, on a dry and a wet road (W042, D059).'];
-examples(end).RunTime = 'about 25 s';
+examples(end).RunTime = 'about 20 s';
 examples(end).Script = 'script_demo_VD_lastChance';
 % ---- end of EDIT HERE ----
 

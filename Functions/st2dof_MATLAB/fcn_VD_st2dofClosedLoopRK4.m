@@ -15,7 +15,7 @@ function [stateTrajectory, t, steeringUsed, lateralOffsets, steeringCommanded] =
 % makes the MATLAB and Simulink versions comparable exactly: in Simulink
 % the controller is a block with sample time deltaT.
 %
-% Optionally, a STEERING SUBSYSTEM (an actuator that lags the command, for
+% Optionally, a STEERING SUBSYSTEM (an actuator that follows the command later, for
 % example fcn_VD_controllerSubsystemSteeringFirstOrder) sits between the
 % controller and the tires: the controller's angle is then a command, and
 % the tires get the actuator's angle (SteeringSubsystem=..., W010, D175).
@@ -77,7 +77,7 @@ function [stateTrajectory, t, steeringUsed, lateralOffsets, steeringCommanded] =
 %                          deltaT, FigNum=-1); for example
 %                          @fcn_VD_controllerSubsystemSteeringFirstOrder
 %          Parameters    : the actuator's parameters (for the first-order
-%                          lag: fcn_VD_controllerSubsystemSteeringFirstOrder("defaults"),
+%                          actuator: fcn_VD_controllerSubsystemSteeringFirstOrder("defaults"),
 %                          then edited)
 %          InitialStates : (optional) its starting states, default [] (the
 %                          actuator then starts as its Parameters say)
@@ -173,6 +173,11 @@ function [stateTrajectory, t, steeringUsed, lateralOffsets, steeringCommanded] =
 %   % * New option TireRelaxationLength (W131, D261): the tires' forces lag
 %   %   over a rolling distance. Off by default; calls without it are
 %   %   unchanged, bit for bit.
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofClosedLoopRK4
+%   % * "Lag" only for a pure delay: actuators and tires have
+%   %   dynamics (L038, W148); words only
 
 % TO-DO:
 %
@@ -309,10 +314,10 @@ for ith_time = 1:numTimeSteps
 			@(t,y) fcn_VD_st2dofDerivatives(y, steeringAngle, vehicleParameters, U, (-1)), ...
 			currentStates, thisTime, deltaT, -1);
 	else
-		% The tires' forces lag: two more states, starting at the tire
-		% model's forces at the first instant (a lag's rate from zero force
+		% The tires' forces relax: two more states, starting at the tire
+		% model's forces at the first instant (relaxation's rate from zero force
 		% is U/sigma times the steady force), and as many substeps as the
-		% lag's time constant sigma/U needs
+		% relaxation time constant sigma/U needs
 		if ith_time==1
 			fromZero = fcn_VD_st2dofDerivatives([currentStates 0 0], steeringAngle, vehicleParameters, U, (-1));
 			groundForces = fromZero(6:7).*vehicleParameters.TireRelaxationLength/U;

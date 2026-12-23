@@ -29,7 +29,16 @@
 %   %   instead of fcn_VD_RungeKutta (W005, Q110). Same results: largest
 %   %   difference 2E-13 in the states, 1E-12 m in the pose (rounding),
 %   %   checked by running the script before and after
-
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofModel
+%   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
+%   %   stiffnesses (W154)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofModel
+%   % * The last step's acceleration is passed to the model, not kept in
+%   %   global variables (W135)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -53,20 +62,9 @@ setenv('MATLABFLAG_VD_WARN_CHECKINPUTSTOFUNCTIONS','1');
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Define vehicle properties
-% Define a MATLAB structure that specifies the physical values for a vehicle.
-% For convenience, we ask that you call this stucture 'vehicle'.
+% The structure that holds the car's physical values
 clear vehicle
-vehicle.m   = 1600; % mass (kg)
-vehicle.Izz = 2500; % mass moment of inertia (kg m^2)
-vehicle.Iw  = 1.2; % mass moment of inertia of a wheel (kg m^2)
-vehicle.Re  = 0.32; % effective radius of a wheel (m)
-vehicle.a   = 1.3; % length from front axle to CG (m)
-vehicle.L   = 2.6; % wheelbase (m)
-vehicle.b   = 1.3; % length from rear axle to CG (m)
-vehicle.d   = 1.5; % track width (m)
-vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = 2*[95000; 110000]; % wheel cornering stiffnesses
-vehicle.Cx  = 2*[65000; 65000]; % longitudinal stiffnesses
+vehicle = fcn_VD_fillTestCar2021("st5dof"); % the 2021 test car: 1600 kg; per axle, [front; rear]
 
 % Define initial conditions
 % Parameters and initial conditions for matlab model
@@ -111,8 +109,7 @@ matlab_alpha = nan(N_timeSteps,2); matlab_kappa = nan(N_timeSteps,2);
 matlab_Fz = nan(N_timeSteps,2);
 matlab_Fx = nan(N_timeSteps,2); matlab_Fy = nan(N_timeSteps,2);
 
-global flag_update global_acceleration
-global_acceleration = zeros(5,1);
+previous_acceleration = [0; 0]; % ax, ay of the step before (load transfer): none yet
 input_states = [U;V;r;omega;east;north;heading]; % initial conditions
 counter = 1;
 for t = 0:deltaT:TotalTime
@@ -133,20 +130,19 @@ for t = 0:deltaT:TotalTime
     matlab_kappa(counter,:) = wheel_slip';
 
     % Call to 7-DoF Vehicle Model
-    flag_update = true; % set it to to true before every call to RK4 method
     % One Runge-Kutta step, from t to t+deltaT, with the column-wise solver
     % (W005). This for loop does the time stepping, as in
-    % fcn_VD_st2dofClosedLoopRK4, so the global acceleration memory is
-    % reset before every step. FigNum=-1 skips the solver's input checks,
-    % which would call the model once more and so change that memory.
-    stepStates = fcn_VD_simulateRungeKutta(@(t,y,~) fcn_VD_st5dofModel(t,y,...
+    % fcn_VD_st2dofClosedLoopRK4
+    model_rates = @(t,y,~) fcn_VD_st5dofModel(t,y,...
         steering_amplitude,Period,wheel_torque,...
-        vehicle,road_properties,friction_coefficient,type_of_transfer),...
-        input_states,[t; t+deltaT],FigNum=-1);
+        vehicle,road_properties,friction_coefficient,type_of_transfer,[],previous_acceleration);
+    stepStates = fcn_VD_simulateRungeKutta(model_rates,input_states,[t; t+deltaT],FigNum=-1);
+    [~, acceleration] = model_rates(t,input_states); % at the step's start
     y = stepStates(end,:)';
     U = y(1); V = y(2); r = y(3); omega = y(4:5);
     input_states = y; clear y;
-    matlab_States(counter,6:7) = global_acceleration(1:2)';
+    matlab_States(counter,6:7) = acceleration(1:2)';
+    previous_acceleration = acceleration(1:2);
 
     % Estimate Normal Forces for time 't'
     if 1==counter

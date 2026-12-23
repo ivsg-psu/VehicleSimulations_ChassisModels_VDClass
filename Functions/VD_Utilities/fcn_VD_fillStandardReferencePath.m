@@ -251,6 +251,11 @@ function [referencePath, pathInfo, allPathNames] = fcn_VD_fillStandardReferenceP
 %   %   12 degrees, so the 20 m curve is impossible by physics for any
 %   %   driver, not only this one (D167). New pathInfo field
 %   %   GradeProfile (empty for the other paths).
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_fillStandardReferencePath
+%   % * "Lag" only for a pure delay: actuators and tires have
+%   %   dynamics (L038, W148); words only
 
 % TO-DO:
 %
@@ -742,7 +747,7 @@ function [stationKnots, curvatureKnots, roadZones, gradeProfile] = fcn_INTERNAL_
 % only by braking first, then a bend on ice they cannot take at all. At
 % the cruise speed `speed`:
 %   1. agree   : bends asking 1.5 to 2.5 m/s^2 sideways (all models alike)
-%   2. differ  : bends asking 3 to 6 m/s^2 (tire models lag, steer more)
+%   2. differ  : bends asking 3 to 6 m/s^2 (tire models steer more)
 %   3. danger  : a 40 m straight, then a bend of radius 36 m: 11 m/s^2 at
 %                20 m/s, past dry grip (mu 0.75: 7.4 m/s^2); braked to
 %                about 13 m/s it asks 4.7. Passable only by braking first.
@@ -767,7 +772,7 @@ iceFriction = 0.15;
 
 % Zones 1 and 2: bends until each zone's length is used
 zoneTable = {'agree', 250, [1.5 2.5], 'gentle bends: every model drives them alike';
-	'differ', 270, [3 6], 'tighter bends: the tire models lag and need more steering'};
+	'differ', 270, [3 6], 'tighter bends: the tire models need more steering'};
 roadZones = struct('Name', {}, 'StationStart', {}, 'StationEnd', {}, 'Friction', {}, 'Description', {});
 for ith_zone = 1:size(zoneTable, 1)
 	zoneStart = stationKnots(end);

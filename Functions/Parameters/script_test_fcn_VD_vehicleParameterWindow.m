@@ -12,6 +12,10 @@
 % - In script_test_fcn_VD_vehicleParameterWindow
 %   % * TEST 20003: the fixed Prius file gives no B005 warning; axle masses
 %   %   set to the old values do (D212)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_vehicleParameterWindow
+%   % * TEST 20001: no step draws a dotted or dashed line (L037, W147)
 
 % TO-DO:
 %
@@ -97,6 +101,8 @@ for stepNumber = 1:7
 	assert(windowState.StepIndex == stepNumber);
 	assert(startsWith(windowState.Handles.StepList.Value, char(9654)));   % the current step is marked by a triangle
 	assert(~isempty(windowState.Handles.Table.Data));
+	% No dotted or dashed lines (L037); grid lines are not looked at
+	assert(~any(ismember(get(findall(windowFigure, '-property', 'LineStyle'), {'LineStyle'}), {'--', ':', '-.'})));
 end
 windowActions.goToStep(99);
 assert(getappdata(windowFigure, 'windowState').StepIndex == 7);   % past the end: the last step

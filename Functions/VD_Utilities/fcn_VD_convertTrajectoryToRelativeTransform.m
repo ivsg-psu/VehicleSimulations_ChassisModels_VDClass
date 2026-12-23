@@ -5,7 +5,8 @@ function transformationMatrices = ...
 %   Calculates the sequence of homogenous transformation matrices that map
 %   a state trajectory from an initial condition to the resulting
 %   trajectory. The first row of the stateTrajectory input is treated as
-%   the initial condition.
+%   the initial condition. Each matrix, times a point fixed to the vehicle at
+%   the start [X Y 0 1]' (global, m), gives that point's place at that step.
 %
 % FORMAT:
 %
@@ -56,6 +57,11 @@ function transformationMatrices = ...
 % - In fcn_VD_convertTrajectoryToRelativeTransform
 %   % * First write of function
 %   % * Used fcn_VD_forwardReachabilityTreeRK4 as starter
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_convertTrajectoryToRelativeTransform
+%   % * Bug fix (B017): right for a vehicle that starts anywhere; before,
+%   %   only for one that starts at the map's origin
 
 
 % TO-DO:
@@ -155,7 +161,15 @@ for ith_step = 1:N_trajectorySteps
     deltaY = stateTrajectory(ith_step,2) - initialStates(1,2);
     deltaYaw = stateTrajectory(ith_step,3) - initialStates(1,3);
     rotations = [0 0 deltaYaw]; % radians 
-    translations = [ deltaX deltaY 0]; % 1 2 3]; % radians
+
+    % The rotation turns points about the map's origin, which also moves the
+    % car's start point (unless it is the origin). The translation takes
+    % that movement back out, so the start point lands on the trajectory
+    startX = initialStates(1,1);
+    startY = initialStates(1,2);
+    turnedStartX = cos(deltaYaw)*startX - sin(deltaYaw)*startY;
+    turnedStartY = sin(deltaYaw)*startX + cos(deltaYaw)*startY;
+    translations = [ (deltaX + startX - turnedStartX) (deltaY + startY - turnedStartY) 0]; % meters
     transformationMatrix = fcn_VD_createTransformMatrix( rotations, translations, (-1));
 
     transformationMatrices{ith_step,1} = transformationMatrix;

@@ -53,7 +53,7 @@ function plotHandles = fcn_VD_plotTireCurves(tireCurves, options)
 %      lines at +/- FrictionPeak on the force panels, which then show
 %      +/- 1.6 times it. Default [] (none; the panels scale to the data).
 %
-%      FrictionSliding: the sliding friction coefficient. Drawn as dashed
+%      FrictionSliding: the sliding friction coefficient. Drawn as dark gray
 %      gray lines. Default [] (none; also skipped when equal to the peak).
 %
 %      Title: a title over the three panels. Default "".
@@ -103,6 +103,10 @@ function plotHandles = fcn_VD_plotTireCurves(tireCurves, options)
 % - In fcn_VD_plotTireCurves
 %   % * The slip angles also in degrees, on a top axis over the lateral
 %   %   and moment panels, by fcn_VD_plotAddDegreeAxis (card #44, D187)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotTireCurves
+%   % * Solid lines only, told apart by color and width (L037, W147)
 
 % TO-DO:
 %
@@ -290,16 +294,17 @@ end % Ends fcn_INTERNAL_checkPair
 
 %% fcn_INTERNAL_frictionLines
 function fcn_INTERNAL_frictionLines(axesHandle, frictionPeak, frictionSliding)
-% Horizontal lines at +/- the peak (solid) and sliding (dashed) friction
-gray = [0.45 0.45 0.45];
+% Horizontal lines at +/- the peak (light gray) and sliding (dark gray) friction
+peakGray = [0.60 0.60 0.60];
+slidingGray = [0.35 0.35 0.35];
 if ~isempty(frictionPeak)
-	yline(axesHandle, frictionPeak, '-', sprintf('peak \\mu = %.2f', frictionPeak), 'Color', gray, ...
+	yline(axesHandle, frictionPeak, '-', sprintf('peak \\mu = %.2f', frictionPeak), 'Color', peakGray, ...
 		'LineWidth', 1, 'LabelHorizontalAlignment', 'left', 'HandleVisibility', 'off');
-	yline(axesHandle, -frictionPeak, '-', 'Color', gray, 'LineWidth', 1, 'HandleVisibility', 'off');
+	yline(axesHandle, -frictionPeak, '-', 'Color', peakGray, 'LineWidth', 1, 'HandleVisibility', 'off');
 end
 if ~isempty(frictionSliding) && ~isequal(frictionSliding, frictionPeak)
-	yline(axesHandle, frictionSliding, '--', sprintf('sliding \\mu = %.2f', frictionSliding), 'Color', gray, ...
+	yline(axesHandle, frictionSliding, '-', sprintf('sliding \\mu = %.2f', frictionSliding), 'Color', slidingGray, ...
 		'LineWidth', 1, 'LabelHorizontalAlignment', 'right', 'HandleVisibility', 'off');
-	yline(axesHandle, -frictionSliding, '--', 'Color', gray, 'LineWidth', 1, 'HandleVisibility', 'off');
+	yline(axesHandle, -frictionSliding, '-', 'Color', slidingGray, 'LineWidth', 1, 'HandleVisibility', 'off');
 end
 end % Ends fcn_INTERNAL_frictionLines

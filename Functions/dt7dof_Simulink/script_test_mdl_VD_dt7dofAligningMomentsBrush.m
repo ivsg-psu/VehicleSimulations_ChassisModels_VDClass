@@ -38,6 +38,20 @@
 % - In script_test_mdl_VD_dt7dofAligningMomentsBrush
 %   % * The wheels brake and drive: a new input, wheel_slips; new check 4,
 %   %   the moments match fcn_VD_dt7dofAligningMomentsBrush (W141)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofAligningMomentsBrush
+%   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
+%   %   stiffnesses (W154)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofAligningMomentsBrush
+%   % * The model takes signals from outside; random ones are checked against
+%   %   the MATLAB functions (W135)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofAligningMomentsBrush
+%   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -60,21 +74,8 @@ close all; % close all the plots
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Define vehicle properties
-% Define a MATLAB structure that specifies the physical values for a vehicle.
-% For convenience, we ask that you call this stucture 'vehicle'.
-vehicle.m   = 1600; % mass (kg)
-vehicle.Izz = 2500; % mass moment of inertia (kg m^2)
-vehicle.Iw  = 1.2; % mass moment of inertia of a wheel (kg m^2)
-vehicle.Re  = 0.32; % effective radius of a wheel (m)
-vehicle.a   = 1.3; % length from front axle to CG (m)
-vehicle.L   = 2.6; % wheelbase (m)
-vehicle.b   = 1.3; % length from rear axle to CG (m)
-vehicle.d   = 1.5; % track width (m)
-vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = [95000; 110000; 110000; 95000]; % wheel cornering stiffnesses, FL RL RR FR (README C5)
-vehicle.Cx  = [65000; 65000; 65000; 65000]; % longitudinal stiffnesses
-
-vehicle.contact_patch_length = 0.15; % the contact patch's full length (m); one fact for every block (D235)
+% The structure that holds the car's physical values
+vehicle = fcn_VD_fillTestCar2021("dt7dof"); % the 2021 test car: 1600 kg; per wheel, [FL; RL; RR; FR]
 
 %% Define load transfer conditions
 vdParam.longitudinalTransfer = 1;
@@ -111,6 +112,7 @@ deltaT = 0.01; % simulation step size
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Run the simulation in SIMULINK
 fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
+fcn_VD_reloadIfStale('mdl_VD_dt7dofAligningMomentsBrush'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 sim('mdl_VD_dt7dofAligningMomentsBrush.slx', TotalTime);
 
 %% Check the wheel order: FL RL RR FR (README C5; W018)
@@ -141,6 +143,7 @@ assert(max(abs(Fz - expectedFz), [], 'all') < 1e-6*max(abs(expectedFz), [], 'all
 alphaSteered = alpha; FzSteered = Fz; MzSteered = Mz;
 steeringAmplitudeUsed = steering_amplitude;
 steering_amplitude = 0;
+fcn_VD_reloadIfStale('mdl_VD_dt7dofAligningMomentsBrush'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 sim('mdl_VD_dt7dofAligningMomentsBrush.slx', TotalTime);
 alphaNoSteer = alpha;
 steering_amplitude = steeringAmplitudeUsed;
@@ -160,12 +163,43 @@ crossRear  = tanSlip(usableRows,4).*tanSlip(usableRows,2);
 assert(max(abs(crossFront - crossRear)./abs(crossFront)) < 1e-9, 'Left and right slip angles are swapped on one axle (expected FL RL RR FR)');
 
 % 4. The aligning moments match the MATLAB function, wheel slip included (W141)
-vehicle.friction_ratio = 1;
 expectedMz = zeros(numel(time), 4);
 for ith_time = 1:numel(time)
 	expectedMz(ith_time,:) = fcn_VD_dt7dofAligningMomentsBrush(alpha(ith_time,:)', Fz(ith_time,:)', friction_coefficient', vehicle, wheel_slips)';
 end
 assert(max(abs(Mz - expectedMz), [], 'all') < 1e-9*max(abs(expectedMz), [], 'all'), 'Aligning moments differ from fcn_VD_dt7dofAligningMomentsBrush');
+
+%% Signals from outside, against the MATLAB functions (W135, D227)
+% The model takes a table of any signals, one row per time: time, then
+% [U V r, ax ay, 4 steering angles, 4 wheel slips].
+% Random ones at every step test every wheel's wiring at once. (Without a
+% table, externalInputs.FlagOn = 0 in the model's own workspace, the model
+% makes the signals above itself.)
+randomStream = RandStream('mt19937ar', 'Seed', 1);
+tableTimes = (0:deltaT:2)'; N_rows = numel(tableTimes);
+tableU = 15 + 15*rand(randomStream,N_rows,1);          % m/s
+tableV = 2*rand(randomStream,N_rows,1) - 1;            % m/s
+tableR = 0.8*rand(randomStream,N_rows,1) - 0.4;        % rad/s
+tableA = 6*rand(randomStream,N_rows,2) - 3;            % m/s^2
+previousA = [0 0; tableA(1:end-1,:)];                  % load transfer uses the step before (D233)
+tableDelta = 0.1*rand(randomStream,N_rows,4) - 0.05;   % rad, FL RL RR FR
+tableKappa = 0.2*rand(randomStream,N_rows,4) - 0.1;    % no units, FL RL RR FR
+fcn_VD_reloadIfStale('mdl_VD_dt7dofAligningMomentsBrush'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
+simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofAligningMomentsBrush');
+simulationInput = simulationInput.setVariable('externalInputs', ...
+	struct('FlagOn', 1, 'InputsVsTime', [tableTimes tableU tableV tableR tableA tableDelta tableKappa]), 'Workspace', 'mdl_VD_dt7dofAligningMomentsBrush');
+simulationInput = simulationInput.setModelParameter('StopTime', '2');
+simulationOutput = sim(simulationInput);
+simulated_Fz = simulationOutput.get('Fz');
+simulated_Mz = simulationOutput.get('Mz');
+assert(size(simulated_Fz,1) == N_rows);
+for ith_time = 1:N_rows
+	expectedAlpha = fcn_VD_dt7dofSlipAngles(tableU(ith_time), tableV(ith_time), tableR(ith_time), tableDelta(ith_time,:)', vehicle);
+	expectedFz = fcn_VD_dt7dofNormalForces(previousA(ith_time,:)', vehicle, road_properties, 'both');
+	expectedMz = fcn_VD_dt7dofAligningMomentsBrush(expectedAlpha, expectedFz, friction_coefficient', vehicle, tableKappa(ith_time,:)');
+	assert(max(abs(simulated_Fz(ith_time,:)' - expectedFz)) < 1E-8);
+	assert(max(abs(simulated_Mz(ith_time,:)' - expectedMz)) < 1E-8);
+end
 
 %% Plot the results
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

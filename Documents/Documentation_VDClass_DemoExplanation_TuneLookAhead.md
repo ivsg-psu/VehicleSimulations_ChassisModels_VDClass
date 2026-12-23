@@ -29,7 +29,7 @@ The case is Workflow 3a's: a 45 m lane change at 25 m/s, dt7dof, no ABS, frictio
 | 4 of 7 | Every look-ahead time | Each line has the same shape; look-ahead sets the smallest error a line can reach. Short look-ahead (0.25 s) reaches the smallest errors only with fast steering; long look-ahead (1.5 s) steers gently but cuts the corner and errs by more than a meter. |
 | 5 of 7 | One best point and its point-origin box | No run lies inside its box: nothing beats it in both numbers. That makes it Pareto optimal. |
 | 6 of 7 | The runs redrawn one by one, the front growing (63 frames) | The front (green) is the set of runs no other run beats in both numbers. |
-| 7 of 7 | Summary | 63 of 65 finish, 30 pass both limits; the front has 15 points, 12 of them passing. The middle times (0.5 to 1.0 s) fill most of the passing front. |
+| 7 of 7 | Summary | 63 of 65 finish, 27 pass both limits; the front has 12 points, 10 of them passing. The middle times (0.5 to 1.0 s) fill most of the passing front. |
 
 ## The idea
 Every setting is one run of Workflow 3a, and every run is one dot; the front is found by sorting the dots by error and keeping each one whose rate beats all the dots before it. One setting, as a student would type it:
@@ -83,6 +83,7 @@ peakRate = max(abs(diff(inputsUsed(:,1))./diff(timeHistory)))*180/pi;   % deg/s
 ## Change log
 - 2026-12-11, Claude: first write (W082, D114), from the demo's own story lines and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; the search runs first with printed progress; the front grows in one animated panel with marks; the legend under the plane with shorter entries; the picture is the new last panel, `..._lastPanel.png` (L024).
+- 2026-12-23, Claude (W147): the picture redrawn, and the summary's numbers from the same run (they were from before the tire parameters changed).
 
 ## Sources
 - `DemoScripts/script_demo_VD_tuneLookAhead.m` and its panels (hidden run, 2026-12-17: 65 settings, 63 finished, 30 pass, front of 15 with 12 passing).

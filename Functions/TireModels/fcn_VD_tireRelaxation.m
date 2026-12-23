@@ -3,12 +3,12 @@ function laggedForces = fcn_VD_tireRelaxation(timeValues, steadyForces, relaxati
 % The tire's relaxation length, as a layer on any tire model's output: a
 % real tire does not build its force the instant the slip changes; the
 % contact patch has to roll some distance (the relaxation length sigma)
-% before the carcass deflects to the new slip. So the force F lags the
+% before the carcass deflects to the new slip. So the force F trails the
 % steady force F_ss that the tire model gives for the current slip:
 %
 %      dF/dt = (|V| / sigma) (F_ss - F)
 %
-% with V the wheel's rolling speed. The lag is over DISTANCE, not time:
+% with V the wheel's rolling speed. It relaxes over DISTANCE, not time:
 % after the patch rolls one relaxation length, F has gone 63% of the way
 % to F_ss (1 - 1/e), whatever the speed. A wheel that does not roll
 % (V = 0) keeps its force. The relaxation length grows with the cornering
@@ -17,7 +17,7 @@ function laggedForces = fcn_VD_tireRelaxation(timeValues, steadyForces, relaxati
 % time step.
 %
 % This function only filters forces already computed by a tire model
-% (for example by fcn_VD_tireFromAnchors). In a vehicle the lagged force
+% (for example by fcn_VD_tireFromAnchors). In a vehicle the relaxed force
 % changes the motion, and so the slip: there the solvers' option
 % TireRelaxationLength solves the same equation together with the motion
 % (fcn_VD_st2dofClosedLoopRK4, fcn_VD_st5dofRK4, fcn_VD_dt7dofRK4; W131).
@@ -41,7 +41,7 @@ function laggedForces = fcn_VD_tireRelaxation(timeValues, steadyForces, relaxati
 %      timeValues: N x 1 times, in s, strictly increasing.
 %
 %      steadyForces: N x M steady forces F_ss (or moments, or any signal
-%      to lag), one column per channel (for example Fy and Mz of one
+%      to relax), one column per channel (for example Fy and Mz of one
 %      tire, or Fy of four tires).
 %
 %      relaxationLength: sigma, in m, more than 0: one number, or N x 1
@@ -55,13 +55,13 @@ function laggedForces = fcn_VD_tireRelaxation(timeValues, steadyForces, relaxati
 %      InitialForce: 1 x M, the forces at the first time. Default []: the
 %      steady forces at the first time (the tire starts relaxed).
 %
-%      FigNum: a figure number to plot the steady and lagged forces
+%      FigNum: a figure number to plot the steady and relaxed forces
 %      against time. -1 is fast mode: input checks are skipped and
 %      nothing is drawn. Default []: no plot.
 %
 % OUTPUTS:
 %
-%      laggedForces: N x M, the forces F after the lag.
+%      laggedForces: N x M, the forces F after relaxation.
 %
 % DEPENDENCIES:
 %
@@ -99,6 +99,11 @@ function laggedForces = fcn_VD_tireRelaxation(timeValues, steadyForces, relaxati
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_tireRelaxation
 %   % * The header names the solvers' option for it (W131); no code change
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireRelaxation
+%   % * "Lag" only for a pure delay: actuators and tires have
+%   %   dynamics (L038, W148); words only
 
 % TO-DO:
 %
@@ -208,7 +213,7 @@ if flag_do_plots
 	plot(axesHandle, timeValues, laggedForces, '-', 'LineWidth', 2, 'DisplayName', 'with relaxation');
 	xlabel(axesHandle, 'Time [s]');
 	ylabel(axesHandle, 'Force');
-	title(axesHandle, 'Tire relaxation: the force lags over a rolling distance');
+	title(axesHandle, 'Tire relaxation: the force builds up over a rolling distance');
 	legend(axesHandle, 'Location', 'best');
 end
 

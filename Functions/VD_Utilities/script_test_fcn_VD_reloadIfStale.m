@@ -12,6 +12,10 @@
 %   %   if it needs to (loads an older save, then puts a newer save in its
 %   %   file), and closes and removes it at the end, so it passes when run
 %   %   alone.
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_reloadIfStale
+%   % * New TEST case 20007: every file that runs a model calls it (B019)
 
 % TO-DO:
 %
@@ -151,6 +155,25 @@ assert(isequal(reloadedNames, {'sub_VD_testReloadIfStale'}));
 assert(~bdIsLoaded('sub_VD_testReloadIfStale'));
 
 fcn_INTERNAL_cleanUp(testFolder, {'sub_VD_testReloadIfStale'});
+
+%% TEST case: every file that runs a Simulink model calls this function
+% A function that forgets it works in a fresh MATLAB and fails, or gives old
+% answers, in one that was open while the repo changed (B019)
+figNum = 20007;
+fprintf(1,'Figure %.0f: TEST case: every file that runs a model has the guard (no plot)\n',figNum);
+
+codeFiles = dir(fullfile('Functions', '**', '*.m'));
+codeFiles = codeFiles(~contains({codeFiles.folder}, 'DEPRECATED'));
+filesWithoutGuard = {};
+for ith_file = 1:numel(codeFiles)
+	codeLines = splitlines(string(fileread(fullfile(codeFiles(ith_file).folder, codeFiles(ith_file).name))));
+	codeLines = codeLines(~startsWith(strip(codeLines), '%'));
+	runsModel = any(~cellfun(@isempty, regexp(codeLines, '(^|[=\s])sim\(', 'once')));
+	if runsModel && ~any(contains(codeLines, 'fcn_VD_reloadIfStale('))
+		filesWithoutGuard{end+1} = codeFiles(ith_file).name; %#ok<SAGROW>
+	end
+end
+assert(isempty(filesWithoutGuard), 'These files run a Simulink model without fcn_VD_reloadIfStale: %s', strjoin(filesWithoutGuard, ', '));
 
 %% TEST case: bad inputs stop with an error
 figNum = 20006;

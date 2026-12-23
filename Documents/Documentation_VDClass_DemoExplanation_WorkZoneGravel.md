@@ -93,6 +93,7 @@ The demo's runs and claims: `script_test_fcn_VD_demoRunExample`, TEST 20017 (the
 
 - 2026-12-19 2:53 AM, Claude (W132, card #1, unattended batch): the panel numbers rerun with D209's tires (from the demo's own narration and stored runs); panel 9's new finding, a cone-side crossing beside the cones; the last-panel picture redrawn (30 m shading). Panel check PASS.
 - 2026-12-22 9:40 AM, Claude (D257, Q328 A): the demo's step 10 and summary name the patch exception; the gentle driver's note has its line's color; the gray lines are in the legend; the last-panel picture redrawn. Panel check PASS.
+- 2026-12-23, Claude (W147): solid lines only; the picture redrawn.
 
 ## Sources
 - `Documents/Documentation_VDClass_DemoWorkZoneGravel.md` (the design doc, sections 1–4).

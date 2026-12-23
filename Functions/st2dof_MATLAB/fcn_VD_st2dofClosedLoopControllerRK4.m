@@ -13,10 +13,10 @@ function [stateHistory, controllerStateHistory, t, steeringUsed, lateralOffsets,
 % states mean, so any controller in fcn_VD_controllerDriverPath can be
 % swapped in by changing its name.
 %
-% Optionally, a STEERING SUBSYSTEM (an actuator that lags the command, for
+% Optionally, a STEERING SUBSYSTEM (an actuator that follows the command later, for
 % example fcn_VD_controllerSubsystemSteeringFirstOrder) sits between the
 % controller and the tires, as in fcn_VD_st2dofClosedLoopRK4
-% (SteeringSubsystem=...), so a driver can be tuned with the lag in the
+% (SteeringSubsystem=...), so a driver can be tuned with the actuator in the
 % loop.
 %
 % FORMAT:
@@ -141,6 +141,11 @@ function [stateHistory, controllerStateHistory, t, steeringUsed, lateralOffsets,
 %   % * New option TireRelaxationLength, as in fcn_VD_st2dofClosedLoopRK4, so
 %   %   a driver can be tuned with it in the loop (W149, L035). Off by
 %   %   default; calls without it are unchanged.
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofClosedLoopControllerRK4
+%   % * "Lag" only for a pure delay: actuators and tires have
+%   %   dynamics (L038, W148); words only
 
 % TO-DO:
 %

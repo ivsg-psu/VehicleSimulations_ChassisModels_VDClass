@@ -42,6 +42,23 @@
 %   % * New case 20003: the estimate holds while braking (W142)
 %   % * The front tires are columns 1 and 4 since the C5 reorder (W018);
 %   %   the cases still read columns 1:2 as front and 3:4 as rear
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModelWithSteeringControl
+%   % * New TEST case 20004: the model's steering goes through the shared
+%   %   actuator, off by default; its own filter is gone (W146)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModelWithSteeringControl
+%   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
+%   %   stiffnesses (W154)
+%   % * The driver's gain is 0.05 rad/m (was 0.1), for the softer tires:
+%   %   it settles with a steering actuator too (search in
+%   %   fcn_VD_dt7dofPathFollowing)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModelWithSteeringControl
+%   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
 
 % TO-DO:
 %
@@ -185,6 +202,34 @@ fprintf(1, '   braking slip %.3f to %.3f; median estimates FL RL RR FR %s; true 
 assert(all(median(wheelSlips(lastSeconds,:)) < -0.005));   % the wheels do brake
 assert(all(abs(median(frictionEstimate(lastSeconds,:)) - modelVariables.friction_coefficient) < 0.02));
 
+%% TEST case: the steering goes through the shared actuator (W146)
+figNum = 20004;
+titleString = sprintf('TEST case: steering actuator off and on');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Off (the default): the wheels get the driver's command itself
+modelVariables = fcn_INTERNAL_variables();
+simulationOutput = fcn_INTERNAL_runModel(modelVariables, 3);
+assert(isequal(simulationOutput.get('delta')*[1;0;0;0], simulationOutput.get('steeringCommanded')));
+
+% On: the wheels get what the actuator's MATLAB function makes of the
+% commands, one call per time step
+actuatorParameters = fcn_VD_controllerSubsystemSteeringFirstOrder("defaults");
+modelVariables.steeringActuator = fcn_VD_steeringActuatorForSimulink( ...
+	struct('Function', 'fcn_VD_controllerSubsystemSteeringFirstOrder', 'Parameters', actuatorParameters), modelVariables.deltaT);
+simulationOutput = fcn_INTERNAL_runModel(modelVariables, 3);
+steeringCommanded = simulationOutput.get('steeringCommanded');
+expectedAngles = zeros(size(steeringCommanded));
+actuatorStates = [];
+for ith_time = 1:numel(steeringCommanded)
+	[expectedAngles(ith_time), actuatorStates] = fcn_VD_controllerSubsystemSteeringFirstOrder( ...
+		steeringCommanded(ith_time), actuatorStates, actuatorParameters, modelVariables.deltaT, FigNum=-1);
+end
+wheelAngles = simulationOutput.get('delta');   % FL RL RR FR
+assert(max(abs(wheelAngles(:,[1 4]) - expectedAngles), [], 'all') < 1E-12);
+assert(all(wheelAngles(:,[2 3]) == 0, 'all'));
+assert(max(abs(wheelAngles(:,1) - steeringCommanded)) > 1E-3);   % the actuator does something
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -248,19 +293,7 @@ function modelVariables = fcn_INTERNAL_variables()
 % The path-following test's vehicle, path and rear-wheel torque
 % (script_test_mdl_VD_dt7dofModelPathFollowing), plus the friction
 % estimator's patch length
-vehicle.m   = 1600; % mass (kg)
-vehicle.Izz = 2500; % mass moment of inertia (kg m^2)
-vehicle.Iw  = 1.2;  % mass moment of inertia of a wheel (kg m^2)
-vehicle.Re  = 0.32; % effective radius of a wheel (m)
-vehicle.a   = 1.3;  % length from front axle to CG (m)
-vehicle.L   = 2.6;  % wheelbase (m)
-vehicle.b   = 1.3;  % length from rear axle to CG (m)
-vehicle.d   = 1.5;  % track width (m)
-vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = [95000; 110000; 110000; 95000]; % wheel cornering stiffnesses, FL RL RR FR (README C5)
-vehicle.Cx  = [65000; 65000; 65000; 65000];   % longitudinal stiffnesses
-vehicle.contact_patch_length = 0.15; % m
-vehicle.friction_ratio = 1;
+vehicle = fcn_VD_fillTestCar2021("dt7dof"); % the 2021 test car: 1600 kg; per wheel, [FL; RL; RR; FR]
 
 loadedTraversal = load(fullfile(pwd,'Data','reference_traversal.mat'),'reference_traversal');
 referenceTraversal = loadedTraversal.reference_traversal;
@@ -276,7 +309,7 @@ vdParam.lateralTransfer = 1;
 
 modelVariables = struct;
 modelVariables.vehicle = vehicle;
-modelVariables.controller = struct('look_ahead_distance', 20, 'steering_Pgain', 0.1);
+modelVariables.controller = struct('look_ahead_distance', 20, 'steering_Pgain', 0.05);
 modelVariables.inputTrajectory = inputTrajectory;
 modelVariables.vdParam = vdParam;
 modelVariables.initial = struct('longitudinalSpeed', 25, 'wheelSpeeds', 25*ones(1,4)/vehicle.Re, ...
@@ -290,7 +323,13 @@ end % Ends fcn_INTERNAL_variables
 %% fcn_INTERNAL_runModel
 function simulationOutput = fcn_INTERNAL_runModel(modelVariables, totalTime)
 % Runs the model with every variable passed by setVariable
+fcn_VD_reloadIfStale('mdl_VD_dt7dofModelWithSteeringControl'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofModelWithSteeringControl');
+if isfield(modelVariables, 'steeringActuator')
+	% it replaces the "off" one kept in the model's own workspace
+	simulationInput = simulationInput.setVariable('steeringActuator', modelVariables.steeringActuator, 'Workspace', 'mdl_VD_dt7dofModelWithSteeringControl');
+	modelVariables = rmfield(modelVariables, 'steeringActuator');
+end
 variableNames = fieldnames(modelVariables);
 for ith_variable = 1:numel(variableNames)
 	simulationInput = simulationInput.setVariable(variableNames{ith_variable}, modelVariables.(variableNames{ith_variable}));

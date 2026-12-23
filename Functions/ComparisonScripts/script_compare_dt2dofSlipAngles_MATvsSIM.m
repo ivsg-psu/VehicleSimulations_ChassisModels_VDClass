@@ -37,6 +37,10 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_compare_dt2dofSlipAngles_MATvsSIM
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_dt2dofSlipAngles_MATvsSIM
+%   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -116,6 +120,7 @@ parameters.a = a;
 parameters.b = b;
 inputsVsTime = steeringAndTimeInputs;
 
+fcn_VD_reloadIfStale(erase(modelToUse, '.slx')); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 modelWithParameters = Simulink.SimulationInput(modelToUse); % Copies model from the one given into a "hold" model
 modelWithParameters = modelWithParameters.setVariable('U', U);                              % makes U available to model
 modelWithParameters = modelWithParameters.setVariable('V', V);                              % makes V available to model

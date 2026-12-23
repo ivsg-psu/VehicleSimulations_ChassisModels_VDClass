@@ -104,6 +104,11 @@ function dXdt = fcn_VD_st2dofDerivatives( X, inputFrontRoadWheelAngleRadians, ve
 % - In fcn_VD_st2dofDerivatives
 %   % * Lagged tire forces as two more states: the tire's relaxation
 %   %   length (W131, D261). With 5 states nothing changes, bit for bit
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofDerivatives
+%   % * "Lag" only for a pure delay: actuators and tires have
+%   %   dynamics (L038, W148); words only
 
 % TO-DO:
 % - 2026_10_21 by Sean Brennan, sbrennan@psu.edu
@@ -160,11 +165,11 @@ if 0==flag_max_speed
 		narginchk(MAX_NARGIN-1,MAX_NARGIN);
 
 		% Check the X input to be sure it has 1 row, 5 columns (7 with the
-		% lagged tire forces)
+		% relaxed tire forces)
 		if numel(X)==7
 			fcn_DebugTools_checkInputsToFunctions(X, '7column_of_numbers',[1 1]);
 			if ~isfield(vehicleParameters, 'TireRelaxationLength')
-				error('fcn_VD_st2dofDerivatives:relaxation', 'With lagged tire forces in X, vehicleParameters needs the field TireRelaxationLength (m).');
+				error('fcn_VD_st2dofDerivatives:relaxation', 'With relaxed tire forces in X, vehicleParameters needs the field TireRelaxationLength (m).');
 			end
 		else
 			fcn_DebugTools_checkInputsToFunctions(X, '5column_of_numbers',[1 1]);
@@ -252,7 +257,7 @@ slipAnglesInRadians = fcn_VD_st2dofSlipAngles(U, V, r, steeringAnglesRadians, ve
 %% Tire Forces
 lateralForces = fcn_VD_st2dofTireForcesLinear(slipAnglesInRadians, vehicleParameters, (-1));
 
-% With a relaxation length, the ground pushes with the lagged forces, two
+% With a relaxation length, the ground pushes with the relaxed forces, two
 % more states, not with the tire model's forces of this instant:
 % dF/dt = (U/sigma)(F_steady - F) (fcn_VD_tireRelaxation)
 flagRelaxation = numel(X) == 7;

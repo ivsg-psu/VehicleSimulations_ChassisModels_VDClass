@@ -19,6 +19,15 @@
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st5dofSimulink
 %   % * New case 20004: a steering actuator, against the MATLAB solver (SUB-Q003)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofSimulink
+%   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
+%   %   stiffnesses (W154)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofSimulink
+%   % * TEST 20005 and 20006: inputs from a table (W135)
 
 % TO-DO:
 %
@@ -185,6 +194,40 @@ for ith_actuator = 1:numel(steeringSubsystems)
 end
 
 
+%% TEST case: any steering and torques, from a table, against fcn_VD_st5dofRK4 (W135)
+figNum = 20005;
+fprintf(1,'Figure %.0f: TEST case: inputs from a table (no plot)\n',figNum);
+
+modelVariables = rmfield(fcn_INTERNAL_sineSteerVariables(), {'steering_amplitude','Period','wheel_torque'});
+% A step in steering that slowly unwinds, and a torque that differs per wheel
+tableTimes = (0:0.01:4)';
+tableSteering = 0.03*(tableTimes >= 0.5).*exp(-0.4*tableTimes);
+inputsVsTime = [tableTimes tableSteering -20*tableTimes 100*sin(tableTimes)];
+speed = modelVariables.initial.longitudinalSpeed;
+for thisStep = [0.01 0.005]
+	modelVariables.deltaT = thisStep;
+	simulinkResults = fcn_VD_st5dofSimulink(modelVariables, 4, InputsVsTime=inputsVsTime);
+	[statesMATLAB, timeMATLAB] = fcn_VD_st5dofRK4([speed 0 0 speed/modelVariables.vehicle.Re*ones(1,2) 0 0 0], thisStep, [0 4], inputsVsTime, modelVariables.vehicle, ...
+		FrictionCoefficient=0.9*ones(2,1), LoadTransfer="longitudinal", Substeps=1, StopSpeed=0.1, FigNum=-1);
+	largestDifference = max(abs([simulinkResults.States(:,1:5) simulinkResults.Pose] - statesMATLAB), [], 'all');
+	fprintf(1,'   step %.3f s: largest difference of any state from fcn_VD_st5dofRK4 %.1e\n', thisStep, largestDifference);
+	assert(isequal(size(simulinkResults.Time), size(timeMATLAB)));
+	assert(largestDifference < fcn_VD_getTestTolerances('MATLABvsSimulink'));
+	assert(max(abs(simulinkResults.Pose(:,2))) > 1);   % the car really turns
+	assert(size(simulinkResults.WheelTorque,1) == numel(simulinkResults.Time));
+end
+
+%% TEST case: a table with the wrong columns stops with a clear error
+figNum = 20006;
+fprintf(1,'Figure %.0f: TEST case: wrong table (no plot)\n',figNum);
+errorID = '';
+try
+	fcn_VD_st5dofSimulink(modelVariables, 1, InputsVsTime=inputsVsTime(:,1:2));
+catch thisError
+	errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'fcn_VD_st5dofSimulink:inputsVsTime'));
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -257,18 +300,7 @@ end
 function modelVariables = fcn_INTERNAL_sineSteerVariables()
 % The settings of script_test_mdl_VD_st5dofModel: a 1600 kg car at 25 m/s,
 % one period (3 s) of 2-degree sine steering
-vehicle.m   = 1600; % mass (kg)
-vehicle.Izz = 2500; % mass moment of inertia (kg m^2)
-vehicle.Iw  = 1.2;  % mass moment of inertia of a wheel (kg m^2)
-vehicle.Re  = 0.32; % effective radius of a wheel (m)
-vehicle.a   = 1.3;  % length from front axle to CG (m)
-vehicle.L   = 2.6;  % wheelbase (m)
-vehicle.b   = 1.3;  % length from rear axle to CG (m)
-vehicle.d   = 1.5;  % track width (m)
-vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = 2*[95000; 110000]; % wheel cornering stiffnesses
-vehicle.Cx  = 2*[65000; 65000];  % longitudinal stiffnesses
-vehicle.contact_patch_length = 0.15; % m
+vehicle = fcn_VD_fillTestCar2021("st5dof"); % the 2021 test car: 1600 kg; per axle, [front; rear]
 
 initial.longitudinalSpeed = 25; % m/s
 initial.wheelSpeeds = initial.longitudinalSpeed*ones(1,2)/vehicle.Re; % rad/s

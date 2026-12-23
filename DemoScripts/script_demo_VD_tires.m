@@ -100,6 +100,9 @@
 %   % * New panel 8, before the summary: how long each model takes, timed
 %   %   when the demo starts, on the reader's computer (Sean, W143, Q331 A)
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Solid lines only, told apart by color and width (L037, W147)
+
 % TO-DO:
 %
 % (none)
@@ -276,7 +279,7 @@ panels = [ ...
 	100*abs(slipRatios(1)), linearLongitudinalAtMax)}, ...
 	1, secondsPerStep, drawStage(2)); ...
 	fcn_INTERNAL_makePanel({['2. The brush tire follows the linear tire at small slip, then peaks and falls back toward friction x load ' ...
-	'(dotted) as it slides faster. (st5dof and dt7dof use it with one constant friction: no peak.)']}, ...
+	'(thin light lines) as it slides faster. (st5dof and dt7dof use it with one constant friction: no peak.)']}, ...
 	numberOfFrictions, secondsPerStep, drawStage(3)); ...
 	fcn_INTERNAL_makePanel({sprintf(['3. Braking while turning (slip angle held at %.2f rad, friction %.2f): the linear tire ignores the ' ...
 	'friction circle; every other model bends along it, each its own way.'], combinedSlipAngle, anchorFriction)}, ...
@@ -355,7 +358,7 @@ switch stage
 		fcn_INTERNAL_drawGoal(demoAxes, sceneData);
 	case 2
 		curveSets = {sceneData.LinearCurves};
-		fcn_INTERNAL_drawColumns(demoAxes, sceneData, curveSets, {'linear tire'}, {[0 0.45 0.74]}, {'-'}, []);
+		fcn_INTERNAL_drawColumns(demoAxes, sceneData, curveSets, {'linear tire'}, {[0 0.45 0.74]}, 2, []);
 	case 3
 		numberShown = stepIndex;
 		curveSets = [{sceneData.LinearCurves} sceneData.BrushCurves(1:numberShown)];
@@ -363,7 +366,7 @@ switch stage
 			sceneData.FrictionCoefficients(1:numberShown), 'UniformOutput', false)];
 		colors = [{[0 0.45 0.74]} {[0.85 0.33 0.10], [0.47 0.67 0.19]}];
 		fcn_INTERNAL_drawColumns(demoAxes, sceneData, curveSets, names, colors(1:numberShown+1), ...
-			[{'--'} repmat({'-'}, 1, numberShown)], sceneData.FrictionCoefficients(1:numberShown));
+			[3 repmat(1.8, 1, numberShown)], sceneData.FrictionCoefficients(1:numberShown));
 		mu = sceneData.FrictionCoefficients(stepIndex);
 		stepLines = {sprintf(['Friction %.1f: in cornering it peaks at %.2f x load (%.3f rad), then falls toward %.1f x load ' ...
 			'as the patch slides.'], mu, sceneData.BrushPeaks(1, stepIndex), sceneData.BrushPeaks(2, stepIndex), mu)};
@@ -455,7 +458,7 @@ for ith_equation = 1:numel(runtimes.EquationRows)
 	thisColor = modelColors(thisRow,:);
 	manyTime = toMicroseconds*runtimes.EquationsMany(ith_equation);
 	fourTime = toMicroseconds*runtimes.EquationsFour(ith_equation);
-	plot(rowAxes, [manyTime toMicroseconds*runtimes.Library(thisRow)], [thisRow thisRow], ':', 'Color', thisColor, 'LineWidth', 1.2, 'HandleVisibility', 'off');
+	plot(rowAxes, [manyTime toMicroseconds*runtimes.Library(thisRow)], [thisRow thisRow], '-', 'Color', 0.45*thisColor + 0.55, 'LineWidth', 1.2, 'HandleVisibility', 'off');
 	plot(rowAxes, manyTime, thisRow, 'd', 'MarkerSize', 9, 'MarkerFaceColor', 'w', 'MarkerEdgeColor', thisColor, 'LineWidth', 2, 'HandleVisibility', 'off');
 	plot(rowAxes, fourTime, thisRow, 'o', 'MarkerSize', 9, 'MarkerFaceColor', 'w', 'MarkerEdgeColor', thisColor, 'LineWidth', 2, 'HandleVisibility', 'off');
 	fcn_INTERNAL_labelTime(rowAxes, manyTime, thisRow);
@@ -581,22 +584,22 @@ fcn_INTERNAL_labelColumns(plotAxes, sceneData, {[-1.5 1.5], [-1.5 1.5], [-0.3 0.
 end % Ends fcn_INTERNAL_drawGoal
 
 %% fcn_INTERNAL_drawColumns
-function fcn_INTERNAL_drawColumns(demoAxes, sceneData, curveSets, names, colors, styles, frictionLines)
+function fcn_INTERNAL_drawColumns(demoAxes, sceneData, curveSets, names, colors, widths, frictionLines)
 % The 2x3 style of the goal panel (Q308 A): the sketches on top, and the
-% given tires' three curves below, per newton of load; dotted lines at
-% each friction's limit (friction x load), in its curve's color
+% given tires' three curves below, per newton of load; thin light
+% lines at each friction's limit (friction x load), in its curve's color
 [sketchAxes, plotAxes] = fcn_INTERNAL_makeColumns(demoAxes, true);
 fcn_VD_plotTireSlipSketches(sketchAxes, FigNum=-1);
 for ith_set = 1:numel(curveSets)
 	theseCurves = curveSets{ith_set};
-	plot(plotAxes(1), sceneData.SlipAngles, theseCurves.Lat, styles{ith_set}, 'LineWidth', 2, 'Color', colors{ith_set}, ...
+	plot(plotAxes(1), sceneData.SlipAngles, theseCurves.Lat, '-', 'LineWidth', widths(ith_set), 'Color', colors{ith_set}, ...
 		'DisplayName', names{ith_set});
-	plot(plotAxes(2), 100*sceneData.SlipRatios, theseCurves.Lon, styles{ith_set}, 'LineWidth', 2, 'Color', colors{ith_set});
-	plot(plotAxes(3), sceneData.SlipAngles, theseCurves.Mom, styles{ith_set}, 'LineWidth', 2, 'Color', colors{ith_set});
+	plot(plotAxes(2), 100*sceneData.SlipRatios, theseCurves.Lon, '-', 'LineWidth', widths(ith_set), 'Color', colors{ith_set});
+	plot(plotAxes(3), sceneData.SlipAngles, theseCurves.Mom, '-', 'LineWidth', widths(ith_set), 'Color', colors{ith_set});
 end
 for ith_friction = 1:numel(frictionLines)
 	for ith_column = 1:2
-		yline(plotAxes(ith_column), frictionLines(ith_friction)*[-1 1], ':', 'Color', colors{ith_friction + 1}, ...
+		yline(plotAxes(ith_column), frictionLines(ith_friction)*[-1 1], '-', 'Color', 0.45*colors{ith_friction + 1} + 0.55, ...
 			'LineWidth', 1.2, 'HandleVisibility', 'off');
 	end
 end
@@ -609,7 +612,7 @@ function fcn_INTERNAL_drawFrictionCircle(demoAxes, sceneData, stepIndex)
 % The g-g plot alone (Q309 A): each library model's force, per newton of
 % load, as the braking slip grows to a locked wheel with the slip angle
 % held; one model per step (linear first). The circles: the sliding
-% friction (solid) and the peak (dotted).
+% friction (dark gray) and the peak (light gray).
 demoFigure = ancestor(demoAxes, 'figure');
 set(demoAxes, 'Units', 'normalized');
 plotBox = get(demoAxes, 'InnerPosition');
@@ -620,9 +623,9 @@ hold(circleAxes, 'on'); grid(circleAxes, 'on'); box(circleAxes, 'on');
 circleAngles = linspace(0, 2*pi, 361);
 mu = sceneData.AnchorFriction;
 peak = sceneData.TireFront.PeakOverSliding*mu;
-plot(circleAxes, mu*cos(circleAngles), mu*sin(circleAngles), 'k-', 'LineWidth', 1, ...
+plot(circleAxes, mu*cos(circleAngles), mu*sin(circleAngles), '-', 'Color', [0.35 0.35 0.35], 'LineWidth', 1.2, ...
 	'DisplayName', sprintf('sliding: friction %.2f', mu));
-plot(circleAxes, peak*cos(circleAngles), peak*sin(circleAngles), 'k:', 'LineWidth', 1, ...
+plot(circleAxes, peak*cos(circleAngles), peak*sin(circleAngles), '-', 'Color', [0.60 0.60 0.60], 'LineWidth', 1.2, ...
 	'DisplayName', sprintf('peak: %.2f', peak));
 modelColors = lines(numel(sceneData.LibraryModels));
 for ith_model = 1:stepIndex
@@ -679,7 +682,7 @@ brushLateral = sceneData.BrushCurves{1}.Lat;
 viewLimit = 0.2;   % rad
 fill(leftAxes, tenPercentAngle*[-1 1 1 -1], 1.5*[-1 -1 1 1], greenFill, 'EdgeColor', 'none', ...
 	'DisplayName', sprintf('linear within 10%%: < %.3f rad', tenPercentAngle));
-plot(leftAxes, slipAngles, linearLateral, '--', 'LineWidth', 1.5, 'Color', linearColor, 'DisplayName', 'linear');
+plot(leftAxes, slipAngles, linearLateral, '-', 'LineWidth', 4, 'Color', linearColor, 'DisplayName', 'linear');
 plot(leftAxes, slipAngles, brushLateral, '-', 'LineWidth', 2, 'Color', brushColor, ...
 	'DisplayName', sprintf('brush, friction %.1f', dryFriction));
 xlim(leftAxes, viewLimit*[-1 1]); ylim(leftAxes, [-1.5 1.5]);
@@ -723,7 +726,8 @@ tireFront = sceneData.TireFront;
 mu = sceneData.AnchorFriction;
 peak = tireFront.PeakOverSliding*mu;
 lateralAxes = plotAxes(1); longitudinalAxes = plotAxes(2); momentAxes = plotAxes(3);
-grayLine = [0.5 0.5 0.5];
+peakGray = [0.60 0.60 0.60];      % as in the friction circle and the whole-range panel
+slidingGray = [0.35 0.35 0.35];
 labelSize = 7;
 
 % The models (from step 2), behind the anchors
@@ -738,7 +742,8 @@ for ith_model = 1:(stepIndex - 1)
 end
 
 % Lateral: slope, peak (and where), sliding
-yline(lateralAxes, [peak mu -mu -peak], ':', 'Color', grayLine, 'HandleVisibility', 'off');
+yline(lateralAxes, [peak -peak], '-', 'Color', peakGray, 'HandleVisibility', 'off');
+yline(lateralAxes, [mu -mu], '-', 'Color', slidingGray, 'HandleVisibility', 'off');
 plot(lateralAxes, [-0.06 0.06], -tireFront.CorneringCoefficient*[-0.06 0.06], 'k-', 'LineWidth', 3, 'HandleVisibility', 'off');
 plot(lateralAxes, tireFront.SlipAngleAtPeak*[-1 1], peak*[1 -1], 'kx', 'MarkerSize', 11, 'LineWidth', 2.5);
 text(lateralAxes, 0.07, 0.40, {'slope: cornering', sprintf('stiffness, %.1f per rad', tireFront.CorneringCoefficient)}, 'FontSize', labelSize);
@@ -746,7 +751,8 @@ text(lateralAxes, 0.05, -1.10, {sprintf('peak %.2f (1.15 x sliding)', peak), spr
 text(lateralAxes, -0.39, mu - 0.13, sprintf('sliding: %.2f, the patch slides', mu), 'FontSize', labelSize);
 
 % Longitudinal: slope, peak (and where), sliding
-yline(longitudinalAxes, [peak mu -mu -peak], ':', 'Color', grayLine, 'HandleVisibility', 'off');
+yline(longitudinalAxes, [peak -peak], '-', 'Color', peakGray, 'HandleVisibility', 'off');
+yline(longitudinalAxes, [mu -mu], '-', 'Color', slidingGray, 'HandleVisibility', 'off');
 plot(longitudinalAxes, 100*[-0.03 0.03], tireFront.LongitudinalStiffnessCoefficient*[-0.03 0.03], 'k-', 'LineWidth', 3);
 anchorMarker = plot(longitudinalAxes, 100*tireFront.SlipRatioAtPeak*[-1 1], peak*[-1 1], 'kx', 'MarkerSize', 11, 'LineWidth', 2.5, ...
 	'DisplayName', 'anchors (targets)');
@@ -757,12 +763,12 @@ text(longitudinalAxes, -29, mu - 0.13, sprintf('sliding: %.2f', mu), 'FontSize',
 % Moment: slope (the trail), zero crossing, and where it peaks
 momentPeakAngle = 0.25*tireFront.MomentZeroCrossing;   % anchor 12 (D217)
 trailSlope = tireFront.PneumaticTrail*tireFront.CorneringCoefficient/sceneData.PatchLength;
-xline(momentAxes, momentPeakAngle*[-1 1], ':', 'Color', grayLine, 'HandleVisibility', 'off');
+xline(momentAxes, momentPeakAngle*[-1 1], '-', 'Color', peakGray, 'HandleVisibility', 'off');
 plot(momentAxes, [-0.04 0.04], trailSlope*[-0.04 0.04], 'k-', 'LineWidth', 3);
 plot(momentAxes, tireFront.MomentZeroCrossing*[-1 1], [0 0], 'kx', 'MarkerSize', 11, 'LineWidth', 2.5);
 text(momentAxes, -0.39, 0.12, {'slope: pneumatic', sprintf('trail, %.0f mm', 1000*tireFront.PneumaticTrail)}, 'FontSize', labelSize);
 text(momentAxes, 0.09, -0.05, {'back to zero:', sprintf('patch slides, %.2f rad', tireFront.MomentZeroCrossing)}, 'FontSize', labelSize);
-text(momentAxes, 0.05, 0.135, {'peak at a quarter', 'of the zero (dotted)'}, 'FontSize', labelSize);
+text(momentAxes, 0.05, 0.135, {'peak at a quarter', 'of the zero (gray lines)'}, 'FontSize', labelSize);
 
 % The legend sits in the longitudinal plot's empty lower right. The anchors
 % stay first; each step's model is added at the bottom
@@ -786,8 +792,8 @@ hold(wideAxes, 'on'); grid(wideAxes, 'on'); box(wideAxes, 'on');
 tireFront = sceneData.TireFront;
 mu = sceneData.AnchorFriction;
 peak = tireFront.PeakOverSliding*mu;
-yline(wideAxes, [peak -peak], ':', 'Color', [0.5 0.5 0.5], 'HandleVisibility', 'off');
-yline(wideAxes, [mu -mu], '--', 'Color', [0.5 0.5 0.5], 'LineWidth', 1, 'HandleVisibility', 'off');
+yline(wideAxes, [peak -peak], '-', 'Color', [0.60 0.60 0.60], 'HandleVisibility', 'off');
+yline(wideAxes, [mu -mu], '-', 'Color', [0.35 0.35 0.35], 'LineWidth', 1, 'HandleVisibility', 'off');
 modelColors = lines(numel(sceneData.LibraryModels));
 modelLines = gobjects(1, numel(sceneData.LibraryModels));
 for ith_model = 1:numel(sceneData.LibraryModels)
@@ -796,8 +802,8 @@ for ith_model = 1:numel(sceneData.LibraryModels)
 end
 anchorMarker = plot(wideAxes, 100*tireFront.SlipRatioAtPeak*[-1 1], peak*[-1 1], 'kx', 'MarkerSize', 11, 'LineWidth', 2.5, ...
 	'DisplayName', 'peak anchors');
-text(wideAxes, 40, mu - 0.09, sprintf('sliding: %.2f (dashed)', mu), 'FontSize', 8);
-text(wideAxes, 40, peak + 0.09, sprintf('peak: %.2f (dotted)', peak), 'FontSize', 8);
+text(wideAxes, 40, mu - 0.09, sprintf('sliding: %.2f (dark gray)', mu), 'FontSize', 8);
+text(wideAxes, 40, peak + 0.09, sprintf('peak: %.2f (light gray)', peak), 'FontSize', 8);
 xline(wideAxes, 0, 'k-', 'HandleVisibility', 'off'); yline(wideAxes, 0, 'k-', 'HandleVisibility', 'off');
 xlim(wideAxes, [-100 100]);
 ylim(wideAxes, [-1.3 1.3]);

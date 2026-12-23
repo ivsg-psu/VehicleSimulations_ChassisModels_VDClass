@@ -32,7 +32,20 @@
 %   %   (D231), whose load transfer uses the previous step's
 %   %   acceleration, as fcn_VD_dt7dofDerivatives does (D233); the check
 %   %   compares with that
-
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofNormalForces
+%   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
+%   %   stiffnesses (W154)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofNormalForces
+%   % * The model takes signals from outside; random ones are checked against
+%   %   the MATLAB functions (W135)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofNormalForces
+%   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -54,19 +67,8 @@ close all; % close all the plots
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Define vehicle properties
-% Define a MATLAB structure that specifies the physical values for a vehicle.
-% For convenience, we ask that you call this stucture 'vehicle'.
-vehicle.m   = 1600; % mass (kg)
-vehicle.Izz = 2500; % mass moment of inertia (kg m^2)
-vehicle.Iw  = 1.2; % mass moment of inertia of a wheel (kg m^2)
-vehicle.Re  = 0.32; % effective radius of a wheel (m)
-vehicle.a   = 1.3; % length from front axle to CG (m)
-vehicle.L   = 2.6; % wheelbase (m)
-vehicle.b   = 1.3; % length from rear axle to CG (m)
-vehicle.d   = 1.5; % track width (m)
-vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = [95000; 110000; 110000; 95000]; % wheel cornering stiffnesses, FL RL RR FR (README C5)
-vehicle.Cx  = [65000; 65000; 65000; 65000]; % longitudinal stiffnesses
+% The structure that holds the car's physical values
+vehicle = fcn_VD_fillTestCar2021("dt7dof"); % the 2021 test car: 1600 kg; per wheel, [FL; RL; RR; FR]
 
 %% Define load transfer conditions
 vdParam.longitudinalTransfer = 1;
@@ -97,6 +99,7 @@ deltaT = 0.01; % simulation step size
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Run the simulation in SIMULINK
 fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
+fcn_VD_reloadIfStale('mdl_VD_dt7dofNormalForces'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 sim('mdl_VD_dt7dofNormalForces.slx', TotalTime);
 
 %% Check the results against the MATLAB function, wheel by wheel
@@ -128,6 +131,29 @@ for first = 1:3
 	for second = first+1:4
 		assert(max(abs(expectedFz(:,first) - expectedFz(:,second))) > 1, 'Wheels %d and %d carry the same load', first, second);
 	end
+end
+
+%% Signals from outside, against the MATLAB functions (W135, D227)
+% The model takes a table of any signals, one row per time: time, then
+% [ax ay].
+% Random ones at every step test every wheel's wiring at once. (Without a
+% table, externalInputs.FlagOn = 0 in the model's own workspace, the model
+% makes the signals above itself.)
+randomStream = RandStream('mt19937ar', 'Seed', 1);
+tableTimes = (0:deltaT:2)'; N_rows = numel(tableTimes);
+tableA = 6*rand(randomStream,N_rows,2) - 3;            % m/s^2
+previousA = [0 0; tableA(1:end-1,:)];                  % load transfer uses the step before (D233)
+fcn_VD_reloadIfStale('mdl_VD_dt7dofNormalForces'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
+simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofNormalForces');
+simulationInput = simulationInput.setVariable('externalInputs', ...
+	struct('FlagOn', 1, 'InputsVsTime', [tableTimes tableA]), 'Workspace', 'mdl_VD_dt7dofNormalForces');
+simulationInput = simulationInput.setModelParameter('StopTime', '2');
+simulationOutput = sim(simulationInput);
+simulated_Fz = simulationOutput.get('Fz');
+assert(size(simulated_Fz,1) == N_rows);
+for ith_time = 1:N_rows
+	expectedFz = fcn_VD_dt7dofNormalForces(previousA(ith_time,:)', vehicle, road_properties, 'both');
+	assert(max(abs(simulated_Fz(ith_time,:)' - expectedFz)) < 1E-8);
 end
 
 %% Plot the results

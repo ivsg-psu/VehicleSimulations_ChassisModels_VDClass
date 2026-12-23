@@ -66,6 +66,10 @@ function hPlots = fcn_VD_plotTimeSteeringInputs(time, steeringInputs, varargin)
 % - In fcn_VD_plotTimeSteeringInputs
 %   % * The same values in degrees on a second axis on the right, by
 %   %   fcn_VD_plotAddDegreeAxis (card #44, W126, D187)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotTimeSteeringInputs
+%   % * Solid lines only, told apart by color and width (L037, W147)
 
 % TO-DO:
 %
@@ -226,8 +230,10 @@ if flag_do_plots
 
     
 	if 4==Ntires
-        colorStrings = {'b-','r-','m--','g--'};
-        lineWidths = [2.4; 1.2; 2.4; 1.2];
+        % A color per wheel, the same in every fcn_VD_plotTime function; each
+        % line thinner than the one before, so lines on top of each other show
+        colorStrings = {'b-','m-','g-','r-'};
+        lineWidths = [4; 3; 2; 1];
         labelStrings = {'Front Left','Rear Left','Rear Right','Front Right'};
     elseif 2== Ntires
         colorStrings = {'b','r'};

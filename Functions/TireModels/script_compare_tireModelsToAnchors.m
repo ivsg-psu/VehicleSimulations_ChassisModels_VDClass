@@ -10,11 +10,11 @@
 %
 % The anchors drawn (black): x at the peaks (lateral: +/-0.16 rad;
 % longitudinal: slip ratio -0.12 braking and +0.12 traction) and at the
-% aligning moment's zero crossings (+/-0.298 rad); short dotted lines
+% aligning moment's zero crossings (+/-0.298 rad); short thick lines
 % through zero with the anchor slopes (cornering stiffness, longitudinal
-% stiffness, pneumatic trail x cornering stiffness); thin dotted vertical
+% stiffness, pneumatic trail x cornering stiffness); thin gray vertical
 % lines where the aligning moment should peak (+/-0.0745 rad, D217, D255). The
-% gray lines are the peak (solid) and sliding (dashed) friction.
+% gray lines are the peak (light) and sliding (dark) friction.
 
 % REVISION HISTORY:
 %
@@ -49,6 +49,10 @@
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_compare_tireModelsToAnchors
 %   % * Moment zero crossing 0.298 rad, was 0.16 (D255): header only
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_tireModelsToAnchors
+%   % * Solid lines only, told apart by color and width (L037, W147)
 
 % TO-DO:
 %
@@ -75,7 +79,7 @@ loadCases = struct('Name', {"Front, half static load", "Front, static load", "Fr
 modelNames = fcn_VD_tireFromAnchors([], "list");
 % The plots show Sean's five models (D203)
 plotModels = modelNames;
-lineStyles = dictionary(plotModels, ["-", "-", "-", "--", "-"]);
+lineStyles = dictionary(plotModels, ["-", "-", "-", "-", "-"]);
 
 % Sean's grid (D201, with D203's changes): for each of his five models and
 % each of the 11 anchors, f: the anchor sets the model's parameters;
@@ -270,7 +274,7 @@ function fcn_INTERNAL_drawTargets(plotHandles, anchor, patchLength)
 % The anchors as black targets on the three panels of the template plot
 black = [0 0 0];
 targetSettings = {'x', 'Color', black, 'MarkerSize', 12, 'LineWidth', 2.5};
-slopeSettings = {':', 'Color', black, 'LineWidth', 2.5, 'HandleVisibility', 'off'};
+slopeSettings = {'-', 'Color', black, 'LineWidth', 2.5, 'HandleVisibility', 'off'};
 peakOverFz = anchor.FrictionPeak;
 c = anchor.CorneringCoefficient;
 
@@ -292,9 +296,9 @@ plot(plotHandles.AxesLongitudinal, slopePercent, anchor.LongitudinalStiffnessCoe
 % Moment: zero crossings at +/- the anchor angle; the slope
 % t C_alpha/(Fz Lp) through zero
 plot(plotHandles.AxesMoment, anchor.MomentZeroCrossing*[-1 1], [0 0], targetSettings{:}, 'HandleVisibility', 'off');
-% Where the moment should peak (D217): thin dotted vertical lines
+% Where the moment should peak (D217): thin gray vertical lines
 for peakAngle = anchor.SlipAngleAtMomentPeak*[-1 1]
-	xline(plotHandles.AxesMoment, peakAngle, ':', 'Color', black, 'LineWidth', 1, 'HandleVisibility', 'off');
+	xline(plotHandles.AxesMoment, peakAngle, '-', 'Color', [0.60 0.60 0.60], 'LineWidth', 1, 'HandleVisibility', 'off');
 end
 slopeAngles = [-0.04 0.04];
 plot(plotHandles.AxesMoment, slopeAngles, anchor.PneumaticTrail*c*slopeAngles/patchLength, slopeSettings{:});

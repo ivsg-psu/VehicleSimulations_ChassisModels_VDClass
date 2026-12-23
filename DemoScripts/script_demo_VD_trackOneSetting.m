@@ -83,6 +83,9 @@
 %   %   negative of fcn_VD_pathTrackingError's error r - y, so its plots
 %   %   and numbers are unchanged (W130)
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Solid lines only, told apart by color and width (L037, W147)
+
 % TO-DO:
 %
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu
@@ -319,14 +322,14 @@ switch stage
 		roadRange = [-5 195];
 end
 
-% The road: edges solid, the line between the lanes dashed (US: 10 ft
+% The road: its edges, the painted strips between the lanes (US: 10 ft
 % painted, 30 ft gap), the reference path, the trail, the car
 plot(roadAxes, [-50 400 NaN -50 400], [-0.5 -0.5 NaN 1.5 1.5]*laneWidth, '-', 'Color', [0.6 0.6 0.6], ...
 	'LineWidth', 1, 'HandleVisibility', 'off');
 dashStarts = -50:(40*0.3048):400;
 dashX = reshape([dashStarts; dashStarts + 10*0.3048; nan(size(dashStarts))], 1, []);
 plot(roadAxes, dashX, 0.5*laneWidth*ones(size(dashX)), '-', 'Color', [0.6 0.6 0.6], 'LineWidth', 2, 'HandleVisibility', 'off');
-plot(roadAxes, sceneData.ReferencePath(:,1), sceneData.ReferencePath(:,2), '--', 'Color', [0.3 0.3 0.3], 'LineWidth', 1.5, ...
+plot(roadAxes, sceneData.ReferencePath(:,1), sceneData.ReferencePath(:,2), '-', 'Color', [0.75 0.75 0.75], 'LineWidth', 5, ...
 	'DisplayName', 'reference path');
 if lastIndex > 1
 	plot(roadAxes, sceneData.XY(1:lastIndex,1), sceneData.XY(1:lastIndex,2), 'k-', 'LineWidth', 2, ...
@@ -397,7 +400,7 @@ patch(planeAxes, planeXLimits([1 2 2 1]), [sceneData.MaxRateLimit*toRadians*[1 1
 	sceneData.RateColor, 'FaceAlpha', sceneData.ZoneAlpha, 'EdgeColor', 'none');
 if stage >= 6
 	plot(planeAxes, [planeXLimits(1) sceneData.PeakError sceneData.PeakError], ...
-		[sceneData.PeakRate*toRadians*[1 1] planeYLimits(1)], ':', 'Color', [0.3 0.3 0.3], 'LineWidth', 1.2);
+		[sceneData.PeakRate*toRadians*[1 1] planeYLimits(1)], '-', 'Color', [0.3 0.3 0.3], 'LineWidth', 0.8);
 	plot(planeAxes, sceneData.PeakError, sceneData.PeakRate*toRadians, 'ko', 'MarkerFaceColor', 'k', 'MarkerSize', 7);
 end
 xlabel(planeAxes, 'Peak |error| [m]'); ylabel(planeAxes, 'Peak |rate| [rad/s]');
@@ -433,7 +436,7 @@ if flagShowLookAhead
 	pathStationsHere = [0; cumsum(sqrt(sum(diff(referencePath).^2, 2)))];
 	densePath = interp1(pathStationsHere, referencePath, (0:0.1:pathStationsHere(end))');
 	[~, nearestIndex] = min(sum((densePath - aimPoint).^2, 2));
-	plot(roadAxes, [xy(index,1) aimPoint(1)], [xy(index,2) aimPoint(2)], ':', 'Color', lookAheadColor, 'LineWidth', 1.5, ...
+	plot(roadAxes, [xy(index,1) aimPoint(1)], [xy(index,2) aimPoint(2)], '-', 'Color', lookAheadColor, 'LineWidth', 1, ...
 		'HandleVisibility', 'off');
 	plot(roadAxes, aimPoint(1), aimPoint(2), 'o', 'Color', lookAheadColor, 'MarkerFaceColor', lookAheadColor, 'MarkerSize', 6, ...
 		'DisplayName', sprintf('look-ahead point, %.1f m ahead', sceneData.LookAheadDistance));

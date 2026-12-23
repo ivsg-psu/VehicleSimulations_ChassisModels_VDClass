@@ -12,7 +12,7 @@ First run `script_demo_VD` from the repo root (it installs the libraries and put
 ```matlab
 script_demo_VD_lowFrictionPatch
 ```
-It computes everything first (about 10 s; it prints one line saying so). To open it at a panel, for example split μ:
+It opens at once, from stored results (`demoRecompute = true` first runs everything again). To open it at a panel, for example split μ:
 ```matlab
 demoStartPanel = 5; script_demo_VD_lowFrictionPatch
 ```
@@ -24,9 +24,9 @@ The buttons along the bottom (or the arrow keys) step back and forward, pause, a
 |---|---|---|
 | 1 of 6 | The goal, and the four steps as a list | Friction changes from place to place; the models look it up under each wheel at every step. |
 | 2 of 6 | 1. The roads by name, and the three patched roads of this demo as maps, shaded by friction (ice almost white) | `road = fcn_VD_fillStandardRoadSurface(name)`, names dry, icePatch, lanePatch, splitMu, gravelShoulder; give it to a model as `RoadSurface=road`. |
-| 3 of 6 | 2. Braking 2500 N·m from 55 mph across an ice patch 30 to 50 m ahead: speed (left), the friction under dt7dof's left wheels and whether a wheel is locked (right) | On a dry road the car stops in 52.4 m. On the ice the wheels lock (30.0 to 51.7 m), the car barely slows there, and the stop takes 68.2 m. st5dof and dt7dof agree. The front left wheel reaches the ice first, the rear left about a wheelbase later. |
-| 4 of 6 | 3. A closed-loop lane change (dt7dof) over a friction 0.30 patch in the right lane, with and without braking | Without braking the driver still makes it, but strays up to 0.91 m off the lane (0.52 m on a dry road). Braking 2500 N·m on the patch locks the wheels: 2.79 m off, and the car overshoots to Y = 4.13 m before the driver recovers. |
-| 5 of 6 | 4. Split μ: braking 2000 N·m from 20 m/s with the left wheels on friction 0.10, drawn true to scale (red ticks: the heading every 0.5 s) | With no steering the car turns 96° right and spins. A driver holding the lane needs at most 3.0° of steering and stays within 0.48 m. |
+| 3 of 6 | 2. Braking 2500 N·m from 55 mph across an ice patch 30 to 50 m ahead: speed (left), the friction under dt7dof's left wheels and whether a wheel is locked (right) | On a dry road the car stops in 52.4 m. On the ice the wheels lock (30.1 to 51.7 m), the car barely slows there, and the stop takes 68.3 m. st5dof and dt7dof agree. The front left wheel reaches the ice first, the rear left about a wheelbase later. |
+| 4 of 6 | 3. A closed-loop lane change (dt7dof) over a friction 0.30 patch in the right lane, with and without braking | Without braking the driver still makes it, but strays up to 1.03 m off the lane (0.68 m on a dry road). Braking 2500 N·m on the patch locks the wheels: 2.80 m off, and the run ends at Y = 4.01 m, past the lane's center. |
+| 5 of 6 | 4. Split μ: braking 2000 N·m from 20 m/s with the left wheels on friction 0.10, drawn true to scale (red ticks: the heading every 0.5 s) | With no steering the car turns 97° right and spins. A driver holding the lane needs at most 4.8° of steering and stays within 0.69 m. |
 | 6 of 6 | Summary, on the split-μ map | Friction is a property of the road, place by place, not of the vehicle. |
 
 ## The idea
@@ -80,8 +80,10 @@ The roads: `script_test_fcn_VD_fillStandardRoadSurface`, `script_test_fcn_VD_roa
 - (none open)
 
 ## Change log
+- 2026-12-23, Claude (L041): opens at once, from stored results.
 - 2026-12-11, Claude: first write (W082, D114), from the demo's printed tables and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; one panel per step, plus the three road maps (panel 2); the printed tables moved into the narration; legends moved off the maps; the picture is the new last panel, `..._lastPanel.png` (L024).
+- 2026-12-23, Claude (W147): solid lines only (the lane to follow is a wide white line); the picture redrawn, and the panels' numbers from the same run (they were from before the tire parameters changed).
 
 ## Sources
 - `DemoScripts/script_demo_VD_lowFrictionPatch.m` and its panels (hidden run, 2026-12-17).

@@ -56,6 +56,7 @@
 - (none open)
 
 ## Change log
+- 2026-12-23, Claude (W147): the two pictures of the window redrawn with solid lines.
 - 2026-12-18, Claude: rewritten for the stepped window (W127, D185); T007's results.
 - 2026-12-11, Claude: first write (W082, D114), from the script and the function's header.
 

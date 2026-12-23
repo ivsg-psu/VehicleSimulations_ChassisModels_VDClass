@@ -74,7 +74,7 @@ The estimated times hardly matter: `CutTime` from 0.03 to 0.10 s with `RestoreTi
 7. The full suite once. Commit, push, Sean's review. *Suite done 1:04 PM: 206 of 211 ordinary tests PASS, the 5 failures the same old ones; all 21 menu cases PASS (13 and 14 run together).*
 
 ## 6. Left for later (not in this stage)
-- Slip estimated from sensors (W140, W139); Simulink (with SUB-Q003); a brake actuator's own lag; the animated wet-road film (W114).
+- Slip estimated from sensors (W140, W139); Simulink (with SUB-Q003); a brake actuator's own dynamics; the animated wet-road film (W114).
 
 ## Tests for the user
 (none yet: the demo's look, at the end of the stage)
@@ -87,6 +87,7 @@ The estimated times hardly matter: `CutTime` from 0.03 to 0.10 s with `RestoreTi
 - 2026-12-22, Claude: first write, the plan (W138).
 - 2026-12-22, answers by Sean (D265): Q341 (the tire; A, a friction peak as an option, against constant friction only), Q342 (the demo; A, two plain panels, against the animated scene W114 as well, now Someday).
 - 2026-12-22, Claude: built (sections 2, 3 and 5 brought up to date).
+- 2026-12-23, Claude (W148): "dynamics" in place of "lag" for the brake actuator.
 
 ## Sources
 - Decisions D082, D083, D241, D242, D250, D256; `README.md`, the controllers' table.

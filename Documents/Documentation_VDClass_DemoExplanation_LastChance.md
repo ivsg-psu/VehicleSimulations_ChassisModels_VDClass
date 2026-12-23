@@ -16,7 +16,7 @@ To open it at a panel, for example where the curves cross:
 ```matlab
 demoStartPanel = 6; script_demo_VD_lastChance
 ```
-It first prints one line while it finds the 36 points of no return (about 10 s). The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
+It opens at once, from stored results (`demoRecompute = true` first runs everything again). The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
 
 ## Panel by panel
 A car (2013 Prius) drives straight at a 10 in (0.254 m) cube in its lane. Each curve is the gap from the front bumper to the cube at the **point of no return**, against speed (4 to 81 mph); blue is a dry road, orange a wet one.
@@ -25,9 +25,9 @@ A car (2013 Prius) drives straight at a 10 in (0.254 m) cube in its lane. Each c
 |---|---|---|
 | 1 of 7 | The goal, empty axes | The question: how close can the car get before nothing the driver does will miss the cube? |
 | 2 of 7 | The setup | 18 speeds, two surfaces; for each, the maneuver envelope (41 steering commands over 3 s). |
-| 3 of 7 | Braking only (dashed) | It grows with the square of speed, the stopping distance: at 81 mph about 88 m dry and 147 m wet. |
-| 4 of 7 | Steering only (dotted) added | It grows about in proportion to speed; at low speed it is the worse choice (about 4 m even at walking pace: the room to swing the car's corner past the cube). |
-| 5 of 7 | Either (thick) added | The last chance is whichever still works: the smaller of the two at each speed. |
+| 3 of 7 | Braking only (light) | It grows with the square of speed, the stopping distance: at 81 mph about 88 m dry and 147 m wet. |
+| 4 of 7 | Steering only (dark) added | It grows about in proportion to speed; at low speed it is the worse choice (about 4 m even at walking pace: the room to swing the car's corner past the cube). |
+| 5 of 7 | Either (wide) added | The last chance is whichever still works: the smaller of the two at each speed. |
 | 6 of 7 | Where the curves cross (circles) | Steering beats braking from about 27 mph dry, 18 mph wet. |
 | 7 of 7 | Summary | At 81 mph the driver must act at least about 19 m (dry) or 24 m (wet) before the cube, and only steering still works there. |
 
@@ -46,7 +46,7 @@ noReturn = fcn_VD_maneuverEnvelopesPointOfNoReturn(envelope, pathPoses, cube, ..
 (`pathPoses` is the straight path to the cube, `[X Y yaw]` rows; `cube` its corners.)
 
 ## The last panel
-![The last chance to avoid a 10 in cube in the lane, 2013 Prius: the gap from the front bumper at the point of no return against speed, for braking only (dashed), steering only (dotted) and either (thick), on a dry (blue) and a wet (orange) road, with circles where steering starts to beat braking.](../Images/DemoExplanation_LastChance_lastPanel.png)
+![The last chance to avoid a 10 in cube in the lane, 2013 Prius: the gap from the front bumper at the point of no return against speed, for braking only (light), steering only (dark) and either (wide), on a dry (blue) and a wet (orange) road, with circles where steering starts to beat braking.](../Images/DemoExplanation_LastChance_lastPanel.png)
 
 **What to take away:** above about 20 to 30 mph, steering, not braking, is the last chance, and on a wet road the crossing comes sooner. A driver (or an automated system) that only brakes has to see the obstacle much earlier.
 
@@ -83,8 +83,10 @@ The envelope functions: `script_test_fcn_VD_maneuverEnvelopesCapability`, `..._P
 - (none open)
 
 ## Change log
+- 2026-12-23, Claude (L041): opens at once, from stored results.
 - 2026-12-11, Claude: first write (W082, D114), from the demo's printed summary and its figure.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; panel table, how to run it, the idea, try this; the crossing speeds marked on the plot instead of printed; the picture is the new last panel, `..._lastPanel.png` (L024). The highway numbers are now given at the top speed, 81 mph (19 m dry, 24 m wet); the old text's 13 m and 17 m came from a lower speed.
+- 2026-12-23, Claude (W147): solid lines only, told apart by shade and width; the picture redrawn.
 
 ## Sources
 - `DemoScripts/script_demo_VD_lastChance.m` and its panels (hidden run, 2026-12-17).

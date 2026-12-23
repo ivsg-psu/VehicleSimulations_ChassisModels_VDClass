@@ -30,6 +30,21 @@
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_dt7dofModelWithSteeringControl
 %   % * The aligning moment gets the wheel slip too (W141)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_dt7dofModelWithSteeringControl
+%   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
+%   %   stiffnesses (W154)
+%   % * The driver's gain is 0.05 rad/m (was 0.1), for the softer tires:
+%   %   it settles with a steering actuator too (search in
+%   %   fcn_VD_dt7dofPathFollowing)
+%   % * The rear tires are now RL and RR: the stiffnesses and the
+%   %   torque were still in the old order FL FR RL RR (B018)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_dt7dofModelWithSteeringControl
+%   % * The last step's acceleration is passed to the model, not kept in
+%   %   global variables (W135)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -52,25 +67,11 @@ close all; % close all the plots
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Define vehicle and controller properties
-% Define a MATLAB structure that specifies the physical values for a vehicle.
-% For convenience, we ask that you call this stucture 'vehicle'.
-vehicle.m   = 1600; % mass (kg)
-vehicle.Izz = 2500; % mass moment of inertia (kg m^2)
-vehicle.Iw  = 1.2; % mass moment of inertia of a wheel (kg m^2)
-vehicle.Re  = 0.32; % effective radius of a wheel (m)
-vehicle.a   = 1.3; % length from front axle to CG (m)
-vehicle.L   = 2.6; % wheelbase (m)
-vehicle.b   = 1.3; % length from rear axle to CG (m)
-vehicle.d   = 1.5; % track width (m)
-vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = [95000; 95000; 110000; 110000]; % wheel cornering stiffnesses
-vehicle.Cx  = [65000; 65000; 65000; 65000]; % longitudinal stiffnesses
-
-vehicle.contact_patch_length = 0.15;
-vehicle.friction_ratio = 1;
+% The structure that holds the car's physical values
+vehicle = fcn_VD_fillTestCar2021("dt7dof"); % the 2021 test car: 1600 kg; per wheel, [FL; RL; RR; FR]
 
 controller.look_ahead_distance = 20; % look-ahead distance [meters]
-controller.steering_Pgain = 0.1; % P gain for steering control
+controller.steering_Pgain = 0.05; % gain, rad of steering per m of path error (W154)
 
 load('reference_traversal.mat');
 inputTrajectory = [reference_traversal.X,reference_traversal.Y,...
@@ -97,7 +98,7 @@ type_of_transfer = 'both';
 % type_of_transfer = 'default';
 
 %% Define inputs to the vehicle model
-wheel_torque = [0; 0; 5; 5]; % wheel torque [Nm]
+wheel_torque = [0; 5; 5; 0]; % wheel torque [Nm], FL RL RR FR (rear drive)
 
 % Define items used to determine how long to run sim
 TotalTime = 6; % This is how long the simulation will run.
@@ -123,8 +124,7 @@ matlab_Fz = nan(N_timeSteps,4); matlab_Mz = nan(N_timeSteps,4);
 matlab_Fx = nan(N_timeSteps,4); matlab_Fy = nan(N_timeSteps,4);
 matlab_friction = nan(N_timeSteps,4);
 
-global flag_update global_acceleration
-global_acceleration = zeros(7,1);
+previous_acceleration = [0; 0]; % ax, ay of the step before (load transfer): none yet
 input_states = [U;V;r;omega;east;north;heading]; % initial conditions
 counter = 1;
 for t = 0:deltaT:TotalTime
@@ -148,21 +148,19 @@ for t = 0:deltaT:TotalTime
     matlab_kappa(counter,:) = wheel_slip';
 
     %% 7-DoF Vehicle Model
-    flag_update = true; % set it to to true before every call to RK4 method
     % One Runge-Kutta step, from t to t+deltaT, with the column-wise solver
     % (W005). This for loop does the time stepping, as in
-    % fcn_VD_st2dofClosedLoopRK4, so the controller and the global
-    % acceleration memory are updated before every step. FigNum=-1 skips the
-    % solver's input checks, which would call the model once more and so
-    % change the global acceleration memory.
-    stepStates = fcn_VD_simulateRungeKutta(@(t,y,~) fcn_VD_dt7dofModelForController(t,y,...
+    % fcn_VD_st2dofClosedLoopRK4
+    model_rates = @(t,y,~) fcn_VD_dt7dofModelForController(t,y,...
         steering_angle,wheel_torque,...
-        vehicle,road_properties,friction_coefficient',type_of_transfer),...
-        input_states,[t; t+deltaT],FigNum=-1);
+        vehicle,road_properties,friction_coefficient',type_of_transfer,previous_acceleration);
+    stepStates = fcn_VD_simulateRungeKutta(model_rates,input_states,[t; t+deltaT],FigNum=-1);
+    [~, acceleration] = model_rates(t,input_states); % at the step's start
     y = stepStates(end,:)';
     U = y(1); V = y(2); r = y(3); omega = y(4:7);
     input_states = y; clear y;
-    matlab_States(counter,8:9) = global_acceleration(1:2)';
+    matlab_States(counter,8:9) = acceleration(1:2)';
+    previous_acceleration = acceleration(1:2);
 
     %% Estimate Normal Forces for time 't'
     if 1==counter

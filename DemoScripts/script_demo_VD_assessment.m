@@ -62,6 +62,9 @@
 %   % * The lateral error plotted is r - y (README C2: + when the vehicle
 %   %   is RIGHT of the path; W130)
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Solid lines only, told apart by color and width (L037, W147)
+
 % TO-DO:
 %
 % 2026_12_06 by Sean Brennan, sbrennan@psu.edu
@@ -269,7 +272,7 @@ grid(demoAxes, 'on');
 switch stage
 	case {1, 2}
 		referencePath = sceneData.ReferencePath;
-		plot(demoAxes, referencePath(:,1), referencePath(:,2), 'k--', 'LineWidth', 1.5, 'DisplayName', 'reference path');
+		plot(demoAxes, referencePath(:,1), referencePath(:,2), '-', 'Color', [0.75 0.75 0.75], 'LineWidth', 5, 'DisplayName', 'reference path');
 		if stage == 2
 			plot(demoAxes, sceneData.Vehicle.X, sceneData.Vehicle.Y, 'b-', 'LineWidth', 2, 'DisplayName', 'vehicle (CG), st2dof');
 		end
@@ -281,7 +284,7 @@ switch stage
 		fcn_INTERNAL_drawWindow(demoAxes, 0, endTime, sceneData.MaxLateralError, sprintf('within %g m', sceneData.MaxLateralError));
 		fcn_INTERNAL_drawWindow(demoAxes, sceneData.SettleStart, endTime, sceneData.SettledLateralError, ...
 			sprintf('settled: within %g m', sceneData.SettledLateralError));
-		plot(demoAxes, [0 endTime NaN 0 endTime], sceneData.TightLateralError*[1 1 NaN -1 -1], 'r--', 'LineWidth', 1, ...
+		plot(demoAxes, [0 endTime NaN 0 endTime], sceneData.TightLateralError*[1 1 NaN -1 -1], 'r-', 'LineWidth', 1, ...
 			'DisplayName', sprintf('strict: within %g m', sceneData.TightLateralError));
 		plot(demoAxes, sceneData.ErrorTime, sceneData.LateralErrors, 'b-', 'LineWidth', 1.5, 'DisplayName', 'lateral error');
 		if ~sceneData.FlagPassTight

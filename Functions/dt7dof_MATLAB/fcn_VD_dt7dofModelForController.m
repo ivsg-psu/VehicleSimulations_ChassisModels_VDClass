@@ -1,13 +1,13 @@
-function dydt = fcn_VD_dt7dofModelForController(t,y,steering_angle,wheel_torque,...
-    vehicle,road_properties,friction_coefficient,type_of_transfer)
+function [dydt, acceleration] = fcn_VD_dt7dofModelForController(t,y,steering_angle,wheel_torque,...
+    vehicle,road_properties,friction_coefficient,type_of_transfer,previous_acceleration)
 %% fcn_VD_dt7dofModelForController
 %   This function sets-up a 7-DoF Double-Track vehicle model using Brush
 %   tire model.
 %
 % FORMAT:
 %
-%   dydt = fcn_VD_dt7dofModelForController(t,y,steering_angle,wheel_torque,...
-%   vehicle,road_properties,friction_coefficient,type_of_transfer)
+%   [dydt, acceleration] = fcn_VD_dt7dofModelForController(t,y,steering_angle,wheel_torque,...
+%   vehicle,road_properties,friction_coefficient,type_of_transfer,(previous_acceleration))
 %   dydt ~ [dUdt; dVdt; drdt; domegadt; dXdt; dYdt; dPhidt];
 %
 % INPUTS:
@@ -24,10 +24,19 @@ function dydt = fcn_VD_dt7dofModelForController(t,y,steering_angle,wheel_torque,
 %       'both': both longitudinal and lateral weight transfer
 %       'longitudinal': Only longitudinal weight transfer
 %       'default': No weight transfer. Any string argument will give this result.
+%   previous_acceleration: (OPTIONAL) the longitudinal and lateral
+%       accelerations of the time step before, 2x1, m/s^2: they set the
+%       load transfer. Use [0; 0] in the first step. Without this input
+%       the model takes them from global variables, as it did until
+%       2026-12-23, warns once, and can be changed by an earlier run.
 %
 % OUTPUTS:
 %
 %   dydt: A 10x1 vector of accelerations and velocities.
+%
+%   acceleration (second output): the accelerations at time t, 7x1:
+%   [longitudinal; lateral (m/s^2); yaw; 4 wheels (rad/s^2)]. Give acceleration(1:2)
+%   back as previous_acceleration in the next time step.
 %
 % This function was written on 2021/07/07 by Satya Prasad
 % Questions or comments? szm888@psu.edu
@@ -62,13 +71,13 @@ function dydt = fcn_VD_dt7dofModelForController(t,y,steering_angle,wheel_torque,
 % - In fcn_VD_dt7dofModelForController
 %   % * Wheels in README C5's order FL RL RR FR (W018, D223); the code
 %   %   works through the part functions, so only the header changed
-
-% flag_update: A global variable to decide the value of acceleration at a
-% time-step 't'
-% global_acceleration: A global variable that stores accelerations at a
-% time-step 't'
-global flag_update global_acceleration % change the variable name based on the matlab script
-persistent delayed_acceleration % variable to store acceleration in the previous time-step
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofModelForController
+%   % * The last step's acceleration goes in as previous_acceleration and
+%   %   comes out as a second output (W135): the model keeps no memory, so
+%   %   one run cannot change the next. Calls without it work as before,
+%   %   and warn once
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -101,7 +110,7 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs
     % Are there the right number of inputs?
-    if 8~=nargin
+    if nargin<8
         error('Incorrect number of input arguments.')
     end
 
@@ -137,12 +146,13 @@ slip_angle = fcn_VD_dt7dofSlipAngles(U,V,r,steering_angle,vehicle);
 wheel_slip = fcn_VD_dt7dofWheelSlips(U,V,r,omega,steering_angle,vehicle);
 
 %% Normal Forces
-if flag_update
-    % load transfer is calculated based on the acceleration in the previous
-    % time-step 't-deltaT'
-    delayed_acceleration = global_acceleration;
+% Load transfer is calculated from the acceleration of the previous time-step
+flag_old_way = nargin<=8 || isempty(previous_acceleration);
+flag_first_call = false;
+if flag_old_way
+    [previous_acceleration, flag_first_call] = fcn_INTERNAL_oldWayAcceleration();
 end
-normal_force = fcn_VD_dt7dofNormalForces(delayed_acceleration(1:2),vehicle,...
+normal_force = fcn_VD_dt7dofNormalForces(previous_acceleration(1:2),vehicle,...
     road_properties,type_of_transfer);
 
 %% Tire Forces
@@ -153,11 +163,8 @@ tire_force = fcn_VD_dt7dofTireForcesBrush(slip_angle,wheel_slip,normal_force,...
 acceleration = fcn_VD_dt7dofForceEquation(tire_force,wheel_torque,...
     steering_angle,vehicle,road_properties);
 DvelDt = fcn_VD_dt7dofStateEquation(t,y(1:7),acceleration);
-if flag_update
-    % 'global_acceleration' will be updated only in the first call to the
-    % function in RK4 method i.e., while computing k1 in 'fcn_VD_RungeKutta'
-    global_acceleration = acceleration;
-    flag_update = false;
+if flag_old_way && flag_first_call
+    fcn_INTERNAL_oldWaySave(acceleration);
 end
 
 %% Body2Global coordinates
@@ -183,4 +190,36 @@ if flag_do_debug
     fprintf(1, 'ENDING function: %s, in file: %s\n\n', st(1).name, st(1).file);
 end
 
+
+end % Ends main function
+
+%% fcn_INTERNAL_oldWayAcceleration
+function [previous_acceleration, flag_first_call] = fcn_INTERNAL_oldWayAcceleration()
+% The way until 2026-12-23, for callers that do not give
+% previous_acceleration: the caller sets the global flag_update to true
+% before each Runge-Kutta step, and the acceleration travels in the global
+% global_acceleration. The model then remembers the run before: start each
+% run with global_acceleration = zeros
+global flag_update global_acceleration %#ok<GVMIS>
+persistent delayed_acceleration flag_warned
+if isempty(flag_warned)
+	warning('VDClass:deprecatedCall', ['fcn_VD_dt7dofModelForController was called without previous_acceleration, so it takes the last ' ...
+		'step''s acceleration from global variables, and one run can change the next. Give it as the last input: ' ...
+		'[dydt, acceleration] = fcn_VD_dt7dofModelForController(..., type_of_transfer, previous_acceleration). To silence: warning(''off'', ''VDClass:deprecatedCall'')']);
+	flag_warned = true;
 end
+flag_first_call = flag_update;
+if flag_update
+	delayed_acceleration = global_acceleration;
+end
+previous_acceleration = delayed_acceleration;
+end % Ends fcn_INTERNAL_oldWayAcceleration
+
+%% fcn_INTERNAL_oldWaySave
+function fcn_INTERNAL_oldWaySave(acceleration)
+% Saves this step's acceleration for the next step, on the step's first
+% call only
+global flag_update global_acceleration %#ok<GVMIS>
+global_acceleration = acceleration;
+flag_update = false;
+end % Ends fcn_INTERNAL_oldWaySave

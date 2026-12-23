@@ -26,6 +26,25 @@
 %   % * The model's wheels are in README C5's order FL RL RR FR, through
 %   %   the shared dt7dof Subsystem References (W018, D231); vehicle.Ca
 %   %   and wheel_torque follow (rear drive is now [0 5 5 0])
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModelPathFollowing
+%   % * New TEST case 20003: the model's steering goes through the shared
+%   %   actuator, off by default; its own filter is gone (W146)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModelPathFollowing
+%   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
+%   %   stiffnesses (W154)
+%   % * The driver's gain is 0.05 rad/m (was 0.1), for the softer tires:
+%   %   it settles with a steering actuator too (search in
+%   %   fcn_VD_dt7dofPathFollowing)
+%   % * TEST case 20002 checks the speed by an energy balance; before, a
+%   %   fixed limit that only the old, too stiff tires met
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModelPathFollowing
+%   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
 
 % TO-DO:
 %
@@ -124,16 +143,68 @@ assert(max(abs(pose(:,2) - referenceNorthAtSameEast)) < 1.5);
 assert(abs(pose(end,2) - referenceNorthAtSameEast(end)) < 0.2);
 assert(abs(pose(end,3)) < 0.02); % pointing along the path again
 
-%% TEST case: the car keeps its speed
+%% TEST case: the car loses only the speed its tires scrub off
 figNum = 20002;
-titleString = sprintf('TEST case: the car keeps its speed');
+titleString = sprintf('TEST case: the car loses only the speed its tires scrub off');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% 5 N-m on each rear wheel roughly balances the tires' losses, so the
-% speed stays near 25 m/s
+% There is no drag and no rolling resistance here, so the car's energy
+% changes only by the 5 N-m on each rear wheel and by the tires sliding
+% sideways and lengthwise on the road while it turns:
+%   power of a tire on the car = Vx (Fy tan(slip angle) - Fx (wheel slip)),
+% with Vx the wheel's own speed along itself. The speed worked out from
+% that energy must be the speed the model gives. (Until 2026-12-23 this
+% case asked for less than 0.1 m/s of change, which only the old, three
+% times too stiff tires could do.)
 modelVariables = fcn_INTERNAL_pathFollowingVariables();
-states = fcn_INTERNAL_runModel(modelVariables, 6).get('States');
-assert(max(abs(states(:,1) - 25)) < 0.1);
+simulationOutput = fcn_INTERNAL_runModel(modelVariables, 6);
+timeHistory = simulationOutput.get('time');
+states = simulationOutput.get('States');   % [U V r omega(1:4) ax ay]
+wheelAngles = simulationOutput.get('delta');
+vehicle = modelVariables.vehicle;
+wheelX = [vehicle.a -vehicle.b -vehicle.b vehicle.a];      % FL RL RR FR, forward of the CG
+wheelY = vehicle.d/2*[1 1 -1 -1];                          % left of the CG
+forwardSpeeds = states(:,1) - states(:,3)*wheelY;
+sidewaysSpeeds = states(:,2) + states(:,3)*wheelX;
+speedsAlongWheels = forwardSpeeds.*cos(wheelAngles) + sidewaysSpeeds.*sin(wheelAngles);
+tirePower = sum(speedsAlongWheels.*(simulationOutput.get('Fy').*tan(simulationOutput.get('alpha')) ...
+	- simulationOutput.get('Fx').*simulationOutput.get('kappa')), 2);
+torquePower = states(:,4:7)*modelVariables.wheel_torque(:);
+kineticEnergy = 0.5*vehicle.m*sum(states(:,1:2).^2, 2) + 0.5*vehicle.Izz*states(:,3).^2 + 0.5*vehicle.Iw*sum(states(:,4:7).^2, 2);
+expectedEnergy = kineticEnergy(1) + cumtrapz(timeHistory, tirePower + torquePower);
+speedDifference = (kineticEnergy - expectedEnergy)/(vehicle.m*25);   % the energy difference as a speed, m/s
+fprintf(1,'   speed lost: %.3f m/s; largest difference from the energy balance: %.1e m/s\n', 25 - min(states(:,1)), max(abs(speedDifference)));
+assert(all(tirePower < 1E-6));                  % a tire's sliding only takes energy
+assert(min(states(:,1)) < 25);                  % the turns do cost speed
+assert(max(abs(speedDifference)) < 0.01*(25 - min(states(:,1))));
+
+%% TEST case: the steering goes through the shared actuator (W146)
+figNum = 20003;
+titleString = sprintf('TEST case: steering actuator off and on');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Off (the default): the wheels get the driver's command itself
+modelVariables = fcn_INTERNAL_pathFollowingVariables();
+simulationOutput = fcn_INTERNAL_runModel(modelVariables, 3);
+assert(isequal(simulationOutput.get('delta')*[1;0;0;0], simulationOutput.get('steeringCommanded')));
+
+% On: the wheels get what the actuator's MATLAB function makes of the
+% commands, one call per time step
+actuatorParameters = fcn_VD_controllerSubsystemSteeringFirstOrder("defaults");
+modelVariables.steeringActuator = fcn_VD_steeringActuatorForSimulink( ...
+	struct('Function', 'fcn_VD_controllerSubsystemSteeringFirstOrder', 'Parameters', actuatorParameters), modelVariables.deltaT);
+simulationOutput = fcn_INTERNAL_runModel(modelVariables, 3);
+steeringCommanded = simulationOutput.get('steeringCommanded');
+expectedAngles = zeros(size(steeringCommanded));
+actuatorStates = [];
+for ith_time = 1:numel(steeringCommanded)
+	[expectedAngles(ith_time), actuatorStates] = fcn_VD_controllerSubsystemSteeringFirstOrder( ...
+		steeringCommanded(ith_time), actuatorStates, actuatorParameters, modelVariables.deltaT, FigNum=-1);
+end
+wheelAngles = simulationOutput.get('delta');   % FL RL RR FR
+assert(max(abs(wheelAngles(:,[1 4]) - expectedAngles), [], 'all') < 1E-12);
+assert(all(wheelAngles(:,[2 3]) == 0, 'all'));
+assert(max(abs(wheelAngles(:,1) - steeringCommanded)) > 1E-3);   % the actuator does something
 
 
 %% Fast Mode Tests
@@ -196,21 +267,9 @@ end
 %% fcn_INTERNAL_pathFollowingVariables
 function modelVariables = fcn_INTERNAL_pathFollowingVariables()
 % Every variable the model reads: the 2021 path-following settings, a
-% 1600 kg car at 25 m/s, a look-ahead driver (20 m, gain 0.1), 5 N-m on
+% 1600 kg car at 25 m/s, a look-ahead driver (20 m, gain 0.05), 5 N-m on
 % each rear wheel, friction 0.9, lateral and longitudinal load transfer
-vehicle.m   = 1600; % mass (kg)
-vehicle.Izz = 2500; % mass moment of inertia (kg m^2)
-vehicle.Iw  = 1.2;  % mass moment of inertia of a wheel (kg m^2)
-vehicle.Re  = 0.32; % effective radius of a wheel (m)
-vehicle.a   = 1.3;  % length from front axle to CG (m)
-vehicle.L   = 2.6;  % wheelbase (m)
-vehicle.b   = 1.3;  % length from rear axle to CG (m)
-vehicle.d   = 1.5;  % track width (m)
-vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = [95000; 110000; 110000; 95000]; % wheel cornering stiffnesses, FL RL RR FR (README C5)
-vehicle.Cx  = [65000; 65000; 65000; 65000];   % longitudinal stiffnesses
-vehicle.contact_patch_length = 0.15; % m
-vehicle.friction_ratio = 1;
+vehicle = fcn_VD_fillTestCar2021("dt7dof"); % the 2021 test car: 1600 kg; per wheel, [FL; RL; RR; FR]
 
 loadedTraversal = load(fullfile(pwd,'Data','reference_traversal.mat'),'reference_traversal');
 referenceTraversal = loadedTraversal.reference_traversal;
@@ -226,7 +285,7 @@ vdParam.lateralTransfer = 1;
 
 modelVariables = struct;
 modelVariables.vehicle = vehicle;
-modelVariables.controller = struct('look_ahead_distance', 20, 'steering_Pgain', 0.1);
+modelVariables.controller = struct('look_ahead_distance', 20, 'steering_Pgain', 0.05);
 modelVariables.inputTrajectory = inputTrajectory;
 modelVariables.vdParam = vdParam;
 modelVariables.initial = struct('longitudinalSpeed', 25, 'wheelSpeeds', 25*ones(1,4)/vehicle.Re, ...
@@ -240,7 +299,13 @@ end % Ends fcn_INTERNAL_pathFollowingVariables
 %% fcn_INTERNAL_runModel
 function simulationOutput = fcn_INTERNAL_runModel(modelVariables, totalTime)
 % Runs the model with every variable passed by setVariable
+fcn_VD_reloadIfStale('mdl_VD_dt7dofModelPathFollowing'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofModelPathFollowing');
+if isfield(modelVariables, 'steeringActuator')
+	% it replaces the "off" one kept in the model's own workspace
+	simulationInput = simulationInput.setVariable('steeringActuator', modelVariables.steeringActuator, 'Workspace', 'mdl_VD_dt7dofModelPathFollowing');
+	modelVariables = rmfield(modelVariables, 'steeringActuator');
+end
 variableNames = fieldnames(modelVariables);
 for ith_variable = 1:numel(variableNames)
 	simulationInput = simulationInput.setVariable(variableNames{ith_variable}, modelVariables.(variableNames{ith_variable}));

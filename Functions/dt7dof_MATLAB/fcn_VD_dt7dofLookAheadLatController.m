@@ -2,7 +2,10 @@ function steering_angle = fcn_VD_dt7dofLookAheadLatController(pose,...
                             target_lookAhead_pose,controller)
 %% fcn_VD_dt7dofLookAheadLatController
 %   This function computes steering angle depending on the current pose of
-%   the vehicle and desired trajectory to be traversed.
+%   the vehicle and desired trajectory to be traversed. It keeps no memory:
+%   the same inputs always give the same angle. The dynamics of a steering
+%   actuator are added after it, with a function such as
+%   fcn_VD_controllerSubsystemSteeringFirstOrder.
 %
 % FORMAT:
 %
@@ -14,7 +17,9 @@ function steering_angle = fcn_VD_dt7dofLookAheadLatController(pose,...
 %   pose: A 3x1 vector of current vehicle pose [X; Y; Phi]
 %   target_lookAhead_pose: A 3x1 vector of target pose at a look ahead
 %   distance defined by controller.
-%   controller: MATLAB structure containing controller parameters.
+%   controller: MATLAB structure containing controller parameters:
+%       look_ahead_distance (m), steering_Pgain (rad/m) and, if wanted,
+%       MaxSteeringAngle (rad; default 30 degrees).
 %
 % OUTPUTS:
 %
@@ -43,8 +48,15 @@ function steering_angle = fcn_VD_dt7dofLookAheadLatController(pose,...
 % 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_dt7dofLookAheadLatController
 %   % * Steering in README C5's wheel order [FL; RL; RR; FR] (W018, D223)
-
-persistent delta_f
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofLookAheadLatController
+%   % * The private filter is gone (W146): each call moved the angle halfway
+%   %   to the command, kept in a persistent variable, so its time constant
+%   %   changed with the time step and one run could change the next.
+%   %   Actuator dynamics now come from the shared steering actuator.
+%   % * The steering limit is a controller setting (W135), 30 degrees when
+%   %   not given, as before
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -106,18 +118,15 @@ lookAhead_lateral_offset = ...
     (target_lookAhead_pose(2)-lookAhead_pose(2))*cos(target_lookAhead_pose(3))-...
     (target_lookAhead_pose(1)-lookAhead_pose(1))*sin(target_lookAhead_pose(3));
 
-% front steering angle: proportional control with lag
-if isempty(delta_f)
-    delta_f = 0;
-else
-    delta_f = 0.5*(delta_f + Kp*lookAhead_lateral_offset);
-end
+% front steering angle: proportional control
+delta_f = Kp*lookAhead_lateral_offset;
 
 steering_angle = [delta_f; 0; 0; delta_f];   % [FL; RL; RR; FR] (README C5)
 
-% Saturation (Maximum steering angle is 30 degrees)
-steering_angle(pi/6<steering_angle) = pi/6;
-steering_angle(-pi/6>steering_angle) = -pi/6;
+% Saturation (controller.MaxSteeringAngle, 30 degrees when not given)
+max_steering_angle = fcn_VD_dt7dofControllerLimit(controller, "MaxSteeringAngle", FigNum=-1);
+steering_angle(max_steering_angle<steering_angle) = max_steering_angle;
+steering_angle(-max_steering_angle>steering_angle) = -max_steering_angle;
 
 %% Any debugging?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -64,6 +64,10 @@ function sketchAxes = fcn_VD_plotTireSlipSketches(sketchAxes, options)
 % - In fcn_VD_plotTireSlipSketches
 %   % * First write, for the Tires demo's goal panel (card #1; mockup
 %   %   reviewed by Sean 2026-12-21, Q301, Q304 A, Q305 A)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotTireSlipSketches
+%   % * Solid lines only, told apart by color and width (L037, W147)
 
 % TO-DO:
 %
@@ -275,10 +279,10 @@ end % Ends fcn_INTERNAL_rotatedRectangle
 
 %% fcn_INTERNAL_wheelAxisLine
 function fcn_INTERNAL_wheelAxisLine(ax, headingDeg)
-% A dashed line along the wheel's own forward axis
+% A thin gray line along the wheel's own forward axis
 unitVector = [cosd(headingDeg) sind(headingDeg)];
-plot(ax, 0.95*[-unitVector(1) unitVector(1)], 0.95*[-unitVector(2) unitVector(2)], '--', ...
-	'Color', [0.45 0.45 0.45], 'LineWidth', 1);
+plot(ax, 0.95*[-unitVector(1) unitVector(1)], 0.95*[-unitVector(2) unitVector(2)], '-', ...
+	'Color', [0.60 0.60 0.60], 'LineWidth', 0.8);
 end % Ends fcn_INTERNAL_wheelAxisLine
 
 %% fcn_INTERNAL_drawTireSide

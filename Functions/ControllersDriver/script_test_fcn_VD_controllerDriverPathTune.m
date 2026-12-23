@@ -23,6 +23,11 @@
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_controllerDriverPathTune
 %   % * New case 20005: tuning with a steering actuator in the loop (SUB-Q001)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_controllerDriverPathTune
+%   % * "Lag" only for a pure delay: actuators and tires have
+%   %   dynamics (L038, W148); words only
 
 % TO-DO:
 %
@@ -183,7 +188,7 @@ figNum = 20005;
 titleString = sprintf('TEST case: SteeringSubsystem changes the best gain');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-% The lag limits how strongly the driver can steer: a gain that is best
+% The actuator limits how strongly the driver can steer: a gain that is best
 % with no actuator must not simply be carried over. The reported worst
 % error is the evaluator's, with the same actuator.
 testCase = fcn_VD_fillStandardTestCase('zero', FigNum=-1);
