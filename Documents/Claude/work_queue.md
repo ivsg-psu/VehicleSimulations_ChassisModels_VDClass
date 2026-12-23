@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q385 · S001 · W165 · D304 · T010 · B020 · L042 · R001**
+**ID ledger: next Q385 · S001 · W165 · D305 · T010 · B020 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -35,13 +35,13 @@
 - **Why:** Sean: "The goal is to show that the transformation method is much faster than recalculating the trajectories over and over."
 - **How:** `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7, with Sean's rules for the friction margin and for many boxes (D284).
 - **Next by:** Sean
-- **Next:** T009b, Sean's second look at the new demo, reworked to Sean's notes of 5:05 PM (D302).
+- **Next:** T009c, Sean's look at panels 1 and 6 of the new demo (D304); then the merge request.
 - **Then:** several objects and winding roads (stages 3 and 5); Claude also takes the self-check of `fcn_VD_createTransformMatrix` out of fast mode (W164).
-- **Waits on:** T009b (the demo)
+- **Waits on:** T009c (two panels of the demo)
 - **Sean's part:** Heavy: "the design and layout may take some back and forth discussion with Sean".
 - **Duration:** not estimated yet
 - **Can start:** now
-- **As of:** 2026-12-23 17:38
+- **As of:** 2026-12-23 18:25
 - **ID:** W159, W164
 
 ### #2 Three older clean-ups are done
@@ -63,7 +63,7 @@
 ### Questions
 - G5 and G6 have no "done when": Sean words them (Q260 B, D215).
 ### Tests to run
-- T009b: Look again at the last demo in the menu (or type `script_demo_VD_lastMomentSwerve`; about 2 min 20 s), reworked to Sean's notes (D302). (1) Does the dashed white line work as the target, or is the thin purple line needed? (2) Is panel 7, with the equations, clear? (3) Is panel 13 (check 1) clear now? (4) Is anything missed now that the tradeoffs panel is gone? (5) Approve it for the merge, or say what to change. Code has checked the numbers and that every panel draws.
+- T009c: Look at panels 1 and 6 of the last demo in the menu (`demoStartPanel = 6; script_demo_VD_lastMomentSwerve` opens at panel 6). (1) Does panel 1 say the goal rightly? (2) Does panel 6, the tree of lane changes, lead well into panel 7? (3) Approve them for the merge, or say what to change. Sean approved the rest (D304).
 ### Waiting on other repos (nothing to do here)
 - PlotRoad: a receipt that W162 is dropped (W163).
 - The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004). Templates: a held request, on Sean's word (W060).

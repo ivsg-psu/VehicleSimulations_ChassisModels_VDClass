@@ -116,6 +116,7 @@ sceneData.SmallBox = smallBox;
 sceneData.ParkedCar = parkedCar;
 sceneData.VehicleParameters = vehicleParameters;
 sceneData.FollowedPath = 9;                      % of the 11 paths, right to left: one that swerves left
+sceneData.TreePeriod = 5;                        % which stored period the tree of lane changes shows: 1.6 s
 swerveTable = storedResults.SwerveTable;
 rightmostPlace = -laneWidth + swerveTable.HalfWidth;          % the car just inside the lane
 places = linspace(rightmostPlace, -0.6, 60)';
@@ -165,9 +166,11 @@ sceneData.BoxMiddle = boxMiddle;
 
 %% The panels: one per step of the story
 panels = [ ...
-	fcn_INTERNAL_makePanel({['Goal: a car (blue) comes up behind a car parked half on the shoulder, half in its lane. Where is the last place it can still ' ...
-	'start a swerve to the left? A control system must know this at once, anywhere on the road, so there is no time to simulate.']}, ...
-	1, secondsPerStep, @(a,s) fcn_INTERNAL_drawGoal(a, sceneData)); ...
+	fcn_INTERNAL_makePanel({['Goal: a car (blue) is driving on a road, approaching a car parked half on the shoulder, half in the travel lane. Where is the last place ' ...
+	'the blue car can start to swerve to the left, with a given acceleration limit, and still avoid hitting the parked car?'], ...
+	['This "last moment to swerve" is useful to automated driving systems, which must avoid passing this boundary at any time. ' ...
+	'This demo investigates a fast method to find this boundary in practice.']}, ...
+	1, secondsPerStep + 3, @(a,s) fcn_INTERNAL_drawGoal(a, sceneData)); ...
 	fcn_INTERNAL_makePanel({['A simpler, equal problem: shrink the moving car to one point, its center of gravity (CG), and grow the object by the same amounts. ' ...
 	'While the car points along the road, it touches the object exactly when the point touches the grown object.']}, ...
 	2, secondsPerStep + 1, @(a,s) fcn_INTERNAL_drawShrinkAndGrow(a, sceneData, s)); ...
@@ -180,6 +183,10 @@ panels = [ ...
 	fcn_INTERNAL_makePanel({sprintf(['Idea 3: on the road, the curvature says which two stored turns to blend. Template plus differences gives the paths for this ' ...
 	'curve, here of %.0f m radius; turning and shifting them puts them anywhere on it. Nothing is simulated.'], curveRadius)}, ...
 	1, secondsPerStep, @(a,s) fcn_INTERNAL_drawOnCurve(a, sceneData)); ...
+	fcn_INTERNAL_makePanel({['There is no requirement that the steering has to be a constant input. A lane-change input may be preferred, because it keeps the ' ...
+	'swerving car from departing the road suddenly after missing an object. The next panels explore how a lane change is specified.'], ...
+	sprintf('(Here: %.1f s lane changes, left and right, from gentle up to %.1f g in all.)', swerveTable.Periods(sceneData.TreePeriod), swerveTable.AccelerationLimit)}, ...
+	1, secondsPerStep + 2, @(a,s) fcn_INTERNAL_drawSwerveTree(a, sceneData)); ...
 	fcn_INTERNAL_makePanel({sprintf(['Which swerve? Hard steering clears a 10 cm box, but then the car points %.0f deg to the left and crosses the whole road. ' ...
 	'One period of a sine, a lane change, ends along the road again, no further left than the dashed center line, and it may even start a little later.'], hardHeading)}, ...
 	1, secondsPerStep, @(a,s) fcn_INTERNAL_drawHardOrSine(a, sceneData)); ...
@@ -809,11 +816,7 @@ plot(tiles(1), base.Poses(:,1,followed), base.Poses(:,2,followed), '-', 'Color',
 plot(tiles(1), tree.Poses(:,1,followed), tree.Poses(:,2,followed), '-', 'Color', colors.Result, 'LineWidth', 3, 'DisplayName', 'on the curve');
 xlim(tiles(1), [0 50]);
 legend(tiles(1), 'Location', 'northwest');
-% The road needs more width than the tree alone
-leftBox = get(tiles(1), 'InnerPosition'); rightBox = get(tiles(2), 'InnerPosition');
-moved = 0.25*leftBox(3);
-set(tiles(1), 'InnerPosition', leftBox - [0 0 moved 0]);
-set(tiles(2), 'InnerPosition', rightBox + [-moved 0 moved 0]);
+fcn_INTERNAL_widenRight(tiles);
 fcn_INTERNAL_equalView(tiles(2), [-6 158], 32);
 fcn_INTERNAL_drawRoad(tiles(2), sceneData, [-30 260], 1/radius);
 for station = [0 55 110]
@@ -828,6 +831,67 @@ end
 fcn_INTERNAL_label(tiles(1), 'Ahead (m)', 'Left (m, stretched)', sprintf('On a %.0f m radius', radius));
 fcn_INTERNAL_label(tiles(2), 'X (m)', 'Y (m)', sprintf('The same tree, placed 3 times on that curve (%.0f m radius)', radius));
 end % Ends fcn_INTERNAL_drawOnCurve
+
+%% fcn_INTERNAL_widenRight
+function fcn_INTERNAL_widenRight(tiles)
+% The road needs more width than the tree alone
+leftBox = get(tiles(1), 'InnerPosition'); rightBox = get(tiles(2), 'InnerPosition');
+moved = 0.25*leftBox(3);
+set(tiles(1), 'InnerPosition', leftBox - [0 0 moved 0]);
+set(tiles(2), 'InnerPosition', rightBox + [-moved 0 moved 0]);
+end % Ends fcn_INTERNAL_widenRight
+
+%% fcn_INTERNAL_swerveTree
+function [distances, offsets] = fcn_INTERNAL_swerveTree(sceneData, curvature)
+% Lane changes of one period, one per column, from hardest right to hardest
+% left, along the car's own lane line. The table holds swerves to the left;
+% one to the right is the mirror image of one to the left on the opposite curve
+table = sceneData.SwerveTable;
+rows = table.TimesAfter <= 0.4 + 1E-9;        % the swerve, and a little after it
+left = fcn_VD_maneuverEnvelopesSwervePaths(table, curvature, FigNum=-1);
+right = fcn_VD_maneuverEnvelopesSwervePaths(table, -curvature, FigNum=-1);
+pick = @(values) reshape(values(rows, sceneData.TreePeriod, :), nnz(rows), []);
+leftDistances = pick(left.Distances); leftOffsets = pick(left.Offsets);
+rightDistances = pick(right.Distances); rightOffsets = pick(right.Offsets);
+distances = [fliplr(rightDistances(:,2:end)) leftDistances];
+offsets = [-fliplr(rightOffsets(:,2:end)) leftOffsets];
+end % Ends fcn_INTERNAL_swerveTree
+
+%% fcn_INTERNAL_drawSwerveTree
+function stepLines = fcn_INTERNAL_drawSwerveTree(demoAxes, sceneData)
+% The panel before, with lane changes in place of constant steering
+stepLines = {};
+colors = fcn_INTERNAL_colors;
+tiles = fcn_INTERNAL_makeTiles(demoAxes, 1, 2);
+radius = sceneData.CurveRadius;
+laneT = -sceneData.LaneWidth/2;
+laneCurvature = 1/(radius - laneT);           % the middle of the right lane
+[baseX, baseY] = fcn_INTERNAL_swerveTree(sceneData, 0);
+[distances, offsets] = fcn_INTERNAL_swerveTree(sceneData, laneCurvature);
+[treeX, treeY] = fcn_INTERNAL_roadToMap(distances, offsets, laneCurvature);
+followed = size(baseX, 2) - 1;                % the next to hardest, to the left
+plot(tiles(1), baseX, baseY, '-', 'Color', colors.Gray, 'LineWidth', 1, 'HandleVisibility', 'off');
+plot(tiles(1), treeX, treeY, '-', 'Color', colors.Result, 'LineWidth', 1.2, 'HandleVisibility', 'off');
+plot(tiles(1), baseX(:,followed), baseY(:,followed), '-', 'Color', colors.Template, 'LineWidth', 3, 'DisplayName', 'template');
+plot(tiles(1), treeX(:,followed), treeY(:,followed), '-', 'Color', colors.Result, 'LineWidth', 3, 'DisplayName', 'on the curve');
+xlim(tiles(1), [0 50]);
+legend(tiles(1), 'Location', 'northwest');
+fcn_INTERNAL_widenRight(tiles);
+fcn_INTERNAL_equalView(tiles(2), [-6 158], 32);
+fcn_INTERNAL_drawRoad(tiles(2), sceneData, [-30 260], 1/radius);
+for station = [0 55 110]
+	[startX, startY] = fcn_INTERNAL_roadToMap(station, laneT, 1/radius);
+	heading = station/radius;
+	place = @(X, Y) deal(startX + cos(heading)*X - sin(heading)*Y, startY + sin(heading)*X + cos(heading)*Y);
+	[placedX, placedY] = place(treeX, treeY);
+	plot(tiles(2), placedX, placedY, '-', 'Color', colors.Result, 'LineWidth', 0.8);
+	[placedX, placedY] = place(baseX(:,followed), baseY(:,followed));
+	plot(tiles(2), placedX, placedY, '-', 'Color', 0.55*colors.Template + 0.45, 'LineWidth', 1.8);
+	fcn_INTERNAL_drawCar(tiles(2), sceneData, [station laneT 0], 1/radius, colors.Object, '');
+end
+fcn_INTERNAL_label(tiles(1), 'Ahead (m)', 'Left (m, stretched)', sprintf('On a %.0f m radius', radius));
+fcn_INTERNAL_label(tiles(2), 'X (m)', 'Y (m)', sprintf('The same tree, placed 3 times on that curve (%.0f m radius)', radius));
+end % Ends fcn_INTERNAL_drawSwerveTree
 
 %% fcn_INTERNAL_drawHardOrSine
 function stepLines = fcn_INTERNAL_drawHardOrSine(demoAxes, sceneData)

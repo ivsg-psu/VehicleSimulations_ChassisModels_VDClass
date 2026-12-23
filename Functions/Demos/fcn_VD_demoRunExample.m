@@ -511,7 +511,7 @@ examples(end).Description = ['A box, then a car parked partly in the lane: where
 	'left, on a straight road and on curves? Paths simulated once are looked up from the road''s curvature. Hard ' ...
 	'steering against a lane change; checks against the real car and against a search that simulates; ' ...
 	'and whether the method works, over 150 cases (W159).'];
-examples(end).RunTime = 'about 2 min 20 s';
+examples(end).RunTime = 'about 2 min 30 s';
 examples(end).Script = 'script_demo_VD_lastMomentSwerve';
 % ---- end of EDIT HERE ----
 

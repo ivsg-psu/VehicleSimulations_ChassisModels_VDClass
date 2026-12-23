@@ -1541,3 +1541,8 @@ Affects: W159, T009b, script_demo_VD_lastMomentSwerve.
 ## D303 · 2026-12-23 17:05 ET · Sean Brennan  (the old rotate function and its failing test are archived; ← Q379 A)
 "Q379 (A)": `fcn_VD_rotateReachabilityTree` and its test are in `Archive/`.
 Affects: W159, retired_files_list.md.
+
+## D304 · 2026-12-23 17:59 ET · Sean Brennan  (second look at the last-moment demo: two changes, the rest approved; ← T009b)
+Panel 1 reworded in Sean's words, as "must", "anywhere" and "no time" "are not quite true". A new panel between 5 and 6: the tree of lane changes, and that tree placed three times on the curve, with "There's no requirement that steering has to be a constant input. A lane change input may be preferred because it keeps the swerving vehicle from departing the road suddenly after missing an object." "Panel 5 looks good." "Rest of the demo looks good!"
+Claude reads this as: the dashed white center line stays, and only panels 1 and 6 still need Sean's look before the merge.
+Affects: W159, T009c.
