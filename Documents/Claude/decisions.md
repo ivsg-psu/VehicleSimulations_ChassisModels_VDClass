@@ -1501,3 +1501,8 @@ Keep: W037 "High priority"; W113 "Medium priority"; W085 "Someday item. Would li
 ## D295 · 2026-12-23 06:22 ET · Sean Brennan  (MRG017 merged, VDClass_2026_12_23 released)
 6:20 AM: "MRG017 squash-merged, branch deleted on origin". 6:21 AM: "Release VDClass_2026_12_23 is made". Checked: main 1d72fd1 is identical to the tested branch; GitHub lists the release as the latest, not a pre-release.
 Affects: card #4 of the 2026-12-23 slate.
+
+## D296 · 2026-12-23 06:52 ET · Sean Brennan  (path trees are corrected by a table, one offset per path point, looked up by curvature; ← Q381)
+6:41 AM: "For each path-point (each having a different arc) there will be a unique offset." 6:52 AM: "Before moving forward with functionalizing this method, let's check Claude's note" (st5dof).
+Claude reads this as Q381 A; Sean did not name the option. The check: the table holds with st5dof if the stored turns lie closer together near the grip limit (Documentation_VDClass_PathTrees.md section 2.6).
+Affects: W159, Q382.

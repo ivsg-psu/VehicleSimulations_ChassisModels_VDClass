@@ -6,7 +6,7 @@
 
 ## Review now
 
-- **(Claude to user)** The three pictures in section 3, which would replace the one picture of panel 7 ("5. Placing") in Demo 22. **New: sections 2.4 and 2.5**, the error path by path and its correction from curvature, and Q381.
+- **(Claude to user)** The three pictures in section 3, which would replace the one picture of panel 7 ("5. Placing") in Demo 22. **New: section 2.6**, the table of corrections with brush tires up to the grip limit, and Q382.
 
 ## 1. What stage 1 has to show
 
@@ -102,6 +102,38 @@ Largest position error over all paths, points and tested curvatures:
 - **This is the same calculation as the "four stored trees, blended" of section 2.2:** the base tree plus three tables of offsets. The times of section 2.3 for four trees apply.
 - **Size:** three curvatures are about 25 000 numbers (0.2 MB) for each speed.
 
+### 2.6 The same table with st5dof and its brush tires (Sean, 2026-12-23, 6:52 AM)
+Sections 2.4 and 2.5 use st2dof, whose tires are linear. The same check was run with st5dof, solved by the library's own `fcn_VD_st5dofRK4`, for a car already turning at up to 0.70 g (the friction is 0.75).
+
+- **The start is a true steady turn:** the steering, sideways velocity, wheel speeds and drive torque that hold the speed on the bend. The torque is then kept through the maneuver. Held at 0.70 g for 2 s, the car stays on its circle to within 6 mm.
+- **Two sets of paths:** the 21 of the demo, and 11 that steer further (0.058 rad in place of 0.033 rad at 55 mph).
+
+**The table of section 2.5 holds up to about 0.5 g, but not near the grip limit.** Three stored turns, evenly spaced in curvature, 10 test turns, worst of the two sets:
+
+| Speed | No correction | Table, up to 0.5 g | Table, up to 0.70 g | st2dof table, up to 0.70 g |
+|---|---|---|---|---|
+| 35 mph | 4.90 m | 0.07 m | 0.38 m | 0.03 m |
+| 55 mph | 3.09 m | 0.08 m | 0.47 m | 0.02 m |
+| 75 mph | 4.10 m | 0.11 m | 0.47 m | 0.01 m |
+
+**Why:** near the limit a little more curvature needs a lot more steering, so the last step of an evenly spaced table is too wide.
+
+**The remedy is where the stored turns are placed, not a different method.** Space them evenly in the steering that holds the bend, which puts them closer together near the limit (at 55 mph: 0.24, 0.44, 0.58, 0.67 and 0.70 g). Largest error up to 0.70 g, 20 test turns, both sets:
+
+| Stored turns | Looked up by | 35 mph | 55 mph | 75 mph |
+|---|---|---|---|---|
+| 5, even in curvature | curvature | 0.25 m | 0.33 m | 0.37 m |
+| **5, even in steering** | curvature | 0.11 m | 0.08 m | 0.12 m |
+| **5, even in steering** | the steering that holds the bend | 0.04 m | 0.05 m | 0.08 m |
+| 7, even in steering | curvature | 0.07 m | 0.04 m | 0.06 m |
+| 7, even in steering | the steering that holds the bend | 0.02 m | 0.03 m | 0.04 m |
+
+The steering that holds the bend is itself a function of curvature (at a given speed and friction), so the last form is still a correction found from road curvature.
+
+**Not covered:** friction other than 0.75, a car whose turn is not steady, and braking or driving during the maneuver. A table belongs to one speed and one friction.
+
+**Cost:** one st5dof tree of 21 paths takes roughly 0.5 s (from the run times, not timed on its own), so a table is computed once and stored.
+
 ## 3. The proposed panel, in three steps
 
 The settings stand in the same place in every step. Blue is always the moved tree, red is simulated again, green is the four stored trees.
@@ -120,15 +152,15 @@ The settings stand in the same place in every step. Blue is always the moved tre
 
 In the demo, step 2 would stop at 100 places: 1000 places take about 2 s to simulate one at a time, and a demo has to open quickly (L041).
 
-*On hold: Sean wants the error understood first (section 2.4); the pictures change with the answer to Q381.*
+*On hold: Sean wants the error understood first (section 2.4); the pictures change with the answer to Q382.*
 
 ## 4. The weakest points
 
-1. **The error is measured against st2dof, whose tires are linear.** Near the grip limit real tires give less force. *What would show it matters:* the same comparison with st5dof and its brush tires, starting at 0.5 g. Not run.
+1. **Linear tires hide the hard part.** Checked with st5dof (section 2.6): it matters above about 0.5 g, and closer stored turns near the limit fix most of it. st5dof's tires are themselves a model, not compared with measured tire data.
 2. **The car is in a steady turn at the start.** In the middle of a swerve, sideways velocity and yaw rate do not go together, so one number no longer picks the tree. This matters if a new tree starts partway through a maneuver. Not measured.
-3. **One speed.** Each speed needs its own set of trees. The blend between speeds was not tested.
+3. **One speed and one friction.** Each pair needs its own set of trees. Blending between speeds or frictions was not tested.
 
-**For the later stages.** The steering limit comes from the kinematic formula. With it, the widest st2dof path uses only 0.42 g of the 0.75 available, and reaches 6.4 m sideways where the kinematic bicycle reaches 13.8 m. A point of no return built on that tree would come too early. Stage 2 has to set the limit by sideways acceleration, as Sean's friction margin does (D284).
+**For the later stages.** The steering limit comes from the kinematic formula. With it, the widest st2dof path uses only 0.42 g of the 0.75 available, and reaches 6.4 m sideways where the kinematic bicycle reaches 13.8 m. A point of no return built on that tree would come too early. Stage 2 has to set the limit by sideways acceleration, as Sean's friction margin does (D284). `fcn_VD_maneuverEnvelopesCapability` can already do part of this with `Model="st2dof"`; Demo 22 does not use it.
 
 ## 5. The two functions that make matrices
 
@@ -138,8 +170,8 @@ In the demo, step 2 would stop at 100 places: 1000 places take about 2 s to simu
 
 ## 6. Plan
 
-1. The design talk: Q381 first, then Q377 and Q379.
-2. `fcn_VD_maneuverEnvelopesPlace` takes many places; `fcn_VD_maneuverEnvelopesSimulate` can start in a steady turn; the correction chosen in Q381. Each with its test: moved equals simulated to 1E-9 m, corrected within the errors of section 2.4.
+1. The design talk: Q382 first, then Q377 and Q379.
+2. `fcn_VD_maneuverEnvelopesPlace` takes many places; `fcn_VD_maneuverEnvelopesSimulate` can start in a steady turn; the table of corrections (D296), with its stored turns spaced evenly in steering. Each with its test: moved equals simulated to 1E-9 m, corrected within the errors of sections 2.5 and 2.6.
 3. Panel 7 of Demo 22 with the three steps, and its explanation file.
 4. The self-check in `fcn_VD_createTransformMatrix` moves out of fast mode (W164).
 5. Sean looks at the demo item before any merge request (D269).
@@ -152,7 +184,7 @@ In the demo, step 2 would stop at 100 places: 1000 places take about 2 s to simu
 
 - **Q377.** Which error should the new panel of Demo 22 show? **A** *Recommended*: the car is already turning when the tree starts (the mockup). **B**: small-angle matrices against exact ones, over the heading angle. **C**: both, as four steps.
 
-- **Q381.** (replaces Q380) Which correction does stage 1 use for a tree on a bend? **A** *Recommended*: Sean's table, one offset per path point, looked up by curvature (0.021 m at 55 mph with three stored curvatures); swerves counted from the road's own steering wait for stage 3. **B**: go to road coordinates now, with only a station correction from curvature (0.09 m up to 0.375 g, nothing stored).
+- **Q382.** Which car model should the table of corrections and Demo 22's panel use? **A** *Recommended*: st5dof with five stored turns, spaced evenly in steering (0.04 to 0.08 m up to 0.70 g, real loss of grip near the limit; the table is stored in a data file). **B**: st2dof with three stored turns (0.02 to 0.04 m, computed as the demo opens, but too optimistic above about 0.5 g).
 
 - **Q379.** What happens to the old copy `fcn_VD_rotateReachabilityTree` and its failing test? **A** *Recommended*: both go to `Archive/`, and the two working functions stay, since they answer different questions. **B**: they stay until all five stages are done.
 
@@ -164,7 +196,9 @@ In the demo, step 2 would stop at 100 places: 1000 places take about 2 s to simu
 
 - 2026-12-23, Claude: section 2.5 (a table of offsets per path point), on Sean's idea of 6:41 AM. Q380 is replaced by Q381, unanswered; Claude's recommendation moves from road coordinates to the table, which is about four times as accurate and does not depend on the model being linear.
 
+- 2026-12-23, Claude: section 2.6 (st5dof), on Sean's request of 6:52 AM. Q381 closed as A, the table (D296). Q382 added. Section 4 corrected: the capability function already has an st2dof limit.
+
 ## Sources
 
 - Sean's words: D283, D284. Stages: `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7.
-- Measurements: `Project_VDClass\scratch\claudeRun_W159_stage1.m` (sections 2.1 and 5), `claudeRun_W159_mockup.m` (2.2, 2.3 and the pictures), `claudeRun_W159_publish.m` (the self-check), `claudeRun_W159_offsets.m` and `claudeRun_W159_offsets2.m` (2.4), `claudeRun_W159_offsets3.m` (2.5). The scratch copy of the st2dof equations gives exactly the library's paths; a car held in a steady turn stays on its circle to within 3 mm.
+- Measurements: `Project_VDClass\scratch\claudeRun_W159_stage1.m` (sections 2.1 and 5), `claudeRun_W159_mockup.m` (2.2, 2.3 and the pictures), `claudeRun_W159_publish.m` (the self-check), `claudeRun_W159_offsets.m` and `claudeRun_W159_offsets2.m` (2.4), `claudeRun_W159_offsets3.m` (2.5), `claudeRun_W159_st5dof.m` and `claudeRun_W159_st5dofSpacing.m` (2.6). The scratch copy of the st2dof equations gives exactly the library's paths; a car held in a steady turn stays on its circle to within 3 mm.
