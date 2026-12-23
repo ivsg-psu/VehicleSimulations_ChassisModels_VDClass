@@ -1,8 +1,8 @@
-# Handoff — 2026-12-22 20:43 ET
+# Handoff — 2026-12-22 20:49 ET
 Was doing: the last pieces of card #2 (D268), on `claude/2026-12-22-subsystems-close`: W145 (steering actuator in the driver solver, the tuner and Simulink) and W142 (friction estimators take the wheel slip). Built and tested; waiting for the merge MRG015.
 Files touched (uncommitted): none.
 Running now: nothing.
-Next step: Sean merges MRG015; then a new branch from main, note the merge hash, and SUB-Q002 is card #2's last open question.
+Next step: Sean merges MRG015; then a new branch from main, note the merge hash, and start W146 (one steering lag in every dt7dof model; work queue, Item notes). SUB-Q002 is card #2's last open question.
 Open questions: SUB-Q002, Q323 (work queue, "Waiting on the user"). G5 and G6 done-when (Q260 B).
 Waiting on the user: whether to make a release (its notes are cut first, D135); card #1 (was #2) T008; older looks in the work queue; W060 held on Sean's word.
 Waiting on other repos: REQ_VDClass_W112 (Done 2026-12-22; its release Templates_2026_12_22 is not taken here yet); REQ_VDClass_W034 (VDCore took it as W152); W102 (DebugTools), W104 (_Kit).
