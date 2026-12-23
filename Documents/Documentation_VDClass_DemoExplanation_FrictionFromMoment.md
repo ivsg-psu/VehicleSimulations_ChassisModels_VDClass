@@ -2,10 +2,10 @@
 
 *`DemoScripts/script_demo_VD_frictionFromMoment.m` (menu: "Reading the road's friction from a tire's aligning moment"); it shows `fcn_VD_dt7dofEstimateFrictionCoefficient` without and with its input `wheel_slip`, and `fcn_VD_tireBrushFrictionFromMoment`, which gives the answer with it (W142). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The estimator's limits are in `Documentation_VDClass_TireAnchors.md`, section 6.9.*
 
-**Status:** 2026-12-22, Sean Brennan (drafted with Claude). Panels 1 and 2 approved (Q349 A, D272); panel 3 is new after Sean's review of 11:10 PM (D275): **waiting for Sean's review of it** (no merge before it, D269).
+**Status:** 2026-12-22, Sean Brennan (drafted with Claude). Approved by Sean (Q349 A, Q355 A; D272, D276).
 
 ## Review now
-- Panel 3, the map of where the method works.
+(none)
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:

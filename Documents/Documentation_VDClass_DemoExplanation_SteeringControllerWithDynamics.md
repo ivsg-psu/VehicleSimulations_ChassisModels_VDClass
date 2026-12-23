@@ -2,10 +2,10 @@
 
 *`DemoScripts/script_demo_VD_steeringControllerWithDynamics.m` (menu: "Steering controller example 5: tune the driver with actuator dynamics and tire relaxation in the loop"); it shows `fcn_VD_controllerDriverPathTune` with its options `SteeringSubsystem=` and `TireRelaxationLength=` (W145, W149), and the same options in `fcn_VD_st2dofClosedLoopControllerRK4` and `fcn_VD_dt7dofRK4`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design.*
 
-**Status:** 2026-12-22, Sean Brennan (drafted with Claude). Built on Sean's idea (D272); **waiting for Sean's review** (no merge before it, D269).
+**Status:** 2026-12-22, Sean Brennan (drafted with Claude). Approved by Sean (Q351 A, D276).
 
 ## Review now
-- The four panels, and the questions under "Tests for the user".
+(none)
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:

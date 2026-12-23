@@ -1411,3 +1411,7 @@ On panel 3 of script_demo_VD_frictionFromMoment: "Sean cannot think of any "norm
 Done: both parts deleted; the last panel is that map. Its borders rest on an assumed sensor error (5% plus 0.5 N-m). The Simulink estimators are shown in no demo now: Q354.
 Found: the car of the 2021 Simulink models has Ca 95000 to 110000 and Cx 65000, the unusual way round (W154).
 Affects: W149, W151, W154, fcn_VD_demoStoredResults.
+
+## D276 · 2026-12-22 23:27 ET · Sean Brennan  (every demo item approved; the merge may be asked for; ← Q351 A, Q354 A, Q355 A)
+Q351 A: script_demo_VD_steeringControllerWithDynamics approved. Q355 A: the map, panel 3 of script_demo_VD_frictionFromMoment, approved. Q354 A "Tests are enough" for the friction estimators in the five Simulink models. With Q348 A (steering actuator dynamics), Q350 A (the menu's groups) and Q352 A (the actuator in MATLAB and Simulink), every change on claude/2026-12-22-subsystems-close is approved (D269): merge request MRG016.
+Affects: W142, W145, W149 to W152.
