@@ -80,11 +80,11 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 %      SpeedPlan: [] (default) or the structure from
 %      fcn_VD_planSpeedFrictionLimited (Path, Station, Speed): the speed
 %      panel's distance is then distance along that path, and the plan is
-%      drawn grey under the vehicle's speed (and the cornering limit,
-%      dotted, if the structure has CorneringSpeed).
+%      drawn blue under the vehicle's speed (and the cornering limit,
+%      gray, if the structure has CorneringSpeed).
 %
 %      SpeedLimits: [] (default), one speed limit in m/s, or one per point
-%      of SpeedPlan; drawn dashed on the speed panel.
+%      of SpeedPlan; drawn black on the speed panel.
 %
 %      VehicleParameters: the standard parameter structure, needed by the
 %      follow view (a, b, track width and tire radius set the drawing).
@@ -220,6 +220,10 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 %   %   of axes the caller gives, the views made once and kept, so a
 %   %   demo's panels can play it one step per frame without reading GIF
 %   %   frames into memory (W110, D190, Q226 A; L025)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotDriveOnMap
+%   % * Solid lines only, told apart by color and width (L037, W147)
 
 % TO-DO:
 %
@@ -728,19 +732,19 @@ if isempty(driveStation)
 	xlabel(speedAxes, 'Time (s)');
 else
 	panelX = driveStation;
-	plot(speedAxes, options.SpeedPlan.Station, options.SpeedPlan.Speed/metersPerSecondPerMph, '-', 'Color', '#9c9c9c', 'LineWidth', 2);
+	plot(speedAxes, options.SpeedPlan.Station, options.SpeedPlan.Speed/metersPerSecondPerMph, '-', 'Color', '#0073bd', 'LineWidth', 2.5);
 	legendNames{end+1} = 'speed plan';
 	if isfield(options.SpeedPlan, 'CorneringSpeed')
-		plot(speedAxes, options.SpeedPlan.Station, options.SpeedPlan.CorneringSpeed/metersPerSecondPerMph, ':', 'Color', '#7a7a7a', 'LineWidth', 1.5);
+		plot(speedAxes, options.SpeedPlan.Station, options.SpeedPlan.CorneringSpeed/metersPerSecondPerMph, '-', 'Color', '#a6a6a6', 'LineWidth', 1.5);
 		legendNames{end+1} = 'cornering limit';
 	end
 	xlabel(speedAxes, 'Distance along the route (m)');
 end
 if ~isempty(options.SpeedLimits)
 	if isscalar(options.SpeedLimits)
-		plot(speedAxes, [min(panelX) max(panelX)], options.SpeedLimits*[1 1]/metersPerSecondPerMph, '--', 'Color', '#191919', 'LineWidth', 1);
+		plot(speedAxes, [min(panelX) max(panelX)], options.SpeedLimits*[1 1]/metersPerSecondPerMph, '-', 'Color', '#191919', 'LineWidth', 1);
 	elseif ~isempty(options.SpeedPlan)
-		plot(speedAxes, options.SpeedPlan.Station, options.SpeedLimits(:)/metersPerSecondPerMph, '--', 'Color', '#191919', 'LineWidth', 1);
+		plot(speedAxes, options.SpeedPlan.Station, options.SpeedLimits(:)/metersPerSecondPerMph, '-', 'Color', '#191919', 'LineWidth', 1);
 	end
 	legendNames{end+1} = 'speed limit';
 end
@@ -786,7 +790,7 @@ geoAxes = geoaxes(figHandle, 'Position', mapPosition, 'Tag', layout.Tag);
 geobasemap(geoAxes, basemapName);
 hold(geoAxes, 'on');
 if ~isempty(options.RouteLatLon)
-	geoplot(geoAxes, options.RouteLatLon(:,1), options.RouteLatLon(:,2), ':', 'Color', 'w', 'LineWidth', 1);
+	geoplot(geoAxes, options.RouteLatLon(:,1), options.RouteLatLon(:,2), '-', 'Color', 'w', 'LineWidth', 1);
 end
 scene.Trail = geoscatter(geoAxes, driveLatLon(1,1), driveLatLon(1,2), 18, speedMph(1), 'filled');
 colormap(geoAxes, speedColormap);

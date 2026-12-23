@@ -230,6 +230,10 @@ function [plotHandles, drawnPoints] = fcn_VD_plotVehicleStickFigure(vehicleDescr
 %   % * Sean's pick of four color options (D153): pure green and red
 %   %   arrows, and plain gray wheels by default (WheelColors "plain");
 %   %   the torque colors stay as WheelColors "torque"
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotVehicleStickFigure
+%   % * Solid lines only, told apart by color and width (L037, W147)
 
 % TO-DO:
 %
@@ -765,7 +769,7 @@ end
 % Travel lines (for a point mass: its direction of travel)
 if ~isempty(drawnPoints.TravelLines)
 	plotHandles.TravelLines = fcn_INTERNAL_lineOrMove(axesHandle, plotHandles.TravelLines, drawnPoints.TravelLines, ...
-		'--', 'Color', 0.5*lineColor, 'LineWidth', 1.2, 'DisplayName', ['direction of travel' angleNote]);
+		'-', 'Color', 0.5*lineColor, 'LineWidth', 1.2, 'DisplayName', ['direction of travel' angleNote]);
 end
 
 % Force arrows (quiver, with no automatic scaling: 1 m of arrow is

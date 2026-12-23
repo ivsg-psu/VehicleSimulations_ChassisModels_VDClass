@@ -10,6 +10,11 @@
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_tireRelaxation
 %   % * First write (card #2, D202)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireRelaxation
+%   % * "Lag" only for a pure delay: actuators and tires have
+%   %   dynamics (L038, W148); words only
 
 % TO-DO:
 %
@@ -101,7 +106,7 @@ timeValues = (0:0.001:1)';
 rate = 5000;                         % N/s
 steadyForces = rate*timeValues;
 laggedForces = fcn_VD_tireRelaxation(timeValues, steadyForces, 0.5, 10);
-% After a few time constants (0.05 s), the lag is rate x sigma/V = 250 N
+% After a few time constants (0.05 s), the force trails by rate x sigma/V = 250 N
 assert(abs((steadyForces(end) - laggedForces(end)) - rate*0.5/10) < 1E-6);
 
 %% TEST case: a wheel that does not roll keeps its force; the sign of V does not matter
@@ -155,7 +160,7 @@ timeValues = (0:0.001:0.3)';
 slipAngles = 0.05*(timeValues >= 0.05);
 curves = fcn_VD_tireFromAnchors(anchor, "mfSimple", slipAngles, 0);
 laggedForces = fcn_VD_tireRelaxation(timeValues, [curves.Fy curves.Mz], 0.5, 20);
-% Lateral force and moment lag together, and end at the steady values
+% Lateral force and moment relax together, and end at the steady values
 assert(abs(laggedForces(end,1) - curves.Fy(end)) < 1E-3*abs(curves.Fy(end)));
 assert(abs(laggedForces(end,2) - curves.Mz(end)) < 1E-3*abs(curves.Mz(end)));
 assert(all(abs(laggedForces(:,1)) <= abs(curves.Fy(end)) + 1E-9));

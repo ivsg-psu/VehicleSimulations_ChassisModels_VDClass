@@ -93,6 +93,9 @@
 %   before), the front / rear parameter rows read wheels [1 2], and the
 %   wheel names and the 6-column input comment follow the new order
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Solid lines only, told apart by color and width (L037, W147)
+
 % TO-DO:
 %
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu
@@ -407,9 +410,9 @@ switch stage
 	case 3
 		grid(demoAxes, 'on');
 		brakeTorquesKilo = sceneData.BrakeTorques/1000;
-		plot(demoAxes, brakeTorquesKilo, sceneData.StoppingSingleTrack, 'bo-', 'LineWidth', 1.5, 'DisplayName', 'st5dof');
-		plot(demoAxes, brakeTorquesKilo, sceneData.StoppingDoubleTrack, 'rx--', 'LineWidth', 1.5, 'DisplayName', 'dt7dof');
-		yline(demoAxes, sceneData.TextbookDistance, 'k:', 'textbook U^2/(2 \mu g)', 'LineWidth', 1.5, ...
+		plot(demoAxes, brakeTorquesKilo, sceneData.StoppingSingleTrack, 'bo-', 'LineWidth', 3, 'DisplayName', 'st5dof');
+		plot(demoAxes, brakeTorquesKilo, sceneData.StoppingDoubleTrack, 'rx-', 'LineWidth', 1.5, 'DisplayName', 'dt7dof');
+		yline(demoAxes, sceneData.TextbookDistance, '-', 'textbook U^2/(2 \mu g)', 'Color', [0.5 0.5 0.5], 'LineWidth', 1.5, ...
 			'LabelHorizontalAlignment', 'left', 'LabelVerticalAlignment', 'bottom', 'HandleVisibility', 'off');
 		% Each point's peak deceleration, the old table's last column
 		for ith_torque = 1:numel(brakeTorquesKilo)
@@ -429,9 +432,9 @@ switch stage
 		steeringSizes = sceneData.SteeringSizesDeg*pi/180;   % rad, degrees on top (card #44, D187)
 		swerveEnds = sceneData.SwerveEnds;
 		plot(demoAxes, steeringSizes, swerveEnds(:,1), 'ko-', 'LineWidth', 1.5, 'DisplayName', 'st2dof (linear tires)');
-		plot(demoAxes, steeringSizes, swerveEnds(:,2), 'bs--', 'LineWidth', 1.5, 'DisplayName', 'st5dof (brush)');
-		plot(demoAxes, steeringSizes, swerveEnds(:,3), 'rx:', 'LineWidth', 2, 'DisplayName', 'dt7dof (brush)');
-		yline(demoAxes, sceneData.LaneWidth, 'k-.', 'one lane', 'HandleVisibility', 'off');
+		plot(demoAxes, steeringSizes, swerveEnds(:,2), 'bs-', 'LineWidth', 3, 'DisplayName', 'st5dof (brush)');
+		plot(demoAxes, steeringSizes, swerveEnds(:,3), 'rx-', 'LineWidth', 1.5, 'DisplayName', 'dt7dof (brush)');
+		yline(demoAxes, sceneData.LaneWidth, '-', 'one lane', 'Color', [0.5 0.5 0.5], 'HandleVisibility', 'off');
 		xlabel(demoAxes, 'Steering size [rad], one sine, open loop'); ylabel(demoAxes, 'Sideways move at the end [m]');
 		xlim(demoAxes, [0 1.1*max(steeringSizes)]);
 		ylim(demoAxes, [0 1.15*max(swerveEnds(:))]);
@@ -469,7 +472,7 @@ switch stage
 			if ith_road > numRoadsShown
 				continue
 			end
-			plot(bothAxes, lanePath(:,1), lanePath(:,2), 'k--', 'LineWidth', 1, 'DisplayName', 'lane to follow');
+			plot(bothAxes, lanePath(:,1), lanePath(:,2), '-', 'Color', [0.75 0.75 0.75], 'LineWidth', 5, 'DisplayName', 'lane to follow');
 			for ith_brake = 1:numel(sceneData.SwerveBrakeTorques)
 				if sceneData.LaneLocked(ith_road, ith_brake)
 					lockWords = ', locks';

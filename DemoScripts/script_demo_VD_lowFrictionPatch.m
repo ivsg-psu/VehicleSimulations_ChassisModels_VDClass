@@ -80,6 +80,9 @@
 %   rear-left friction on the ice patch is column 2 of FrictionAtWheels
 %   (was column 3), and the wheel-speed lists follow the new order
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Solid lines only, told apart by color and width (L037, W147)
+
 % TO-DO:
 %
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu
@@ -369,15 +372,16 @@ switch stage
 		tileAxes = fcn_INTERNAL_makeTiles(demoAxes, [0 0 0.46 1; 0.56 0 0.44 1]);
 		speedAxes = tileAxes(1);
 		frictionAxes = tileAxes(2);
-		lineStyles = {'-', '--'};
-		roadColors = {'b', 'r'};
+		% One hue per road; st5dof light and wide, dt7dof dark and thin on top
+		runColors = {[0.60 0.75 1.00], [1.00 0.65 0.65]; [0 0 0.75], [0.70 0 0]};
+		runWidths = [4.5 1.5];
 		patchStart = sceneData.PatchStartAhead;
 		patchEnd = patchStart + sceneData.PatchLength;
 		xregion(speedAxes, patchStart, patchEnd, 'FaceColor', [0.6 0.8 1], 'DisplayName', 'ice patch');
 		for ith_model = 1:2
 			for ith_road = 1:2
 				runXU = sceneData.BrakeRuns{ith_model, ith_road};
-				plot(speedAxes, runXU(:,1), runXU(:,2), lineStyles{ith_model}, 'Color', roadColors{ith_road}, 'LineWidth', 1.5, ...
+				plot(speedAxes, runXU(:,1), runXU(:,2), '-', 'Color', runColors{ith_model, ith_road}, 'LineWidth', runWidths(ith_model), ...
 					'DisplayName', sprintf('%s, %s', sceneData.ModelNames{ith_model}, sceneData.RoadNamesA{ith_road}));
 			end
 		end
@@ -387,9 +391,9 @@ switch stage
 		legend(speedAxes, 'Location', 'northeast', 'FontSize', 7);
 		iceFriction = sceneData.IceFriction;
 		xregion(frictionAxes, patchStart, patchEnd, 'FaceColor', [0.6 0.8 1], 'HandleVisibility', 'off');
-		plot(frictionAxes, iceFriction(:,1), iceFriction(:,2), 'r-', 'LineWidth', 1.5, 'DisplayName', '\mu, front left wheel');
-		plot(frictionAxes, iceFriction(:,1), iceFriction(:,3), 'm--', 'LineWidth', 1.5, 'DisplayName', '\mu, rear left wheel');
-		plot(frictionAxes, iceFriction(:,1), iceFriction(:,4), 'k:', 'LineWidth', 1.5, 'DisplayName', 'a wheel locked (1 = yes)');
+		plot(frictionAxes, iceFriction(:,1), iceFriction(:,2), 'r-', 'LineWidth', 4, 'DisplayName', '\mu, front left wheel');
+		plot(frictionAxes, iceFriction(:,1), iceFriction(:,3), '-', 'Color', [0.10 0.55 0.25], 'LineWidth', 2, 'DisplayName', '\mu, rear left wheel');
+		plot(frictionAxes, iceFriction(:,1), iceFriction(:,4), 'k-', 'LineWidth', 1, 'DisplayName', 'a wheel locked (1 = yes)');
 		xlabel(frictionAxes, 'X of the CG [m]'); ylabel(frictionAxes, '\mu, or locked');
 		title(frictionAxes, 'dt7dof on the ice', 'FontSize', 9);
 		ylim(frictionAxes, [-0.05 1.45]);
@@ -402,7 +406,7 @@ switch stage
 		laneAxes = fcn_INTERNAL_makeTiles(demoAxes, [0 0 0.70 1]);
 		fcn_INTERNAL_drawFrictionBoxes(laneAxes, sceneData.RoadLanePatch);
 		lanePath = sceneData.LanePath;
-		plot(laneAxes, lanePath(:,1), lanePath(:,2), 'w--', 'LineWidth', 1.5, 'DisplayName', 'lane to follow');
+		plot(laneAxes, lanePath(:,1), lanePath(:,2), 'w-', 'LineWidth', 5, 'DisplayName', 'lane to follow');
 		caseColors = {'b', [0.85 0.5 0]; 'r', [0.5 0 0.5]};
 		for ith_road = 1:2
 			for ith_brake = 1:numel(sceneData.LaneBrakeTorques)

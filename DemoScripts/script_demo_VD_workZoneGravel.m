@@ -106,6 +106,9 @@
 %   % * Every chart: the gray lines from earlier steps are in the legend
 %   %   (panels 6, 10 to 13; Q328, Q330)
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Solid lines only, told apart by color and width (L037, W147)
+
 % TO-DO:
 %
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu
@@ -712,7 +715,7 @@ if ~isempty(state.PatchIndex)
 	patchBox = zone.PatchStarts(state.PatchIndex) + [0 zone.PatchLength];
 end
 fcn_INTERNAL_drawRoad(roadAxes, zone, state.Surface, patchBox);
-plot(roadAxes, referencePath(:,1), referencePath(:,2), 'k--', 'LineWidth', 1, 'DisplayName', 'path to follow (center of the coned lane)');
+plot(roadAxes, referencePath(:,1), referencePath(:,2), 'k-', 'LineWidth', 1, 'DisplayName', 'path to follow (center of the coned lane)');
 plot(roadAxes, cones(:,1), cones(:,2), 's', 'MarkerSize', 4, 'MarkerFaceColor', [1 0.5 0], 'MarkerEdgeColor', 'k', ...
 	'DisplayName', 'cones, every 20 ft');
 for ith_taper = state.FadedTapers
@@ -770,8 +773,8 @@ function fcn_INTERNAL_drawRouteCharts(errorAxes, useAxes, zone, state)
 [~, corners] = fcn_INTERNAL_layout(state.Taper);
 for thisAxes = [errorAxes useAxes]
 	hold(thisAxes, 'on'); grid(thisAxes, 'on');
-	xline(thisAxes, corners(2:5,1), ':', 'Color', [0.4 0.4 0.4], 'HandleVisibility', 'off');
-	xlabel(thisAxes, 'X along the road [m]  (lined up with the map above; dotted: taper corners)');
+	xline(thisAxes, corners(2:5,1), '-', 'Color', [0 0.60 0.60], 'LineWidth', 0.8, 'HandleVisibility', 'off');
+	xlabel(thisAxes, 'X along the road [m]  (lined up with the map above; teal lines: taper corners)');
 end
 for k = 1:numel(state.Faint)
 	spec = fcn_INTERNAL_lineSpec(zone, state.Faint{k});
@@ -793,7 +796,7 @@ if ~isempty(state.MarkRow)
 	plot(useAxes, run.X(useRow), run.Utilization(useRow), 'ko', 'MarkerSize', 12, 'LineWidth', 2, 'HandleVisibility', 'off');
 end
 fcn_INTERNAL_laneLines(errorAxes, zone, 'right');
-yline(useAxes, 1, 'k--', 'friction limit', 'LabelHorizontalAlignment', 'right', 'FontSize', 7, 'HandleVisibility', 'off');
+yline(useAxes, 1, 'k-', 'friction limit', 'LabelHorizontalAlignment', 'right', 'FontSize', 7, 'HandleVisibility', 'off');
 set(errorAxes, 'XLim', zone.XLimits, 'YLim', [-1.5 1.5]); set(useAxes, 'XLim', zone.XLimits, 'YLim', [0 1.2]);
 ylabel(errorAxes, 'From path [m]'); ylabel(useAxes, 'Friction use');
 end % Ends fcn_INTERNAL_drawRouteCharts
@@ -847,7 +850,7 @@ for k = 1:numel(state.Bold)
 end
 % Labels at the MUTCD end, away from the short-taper points and their circles
 fcn_INTERNAL_laneLines(errorAxes, zone, 'left');
-yline(useAxes, 1, 'k--', 'friction limit', 'LabelHorizontalAlignment', 'left', 'FontSize', 7, 'HandleVisibility', 'off');
+yline(useAxes, 1, 'k-', 'friction limit', 'LabelHorizontalAlignment', 'left', 'FontSize', 7, 'HandleVisibility', 'off');
 set(errorAxes, 'YLim', [-1.5 1.5]); set(useAxes, 'YLim', [0 1.2]);
 ylabel(errorAxes, 'Farthest [m]'); ylabel(useAxes, 'Peak use');
 end % Ends fcn_INTERNAL_drawTaperCharts
@@ -860,7 +863,7 @@ function fcn_INTERNAL_drawPatchCharts(errorAxes, useAxes, zone, state)
 centers = zone.PatchStarts + zone.PatchLength/2;
 for thisAxes = [errorAxes useAxes]
 	hold(thisAxes, 'on'); grid(thisAxes, 'on');
-	xline(thisAxes, corners(2:5,1), ':', 'Color', [0.4 0.4 0.4], 'HandleVisibility', 'off');
+	xline(thisAxes, corners(2:5,1), '-', 'Color', [0 0.60 0.60], 'LineWidth', 0.8, 'HandleVisibility', 'off');
 	xlabel(thisAxes, 'Where the gravel patch is (its center), X along the road [m]  (one dot per run)');
 end
 keys = [state.Faint, state.Bold];
@@ -872,10 +875,10 @@ for k = 1:numel(keys)
 	if endsWith(keys{k}, 'NoPatch')
 		% The run with no patch: step 4's paved run on this taper
 		noPatch = zone.Sweep{numel(zone.Tapers), d, 1};
-		yline(errorAxes, noPatch.MaxLeft, '--', 'Color', color, 'LineWidth', 2, ...
+		yline(errorAxes, noPatch.MaxLeft, '-', 'Color', color, 'LineWidth', 2, ...
 			'DisplayName', sprintf('%s%s driver, no patch', labelStart, zone.Names{d}));
-		yline(errorAxes, noPatch.MaxRight, '--', 'Color', color, 'LineWidth', 2, 'HandleVisibility', 'off');
-		yline(useAxes, noPatch.PeakUtilization, '--', 'Color', color, 'LineWidth', 2, ...
+		yline(errorAxes, noPatch.MaxRight, '-', 'Color', color, 'LineWidth', 2, 'HandleVisibility', 'off');
+		yline(useAxes, noPatch.PeakUtilization, '-', 'Color', color, 'LineWidth', 2, ...
 			'DisplayName', sprintf('%s%s driver, no patch', labelStart, zone.Names{d}));
 	elseif state.PatchShownUpTo(d) > 0
 		shown = 1:state.PatchShownUpTo(d);
@@ -891,7 +894,7 @@ for k = 1:numel(keys)
 	end
 end
 fcn_INTERNAL_laneLines(errorAxes, zone, 'right');
-yline(useAxes, 1, 'k--', 'friction limit', 'LabelHorizontalAlignment', 'right', 'FontSize', 7, 'HandleVisibility', 'off');
+yline(useAxes, 1, 'k-', 'friction limit', 'LabelHorizontalAlignment', 'right', 'FontSize', 7, 'HandleVisibility', 'off');
 set(errorAxes, 'XLim', zone.XLimits, 'YLim', [-1.5 1.5]); set(useAxes, 'XLim', zone.XLimits, 'YLim', [0 1.2]);
 ylabel(errorAxes, 'Farthest [m]'); ylabel(useAxes, 'Peak use');
 end % Ends fcn_INTERNAL_drawPatchCharts
@@ -902,9 +905,9 @@ function fcn_INTERNAL_laneLines(errorAxes, zone, alignment)
 % the map: a cone that is hit flies into the work zone. Down (-) is toward
 % the shoulder's edge: usually more forgiving.
 coneColor = [0.85 0.40 0.00];
-yline(errorAxes, zone.LaneMargin, '--', sprintf('+%.2f m: a tire crosses toward the cones', zone.LaneMargin), 'Color', coneColor, 'LineWidth', 1.5, ...
+yline(errorAxes, zone.LaneMargin, '-', sprintf('+%.2f m: a tire crosses toward the cones', zone.LaneMargin), 'Color', coneColor, 'LineWidth', 1.5, ...
 	'LabelHorizontalAlignment', alignment, 'LabelVerticalAlignment', 'top', 'FontSize', 7, 'HandleVisibility', 'off');
-yline(errorAxes, -zone.LaneMargin, 'k--', sprintf('-%.2f m: a tire leaves toward the shoulder edge', zone.LaneMargin), 'LineWidth', 1.5, ...
+yline(errorAxes, -zone.LaneMargin, 'k-', sprintf('-%.2f m: a tire leaves toward the shoulder edge', zone.LaneMargin), 'LineWidth', 1.5, ...
 	'LabelHorizontalAlignment', alignment, 'LabelVerticalAlignment', 'bottom', 'FontSize', 7, 'HandleVisibility', 'off');
 yline(errorAxes, 0, '-', 'Color', [0.6 0.6 0.6], 'HandleVisibility', 'off');
 end % Ends fcn_INTERNAL_laneLines
@@ -939,7 +942,7 @@ stepLines = {};
 row = drive.Rows(frameIndex);
 runs = drive.Runs;
 fcn_INTERNAL_drawRoad(demoAxes, zone, 'gravel', []);
-plot(demoAxes, drive.ReferencePath(:,1), drive.ReferencePath(:,2), 'k--', 'LineWidth', 1);
+plot(demoAxes, drive.ReferencePath(:,1), drive.ReferencePath(:,2), 'k-', 'LineWidth', 1);
 plot(demoAxes, drive.Cones(:,1), drive.Cones(:,2), 's', 'MarkerSize', 6, 'MarkerFaceColor', [1 0.5 0], 'MarkerEdgeColor', 'k');
 for c = 1:2
 	plot(demoAxes, runs{c}.X(1:row), runs{c}.Y(1:row), '-', 'Color', zone.Colors{c}, 'LineWidth', 2);
@@ -992,7 +995,7 @@ function fcn_INTERNAL_drawAim(roadAxes, zone, c, position, heading, densePath, s
 aimPoint = position + zone.LookAhead(c)*[cos(heading) sin(heading)];
 [~, nearest] = min(sum((densePath - aimPoint).^2, 2));
 visibility = fcn_INTERNAL_pick(showInLegend, 'on', 'off');
-plot(roadAxes, [position(1) aimPoint(1)], [position(2) aimPoint(2)], ':', 'Color', zone.Colors{c}, 'LineWidth', 1.2, 'HandleVisibility', 'off');
+plot(roadAxes, [position(1) aimPoint(1)], [position(2) aimPoint(2)], '-', 'Color', zone.Colors{c}, 'LineWidth', 1, 'HandleVisibility', 'off');
 plot(roadAxes, aimPoint(1), aimPoint(2), 'o', 'MarkerSize', 6, 'MarkerFaceColor', zone.Colors{c}, 'MarkerEdgeColor', 'w', ...
 	'DisplayName', 'look-ahead point', 'HandleVisibility', visibility);
 plot(roadAxes, [densePath(nearest,1) aimPoint(1)], [densePath(nearest,2) aimPoint(2)], '-', 'Color', [0.95 0.65 0], 'LineWidth', 3, ...
@@ -1023,7 +1026,10 @@ end
 if ~isempty(patchBox)
 	fill(roadAxes, patchBox([1 2 2 1]), [-1.5 -1.5 1.5 1.5]*LW, gravel, 'EdgeColor', 'none', 'DisplayName', sprintf('gravel patch, \\mu %.2f', zone.GravelFriction));
 end
-plot(roadAxes, xRange, [0.5 0.5]*LW, '--', 'Color', 'w', 'LineWidth', 1.5, 'HandleVisibility', 'off');
+% (the painted strips between the lanes, US: 10 ft painted, 30 ft gap)
+stripStarts = xRange(1):(40*0.3048):xRange(2);
+stripX = reshape([stripStarts; stripStarts + 10*0.3048; nan(size(stripStarts))], 1, []);
+plot(roadAxes, stripX, 0.5*LW*ones(size(stripX)), '-', 'Color', 'w', 'LineWidth', 1.5, 'HandleVisibility', 'off');
 plot(roadAxes, xRange, -[0.5 0.5]*LW, '-', 'Color', 'w', 'LineWidth', 2, 'HandleVisibility', 'off');
 end % Ends fcn_INTERNAL_drawRoad
 

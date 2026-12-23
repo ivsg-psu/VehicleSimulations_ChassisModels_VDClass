@@ -128,7 +128,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %      as [steeringAngle, states, outputs] = Function(steeringCommand,
 %      states, Parameters, deltaT, FigNum=-1); for example
 %      @fcn_VD_controllerSubsystemSteeringFirstOrder), Parameters (for the
-%      first-order lag: fcn_VD_controllerSubsystemSteeringFirstOrder("defaults"),
+%      first-order actuator: fcn_VD_controllerSubsystemSteeringFirstOrder("defaults"),
 %      then edited), and optionally InitialStates (default []); the same
 %      as in fcn_VD_dt7dofRK4 and fcn_VD_st2dofClosedLoopRK4.
 %
@@ -151,7 +151,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %      one or one per tire (fcn_VD_tireRelaxationLength). Each lateral force
 %      F then follows dF/dt = (|V|/sigma)(F_steady - F), solved with the
 %      vehicle's motion; it starts at the first instant's steady force. The
-%      longitudinal forces do not lag; each lateral force is capped at what
+%      longitudinal forces do not relax; each lateral force is capped at what
 %      the friction circle leaves after them (Q337 A), so the total force
 %      never passes mu Fz: when braking starts in a turn, or the friction
 %      drops, the lateral force falls at once.
@@ -194,8 +194,8 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %          TireForcesLateral: N x 2 [front rear] tire force across each
 %              wheel (to its left +), N, in the wheel's own frame
 %          TireForcesLateralSteady: the same, from the tire model alone,
-%              before the lag; only with TireRelaxationLength
-%              (TireForcesLateral is then the lagged force on the ground)
+%              before relaxation; only with TireRelaxationLength
+%              (TireForcesLateral is then the relaxed force on the ground)
 %          TorqueCommand: N x 2, the wheel torques asked for, N-m; only
 %              with BrakeSubsystem (inputsUsed then has the torques it let
 %              through, the mean over each step)
@@ -219,7 +219,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %          SteeringCommand: N x 1 steering command before the actuator,
 %              rad; only with SteeringSubsystem
 %          SteeringSubsystemOutputs: N x 1 structure array, the actuator's
-%              third output at each step (for the first-order lag: its
+%              third output at each step (for the first-order actuator: its
 %              start and end angles and whether a limit acted); only with
 %              SteeringSubsystem, when its Function has a third output
 %
@@ -319,6 +319,11 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %   %   TirePeakOverSliding, a friction peak for the tires (W138, D242,
 %   %   D265). Off by default; calls without them are unchanged, bit for
 %   %   bit.
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofRK4
+%   % * "Lag" only for a pure delay: actuators and tires have
+%   %   dynamics (L038, W148); words only
 
 % TO-DO:
 %
@@ -432,7 +437,7 @@ else
 end
 g = 9.81;
 rollingRadius = vehicle.Re(:).*ones(2,1);
-% The tires' relaxation length (optional, W131): their lateral forces lag,
+% The tires' relaxation length (optional, W131): their lateral forces relax,
 % as more states after the vehicle's own
 flagRelaxation = ~isempty(options.TireRelaxationLength);
 if flagRelaxation
@@ -550,7 +555,7 @@ stateTrajectory = nan(Ntimes, 8);
 inputsUsed = nan(Ntimes, 3);
 accelerationHistory = nan(Ntimes, 2);
 tireForceHistory = nan(Ntimes, 4);   % [FxFront FxRear FyFront FyRear], wheel frame
-steadyForceHistory = nan(Ntimes, 2);   % the tire model's Fy, before any lag
+steadyForceHistory = nan(Ntimes, 2);   % the tire model's Fy, before any relaxation
 delayedAcceleration = [0; 0];
 maxSubstepsUsed = 0;
 flagStopped = false;
@@ -631,7 +636,7 @@ for ith_time = 1:Ntimes
 		frictionSolved = mu;
 	end
 
-	% The lagged lateral forces start at the tire model's forces at the
+	% The relaxed lateral forces start at the tire model's forces at the
 	% first instant
 	if flagRelaxation && ith_time==1
 		[~, ~, ~, steadyForceNow] = fcn_VD_st5dofDerivatives(currentStates, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
@@ -684,7 +689,7 @@ for ith_time = 1:Ntimes
 	else
 		speedForStiffness = max(abs(currentStates(1)), options.StopSpeed);
 		wheelTimeConstant = min(vehicle.Iw(:).*speedForStiffness./(rollingRadius.^2.*vehicle.Cx(:)));
-		% (the lagged lateral forces have the time constant sigma/speed)
+		% (the relaxed lateral forces have the time constant sigma/speed)
 		if flagRelaxation
 			wheelTimeConstant = min(wheelTimeConstant, min(vehicle.TireRelaxationLength)/speedForStiffness);
 		end
@@ -727,7 +732,7 @@ for ith_time = 1:Ntimes
 			inputStart(2:end) = torquesHeld'; inputMiddle(2:end) = torquesHeld'; inputEnd(2:end) = torquesHeld';
 		end
 		if flagRelaxation
-			% (the lagged lateral forces go on from their capped values)
+			% (the relaxed lateral forces go on from their capped values)
 			[k1, ~, groundForce] = fcn_VD_st5dofDerivatives(currentStates,                  inputStart,  vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, -1);
 			currentStates(9:10) = groundForce(:,2);
 		else

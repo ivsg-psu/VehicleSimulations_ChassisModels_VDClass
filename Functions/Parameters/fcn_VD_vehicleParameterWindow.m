@@ -109,6 +109,10 @@ function [vehicleParameters, windowFigure] = fcn_VD_vehicleParameterWindow(vehic
 % - In fcn_VD_vehicleParameterWindow
 %   % * The CG/axle-mass warning says the two should agree; the Prius file
 %   %   no longer trips it (B005 fixed, D212)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_vehicleParameterWindow
+%   % * Solid lines only, told apart by color and width (L037, W147)
 
 % TO-DO:
 %
@@ -763,12 +767,12 @@ end
 % From the CG: the mass times the share each axle carries
 cgShares = [1 - cgFromRear/wheelbase, cgFromRear/wheelbase];
 [cgColor, cgWidth] = fcn_INTERNAL_style('Mass', selectedField);
-plot(axesHandle, [0.7 1.3; 1.7 2.3]', mass*[cgShares; cgShares], '--', 'Color', cgColor, 'LineWidth', cgWidth, ...
+plot(axesHandle, [0.7 1.3; 1.7 2.3]', mass*[cgShares; cgShares], '-', 'Color', cgColor, 'LineWidth', cgWidth, ...
 	'Tag', 'Mass', 'ButtonDownFcn', @(~, ~) fcn_INTERNAL_selectField(windowFigure, 'Mass'));
 xticks(axesHandle, [1 2]);
 xticklabels(axesHandle, {'rear axle', 'front axle'});
 ylabel(axesHandle, 'mass on the axle [kg]');
-title(axesHandle, sprintf('Bars: axle masses. Dashed: mass x the share the CG position gives (front %.1f%%)', 100*cgShares(2)), 'FontSize', 10);
+title(axesHandle, sprintf('Bars: axle masses. Colored lines: mass x the share the CG position gives (front %.1f%%)', 100*cgShares(2)), 'FontSize', 10);
 xlim(axesHandle, [0.4 2.6]);
 ylim(axesHandle, [0 1.25*max([massValues mass*cgShares 1])]);
 grid(axesHandle, 'on');
@@ -822,8 +826,8 @@ for wheel = [0 rearTrack; wheelbase frontTrack]'
 			'FaceColor', [0.2 0.2 0.2], 'EdgeColor', 'none');
 	end
 end
-plot(axesHandle, [0.25*wheelbase wheelbase+frontOverhang+0.3], topCenter + [mirrorWidth mirrorWidth]/2, ':', 'Color', greyColor);
-plot(axesHandle, [0.25*wheelbase wheelbase+frontOverhang+0.3], topCenter - [mirrorWidth mirrorWidth]/2, ':', 'Color', greyColor);
+plot(axesHandle, [0.25*wheelbase wheelbase+frontOverhang+0.3], topCenter + [mirrorWidth mirrorWidth]/2, '-', 'Color', 0.5*greyColor + 0.5);
+plot(axesHandle, [0.25*wheelbase wheelbase+frontOverhang+0.3], topCenter - [mirrorWidth mirrorWidth]/2, '-', 'Color', 0.5*greyColor + 0.5);
 fcn_INTERNAL_dimension(windowFigure, axesHandle, [-0.3 topCenter-rearTrack/2], [-0.3 topCenter+rearTrack/2], sprintf('rear track %.3f m', rearTrack), 'DistancesRearTrack', selectedField, [-0.55 0]);
 fcn_INTERNAL_dimension(windowFigure, axesHandle, [wheelbase+0.3 topCenter-frontTrack/2], [wheelbase+0.3 topCenter+frontTrack/2], sprintf('front track %.3f m', frontTrack), 'DistancesFrontTrack', selectedField, [0.55 0]);
 fcn_INTERNAL_dimension(windowFigure, axesHandle, [wheelbase/2-0.3 topCenter-vehicleWidth/2], [wheelbase/2-0.3 topCenter+vehicleWidth/2], sprintf('width %.3f m', vehicleWidth), 'DistancesWidth', selectedField, [-0.45 0]);
@@ -880,7 +884,7 @@ rectangle(axesHandle, 'Position', [-tireWidth/2, 0, tireWidth, 2*tireRadius], 'C
 rectangle(axesHandle, 'Position', [-tireWidth/2, tireRadius - rimRadius, tireWidth, 2*rimRadius], 'FaceColor', [0.75 0.75 0.75], 'EdgeColor', 'none');
 axisTop = [scrubRadius - 2.4*tireRadius*tan(kingpinAngle), 2.4*tireRadius];
 [axisColor, axisWidth] = fcn_INTERNAL_style('SteeringAxisInclination', selectedField);
-plot(axesHandle, [scrubRadius axisTop(1)], [0 axisTop(2)], '-.', 'Color', axisColor, 'LineWidth', axisWidth, 'Tag', 'SteeringAxisInclination', ...
+plot(axesHandle, [scrubRadius axisTop(1)], [0 axisTop(2)], '-', 'Color', axisColor, 'LineWidth', axisWidth, 'Tag', 'SteeringAxisInclination', ...
 	'ButtonDownFcn', @(~, ~) fcn_INTERNAL_selectField(windowFigure, 'SteeringAxisInclination'));
 text(axesHandle, axisTop(1), axisTop(2) + 0.04, sprintf('kingpin inclination angle %.3f rad (%.1f deg)', kingpinAngle, kingpinAngle*180/pi), 'Color', axisColor, ...
 	'HorizontalAlignment', 'center', 'FontSize', 9, 'Tag', 'SteeringAxisInclination', 'ButtonDownFcn', @(~, ~) fcn_INTERNAL_selectField(windowFigure, 'SteeringAxisInclination'));
@@ -896,7 +900,7 @@ rectangle(axesHandle, 'Position', [sideCenter - tireRadius, 0, 2*tireRadius, 2*t
 rectangle(axesHandle, 'Position', [sideCenter - rimRadius, tireRadius - rimRadius, 2*rimRadius, 2*rimRadius], 'Curvature', [1 1], 'FaceColor', [0.75 0.75 0.75], 'EdgeColor', 'none');
 [casterColor, casterWidth] = fcn_INTERNAL_style('SteeringCasterAngle', selectedField);
 groundPoint = sideCenter + mechanicalTrail;
-plot(axesHandle, [groundPoint groundPoint - 2.4*tireRadius*tan(casterAngle)], [0 2.4*tireRadius], '-.', 'Color', casterColor, 'LineWidth', casterWidth, ...
+plot(axesHandle, [groundPoint groundPoint - 2.4*tireRadius*tan(casterAngle)], [0 2.4*tireRadius], '-', 'Color', casterColor, 'LineWidth', casterWidth, ...
 	'Tag', 'SteeringCasterAngle', 'ButtonDownFcn', @(~, ~) fcn_INTERNAL_selectField(windowFigure, 'SteeringCasterAngle'));
 text(axesHandle, groundPoint - 2.4*tireRadius*tan(casterAngle), 2.4*tireRadius + 0.04, sprintf('caster angle %.3f rad (%.1f deg)', casterAngle, casterAngle*180/pi), ...
 	'Color', casterColor, 'HorizontalAlignment', 'center', 'FontSize', 9, 'Tag', 'SteeringCasterAngle', ...
@@ -920,11 +924,11 @@ horsepower = fcn_INTERNAL_number(values, 'EnginePeakHorsepower', NaN);
 engineSpeed = fcn_INTERNAL_number(values, 'EngineSpeedAtPeakHorsepower', NaN);
 engineTorque = fcn_INTERNAL_number(values, 'EngineTorqueAtPeakHorsepower', NaN);
 speedRange = linspace(0.3*engineSpeed, 1.3*engineSpeed, 100);
-plot(axesHandle, speedRange, 5252*horsepower./speedRange, ':', 'Color', [0.5 0.5 0.5], 'DisplayName', 'torque that would give the peak power');
+plot(axesHandle, speedRange, 5252*horsepower./speedRange, '-', 'Color', [0.5 0.5 0.5], 'DisplayName', 'torque that would give the peak power');
 [powerColor, ~, powerWeight] = fcn_INTERNAL_style('EnginePeakHorsepower', selectedField);
 [torqueColor, ~, torqueWeight] = fcn_INTERNAL_style('EngineTorqueAtPeakHorsepower', selectedField);
 [speedColor, speedWidth] = fcn_INTERNAL_style('EngineSpeedAtPeakHorsepower', selectedField);
-xline(axesHandle, engineSpeed, '--', 'Color', speedColor, 'LineWidth', speedWidth, 'Tag', 'EngineSpeedAtPeakHorsepower', ...
+xline(axesHandle, engineSpeed, '-', 'Color', speedColor, 'LineWidth', speedWidth, 'Tag', 'EngineSpeedAtPeakHorsepower', ...
 	'ButtonDownFcn', @(~, ~) fcn_INTERNAL_selectField(windowFigure, 'EngineSpeedAtPeakHorsepower'), 'HandleVisibility', 'off');
 plot(axesHandle, engineSpeed, horsepower, 's', 'MarkerSize', 11, 'MarkerFaceColor', powerColor, 'MarkerEdgeColor', 'k', ...
 	'Tag', 'EnginePeakHorsepower', 'ButtonDownFcn', @(~, ~) fcn_INTERNAL_selectField(windowFigure, 'EnginePeakHorsepower'), 'DisplayName', 'peak power [hp]');

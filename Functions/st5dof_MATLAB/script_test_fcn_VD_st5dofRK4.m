@@ -53,6 +53,11 @@
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st5dofRK4
 %   % * Test 20015 for BrakeSubsystem and TirePeakOverSliding (W138)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofRK4
+%   % * "Lag" only for a pure delay: actuators and tires have
+%   %   dynamics (L038, W148); words only
 
 % TO-DO:
 %
@@ -452,7 +457,7 @@ catch
 end
 assert(didError);
 
-%% TEST case: SteeringSubsystem: off changes nothing; a lag makes the lane change later and its error larger
+%% TEST case: SteeringSubsystem: off changes nothing; an actuator makes the lane change later and its error larger
 figNum = 20013;
 titleString = sprintf('TEST case: SteeringSubsystem, a first-order steering actuator (W010)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
@@ -473,7 +478,7 @@ laneController = struct('Type', 'stateFeedback', 'ReferencePath', lanePath, 'Par
 	SteeringController=laneController, SteeringSubsystem=[], FigNum=-1);
 assert(isequal(statesOff, statesPlain) && isequal(inputsOff, inputsPlain) && isequaln(resultsOff, resultsPlain));   % isequaln: StopTime is NaN
 assert(~isfield(resultsOff, 'SteeringCommand'));
-% (2) More lag: the car reaches the middle of the two lanes later, and its
+% (2) A slower actuator: the car reaches the middle of the two lanes later, and its
 % peak error from the path is larger
 timeConstants = [0 0.1 0.2];
 halfwayTimes = nan(size(timeConstants));
@@ -526,9 +531,9 @@ assert(max(abs(diff(inputsUsed(:,1))))/0.01 <= actuatorParameters.MaxSteeringRat
 assert(any([results.SteeringSubsystemOutputs.FlagRateLimited]) && any([results.SteeringSubsystemOutputs.FlagAngleLimited]));
 
 
-%% TEST case: TireRelaxationLength: off changes nothing; on, the lateral forces lag and stay in the friction circle
+%% TEST case: TireRelaxationLength: off changes nothing; on, the lateral forces relax and stay in the friction circle
 figNum = 20014;
-titleString = sprintf('TEST case: TireRelaxationLength, lateral forces that lag over a rolling distance (W131)');
+titleString = sprintf('TEST case: TireRelaxationLength, lateral forces that relax over a rolling distance (W131)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
@@ -539,7 +544,7 @@ sineInputs = [sineTimes 0.03*sin(2*pi*0.5*sineTimes) zeros(size(sineTimes))];
 [statesOff, ~, ~, resultsOff] = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 4], sineInputs, vehicleParameters, TireRelaxationLength=[], FigNum=-1);
 assert(isequal(statesOff, statesPlain) && isequaln(resultsOff, resultsPlain));   % isequaln: StopTime is NaN
 assert(~isfield(resultsOff, 'TireForcesLateralSteady'));
-% (2) A very short length is almost no lag
+% (2) A very short length is almost no relaxation
 statesShort = fcn_VD_st5dofRK4([20 0 0 0 0 0], 0.01, [0 4], sineInputs, vehicleParameters, TireRelaxationLength=0.005, FigNum=-1);
 assert(max(abs(statesShort(:,3) - statesPlain(:,3))) < 0.005*max(abs(statesPlain(:,3))));
 % (3) The force on the ground is the tire model's force passed through
@@ -559,11 +564,11 @@ for relaxationLength = {0.5, "rollingRadius"}
 			vehicleUsed.TireRelaxationLength(ith_tire), rollingSpeeds(:,ith_tire));
 		largestForce = max(abs(results.TireForcesLateral(:,ith_tire)));
 		assert(max(abs(laggedForce - results.TireForcesLateral(:,ith_tire))) < 0.02*largestForce);
-		assert(max(abs(results.TireForcesLateralSteady(:,ith_tire) - results.TireForcesLateral(:,ith_tire))) > 0.02*largestForce);   % it does lag
+		assert(max(abs(results.TireForcesLateralSteady(:,ith_tire) - results.TireForcesLateral(:,ith_tire))) > 0.02*largestForce);   % it does relax
 	end
 end
 assert(all(abs(vehicleUsed.TireRelaxationLength - vehicleUsed.Re(:)) < 1E-12));
-% (4) Braking hard in a turn: the lagged force is capped, so the total
+% (4) Braking hard in a turn: the relaxed force is capped, so the total
 % stays in the friction circle (without the cap: up to 1.43 mu Fz, Q337)
 friction = 0.75;
 turnTimes = (0:0.01:4)';

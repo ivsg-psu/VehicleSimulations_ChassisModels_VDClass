@@ -41,6 +41,11 @@
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st2dofClosedLoopRK4
 %   % * TEST case 20010 for TireRelaxationLength (W131)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofClosedLoopRK4
+%   % * "Lag" only for a pure delay: actuators and tires have
+%   %   dynamics (L038, W148); words only
 
 % TO-DO:
 %
@@ -232,7 +237,7 @@ assert(isequal(statesOff, statesPlain) && isequal(tOff, tPlain) && isequal(usedO
 % With no actuator, the tires get exactly what the controller asked for
 assert(isequal(commandedPlain, usedPlain));
 
-%% TEST case: a steering actuator makes the lane change later; more lag, later still
+%% TEST case: a steering actuator makes the lane change later; a slower one, later still
 figNum = 20007;
 titleString = sprintf('TEST case: a first-order steering actuator delays the lane change');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
@@ -240,9 +245,9 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 % The same driver and lane change, with no actuator and with first-order
 % actuators of time constant 0.1, 0.2 and 0.3 s. The wheels trail the
 % command, so the car reaches the middle of the two lanes later, the more
-% so the larger the lag. (Whether the PEAK error grows depends on the
+% so the slower the actuator. (Whether the PEAK error grows depends on the
 % driver: a look-ahead driver that cuts the corner can even gain from a
-% small lag; see Documentation_VDClass_SteeringSubsystem.md. The st5dof
+% slightly slow actuator; see Documentation_VDClass_SteeringSubsystem.md. The st5dof
 % and dt7dof tests check the peak error with a short-look-ahead driver.)
 [vehicleParameters, U, deltaT, controllerParameters, lanePath, laneWidth] = fcn_INTERNAL_sharedSettings();
 timeConstants = [0 0.1 0.2 0.3];
@@ -263,7 +268,7 @@ for ith_lag = 1:numel(timeConstants)
 	fprintf(1,'   time constant %.1f s: reaches mid-lanes at %.2f s; largest command-to-wheel gap %.4f rad\n', ...
 		timeConstants(ith_lag), halfwayTimes(ith_lag), largestGaps(ith_lag));
 end
-assert(all(diff(halfwayTimes) > 0));        % later with each added lag
+assert(all(diff(halfwayTimes) > 0));        % later with each slower actuator
 assert(largestGaps(1) == 0);               % no actuator: the wheels get the command
 assert(all(diff(largestGaps) > 0));         % the wheels trail the command more
 
@@ -293,7 +298,7 @@ assert(abs(max(abs(steeringUsed)) - actuatorParameters.MaxSteeringAngle) < 1E-12
 
 %% TEST case: the answer does not hang on the time step
 figNum = 20009;
-titleString = sprintf('TEST case: with a lag, a 10 times smaller time step changes the path by centimeters');
+titleString = sprintf('TEST case: with an actuator, a 10 times smaller time step changes the path by centimeters');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 % The actuator is called once per step and its MEAN angle over the step is
@@ -326,7 +331,7 @@ assert(largestDifferences(2) < 0.05);
 
 %% TEST case: TireRelaxationLength: off changes nothing; on, it matches the exact solution
 figNum = 20010;
-titleString = sprintf('TEST case: TireRelaxationLength, tire forces that lag over a rolling distance (W131)');
+titleString = sprintf('TEST case: TireRelaxationLength, tire forces that relax over a rolling distance (W131)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 [vehicleParameters, U, deltaT, controllerParameters, lanePath] = fcn_INTERNAL_sharedSettings();
@@ -336,7 +341,7 @@ statesOff = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], deltaT, [0 6], @fcn_VD_contr
 	TireRelaxationLength=[]);
 assert(isequal(statesOff, statesPlain));
 % (2) A steering step against the exact answer (a second source): with the
-% two lagged axle forces as states the model is linear, so expm solves it
+% two relaxed axle forces as states the model is linear, so expm solves it
 m = vehicleParameters.Mass; Izz = vehicleParameters.Izz;
 L = vehicleParameters.DistancesWheelbase; b = vehicleParameters.DistancesCGFromRearAxle; a = L - b;
 Cf = vehicleParameters.TireFrontCorneringCoefficient*m*9.81*b/L;   % N/rad, front axle
@@ -436,7 +441,7 @@ assert(~any(figHandles==figNum));
 
 %% BUG
 
-%% BUG case: a slow car must not swing for seconds when the tires lag (B016)
+%% BUG case: a slow car must not swing for seconds when the tires relax (B016)
 figNum = 90001;
 titleString = sprintf('BUG case: the yaw rate settles at 5 m/s with TireRelaxationLength="rollingRadius"');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);

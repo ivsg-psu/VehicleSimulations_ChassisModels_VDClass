@@ -147,6 +147,11 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   % * The menu in six groups by topic, in place of "newUsers" and
 %   %   "programmers"; new field GroupTitle; steeringControllerWithDynamics
 %   %   added (Q350, W152, W149)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * "Lag" only for a pure delay: actuators and tires have
+%   %   dynamics (L038, W148); words only
 
 % TO-DO:
 %
@@ -330,7 +335,7 @@ examples(end).Group = "parts";
 examples(end).Title = 'Tire relaxation length, what it is and what it does to the car';
 examples(end).Description = ['A tire''s force builds up only after it has rolled some distance: one tire after a step of its ' ...
 	'slip angle, at 20 and 5 m/s, over distance and over time; then the same steering step into st2dof at both speeds, ' ...
-	'without and with the lag (TireRelaxationLength=): the slow car changes the most (W131).'];
+	'without and with relaxation (TireRelaxationLength=): the slow car changes the most (W131).'];
 examples(end).RunTime = 'about 20 s';
 examples(end).Script = 'script_demo_VD_tireRelaxation';
 

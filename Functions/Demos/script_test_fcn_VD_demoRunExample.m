@@ -92,6 +92,12 @@
 %   %   the new Simulink panel (W150) and the map (D275)
 %   % * TEST 20020, 20023, 20024: the stored results are computed again and
 %   %   compared (fcn_VD_demoStoredResults)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * "Lag" only for a pure delay: actuators and tires have
+%   %   dynamics (L038, W148); words only
+%   % * Every demo's steps are looked at: no dotted or dashed line (W147)
 
 % TO-DO:
 %
@@ -253,6 +259,7 @@ titleString = sprintf('TEST case: the last-chance demo runs by itself (W042)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 fcn_VD_demoRunExample('lastChance');
+fcn_INTERNAL_assertSolidLines('lastChance');
 gapEither = evalin('base', 'gapEither');
 gapBraking = evalin('base', 'gapBraking');
 gapSteering = evalin('base', 'gapSteering');
@@ -271,6 +278,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');   % no waiting between its steps
 fcn_VD_demoRunExample('workflowClosedLoop');
+fcn_INTERNAL_assertSolidLines('workflowClosedLoop');
 evalin('base', 'clear demoPauseSeconds');
 errorSummary = evalin('base', 'errorSummary');
 assert(evalin('base', 'flagPassAll'));
@@ -286,6 +294,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('modelLadder');
+fcn_INTERNAL_assertSolidLines('modelLadder');
 evalin('base', 'clear demoPauseSeconds');
 assert(evalin('base', 'gapKinematic') < 1E-9);                 % rungs 1 and 2 are the same model
 assert(abs(evalin('base', 'endGap')) > 1);                     % st2dof ends well apart at 20 m/s
@@ -301,6 +310,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('workflowOpenLoop');
+fcn_INTERNAL_assertSolidLines('workflowOpenLoop');
 evalin('base', 'clear demoPauseSeconds');
 % The plan itself is the reference path: the kinematic bicycle under the
 % planned steering ends exactly one lane over
@@ -321,6 +331,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('rk4VsSimulink');
+fcn_INTERNAL_assertSolidLines('rk4VsSimulink');
 evalin('base', 'clear demoPauseSeconds');
 % All five models (W069): every pair agrees within the tolerance
 demoComparisons = evalin('base', 'comparisons');
@@ -347,6 +358,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('maneuvers');
+fcn_INTERNAL_assertSolidLines('maneuvers');
 evalin('base', 'clear demoPauseSeconds');
 [~, ~, allPathNamesHere] = fcn_VD_fillStandardReferencePath('laneChange', FigNum=-1);
 [~, allCaseNamesHere] = fcn_VD_fillStandardTestCase('zero', FigNum=-1);
@@ -368,6 +380,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('tires');
+fcn_INTERNAL_assertSolidLines('tires');
 evalin('base', 'clear demoPauseSeconds');
 % The runtime panel's claim, "most of a library call is the MATLAB code
 % around" the equations: only the claim, since times change at every run
@@ -420,6 +433,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('assessment');
+fcn_INTERNAL_assertSolidLines('assessment');
 evalin('base', 'clear demoPauseSeconds');
 testResultsHere = evalin('base', 'testResults');
 singlePasses = evalin('base', '[flagPassLateral flagPassTight flagPassSettled flagPassArrival flagPassAngle flagPassRate]');
@@ -442,6 +456,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('trackOneSetting');
+fcn_INTERNAL_assertSolidLines('trackOneSetting');
 evalin('base', 'clear demoPauseSeconds');
 peakErrorA = evalin('base', 'peakError');
 peakRateA = evalin('base', 'peakRate');
@@ -460,6 +475,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 evalin('base', 'demoPauseSeconds = 0;');
 startTime = tic;
 fcn_VD_demoRunExample('tuneLookAhead');
+fcn_INTERNAL_assertSolidLines('tuneLookAhead');
 fprintf(1, '   tuneLookAhead took %.0f s\n', toc(startTime));
 evalin('base', 'clear demoPauseSeconds');
 searchTimesB = evalin('base', 'searchTimes');
@@ -483,6 +499,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('plotting');
+fcn_INTERNAL_assertSolidLines('plotting');
 evalin('base', 'clear demoPauseSeconds');
 % One figure, the navigator's; the 17 functions are spread over its panels
 % as tiles (W109), so each panel is shown in turn and every tile titled
@@ -531,6 +548,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 evalin('base', 'demoPauseSeconds = 0;');
 startTime = tic;
 fcn_VD_demoRunExample('workZoneGravel');
+fcn_INTERNAL_assertSolidLines('workZoneGravel');
 fprintf(1, '   workZoneGravel took %.0f s\n', toc(startTime));
 evalin('base', 'clear demoPauseSeconds');
 zoneHere = evalin('base', 'zone');
@@ -569,6 +587,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 evalin('base', 'clear gifFolder');   % no animation files
 startTime = tic;
 fcn_VD_demoRunExample('osmRouteDrive');
+fcn_INTERNAL_assertSolidLines('osmRouteDrive');
 fprintf(1, '   osmRouteDrive took %.0f s\n', toc(startTime));
 routeHere = evalin('base', 'route');
 planHere = evalin('base', 'speedPlan');
@@ -576,7 +595,7 @@ driveHere = evalin('base', 'drive');
 assert(abs(routeHere.Length - 1476) < 1);                        % Reber to the Creamery, in the saved map
 assert(strcmp(evalin('base', 'results.EndReason'), 'stopped'));  % it arrives, and stops
 assert(hypot(driveHere.X(end) - planHere.Path(end,1), driveHere.Y(end) - planHere.Path(end,2)) < 3);
-% No faster than the plan's top speed, and later than the plan, which has no controller to lag
+% No faster than the plan's top speed, and later than the plan, which has no controller to trail it
 assert(max(driveHere.U) < max(planHere.Speed));
 assert(driveHere.Time(end) > planHere.PlanTime && driveHere.Time(end) < 1.3*planHere.PlanTime);
 % Within 1.5 m of the path everywhere (its points are 1 m apart)
@@ -639,6 +658,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 % narration says.
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('brakeAndSwerve');
+fcn_INTERNAL_assertSolidLines('brakeAndSwerve');
 evalin('base', 'clear demoPauseSeconds');
 % Step 4: left wheels dry, right on ice, so the car turns left by itself
 splitMuHere = evalin('base', 'splitMu');
@@ -647,6 +667,7 @@ assert(evalin('base', 'splitRun.Phi(end)') > 0.1, 'split mu: the car did not tur
 close all
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('lowFrictionPatch');
+fcn_INTERNAL_assertSolidLines('lowFrictionPatch');
 evalin('base', 'clear demoPauseSeconds');
 % Step 2: on the ice patch the front left wheel (column 2 of iceFriction)
 % reaches the ice before the rear left wheel (column 3)
@@ -671,6 +692,7 @@ lastwarn('', '');
 evalin('base', 'demoRecompute = true;');
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('steeringActuatorDynamics');
+fcn_INTERNAL_assertSolidLines('steeringActuatorDynamics');
 evalin('base', 'clear demoPauseSeconds');
 [~, warningName] = lastwarn;
 assert(~strcmp(warningName, 'fcn_VD_demoStoredResults:changed'));
@@ -708,9 +730,10 @@ titleString = sprintf('TEST case: the tire relaxation demo runs; the slow car ch
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 fcn_VD_demoRunExample('tireRelaxation');
+fcn_INTERNAL_assertSolidLines('tireRelaxation');
 tireRunsHere = evalin('base', 'tireRuns');
 assert(max(abs(tireRunsHere(1).Forces - tireRunsHere(2).Forces)) < 1E-9*evalin('base', 'steadyForce'));   % "the curves on the left lie on each other"
-overshootsHere = evalin('base', 'overshoots');       % percent; rows: no lag, lag; columns: 20, 5 m/s
+overshootsHere = evalin('base', 'overshoots');       % percent; rows: no relaxation, relaxation; columns: 20, 5 m/s
 halfwayTimesHere = evalin('base', 'halfwayTimes');
 addedDelaysHere = diff(halfwayTimesHere);
 assert(all(addedDelaysHere > 0) && addedDelaysHere(2) > addedDelaysHere(1));                     % later, and the slow car more so
@@ -736,6 +759,7 @@ lastwarn('', '');
 evalin('base', 'demoRecompute = true;');
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('frictionFromMoment');
+fcn_INTERNAL_assertSolidLines('frictionFromMoment');
 evalin('base', 'clear demoPauseSeconds');
 [~, warningName] = lastwarn;
 assert(~strcmp(warningName, 'fcn_VD_demoStoredResults:changed'));
@@ -771,6 +795,7 @@ lastwarn('', '');
 evalin('base', 'demoRecompute = true;');
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('steeringControllerWithDynamics');
+fcn_INTERNAL_assertSolidLines('steeringControllerWithDynamics');
 evalin('base', 'clear demoPauseSeconds');
 [~, warningName] = lastwarn;
 assert(~strcmp(warningName, 'fcn_VD_demoStoredResults:changed'));
@@ -797,6 +822,7 @@ titleString = sprintf('TEST case: the ABS demo runs; ABS keeps the wheel rolling
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 fcn_VD_demoRunExample('ABS');
+fcn_INTERNAL_assertSolidLines('ABS');
 absRunsHere = evalin('base', 'carRuns');             % (1 no ABS, 2 ABS; 1 straight, 2 steering)
 stopDistancesHere = evalin('base', 'stopDistances');
 assert(max(absRunsHere{1,1}.SlipSize) > 0.98);       % "the wheel is locked"
@@ -816,8 +842,20 @@ assert(max(abs(absRunsHere{1,2}.Y)) < 0.5 && absRunsHere{2,2}.Y(end) > 5);   % "
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 
-% (The other demo scripts are not run here; each is run as a whole in the
-% full test run, and test 20001 checks that every demo's script exists.)
+% (The vehicle parameter demo opens a window that waits for its user, so it
+% is not run here; script_test_fcn_VD_vehicleParameterWindow checks it.)
+
+%% TEST case: the demos that no other case runs also draw solid lines only
+figNum = 20025;
+titleString = sprintf('TEST case: the demos that no other case runs also draw solid lines only');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_VD_demoRunExample('maneuverEnvelopes');
+fcn_INTERNAL_assertSolidLines('maneuverEnvelopes');
+close all
+fcn_VD_demoRunExample('modelLadderAnimated');
+fcn_INTERNAL_assertSolidLines('modelLadderAnimated');
+close all
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -858,6 +896,38 @@ if 1==0
 end
 
 %% Functions follow
+
+%% fcn_INTERNAL_assertSolidLines
+function fcn_INTERNAL_assertSolidLines(demoName)
+% No demo figure shows a dotted or dashed line (Sean, 2026-12-22, L037).
+% Goes through the open demo's steps (all of them in a panel of up to 8
+% steps; the first, middle and last of a longer one) and stops at the
+% first line, constant line, patch or rectangle that is dotted or dashed.
+% Grid lines are not curves: MATLAB draws them inside the axes, with their
+% own property (GridLineStyle), so they are not looked at.
+demoFigure = findall(groot, 'Type', 'figure', '-function', @(thisFigure) isappdata(thisFigure, 'demoPanelsState'));
+assert(isscalar(demoFigure), '%s: expected one demo window, found %d', demoName, numel(demoFigure));
+progressAxes = findall(demoFigure, 'Tag', 'demoPanels_progress');
+goToStep = get(progressAxes, 'ButtonDownFcn');
+demoState = getappdata(demoFigure, 'demoPanelsState');
+stepCounts = [demoState.Panels.Nsteps];
+lastSteps = cumsum(stepCounts);
+for ith_panel = 1:numel(stepCounts)
+	stepsToSee = 1:stepCounts(ith_panel);
+	if numel(stepsToSee) > 8
+		stepsToSee = [1 round(numel(stepsToSee)/2) numel(stepsToSee)];
+	end
+	for thisStep = stepsToSee
+		% A click on the progress bar, at this step
+		goToStep(progressAxes, struct('IntersectionPoint', [lastSteps(ith_panel) - stepCounts(ith_panel) + thisStep - 0.5, 0.5, 0]));
+		drawnParts = findall(demoFigure, '-property', 'LineStyle');
+		lineStyles = get(drawnParts, {'LineStyle'});
+		isBroken = ismember(lineStyles, {'--', ':', '-.'});
+		assert(~any(isBroken), '%s, panel %d, step %d: %d line(s) dotted or dashed; use a color and a width instead', ...
+			demoName, ith_panel, thisStep, sum(isBroken));
+	end
+end
+end % Ends fcn_INTERNAL_assertSolidLines
 
 %% fcn_INTERNAL_mapDrawnShare
 function changedShare = fcn_INTERNAL_mapDrawnShare(mapAxes)

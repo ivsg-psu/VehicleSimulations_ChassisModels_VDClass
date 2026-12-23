@@ -73,6 +73,10 @@ function hPlots = fcn_VD_plotTimeSlipAngle(time, slipAngles, varargin)
 % - Four columns are read in README C5's order FL, RL, RR, FR (W018,
 %   D223; was FL, FR, RL, RR). Each wheel keeps its line: left thick,
 %   right thin, front solid, rear dashed.
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotTimeSlipAngle
+%   % * Solid lines only, told apart by color and width (L037, W147)
 
 % TO-DO:
 %
@@ -233,10 +237,10 @@ if flag_do_plots
     hold on
 
     if 4==Ntires
-        % README C5's order FL RL RR FR; left thick, right thin,
-        % front solid, rear dashed
-        colorStrings = {'b','m--','g--','r'};
-        lineWidths = [2.4; 2.4; 1.2; 1.2];
+        % README C5's order FL RL RR FR. All solid, a color each; each
+        % line thinner than the one before, so lines on top of each other show
+        colorStrings = {'b','m','g','r'};
+        lineWidths = [4; 3; 2; 1];
         labelStrings = {'FL','RL','RR','FR'};
     elseif 2== Ntires
         colorStrings = {'b','r'};

@@ -78,6 +78,9 @@
 %   % axis by fcn_VD_plotAddDegreeAxis (card #44, D187, Q220 C); no "Press
 %   % the x button" closing line (Q222 A)
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Solid lines only, told apart by color and width (L037, W147)
+
 % TO-DO:
 %
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu
@@ -432,16 +435,16 @@ switch stage
 		% The tightest turn against speed: the steering stops, the grip, and
 		% (from stage 3) the smaller of the two
 		if stage >= 2
-			plot(demoAxes, sceneData.SpeedsSmooth, 1./sceneData.CapabilitiesSmooth.MaxCurvatureSteering, 'k--', 'LineWidth', 1, ...
+			plot(demoAxes, sceneData.SpeedsSmooth, 1./sceneData.CapabilitiesSmooth.MaxCurvatureSteering, 'k-', 'LineWidth', 1.5, ...
 				'DisplayName', 'steering stops');
-			plot(demoAxes, sceneData.SpeedsSmooth, 1./sceneData.CapabilitiesSmooth.MaxCurvatureFriction, 'b:', 'LineWidth', 1.5, ...
+			plot(demoAxes, sceneData.SpeedsSmooth, 1./sceneData.CapabilitiesSmooth.MaxCurvatureFriction, 'b-', 'LineWidth', 1.5, ...
 				'DisplayName', 'tire grip');
 		end
 		if stage >= 3
 			plot(demoAxes, sceneData.SpeedsSmooth, 1./sceneData.CapabilitiesSmooth.MaxCurvature, 'r-', 'LineWidth', 2, ...
 				'DisplayName', 'tightest turn');
-			xline(demoAxes, sceneData.CrossoverSpeed, ':', sprintf('grip takes over, %.1f m/s', sceneData.CrossoverSpeed), ...
-				'Color', [0.4 0.4 0.4], 'LabelVerticalAlignment', 'top', 'HandleVisibility', 'off');
+			xline(demoAxes, sceneData.CrossoverSpeed, '-', sprintf('grip takes over, %.1f m/s', sceneData.CrossoverSpeed), ...
+				'Color', [0.5 0.5 0.5], 'LabelVerticalAlignment', 'top', 'HandleVisibility', 'off');
 			plot(demoAxes, sceneData.HighwaySpeed, sceneData.HighwayRadius, 'ko', 'MarkerFaceColor', 'k', ...
 				'DisplayName', sprintf('55 mph: radius %.0f m', sceneData.HighwayRadius));
 		end
@@ -464,7 +467,7 @@ switch stage
 		plot(demoAxes, sceneData.TimingK, sceneData.TimingVector, 'bo-', 'LineWidth', 2, 'MarkerFaceColor', 'b', ...
 			'DisplayName', 'one solver call (all maneuvers at once)');
 		isRun = ~isnan(sceneData.TimingLoop);
-		plot(demoAxes, sceneData.TimingK(isRun), sceneData.TimingLoop(isRun), 'rs--', 'LineWidth', 2, 'MarkerFaceColor', 'r', ...
+		plot(demoAxes, sceneData.TimingK(isRun), sceneData.TimingLoop(isRun), 'rs-', 'LineWidth', 2, 'MarkerFaceColor', 'r', ...
 			'DisplayName', 'the old tree loop (one model call per steering)');
 		for ith_K = 1:numel(sceneData.TimingK)
 			text(demoAxes, sceneData.TimingK(ith_K), sceneData.TimingVector(ith_K), sprintf('  %.3f s', sceneData.TimingVector(ith_K)), ...
@@ -522,8 +525,8 @@ switch stage
 	case 9
 		% How far before the cube the last moment to act comes, at four speeds
 		speedsMph = sceneData.SpeedsNoReturn/0.44704;
-		plot(demoAxes, speedsMph, sceneData.MetersBeforeBraking, 'b--o', 'LineWidth', 1.5, 'DisplayName', 'braking only');
-		plot(demoAxes, speedsMph, sceneData.MetersBeforeSteering, 'm:s', 'LineWidth', 1.5, 'DisplayName', 'steering only');
+		plot(demoAxes, speedsMph, sceneData.MetersBeforeBraking, 'b-o', 'LineWidth', 1.5, 'DisplayName', 'braking only');
+		plot(demoAxes, speedsMph, sceneData.MetersBeforeSteering, 'm-s', 'LineWidth', 1.5, 'DisplayName', 'steering only');
 		plot(demoAxes, speedsMph, sceneData.MetersBeforeCube, 'k-o', 'LineWidth', 2.5, 'MarkerFaceColor', 'k', ...
 			'DisplayName', 'the last chance (either)');
 		for ith_speed = 1:numel(speedsMph)
@@ -539,12 +542,14 @@ switch stage
 		speedsMph = sceneData.SpeedsLastChance/0.44704;
 		for ith_surface = 1:numel(sceneData.Surfaces)
 			thisColor = surfaceColors{ith_surface};
-			plot(demoAxes, speedsMph, sceneData.GapBraking(ith_surface,:), '--', 'Color', thisColor, 'LineWidth', 1, ...
-				'DisplayName', sprintf('%s: braking only', sceneData.Surfaces(ith_surface)));
-			plot(demoAxes, speedsMph, sceneData.GapSteering(ith_surface,:), ':', 'Color', thisColor, 'LineWidth', 1.5, ...
-				'DisplayName', sprintf('%s: steering only', sceneData.Surfaces(ith_surface)));
-			plot(demoAxes, speedsMph, sceneData.GapEither(ith_surface,:), '-', 'Color', thisColor, 'LineWidth', 2.5, ...
+			% Wide first, then braking (light) and steering (dark) on top,
+			% as in script_demo_VD_lastChance
+			plot(demoAxes, speedsMph, sceneData.GapEither(ith_surface,:), '-', 'Color', thisColor, 'LineWidth', 4, ...
 				'DisplayName', sprintf('%s: last chance (either)', sceneData.Surfaces(ith_surface)));
+			plot(demoAxes, speedsMph, sceneData.GapBraking(ith_surface,:), '-', 'Color', 0.45*thisColor + 0.55, 'LineWidth', 1.2, ...
+				'DisplayName', sprintf('%s: braking only', sceneData.Surfaces(ith_surface)));
+			plot(demoAxes, speedsMph, sceneData.GapSteering(ith_surface,:), '-', 'Color', 0.45*thisColor, 'LineWidth', 1.2, ...
+				'DisplayName', sprintf('%s: steering only', sceneData.Surfaces(ith_surface)));
 		end
 		ylim(demoAxes, [0 1.2*max(sceneData.GapEither, [], 'all')]);   % the braking-only lines go far higher
 		xlabel(demoAxes, 'Speed [mph]');

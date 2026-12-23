@@ -1,13 +1,13 @@
 function [steeringAngle, controllerStates, controllerOutputs] = fcn_VD_controllerSubsystemSteeringFirstOrder(steeringCommand, controllerStates, parameters, deltaT, options)
 %% fcn_VD_controllerSubsystemSteeringFirstOrder
-% The steering actuator as a FIRST-ORDER LAG: the road wheels do not jump
+% The steering actuator as a FIRST-ORDER SYSTEM: the road wheels do not jump
 % to the angle the driver (or a driver controller) asks for, they move
 % toward it, covering about 63 % of the gap in one time constant:
 %
 %      TimeConstant * d(angle)/dt = steeringCommand - angle
 %
 % The actuator's angle is a state of its own, kept in controllerStates
-% between calls, so a chassis model's states stay as they are: the lag is
+% between calls, so a chassis model's states stay as they are: the actuator is
 % an opt-in subsystem between the driver controller and the vehicle (D082,
 % D083, W010).
 %
@@ -40,7 +40,7 @@ function [steeringAngle, controllerStates, controllerOutputs] = fcn_VD_controlle
 %      actuator's angle in rad.
 %
 %      parameters: a structure with
-%          TimeConstant         : s, the lag's time constant (more than 0)
+%          TimeConstant         : s, the actuator's time constant (more than 0)
 %          MaxSteeringRate      : rad/s, the fastest the actuator turns the
 %                                 wheels (Inf for no limit)
 %          MaxSteeringAngle     : rad, the largest road-wheel angle (Inf
@@ -108,6 +108,11 @@ function [steeringAngle, controllerStates, controllerOutputs] = fcn_VD_controlle
 %   %   option SteeringSubsystem= (fcn_VD_st2dofClosedLoopRK4,
 %   %   fcn_VD_st5dofRK4, fcn_VD_dt7dofRK4; W010, D175), so that TO-DO
 %   %   item is done.
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerSubsystemSteeringFirstOrder
+%   % * "Lag" only for a pure delay: actuators and tires have
+%   %   dynamics (L038, W148); words only
 
 % TO-DO:
 %
@@ -229,7 +234,7 @@ end % Ends main function
 
 %% fcn_INTERNAL_step
 function [meanAngle, angleAtEnd, stepOutputs] = fcn_INTERNAL_step(steeringCommand, angleAtStart, parameters, deltaT)
-% One step of the lag with the command held constant. The exact solution:
+% One step of the actuator with the command held constant. The exact solution:
 %   angle(t) = command + (angleAtStart - command)*exp(-t/TimeConstant)
 % so at the step's end the gap has shrunk by decay = exp(-deltaT/TimeConstant),
 % and its mean over the step is command + gap*(1 - decay)*TimeConstant/deltaT.

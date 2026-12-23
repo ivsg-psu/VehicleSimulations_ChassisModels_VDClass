@@ -31,7 +31,7 @@ function capability = fcn_VD_maneuverEnvelopesCapability(vehicleParameters, spee
 %     55 mph the Prius needs 3.07 deg where the kinematic bicycle needs
 %     1.88 deg, 1.6 times as much (test case 20006; W041, L007).
 %     The curvature rate and time are for the steering wheel alone: the
-%     st2dof yaw rate then lags behind by its own time constant.
+%     st2dof yaw rate then follows later, by its own time constant.
 %     If K < 0 (oversteer) and U is at or above the critical speed
 %     sqrt(-L/K), the st2dof has no steady turn: that speed's MaxCurvature
 %     is NaN and LimitedBy is "unstable".
@@ -136,6 +136,11 @@ function capability = fcn_VD_maneuverEnvelopesCapability(vehicleParameters, spee
 % - In fcn_VD_maneuverEnvelopesCapability
 %   % * The plot's title gives the steering limit in radians, degrees
 %   %   beside it (card #44, D187)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_maneuverEnvelopesCapability
+%   % * "Lag" only for a pure delay: actuators and tires have
+%   %   dynamics (L038, W148); words only
 
 % TO-DO:
 %

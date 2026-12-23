@@ -1,9 +1,9 @@
-# Handoff — 2026-12-23 03:02 ET
+# Handoff — 2026-12-23 04:07 ET
 Was doing: clearing the cards with Sean for a clean slate (D277, D279), on `claude/2026-12-22-clean-slate` (code and records, pushed, not merged). Four cards are left; Sean reviews them. No new cards until they are cleared.
 Files touched (uncommitted): none.
 Running now: nothing.
-Next step: a background agent of this session works on W147 with W148 (it edits demo scripts and comments; check `git status`); W135 with W160 is agreed, all six groups before the release (D287), plan in `Project_VDClass\scratch\W135_plan.md`: a second background agent saves the models' results first; the edits start once W147 and W148 are in. Then Sean's looks, W097, the merge request (each change with its approval, D269), the release (card #4). After that W159, then the suspension models (W155 to W157).
-Open questions: Q367 (release before or after W159), Q359 (older items); G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
+Next step: W147 and W148 are built and wait for Sean's look (Q371). A background agent of this session carries out W135 with W160, all six groups (D287, plan in `Project_VDClass\scratch\W135_plan.md`; old models in `Project_VDClass\backups\2026_12_23_W135\`): uncommitted model and test files in `git status` are its work; if this session ended, compare them with the plan before going on. Then Sean's looks, W097, the merge request (each change with its approval, D269), the release (card #4). After that W159, then the suspension models (W155 to W157).
+Open questions: Q371 (the demo sheets), Q367 (release before or after W159), Q359 (older items); G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
 Waiting on the user: card #3 (the questions); one review of the delete list (`Project_VDClass\delete_ready.txt`, 15 lines, among them three `.slx.r2019b` backups); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one was re-applied and can go, the tire-anchors one is not checked.
 Waiting on other repos: W102 (DebugTools), W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus). Templates_2026_12_22 and its new menu parts are not taken here yet (card #4).
 Commit message ready: none pending.

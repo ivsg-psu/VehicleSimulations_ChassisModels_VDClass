@@ -23,6 +23,10 @@
 % - In script_test_fcn_VD_plotTireCurves
 %   % * Expected values moved with the cornering coefficients of D209
 %   %   (8 front, 11 rear; Q252 A: the whole vehicle)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotTireCurves
+%   % * Solid lines only, told apart by color and width (L037, W147)
 
 % TO-DO:
 %
@@ -155,21 +159,21 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 curve = fcn_INTERNAL_lateralOnlyCurve();
 plotHandles = fcn_VD_plotTireCurves(curve, FrictionPeak=1.0, FrictionSliding=0.8, FigNum=figNum);
 for forceAxes = [plotHandles.AxesLateral plotHandles.AxesLongitudinal]
-	% Horizontal lines away from zero: +/- peak (solid), +/- sliding (dashed).
+	% Horizontal lines away from zero: +/- peak (light gray), +/- sliding (dark gray), all solid.
 	% findall, not findobj: the lines are hidden from the legend
 	% (HandleVisibility off), which also hides them from findobj
 	constantLines = findall(forceAxes, 'Type', 'ConstantLine');
 	isHorizontal = strcmp(get(constantLines, 'InterceptAxis'), 'y');
 	lineValues = cell2mat(get(constantLines, 'Value'));
-	lineStyles = get(constantLines, 'LineStyle');
-	frictionValues = sort(lineValues(isHorizontal & lineValues ~= 0 & strcmp(lineStyles, '-')));
-	slidingValues = sort(lineValues(isHorizontal & strcmp(lineStyles, '--')));
+	lineGrays = cellfun(@(lineColor) lineColor(1), get(constantLines, 'Color'));
+	assert(all(strcmp(get(constantLines, 'LineStyle'), '-')));   % no dotted or dashed lines (L037)
+	frictionValues = sort(lineValues(isHorizontal & lineValues ~= 0 & lineGrays > 0.5));
+	slidingValues = sort(lineValues(isHorizontal & lineValues ~= 0 & lineGrays < 0.5));
 	assert(isequal(frictionValues(:)', [-1 1]));
 	assert(isequal(slidingValues(:)', [-0.8 0.8]));
 end
 % Equal peak and sliding: only the peak lines
 plotHandles = fcn_VD_plotTireCurves(curve, FrictionPeak=0.9, FrictionSliding=0.9, FigNum=figNum);
-assert(isempty(findall(plotHandles.AxesLateral, 'Type', 'ConstantLine', 'LineStyle', '--')));
 assert(numel(findall(plotHandles.AxesLateral, 'Type', 'ConstantLine', 'LineStyle', '-')) == 4);   % +/- peak, and the two zero lines
 
 %% TEST case: the figure is cleared and reused

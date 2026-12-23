@@ -67,6 +67,9 @@
 %   % * The lateral error plotted is r - y (README C2: + when the vehicle
 %   %   is RIGHT of the path; W130)
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Solid lines only, told apart by color and width (L037, W147)
+
 % TO-DO:
 %
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu
@@ -174,7 +177,7 @@ drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sce
 panels = [ ...
 	fcn_INTERNAL_makePanel({'Goal: what changes when a driver watches the path and corrects the steering every step? Steering controller example 2: maneuver, driver, chassis, and back to the driver (the loop), then an assessment.'}, ...
 	1, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel({sprintf('1. Maneuver: %s, driven at %g m/s (%.0f mph). Dashed: the path to follow (a path, not steering planned in advance).', ...
+	fcn_INTERNAL_makePanel({sprintf('1. Maneuver: %s, driven at %g m/s (%.0f mph). Gray: the path to follow (a path, not steering planned in advance).', ...
 	pathInfo.Name, speed, speed/0.44704)}, ...
 	1, secondsPerStep, drawStage(2)); ...
 	fcn_INTERNAL_makePanel({sprintf('2. Driver: %s, looks %g m ahead (the triangle, from the car''s start), steers %g rad per m of offset there.', ...
@@ -237,7 +240,7 @@ xlim(errorAxes, [min(sceneData.Stations) max(sceneData.Stations)]);
 ylim(errorAxes, sceneData.MaxLateralError*[-2.6 1.3]);
 
 if stage >= 2
-	plot(pathAxes, referencePath(:,1), referencePath(:,2), 'k--', 'LineWidth', 1.5, 'DisplayName', 'reference path');
+	plot(pathAxes, referencePath(:,1), referencePath(:,2), '-', 'Color', [0.75 0.75 0.75], 'LineWidth', 5, 'DisplayName', 'reference path');
 end
 if stage == 3
 	% The driver at the start: the car, and the point it looks at

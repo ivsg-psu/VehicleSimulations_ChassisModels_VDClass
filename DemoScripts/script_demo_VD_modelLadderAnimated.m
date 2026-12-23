@@ -81,6 +81,9 @@
 % - Its steering tile in radians, degrees on a second axis (card #44,
 %   % D187)
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Solid lines only, told apart by color and width (L037, W147)
+
 % TO-DO:
 %
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu
@@ -360,7 +363,7 @@ for ith_model = find(~stayedOn)
 end
 crashText = regexprep(crashText, '^; ', '');
 if any(~stayedOn)
-	crashText = crashText + " (dotted bars)";
+	crashText = crashText + " (vertical bars)";
 end
 if all(ismember(modelNames, ["kinematicPointMass" "kinematicBicycle"]))
 	noticeText = ['Notice: one model said two ways, so one path. Neither knows grip: where they ask more than the road ' ...
@@ -378,7 +381,7 @@ crashedInZone = @(zoneIndex) sceneData.Labels(sceneData.CrashStations >= zoneRan
 if isempty(crashedInZone(3))
 	dangerCrashText = 'no model crashed here';
 else
-	dangerCrashText = sprintf('crashed here: %s, at the dotted bars', fcn_INTERNAL_listOrNone(crashedInZone(3)));
+	dangerCrashText = sprintf('crashed here: %s, at the vertical bars', fcn_INTERNAL_listOrNone(crashedInZone(3)));
 end
 focusLines = { ...
 	sprintf(['Focus 1, gentle bends (%.0f to %.0f m): nearly all the models agree. At this pace no tire is near its ' ...
@@ -806,7 +809,7 @@ end
 iceZone = sceneData.Zones(strcmp({sceneData.Zones.Name}, 'ice'));
 gripStations = [0 iceZone.StationStart iceZone.StationStart roadEnd];
 gripValues = 9.81*[0.75 0.75 iceZone.Friction iceZone.Friction];
-plot(demandAxes, gripStations, gripValues, 'k--', 'LineWidth', 1.5, 'DisplayName', 'grip the road has (\mu g)');
+plot(demandAxes, gripStations, gripValues, '-', 'Color', [0.60 0.20 0.70], 'LineWidth', 2, 'DisplayName', 'grip the road has (\mu g)');
 for ith_model = 1:numel(sceneData.Runs)
 	thisRun = sceneData.Runs(ith_model);
 	% A crashed model's run ends where it crashed (D166)
@@ -837,18 +840,21 @@ for ith_model = 1:numel(sceneData.Runs)
 	flagGhostLegend = false;
 end
 % Where each crashed model's run ended: a vertical bar in its own color,
-% in both tiles (Sean, 5:33 AM); dotted, so two bars at one place both show
+% in both tiles (Sean, 5:33 AM); the first bar
+% is the widest, so bars at one place all show
 flagCrashLegend = true;
+crashWidth = 3 + 4*(sum(isfinite(sceneData.CrashStations)) - 1);
 for ith_model = find(isfinite(sceneData.CrashStations))
 	crashAt = sceneData.CrashStations(ith_model);
-	crashHandle = plot(demandAxes, crashAt*[1 1], [0 1000], ':', 'Color', sceneData.Colors(ith_model,:), 'LineWidth', 3, ...
+	crashHandle = plot(demandAxes, crashAt*[1 1], [0 1000], '-', 'Color', sceneData.Colors(ith_model,:), 'LineWidth', crashWidth, ...
 		'DisplayName', 'crashed');
 	if ~flagCrashLegend
 		set(crashHandle, 'HandleVisibility', 'off');   % one legend entry for every crash bar
 	end
 	flagCrashLegend = false;
-	plot(steeringAxes, crashAt*[1 1], [-1000 1000], ':', 'Color', sceneData.Colors(ith_model,:), 'LineWidth', 3, ...
+	plot(steeringAxes, crashAt*[1 1], [-1000 1000], '-', 'Color', sceneData.Colors(ith_model,:), 'LineWidth', crashWidth, ...
 		'HandleVisibility', 'off');
+	crashWidth = crashWidth - 4;
 end
 % The stations shown: the whole road, or one zone (MF6)
 if focusIndex == 0
@@ -1136,7 +1142,7 @@ for ith_sign = 1:size(signKinds, 1)
 	end
 end
 % Ghost marks (D168, W117): where a grip-free model first asked more than
-% the road's grip, its body outline, dashed and hollow in its color, stays
+% the road's grip, its body outline, hollow in its color, stays
 % on the road once it has passed, with "would have slid here"
 for ith_road = drawnRoads
 	thisRun = runs(ith_road);
@@ -1148,7 +1154,7 @@ for ith_road = drawnRoads
 		ghostPhi = thisRun.Phi(ghostRow);
 		cornerX = thisRun.X(ghostRow) + sceneData.BodyCorners(:,1)*cos(ghostPhi) - sceneData.BodyCorners(:,2)*sin(ghostPhi);
 		cornerY = thisRun.Y(ghostRow) + shift + sceneData.BodyCorners(:,1)*sin(ghostPhi) + sceneData.BodyCorners(:,2)*cos(ghostPhi);
-		plot(demoAxes, cornerX([1:end 1]), cornerY([1:end 1]), '--', 'Color', sceneData.Colors(ith_road,:), 'LineWidth', 2, ...
+		plot(demoAxes, cornerX([1:end 1]), cornerY([1:end 1]), '-', 'Color', sceneData.Colors(ith_road,:), 'LineWidth', 2, ...
 			'HandleVisibility', 'off');
 		text(demoAxes, thisRun.X(ghostRow), thisRun.Y(ghostRow) + shift - sceneData.LaneWidth/2 - 0.3, 'would have slid here', ...
 			'Color', sceneData.Colors(ith_road,:)*0.8, 'FontSize', 8, 'FontAngle', 'italic', 'HorizontalAlignment', 'center', ...

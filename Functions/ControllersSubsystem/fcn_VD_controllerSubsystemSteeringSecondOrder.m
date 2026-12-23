@@ -11,7 +11,7 @@ function [steeringAngle, controllerStates, controllerOutputs] = fcn_VD_controlle
 % held long enough, the wheels reach the command. With zeta = 1 (critically
 % damped) they get there as fast as they can without overshoot.
 %
-% It has the same inputs and outputs as the first-order lag
+% It has the same inputs and outputs as the first-order actuator
 % (fcn_VD_controllerSubsystemSteeringFirstOrder), so either one can fill
 % the closed-loop solvers' option SteeringSubsystem= (D082, D083, D175).
 %
@@ -106,6 +106,11 @@ function [steeringAngle, controllerStates, controllerOutputs] = fcn_VD_controlle
 % - In fcn_VD_controllerSubsystemSteeringSecondOrder
 %   % * First write (W010): natural frequency, damping ratio and slew rate
 %   %   set by the user
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerSubsystemSteeringSecondOrder
+%   % * "Lag" only for a pure delay: actuators and tires have
+%   %   dynamics (L038, W148); words only
 
 % TO-DO:
 %
