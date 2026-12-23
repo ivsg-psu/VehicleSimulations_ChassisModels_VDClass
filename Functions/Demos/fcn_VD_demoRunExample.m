@@ -140,6 +140,7 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   % * steeringLag added at the end of the list (script_demo_VD_steeringLag,
 %   %   W010): a step of the steering through an actuator, then into st2dof
 %   % * tireRelaxation added after it (script_demo_VD_tireRelaxation, W131)
+%   % * ABS added after that (script_demo_VD_ABS, W138)
 
 % TO-DO:
 %
@@ -431,6 +432,14 @@ examples(end).Description = ['A tire''s force builds up only after it has rolled
 	'without and with the lag (TireRelaxationLength=): the slow car changes the most (W131).'];
 examples(end).RunTime = 'about 20 s';
 examples(end).Script = 'script_demo_VD_tireRelaxation';
+
+examples(end+1).Name = 'ABS';
+examples(end).Group = "programmers";
+examples(end).Title = 'Subsystems: anti-lock brakes (ABS), what they do to a wheel and to the car';
+examples(end).Description = ['Braking harder than a wet road allows, on dt7dof: one front wheel locking, then kept rolling by ABS ' ...
+	'(BrakeSubsystem=); then the same braking while steering around a stopped car, without and with ABS (W138).'];
+examples(end).RunTime = 'about 25 s';
+examples(end).Script = 'script_demo_VD_ABS';
 % ---- end of EDIT HERE ----
 
 % Filled in from the above: the lines each demo runs, and whether it is built

@@ -73,7 +73,7 @@ function tireForces = fcn_VD_tireBrush(tireSlips, corneringStiffnesses, longitud
 %      (frictionCoefficients), by the thesis's (4.14), p. 74:
 %          mu(v_s) = mu + (mu_s - mu) exp(-(|v_s|/v_st)^epsilon)
 %      mu_s is solved so that the peak of pure braking is PeakOverSliding x
-%      mu Fz. The other two are fixed in fcn_INTERNAL_frictionLaw (EDIT
+%      mu Fz. The other two are fixed in fcn_VD_tireBrushStaticRatio (EDIT
 %      HERE). The peak in cornering then follows; it is not free: it is
 %      lower, since the softer tire reaches it at a larger slip, where the
 %      friction has fallen further.
@@ -91,6 +91,7 @@ function tireForces = fcn_VD_tireBrush(tireSlips, corneringStiffnesses, longitud
 %
 %      fcn_DebugTools_checkInputsToFunctions
 %      fcn_VD_st5dofTireForcesBrush
+%      fcn_VD_tireBrushStaticRatio
 %
 % EXAMPLES:
 %
@@ -132,6 +133,8 @@ function tireForces = fcn_VD_tireBrush(tireSlips, corneringStiffnesses, longitud
 %   % * The solved static friction is kept and reused for the same
 %   %   C_x/(mu Fz) and peak, instead of solved at every call (W143, Q327 A);
 %   %   the forces are unchanged
+%   % * That solve moved to fcn_VD_tireBrushStaticRatio, which the vehicle
+%   %   models use too (W138); the forces are unchanged
 
 % TO-DO:
 %
@@ -289,77 +292,12 @@ if peakOverSliding <= 1
 	return
 end
 
-% EDIT HERE: the two parameters of (4.14) that the anchors do not set.
-% The thesis fixes them too, to fit its truck tire (epsilon = 0.5, v_st =
-% 30 m/s, p. 75); that friction is still far above mu_k at a locked wheel,
-% where this repo's anchors ask for the sliding force. So (E, estimated):
-velocityExponent = 2;                    % epsilon
-speedScale = 0.5;                        % v_st/v_x: at a locked wheel (|v_s| = v_x)
-                                         % 98 percent of the fall is done, exp(-4) is left
-% Of the pairs tried, this one comes close to both the cornering peak and
-% the sliding force (D256; the table is in TireAnchors 6.9).
-
-% mu_s, from the peak of the pure braking curve; the same for every tire
-% with the same C_x/(mu Fz)
-frictions = zeros(size(slidingFrictions));
-[stiffnessRatios, ~, groupNumbers] = unique(round(longitudinalCoefficients./slidingFrictions, 9));
-for ith_group = 1:numel(stiffnessRatios)
-	rows = groupNumbers == ith_group;
-	staticRatio = fcn_INTERNAL_staticRatio(stiffnessRatios(ith_group), peakOverSliding, speedScale, velocityExponent);   % mu_s/mu_k
-	frictions(rows) = slidingFrictions(rows).*(1 + (staticRatio - 1)*exp(-(slidingSpeedRatios(rows)/speedScale).^velocityExponent));
-end
+% The static friction, and the two parameters of (4.14) that the anchors do
+% not set (their one home: fcn_VD_tireBrushStaticRatio, EDIT HERE there)
+[staticRatios, speedScale, velocityExponent] = fcn_VD_tireBrushStaticRatio(longitudinalCoefficients./slidingFrictions, peakOverSliding, FigNum=-1);
+frictions = slidingFrictions.*(1 + (staticRatios - 1).*exp(-(slidingSpeedRatios/speedScale).^velocityExponent));
 end % Ends fcn_INTERNAL_frictionLaw
 
-%% fcn_INTERNAL_staticRatio
-function staticRatio = fcn_INTERNAL_staticRatio(stiffnessRatio, peakOverSliding, speedScale, velocityExponent)
-% mu_s/mu_k, solved so that pure braking peaks at peakOverSliding x mu_k Fz.
-% The solve takes most of a call's time and its answer depends only on the
-% four inputs, so each answer is kept and reused when the same four numbers
-% come again. The load enters only through stiffnessRatio, C_x/(mu_k Fz), so
-% where C_x grows in proportion to the load (fcn_VD_tireModel) only a new
-% friction is solved anew. All four numbers are compared, so a kept answer cannot be
-% used for another tire; "clear functions" empties the list.
-persistent keptInputs keptRatios
-inputsHere = [stiffnessRatio, peakOverSliding, speedScale, velocityExponent];
-if ~isempty(keptInputs)
-	keptRow = find(all(keptInputs == inputsHere, 2), 1);
-	if ~isempty(keptRow)
-		staticRatio = keptRatios(keptRow);
-		return
-	end
-end
-
-peakGap = @(ratio) fcn_INTERNAL_brakingPeak(ratio, stiffnessRatio, speedScale, velocityExponent) - peakOverSliding;
-if peakGap(4) < 0
-	error('fcn_VD_tireBrush:peakOutOfReach', ...
-		'This tire is too soft (C_x/(mu Fz) = %.2f) for its braking force to peak at %.2f x sliding.', stiffnessRatio, peakOverSliding);
-end
-staticRatio = fzero(peakGap, [1 4]);
-
-mostKept = 1000;   % then start over, so a long simulation with changing loads cannot fill the memory
-if numel(keptRatios) >= mostKept
-	keptInputs = [];
-	keptRatios = [];
-end
-keptInputs = [keptInputs; inputsHere];
-keptRatios = [keptRatios; staticRatio];
-end % Ends fcn_INTERNAL_staticRatio
-
-%% fcn_INTERNAL_brakingPeak
-function largestForce = fcn_INTERNAL_brakingPeak(staticRatio, stiffnessRatio, speedScale, velocityExponent)
-% The largest force of the pure braking curve, over mu_k Fz: the thesis's
-% (4.14) put into the pure-slip force (3.36), which with one friction is
-% C_x sigma (1 - psi)^2 + mu Fz psi^2 (3 - 2 psi), psi = C_x sigma/(3 mu Fz)
-friction = @(lambda) 1 + (staticRatio - 1)*exp(-(lambda/speedScale).^velocityExponent);
-elastic = @(lambda) stiffnessRatio*lambda./(1 - lambda);        % C_x sigma_x/(mu_k Fz), (2.6a)
-psi = @(lambda) min(elastic(lambda)./(3*friction(lambda)), 1);  % (3.18)
-force = @(lambda) elastic(lambda).*(1 - psi(lambda)).^2 + friction(lambda).*psi(lambda).^2.*(3 - 2*psi(lambda));
-brakingSlips = (0.002:0.002:0.98)';
-[~, peakIndex] = max(force(brakingSlips));
-[~, smallestNegative] = fminbnd(@(lambda) -force(lambda), brakingSlips(max(peakIndex - 1, 1)), ...
-	brakingSlips(min(peakIndex + 1, numel(brakingSlips))), optimset('TolX', 1E-8));
-largestForce = -smallestNegative;
-end % Ends fcn_INTERNAL_brakingPeak
 
 %% fcn_INTERNAL_aligningMoment
 function aligningMoments = fcn_INTERNAL_aligningMoment(slipAngles, slipRatios, Ca, Cx, frictions, loads, halfPatchLengths)

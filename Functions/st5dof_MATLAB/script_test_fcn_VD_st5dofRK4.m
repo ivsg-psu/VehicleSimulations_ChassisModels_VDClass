@@ -50,6 +50,10 @@
 % - In script_test_fcn_VD_st5dofRK4
 %   % * Test 20014 for TireRelaxationLength (W131)
 
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofRK4
+%   % * Test 20015 for BrakeSubsystem and TirePeakOverSliding (W138)
+
 % TO-DO:
 %
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu
@@ -577,6 +581,66 @@ catch badCall
 	flagStopped = strcmp(badCall.identifier, 'fcn_VD_tireRelaxationLength:badLength');
 end
 assert(flagStopped);
+
+
+%% TEST case: BrakeSubsystem (ABS) and TirePeakOverSliding
+figNum = 20015;
+titleString = sprintf('TEST case: anti-lock brakes, and a tire with a friction peak (W138)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+absParameters = fcn_VD_controllerSubsystemABSSlipThreshold("defaults");
+antiLockBrakes = struct('Function', @fcn_VD_controllerSubsystemABSSlipThreshold, 'Parameters', absParameters);
+% The driver brakes harder than a wet road allows (about 1.6 times)
+friction = 0.4;
+hardBraking = [0 0 0; 0.5 0 0; 0.65 0 -3000; 20 0 -3000];   % [t steer totalTorque]
+% (1) Off (the default) is the same as no option, bit for bit
+[statesPlain, ~, inputsPlain, resultsPlain] = fcn_VD_st5dofRK4([25 0 0 0 0 0], 0.01, [0 3], hardBraking, vehicleParameters, FrictionCoefficient=friction, FigNum=-1);
+[statesOff, ~, inputsOff, resultsOff] = fcn_VD_st5dofRK4([25 0 0 0 0 0], 0.01, [0 3], hardBraking, vehicleParameters, FrictionCoefficient=friction, ...
+	BrakeSubsystem=[], TirePeakOverSliding=1, FigNum=-1);
+assert(isequal(statesOff, statesPlain) && isequal(inputsOff, inputsPlain) && isequaln(resultsOff, resultsPlain));   % isequaln: StopTime is NaN
+assert(~any(isfield(resultsOff, {'WheelSlips', 'TorqueCommand'})));
+% (2) The friction peak: with no load transfer, each tire's force is the
+% tire library's brush tire's (a second source), locked wheels included
+[~, ~, ~, results] = fcn_VD_st5dofRK4([25 0 0 0 0 0], 0.01, [0 3], hardBraking, vehicleParameters, FrictionCoefficient=friction, ...
+	LoadTransfer="none", TirePeakOverSliding=1.15, FigNum=-1);
+staticLoads = [results.Vehicle.b; results.Vehicle.a]*results.Vehicle.m*9.81/results.Vehicle.L;
+for ith_tire = 1:2
+	slipsHere = results.WheelSlips(:,ith_tire);
+	oneEach = ones(size(slipsHere));
+	libraryForces = fcn_VD_tireBrush([0*oneEach slipsHere], results.Vehicle.Ca(ith_tire), results.Vehicle.Cx(ith_tire), friction, ...
+		staticLoads(ith_tire)*oneEach, PeakOverSliding=1.15, FigNum=-1);
+	assert(max(abs(libraryForces(:,1) - results.TireForcesLongitudinal(:,ith_tire))) < 1E-6*staticLoads(ith_tire));
+end
+assert(min(results.WheelSlips(:)) <= -0.98);   % without ABS the wheels do lock
+% A vehicle structure from that run does not carry the peak along
+statesAgain = fcn_VD_st5dofRK4([25 0 0 0 0 0], 0.01, [0 3], hardBraking, results.Vehicle, FrictionCoefficient=friction, FigNum=-1);
+assert(isequal(statesAgain, statesPlain));
+% (3) With ABS no wheel locks while the car is faster than MinimumSpeed,
+% and no wheel gets more braking than was asked for
+stopDistances = zeros(2, 2);   % rows: no peak, peak; columns: locked, ABS
+peaks = [1 1.15];
+for ith_peak = 1:2
+	[~, ~, ~, resultsLocked] = fcn_VD_st5dofRK4([25 0 0 0 0 0], 0.01, [0 20], hardBraking, vehicleParameters, FrictionCoefficient=friction, ...
+		TirePeakOverSliding=peaks(ith_peak), FigNum=-1);
+	[states, t, inputsUsed, resultsABS] = fcn_VD_st5dofRK4([25 0 0 0 0 0], 0.01, [0 20], hardBraking, vehicleParameters, FrictionCoefficient=friction, ...
+		TirePeakOverSliding=peaks(ith_peak), BrakeSubsystem=antiLockBrakes, FigNum=-1);
+	assert(resultsLocked.FlagStopped && resultsABS.FlagStopped);
+	isFast = states(:,1) > absParameters.MinimumSpeed + 1;
+	assert(min(resultsABS.WheelSlips(isFast,:), [], 'all') > -0.3);
+	assert(all(inputsUsed(:,2:end) <= 1E-9, 'all') && all(inputsUsed(t > 0.7,2:end) >= resultsABS.TorqueCommand(t > 0.7,:) - 1E-6, 'all'));
+	stopDistances(ith_peak,:) = [resultsLocked.StopDistance resultsABS.StopDistance];
+end
+% (4) ABS shortens the stop only on the tire with the peak (Q341). Measured
+% 2026-12-22 on dt7dof: 89.0 to 89.3 m without, 88.3 to 80.5 m with it
+fprintf(1,'   stops, locked and ABS: no peak %.1f, %.1f m; peak %.1f, %.1f m\n', stopDistances');
+assert(stopDistances(1,2) > stopDistances(1,1) && stopDistances(1,2) < 1.03*stopDistances(1,1));
+assert(stopDistances(2,2) < 0.95*stopDistances(2,1));
+% (5) Gentle braking never wakes the ABS: the same run as without it
+gentleBraking = [0 0 -500; 5 0 -500];
+statesGentle = fcn_VD_st5dofRK4([25 0 0 0 0 0], 0.01, [0 3], gentleBraking, vehicleParameters, Substeps=10, FigNum=-1);
+[statesGentleABS, ~, ~, resultsGentle] = fcn_VD_st5dofRK4([25 0 0 0 0 0], 0.01, [0 3], gentleBraking, vehicleParameters, Substeps=10, BrakeSubsystem=antiLockBrakes, FigNum=-1);
+assert(max(abs(statesGentleABS - statesGentle), [], 'all') < 1E-9 && all(resultsGentle.WheelSlips > -absParameters.CutSlip, 'all'));
 
 
 %% Fast Mode Tests

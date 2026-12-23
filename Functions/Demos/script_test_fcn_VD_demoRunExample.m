@@ -163,7 +163,7 @@ assert(issorted(groupOrder));
 % The demos that exist are on the list and built
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
-		"steeringLag" "tireRelaxation"]
+		"steeringLag" "tireRelaxation" "ABS"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -679,6 +679,31 @@ for ith_speed = 1:2
 	yawRatesHere = evalin('base', sprintf('carRuns{2,%d}.r', ith_speed));
 	assert(all(abs(yawRatesHere(lateRows)/evalin('base', sprintf('steadyYawRates(%d)', ith_speed)) - 1) < 0.02));
 end
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+
+%% TEST case: the ABS demo's numbers support its narration
+figNum = 20022;
+titleString = sprintf('TEST case: the ABS demo runs; ABS keeps the wheel rolling and the car steering (W138)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_VD_demoRunExample('ABS');
+absRunsHere = evalin('base', 'carRuns');             % (1 no ABS, 2 ABS; 1 straight, 2 steering)
+stopDistancesHere = evalin('base', 'stopDistances');
+assert(max(absRunsHere{1,1}.SlipSize) > 0.98);       % "the wheel is locked"
+isFast = absRunsHere{2,1}.U > 3;
+assert(max(absRunsHere{2,1}.SlipSize(isFast)) < 0.3);   % "the wheel keeps rolling"
+assert(stopDistancesHere(2,1) < 0.95*stopDistancesHere(1,1));
+% "ABS runs back and forth over the peak": the slip passes the peak's slip
+% many times, and every used point lies on the tire's own curve
+isCyclingHere = evalin('base', 'isCycling');
+usedSlipsHere = absRunsHere{2,1}.SlipSize(isCyclingHere);
+usedForcesHere = absRunsHere{2,1}.ForcePerLoad(isCyclingHere);
+assert(sum(diff(usedSlipsHere > evalin('base', 'peakSlip')) ~= 0) > 20);
+curveAtUsed = interp1(evalin('base', 'curveSlips'), evalin('base', 'curveForces'), usedSlipsHere);
+assert(max(abs(curveAtUsed - usedForcesHere)) < 0.01*evalin('base', 'peakForce'));
+assert(isequal(evalin('base', 'flagHits'), [true false]));   % the locked car hits the stopped car, the other passes it
+assert(max(abs(absRunsHere{1,2}.Y)) < 0.5 && absRunsHere{2,2}.Y(end) > 5);   % "goes straight", "turns", m
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 

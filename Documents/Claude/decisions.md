@@ -1350,3 +1350,20 @@ Sean (11:42 AM), on the demo: "(Panel 2, step 1) Avoid dotted lines. (Panel 2, s
 Found: the equation is solved exactly; one circumference (2 m) was too long a length. The equation's length is to 63% of the force; one full turn is about where the force is complete. Q339 A: the default is one rolling radius, 0.32 m for the Prius ("rollingRadius" in place of "circumference"), and the demo steers through the 3.5 Hz actuator. The yaw rate at 5 m/s then passes its steady value by 7%, not 43%, and settles in 0.33 s. Replaces D261's default.
 Sean (11:54 AM): "Sean checked typical relaxation lengths, and it looks like (online) most reported values are around 0.3 meters. Sean will have to update his notes with this." So W144 keeps only the comparison with cornering stiffness over carcass stiffness, and a citable source.
 Affects: fcn_VD_tireRelaxationLength, the three solvers' headers and tests, script_demo_VD_tireRelaxation, its documents, W131, W144, B016.
+
+## D264 · 2026-12-22 12:01 ET · Sean Brennan  (the tire relaxation demo accepted and merged; ← Q340 A)
+Sean (11:59 AM): "A: Accept"; (12:00 PM): "Merged". MRG013 is on main as e98bdf2 (PR #31). Card #2 stage 2 (W131) is done; stage 3, the ABS controller (W138), starts with its plan, Documentation_VDClass_ABSSubsystem.md.
+Affects: W131, W138, card #2.
+
+## D265 · 2026-12-22 12:43 ET · Sean Brennan  (the ABS stage: a friction peak, two plain panels; ← Q341 A, Q342 A)
+Q341 A: the tire library's friction peak (1.15 x sliding, an estimate) becomes an option in st5dof and dt7dof, off by default, and the ABS demo uses it: with their constant friction ABS can never shorten a stop. Q342 A: the demo has two plain panels (one wheel; braking while steering on a wet road). W114, the animated wet-road scene, goes to Someday.
+Affects: W138, W114, Documentation_VDClass_ABSSubsystem.md.
+
+## D266 · 2026-12-22 13:49 ET · Sean Brennan  (the ABS demo: three panels, blue and red; ← Q343 B)
+Sean: "Panel 2 - the stopped car needs to be a very different color (red) than the "with ABS" series of boxes (suggest blue for these). Also, after panel 1 and before panel 2, was expecting a side-by-side of no-ABS versus ABS, with box-car representations of both, on XY plot, similar to panel 2's plots but not overlapping, instead side-by-side and only for straight-line stopping. (no "stopped car" in this either, save that for after the straight-line testing) Make sense? Also, suggest a step 3 on panel 1 that shows the slip (x-axis) versus longitudinal force (y-axis), with the utilized slip/force values plotted against the tire curve. The idea is to show that ABS is cycling back/forth across the peak value."
+Done as asked: ABS blue and the stopped car red; new panel 2, the two straight stops in neighboring lanes; panel 1, step 3, force against slip. Found: the slip runs between 0.054 and 0.157, across the peak at 0.078, about a third of the time below it; the force averages 99% of the peak.
+Affects: W138, script_demo_VD_ABS, its explanation, Documentation_VDClass_ABSSubsystem.md, menu test case 20022.
+
+## D267 · 2026-12-22 18:48 ET · Sean Brennan  (the ABS demo accepted; ← Q343 A)
+Sean: "A: Accept". W138 is done, waiting for its merge (MRG014). With it, card #2's three stages (steering lag, tire relaxation, ABS; D241) are done; its small open questions remain (Q325, SUB-Q001 to SUB-Q003).
+Affects: W138, card #2, Documentation_VDClass_ABSSubsystem.md, Documentation_VDClass_DemoExplanation_ABS.md.
