@@ -16,6 +16,11 @@ function turnTable = fcn_VD_maneuverEnvelopesTurnTable(capability, times, vehicl
 % spaced evenly in the STEERING that holds the turn. That puts them close
 % together near the grip limit, where the paths change fastest.
 %
+% The paths are laid out along the ROAD: the car starts at the origin,
+% moving along +X. In a steady turn the car's nose does not point exactly
+% the way it moves (at 55 mph and 0.7 g it points about 0.1 rad into the
+% turn), so on a curve the paths start with a heading that is not zero.
+%
 % The table takes a few seconds to make: make it once and keep it (for
 % example with fcn_VD_demoStoredResults).
 %
@@ -60,6 +65,8 @@ function turnTable = fcn_VD_maneuverEnvelopesTurnTable(capability, times, vehicl
 %                              path and stored turn, [ahead left heading]
 %                              (m, m, rad), along and to the left of the
 %                              base path at that point. Page 1 is all zero.
+%                              The first row holds only the heading: the
+%                              nose's angle from the road
 %          StoredCurvatures    1 x (NumberOfTurns+1), 1/m, from 0. Left
 %                              turns only: right turns are mirror images
 %          StoredSteering      the steering that holds each stored turn, rad
@@ -73,6 +80,7 @@ function turnTable = fcn_VD_maneuverEnvelopesTurnTable(capability, times, vehicl
 %      fcn_VD_brushModelParameters
 %      fcn_VD_maneuverEnvelopesPrimitives
 %      fcn_VD_maneuverEnvelopesSteadyTurn
+%      fcn_VD_maneuverEnvelopesTransform
 %      fcn_VD_st5dofRK4
 %
 % EXAMPLES:
@@ -186,13 +194,17 @@ for ith_turn = 1:(options.NumberOfTurns + 1)
 		PresentSteering=stored.Steering(ith_turn), FigNum=-1);
 	% The torque that held the speed on the bend is kept during the maneuver
 	torques = repmat([stored.FrontTorque(ith_turn) 0], Ntimes, 1);
+	% The direction the car moves, seen from its nose
+	noseToRoad = atan2(stored.InitialStates(ith_turn,2), stored.InitialStates(ith_turn,1));
 	for ith_maneuver = 1:Nmaneuvers
 		states = fcn_VD_st5dofRK4(stored.InitialStates(ith_turn,:), times(2)-times(1), [times(1) times(end)], ...
 			[times steeringHistories(:,ith_maneuver) torques], vehicle, FrictionCoefficient=frictionCoefficient, FigNum=-1);
 		if size(states,1)~=Ntimes
 			error('fcn_VD_maneuverEnvelopesTurnTable:endedEarly', 'A maneuver ended early: the car stopped or spun out.');
 		end
-		allPoses(:,:,ith_maneuver,ith_turn) = states(:,6:8);
+		% Turn the path so that the car starts out moving along +X, the
+		% road's direction, instead of pointing along +X
+		allPoses(:,:,ith_maneuver,ith_turn) = fcn_VD_maneuverEnvelopesTransform(states(:,6:8), [0 0 -noseToRoad], FigNum=-1);
 	end
 end
 

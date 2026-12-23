@@ -56,7 +56,9 @@ assert(isequal(size(turnTable.BaseEnvelope.Poses), [201 3 11]));
 
 % Check variable values
 assert(all(turnTable.Corrections(:,:,:,1)==0, 'all'));       % straight: no correction
-assert(all(turnTable.Corrections(1,:,:,:)==0, 'all'));       % the start does not move
+assert(all(abs(turnTable.Corrections(1,1:2,:,:)) < 1E-12, 'all'));   % the start does not move
+firstSteps = turnTable.BaseEnvelope.Poses(2,1:2,6) + squeeze(turnTable.Corrections(2,1:2,6,:))';
+assert(all(abs(atan2(firstSteps(:,2), firstSteps(:,1))) < 0.005));    % every turn starts out along the road (+X)
 assert(abs(turnTable.StoredCurvatures(end) - 0.93*0.75*9.81/capability.Speed^2) < 1E-12);
 % Even steps in steering, so shorter and shorter steps in curvature
 steeringSteps = diff(turnTable.StoredSteering);
@@ -97,11 +99,14 @@ steadyTurn = fcn_VD_maneuverEnvelopesSteadyTurn(vehicleParameters, capability.Sp
 steering = fcn_VD_maneuverEnvelopesPrimitives(capability, times, NumberOfPrimitives=11, PresentSteering=steadyTurn.Steering);
 states = fcn_VD_st5dofRK4(steadyTurn.InitialStates, 0.01, [0 2], ...
 	[times steering(:,ith_maneuver) repmat([steadyTurn.FrontTorque 0], numel(times), 1)], vehicleParameters, FrictionCoefficient=0.75);
+% The table starts with the car moving along +X, so turn the simulated path the same way
+noseToRoad = atan2(steadyTurn.InitialStates(2), steadyTurn.InitialStates(1));
+simulated = fcn_VD_maneuverEnvelopesTransform(states(:,6:8), [0 0 -noseToRoad]);
 base = turnTable.BaseEnvelope.Poses(:,:,ith_maneuver);
 correction = turnTable.Corrections(:,:,ith_maneuver,ith_turn);
 rebuilt = [base(:,1) + cos(base(:,3)).*correction(:,1) - sin(base(:,3)).*correction(:,2), ...
 	base(:,2) + sin(base(:,3)).*correction(:,1) + cos(base(:,3)).*correction(:,2), base(:,3) + correction(:,3)];
-largestDifference = max(abs(rebuilt - states(:,6:8)), [], 'all');
+largestDifference = max(abs(rebuilt - simulated), [], 'all');
 fprintf(1,'   largest difference %.3g\n', largestDifference);
 assert(largestDifference < 1E-6);
 

@@ -1510,3 +1510,10 @@ Affects: W159, Q382.
 ## D297 · 2026-12-23 07:01 ET · Sean Brennan  (the table of path corrections and Demo 22's panel use st5dof; ← Q382 A)
 "st5dof, five turns": five stored turns, spaced evenly in the steering that holds the turn; the table is kept in a data file for the demo.
 Affects: W159, Demo 22.
+
+## D298 · 2026-12-23 07:09 ET · Sean Brennan  (the method's document is the first part of a demo; the obstacle comes next)
+"Yes, please document this method with a flow chart and step-by-step diagram within an MD file, and we'll use this as the first part of a demo." It also confirms D296.
+"A function would ingest the precalculated values that are specific to a maneuver tree 'template' and return the true maneuver tree for the given curvature. Note: the results will be model-specific, friction specific, probably speed-specific. But the goal is to generate very fast estimates of maneuvering trajectories."
+The obstacle: "take the vehicle's half width and dilate the 10 centimeter square in the sideways direction by a half width and dilate the front of the object facing the vehicle by the distance from the vehicle's origin to the front bumper. This way we could treat the vehicle as a point mass"; "impose a maneuver tree that is constrained to a particular acceleration limit up against the box to determine the last moment at which a recovery maneuver is allowed"; "the recovery maneuver is always going to be toward the center of the pavement, and [...] the object, at least at first, is going to be on the right side of the pavement. This will reduce our maneuver tree from many possible turning maneuvers down to only one"; wider objects "by essentially pushing the offset point in the negative station direction".
+Closes Q377 (Claude's reading: the step-by-step story replaces the panel of errors).
+Affects: W159, Q383, Documentation_VDClass_ManeuverTrees.md.

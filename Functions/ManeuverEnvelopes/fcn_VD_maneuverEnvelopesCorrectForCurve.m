@@ -6,8 +6,10 @@ function envelope = fcn_VD_maneuverEnvelopesCorrectForCurve(turnTable, curvature
 % gets its own small shift from the table made by
 % fcn_VD_maneuverEnvelopesTurnTable (Sean, D296).
 %
-% The result is in the vehicle's own frame, so
-% fcn_VD_maneuverEnvelopesPlace puts it on the map.
+% The result starts at the origin, with the car moving along +X, the
+% road's direction. So fcn_VD_maneuverEnvelopesPlace puts it on the map
+% with the ROAD's heading at that point. (The car's nose points a little
+% into the turn: Poses(1,3) holds that angle.)
 %
 % How it works: the curvature gives the steering that holds the turn; the
 % two stored turns on either side of that steering are blended in a
@@ -154,8 +156,8 @@ if flag_do_plots
 	baseOutline = turnTable.BaseEnvelope.OutlinePath;
 	plot(axesHandle, baseOutline(:,1), baseOutline(:,2), '-', 'Color', [0.6 0.6 0.6], 'LineWidth', 3, 'DisplayName', 'going straight');
 	plot(axesHandle, envelope.OutlinePath(:,1), envelope.OutlinePath(:,2), 'b-', 'LineWidth', 1.5, 'DisplayName', 'corrected for the curve');
-	xlabel(axesHandle, 'X, vehicle frame (m)');
-	ylabel(axesHandle, 'Y, vehicle frame (m)');
+	xlabel(axesHandle, 'X, along the road at the start (m)');
+	ylabel(axesHandle, 'Y, to its left (m)');
 	title(axesHandle, sprintf('Maneuver envelope on a curve of %.4f 1/m (%.1f m/s)', curvature, envelope.Speed));
 	legend(axesHandle, 'Location', 'best');
 end

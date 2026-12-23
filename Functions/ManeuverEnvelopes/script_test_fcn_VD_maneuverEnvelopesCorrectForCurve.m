@@ -99,8 +99,11 @@ for ith_curve = 1:numel(testCurvatures)
 	for ith_maneuver = [1 6 11 16 21]
 		states = fcn_VD_st5dofRK4(steadyTurn.InitialStates, 0.01, [0 2], ...
 			[times steering(:,ith_maneuver) repmat([steadyTurn.FrontTorque 0], numel(times), 1)], vehicleParameters, FrictionCoefficient=0.75);
-		largestCorrected = max(largestCorrected, max(vecnorm(lookedUp.Poses(:,1:2,ith_maneuver) - states(:,6:7), 2, 2)));
-		largestUncorrected = max(largestUncorrected, max(vecnorm(turnTable.BaseEnvelope.Poses(:,1:2,ith_maneuver) - states(:,6:7), 2, 2)));
+		% The table starts with the car moving along +X, so turn the simulated path the same way
+		noseToRoad = atan2(steadyTurn.InitialStates(2), steadyTurn.InitialStates(1));
+		simulated = fcn_VD_maneuverEnvelopesTransform(states(:,6:8), [0 0 -noseToRoad]);
+		largestCorrected = max(largestCorrected, max(vecnorm(lookedUp.Poses(:,1:2,ith_maneuver) - simulated(:,1:2), 2, 2)));
+		largestUncorrected = max(largestUncorrected, max(vecnorm(turnTable.BaseEnvelope.Poses(:,1:2,ith_maneuver) - simulated(:,1:2), 2, 2)));
 	end
 end
 fprintf(1,'   largest position error: %.3f m looked up, %.3f m without the correction\n', largestCorrected, largestUncorrected);

@@ -2,11 +2,11 @@
 
 *Words: a **path tree** is the set of paths a car can follow in the next 2 s, one per steering command, all from the same start. A **place** is a position and heading on the map. **Moving** a tree means turning and shifting it to a place with one matrix, without simulating again. **Already turning** means the car is in a steady turn when the tree starts, given in g of sideways acceleration.*
 
-**Status:** 2026-12-23, Claude. The table of corrections (sections 2.5 and 2.6) is BUILT, as three functions with tests (section 7). The demo panel is still DESIGN, with mockup pictures for the talk with Sean.
+**Status:** 2026-12-23, Claude. The table of corrections (sections 2.5 and 2.6) is BUILT, as three functions with tests (section 7). The method, its flow chart, step pictures and the obstacle trial are in `Documentation_VDClass_ManeuverTrees.md`, which is the demo's story from here on (D298); this file keeps the studies behind it.
 
 ## Review now
 
-- **(Claude to user)** The three pictures in section 3, which would replace the one picture of panel 7 ("5. Placing") in Demo 22. **Next: Q377**, what the panel should show.
+- **(Claude to user)** The three pictures in section 3, which would replace the one picture of panel 7 ("5. Placing") in Demo 22. Now in `Documentation_VDClass_ManeuverTrees.md`.
 
 ## 1. What stage 1 has to show
 
@@ -186,7 +186,7 @@ All in `Functions/ManeuverEnvelopes/`, each with its test script:
 | `fcn_VD_maneuverEnvelopesTurnTable` | Makes the table once, for one speed and one friction: the paths of a car going straight, and the correction of every path point at five turns, spaced evenly in steering, up to 0.93 of the grip |
 | `fcn_VD_maneuverEnvelopesCorrectForCurve` | The paths for any curvature inside the table, left or right; an error outside it |
 
-Tested at 55 mph, halfway between the stored turns, against st5dof simulated again: at most 0.044 m off for five of the 21 paths, 2.9 m without the correction. Looking up and placing all 21 paths took 0.7 ms; simulating one path took 28 ms. The tests of the new functions run at 55 mph only; 35 and 75 mph are covered by the scratch study of section 2.6.
+Tested at 55 mph, halfway between the stored turns, against st5dof simulated again: at most 0.061 m off for five of the 21 paths, 7.0 m without the correction. Looking up and placing all 21 paths took about 0.5 ms; simulating one path took about 30 ms. (The first version, the same morning, laid the paths out by the car's nose: 0.044 m and 2.9 m. They now follow the road, which is what a planner knows.) The tests of the new functions run at 55 mph only; 35 and 75 mph are covered by the scratch study of section 2.6.
 
 Not built yet: many places in one call (plan step 2), the panel (step 3), and W164 (step 4).
 
@@ -195,8 +195,6 @@ Not built yet: many places in one call (plan step 2), the panel (step 3), and W1
 (none yet; one after step 3 of the plan)
 
 ## Open questions
-
-- **Q377.** Which error should the new panel of Demo 22 show? **A** *Recommended*: the car is already turning when the tree starts (the mockup). **B**: small-angle matrices against exact ones, over the heading angle. **C**: both, as four steps.
 
 - **Q379.** What happens to the old copy `fcn_VD_rotateReachabilityTree` and its failing test? **A** *Recommended*: both go to `Archive/`, and the two working functions stay, since they answer different questions. **B**: they stay until all five stages are done.
 
@@ -211,6 +209,8 @@ Not built yet: many places in one call (plan step 2), the panel (step 3), and W1
 - 2026-12-23, Claude: section 2.6 (st5dof), on Sean's request of 6:52 AM. Q381 closed as A, the table (D296). Q382 added. Section 4 corrected: the capability function already has an st2dof limit.
 
 - 2026-12-23, Claude: section 7, the three functions. Q382 closed: "st5dof, five turns" (Sean, 7:01 AM, D297).
+
+- 2026-12-23, Claude: the table's paths follow the road, not the car's nose (section 7). Q377 closed without an answer of its own: the demo tells the method step by step instead of one error panel (D298). Section 3's mockups are superseded.
 
 ## Sources
 
