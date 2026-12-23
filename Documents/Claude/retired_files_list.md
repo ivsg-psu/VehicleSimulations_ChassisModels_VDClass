@@ -15,7 +15,7 @@
 **To keep a file where it is,** name its number (for example "keep A3.4").
 
 ## A1. Old bicycle model and reachability code (`Functions/DEPRECATED/`): 13 files
-Holds the five tests that fail in every run.
+Holds the five tests that fail in every run (A1.8 to A1.12). The names in the last column for A1.3 and A1.5 are guesses by Claude; the others come from the histories and headers of the new files.
 
 | No. | File | Used today instead |
 |---|---|---|
@@ -26,12 +26,12 @@ Holds the five tests that fail in every run.
 | A1.5 | [fcn_VD_derivatives2DOFBicycleModelStateSpace.m](../../Functions/DEPRECATED/fcn_VD_derivatives2DOFBicycleModelStateSpace.m) | `fcn_VD_st2dofStateSpace` |
 | A1.6 | [fcn_VD_rotateReachabilityTree.m](../../Functions/DEPRECATED/fcn_VD_rotateReachabilityTree.m) | nothing by that name |
 | A1.7 | [mdl_VD_BicycleModel.slx](../../Functions/DEPRECATED/mdl_VD_BicycleModel.slx) | nothing by that name |
-| A1.8 | [script_test_fcn_VD_2DOFBicycleModelRK4.m](../../Functions/DEPRECATED/script_test_fcn_VD_2DOFBicycleModelRK4.m) | nothing by that name |
-| A1.9 | [script_test_fcn_VD_bicycle2dofModel.m](../../Functions/DEPRECATED/script_test_fcn_VD_bicycle2dofModel.m) | nothing by that name |
-| A1.10 | [script_test_fcn_VD_derivatives2DOFBicycleModelStateSpace.m](../../Functions/DEPRECATED/script_test_fcn_VD_derivatives2DOFBicycleModelStateSpace.m) | nothing by that name |
-| A1.11 | [script_test_fcn_VD_rotateReachabilityTree.m](../../Functions/DEPRECATED/script_test_fcn_VD_rotateReachabilityTree.m) | nothing by that name |
-| A1.12 | [script_test_fcn_VD_wheelVelocitiesBicycleModel.m](../../Functions/DEPRECATED/script_test_fcn_VD_wheelVelocitiesBicycleModel.m) | nothing by that name |
-| A1.13 | [script_test_mdl_VD_BicycleModel.m](../../Functions/DEPRECATED/script_test_mdl_VD_BicycleModel.m) | nothing by that name |
+| A1.8 | [script_test_fcn_VD_2DOFBicycleModelRK4.m](../../Functions/DEPRECATED/script_test_fcn_VD_2DOFBicycleModelRK4.m) | a test of the old code |
+| A1.9 | [script_test_fcn_VD_bicycle2dofModel.m](../../Functions/DEPRECATED/script_test_fcn_VD_bicycle2dofModel.m) | a test of the old code |
+| A1.10 | [script_test_fcn_VD_derivatives2DOFBicycleModelStateSpace.m](../../Functions/DEPRECATED/script_test_fcn_VD_derivatives2DOFBicycleModelStateSpace.m) | a test of the old code |
+| A1.11 | [script_test_fcn_VD_rotateReachabilityTree.m](../../Functions/DEPRECATED/script_test_fcn_VD_rotateReachabilityTree.m) | a test of the old code |
+| A1.12 | [script_test_fcn_VD_wheelVelocitiesBicycleModel.m](../../Functions/DEPRECATED/script_test_fcn_VD_wheelVelocitiesBicycleModel.m) | a test of the old code |
+| A1.13 | [script_test_mdl_VD_BicycleModel.m](../../Functions/DEPRECATED/script_test_mdl_VD_BicycleModel.m) | a test of the old code |
 
 ## A2. Old plotting functions (`Functions/VD_Utilities_Bicycle/`): 19 files
 The file names start with `DEPRECATED_`, so calling the old function name does not reach them today either.
