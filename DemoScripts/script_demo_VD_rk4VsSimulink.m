@@ -96,6 +96,8 @@
 %   not a sine, given as a table; three time steps; a lower steering limit
 %   (W135)
 % - No longer silences a PathClass warning: the call behind it is gone
+% - Opens at once: the runs are kept in Data/demoData_rk4VsSimulink.mat
+%   (Sean, 5:27 AM; L041)
 
 % TO-DO:
 %
@@ -144,57 +146,26 @@ speed = testCase.U;
 deltaT = testCase.DeltaT;
 timeInterval = testCase.TimeInterval;
 steeringInputsVsTime = testCase.SteeringInputsVsTime;
-wheelbase = vehicleParameters.DistancesWheelbase;
-fprintf(1, 'Running five models in MATLAB and in Simulink, then with a steering actuator, other inputs, time steps and limits (about 40 s the first time)...\n');
-comparisons = struct('Name', {}, 'Label', {}, 'Time', {}, 'MATLAB', {}, 'Simulink', {}, 'PathMATLAB', {}, 'PathSimulink', {}, ...
-	'Difference', {}, 'MaxDifference', {}, 'Setup', {}, 'HeldDifference', {}, 'HeldMaxDifference', {});
 
-% 1. The point mass: given the yaw rate the kinematic bicycle's steering
-% makes, r = U tan(delta)/L, so it drives the same path
-yawRateInputs = [steeringInputsVsTime(:,1) speed*tan(steeringInputsVsTime(:,2))/wheelbase];
-pointMassParameters = struct('U', speed);
-[statesMATLAB, timeMATLAB] = fcn_VD_kinematicPointMassRK4([0 0 0], deltaT, timeInterval, yawRateInputs, pointMassParameters, -1);
-[statesSimulink, timeSimulink] = fcn_VD_kinematicPointMassSimulink([0 0 0], deltaT, timeInterval, yawRateInputs, pointMassParameters, -1);
-comparisons(end+1) = fcn_INTERNAL_compare('kinematicPointMass', 'point mass', timeMATLAB, statesMATLAB, timeSimulink, statesSimulink, ...
-	[1 2], sprintf('the yaw rate of a %g%s sine steer, %g m/s', steeringAmplitudeDegrees, char(176), speed));
-
-% 2. The kinematic bicycle
-bicycleParameters = struct('U', speed, 'L', wheelbase);
-[statesMATLAB, timeMATLAB] = fcn_VD_kinematicBicycleRK4([0 0 0], deltaT, timeInterval, steeringInputsVsTime, bicycleParameters, -1);
-[statesSimulink, timeSimulink] = fcn_VD_kinematicBicycleSimulink([0 0 0], deltaT, timeInterval, steeringInputsVsTime, bicycleParameters, -1);
-comparisons(end+1) = fcn_INTERNAL_compare('kinematicBicycle', 'kinematic bicycle', timeMATLAB, statesMATLAB, timeSimulink, statesSimulink, ...
-	[1 2], sprintf('a %g%s sine steer, %g m/s', steeringAmplitudeDegrees, char(176), speed));
-
-% 3. st2dof, and the same model with a coarser step (for scale)
-[statesMATLAB, timeMATLAB] = fcn_VD_st2dofRK4([0 0 0 0 0], deltaT, timeInterval, steeringInputsVsTime, vehicleParameters, speed, -1);
-[statesSimulink, timeSimulink] = fcn_VD_st2dofSimulink([0 0 0 0 0], deltaT, timeInterval, steeringInputsVsTime, vehicleParameters, speed, -1);
-comparisons(end+1) = fcn_INTERNAL_compare('st2dof', 'st2dof', timeMATLAB, statesMATLAB, timeSimulink, statesSimulink, ...
-	[3 4], sprintf('a %g%s sine steer, %g m/s', steeringAmplitudeDegrees, char(176), speed));
-[statesCoarse, timeCoarse] = fcn_VD_st2dofRK4([0 0 0 0 0], coarseDeltaT, timeInterval, steeringInputsVsTime, vehicleParameters, speed, -1);
-coarseY = statesCoarse(:,4);
-differenceCoarse = abs(coarseY - interp1(timeMATLAB, statesMATLAB(:,4), timeCoarse));
-maxDifferenceCoarse = max(differenceCoarse(~isnan(differenceCoarse)));
-
-% 4 and 5. st5dof and dt7dof: the settings their Simulink models were
-% built with (the 2021 comparison's vehicle: 1600 kg, 25 m/s, one period
-% of a 2 degree sine steer, a little rear torque), no drag or rolling
-% resistance (the vehicle structure has no such fields), torque per axle
-% or wheel, one RK4 step per time step (Substeps 1, as Simulink's ode4)
-[st5Comparison, dt7Comparison] = fcn_INTERNAL_brushModels();
-comparisons(end+1) = st5Comparison;
-comparisons(end+1) = dt7Comparison;
-
-% The three models whose Simulink version takes a steering actuator, with
-% one: the same actuator function, called once per time step in both tools
-actuatorComparisons = fcn_INTERNAL_actuatorRuns(vehicleParameters);
-
-% dt7dof with a driver following a path, with that actuator off and on
-followingComparisons = fcn_INTERNAL_followingRuns();
-
-% dt7dof with any inputs, from a table, at three time steps; then the
-% path-following driver with a lower steering limit
-tableRuns = fcn_INTERNAL_tableRuns(timeStepsToCompare);
-limitRun = fcn_INTERNAL_limitRun(lowerSteeringLimit);
+% The runs are done once and kept in Data/demoData_rk4VsSimulink.mat, so the
+% demo opens at once (fcn_VD_demoStoredResults). To run every model again,
+% type demoRecompute = true before running this script; the menu's test does
+runsFile = fullfile('Data', 'demoData_rk4VsSimulink.mat');
+resultSettings = struct('steeringAmplitudeDegrees', steeringAmplitudeDegrees, 'coarseDeltaT', coarseDeltaT, ...
+	'timeStepsToCompare', timeStepsToCompare, 'lowerSteeringLimit', lowerSteeringLimit, 'speed', speed, 'deltaT', deltaT, ...
+	'timeInterval', timeInterval, 'steeringInputsVsTime', steeringInputsVsTime, 'vehicleParameters', vehicleParameters, ...
+	'testCarSt5dof', fcn_VD_fillTestCar2021("st5dof"), 'testCarDt7dof', fcn_VD_fillTestCar2021("dt7dof"));
+flagRecompute = exist('demoRecompute','var') && isequal(demoRecompute, true);
+clear demoRecompute
+storedRuns = fcn_VD_demoStoredResults(runsFile, resultSettings, @fcn_INTERNAL_computeResults, Recompute=flagRecompute);
+comparisons = storedRuns.comparisons;                   % the five models
+timeCoarse = storedRuns.timeCoarse;                     % st2dof with the coarse step
+differenceCoarse = storedRuns.differenceCoarse;
+maxDifferenceCoarse = storedRuns.maxDifferenceCoarse;
+actuatorComparisons = storedRuns.actuatorComparisons;   % with a steering actuator
+followingComparisons = storedRuns.followingComparisons; % a driver on a path
+tableRuns = storedRuns.tableRuns;                       % other inputs, three time steps
+limitRun = storedRuns.limitRun;                         % a lower steering limit
 
 %% The panels: one per step of the story
 drawPanel = @(panelKind, modelIndex) @(demoAxes, stepIndex) fcn_INTERNAL_draw(demoAxes, comparisons, panelKind, modelIndex, stepIndex, ...
@@ -259,6 +230,71 @@ panel.Nsteps = numSteps;
 panel.Seconds = secondsPerStep;
 panel.DrawFcn = drawFunction;
 end % Ends fcn_INTERNAL_makePanel
+
+%% fcn_INTERNAL_computeResults
+function results = fcn_INTERNAL_computeResults(settings)
+% Every run the panels show, in MATLAB and in Simulink (about 40 s)
+steeringAmplitudeDegrees = settings.steeringAmplitudeDegrees;
+coarseDeltaT = settings.coarseDeltaT;
+speed = settings.speed;
+deltaT = settings.deltaT;
+timeInterval = settings.timeInterval;
+steeringInputsVsTime = settings.steeringInputsVsTime;
+vehicleParameters = settings.vehicleParameters;
+wheelbase = vehicleParameters.DistancesWheelbase;
+comparisons = struct('Name', {}, 'Label', {}, 'Time', {}, 'MATLAB', {}, 'Simulink', {}, 'PathMATLAB', {}, 'PathSimulink', {}, ...
+	'Difference', {}, 'MaxDifference', {}, 'Setup', {}, 'HeldDifference', {}, 'HeldMaxDifference', {});
+
+% 1. The point mass: given the yaw rate the kinematic bicycle's steering
+% makes, r = U tan(delta)/L, so it drives the same path
+yawRateInputs = [steeringInputsVsTime(:,1) speed*tan(steeringInputsVsTime(:,2))/wheelbase];
+pointMassParameters = struct('U', speed);
+[statesMATLAB, timeMATLAB] = fcn_VD_kinematicPointMassRK4([0 0 0], deltaT, timeInterval, yawRateInputs, pointMassParameters, -1);
+[statesSimulink, timeSimulink] = fcn_VD_kinematicPointMassSimulink([0 0 0], deltaT, timeInterval, yawRateInputs, pointMassParameters, -1);
+comparisons(end+1) = fcn_INTERNAL_compare('kinematicPointMass', 'point mass', timeMATLAB, statesMATLAB, timeSimulink, statesSimulink, ...
+	[1 2], sprintf('the yaw rate of a %g%s sine steer, %g m/s', steeringAmplitudeDegrees, char(176), speed));
+
+% 2. The kinematic bicycle
+bicycleParameters = struct('U', speed, 'L', wheelbase);
+[statesMATLAB, timeMATLAB] = fcn_VD_kinematicBicycleRK4([0 0 0], deltaT, timeInterval, steeringInputsVsTime, bicycleParameters, -1);
+[statesSimulink, timeSimulink] = fcn_VD_kinematicBicycleSimulink([0 0 0], deltaT, timeInterval, steeringInputsVsTime, bicycleParameters, -1);
+comparisons(end+1) = fcn_INTERNAL_compare('kinematicBicycle', 'kinematic bicycle', timeMATLAB, statesMATLAB, timeSimulink, statesSimulink, ...
+	[1 2], sprintf('a %g%s sine steer, %g m/s', steeringAmplitudeDegrees, char(176), speed));
+
+% 3. st2dof, and the same model with a coarser step (for scale)
+[statesMATLAB, timeMATLAB] = fcn_VD_st2dofRK4([0 0 0 0 0], deltaT, timeInterval, steeringInputsVsTime, vehicleParameters, speed, -1);
+[statesSimulink, timeSimulink] = fcn_VD_st2dofSimulink([0 0 0 0 0], deltaT, timeInterval, steeringInputsVsTime, vehicleParameters, speed, -1);
+comparisons(end+1) = fcn_INTERNAL_compare('st2dof', 'st2dof', timeMATLAB, statesMATLAB, timeSimulink, statesSimulink, ...
+	[3 4], sprintf('a %g%s sine steer, %g m/s', steeringAmplitudeDegrees, char(176), speed));
+[statesCoarse, timeCoarse] = fcn_VD_st2dofRK4([0 0 0 0 0], coarseDeltaT, timeInterval, steeringInputsVsTime, vehicleParameters, speed, -1);
+coarseY = statesCoarse(:,4);
+differenceCoarse = abs(coarseY - interp1(timeMATLAB, statesMATLAB(:,4), timeCoarse));
+maxDifferenceCoarse = max(differenceCoarse(~isnan(differenceCoarse)));
+
+% 4 and 5. st5dof and dt7dof: the settings their Simulink models were
+% built with (the 2021 comparison's vehicle: 1600 kg, 25 m/s, one period
+% of a 2 degree sine steer, a little rear torque), no drag or rolling
+% resistance (the vehicle structure has no such fields), torque per axle
+% or wheel, one RK4 step per time step (Substeps 1, as Simulink's ode4)
+[st5Comparison, dt7Comparison] = fcn_INTERNAL_brushModels();
+comparisons(end+1) = st5Comparison;
+comparisons(end+1) = dt7Comparison;
+
+% The three models whose Simulink version takes a steering actuator, with
+% one: the same actuator function, called once per time step in both tools
+actuatorComparisons = fcn_INTERNAL_actuatorRuns(vehicleParameters);
+
+% dt7dof with a driver following a path, with that actuator off and on
+followingComparisons = fcn_INTERNAL_followingRuns();
+
+% dt7dof with any inputs, from a table, at three time steps; then the
+% path-following driver with a lower steering limit
+tableRuns = fcn_INTERNAL_tableRuns(settings.timeStepsToCompare);
+limitRun = fcn_INTERNAL_limitRun(settings.lowerSteeringLimit);
+
+results = struct('comparisons', comparisons, 'timeCoarse', timeCoarse, 'differenceCoarse', differenceCoarse, 'maxDifferenceCoarse', maxDifferenceCoarse, ...
+	'actuatorComparisons', actuatorComparisons, 'followingComparisons', followingComparisons, 'tableRuns', tableRuns, 'limitRun', limitRun);
+end % Ends fcn_INTERNAL_computeResults
 
 %% fcn_INTERNAL_compare
 function comparison = fcn_INTERNAL_compare(modelName, modelLabel, timeMATLAB, statesMATLAB, timeSimulink, statesSimulink, xyColumns, setupText)

@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q376 · S001 · W164 · D292 · T009 · B019 · L041 · R001**
+**ID ledger: next Q376 · S001 · W164 · D292 · T009 · B020 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -88,7 +88,7 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- Q373 (card #1, W135 with W160): approve Demo 3 (MATLAB vs Simulink), panel 8, steps 1 to 3, and the hidden-memory picture? Pictures: `Project_VDClass\scratch\rk4_step9.png` to `rk4_step11.png`, `W160_memory.png`. (A) approve; (B) change something.
+- Q373 (card #1, W135 with W160; Sean's run stopped on B019 at 5:27 AM, fixed since, and the demo opens at once now): approve Demo 3 (MATLAB vs Simulink), panel 8, steps 1 to 3, and the hidden-memory picture? Pictures: `Project_VDClass\scratch\rk4_step9.png` to `rk4_step11.png`, `W160_memory.png`. (A) approve; (B) change something.
 - Q367 (cards #2 and #4): should the release wait for W159, the reachability stages? (A, recommended) release first, with bug B017 fixed; W159 right after, before the suspension; (B) W159 first, then the release.
 - Q359: which of twelve older items stay (Sean, Q357: "Keep some")? Claude suggests keeping W037 (more vehicle parameters) and W113 (kingpin geometry) and closing the rest: W009 (a walkthrough of the bigger models), W021 (Simulink twins of the closed loops: st2dof and dt7dof have them), W023 and W024 (a tire homework and a class project: VDCore's), W028 (tune on a simple model, check with steering limits: possible now), W036 b (st5dof run time), W077 (a figure for the hard Magic Formula: needs a paywalled parameter set), W085 and W089 (patch length and tire references against the literature), W114 (an animated wet-road ABS scene).
 - G5 and G6 have no "done when": Sean words them (Q260 B, D215).
@@ -136,6 +136,7 @@
 - W114 (Someday, D265): the animated wet-road ABS scene. W144 (Someday, D261, D263): compare the relaxation length, one rolling radius, with cornering stiffness over carcass stiffness, and find a citable source (Sean, online: most values are around 0.3 m). The LuGre forms and the hard Magic Formula (D203).
 
 ## Rules learned (to place into the kit)
+- L041 (Sean, 2026-12-23 5:27 AM) demos open within a few seconds, from stored results → CLAUDE.md, Conventions. Start times measured for all demos; eight were over 3 s: Demo 3 done, seven in work.
 - L040 (Sean, 2026-12-23 4:56 AM) "Rule: do not ask other repos for changes without checking with Sean first" → CLAUDE.md, Related repos. REQ_VDClass_W162 (PlotRoad, 4:54 AM) had already gone out without asking. For the kit's weekly review: the skill `change-requests` has no such step.
 - L039 (Claude's own slip, 2026-12-23, found 2:32 AM) Scripts that edit records wrote a literal dollar-sign-one where kept text belonged, and seven lines in three files lost their beginnings; restored from git the same night. Guard: such a script stops when its result holds that mark, and the lines `git diff` shows as removed are read before each commit of records.
 - L038 (Sean, 2026-12-22 9:38 PM, D271) "lag usually implies pure delays. This is steering dynamics." → CLAUDE.md, Conventions.
@@ -179,6 +180,7 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- B019 FIXED 2026-12-23 05:39 (Sean, 5:27 AM: Demo 3 "is sometimes throwing errors"). Symptom: "Dialog parameter index must be in the range from 1 through 3" in the path-following model. Cause: the repo's files changed while MATLAB was open, and Simulink kept the old model in memory with the new functions. Reproduced with the old model in a temporary folder. Fix: `fcn_VD_setSimulinkFileFolders`, which every Simulink run here calls first, loads a model again when its file has changed. Guard: BUG case 90001 in its test.
 - W147, W148 FINISHED 2026-12-23 04:14 (Sean: "Approve", Q371): solid lines in every demo, checked by the menu test; "lag" only for a pure delay. The output name `laggedForces` of `fcn_VD_tireRelaxation` and some test variables keep their names.
 - B017 FIXED 2026-12-23 03:02: `fcn_VD_convertTrajectoryToRelativeTransform` is right for a car that starts anywhere (before, 16 m off for a start at [20, 5] m). BUG case 90001 in its test failed before the fix and passes after it. The unfinished copy, `fcn_VD_rotateReachabilityTree` (A1.6), still has the error; it is dealt with in W159.
 - W154 FINISHED 2026-12-23 3:00 AM (Sean: "Approve", Q369): the 2021 test car's normal tires, one function; Demo 3, panel 7, step 2 approved as it looks now.

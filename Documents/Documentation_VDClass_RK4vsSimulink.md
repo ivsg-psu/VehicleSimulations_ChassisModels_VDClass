@@ -25,7 +25,7 @@ Wrappers, each with its test script beside it (both PASS): `Functions/st5dof_Sim
 
 ## 2. st5dof, open loop
 
-A 1600 kg car at 25 m/s gets one period (3 s) of 2-degree sine steering, then 1.5 s straight. The case runs once without and once with longitudinal load transfer. MATLAB steps `fcn_VD_st5dofModel` with `fcn_VD_simulateRungeKutta`, one step per call in a for loop (D103). Simulink runs `mdl_VD_st5dofModel` with ode4 at the same 0.01 s step.
+A 1600 kg car at 25 m/s gets one period (3 s) of 2-degree sine steering, then 1.5 s straight. The case runs once without and once with longitudinal load transfer. MATLAB steps `fcn_VD_st5dofModel` with `fcn_VD_simulateRungeKutta`, one step per call in a for loop (D103). Simulink runs `mdl_VD_st5dofModel` with ode4 at the same 0.01 s step. (Other inputs and other steps: section 7.)
 
 ![st5dof open loop: the two paths lie on top of each other (left); the largest difference of any state, slip or force stays near 1E-10, far below the 1E-6 tolerance line (right)](../Images/RK4vsSimulink_st5dofOpenLoop.png)
 
@@ -110,7 +110,7 @@ Since 2026-12-23 (W146) neither version has a steering filter of its own, and th
 
 The route (D175, Q197 A): compare them with drag and rolling resistance off and the brake split matched, so the core equations can match to 1E-10; the extras stay MATLAB-only. Done so: the vehicle structure has no `AeroDragFactor` or `RollingResistanceCoefficient` field (both then off), the torque is given per axle (st5dof, [0 5] N-m) or per wheel (dt7dof, [0 0 3 3] N-m), as the Simulink models take it, so no split is made, and `Substeps=1` gives one Runge-Kutta step per 0.01 s, as ode4. Same vehicle and sine steer as sections 2 and 3.
 
-![The largest state difference from Simulink against time, for st5dof and dt7dof: the public solver with its inputs held for each step (dotted, about 1E-2), and the same equations with the inputs taken at each Runge-Kutta stage (solid, about 1E-14), below the 1E-6 tolerance](../Images/RK4vsSimulink_brushModelSolvers.png)
+![The largest state difference from Simulink against time, for st5dof and dt7dof: the public solver with its inputs held for each step (black, about 1E-2), and the same equations with the inputs taken at each Runge-Kutta stage (orange, about 1E-14), below the 1E-6 tolerance](../Images/RK4vsSimulink_brushModelSolvers.png)
 
 What `script_compare_brushModelSolvers_MATvsSIM` finds, for every load-transfer case:
 1. **No steering** (rear torque only): the public solvers match Simulink to 1.3E-13 (st5dof) and 9E-14 (dt7dof).
@@ -121,7 +121,18 @@ So the equations of the public solvers are the Simulink models' equations; the w
 
 4. **The public solvers with `InputSampling="stage"`** (W129, built 2026-12-19 on Sean's Q228 A): the option takes the open-loop inputs at each stage's time inside the public solvers themselves (a steering or speed controller is still called once per step). With it the public solvers match Simulink to 2E-13 or better on the sine steer, every load-transfer case; the script asserts it, and that they equal the written-out loop of case 3 fed the same input table. The default stays `"held"`, so every existing run is unchanged bit for bit (`script_test_fcn_VD_st5dofRK4` TEST 20012, `script_test_fcn_VD_dt7dofRK4` TEST 20014).
 
+## 7. Other inputs, time steps and limits (W135, W160, 2026-12-23)
+
+Until then the Simulink models could take only the inputs, the time step and the limits typed into them. Now each comes from the call, the same way in both tools:
+1. **Any inputs:** `fcn_VD_st5dofSimulink` and `fcn_VD_dt7dofSimulink` take `InputsVsTime`, the same table as `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4`: one row per time, [time, front steering, torques], with 2 axle torques for st5dof and 4 wheel torques [FL RL RR FR] for dt7dof. Each step uses the value at its start, as the public solvers do by default. Without the table, the models' own sine steering is used, as before.
+2. **Any time step:** the st2dof models and the three path-following dt7dof models stopped with an error at any step but 0.01 s, because it was typed into one of their blocks. They now take `deltaT`; the tests compare the tools at 0.005 and 0.02 s.
+3. **Limits as settings:** the path-following controllers take `MaxSteeringAngle` (30 degrees when not given), `MaxDriveTorque` and `MaxBrakeTorque` (200 and 400 N-m for one wheel) from the controller structure. MATLAB and Simulink read them through one function, `fcn_VD_dt7dofControllerLimit`. In `fcn_VD_dt7dofPathFollowing`, which steers only, `MaxSteeringAngle` is a field of the option `Controller`.
+4. **No memory between runs:** `fcn_VD_dt7dofModel`, `fcn_VD_dt7dofModelForController` and `fcn_VD_st5dofModel` take the last step's acceleration as an input and give the new one back as a second output. Before, they kept it in persistent and global variables, so one run could change the next. A call in the old form still works, and warns once.
+
+The defaults change nothing: 22 runs from before are identical bit for bit. The largest differences between the tools, in panel 8 of the menu demo `script_demo_VD_rk4VsSimulink`, which shows items 1 to 3, are 2E-13 for the table of inputs and 2E-14 m for the time steps. The time step itself matters far more than the tool: 0.02 s in place of 0.005 s moves the car by 1.1 m.
+
 ## Change log
+- 2026-12-23, Claude (W135, W160): section 7, other inputs, time steps and limits; the figures redrawn with solid lines (L037).
 - 2026-12-23 02:37, Claude (W154, W158, D285): numbers and the four figures redone with the test car's new tires; three new comparisons in the status table.
 - 2026-12-23: section 5, compared with the shared steering actuator off and on, after the models' own filter was removed (W146, Claude).
 - 2026-12-19 2:34 AM: section 6, case 4: the public solvers' `InputSampling="stage"` option (W129) matches Simulink to 3E-13 with steering; the open question about it closed (Claude, unattended batch).

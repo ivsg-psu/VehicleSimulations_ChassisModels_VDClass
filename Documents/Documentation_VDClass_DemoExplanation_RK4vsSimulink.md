@@ -92,6 +92,7 @@ The pairs: `script_compare_st5dofOpenLoop_MATvsSIM`, `script_compare_dt7dofOpenL
 - `DemoScripts/script_demo_VD_rk4VsSimulink.m` and its panels (hidden run, 2026-12-17).
 - `Documents/Documentation_VDClass_RK4vsSimulink.md` (the technical comparison).
 - 2026-12-22, Claude (W150, D272): new panel 7, three models with a steering actuator; solid lines only (L037).
+- 2026-12-23, Claude (L041): the demo opens at once, from runs kept in `Data/demoData_rk4VsSimulink.mat`; `demoRecompute = true` before it runs every model again.
 - 2026-12-23, Claude (W135, W160, D287): new panel 8, what changes the answer: other inputs, time steps and a steering limit; the summary is panel 9.
 - 2026-12-23, Claude (W154, D285): the car has normal tires (`fcn_VD_fillTestCar2021`), so panels 5 to 7 are redrawn.
 - 2026-12-23, Claude (W146, Q364 A): panel 7 has a second step, a driver following a path, actuator off and on.

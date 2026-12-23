@@ -16,6 +16,12 @@ function folderUsed = fcn_VD_setSimulinkFileFolders(options)
 % Simulink.fileGenControl('reset') puts the user's own Simulink
 % preferences back.
 %
+% It also loads again every loaded model whose file has changed since (for
+% example because the repo was updated while MATLAB was open). Simulink
+% keeps the old one in memory, and an old model with new functions stops
+% with errors that do not say why (B019). A model with changes that are not
+% saved is left alone, with a warning.
+%
 % FORMAT:
 %
 %      folderUsed = fcn_VD_setSimulinkFileFolders((Folder=..., FigNum=...))
@@ -58,6 +64,10 @@ function folderUsed = fcn_VD_setSimulinkFileFolders(options)
 % - In fcn_VD_setSimulinkFileFolders
 %   % * First write (VDClass W035, D034): Simulink's cache and code
 %   %   generation folders go to a scratch folder outside the repository.
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_setSimulinkFileFolders
+%   % * Loaded models whose files have changed are loaded again (B019)
 
 % TO-DO:
 %
@@ -127,12 +137,18 @@ else
 	flagChanged = true;
 end
 
+% Models loaded before their files changed
+reloadedModels = fcn_INTERNAL_reloadChangedModels();
+
 %% Print the result (no plot)?
 if flag_do_print
 	if flagChanged
 		fprintf(1, 'Simulink cache and code generation folders now: %s\n', folderUsed);
 	else
 		fprintf(1, 'Simulink cache and code generation folders already: %s\n', folderUsed);
+	end
+	if ~isempty(reloadedModels)
+		fprintf(1, 'Loaded again, because the files had changed: %s\n', strjoin(reloadedModels, ', '));
 	end
 end
 
@@ -160,6 +176,42 @@ function flagAvailable = fcn_INTERNAL_isSimulinkAvailable()
 % True when Simulink is installed and its license can be used.
 flagAvailable = ~isempty(ver('simulink')) && license('test', 'Simulink');
 end % Ends fcn_INTERNAL_isSimulinkAvailable
+
+%% fcn_INTERNAL_reloadChangedModels
+function reloadedModels = fcn_INTERNAL_reloadChangedModels()
+% Loads again every loaded model (or subsystem file) whose file now holds
+% another version than the one in memory. Simulink counts the version up at
+% every save. A model shown in a window is shown again.
+reloadedModels = {};
+if ~is_simulink_loaded
+	return   % no Simulink yet, so no model in memory
+end
+loadedModels = find_system('SearchDepth', 0, 'Type', 'block_diagram');
+for ith_model = 1:numel(loadedModels)
+	modelName = loadedModels{ith_model};
+	modelFile = get_param(modelName, 'FileName');
+	if isempty(modelFile) || ~isfile(modelFile) || strcmp(get_param(modelName, 'BlockDiagramType'), 'library') || ...
+			startsWith(modelFile, matlabroot, 'IgnoreCase', true)
+		continue
+	end
+	if strcmp(get_param(modelName, 'ModelVersion'), Simulink.MDLInfo(modelFile).ModelVersion)
+		continue
+	end
+	if strcmp(get_param(modelName, 'Dirty'), 'on')
+		warning('fcn_VD_setSimulinkFileFolders:unsavedModel', ...
+			'The file of the Simulink model %s has changed, but the open model has changes that are not saved. Close it to use the new file.', modelName);
+		continue
+	end
+	flagShown = strcmp(get_param(modelName, 'Shown'), 'on');
+	close_system(modelName, 0);
+	if flagShown
+		open_system(modelFile);
+	else
+		load_system(modelFile);
+	end
+	reloadedModels{end+1} = modelName; %#ok<AGROW>
+end
+end % Ends fcn_INTERNAL_reloadChangedModels
 
 %% fcn_INTERNAL_fullPath
 function fullPathText = fcn_INTERNAL_fullPath(folderText)
