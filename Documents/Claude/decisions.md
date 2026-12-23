@@ -1486,3 +1486,7 @@ Affects: W097, W162, Q375, Demo 18.
 ## D291 · 2026-12-23 05:20 ET · Sean Brennan  (the request to PlotRoad is withdrawn; ← Q375)
 5:19 AM: "Yes, withdraw it". REQ_VDClass_W163 asks PlotRoad to change nothing.
 Affects: W162, W163.
+
+## D292 · 2026-12-23 05:42 ET · Sean Brennan  (Demo 3, panel 8, and the hidden-memory picture approved; ← Q373)
+5:42 AM: "Approve". W135 and W160 are checked off for the next merge.
+Affects: W135, W160, card #1.
