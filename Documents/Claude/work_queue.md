@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q374 · S001 · W162 · D290 · T009 · B019 · L040 · R001**
+**ID ledger: next Q375 · S001 · W163 · D290 · T009 · B019 · L040 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -77,7 +77,7 @@
 - **What:** the map drawing calls PlotRoad's own function (W097; the PlotRoad release it needs is installed); then the release notes; then Sean makes the release.
 - **Why:** other repos install releases, not `main`.
 - **Next by:** Claude
-- **Next:** W097, started 2026-12-23 04:39; a dotted route on the map is an approved exception (D289); then Demo 18 (Campus drive) shown to Sean again.
+- **Next:** Q374: the wrapper is written and tested, but PlotRoad lacks four details (W162).
 - **Sean's part:** Light: make the release.
 - **Waits on:** card #1, so the release holds one steering actuator and normal tires
 - **Duration:** not estimated yet
@@ -88,6 +88,7 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
+- Q374 (card #4, W097): PlotRoad's map drawing lacks four details that a viewer or a caller notices (asked for in REQ_VDClass_W162). (A, recommended) release with VDClass's own drawing and switch when PlotRoad has them; (B) hold the release for PlotRoad; (C) switch now, with a wrapped text line, thinner plan curve and lost distance marks. Sheet: `Project_VDClass\scratch\W097\W097_sheet.png` (Demo 18, panels 6 to 8).
 - Q373 (card #1, W135 with W160): approve Demo 3 (MATLAB vs Simulink), panel 8, steps 1 to 3, and the hidden-memory picture? Pictures: `Project_VDClass\scratch\rk4_step9.png` to `rk4_step11.png`, `W160_memory.png`. (A) approve; (B) change something.
 - Q367 (cards #2 and #4): should the release wait for W159, the reachability stages? (A, recommended) release first, with bug B017 fixed; W159 right after, before the suspension; (B) W159 first, then the release.
 - Q359: which of twelve older items stay (Sean, Q357: "Keep some")? Claude suggests keeping W037 (more vehicle parameters) and W113 (kingpin geometry) and closing the rest: W009 (a walkthrough of the bigger models), W021 (Simulink twins of the closed loops: st2dof and dt7dof have them), W023 and W024 (a tire homework and a class project: VDCore's), W028 (tune on a simple model, check with steering limits: possible now), W036 b (st5dof run time), W077 (a figure for the hard Magic Formula: needs a paywalled parameter set), W085 and W089 (patch length and tire references against the literature), W114 (an animated wet-road ABS scene).
@@ -95,6 +96,7 @@
 ### Tests to run
 - (none)
 ### Waiting on other repos (nothing to do here)
+- PlotRoad: four options for its map drawing (W162, REQ_VDClass_W162, sent 2026-12-23 04:54); then W097, whose wrapper waits in `Project_VDClass\scratch\W097\new\`.
 - DebugTools: the release check for uncut notes (W102). The kit: the same as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004). Templates: a held request, on Sean's word (W060).
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).
 
@@ -104,6 +106,7 @@
 *Both leave with the two old functions if Sean agrees (card #2). Closed since the last tidy: B002 to B009, B012 to B016; their records are in git (see the top of this file).*
 
 ## Item notes
+- **W162** (2026-12-23 04:54; Waiting on PlotRoad: REQ_VDClass_W162) Four gaps found with W097: the wording of the camera's text line, distance marks along the planned route, tags on the text boxes, a line width for reference curves.
 - **W135** *Built 2026-12-23 04:12, all six groups (Q370 B, D287); 22 baseline runs identical bit for bit; waits for demo items (D269): any inputs into Simulink, other time steps, a lower steering limit, and the hidden memory; plan: `Project_VDClass\scratch\W135_plan.md`.* (D227, Q272 A; card #1; a plan first) **The dt7dof Simulink models take their values from the call.** Hard-coded values (for example the Vehicle Parameters mask defaults such as `Ca`) become variables that every sim call sets, as the st2dof models do; the part models' built-in input blocks become external input signals in the MATLAB functions' form.
 - **W160** *Built with W135.* (from W146, 2026-12-23; card #1; Off) **Fixed numbers and hidden memory in the dt7dof models.** The path lookup `sfcn_VD_snapPointOntoNearestTrajectory` has its 0.01 s step typed in, so the three controlled models stop with an error at any other step; steering limit 30 degrees and torque limits -400 to 200 N-m are typed in; gravity too; `fcn_VD_dt7dofModel`, `fcn_VD_dt7dofModelForController` and `fcn_VD_st5dofModel` keep the last acceleration in a persistent variable, so one run can change the next; `fcn_VD_dt7dofSnapLookAheadPoseOnToTraversal` calls a PathClass function that PathClass is retiring (it prints a warning). Do with W135 (hard-coded values).
 - **W158** *DONE 2026-12-23 02:03: three new scripts compare all five models; largest difference 1.3E-10 (N), limit 1E-6; the estimator's noise is off in both tools and so not compared.* (Sean, 2026-12-23 12:28 AM: "for those that are missing, a W item to back-fill these comparisons"; card #2; Off) **Missing MATLAB vs Simulink comparisons.** Two old scripts have none today: dt7dof with steering and speed control (`mdl_VD_dt7dofModelWithFullControl`, A4.2) and st5dof with the friction estimator (`mdl_VD_st5dofModelFriction`, A4.9). Three more models have none either and never had one: `mdl_VD_dt7dofModelWithSteeringControl`, `mdl_VD_dt7dofModelFriction`, `mdl_VD_st5dofModelFriction_ConstantSpeed`. After W146, which changes the two controlled dt7dof models. Done when: each has a comparison that fails above 1E-6.
