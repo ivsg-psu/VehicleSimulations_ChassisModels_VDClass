@@ -82,6 +82,12 @@
 % - The actuator panel has a second step: dt7dof with a driver following a
 %   path, actuator off and on, in both tools (W146, Q364 A)
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The car comes from fcn_VD_fillTestCar2021, with normal tire
+%   stiffnesses (W154)
+% - The path-following driver (actuator panel, step 2) has a smaller gain
+%   for those tires, and no longer weaves with the actuator on (W154)
+
 % TO-DO:
 %
 % 2026_12_06 by Sean Brennan, sbrennan@psu.edu
@@ -262,8 +268,6 @@ function [st5Comparison, dt7Comparison] = fcn_INTERNAL_brushModels()
 % model, with the settings of script_compare_st5dofOpenLoop_MATvsSIM and
 % script_compare_dt7dofOpenLoop_MATvsSIM, longitudinal load transfer on
 % (and lateral, for dt7dof)
-vehicle = struct('m', 1600, 'Izz', 2500, 'Iw', 1.2, 'Re', 0.32, 'a', 1.3, 'L', 2.6, 'b', 1.3, 'd', 1.5, ...
-	'h_cg', 0.42, 'contact_patch_length', 0.15, 'friction_ratio', 1);   % no drag or rolling-resistance fields: both off
 amplitude = 2*pi/180; period = 3; deltaT = 0.01; totalTime = 1.5*period; speed = 25;
 inputTimes = (0:deltaT/10:totalTime)';
 steering = (inputTimes <= period).*amplitude.*sin(2*pi/period*inputTimes);
@@ -272,8 +276,8 @@ roadProperties = struct('grade', 0, 'bank_angle', 0);
 
 % st5dof: [U V r omegaFront omegaRear X Y Phi]; Simulink States [U V r
 % omegaFront omegaRear ax ay] and Pose [X Y Phi]
-st5Vehicle = vehicle; st5Vehicle.Ca = 2*[95000; 110000]; st5Vehicle.Cx = 2*[65000; 65000];
-initial = struct('longitudinalSpeed', speed, 'wheelSpeeds', speed*ones(1,2)/vehicle.Re, 'east', 0, 'north', 0, 'heading', 0);
+st5Vehicle = fcn_VD_fillTestCar2021("st5dof");   % no drag or rolling-resistance fields: both off
+initial = struct('longitudinalSpeed', speed, 'wheelSpeeds', speed*ones(1,2)/st5Vehicle.Re, 'east', 0, 'north', 0, 'heading', 0);
 modelVariables = struct('vehicle', st5Vehicle, 'initial', initial, 'road_properties', roadProperties, ...
 	'friction_coefficient', [0.9 0.9], 'vdParam', struct('longitudinalTransfer', 1), 'steering_amplitude', amplitude, ...
 	'Period', period, 'wheel_torque', [0 5], 'deltaT', deltaT);
@@ -281,12 +285,12 @@ simulinkResults = fcn_VD_st5dofSimulink(modelVariables, totalTime, FigNum=-1);
 simulinkStates = [simulinkResults.States(:,1:5) simulinkResults.Pose];
 % The model's equations, stepped by RK4 with the steering taken at each
 % stage's time, as Simulink's sine block gives it (fcn_INTERNAL_rk4Stages)
-[states, t] = fcn_INTERNAL_rk4Stages(@fcn_VD_st5dofDerivatives, [speed 0 0 speed/vehicle.Re*[1 1] 0 0 0]', ...
+[states, t] = fcn_INTERNAL_rk4Stages(@fcn_VD_st5dofDerivatives, [speed 0 0 speed/st5Vehicle.Re*[1 1] 0 0 0]', ...
 	@(time) [(time <= period)*amplitude*sin(2*pi/period*time) 0 5], st5Vehicle, [0.9; 0.9], 'longitudinal', deltaT, totalTime, 4:5);
 st5Comparison = fcn_INTERNAL_compare('st5dof', 'st5dof', t, states, simulinkResults.Time, simulinkStates, [6 7], setupText);
 % The public solver, which holds each input for the whole step
 inputs = [inputTimes steering zeros(size(inputTimes)) 5*ones(size(inputTimes))];
-[states, t] = fcn_VD_st5dofRK4([speed 0 0 speed/vehicle.Re*[1 1] 0 0 0], deltaT, [0 totalTime], inputs, st5Vehicle, ...
+[states, t] = fcn_VD_st5dofRK4([speed 0 0 speed/st5Vehicle.Re*[1 1] 0 0 0], deltaT, [0 totalTime], inputs, st5Vehicle, ...
 	FrictionCoefficient=[0.9; 0.9], LoadTransfer="longitudinal", Substeps=1, StopSpeed=0.1, FigNum=-1);
 heldComparison = fcn_INTERNAL_compare('st5dof', 'st5dof', t, states, simulinkResults.Time, simulinkStates, [6 7], setupText);
 st5Comparison.HeldDifference = heldComparison.Difference;
@@ -294,18 +298,18 @@ st5Comparison.HeldMaxDifference = heldComparison.MaxDifference;
 
 % dt7dof: [U V r omegaFL omegaRL omegaRR omegaFR X Y Phi], README C5's
 % wheel order (fcn_VD_dt7dofSimulink takes and returns the same order)
-dt7Vehicle = vehicle; dt7Vehicle.Ca = [95000; 110000; 110000; 95000]; dt7Vehicle.Cx = 65000*ones(4,1);
-initial.wheelSpeeds = speed*ones(1,4)/vehicle.Re;
+dt7Vehicle = fcn_VD_fillTestCar2021("dt7dof");
+initial.wheelSpeeds = speed*ones(1,4)/dt7Vehicle.Re;
 modelVariables = struct('vehicle', dt7Vehicle, 'initial', initial, 'road_properties', roadProperties, ...
 	'friction_coefficient', 0.9*ones(1,4), 'vdParam', struct('longitudinalTransfer', 1, 'lateralTransfer', 1), ...
 	'steering_amplitude', amplitude, 'Period', period, 'wheel_torque', [0 3 3 0], 'deltaT', deltaT);   % rear wheels RL, RR
 simulinkResults = fcn_VD_dt7dofSimulink(modelVariables, totalTime, FigNum=-1);
 simulinkStates = [simulinkResults.States(:,1:7) simulinkResults.Pose];
-[states, t] = fcn_INTERNAL_rk4Stages(@fcn_VD_dt7dofDerivatives, [speed 0 0 speed/vehicle.Re*ones(1,4) 0 0 0]', ...
+[states, t] = fcn_INTERNAL_rk4Stages(@fcn_VD_dt7dofDerivatives, [speed 0 0 speed/dt7Vehicle.Re*ones(1,4) 0 0 0]', ...
 	@(time) [(time <= period)*amplitude*sin(2*pi/period*time) 0 3 3 0], dt7Vehicle, 0.9*ones(4,1), 'both', deltaT, totalTime, 4:7);
 dt7Comparison = fcn_INTERNAL_compare('dt7dof', 'dt7dof', t, states, simulinkResults.Time, simulinkStates, [8 9], setupText);
 inputs = [inputTimes steering zeros(size(inputTimes)) 3*ones(size(inputTimes)) 3*ones(size(inputTimes)) zeros(size(inputTimes))];
-[states, t] = fcn_VD_dt7dofRK4([speed 0 0 speed/vehicle.Re*ones(1,4) 0 0 0], deltaT, [0 totalTime], inputs, dt7Vehicle, ...
+[states, t] = fcn_VD_dt7dofRK4([speed 0 0 speed/dt7Vehicle.Re*ones(1,4) 0 0 0], deltaT, [0 totalTime], inputs, dt7Vehicle, ...
 	FrictionCoefficient=0.9*ones(4,1), LoadTransfer="both", Substeps=1, StopSpeed=0.1, FigNum=-1);
 heldComparison = fcn_INTERNAL_compare('dt7dof', 'dt7dof', t, states, simulinkResults.Time, simulinkStates, [8 9], setupText);
 dt7Comparison.HeldDifference = heldComparison.Difference;
@@ -331,19 +335,16 @@ driver = struct('LookAheadDistance', 10, 'SteeringGain', 0.1, 'MaxSteeringAngle'
 actuatorComparisons(end+1) = fcn_INTERNAL_compareActuator('st2dof with a driver', timeMATLAB, statesMATLAB, statesSimulink, command, steeringMATLAB, steeringSimulink);
 
 % st5dof and dt7dof: the car and the sine steer of their own panels
-vehicle = struct('m', 1600, 'Izz', 2500, 'Iw', 1.2, 'Re', 0.32, 'a', 1.3, 'L', 2.6, 'b', 1.3, 'd', 1.5, ...
-	'h_cg', 0.42, 'contact_patch_length', 0.15, 'friction_ratio', 1);
 amplitude = 2*pi/180; period = 3; totalTime = 1.5*period; speed = 25;
 inputTimes = (0:0.001:totalTime)';
 steering = (inputTimes <= period).*amplitude.*sin(2*pi/period*inputTimes);
 modelNames = {'st5dof', 'dt7dof'};
 numWheels = [2 4];
-stiffnesses = {2*[95000; 110000], 2*[65000; 65000]; [95000; 110000; 110000; 95000], 65000*ones(4,1)};
 torques = {[0 5], [0 3 3 0]};
 transfers = {struct('longitudinalTransfer', 1), struct('longitudinalTransfer', 1, 'lateralTransfer', 1)};
 transferNames = ["longitudinal" "both"];
 for ith_model = 1:2
-	vehicle.Ca = stiffnesses{ith_model,1}; vehicle.Cx = stiffnesses{ith_model,2};
+	vehicle = fcn_VD_fillTestCar2021(modelNames{ith_model});
 	n = numWheels(ith_model);
 	initial = struct('longitudinalSpeed', speed, 'wheelSpeeds', speed*ones(1,n)/vehicle.Re, 'east', 0, 'north', 0, 'heading', 0);
 	modelVariables = struct('vehicle', vehicle, 'initial', initial, 'road_properties', struct('grade', 0, 'bank_angle', 0), ...
@@ -475,8 +476,8 @@ switch panelKind
 			shownRuns = followingComparisons;
 			compared = followingComparisons;
 			differenceColors = [0.55 0.35 0.75; modelColors(end,:)];
-			stepLines = {sprintf(['A driver now steers dt7dof along a path at 25 m/s. The driver was tuned without the actuator: with it, the steering ' ...
-				'begins to weave, and MATLAB and Simulink show the same weave. Largest difference of any state: %.1g.'], max([compared.MaxDifference]))};
+			stepLines = {sprintf(['A driver now steers dt7dof along a path at 25 m/s. With the actuator the wheels turn ' ...
+				'a little later and a little more, and the drive still settles. MATLAB and Simulink agree both times. Largest difference of any state: %.1g.'], max([compared.MaxDifference]))};
 		end
 		if stepIndex == 1
 			plot(topAxes, shownRuns.Time, shownRuns.Command, '-', 'Color', [0.65 0.65 0.65], 'LineWidth', 2, 'DisplayName', 'steering asked for');
@@ -489,6 +490,7 @@ switch panelKind
 			plot(topAxes, shownRuns(1).Time, shownRuns(1).SteeringSimulink, '-', 'Color', [0.85 0.10 0.10], 'LineWidth', 1.5, 'HandleVisibility', 'off');
 		end
 		xlim(topAxes, shownRuns(1).Time([1 end]));
+		ylim(topAxes, 1.25*max(abs(shownRuns(end).SteeringMATLAB))*[-1 1]);
 		ylabel(topAxes, 'Road-wheel angle [rad]');
 		legend(topAxes, 'Location', 'northeast', 'FontSize', 8);
 		fcn_VD_plotAddDegreeAxis(topAxes, FigNum=-1);

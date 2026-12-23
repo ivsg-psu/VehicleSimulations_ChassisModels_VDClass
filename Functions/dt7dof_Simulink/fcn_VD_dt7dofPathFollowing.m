@@ -69,6 +69,13 @@ function results = fcn_VD_dt7dofPathFollowing(toolName, totalTime, options)
 %   % * First write (W146): moved here, unchanged, from inside
 %   %   script_compare_dt7dofPathFollowing_MATvsSIM, so the demo
 %   %   script_demo_VD_rk4VsSimulink runs the same code
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofPathFollowing
+%   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
+%   %   stiffnesses (W154)
+%   % * The driver's gain is 0.05 rad/m (was 0.1), for the softer tires:
+%   %   it settles with a steering actuator too (see the settings below)
 
 % TO-DO:
 %
@@ -157,24 +164,17 @@ end % Ends main function
 %% fcn_INTERNAL_variables
 function modelVariables = fcn_INTERNAL_variables
 % The settings of the 2021 path-following test: a 1600 kg car at 25 m/s,
-% a look-ahead controller (20 m, gain 0.1), 5 N-m on each rear wheel,
+% a look-ahead controller (20 m, gain 0.05 rad/m), 5 N-m on each rear wheel,
 % friction 0.9, lateral and longitudinal load transfer
-vehicle.m   = 1600; % mass (kg)
-vehicle.Izz = 2500; % mass moment of inertia (kg m^2)
-vehicle.Iw  = 1.2;  % mass moment of inertia of a wheel (kg m^2)
-vehicle.Re  = 0.32; % effective radius of a wheel (m)
-vehicle.a   = 1.3;  % length from front axle to CG (m)
-vehicle.L   = 2.6;  % wheelbase (m)
-vehicle.b   = 1.3;  % length from rear axle to CG (m)
-vehicle.d   = 1.5;  % track width (m)
-vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = [95000; 110000; 110000; 95000]; % wheel cornering stiffnesses, [FL; RL; RR; FR] (README C5)
-vehicle.Cx  = [65000; 65000; 65000; 65000];   % longitudinal stiffnesses
-vehicle.contact_patch_length = 0.15; % m
-vehicle.friction_ratio = 1;
+vehicle = fcn_VD_fillTestCar2021("dt7dof"); % the 2021 test car: 1600 kg; per wheel, [FL; RL; RR; FR]
 
+% The gain was searched on 2026-12-23 (0.01 to 0.1, 14 s, path lengthened):
+% without an actuator, with a first-order one (0.1 s) and with a 3 Hz one.
+% From 0.08 up, the car swings ever wider with the 0.1 s actuator; below
+% 0.04 it cuts the path by 0.9 m and more. At 0.05 it settles in all three
+% and is at most 0.61 m off
 controller.look_ahead_distance = 20; % m
-controller.steering_Pgain = 0.1;     % P gain for steering control
+controller.steering_Pgain = 0.05; % gain, rad of steering per m of path error (W154)
 
 % The reference path, saved from the Path library
 % (fcn_Path_convertPathToTraversalStructure)

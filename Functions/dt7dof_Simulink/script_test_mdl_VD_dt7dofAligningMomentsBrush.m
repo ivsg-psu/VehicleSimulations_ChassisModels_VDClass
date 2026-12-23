@@ -38,6 +38,11 @@
 % - In script_test_mdl_VD_dt7dofAligningMomentsBrush
 %   % * The wheels brake and drive: a new input, wheel_slips; new check 4,
 %   %   the moments match fcn_VD_dt7dofAligningMomentsBrush (W141)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofAligningMomentsBrush
+%   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
+%   %   stiffnesses (W154)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -60,21 +65,8 @@ close all; % close all the plots
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Define vehicle properties
-% Define a MATLAB structure that specifies the physical values for a vehicle.
-% For convenience, we ask that you call this stucture 'vehicle'.
-vehicle.m   = 1600; % mass (kg)
-vehicle.Izz = 2500; % mass moment of inertia (kg m^2)
-vehicle.Iw  = 1.2; % mass moment of inertia of a wheel (kg m^2)
-vehicle.Re  = 0.32; % effective radius of a wheel (m)
-vehicle.a   = 1.3; % length from front axle to CG (m)
-vehicle.L   = 2.6; % wheelbase (m)
-vehicle.b   = 1.3; % length from rear axle to CG (m)
-vehicle.d   = 1.5; % track width (m)
-vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = [95000; 110000; 110000; 95000]; % wheel cornering stiffnesses, FL RL RR FR (README C5)
-vehicle.Cx  = [65000; 65000; 65000; 65000]; % longitudinal stiffnesses
-
-vehicle.contact_patch_length = 0.15; % the contact patch's full length (m); one fact for every block (D235)
+% The structure that holds the car's physical values
+vehicle = fcn_VD_fillTestCar2021("dt7dof"); % the 2021 test car: 1600 kg; per wheel, [FL; RL; RR; FR]
 
 %% Define load transfer conditions
 vdParam.longitudinalTransfer = 1;
@@ -160,7 +152,6 @@ crossRear  = tanSlip(usableRows,4).*tanSlip(usableRows,2);
 assert(max(abs(crossFront - crossRear)./abs(crossFront)) < 1e-9, 'Left and right slip angles are swapped on one axle (expected FL RL RR FR)');
 
 % 4. The aligning moments match the MATLAB function, wheel slip included (W141)
-vehicle.friction_ratio = 1;
 expectedMz = zeros(numel(time), 4);
 for ith_time = 1:numel(time)
 	expectedMz(ith_time,:) = fcn_VD_dt7dofAligningMomentsBrush(alpha(ith_time,:)', Fz(ith_time,:)', friction_coefficient', vehicle, wheel_slips)';

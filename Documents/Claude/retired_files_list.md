@@ -21,7 +21,8 @@
 | No. | Old comparison | Today |
 |---|---|---|
 | A4.1 | slip angles, old bicycle | `script_compare_dt2dofSlipAngles_MATvsSIM` |
-| A4.2 | dt7dof with steering and speed control | `script_compare_dt7dofWithControl_MATvsSIM`$1 | dt7dof with steering control (it runs the path-following model) | `script_compare_dt7dofPathFollowing_MATvsSIM` |
+| A4.2 | dt7dof with steering and speed control | `script_compare_dt7dofWithControl_MATvsSIM` |
+| A4.3 | dt7dof with steering control (it runs the path-following model) | `script_compare_dt7dofPathFollowing_MATvsSIM` |
 | A4.4 | dt7dof | `script_compare_dt7dofOpenLoop_MATvsSIM` |
 | A4.5 | dt7dof aligning moments | `script_test_mdl_VD_dt7dofAligningMomentsBrush` |
 | A4.6 | dt7dof normal forces | `script_test_mdl_VD_dt7dofNormalForces` |

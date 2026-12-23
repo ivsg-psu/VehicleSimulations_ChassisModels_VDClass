@@ -8,6 +8,8 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofPathFollowing
 %   % * First write (W146)
+%   % * The actuator runs last 2 s (1 s before): with the driver's smaller
+%   %   gain (W154) the car has hardly begun to steer after 1 s
 
 % TO-DO:
 %
@@ -60,8 +62,8 @@ fprintf(1,'Figure 10002: DEMO case: with a steering actuator, in Simulink (no pl
 % A first-order steering actuator, with its default time constant
 actuator = struct('Function', @fcn_VD_controllerSubsystemSteeringFirstOrder, ...
 	'Parameters', fcn_VD_controllerSubsystemSteeringFirstOrder("defaults"));
-results = fcn_VD_dt7dofPathFollowing("Simulink", 1, SteeringSubsystem=actuator);
-assert(isequal(size(results.Pose), [101 3]));
+results = fcn_VD_dt7dofPathFollowing("Simulink", 2, SteeringSubsystem=actuator);
+assert(isequal(size(results.Pose), [201 3]));
 assert(max(abs(results.Delta(:,1) - results.SteeringCommanded)) > 1E-3);
 
 
@@ -82,7 +84,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
 %% TEST case: MATLAB and Simulink agree (6 s in script_compare_dt7dofPathFollowing_MATvsSIM)
 fprintf(1,'Figure 20001: TEST case: MATLAB and Simulink agree (no plot)\n');
-resultsMATLAB = fcn_VD_dt7dofPathFollowing("MATLAB", 1, SteeringSubsystem=actuator);
+resultsMATLAB = fcn_VD_dt7dofPathFollowing("MATLAB", 2, SteeringSubsystem=actuator);
 assert(isequal(sort(fieldnames(resultsMATLAB)), sort(fieldnames(results))));
 for fieldName = ["Time" "Pose" "States" "SteeringCommanded" "Delta" "Alpha" "Kappa" "Fz" "Fx" "Fy"]
 	assert(max(abs(resultsMATLAB.(fieldName) - results.(fieldName)), [], 'all') < fcn_VD_getTestTolerances('MATLABvsSimulink'));

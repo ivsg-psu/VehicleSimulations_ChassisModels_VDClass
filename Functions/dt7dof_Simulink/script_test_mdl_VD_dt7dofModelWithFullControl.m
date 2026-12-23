@@ -41,6 +41,14 @@
 % - In script_test_mdl_VD_dt7dofModelWithFullControl
 %   % * New TEST case 20003: the model's steering goes through the shared
 %   %   actuator, off by default; its own filter is gone (W146)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModelWithFullControl
+%   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
+%   %   stiffnesses (W154)
+%   % * The driver's gain is 0.05 rad/m (was 0.1), for the softer tires:
+%   %   it settles with a steering actuator too (search in
+%   %   fcn_VD_dt7dofPathFollowing)
 
 % TO-DO:
 %
@@ -236,19 +244,7 @@ function modelVariables = fcn_INTERNAL_variables()
 % The path-following test's vehicle and path
 % (script_test_mdl_VD_dt7dofModelPathFollowing), plus the friction
 % estimator's patch length and the speed controller's settings
-vehicle.m   = 1600; % mass (kg)
-vehicle.Izz = 2500; % mass moment of inertia (kg m^2)
-vehicle.Iw  = 1.2;  % mass moment of inertia of a wheel (kg m^2)
-vehicle.Re  = 0.32; % effective radius of a wheel (m)
-vehicle.a   = 1.3;  % length from front axle to CG (m)
-vehicle.L   = 2.6;  % wheelbase (m)
-vehicle.b   = 1.3;  % length from rear axle to CG (m)
-vehicle.d   = 1.5;  % track width (m)
-vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = [95000; 110000; 110000; 95000]; % wheel cornering stiffnesses, FL RL RR FR (README C5)
-vehicle.Cx  = [65000; 65000; 65000; 65000];   % longitudinal stiffnesses
-vehicle.contact_patch_length = 0.15; % m
-vehicle.friction_ratio = 1;
+vehicle = fcn_VD_fillTestCar2021("dt7dof"); % the 2021 test car: 1600 kg; per wheel, [FL; RL; RR; FR]
 
 loadedTraversal = load(fullfile(pwd,'Data','reference_traversal.mat'),'reference_traversal');
 referenceTraversal = loadedTraversal.reference_traversal;
@@ -266,7 +262,7 @@ modelVariables = struct;
 modelVariables.vehicle = vehicle;
 % The speed controller (a discrete PID on the rear wheels' torque): its
 % gains (Claude's choice, 2026-12-17: they hold 25 m/s within 1 m/s here)
-modelVariables.controller = struct('look_ahead_distance', 20, 'steering_Pgain', 0.1, ...
+modelVariables.controller = struct('look_ahead_distance', 20, 'steering_Pgain', 0.05, ...
 	'velocity_Pgain', 200, 'velocity_Igain', 0, 'velocity_Dgain', 0, 'velocity_Ngain', 100);
 modelVariables.desired_U = 25; % m/s
 modelVariables.inputTrajectory = inputTrajectory;

@@ -8,6 +8,10 @@
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_tireBrushFrictionFromMoment
 %   % * First write (W142, Q325 A)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireBrushFrictionFromMoment
+%   % * Comment only: these odd tires are kept on purpose (W154)
 
 % TO-DO:
 %
@@ -37,6 +41,9 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 fprintf(1,'Figure %.0f: DEMO case: two tires, braking and cornering\n',figNum);
 
+% These tires are odd on purpose, stiffer sideways than lengthwise (Cx/Ca
+% = 0.68; normal ones are about 2): the closed formula goes wrong most on
+% such tires. They are not the 2021 test car's (fcn_VD_fillTestCar2021)
 % The moments two tires would show on roads of friction 0.9 and 0.5
 vehicle = struct('Ca', 95000, 'Cx', 65000, 'contact_patch_length', 0.15, 'friction_ratio', 1);
 slipAngles   = [0.035; -0.02];   % rad

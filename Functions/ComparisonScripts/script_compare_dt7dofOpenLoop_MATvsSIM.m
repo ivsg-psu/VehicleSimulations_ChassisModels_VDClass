@@ -24,6 +24,11 @@
 % - In script_compare_dt7dofOpenLoop_MATvsSIM
 %   % * Wheels in README C5's order FL RL RR FR (W018 stage 3);
 %   %   fcn_VD_dt7dofSimulink reorders for the model until it is rewired
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_dt7dofOpenLoop_MATvsSIM
+%   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
+%   %   stiffnesses (W154)
 
 % TO-DO:
 %
@@ -142,17 +147,7 @@ fprintf(1,'All dt7dof open-loop cases agree within %.1e.\n', tolerance);
 function modelVariables = fcn_INTERNAL_sineSteerVariables(longitudinalTransfer, lateralTransfer)
 % The settings of the 2021 comparison: a 1600 kg car at 25 m/s, one period
 % (3 s) of 2-degree sine steering, 3 N-m on each rear wheel
-vehicle.m   = 1600; % mass (kg)
-vehicle.Izz = 2500; % mass moment of inertia (kg m^2)
-vehicle.Iw  = 1.2;  % mass moment of inertia of a wheel (kg m^2)
-vehicle.Re  = 0.32; % effective radius of a wheel (m)
-vehicle.a   = 1.3;  % length from front axle to CG (m)
-vehicle.L   = 2.6;  % wheelbase (m)
-vehicle.b   = 1.3;  % length from rear axle to CG (m)
-vehicle.d   = 1.5;  % track width (m)
-vehicle.h_cg = 0.42; % height of the cg (m)
-vehicle.Ca  = [95000; 110000; 110000; 95000]; % wheel cornering stiffnesses, [FL; RL; RR; FR] (README C5)
-vehicle.Cx  = [65000; 65000; 65000; 65000];   % longitudinal stiffnesses
+vehicle = fcn_VD_fillTestCar2021("dt7dof"); % the 2021 test car: 1600 kg; per wheel, [FL; RL; RR; FR]
 
 initial.longitudinalSpeed = 25; % m/s
 initial.wheelSpeeds = initial.longitudinalSpeed*ones(1,4)/vehicle.Re; % rad/s
