@@ -1497,3 +1497,7 @@ Affects: B017, B019, W159, card #4.
 
 ## D294 · 2026-12-23 05:50 ET · Sean Brennan  (older ideas: five kept, seven closed; ← Q359)
 Keep: W037 "High priority"; W113 "Medium priority"; W085 "Someday item. Would like to check these against models"; W089 "Someday item. Would like to add water depth and LuGre models to the tire model set"; W114 "This is in support of the wet-road models of W089". Remove: W009, W021, W023, W024, W028, W036b, W077.
+
+## D295 · 2026-12-23 06:22 ET · Sean Brennan  (MRG017 merged, VDClass_2026_12_23 released)
+6:20 AM: "MRG017 squash-merged, branch deleted on origin". 6:21 AM: "Release VDClass_2026_12_23 is made". Checked: main 1d72fd1 is identical to the tested branch; GitHub lists the release as the latest, not a pre-release.
+Affects: card #4 of the 2026-12-23 slate.

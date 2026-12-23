@@ -1,13 +1,13 @@
-# Handoff — 2026-12-23 06:15 ET
-Was doing: clearing the cards with Sean for a clean slate (D277, D279), on `claude/2026-12-22-clean-slate` (code and records, pushed, not merged). Four cards are left; Sean reviews them. No new cards until they are cleared.
+# Handoff — 2026-12-23 06:22 ET
+Was doing: cleared the cards, merged MRG017 and released VDClass_2026_12_23 (D295); now on `claude/2026-12-23-after-release`, from main 1d72fd1 (records only so far).
 Files touched (uncommitted): none.
 Running now: nothing.
-Next step: Sean merges MRG017 (branch `claude/2026-12-22-clean-slate`; every change has its approval, Q-IDs in the request). Then Claude posts the GitHub release notes for VDClass_2026_12_23 (from `Documentation_VDClass_ReleaseNotes.md`) and Sean makes the release. After it, on a new branch from main: W159 (maneuver envelope stages, `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7), then W037 and the suspension models (W155 to W157).
+Next step: card #1, W159 stage 1: a proposal and a mockup of its panel in Demo 22 for the design talk with Sean (`Documentation_VDClass_ManeuverEnvelopes.md` section 7.7, D283, D284). Then the suspension models, starting with W037 (high priority).
 Open questions: G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
-Waiting on the user: card #3 (the questions); one review of the delete list (`Project_VDClass\delete_ready.txt`, 15 lines, among them three `.slx.r2019b` backups); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one was re-applied and can go, the tire-anchors one is not checked.
+Waiting on the user: one review of the delete list (`Project_VDClass\delete_ready.txt`); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one can go, the tire-anchors one is not checked.
 Waiting on other repos: W102 (DebugTools), W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus). Templates_2026_12_22 and its new menu parts are not taken here yet (card #4).
 Commit message ready: none pending.
-Context not carried over: the chat was compacted several times; the decisions are in D241 to D294. Nothing else known to be missing.
+Context not carried over: the chat was compacted several times; the decisions are in D241 to D295. Nothing else known to be missing.
 
 ## Rules that bite (CLAUDE.md has the words)
 - No request to another repo before Sean says yes (L040). Demos open within a few seconds, from stored results (L041).
