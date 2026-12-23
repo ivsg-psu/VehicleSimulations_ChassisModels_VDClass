@@ -148,7 +148,7 @@ Sean's stages (2026-12-23, 1:39 AM; his words in D283), and what exists today. *
    - *One case a shift cannot fix:* the swerve ends inside box B's width. Then another end offset has to be tried; if none is free, the car can only stop. So the tree is a set of swerves with different end offsets.
    - *Tested* (`Project_VDClass/scratch/claudeRun_W159_shift.m`: 60 random scenes of 1 to 6 boxes, 12 end offsets, straight road, 25 m/s, 0.7 g): the same start as brute force in all 720 cases, within its 0.1 m grid, with 1.4 shifts on average and 4 at most; 0.4 ms per scene against 37 ms for a simple brute force. Laying the boxes' separate answers over each other was too late in 5 of the 60 scenes.
    - *How far to look:* Sean's rule is at least the stopping distance (35 m at 25 m/s and 0.9; 45 m at 0.7). Claude's note: count it from the END of the swerve, not the start. A 3.5 m swerve is itself 36 m long, and a wall just beyond it must still leave room to stop.
-3. **Where the reachability function fits:** `fcn_VD_convertTrajectoryToRelativeTransform` (and A1.6, its copy) should give the matrices of stage 1, after bug B017 is fixed; `fcn_VD_maneuverEnvelopesPlace` does the same with one rotation and one shift. One of the two should stay.
+3. **Where the reachability function fits:** `fcn_VD_convertTrajectoryToRelativeTransform` (and A1.6, its copy) should give the matrices of stage 1, since bug B017 was fixed on 2026-12-23 (A1.6 still has it); `fcn_VD_maneuverEnvelopesPlace` does the same with one rotation and one shift. One of the two should stay.
 
 ## 8. Plan
 
