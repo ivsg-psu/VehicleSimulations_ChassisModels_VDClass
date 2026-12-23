@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q381 · S001 · W165 · D296 · T009 · B020 · L042 · R001**
+**ID ledger: next Q382 · S001 · W165 · D296 · T009 · B020 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -35,9 +35,9 @@
 - **Why:** Sean: "The goal is to show that the transformation method is much faster than recalculating the trajectories over and over."
 - **How:** `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7, with Sean's rules for the friction margin and for many boxes (D284).
 - **Next by:** Sean
-- **Next:** the design talk on stage 1: look at the three mockup pictures in `Documents/Documentation_VDClass_PathTrees.md` and answer Q380 first (section 2.4: the error by path and a correction from road curvature), then Q377 and Q379.
+- **Next:** the design talk on stage 1: look at the three mockup pictures in `Documents/Documentation_VDClass_PathTrees.md` and answer Q381 first (sections 2.4 and 2.5: the error by path and its correction from road curvature), then Q377 and Q379.
 - **Then:** Claude builds it (section 6 there), and takes the self-check of `fcn_VD_createTransformMatrix` out of fast mode (W164).
-- **Waits on:** Q380, then Q377 and Q379
+- **Waits on:** Q381, then Q377 and Q379
 - **Sean's part:** Heavy: "the design and layout may take some back and forth discussion with Sean".
 - **Duration:** not estimated yet
 - **Can start:** now
@@ -62,7 +62,7 @@
 *Only what is still undecided or untested.*
 ### Questions
 - Q377: Which error should the new panel of Demo 22 show? A (recommended) the car is already turning when the tree of paths starts, as in the mockup; B small-angle matrices against exact ones; C both.
-- Q380 (replaces Q378): How should a tree of paths be corrected for the bend the car is on? A (recommended) count swerves from the road's own steering, in road coordinates, with a station correction from curvature (0.09 m at 55 mph); B count steering from straight ahead, corrected by curvature and each path's steering time (0.05 m); C a few stored trees, blended (0.02 m, slower).
+- Q381 (replaces Q380): Which correction does stage 1 use for a tree of paths on a bend? A (recommended) Sean's table, one offset per path point, looked up by road curvature (0.021 m at 55 mph); B road coordinates now, with only a station correction from curvature (0.09 m, nothing stored).
 - Q379: What happens to the old copy `fcn_VD_rotateReachabilityTree` and its failing test? A (recommended) both go to `Archive/`; B they stay until all five stages are done.
 - G5 and G6 have no "done when": Sean words them (Q260 B, D215).
 ### Tests to run

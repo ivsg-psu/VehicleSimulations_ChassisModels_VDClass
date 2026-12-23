@@ -2,8 +2,8 @@
 Was doing: card #1, W159 stage 1. The proposal, its measurements and three mockup pictures are written; waiting for the design talk with Sean. No library or demo code changed.
 Files touched: `Documents/Documentation_VDClass_PathTrees.md`, three `Images/PathTrees_*.png`, the records; committed on `claude/2026-12-23-after-release`.
 Running now: nothing.
-Next step: Sean answers Q380 (PathTrees.md, section 2.4), then Q377 and Q379; then Claude builds section 6 of that file. After card #1's stages: the suspension models, starting with W037 (high priority).
-Open questions: Q380 (replaces Q378), Q377, Q379; G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
+Next step: Sean answers Q381 (PathTrees.md, sections 2.4 and 2.5), then Q377 and Q379; then Claude builds section 6 of that file. After card #1's stages: the suspension models, starting with W037 (high priority).
+Open questions: Q381 (replaces Q378 and Q380), Q377, Q379; G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
 Waiting on the user: the three questions; one review of the delete list (`Project_VDClass\delete_ready.txt`); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one can go, the tire-anchors one is not checked.
 Waiting on other repos: W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus). PlotRoad: a receipt that W162 is dropped (W163). Templates_2026_12_22 is done, but its new menu parts are not taken here yet; ask Sean whether to.
 Found this session: Demo 22's bend is 0.41 g, where a tree made for a car going straight is 0.87 m off; the st2dof tree uses only 0.42 g of the 0.75 available, which matters from stage 2 on.

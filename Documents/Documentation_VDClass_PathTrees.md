@@ -6,7 +6,7 @@
 
 ## Review now
 
-- **(Claude to user)** The three pictures in section 3, which would replace the one picture of panel 7 ("5. Placing") in Demo 22. **New: section 2.4**, whether the error is the same for every path, and Q380.
+- **(Claude to user)** The three pictures in section 3, which would replace the one picture of panel 7 ("5. Placing") in Demo 22. **New: sections 2.4 and 2.5**, the error path by path and its correction from curvature, and Q381.
 
 ## 1. What stage 1 has to show
 
@@ -76,6 +76,32 @@ The error of each path was split into station (along the path) and transverse (t
 - The last row learns nothing. Its only correction is to the station: curvature times the area between the path and the lane, because a car on the inside of a bend gets ahead. This is a correction that depends on road curvature alone, as Sean proposed.
 - The last row compares a different set of maneuvers: "0.02 rad more than the road needs" in place of "0.02 rad". That is how a lane change on a bend is described, and it matches Sean's friction margin (D284). The margin itself was not applied here: at 0.75 g the paths ask for more grip than there is, which the linear tires of st2dof allow.
 
+### 2.5 One correction per path point, looked up by curvature (Sean, 2026-12-23, 6:41 AM)
+Sean: "This will result in a matrix of corrections, one for each path. [...] For each path-point (each having a different arc) there will be a unique offset."
+
+Tested, and it works. For each of the 21 paths and 201 points, a station and a transverse offset are stored at a few curvatures up to 0.75 g. For a bend in between, the two nearest are blended in a straight line and added to the base tree. The table was then checked against 75 newly simulated trees, none at a stored curvature.
+
+![Transverse offset along five of the 21 paths, on the 150 m bend at 55 mph](../Images/PathTrees_correctionTable.png)
+
+*The straight and full-left curves nearly coincide.*
+
+Largest position error over all paths, points and tested curvatures:
+
+| Correction | 35 mph | 55 mph | 75 mph |
+|---|---|---|---|
+| None (section 2.4) | 4.35 m | 1.89 m | 0.54 m |
+| Table, 1 stored curvature | 0.332 m | 0.179 m | 0.133 m |
+| Table, 2 stored curvatures | 0.085 m | 0.046 m | 0.034 m |
+| **Table, 3 stored curvatures** | **0.039 m** | **0.021 m** | **0.017 m** |
+| Table, 5 stored curvatures | 0.014 m | 0.008 m | 0.006 m |
+| One matrix (a turn and a shift) for each path | 0.67 m | 0.50 m | 0.36 m |
+
+- **It has to be per point, not one matrix per path.** In the first 10 m or so the offset goes the other way before it grows, so a single turn and shift cannot fit a whole path.
+- **Each offset is its own, but they are not in order from right to left.** On the 150 m bend at 2 s: 0.86 (full right), 0.65, 0.43 (straight), 0.32, 0.44 m (full left).
+- **A right bend needs no table of its own.** It is the mirror image of the left bend (to 5E-15 m).
+- **This is the same calculation as the "four stored trees, blended" of section 2.2:** the base tree plus three tables of offsets. The times of section 2.3 for four trees apply.
+- **Size:** three curvatures are about 25 000 numbers (0.2 MB) for each speed.
+
 ## 3. The proposed panel, in three steps
 
 The settings stand in the same place in every step. Blue is always the moved tree, red is simulated again, green is the four stored trees.
@@ -94,7 +120,7 @@ The settings stand in the same place in every step. Blue is always the moved tre
 
 In the demo, step 2 would stop at 100 places: 1000 places take about 2 s to simulate one at a time, and a demo has to open quickly (L041).
 
-*On hold: Sean wants the error understood first (section 2.4); the pictures change with the answer to Q380.*
+*On hold: Sean wants the error understood first (section 2.4); the pictures change with the answer to Q381.*
 
 ## 4. The weakest points
 
@@ -112,8 +138,8 @@ In the demo, step 2 would stop at 100 places: 1000 places take about 2 s to simu
 
 ## 6. Plan
 
-1. The design talk: Q380 first, then Q377 and Q379.
-2. `fcn_VD_maneuverEnvelopesPlace` takes many places; `fcn_VD_maneuverEnvelopesSimulate` can start in a steady turn; the correction chosen in Q380. Each with its test: moved equals simulated to 1E-9 m, corrected within the errors of section 2.4.
+1. The design talk: Q381 first, then Q377 and Q379.
+2. `fcn_VD_maneuverEnvelopesPlace` takes many places; `fcn_VD_maneuverEnvelopesSimulate` can start in a steady turn; the correction chosen in Q381. Each with its test: moved equals simulated to 1E-9 m, corrected within the errors of section 2.4.
 3. Panel 7 of Demo 22 with the three steps, and its explanation file.
 4. The self-check in `fcn_VD_createTransformMatrix` moves out of fast mode (W164).
 5. Sean looks at the demo item before any merge request (D269).
@@ -126,7 +152,7 @@ In the demo, step 2 would stop at 100 places: 1000 places take about 2 s to simu
 
 - **Q377.** Which error should the new panel of Demo 22 show? **A** *Recommended*: the car is already turning when the tree starts (the mockup). **B**: small-angle matrices against exact ones, over the heading angle. **C**: both, as four steps.
 
-- **Q380.** (replaces Q378) How should a tree be corrected for the bend it is on? **A** *Recommended*: count swerves from the road's own steering and lay the tree out in road coordinates; the only correction is to the station, from curvature (0.09 m at 55 mph up to 0.375 g). **B**: keep steering counted from straight ahead, and correct with curvature and each path's steering time (0.05 m). **C**: a few stored trees, blended (0.02 m, but slower to use and more to store).
+- **Q381.** (replaces Q380) Which correction does stage 1 use for a tree on a bend? **A** *Recommended*: Sean's table, one offset per path point, looked up by curvature (0.021 m at 55 mph with three stored curvatures); swerves counted from the road's own steering wait for stage 3. **B**: go to road coordinates now, with only a station correction from curvature (0.09 m up to 0.375 g, nothing stored).
 
 - **Q379.** What happens to the old copy `fcn_VD_rotateReachabilityTree` and its failing test? **A** *Recommended*: both go to `Archive/`, and the two working functions stay, since they answer different questions. **B**: they stay until all five stages are done.
 
@@ -136,7 +162,9 @@ In the demo, step 2 would stop at 100 places: 1000 places take about 2 s to simu
 
 - 2026-12-23, Claude: section 2.4 (station and transverse offsets, corrections from curvature), on Sean's question of 6:35 AM. Q378 (a few blended trees, or one tree) is replaced by Q380, unanswered.
 
+- 2026-12-23, Claude: section 2.5 (a table of offsets per path point), on Sean's idea of 6:41 AM. Q380 is replaced by Q381, unanswered; Claude's recommendation moves from road coordinates to the table, which is about four times as accurate and does not depend on the model being linear.
+
 ## Sources
 
 - Sean's words: D283, D284. Stages: `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7.
-- Measurements: `Project_VDClass\scratch\claudeRun_W159_stage1.m` (sections 2.1 and 5), `claudeRun_W159_mockup.m` (2.2, 2.3 and the pictures), `claudeRun_W159_publish.m` (the self-check), `claudeRun_W159_offsets.m` and `claudeRun_W159_offsets2.m` (2.4). The scratch copy of the st2dof equations gives exactly the library's paths; a car held in a steady turn stays on its circle to within 3 mm.
+- Measurements: `Project_VDClass\scratch\claudeRun_W159_stage1.m` (sections 2.1 and 5), `claudeRun_W159_mockup.m` (2.2, 2.3 and the pictures), `claudeRun_W159_publish.m` (the self-check), `claudeRun_W159_offsets.m` and `claudeRun_W159_offsets2.m` (2.4), `claudeRun_W159_offsets3.m` (2.5). The scratch copy of the st2dof equations gives exactly the library's paths; a car held in a steady turn stays on its circle to within 3 mm.
