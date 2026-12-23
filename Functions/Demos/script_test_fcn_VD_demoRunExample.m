@@ -621,7 +621,7 @@ assert(max(gapToPath) < 1.5);
 demoWindow = findall(groot, 'Type', 'figure');
 assert(isscalar(demoWindow) && strcmp(get(demoWindow, 'Tag'), 'script_demo_VD_osmRouteDrive'));
 assert(isappdata(demoWindow, 'demoPanelsState'));
-assert(numel(findall(demoWindow, 'Tag', 'fcn_VD_plotDriveOnMap_view')) == 3);   % it ends on the drive's last moment
+assert(numel(findall(demoWindow, 'Type', 'geoaxes', 'Tag', 'fcn_VD_plotDriveOnMap_view')) == 2 && isscalar(findall(demoWindow, 'Type', 'axes', 'Tag', 'fcn_VD_plotDriveOnMap_view')));   % it ends on the drive's last moment
 % Every map panel shows its map picture (Sean, T006, 2026-12-17: "the maps
 % are missing"): panels 1 to 3 (the route on a street map) and 6 to 8 (the
 % drive); the others have no map. A map counts as drawn when most of its
@@ -937,6 +937,15 @@ for ith_panel = 1:numel(stepCounts)
 		drawnParts = findall(demoFigure, '-property', 'LineStyle');
 		lineStyles = get(drawnParts, {'LineStyle'});
 		isBroken = ismember(lineStyles, {'--', ':', '-.'});
+		% One line may be dotted (D289, Sean, 2026-12-23): the planned route
+		% under Demo 18's camera, drawn by PlotRoad on a satellite picture,
+		% not beside other curves. Only that one: dotted, white, on a map
+		% that fcn_VD_plotDriveOnMap made
+		isPlannedRoute = arrayfun(@(part) strcmp(demoName, 'osmRouteDrive') && isgraphics(part, 'line') && ...
+			strcmp(part.LineStyle, ':') && isequal(part.Color, [1 1 1]) && isgraphics(part.Parent, 'geoaxes') && ...
+			strcmp(part.Parent.Tag, 'fcn_VD_plotDriveOnMap_view'), drawnParts);
+		assert(sum(isPlannedRoute) <= 1, '%s: %d dotted route lines, expected at most one', demoName, sum(isPlannedRoute));
+		isBroken = isBroken & ~isPlannedRoute;
 		assert(~any(isBroken), '%s, panel %d, step %d: %d line(s) dotted or dashed; use a color and a width instead', ...
 			demoName, ith_panel, thisStep, sum(isBroken));
 	end

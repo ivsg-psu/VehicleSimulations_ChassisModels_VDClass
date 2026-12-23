@@ -1476,3 +1476,13 @@ Affects: W147, W148, card #1.
 4:39 AM: "This is fine as an exception. Sean's comments about the dotted lines was mostly about having these appear alongside other plots. Dotted lines are especially confusing in XY plotting as they look like lane markings. The exception here is fine."
 Claude's reading: this removes the reason to hold W097 back, so it is done before the release, as card #4 says; no request to PlotRoad for a solid route. Demo 18 is shown to Sean again.
 Affects: W097, L037 (CLAUDE.md), card #4.
+
+## D290 · 2026-12-23 05:10 ET · Sean Brennan  (VDClass follows PlotRoad's map drawing as it is; ← Q374 C)
+5:00 AM: "Use PlotRoad's format. Roughly 10 hours of compute time were spent to optimize this display across PCs, laptops, at different refresh rates, etc. The suggested changes here break many of these fixes. These changes were made carefully and intentionally, and VDClass should follow them if possible."
+Sean also asked whether the two failing tests were content-critical or stylistic. Checked: stylistic. The car, the trace and every distance mark are where they should be, and nothing is left behind when the views are deleted; the tests looked for VDClass's own label names, object counts and one more mark. They check the content now.
+Also: live play runs in real time by default, as PlotRoad's (it was 4 times faster).
+Affects: W097, W162, Q375, Demo 18.
+
+## D291 · 2026-12-23 05:20 ET · Sean Brennan  (the request to PlotRoad is withdrawn; ← Q375)
+5:19 AM: "Yes, withdraw it". REQ_VDClass_W163 asks PlotRoad to change nothing.
+Affects: W162, W163.
