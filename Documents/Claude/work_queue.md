@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q373 · S001 · W162 · D290 · T009 · B019 · L040 · R001**
+**ID ledger: next Q374 · S001 · W162 · D290 · T009 · B019 · L040 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -34,7 +34,7 @@
 - **What:** one clean-up left; W146, W147, W148 and W154 are done and approved: no hard-coded values in the dt7dof and st5dof Simulink models (W135, W160), built, waiting for its demo items.
 - **Why:** Sean: "The models should not have inconsistencies between each other in terms of implementation details like this." (L035)
 - **Next by:** Claude
-- **Next:** Sean's look at the demo items for W135 with W160, which Claude is building in Demo 3.
+- **Next:** Sean's look at Demo 3, panel 8 (Q373).
 - **Sean's part:** Light: agree the stiffness values and which Simulink values become inputs; look at the changed demo panels.
 - **Duration:** not estimated yet
 - **Can start:** now
@@ -88,6 +88,7 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
+- Q373 (card #1, W135 with W160): approve Demo 3 (MATLAB vs Simulink), panel 8, steps 1 to 3, and the hidden-memory picture? Pictures: `Project_VDClass\scratch\rk4_step9.png` to `rk4_step11.png`, `W160_memory.png`. (A) approve; (B) change something.
 - Q367 (cards #2 and #4): should the release wait for W159, the reachability stages? (A, recommended) release first, with bug B017 fixed; W159 right after, before the suspension; (B) W159 first, then the release.
 - Q359: which of twelve older items stay (Sean, Q357: "Keep some")? Claude suggests keeping W037 (more vehicle parameters) and W113 (kingpin geometry) and closing the rest: W009 (a walkthrough of the bigger models), W021 (Simulink twins of the closed loops: st2dof and dt7dof have them), W023 and W024 (a tire homework and a class project: VDCore's), W028 (tune on a simple model, check with steering limits: possible now), W036 b (st5dof run time), W077 (a figure for the hard Magic Formula: needs a paywalled parameter set), W085 and W089 (patch length and tire references against the literature), W114 (an animated wet-road ABS scene).
 - G5 and G6 have no "done when": Sean words them (Q260 B, D215).

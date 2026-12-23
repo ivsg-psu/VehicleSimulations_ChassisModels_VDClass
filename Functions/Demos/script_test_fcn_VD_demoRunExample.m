@@ -98,6 +98,10 @@
 %   % * "Lag" only for a pure delay: actuators and tires have
 %   %   dynamics (L038, W148); words only
 %   % * Every demo's steps are looked at: no dotted or dashed line (W147)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * rk4VsSimulink: checks the new panel's runs (W135)
 
 % TO-DO:
 %
@@ -347,6 +351,16 @@ assert(all(arrayfun(@(run) max(abs(run.Command - run.SteeringSimulink)), actuato
 % visibly but by less than 0.1 (W066 b)
 heldDifferences = [demoComparisons(4:5).HeldMaxDifference];
 assert(all(heldDifferences > 1E-3 & heldDifferences < 0.1));
+% dt7dof with inputs from a table: the tools agree at every time step, a
+% step of 0.02 s moves the car far more than the tool does, and the lower
+% steering limit is reached in both tools (W135)
+tableRuns = evalin('base', 'tableRuns');
+assert(all([tableRuns.MaxDifference] < fcn_VD_getTestTolerances('MATLABvsSimulink')));
+assert(tableRuns(3).YStepDifference > 0.1 && tableRuns(3).YStepDifference > 1E5*tableRuns(3).YToolDifference);
+limitRun = evalin('base', 'limitRun');
+assert(limitRun.MaxDifference < fcn_VD_getTestTolerances('MATLABvsSimulink'));
+assert(max(abs(limitRun.SteeringMATLAB)) == limitRun.Limit && max(abs(limitRun.SteeringSimulink)) == limitRun.Limit);
+assert(isempty(getenv('MATLABFLAG_VD_FLAG_CHECK_INPUTS')) || ~strcmp(getenv('MATLABFLAG_VD_FLAG_CHECK_INPUTS'), '0')); % the demo puts the input checks back
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close(1);
 bdclose('all');
