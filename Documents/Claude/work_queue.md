@@ -77,7 +77,7 @@
 - **What:** the map drawing calls PlotRoad's own function (W097; the PlotRoad release it needs is installed); then the release notes; then Sean makes the release.
 - **Why:** other repos install releases, not `main`.
 - **Next by:** Claude
-- **Next:** W097 is built (Q374, D290); the full suite, then the merge request and the release notes.
+- **Next:** the release notes are cut (VDClass_2026_12_23); then the seven demos, the full suite, the merge request (MRG017), the release.
 - **Sean's part:** Light: make the release.
 - **Waits on:** card #1, so the release holds one steering actuator and normal tires
 - **Duration:** not estimated yet
@@ -183,7 +183,7 @@
 ## Finished
 - W009, W021, W023, W024, W028, W036 (b), W077 CLOSED 2026-12-23 05:50 without being done (Sean, Q359): model walkthrough, Simulink closed-loop twins, tire homework, class project, tuning against steering limits, st5dof run time, the hard Magic Formula figure. Their text: `git show a21aa9c:Documents/Claude/work_queue.md`.
 - W135, W160 FINISHED 2026-12-23 05:42 (Sean: "Approve", Q373, Demo 3, panel 8): the st5dof and dt7dof Simulink models take their values from the call. Card #1 is done.
-- B019 FIXED 2026-12-23 05:39 (Sean, 5:27 AM: Demo 3 "is sometimes throwing errors"). Symptom: "Dialog parameter index must be in the range from 1 through 3" in the path-following model. Cause: the repo's files changed while MATLAB was open, and Simulink kept the old model in memory with the new functions. Reproduced with the old model in a temporary folder. Fix: `fcn_VD_setSimulinkFileFolders`, which every Simulink run here calls first, loads a model again when its file has changed. Guard: BUG case 90001 in its test.
+- B019 FIXED 2026-12-23 05:39 (Sean, 5:27 AM: Demo 3 "is sometimes throwing errors"). Symptom: "Dialog parameter index must be in the range from 1 through 3" in the path-following model. Cause: the repo's files changed while MATLAB was open, and Simulink kept the old model in memory with the new functions. Reproduced with the old model in a temporary folder. Real cause: the guard for this, `fcn_VD_reloadIfStale` (W137, D239), existed since 2026-12-20, but the new `fcn_VD_dt7dofPathFollowing` and 21 scripts did not call it. Fix, second version (the first, a duplicate guard, is taken out again): all of them call it. Guard: TEST 20007 in its test finds any file that runs a model without it.
 - W147, W148 FINISHED 2026-12-23 04:14 (Sean: "Approve", Q371): solid lines in every demo, checked by the menu test; "lag" only for a pure delay. The output name `laggedForces` of `fcn_VD_tireRelaxation` and some test variables keep their names.
 - B017 FIXED 2026-12-23 03:02: `fcn_VD_convertTrajectoryToRelativeTransform` is right for a car that starts anywhere (before, 16 m off for a start at [20, 5] m). BUG case 90001 in its test failed before the fix and passes after it. The unfinished copy, `fcn_VD_rotateReachabilityTree` (A1.6), still has the error; it is dealt with in W159.
 - W154 FINISHED 2026-12-23 3:00 AM (Sean: "Approve", Q369): the 2021 test car's normal tires, one function; Demo 3, panel 7, step 2 approved as it looks now.

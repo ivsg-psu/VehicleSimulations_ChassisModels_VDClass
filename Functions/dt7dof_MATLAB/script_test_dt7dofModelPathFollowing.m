@@ -26,6 +26,10 @@
 %   %   fcn_VD_dt7dofPathFollowing)
 %   % * The rear tires are now RL and RR: the stiffnesses and the
 %   %   torque were still in the old order FL FR RL RR (B018)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_dt7dofModelPathFollowing
+%   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -123,6 +127,7 @@ N_timeSteps = floor(TotalTime/deltaT)+1; % This is the number of time steps we s
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Run the simulation in SIMULINK
 fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
+fcn_VD_reloadIfStale('mdl_VD_dt7dofModelPathFollowing'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 sim('mdl_VD_dt7dofModelPathFollowing.slx', TotalTime);
 
 %% Plot the results

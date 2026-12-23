@@ -45,6 +45,10 @@
 % - In script_test_mdl_VD_dt7dofTireForcesBrush
 %   % * The model takes signals from outside; random ones are checked against
 %   %   the MATLAB functions (W135)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofTireForcesBrush
+%   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -104,6 +108,7 @@ deltaT = 0.01; % simulation step size
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Run the simulation in SIMULINK
 fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
+fcn_VD_reloadIfStale('mdl_VD_dt7dofTireForcesBrush'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 sim('mdl_VD_dt7dofTireForcesBrush.slx', TotalTime);
 
 %% Check the wheel order: FL RL RR FR (README C5; W018)
@@ -134,6 +139,7 @@ assert(max(abs(Fz - expectedFz), [], 'all') < 1e-6*max(abs(expectedFz), [], 'all
 alphaSteered = alpha; kappaSteered = kappa; FxSteered = Fx; FySteered = Fy; FzSteered = Fz;
 steeringAmplitudeUsed = steering_amplitude;
 steering_amplitude = 0;
+fcn_VD_reloadIfStale('mdl_VD_dt7dofTireForcesBrush'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 sim('mdl_VD_dt7dofTireForcesBrush.slx', TotalTime);
 alphaNoSteer = alpha; kappaNoSteer = kappa;
 steering_amplitude = steeringAmplitudeUsed;
@@ -171,6 +177,7 @@ tableOmega = tableU/vehicle.Re.*(0.95 + 0.1*rand(randomStream,N_rows,4)); % rad/
 tableA = 6*rand(randomStream,N_rows,2) - 3;            % m/s^2
 previousA = [0 0; tableA(1:end-1,:)];                  % load transfer uses the step before (D233)
 tableDelta = 0.1*rand(randomStream,N_rows,4) - 0.05;   % rad, FL RL RR FR
+fcn_VD_reloadIfStale('mdl_VD_dt7dofTireForcesBrush'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofTireForcesBrush');
 simulationInput = simulationInput.setVariable('externalInputs', ...
 	struct('FlagOn', 1, 'InputsVsTime', [tableTimes tableU tableV tableR tableOmega tableA tableDelta]), 'Workspace', 'mdl_VD_dt7dofTireForcesBrush');

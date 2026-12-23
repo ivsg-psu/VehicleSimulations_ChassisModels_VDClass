@@ -25,6 +25,10 @@
 % - In script_test_mdl_VD_dt7dofModel
 %   % * The car comes from fcn_VD_fillTestCar2021, with normal tire
 %   %   stiffnesses (W154)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModel
+%   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -89,6 +93,7 @@ deltaT = 0.01; % simulation step size
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Run the simulation in SIMULINK
 fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
+fcn_VD_reloadIfStale('mdl_VD_dt7dofModel'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 sim('mdl_VD_dt7dofModel.slx', TotalTime);
 
 %% Plot the results

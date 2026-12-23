@@ -42,6 +42,10 @@
 % - In script_test_mdl_VD_dt7dofNormalForces
 %   % * The model takes signals from outside; random ones are checked against
 %   %   the MATLAB functions (W135)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofNormalForces
+%   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -95,6 +99,7 @@ deltaT = 0.01; % simulation step size
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Run the simulation in SIMULINK
 fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
+fcn_VD_reloadIfStale('mdl_VD_dt7dofNormalForces'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 sim('mdl_VD_dt7dofNormalForces.slx', TotalTime);
 
 %% Check the results against the MATLAB function, wheel by wheel
@@ -138,6 +143,7 @@ randomStream = RandStream('mt19937ar', 'Seed', 1);
 tableTimes = (0:deltaT:2)'; N_rows = numel(tableTimes);
 tableA = 6*rand(randomStream,N_rows,2) - 3;            % m/s^2
 previousA = [0 0; tableA(1:end-1,:)];                  % load transfer uses the step before (D233)
+fcn_VD_reloadIfStale('mdl_VD_dt7dofNormalForces'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofNormalForces');
 simulationInput = simulationInput.setVariable('externalInputs', ...
 	struct('FlagOn', 1, 'InputsVsTime', [tableTimes tableA]), 'Workspace', 'mdl_VD_dt7dofNormalForces');

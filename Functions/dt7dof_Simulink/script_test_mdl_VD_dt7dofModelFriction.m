@@ -35,6 +35,10 @@
 % - In script_test_mdl_VD_dt7dofModelFriction
 %   % * The model takes steering and torques from outside; checked against
 %   %   fcn_VD_dt7dofRK4 (W135)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModelFriction
+%   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -101,6 +105,7 @@ deltaT = 0.01; % simulation step size
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Run the simulation in SIMULINK
 fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
+fcn_VD_reloadIfStale('mdl_VD_dt7dofModelFriction'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 sim('mdl_VD_dt7dofModelFriction.slx', TotalTime);
 
 %% Steering and torques from outside (W135, D227)
@@ -110,6 +115,7 @@ sim('mdl_VD_dt7dofModelFriction.slx', TotalTime);
 tableTimes = (0:deltaT:4)'; N_rows = numel(tableTimes);
 tableSteering = 0.03*(tableTimes >= 0.5).*exp(-0.4*tableTimes);
 inputsVsTime = [tableTimes tableSteering zeros(N_rows,1) 60*ones(N_rows,2) zeros(N_rows,1)];
+fcn_VD_reloadIfStale('mdl_VD_dt7dofModelFriction'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofModelFriction');
 simulationInput = simulationInput.setVariable('externalInputs', struct('FlagOn', 1, 'InputsVsTime', inputsVsTime), 'Workspace', 'mdl_VD_dt7dofModelFriction');
 simulationInput = simulationInput.setModelParameter('StopTime', '4');

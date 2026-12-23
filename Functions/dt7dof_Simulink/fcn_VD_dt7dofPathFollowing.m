@@ -84,6 +84,10 @@ function results = fcn_VD_dt7dofPathFollowing(toolName, totalTime, options)
 % - In fcn_VD_dt7dofPathFollowing
 %   % * "Simulink" runs at any DeltaT (W135); it took only 0.01 s
 %   % * New option Controller: the driver's settings, limits included (W135)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofPathFollowing
+%   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
 
 % TO-DO:
 %
@@ -227,6 +231,7 @@ function resultsSIM = fcn_INTERNAL_runSimulink(modelVariables, totalTime, steeri
 % setVariable (nothing from the base workspace), and collects its signals.
 % The model lists its wheels in README C5's order FL RL RR FR, like
 % modelVariables (W018 stage 5, D231).
+fcn_VD_reloadIfStale('mdl_VD_dt7dofModelPathFollowing'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofModelPathFollowing');
 variableNames = fieldnames(modelVariables);
 for ith_variable = 1:numel(variableNames)

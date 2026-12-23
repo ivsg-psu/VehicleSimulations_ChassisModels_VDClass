@@ -55,6 +55,10 @@
 %   % * The driver's gain is 0.05 rad/m (was 0.1), for the softer tires:
 %   %   it settles with a steering actuator too (search in
 %   %   fcn_VD_dt7dofPathFollowing)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModelWithSteeringControl
+%   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
 
 % TO-DO:
 %
@@ -319,6 +323,7 @@ end % Ends fcn_INTERNAL_variables
 %% fcn_INTERNAL_runModel
 function simulationOutput = fcn_INTERNAL_runModel(modelVariables, totalTime)
 % Runs the model with every variable passed by setVariable
+fcn_VD_reloadIfStale('mdl_VD_dt7dofModelWithSteeringControl'); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofModelWithSteeringControl');
 if isfield(modelVariables, 'steeringActuator')
 	% it replaces the "off" one kept in the model's own workspace

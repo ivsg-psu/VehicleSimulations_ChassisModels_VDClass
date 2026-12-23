@@ -11,10 +11,6 @@
 %   %   inputs and ends with Simulink.fileGenControl('reset'), so it passes
 %   %   when run alone and leaves the user's Simulink preferences as they
 %   %   were.
-%
-% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - In script_test_fcn_VD_setSimulinkFileFolders
-%   % * BUG case 90001: a loaded model whose file has changed (B019)
 
 % TO-DO:
 %
@@ -187,48 +183,7 @@ Simulink.fileGenControl('reset');
 
 % close all;
 
-%% BUG case: a model whose file changed while it was loaded (B019)
-% The old model stayed in memory and met new functions: "Dialog parameter
-% index must be in the range from 1 through 3". Here a small model in a
-% temporary folder is loaded, its file is replaced by a newer version (as
-% an update of the repo does), and the next call must load the new one
-figNum = 90001;
-fprintf(1,'Figure %.0f: BUG case: a loaded model whose file has changed (no plot)\n',figNum);
-
-testFolder = tempname; mkdir(testFolder);
-modelName = 'mdl_VD_testReloadB019';
-modelFile = fullfile(testFolder, [modelName '.slx']);
-new_system(modelName);
-save_system(modelName, modelFile);
-add_block('simulink/Sources/Constant', [modelName '/newBlock']);
-newerFile = fullfile(testFolder, 'newer.slx');
-save_system(modelName, modelFile);          % the newer version ...
-copyfile(modelFile, newerFile);             % ... is put aside,
-delete_block([modelName '/newBlock']);
-close_system(modelName, 0);
-new_system(modelName);
-save_system(modelName, modelFile);          % and the old one loaded
-movefile(modelFile, [modelFile '.old']);
-movefile(newerFile, modelFile);
-assert(isempty(find_system(modelName, 'SearchDepth', 1, 'Name', 'newBlock')));
-printedText = evalc('fcn_VD_setSimulinkFileFolders(FigNum=1);');
-assert(contains(printedText, modelName));
-assert(isscalar(find_system(modelName, 'SearchDepth', 1, 'Name', 'newBlock')));
-
-% A model with unsaved changes is left alone, with a warning
-add_block('simulink/Sources/Constant', [modelName '/unsavedBlock']);
-movefile(modelFile, [modelFile '.new']);
-movefile([modelFile '.old'], modelFile);
-oldWarning = warning('off', 'fcn_VD_setSimulinkFileFolders:unsavedModel');
-lastwarn('');
-fcn_VD_setSimulinkFileFolders(FigNum=-1);
-[~, warningIdentifier] = lastwarn;
-warning(oldWarning);
-assert(strcmp(warningIdentifier, 'fcn_VD_setSimulinkFileFolders:unsavedModel'));
-assert(isscalar(find_system(modelName, 'SearchDepth', 1, 'Name', 'unsavedBlock')));
-close_system(modelName, 0);
-rmdir(testFolder, 's');
-
+%% BUG
 
 %% Fail conditions
 if 1==0

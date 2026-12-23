@@ -40,6 +40,10 @@
 %   % * The last step's acceleration is passed to the MATLAB model, not kept
 %   %   in global variables (W135)
 %   % * TEST case: lower limits, and time steps of 0.005 and 0.02 s (W135)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_dt7dofWithControl_MATvsSIM
+%   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
 
 % TO-DO:
 %
@@ -233,6 +237,7 @@ function resultsSIM = fcn_INTERNAL_runSimulink(modelName, modelVariables, totalT
 % Runs a model with every variable passed by setVariable (nothing from the
 % base workspace), and collects its signals. signalNames: two columns, the
 % name used here and the name the model records it under.
+fcn_VD_reloadIfStale(modelName); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 simulationInput = Simulink.SimulationInput(modelName);
 variableNames = fieldnames(modelVariables);
 for ith_variable = 1:numel(variableNames)

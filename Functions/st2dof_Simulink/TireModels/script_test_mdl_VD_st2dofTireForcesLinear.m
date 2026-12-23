@@ -19,6 +19,10 @@
 % - In script_test_mdl_VD_st2dofTireForcesLinear
 %   % * Real cases (W001): a DEMO run, MATLAB twin agreement, and the
 %   %   forces checked by hand
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_st2dofTireForcesLinear
+%   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
 
 % TO-DO:
 %
@@ -201,6 +205,7 @@ function lateralForces = fcn_INTERNAL_runModel(settings)
 % Caf and Car by name, W080), and returns [front rear] forces
 modelName = ['mdl_VD_st2dofTireForcesLinear_R' version('-release') '_SLX'];
 simulationTimes = settings.deltaT*(0:numel(settings.slipAngles)-1)';
+fcn_VD_reloadIfStale(modelName); % a copy loaded before its file changed (a pull, a merge) would run old code (W137, B019)
 simulationInput = Simulink.SimulationInput(modelName);
 simulationInput = simulationInput.setVariable('startTime', 0);
 simulationInput = simulationInput.setVariable('endTime', simulationTimes(end));
