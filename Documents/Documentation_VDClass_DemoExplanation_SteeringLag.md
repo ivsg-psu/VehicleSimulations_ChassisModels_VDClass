@@ -1,11 +1,11 @@
-# Demo: steering lag, what it is and what it does to the car
+# Demo: steering lag, what it is and what it does to a car and its driver
 
-*`DemoScripts/script_demo_VD_steeringLag.m` (menu: "Subsystems: steering lag, what it is and what it does to the car"); it shows `fcn_VD_controllerSubsystemSteeringSecondOrder`, alone and in `fcn_VD_st2dofClosedLoopRK4` through the option `SteeringSubsystem=` (W010, D175; card #3 stage 1, D241). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical design is in `Documentation_VDClass_SteeringSubsystem.md`.*
+*`DemoScripts/script_demo_VD_steeringLag.m` (menu: "Subsystems: steering lag, what it is and what it does to a car and its driver"); it shows `fcn_VD_controllerSubsystemSteeringSecondOrder`, alone and in `fcn_VD_dt7dofRK4` through the option `SteeringSubsystem=` (W010, D175). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical design is in `Documentation_VDClass_SteeringSubsystem.md`.*
 
-**Status:** 2026-12-22, Sean Brennan (drafted with Claude). Built on Sean's two panels; accepted by Sean with one added sentence (Q332 A).
+**Status:** 2026-12-22, Sean Brennan (drafted with Claude). Rebuilt on Sean's three panels (Q344, D270); **waiting for Sean's review** (no merge before it, D269).
 
 ## Review now
-(none)
+- The three panels, and the two questions under "Tests for the user".
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:
@@ -22,43 +22,46 @@ The buttons along the bottom (or the arrow keys) step back and forward, pause, a
 
 | Panel | What it shows | What to notice |
 |---|---|---|
-| 1 of 2, steps 1 to 3 | What lag means: the road-wheel angle against time, when 5° (0.087 rad) is asked for at 0.5 s. First the ideal step; then the same step through a 3.5 Hz actuator, then a 7 Hz one | All three end at the same angle, and nothing overshoots (critically damped). The 3.5 Hz actuator reaches 90% of the step after 0.18 s, the 7 Hz one after 0.09 s. |
-| 2 of 2, steps 1 and 2 | The ideal step, then the 3.5 Hz one, into st2dof with linear tires, driving straight at 20 m/s | The same steady turn (0.43 rad/s), about 0.10 s later. The yaw rate peaks at 0.451 instead of 0.454 rad/s. On the road the paths are at most 1.4 m apart after 3 s. The narration warns that with a driver in the loop the same lag can matter more. |
+| 1 of 3, steps 1 and 2 | The road-wheel angle against time when 0.035 rad (2&deg;) is asked for: instantaneous, then through an actuator with a 3 Hz bandwidth, critically damped | The same final angle, no overshoot, 90% of the step after 0.14 s. |
+| 2 of 3, steps 1 and 2 | Open loop: the same two inputs into dt7dof at 20 m/s. Yaw rate, lateral velocity, path | The same overshoot (0.17 rad/s) and the same steady turn (0.16 rad/s, 0.3 g), 0.07 s later. The paths are at most 0.4 m apart after 3 s. |
+| 3 of 3, steps 1 to 3 | Closed loop: a driver looking 0.3 s ahead drives a lane change at 20 m/s. Tuned without the actuator (gain 0.7 rad/m); the same driver with it; then a gentler driver (0.2 rad/m), both ways | Without the actuator the tuned driver stays within 0.04 m. With it, the steering swings up to its 30&deg; limit and the car weaves without settling (0.12 m in the last 2 s). The gentle driver is hardly changed (0.14 and 0.13 m). |
 
 ## The idea
-The actuator tracks the angle asked for, as a motor under position control does: a second-order transfer function with a steady gain of 1. Its natural frequency, damping ratio and slew rate are the user's to set. As a student would type it:
+As a student would type it:
 ```matlab
-actuatorParameters = fcn_VD_controllerSubsystemSteeringSecondOrder("defaults");  % 3.5 Hz, critically damped, no limits
-actuatorParameters.NaturalFrequency = 7;       % Hz
-actuatorParameters.DampingRatio = 1;           % 1: no overshoot
-actuatorParameters.MaxSteeringRate = 0.5;      % rad/s, the slew rate
+actuatorParameters = fcn_VD_controllerSubsystemSteeringSecondOrder("defaults");   % critically damped, no limits
+actuatorParameters.NaturalFrequency = 3/sqrt(sqrt(2) - 1);                        % Hz: a bandwidth of 3 Hz
 steeringActuator = struct('Function', @fcn_VD_controllerSubsystemSteeringSecondOrder, 'Parameters', actuatorParameters);
 ```
-Then give a closed-loop solver `SteeringSubsystem=steeringActuator`. It works in `fcn_VD_st2dofClosedLoopRK4`, `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4`. Leave it out and the steering is ideal.
+Then give a solver `SteeringSubsystem=steeringActuator`. Leave it out and the steering is instantaneous.
 
 ## The last panel
-![The steering-lag demo's last panel: the road-wheel angle, the yaw rate and the lateral velocity against time, and the path on the road, for an ideal 5-degree steering step (dashed) and the same step through a 3.5 Hz actuator (solid).](../Images/DemoExplanation_SteeringLag_lastPanel.png)
+![The steering-lag demo's last panel: the path, the lateral offset and the road-wheel angle of a gentle driver through a lane change, without and with a 3 Hz steering actuator; the two nearly coincide.](../Images/DemoExplanation_SteeringLag_lastPanel.png)
 
-**What to take away:** a steering actuator like this one delays the car's motion by about a tenth of a second and changes little else, when nobody corrects the steering.
+**What to take away:** with nobody correcting, a steering actuator only delays the car. With a driver tuned as if there were none, the same delay can make the car weave. Tune with the actuator in the loop, or leave room for it.
 
 ## Design questions and choices
-1. **Why 3.5 Hz, critically damped?** Typical steering actuators, in Sean's experience (2026-12-22). One of the group's test vehicles has a 7 Hz actuator, which is unusual.
-2. **Why st2dof with linear tires?** It answers the steering most quickly, so if the lag mattered much, it would show here (Sean).
-3. **Is the turn realistic?** No: 5° at 20 m/s asks for 0.87 g, more than the 0.75 friction used elsewhere in this library. A linear tire allows it. The step is large so the curves are easy to see; in a linear model a smaller step scales everything down alike.
-4. **Why is the delay about 0.10 s?** A critically damped actuator delays a slow input by 2ζ/ωn = 0.091 s at 3.5 Hz.
+1. **What is "3 Hz bandwidth"?** The frequency at which the actuator follows a sine at 71% of its size (-3 dB), the usual meaning. Critically damped, that is a natural frequency of 4.66 Hz. The library's default stays 3.5 Hz natural frequency (a 2.25 Hz bandwidth).
+2. **How was the driver tuned?** About 100 pairs of preview time (0.3 to 1 s) and gain (0.02 to 1 rad/m) were run on this lane change without an actuator; the demo takes the one with the smallest worst-case error, so the case was not picked for its bad behavior. Among the settings tried with a 0.3 s preview, those with a gain of 0.5 or more weave with the actuator, and those up to 0.3 do not.
+3. **Is that gain realistic?** It is high: 1 m of error asks for 40&deg;. Tuning on a model without steering dynamics favors such gains; that is the point of panel 3.
+4. **Is the weaving a numerical artifact?** No: it stays at time steps of 0.01, 0.005 and 0.002 s.
+5. **Why a 2&deg; step?** On dt7dof's tires, 5&deg; at 20 m/s asks for 0.64 g; 2&deg; stays at 0.3 g, well within their grip.
 
-**Left out on purpose:**
-- **A driver who corrects the steering.** There the lag does matter: a short-look-ahead driver on dt7dof stops settling with a 0.3 s first-order lag. The first version of this demo showed that (commit `728fabd`); the numbers are in `Documentation_VDClass_SteeringSubsystem.md`, section 3.6.
-- **The slew rate:** the demo has it off, `maxSteeringRate = Inf`.
+**Left out on purpose:** the slew rate (the actuator has none here); the first-order lag; the same runs in Simulink, and tuning with the lag in the loop, which only their tests check so far.
+
+## Tests for the user
+1. Panel 3: is the tuned driver (gain 0.7 rad/m) one Sean would call "fairly well tuned", or should it be a milder one?
+2. Is step 3, the gentler driver, wanted? Sean did not ask for it; it shows that the actuator does not always matter.
 
 ## Try this
-- Set `maxSteeringRate = 0.2;` (rad/s): the steering becomes a ramp, and the car turns later still.
-- Set `dampingRatio = 0.5;`: the wheels overshoot the angle asked for.
+- `actuatorBandwidth = 1;`: even the gentle driver has trouble.
+- `previewTime = 0.5; tunedGain = 0.15;`: a driver that does not notice the actuator.
 
 ## Where it is tested
-The actuator: `script_test_fcn_VD_controllerSubsystemSteeringSecondOrder` (against the exact step response; the slew rate; in st2dof). The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20020. Its panels: Claude's hidden panel check, `scratch\claudeRun_steer_panelCheck.m` (PASS 2026-12-22, 2 panels, 5 steps).
+The actuator: `script_test_fcn_VD_controllerSubsystemSteeringSecondOrder`. The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20020. Its panels: Claude's hidden panel check (PASS 2026-12-22, 3 panels, 7 steps).
 
 ## Change log
 - 2026-12-21, Claude: first version, a driver in the loop on dt7dof with growing lag (8 panels).
 - 2026-12-22, Claude: rebuilt on Sean's two panels.
 - 2026-12-22, Claude (Q332 A): panel 2 says the lag can matter more with a driver in the loop; the last-panel picture redrawn. Closed: is "hardly changes what the car does, only when" the message? Sean: yes, with that sentence added.
+- 2026-12-22, Claude (Q344, D270): rebuilt on Sean's three panels: the step, open loop on dt7dof, closed loop; 3 Hz bandwidth. The earlier version is in commit 366e5de.

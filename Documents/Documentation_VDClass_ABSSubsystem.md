@@ -57,7 +57,7 @@ Thresholds 0.15 and 0.08. Change in stopping distance against locked wheels:
 The estimated times hardly matter: `CutTime` from 0.03 to 0.10 s with `RestoreTime` from 0.1 to 0.4 s moves these stops by at most 2.5%. Braking while steering 0.05 rad on the wet road from 20 m/s, the locked car moves 0.01 m sideways, the car with ABS 9.1 m.
 
 ## 4. The demo (Q342, D266)
-`script_demo_VD_ABS`, the menu's last item, three panels on dt7dof:
+`script_demo_VD_ABS`, three panels on dt7dof:
 1. **What ABS does to one wheel:** brake torque, wheel speed against car speed, and slip against time, locked and with ABS; then its braking force against its slip, on the tire's own curve.
 2. **The two straight stops side by side,** from above, in neighboring lanes.
 3. **Why it matters:** braking hard while steering around something on a wet road: with locked wheels the car goes straight on; with ABS it turns.

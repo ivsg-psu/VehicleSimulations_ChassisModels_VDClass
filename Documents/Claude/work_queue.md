@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q347 · S001 · W147 · D270 · T009 · B017 · L037 · R001**
+**ID ledger: next Q347 · S001 · W147 · D271 · T009 · B017 · L037 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -25,7 +25,7 @@
 ## Priorities
 *As of: 2026-12-22 10:33. Card #1 (demos and their documents) closed, so every card moved up one rank; notes and decisions before this time use the old numbers (old #2 is #1, old #3 is #2, and so on). Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030).*
 
-**Agents working now:** none (2026-12-22 20:38). MRG014 (ABS) is merged (180e9ae). W142 and W145 are built on `claude/2026-12-22-subsystems-close`; MRG015 is WITHDRAWN (D269) until their demo items are shown to Sean and approved.
+**Agents working now:** none (2026-12-22 20:38). MRG014 (ABS) is merged (180e9ae). W142 and W145 are built on `claude/2026-12-22-subsystems-close`; MRG015 is WITHDRAWN (D269) until Sean has approved their demo items; both demos are built and wait for the review (D270).
 
 ### #1 Tire modeling: one family, physically justified, compared on one plot
 *Done 2026-12-19 (unattended, D217): the anchor comparison rerun with D209's anchors; section 6's open questions all settled (the longitudinal coefficient per axle by the patch rule, 17.96 / 35.48; a smooth load corner; anchor 12, the moment's peak at a quarter of its zero crossing); B005 fixed in the same re-save of the Prius file. Branch `claude/2026-12-19-batch`, not merged.*
@@ -147,6 +147,7 @@
 - Q323: may Claude download Svendenius's 2007 PhD thesis ("Tire Modeling and Friction Estimation") from Lund University? The vehicle models' brush code cites it, unchecked. (A) yes; (B) no, the 2003 thesis is enough.
 - SUB-Q002: with a long-look-ahead driver a small lag first lowers the peak error (0.29 m with none, 0.10 m at 0.3 s, diverging by 0.6 s). (A, recommended) leave it in the design document; (B) add panels; (C) a later demo.
 ### Looks and reviews
+- **Demos for W145 and W142 (D270), before any merge:** `demoStartPanel = 1; script_demo_VD_steeringLag` (rebuilt, 3 panels) and `script_demo_VD_frictionFromMoment` (new, 3 panels). What to judge is under "Tests for the user" in their explanations.
 - Demos 10, 12, 13 reworked to the L010 figure rules (W050): pictures `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W033c_script_demo_VD_<name>.png`.
 - Brake-and-swerve figures (W045) and low-friction patch figures (W048).
 ### Tests to run

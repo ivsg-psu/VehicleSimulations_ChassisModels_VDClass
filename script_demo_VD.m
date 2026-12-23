@@ -112,7 +112,7 @@
 %   %   estimate). Both options are off by default: calls without them give
 %   %   the same results, bit for bit. New function:
 %   %   fcn_VD_tireBrushStaticRatio, now shared with fcn_VD_tireBrush
-%   % * New menu demo, the last item: script_demo_VD_ABS, what ABS does to a
+%   % * New menu demo: script_demo_VD_ABS, what ABS does to a
 %   %   wheel and to the car, and its explanation,
 %   %   Documentation_VDClass_DemoExplanation_ABS.md
 %   % * The steering actuator (option SteeringSubsystem=) now also in the
@@ -129,6 +129,11 @@
 %   %   Simulink models that estimate friction, whose estimates change while
 %   %   braking (they read as low as 0.67 for a true 0.9). New function:
 %   %   fcn_VD_tireBrushFrictionFromMoment (W142)
+%   % * New menu demo, the last item: script_demo_VD_frictionFromMoment, and
+%   %   its explanation, Documentation_VDClass_DemoExplanation_FrictionFromMoment.md
+%   % * Steering-lag demo rebuilt: a step of the steering, the same into
+%   %   dt7dof open loop, and a driver tuned without the actuator who then
+%   %   drives with it (3 Hz bandwidth throughout)
 %
 % TO-DO:
 %

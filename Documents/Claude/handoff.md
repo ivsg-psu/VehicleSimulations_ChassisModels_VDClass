@@ -1,13 +1,13 @@
-# Handoff — 2026-12-22 20:49 ET
+# Handoff — 2026-12-22 21:16 ET
 Was doing: the last pieces of card #2 (D268), on `claude/2026-12-22-subsystems-close`: W145 (steering actuator in the driver solver, the tuner and Simulink) and W142 (friction estimators take the wheel slip). Built and tested; NOT ready to merge: MRG015 is withdrawn until Sean has approved a demo item for each (D269, the hard rule in CLAUDE.md, Git).
 Files touched (uncommitted): none.
 Running now: nothing.
-Next step: the demo items for W145 and W142 (Q344 to Q346), shown to Sean; the merge request only after the approval; W146 (one steering lag in every dt7dof model; work queue, Item notes). SUB-Q002 is card #2's last open question.
+Next step: Sean reviews the rebuilt steering-lag demo and the new friction demo (D270); the merge request only after the approval; then W146 (Q346 B) (one steering lag in every dt7dof model; work queue, Item notes). SUB-Q002 is card #2's last open question.
 Open questions: SUB-Q002, Q323 (work queue, "Waiting on the user"). G5 and G6 done-when (Q260 B).
 Waiting on the user: whether to make a release (its notes are cut first, D135); card #1 (was #2) T008; older looks in the work queue; W060 held on Sean's word.
 Waiting on other repos: REQ_VDClass_W112 (Done 2026-12-22; its release Templates_2026_12_22 is not taken here yet); REQ_VDClass_W034 (VDCore took it as W152); W102 (DebugTools), W104 (_Kit).
 Commit message ready: none pending.
-Context not carried over: the chat was compacted several times; the decisions are in D241 to D268. Nothing else known to be missing.
+Context not carried over: the chat was compacted several times; the decisions are in D241 to D270. Nothing else known to be missing.
 
 ## State of the 2026-12-22 batch
 - The old S-functions `sfcn_estimateFrictionForce` and `..._Bicycle` are called by no model any more; kept, not retired. The three dt7dof path-following models keep their own step-dependent "Steering Lag" filter (Documentation_VDClass_SteeringSubsystem.md, section 6).

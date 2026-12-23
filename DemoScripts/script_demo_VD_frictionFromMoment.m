@@ -1,0 +1,373 @@
+%% script_demo_VD_frictionFromMoment
+% Demo: reading the road's friction from a tire's aligning moment, the
+% twist a cornering tire puts on its steering axis.
+% Panel 1: how a moment tells the friction, and why braking must be taken
+% into account. Panel 2: a car (dt7dof) that corners, then also brakes:
+% the friction read by an estimator that ignores the wheel slip, and by
+% one that takes it into account, against the true friction. Panel 3: the
+% three cases where the moment cannot tell the friction.
+%
+% The estimator is fcn_VD_dt7dofEstimateFrictionCoefficient, with and
+% without its optional input wheel_slip; with it, the answer comes from
+% fcn_VD_tireBrushFrictionFromMoment (W142). Explained panel by panel in
+% Documents/Documentation_VDClass_DemoExplanation_FrictionFromMoment.md.
+%
+% How to run: first run script_demo_VD from the repo root (it installs the
+% libraries this repo needs and puts its folders on the path), then either
+% choose this demo from its menu, or type:
+%       script_demo_VD_frictionFromMoment
+% To open it at a chosen panel (as its explanation file may ask), set
+% demoStartPanel first:
+%       demoStartPanel = 2; script_demo_VD_frictionFromMoment
+%
+% It shows its work as panels in one figure, played by fcn_VD_demoPanels:
+% the text at the top narrates each panel, and the buttons along the
+% bottom go back and forward, pause, and change speed. It ends when the
+% reader presses Close (or q, or Escape) or closes the figure.
+%
+% This script was written on 2026_12_22 by S. Brennan
+% Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: demo script v2.0 (2026-12-16)
+
+% REVISION HISTORY:
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_frictionFromMoment
+%   % * First write (W142, Q345 A, D270)
+
+% TO-DO:
+%
+% (none)
+
+
+
+%% Settings for this demo (EDIT HERE)
+trueFriction = 0.9;                  % the road, in panels 1 and 2
+speed = 20;                          % m/s, at the start of panel 2
+steeringAngle = 2*pi/180;            % rad, road-wheel angle held through panel 2
+brakeTorque = -1500;                 % N-m on all four wheels together: about 0.4 g
+brakeTime = 3;                       % s, when the braking starts
+endTime = 6;                         % s
+deltaT = 0.01;                       % s
+momentError = 0.05;                  % the measuring error tried in panel 2: 5 percent of the moment
+exampleSlipAngle = 0.02;             % rad (1.1 deg), the tire of panel 1
+exampleWheelSlip = -0.025;           % the braking slip of panel 1 (2.5 percent)
+exampleLoad = 4000;                  % N, on the tire of panels 1 and 3
+secondsPerStep = 6;                  % how long each step shows while playing
+
+%% Check that this repo is set up
+% Demo scripts use the repo's functions, so the path must be set first.
+if ~exist('fcn_VD_tireBrushFrictionFromMoment','file') || ~exist('fcn_VD_demoPanels','file')
+	error('Run script_demo_VD first, from the repo root: it puts this repo''s folders on the path.');
+end
+
+%% The goal, and the panel to start at
+% The menu sets demoMenuChoice just before it runs this script, so the
+% figure carries the option's number. A reader (or an explanation file)
+% may set demoStartPanel to open the demo at that panel.
+if exist('demoMenuChoice','var')
+	demoLabel = sprintf('Demo %s', num2str(demoMenuChoice));
+	clear demoMenuChoice
+else
+	demoLabel = 'Demo';
+end
+goalText = sprintf('%s: Reading the road''s friction from a tire''s aligning moment', demoLabel);
+if exist('demoStartPanel','var')
+	startPanel = demoStartPanel;
+	clear demoStartPanel
+else
+	startPanel = 1;
+end
+
+%% The work: every result the panels show, computed first
+fprintf(1, 'Running the cornering and braking car (about 5 s)...\n');
+loadedVehicle = load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
+vehicleParameters = loadedVehicle.vehicleParameters;
+tires = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof", FigNum=-1);   % per wheel, FL RL RR FR
+frontTire = struct('Ca', tires.Ca(1), 'Cx', tires.Cx(1), 'contact_patch_length', tires.contact_patch_length(1), ...
+	'friction_ratio', tires.friction_ratio);
+
+% 1. One front tire: its moment against slip angle on three roads, and
+% against friction at one slip angle, coasting and braking
+slipAngles = linspace(0, 0.12, 200)';
+exampleFrictions = [0.3 0.6 trueFriction];
+momentsBySlip = zeros(numel(slipAngles), numel(exampleFrictions));
+for ith_friction = 1:numel(exampleFrictions)
+	momentsBySlip(:,ith_friction) = fcn_INTERNAL_moment(slipAngles, exampleLoad, exampleFrictions(ith_friction), frontTire, 0);
+end
+frictions = linspace(0.05, 1.8, 500)';
+momentsCoasting = fcn_INTERNAL_moment(exampleSlipAngle, exampleLoad, frictions, frontTire, 0);
+momentsBraking = fcn_INTERNAL_moment(exampleSlipAngle, exampleLoad, frictions, frontTire, exampleWheelSlip);
+measuredCoasting = fcn_INTERNAL_moment(exampleSlipAngle, exampleLoad, trueFriction, frontTire, 0);
+measuredBraking = fcn_INTERNAL_moment(exampleSlipAngle, exampleLoad, trueFriction, frontTire, exampleWheelSlip);
+% The braking tire's moment, read as if it were not braking, then correctly
+readIgnoring = fcn_VD_tireBrushFrictionFromMoment(exampleSlipAngle, exampleLoad, measuredBraking, 0, frontTire);
+readCorrectly = fcn_VD_tireBrushFrictionFromMoment(exampleSlipAngle, exampleLoad, measuredBraking, exampleWheelSlip, frontTire);
+
+% 2. The car: it steers into a turn, then also brakes. From its states come
+% each tire's slips and load; from those, the moments a sensor would read
+times = (0:deltaT:endTime)';
+inputsVsTime = [times, steeringAngle*min(times/0.5, 1), brakeTorque*min(max((times - brakeTime)/0.3, 0), 1)];
+[states, runTimes, inputsUsed, runResults] = fcn_VD_dt7dofRK4([speed 0 0 0 0 0], deltaT, [0 endTime], inputsVsTime, ...
+	vehicleParameters, FrictionCoefficient=trueFriction, FigNum=-1);
+car = fcn_VD_statesToStruct(states, 'dt7dof', FigNum=-1);      % the states by name
+numTimes = numel(runTimes);
+wheelSpeeds = [car.omegaFL car.omegaRL car.omegaRR car.omegaFR];
+levelRoad = struct('grade', 0, 'bank_angle', 0);
+carSlipAngles = nan(numTimes,4); carWheelSlips = nan(numTimes,4); carMoments = nan(numTimes,4);
+readings = struct('Ignoring', nan(numTimes,4), 'Aware', nan(numTimes,4), 'Low', nan(numTimes,4), 'High', nan(numTimes,4));
+for ith_time = 2:numTimes
+	wheelAngles = [inputsUsed(ith_time,1); 0; 0; inputsUsed(ith_time,1)];
+	alpha = fcn_VD_dt7dofSlipAngles(car.U(ith_time), car.V(ith_time), car.r(ith_time), wheelAngles, tires);
+	kappa = fcn_VD_dt7dofWheelSlips(car.U(ith_time), car.V(ith_time), car.r(ith_time), wheelSpeeds(ith_time,:)', wheelAngles, tires);
+	loads = fcn_VD_dt7dofNormalForces(runResults.Acceleration(ith_time-1,1:2)', tires, levelRoad, 'both');
+	moments = fcn_VD_dt7dofAligningMomentsBrush(alpha, loads, trueFriction*ones(4,1), tires, kappa);
+	carSlipAngles(ith_time,:) = alpha'; carWheelSlips(ith_time,:) = kappa'; carMoments(ith_time,:) = moments';
+	% The estimator, not told of the wheel slip, then told; then with the
+	% moment measured a little too small and too large
+	readings.Ignoring(ith_time,:) = fcn_VD_dt7dofEstimateFrictionCoefficient(alpha, loads, moments, tires)';
+	readings.Aware(ith_time,:) = fcn_VD_dt7dofEstimateFrictionCoefficient(alpha, loads, moments, tires, kappa)';
+	readings.Low(ith_time,:) = fcn_VD_dt7dofEstimateFrictionCoefficient(alpha, loads, (1 - momentError)*moments, tires, kappa)';
+	readings.High(ith_time,:) = fcn_VD_dt7dofEstimateFrictionCoefficient(alpha, loads, (1 + momentError)*moments, tires, kappa)';
+end
+isBraking = runTimes > brakeTime + 0.5;
+ignoringAtEnd = readings.Ignoring(end,1);                      % front left
+worstAwareError = max(abs(readings.Aware(runTimes > 1,1) - trueFriction));
+
+% 3. Where the moment cannot tell. a: straight ahead. b: the whole patch
+% slides. c: a tire stiffer sideways than lengthwise, braking hard: two
+% frictions give the same moment
+icyFriction = 0.2;
+icySlipAngle = 0.08;                                           % rad: this tire slides altogether on ice
+momentsIcy = fcn_INTERNAL_moment(icySlipAngle, exampleLoad, frictions, frontTire, 0);
+readIcy = fcn_VD_tireBrushFrictionFromMoment(icySlipAngle, exampleLoad, ...
+	fcn_INTERNAL_moment(icySlipAngle, exampleLoad, icyFriction, frontTire, 0), 0, frontTire);
+sidewaysTire = struct('Ca', 95000, 'Cx', 65000, 'contact_patch_length', 0.15, 'friction_ratio', 1);   % the group's 2021 test car
+twoSlipAngle = 0.03; twoWheelSlip = -0.08; twoTrueFriction = 0.9;
+momentsTwo = fcn_INTERNAL_moment(twoSlipAngle, exampleLoad, frictions, sidewaysTire, twoWheelSlip);
+measuredTwo = fcn_INTERNAL_moment(twoSlipAngle, exampleLoad, twoTrueFriction, sidewaysTire, twoWheelSlip);
+[readTwo, flagTwoAnswers] = fcn_VD_tireBrushFrictionFromMoment(twoSlipAngle, exampleLoad, measuredTwo, twoWheelSlip, sidewaysTire);
+
+% What the drawing function needs, in one structure
+sceneData = struct('SlipAngles', slipAngles, 'ExampleFrictions', exampleFrictions, 'MomentsBySlip', momentsBySlip, ...
+	'Frictions', frictions, 'MomentsCoasting', momentsCoasting, 'MomentsBraking', momentsBraking, 'MeasuredCoasting', measuredCoasting, ...
+	'MeasuredBraking', measuredBraking, 'ReadIgnoring', readIgnoring, 'ReadCorrectly', readCorrectly, 'TrueFriction', trueFriction, ...
+	'ExampleSlipAngle', exampleSlipAngle, 'ExampleWheelSlip', exampleWheelSlip, 'Times', runTimes, 'WheelSlips', carWheelSlips, ...
+	'Moments', carMoments, 'Readings', readings, 'BrakeTime', brakeTime, 'IgnoringAtEnd', ignoringAtEnd, 'MomentError', momentError, ...
+	'MomentsIcy', momentsIcy, 'ReadIcy', readIcy, 'IcyFriction', icyFriction, 'MomentsTwo', momentsTwo, 'MeasuredTwo', measuredTwo, ...
+	'ReadTwo', readTwo, 'TwoTrueFriction', twoTrueFriction);
+
+%% The panels: one per step of the story
+drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
+panels = [ ...
+	fcn_INTERNAL_makePanel({['1. How a tire tells the friction: cornering, it twists its steering axis (the aligning moment). ' ...
+	'A sensor in the steering can measure that, and how large it is depends on the road.']}, 3, secondsPerStep, drawStage(1)); ...
+	fcn_INTERNAL_makePanel({sprintf(['2. A car (dt7dof) turns at %g m/s and from %g s also brakes, about 0.4 g. The friction read ' ...
+	'at its front left tire, on a road of %.1f.'], speed, brakeTime, trueFriction)}, 3, secondsPerStep, drawStage(2)); ...
+	fcn_INTERNAL_makePanel({'3. Three cases where the moment cannot tell the friction, however good the sensor.'}, ...
+	3, secondsPerStep, drawStage(3))];
+
+%% Play the panels
+fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_frictionFromMoment', StartPanel=startPanel);
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_moment
+function moments = fcn_INTERNAL_moment(slipAngles, load, frictions, tire, wheelSlip)
+% The aligning moment of one tire, for a list of slip angles or a list of
+% frictions. The single-track function works on two tires at a time, so
+% each case is given to it twice and read once.
+numCases = max(numel(slipAngles), numel(frictions));
+slipAngles = slipAngles(:).*ones(numCases,1);
+frictions = frictions(:).*ones(numCases,1);
+moments = zeros(numCases, 1);
+for ith_case = 1:numCases
+	pair = fcn_VD_st5dofAligningMomentsBrush(slipAngles(ith_case)*[1;1], load*[1;1], frictions(ith_case)*[1;1], tire, wheelSlip*[1;1]);
+	moments(ith_case) = pair(1);
+end
+end % Ends fcn_INTERNAL_moment
+
+%% fcn_INTERNAL_drawScene
+function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex)
+% Draws one panel, from scratch. The same colors throughout: gray the true
+% friction, orange a reading that ignores the wheel slip, blue one that
+% takes it into account
+colors = struct('True', [0.6 0.6 0.6], 'Ignoring', [0.85 0.33 0.10], 'Aware', [0 0.45 0.74]);
+switch stage
+	case 1
+		stepLines = fcn_INTERNAL_drawPrinciple(demoAxes, sceneData, stepIndex, colors);
+	case 2
+		stepLines = fcn_INTERNAL_drawCar(demoAxes, sceneData, stepIndex, colors);
+	otherwise
+		stepLines = fcn_INTERNAL_drawLimits(demoAxes, sceneData, stepIndex, colors);
+end
+end % Ends fcn_INTERNAL_drawScene
+
+%% fcn_INTERNAL_drawPrinciple
+function stepLines = fcn_INTERNAL_drawPrinciple(demoAxes, sceneData, stepIndex, colors)
+% Panel 1. Left: the moment against slip angle on three roads. Right (from
+% step 2): the moment each friction would give at one slip angle
+tiles = fcn_INTERNAL_makeTiles(demoAxes, 1, 2);
+roadColors = [0.45 0.75 0.95; 0.55 0.55 0.55; 0 0 0];
+for ith_friction = 1:numel(sceneData.ExampleFrictions)
+	plot(tiles(1), sceneData.SlipAngles, sceneData.MomentsBySlip(:,ith_friction), '-', 'LineWidth', 2, 'Color', roadColors(ith_friction,:), ...
+		'DisplayName', sprintf('friction %.1f', sceneData.ExampleFrictions(ith_friction)));
+end
+plot(tiles(1), sceneData.ExampleSlipAngle, sceneData.MeasuredCoasting, 'ko', 'MarkerFaceColor', 'k', 'MarkerSize', 8, 'DisplayName', 'this tire');
+xlabel(tiles(1), 'Slip angle [rad]'); ylabel(tiles(1), 'Aligning moment [N-m]');
+title(tiles(1), 'One front tire, not braking', 'FontSize', 10);
+legend(tiles(1), 'Location', 'northeast', 'FontSize', 8);
+ylim(tiles(1), [0 1.5*max(sceneData.MomentsBySlip(:))]);
+xlabel(tiles(2), 'Friction coefficient [-]'); ylabel(tiles(2), 'Aligning moment [N-m]');
+title(tiles(2), sprintf('At a slip angle of %.3f rad', sceneData.ExampleSlipAngle), 'FontSize', 10);
+xlim(tiles(2), sceneData.Frictions([1 end])'); ylim(tiles(2), get(tiles(1), 'YLim'));
+switch stepIndex
+	case 1
+		set(tiles(2), 'Visible', 'off'); set(findall(tiles(2), 'Type', 'text'), 'Visible', 'off');
+		stepLines = {'At the same slip angle, a road with more friction gives a larger moment: at the black dot, only a friction of 0.9 fits.'};
+	case 2
+		plot(tiles(2), sceneData.Frictions, sceneData.MomentsCoasting, 'k-', 'LineWidth', 2, 'DisplayName', 'moment, not braking');
+		fcn_INTERNAL_plotReading(tiles(2), sceneData.TrueFriction, sceneData.MeasuredCoasting, [0 0 0], sprintf('reads %.2f', sceneData.TrueFriction));
+		legend(tiles(2), 'Location', 'northwest', 'FontSize', 8);
+		stepLines = {'So read it backward: go from the measured moment across to the curve, then down to the friction.'};
+	otherwise
+		plot(tiles(2), sceneData.Frictions, sceneData.MomentsCoasting, '-', 'LineWidth', 2, 'Color', colors.Ignoring, 'DisplayName', 'curve ignoring the braking');
+		plot(tiles(2), sceneData.Frictions, sceneData.MomentsBraking, '-', 'LineWidth', 2, 'Color', colors.Aware, ...
+			'DisplayName', sprintf('curve for %.1f%% braking slip', -100*sceneData.ExampleWheelSlip));
+		fcn_INTERNAL_plotReading(tiles(2), sceneData.ReadIgnoring, sceneData.MeasuredBraking, colors.Ignoring, sprintf('reads %.2f', sceneData.ReadIgnoring));
+		fcn_INTERNAL_plotReading(tiles(2), sceneData.ReadCorrectly, sceneData.MeasuredBraking, colors.Aware, sprintf('reads %.2f', sceneData.ReadCorrectly));
+		legend(tiles(2), 'Location', 'northwest', 'FontSize', 8);
+		stepLines = {sprintf(['Braking changes the curve. The same road, %.1f%% braking slip: read off the old curve, the moment says ' ...
+			'%.2f; off the right one, %.2f.'], -100*sceneData.ExampleWheelSlip, sceneData.ReadIgnoring, sceneData.ReadCorrectly)};
+end
+end % Ends fcn_INTERNAL_drawPrinciple
+
+%% fcn_INTERNAL_plotReading
+function fcn_INTERNAL_plotReading(axesHandle, friction, moment, color, label)
+% A reading: across from the moment axis, down to the friction axis
+plot(axesHandle, [0 friction friction], [moment moment 0], '--', 'Color', color, 'LineWidth', 1.2, 'HandleVisibility', 'off');
+plot(axesHandle, friction, moment, 'o', 'Color', color, 'MarkerFaceColor', color, 'MarkerSize', 7, 'DisplayName', label);
+end % Ends fcn_INTERNAL_plotReading
+
+%% fcn_INTERNAL_drawCar
+function stepLines = fcn_INTERNAL_drawCar(demoAxes, sceneData, stepIndex, colors)
+% Panel 2, front left tire: its wheel slip, its moment, and the friction
+% read from the moment, which gets half of the space
+tiles = fcn_INTERNAL_makeTiles(demoAxes, 3, 1);
+topBox = get(tiles(1), 'InnerPosition'); bottomBox = get(tiles(3), 'InnerPosition');
+fullHeight = topBox(2) + topBox(4) - bottomBox(2);
+heights = [0.13 0.13 0.48]*fullHeight;
+bottoms = bottomBox(2) + [0.87 0.61 0]*fullHeight;
+for ith_tile = 1:3
+	set(tiles(ith_tile), 'InnerPosition', [topBox(1) bottoms(ith_tile) topBox(3) heights(ith_tile)]);
+end
+times = sceneData.Times;
+plot(tiles(1), times, sceneData.WheelSlips(:,1), 'k-', 'LineWidth', 2);
+plot(tiles(2), times, abs(sceneData.Moments(:,1)), 'k-', 'LineWidth', 2);
+plot(tiles(3), times([1 end]), sceneData.TrueFriction*[1 1], '-', 'LineWidth', 6, 'Color', colors.True, 'DisplayName', 'true friction');
+if stepIndex == 3
+	isRead = isfinite(sceneData.Readings.Low(:,1)) & isfinite(sceneData.Readings.High(:,1)) & times > 0.5;
+	bandTimes = times(isRead);
+	fill(tiles(3), [bandTimes; flipud(bandTimes)], [sceneData.Readings.Low(isRead,1); flipud(sceneData.Readings.High(isRead,1))], ...
+		colors.Aware, 'FaceAlpha', 0.25, 'EdgeColor', 'none', 'DisplayName', sprintf('if the moment is measured %.0f%% wrong', 100*sceneData.MomentError));
+end
+if stepIndex ~= 3
+	plot(tiles(3), times, sceneData.Readings.Ignoring(:,1), '-', 'LineWidth', 2, 'Color', colors.Ignoring, 'DisplayName', 'read, ignoring the wheel slip');
+end
+if stepIndex >= 2
+	plot(tiles(3), times, sceneData.Readings.Aware(:,1), '-', 'LineWidth', 2, 'Color', colors.Aware, 'DisplayName', 'read, with the wheel slip');
+end
+titles = {'Wheel slip [-], negative: braking', 'Aligning moment, size [N-m]', 'Friction [-] against time [s]'};
+for ith_tile = 1:3
+	title(tiles(ith_tile), titles{ith_tile}, 'FontSize', 9);
+	xlim(tiles(ith_tile), times([1 end]));
+end
+ylim(tiles(1), [-0.035 0.005]); set(tiles(1), 'YTick', [-0.03 0]); ylim(tiles(2), [0 1.2*max(abs(sceneData.Moments(:,1)))]); ylim(tiles(3), [0.4 2.2]);
+legend(tiles(3), 'Location', 'northwest', 'FontSize', 8);
+switch stepIndex
+	case 1
+		stepLines = {sprintf(['An estimator that ignores the wheel slip, as in the paper it comes from: right while cornering, wrong ' ...
+			'once the car brakes. It ends at %.1f.'], sceneData.IgnoringAtEnd)};
+	case 2
+		stepLines = {['Told the wheel slip, it stays on the true friction. (The moment here comes from the same tire model, so this ' ...
+			'checks the calculation, not a real tire.)']};
+	otherwise
+		isLate = times > times(end) - 0.1;
+		stepLines = {sprintf(['How much a measuring error matters: with the moment %.0f%% too small or too large, it reads between %.2f ' ...
+			'and %.2f at the end of the braking.'], 100*sceneData.MomentError, min(sceneData.Readings.Low(isLate,1)), max(sceneData.Readings.High(isLate,1)))};
+end
+end % Ends fcn_INTERNAL_drawCar
+
+%% fcn_INTERNAL_drawLimits
+function stepLines = fcn_INTERNAL_drawLimits(demoAxes, sceneData, stepIndex, colors)
+% Panel 3: the moment each friction would give, in the three cases where
+% it does not name one friction
+limitAxes = fcn_INTERNAL_makeTiles(demoAxes, 1, 1);
+switch stepIndex
+	case 1
+		plot(limitAxes, sceneData.Frictions([1 end]), [0 0], 'k-', 'LineWidth', 3, 'DisplayName', 'moment, slip angle 0');
+		ylim(limitAxes, [-5 15]);
+		stepLines = {'Driving straight: no slip angle, so no moment on any road. The estimator answers NaN (not a number).'};
+	case 2
+		plot(limitAxes, sceneData.Frictions, sceneData.MomentsIcy, 'k-', 'LineWidth', 2, 'DisplayName', 'moment, large slip angle (0.08 rad)');
+		plot(limitAxes, sceneData.IcyFriction, 0, 's', 'MarkerSize', 11, 'Color', colors.True, 'MarkerFaceColor', colors.True, 'DisplayName', sprintf('the true friction, %.1f', sceneData.IcyFriction));
+		plot(limitAxes, sceneData.ReadIcy, 0, 'o', 'MarkerSize', 9, 'Color', colors.Aware, 'MarkerFaceColor', colors.Aware, 'DisplayName', sprintf('reads %.2f', sceneData.ReadIcy));
+		ylim(limitAxes, [-5 1.2*max(sceneData.MomentsIcy)]);
+		stepLines = {sprintf(['The whole contact patch slides, here on ice: the moment is 0 for every friction up to %.2f. The ' ...
+			'estimator answers %.2f: the true friction is that or less.'], sceneData.ReadIcy, sceneData.ReadIcy)};
+	otherwise
+		plot(limitAxes, sceneData.Frictions, sceneData.MomentsTwo, 'k-', 'LineWidth', 2, 'DisplayName', 'moment, braking hard (8% slip)');
+		plot(limitAxes, sceneData.Frictions([1 end]), sceneData.MeasuredTwo*[1 1], '--', 'LineWidth', 1.2, 'Color', colors.True, 'DisplayName', 'the moment measured');
+		plot(limitAxes, sceneData.TwoTrueFriction, sceneData.MeasuredTwo, 's', 'MarkerSize', 11, 'Color', colors.True, 'MarkerFaceColor', colors.True, 'DisplayName', sprintf('the true friction, %.1f', sceneData.TwoTrueFriction));
+		plot(limitAxes, sceneData.ReadTwo, sceneData.MeasuredTwo, 'o', 'MarkerSize', 9, 'Color', colors.Aware, 'MarkerFaceColor', colors.Aware, 'DisplayName', sprintf('reads %.2f', sceneData.ReadTwo));
+		stepLines = {sprintf(['A tire stiffer sideways than lengthwise, braking hard: two frictions give the same moment. The estimator ' ...
+			'answers the smaller, %.2f, and raises a flag; the truth here is %.1f.'], sceneData.ReadTwo, sceneData.TwoTrueFriction)};
+end
+xlim(limitAxes, sceneData.Frictions([1 end])');
+xlabel(limitAxes, 'Friction coefficient [-]'); ylabel(limitAxes, 'Aligning moment [N-m]');
+legend(limitAxes, 'Location', 'northwest', 'FontSize', 9);
+end % Ends fcn_INTERNAL_drawLimits
+
+%% fcn_INTERNAL_makePanel
+function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction)
+% One panel, with the fields fcn_VD_demoPanels reads
+panel.Lines = lines;
+panel.Nsteps = numSteps;
+panel.Seconds = secondsPerStep;
+panel.DrawFcn = drawFunction;
+end % Ends fcn_INTERNAL_makePanel
+
+%% fcn_INTERNAL_makeTiles
+function tiles = fcn_INTERNAL_makeTiles(demoAxes, numberOfRows, numberOfColumns)
+% Axes in rows and columns in the place of the navigator's axes, which
+% deletes every axes tagged 'demoPanels_tile' before the next step
+% (fcn_VD_demoPanels, DrawFcn). Numbered along the rows.
+demoFigure = ancestor(demoAxes, 'figure');
+set(demoAxes, 'Units', 'normalized');
+plotBox = get(demoAxes, 'InnerPosition');
+set(demoAxes, 'Visible', 'off');
+rowGap = 0.13*plotBox(4)*(numberOfRows > 1);
+columnGap = 0.075*(numberOfColumns > 1);
+tileWidth = (plotBox(3) - 0.04 - (numberOfColumns - 1)*columnGap)/numberOfColumns;
+tileHeight = (0.96*plotBox(4) - (numberOfRows - 1)*rowGap)/numberOfRows;
+tiles = gobjects(1, numberOfRows*numberOfColumns);
+for ith_tile = 1:numel(tiles)
+	column = mod(ith_tile - 1, numberOfColumns);
+	row = floor((ith_tile - 1)/numberOfColumns);
+	tiles(ith_tile) = axes(demoFigure, 'Units', 'normalized', 'Tag', 'demoPanels_tile', 'InnerPosition', ...
+		[plotBox(1) + column*(tileWidth + columnGap), plotBox(2) + (numberOfRows - 1 - row)*(tileHeight + rowGap), tileWidth, tileHeight]);
+	hold(tiles(ith_tile), 'on'); grid(tiles(ith_tile), 'on'); box(tiles(ith_tile), 'on');
+end
+end % Ends fcn_INTERNAL_makeTiles

@@ -141,6 +141,8 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   %   W010): a step of the steering through an actuator, then into st2dof
 %   % * tireRelaxation added after it (script_demo_VD_tireRelaxation, W131)
 %   % * ABS added after that (script_demo_VD_ABS, W138)
+%   % * frictionFromMoment added after that (W142); steeringLag's text
+%   %   follows its three new panels (Q344)
 
 % TO-DO:
 %
@@ -417,10 +419,10 @@ examples(end).Script = 'script_demo_VD_lastChance';
 % (last, so no other demo's menu number changes)
 examples(end+1).Name = 'steeringLag';
 examples(end).Group = "programmers";
-examples(end).Title = 'Subsystems: steering lag, what it is and what it does to the car';
-examples(end).Description = ['A 5-degree step of the road wheels, ideal and through a second-order steering actuator ' ...
-	'(3.5 Hz, then 7 Hz, critically damped); then the ideal and the lagging step into st2dof at 20 m/s ' ...
-	'(SteeringSubsystem=): nearly the same motion, about a tenth of a second later (W010).'];
+examples(end).Title = 'Subsystems: steering lag, what it is and what it does to a car and its driver';
+examples(end).Description = ['A step of the steering, instantaneous and through an actuator (3 Hz bandwidth, critically damped); ' ...
+	'both into dt7dof at 20 m/s, open loop (SteeringSubsystem=): the same motion, a little later; then a driver tuned ' ...
+	'without the actuator drives a lane change with it, and the car weaves (W010, Q344).'];
 examples(end).RunTime = 'about 20 s';
 examples(end).Script = 'script_demo_VD_steeringLag';
 
@@ -440,6 +442,15 @@ examples(end).Description = ['Braking harder than a wet road allows, on dt7dof: 
 	'(BrakeSubsystem=); then the same braking while steering around a stopped car, without and with ABS (W138).'];
 examples(end).RunTime = 'about 25 s';
 examples(end).Script = 'script_demo_VD_ABS';
+
+examples(end+1).Name = 'frictionFromMoment';
+examples(end).Group = "programmers";
+examples(end).Title = 'Friction: reading the road''s friction from a tire''s aligning moment';
+examples(end).Description = ['How the twist of a cornering tire tells the road''s friction; a car (dt7dof) that turns and then ' ...
+	'brakes, read by an estimator that ignores the wheel slip and by one that is told it; and the three cases where ' ...
+	'the moment cannot tell (W142).'];
+examples(end).RunTime = 'about 20 s';
+examples(end).Script = 'script_demo_VD_frictionFromMoment';
 % ---- end of EDIT HERE ----
 
 % Filled in from the above: the lines each demo runs, and whether it is built

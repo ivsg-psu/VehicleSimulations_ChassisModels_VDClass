@@ -84,7 +84,8 @@
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST 20012: the brush meets the peak in braking; its cornering peak
 %   %   is lower (friction falling with sliding speed, Q321)
-%   % * TEST 20020: the steering-lag demo's two new panels
+%   % * TEST 20020: the steering-lag demo's three panels (Q344)
+%   % * TEST 20023: the friction-from-moment demo (W142)
 
 % TO-DO:
 %
@@ -650,12 +651,27 @@ evalin('base', 'clear demoPauseSeconds');
 actuatorAnglesHere = evalin('base', 'actuatorAngles');
 stepAngleHere = evalin('base', 'stepAngle');
 assert(max(actuatorAnglesHere(:)) <= stepAngleHere*(1 + 1E-12));               % "no overshoot"
-assert(all(abs(actuatorAnglesHere(end,:)/stepAngleHere - 1) < 1E-6));           % "the same final angle"
-assert(all(diff(evalin('base', 'timesTo90Percent')) < 0));                      % the 7 Hz one is quicker
-assert(abs(diff(evalin('base', 'finalYawRates'))) < 0.01*evalin('base', 'finalYawRates(1)'));   % "the same steady turn"
-% A slow input is delayed by 2 zeta/wn, 0.091 s at 3.5 Hz; the yaw rate
-% follows a step, so only about that
-assert(abs(evalin('base', 'yawRateDelay') - 2/(2*pi*3.5)) < 0.03);
+assert(abs(actuatorAnglesHere(end)/stepAngleHere - 1) < 1E-6);                  % "the same final angle"
+% The bandwidth: at 3 Hz the actuator's response is 1/sqrt(2)
+naturalFrequencyHere = evalin('base', 'actuatorParameters.NaturalFrequency');
+frequencyRatio = evalin('base', 'actuatorBandwidth')/naturalFrequencyHere;
+assert(abs(1/(1 + frequencyRatio^2) - 1/sqrt(2)) < 1E-12);
+% Open loop: "the same overshoot and the same steady turn, later". A slow
+% input is delayed by 2 zeta/wn; the yaw rate follows a step, so about that
+openLoopHere = evalin('base', 'openLoop');
+assert(abs(openLoopHere{2}.r(end) - openLoopHere{1}.r(end)) < 0.01*openLoopHere{1}.r(end));
+assert(abs(diff(evalin('base', 'peakYawRates'))) < 0.01*max(evalin('base', 'peakYawRates')));
+assert(abs(evalin('base', 'yawRateDelay') - 2/(2*pi*naturalFrequencyHere)) < 0.03);
+% Closed loop, rows: tuned, gentle; columns: without, with the actuator.
+% The tuned driver settles without it and weaves with it, up to the
+% steering limit; the gentle one is hardly changed
+worstErrorsHere = evalin('base', 'worstErrors');
+endErrorsHere = evalin('base', 'endErrors');
+assert(worstErrorsHere(1,1) < 0.06 && endErrorsHere(1,1) < 0.005);
+assert(endErrorsHere(1,2) > 0.08 && worstErrorsHere(1,2) > 2*worstErrorsHere(1,1));
+assert(evalin('base', 'max(abs(closedLoop{1,2}.Steering))') > 0.9*evalin('base', 'maxSteeringAngle'));
+assert(abs(diff(worstErrorsHere(2,:))) < 0.02 && all(endErrorsHere(2,:) < 0.005));
+assert(worstErrorsHere(1,1) < worstErrorsHere(2,1));                            % the tuned one is the better one without it
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 
@@ -679,6 +695,26 @@ for ith_speed = 1:2
 	yawRatesHere = evalin('base', sprintf('carRuns{2,%d}.r', ith_speed));
 	assert(all(abs(yawRatesHere(lateRows)/evalin('base', sprintf('steadyYawRates(%d)', ith_speed)) - 1) < 0.02));
 end
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+
+%% TEST case: the friction demo's numbers support its narration
+figNum = 20023;
+titleString = sprintf('TEST case: the friction-from-moment demo runs; only the slip-aware reading holds (W142)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('frictionFromMoment');
+evalin('base', 'clear demoPauseSeconds');
+trueFrictionHere = evalin('base', 'trueFriction');
+assert(abs(evalin('base', 'readCorrectly') - trueFrictionHere) < 1E-9);
+assert(evalin('base', 'readIgnoring') > 1.2);                                    % panel 1: "off the old curve"
+assert(evalin('base', 'worstAwareError') < 1E-9);                                % panel 2: "stays on the true friction"
+assert(evalin('base', 'max(abs(readings.Ignoring(runTimes > 1 & runTimes < brakeTime,1) - trueFriction))') < 1E-3);   % "right while cornering"
+assert(evalin('base', 'ignoringAtEnd') > 2);                                     % "wrong once the car brakes"
+assert(evalin('base', 'readings.Low(end,1) < trueFriction && readings.High(end,1) > 1.5'));   % the measuring error matters
+assert(evalin('base', 'readIcy > icyFriction && readIcy < 0.25'));               % panel 3: an upper bound
+assert(evalin('base', 'flagTwoAnswers && readTwo < twoTrueFriction - 0.1'));     % the smaller of two, flagged
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 
