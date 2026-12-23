@@ -1490,3 +1490,10 @@ Affects: W162, W163.
 ## D292 · 2026-12-23 05:42 ET · Sean Brennan  (Demo 3, panel 8, and the hidden-memory picture approved; ← Q373)
 5:42 AM: "Approve". W135 and W160 are checked off for the next merge.
 Affects: W135, W160, card #1.
+
+## D293 · 2026-12-23 05:47 ET · Sean Brennan  (tests stand for two fixes; the release goes first; ← Q376 A, Q367 A)
+Q376 A "Tests are enough": B017 and B019 go into the merge without a demo item. Q367 A "Release first": the maneuver envelope stages (W159) start after the release. Q359: Sean asked for a clickable keep/remove panel with a text box per idea; posted.
+Affects: B017, B019, W159, card #4.
+
+## D294 · 2026-12-23 05:50 ET · Sean Brennan  (older ideas: five kept, seven closed; ← Q359)
+Keep: W037 "High priority"; W113 "Medium priority"; W085 "Someday item. Would like to check these against models"; W089 "Someday item. Would like to add water depth and LuGre models to the tire model set"; W114 "This is in support of the wet-road models of W089". Remove: W009, W021, W023, W024, W028, W036b, W077.

@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q377 · S001 · W164 · D293 · T009 · B020 · L042 · R001**
+**ID ledger: next Q377 · S001 · W164 · D295 · T009 · B020 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -50,7 +50,7 @@
 - **Next by:** Sean
 - **Next:** Q367 decides; then W159 (B017 first).
 - **Sean's part:** Light: Q367; then the design talks for W159. An older note (2026-11-29) keeps the old code because it is "needed to compare names with student theses".
-- **Waits on:** nothing (Q367 sets when W159 comes)
+- **Waits on:** the release (Sean, Q367 A: release first, then W159)
 - **Duration:** not estimated yet
 - **Can start:** W158 now; the rest when answered
 - **As of:** 2026-12-23 00:10
@@ -88,9 +88,6 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- Q376 (the merge): two fixes have nothing to show in a demo, B017 (the 16 m position error; no demo uses the function) and B019 (old Simulink models in memory). (A, recommended) their tests are enough; (B) show them first.
-- Q367 (cards #2 and #4): should the release wait for W159, the reachability stages? (A, recommended) release first, with bug B017 fixed; W159 right after, before the suspension; (B) W159 first, then the release.
-- Q359: which of twelve older items stay (Sean, Q357: "Keep some")? Claude suggests keeping W037 (more vehicle parameters) and W113 (kingpin geometry) and closing the rest: W009 (a walkthrough of the bigger models), W021 (Simulink twins of the closed loops: st2dof and dt7dof have them), W023 and W024 (a tire homework and a class project: VDCore's), W028 (tune on a simple model, check with steering limits: possible now), W036 b (st5dof run time), W077 (a figure for the hard Magic Formula: needs a paywalled parameter set), W085 and W089 (patch length and tire references against the literature), W114 (an animated wet-road ABS scene).
 - G5 and G6 have no "done when": Sean words them (Q260 B, D215).
 ### Tests to run
 - (none)
@@ -117,6 +114,12 @@
   - *Done when:* no model or controller has a steering lag of its own; MATLAB and Simulink agree within 1E-6 with the actuator off and on; halving deltaT no longer changes the lag.
 
 ## Parked / Someday
+- **Kept by Sean (Q359, D294):**
+  - **W037, high priority:** more vehicle parameters (wheel mass, springs, dampers, inertias, brake split and more); the suspension models (W155 to W157) need them.
+  - **W113, medium priority:** kingpin geometry (steering axis angles, trail) as parameters; suits the suspension kinematics (W157).
+  - **W089, someday:** the tire references sorted and checked. Sean: "Would like to add water depth and LuGre models to the tire model set".
+  - **W085, someday:** the contact patch length against published values. Sean: "Would like to check these against models".
+  - **W114, someday:** the animated wet-road ABS scene, "in support of the wet-road models of W089".
 - W161 (Sean, SUB-Q002 C, 2026-12-23 1:14 AM): a later demo of a driver who looks far ahead: a small steering delay first helps (0.29 m error with none, 0.10 m at 0.3 s), then the car goes unstable by 0.6 s (`Documentation_VDClass_SteeringSubsystem.md` section 3.6).
 - **Next after the clean slate (Sean, D278):** suspension models, one wheel (W155), then every wheel of the four-wheel car (W156), then their kinematics for anti-dive and anti-squat (W157). Plan and its open question (Q358): `Documentation_VDClass_SuspensionModels.md`. After them the standard maneuvers from ISO, SAE, ASTM and others (W153; Sean: "not really critical or useful until" then) and the low-friction demo with moving weight (W124).
 - Simulated sensor measurements (W140), then an ABS that tracks a slip estimated from them (W139, D242).
@@ -178,6 +181,7 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- W009, W021, W023, W024, W028, W036 (b), W077 CLOSED 2026-12-23 05:50 without being done (Sean, Q359): model walkthrough, Simulink closed-loop twins, tire homework, class project, tuning against steering limits, st5dof run time, the hard Magic Formula figure. Their text: `git show a21aa9c:Documents/Claude/work_queue.md`.
 - W135, W160 FINISHED 2026-12-23 05:42 (Sean: "Approve", Q373, Demo 3, panel 8): the st5dof and dt7dof Simulink models take their values from the call. Card #1 is done.
 - B019 FIXED 2026-12-23 05:39 (Sean, 5:27 AM: Demo 3 "is sometimes throwing errors"). Symptom: "Dialog parameter index must be in the range from 1 through 3" in the path-following model. Cause: the repo's files changed while MATLAB was open, and Simulink kept the old model in memory with the new functions. Reproduced with the old model in a temporary folder. Fix: `fcn_VD_setSimulinkFileFolders`, which every Simulink run here calls first, loads a model again when its file has changed. Guard: BUG case 90001 in its test.
 - W147, W148 FINISHED 2026-12-23 04:14 (Sean: "Approve", Q371): solid lines in every demo, checked by the menu test; "lag" only for a pure delay. The output name `laggedForces` of `fcn_VD_tireRelaxation` and some test variables keep their names.
