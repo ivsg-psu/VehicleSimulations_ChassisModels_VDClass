@@ -1,9 +1,9 @@
-# Handoff — 2026-12-23 00:17 ET
+# Handoff — 2026-12-23 00:58 ET
 Was doing: clearing the cards with Sean for a clean slate (D277, D279), on `claude/2026-12-22-clean-slate` (records only, pushed; no merge request needed, it travels with the next one). Four cards are left; Sean reviews them. No new cards until they are cleared.
 Files touched (uncommitted): none.
 Running now: nothing.
-Next step: take Sean's answers on the four cards (Q361, on `Documents/Claude/retired_files_list.md`, Q359, SUB-Q002, Q323, T008). Work Claude can start without an answer: W146 (card #1); keep working on this branch, since the renewed cards are only here until it is merged. The suspension models (W155 to W157) come only after the slate is clear; their plan is parked in `Documentation_VDClass_SuspensionModels.md`.
-Open questions: Q361, Q359, SUB-Q002, Q323; G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
+Next step: Sean's answers on Q362 and Q363 (card #2) and on card #3's questions; W146 (card #1) runs in a background agent of this session: if that session ended, look at `git status` for unfinished W146 files first. The goal is card #4: release everything and clear the cards. The suspension models (W155 to W157) come after.
+Open questions: Q362, Q363, Q359, SUB-Q002, Q323; G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
 Waiting on the user: card #3 (T008 and the questions); one review of the delete list (`Project_VDClass\delete_ready.txt`, 15 lines, among them three `.slx.r2019b` backups); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one was re-applied and can go, the tire-anchors one is not checked.
 Waiting on other repos: W102 (DebugTools), W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus). Templates_2026_12_22 and its new menu parts are not taken here yet (card #4).
 Commit message ready: none pending.
@@ -14,7 +14,7 @@ Context not carried over: the chat was compacted several times; the decisions ar
 - A mechanism changed in some models becomes a W-item for the others in the same turn (L035).
 
 ## How the checks run (all in `Project_VDClass\scratch`)
-- Full suite in five MATLABs side by side: `claudeRun_suite_demos1..3.m`, `claudeRun_suite_others1..2.m` (logs `suite_*.txt`), about 6 min. Five old tests fail, all in `Functions/DEPRECATED` (card #2). Menu case 14 needs case 13: `claudeRun_cases13and14.m`.
+- Full suite in five MATLABs side by side: `claudeRun_suite_demos1..3.m`, `claudeRun_suite_others1..2.m` (logs `suite_*.txt`), about 6 min. One old test fails, `script_test_fcn_VD_rotateReachabilityTree` (W159). Menu case 14 needs case 13: `claudeRun_cases13and14.m`.
 - Off means unchanged: `claudeRun_W131_fingerprint.m` (13 solver runs) and `claudeRun_W131_compareA/B.m` (five MATLAB vs Simulink comparisons).
 - A demo's panels: `claudeRun_W109_panelCheck('<script>')`; its limit is 6 GB of memory, 8 GB for the Simulink demo.
 - Three demos and the work-zone and tuning demos load stored results (`Data/demoData_*.mat`); `demoRecompute = true` first computes them again. A changed vehicle file rebuilds them, and they must then be committed.

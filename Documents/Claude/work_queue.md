@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q362 · S001 · W158 · D280 · T009 · B017 · L039 · R001**
+**ID ledger: next Q364 · S001 · W160 · D281 · T009 · B018 · L039 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -42,19 +42,19 @@
 - **ID:** W146, W154, W135, W148, W147
 
 ### #2 The retired code is out of the way, and the test suite has no failures
-*Counted again today: 239 old files, the same as on December 6, and no live code calls any of them. The five tests that fail in every run all test code in `Functions/DEPRECATED`.*
+*239 old files. No live code calls any of them. One test still fails in every run: the unfinished reachability test (A1.11), kept for W159.*
 - **Status:** Waiting
 - **Goal:** G4
-- **What:** (1) 75 old files inside `Functions/` moved to `Archive/` (W012); the 39 old names that still work (with their test) and the 124 files of `ToAddFromOld/`, already off the MATLAB path, stay. Every file is in [retired_files_list.md](retired_files_list.md); (2) two old Magic Formula coefficient functions whose figures mix two different tires (W086, bugs B010 and B011); (3) 13 pairs of single-track and double-track twins merged into one function each (W017), and the component folders finished (W016).
+- **What:** (1) old files inside `Functions/` moved to `Archive/` (W012): 11 done, 62 checked and waiting for Q362; the reachability transform looked at again with a demo item (W159, bug B017); two missing MATLAB vs Simulink comparisons back-filled (W158); the 39 old names that still work (with their test) and the 124 files of `ToAddFromOld/`, already off the MATLAB path, stay. Every file is in [retired_files_list.md](retired_files_list.md); (2) two old Magic Formula coefficient functions whose figures mix two different tires (W086, bugs B010 and B011); (3) 13 pairs of single-track and double-track twins merged into one function each (W017), and the component folders finished (W016).
 - **Why:** a suite with no failures is worth more than one with five that must be explained each time.
 - **Next by:** Sean
-- **Next:** Q361: read group A of `retired_files_list.md`; may its 75 files move?
-- **Sean's part:** Light: Q361. An older note (2026-11-29) keeps the old code because it is "needed to compare names with student theses".
-- **Waits on:** Q361
+- **Next:** Q362 (may the 62 checked files move?) and Q363 (the reachability demo).
+- **Sean's part:** Light: Q362, Q363. An older note (2026-11-29) keeps the old code because it is "needed to compare names with student theses".
+- **Waits on:** Q362, Q363
 - **Duration:** not estimated yet
-- **Can start:** when Q361 is answered
+- **Can start:** W158 now; the rest when answered
 - **As of:** 2026-12-23 00:10
-- **ID:** W012, W086, W017, W016
+- **ID:** W012, W158, W159, W086, W017, W016
 
 ### #3 Sean's open questions and looks are done
 *Only what Sean alone can judge or decide.*
@@ -88,7 +88,8 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- Q361 (card #2; replaces Q360, withdrawn 2026-12-23: too many files at once, Sean 12:14 AM): may the 75 old files of group A in `retired_files_list.md` move to `Archive/`, off the MATLAB path? (A, recommended) yes, all 75; the five failing tests leave the suite with them; (B) yes, except the numbers Sean names; (C) leave them all. Nothing is deleted, and old names keep working.
+- Q362 (card #2; from Q361, Sean 2026-12-23 12:28 AM): may the 62 files of A2, A3 and A4 move to `Archive/`? The checks Sean asked for are in `retired_files_list.md`: every original name still called has an active function to receive it; two A4 comparisons are missing today and become W158. (A, recommended) yes, all 62; (B) A2 and A3 now, A4 after W158; (C) leave them.
+- Q363 (card #2, W159): what should the demo item for the reachability transform show? To discuss: B017 and what the function is for (its header says "rotate a whole reachability tree", which `fcn_VD_maneuverEnvelopesPlace` does today).
 - Q359: which of twelve older items stay (Sean, Q357: "Keep some")? Claude suggests keeping W037 (more vehicle parameters) and W113 (kingpin geometry) and closing the rest: W009 (a walkthrough of the bigger models), W021 (Simulink twins of the closed loops: st2dof and dt7dof have them), W023 and W024 (a tire homework and a class project: VDCore's), W028 (tune on a simple model, check with steering limits: possible now), W036 b (st5dof run time), W077 (a figure for the hard Magic Formula: needs a paywalled parameter set), W085 and W089 (patch length and tire references against the literature), W114 (an animated wet-road ABS scene).
 - SUB-Q002: a driver who looks far ahead first tracks better with a small steering delay (0.29 m with none, 0.10 m at 0.3 s), then diverges by 0.6 s. (A, recommended) leave it in the design document; (B) add panels; (C) a later demo.
 - Q323: may Claude download Svendenius's 2007 PhD thesis ("Tire Modeling and Friction Estimation") from Lund University? The brush code cites it, unchecked. (A) yes; (B) no, the 2003 thesis is enough.
@@ -100,11 +101,14 @@
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).
 
 ## Bugs (open)
+- B017 (found 2026-12-23 12:29 AM by Claude, checking A1.6 for Sean) `fcn_VD_convertTrajectoryToRelativeTransform` gives wrong positions unless the car starts at the origin. Repro: `Project_VDClass/scratch/claudeRun_A16_check.m`, a 2 s turn at 10 m/s. Start at [0 0], any heading: error 0. Start at [20 5] m: 16.1 m. Cause: the transform turns points about the map's origin, not about the car's start point. Only its own test calls it, always from [0 0]; `fcn_VD_rotateReachabilityTree` (A1.6) is the same code under another name. `fcn_VD_maneuverEnvelopesTransform` is separate code. Not fixed: Sean discusses this code first (W159). Guard (planned): a test case that starts away from the origin.
 - B010 (found 2026-12-09 10:18 AM by Sean, reading TireCurves section 5.1 item 1) The 1989-form load-stage figure and test pair two different tires: the lateral curves come from Claude's illustration a-set (peak Fy/Fz = 1.0), the longitudinal curves from Racer's Genta (Ferrari) b-set (peak Fx/Fz = 1.69). Sean: "the friction ellipse does not allow significant variation in the peak lateral force versus the peak longitudinal force [...] That isn't physically possible." Repro: `script_test_fcn_VD_tireMagicFormulaCoefficients1989`, DEMO figure (`Images/W077_magicFormulaLoad1989.png`). Expected: one tire in both directions, peak Fx about 5 % (at most 10 %) above peak Fy (Sean). Actual: 69 % above. The function computes each direction from whatever coefficients it is given; the mix is in the test's DEMO and the doc, which present it as one tire (the doc does not say so plainly). Also: the lateral formula is Lesson 26's 1987 form, while the longitudinal and moment forms are Racer's 1989 ones. Fix: W086. Guard (planned): a test that the figure's Fx and Fy peaks are within 10 % of each other.
 - B011 (found 2026-12-09 10:18 AM by Sean, section 5.1 item 2) The MF 5.2 figure pairs TNO's fitted longitudinal set (peak Fx/Fz 1.222, 1.189, 1.155 at 2, 4, 6 kN) with Racer's lateral example extract (PDY1 1.04, so peak Fy/Fz 1.04 at every load): Fx peaks 11 %, 14 % and 18 % above Fy (Claude's arithmetic from the doc's numbers), past the 10 % Sean gives as the most for a real tire, and again two different tires. Repro: `script_test_fcn_VD_tireMagicFormulaCoefficientsMF52`, DEMO figure. Fix: W086. Guard (planned): as B010.
 *Both leave with the two old functions if Sean agrees (card #2). Closed since the last tidy: B002 to B009, B012 to B016; their records are in git (see the top of this file).*
 
 ## Item notes
+- **W158** (Sean, 2026-12-23 12:28 AM: "for those that are missing, a W item to back-fill these comparisons"; card #2; Off) **Missing MATLAB vs Simulink comparisons.** Two old scripts have none today: dt7dof with steering and speed control (`mdl_VD_dt7dofModelWithFullControl`, A4.2) and st5dof with the friction estimator (`mdl_VD_st5dofModelFriction`, A4.9). Three more models have none either and never had one: `mdl_VD_dt7dofModelWithSteeringControl`, `mdl_VD_dt7dofModelFriction`, `mdl_VD_st5dofModelFriction_ConstantSpeed`. After W146, which changes the two controlled dt7dof models. Done when: each has a comparison that fails above 1E-6.
+- **W159** (Sean, 2026-12-23 12:28 AM: "For A1.6 and A1.11, this will need a demo item and discussion with Claude. It's potentially a core file."; card #2) **The reachability transform.** A1.6 is, line for line, the live `fcn_VD_convertTrajectoryToRelativeTransform`. What is unfinished is the idea in its test (A1.11): simulate one tree of paths once, then turn and move the whole tree by matrices instead of simulating again. Decide with Sean what it should do beside `fcn_VD_maneuverEnvelopesPlace`, fix B017, finish the test, add the demo item.
 - **W153** (Sean, 2026-12-22, D272; parked; a list first) **Standard maneuvers from ISO, SAE, ASTM and others.** Today: five paths (lane change, corner, eased corner, work zone, winding road) and five steering cases (zero, constant, single sine, repeated sine, PRBS), none tied to a standard. First step: a list of the standard tests with their sources checked, which of them this library can run, and Sean's choice.
 - **W154** (Sean, 2026-12-22 11:10 PM, D275; card #1; Off, numbers for Sean to agree) **The 2021 test car's tires are the wrong way round.** Its cornering stiffness (95000 and 110000 N/rad) is larger than its longitudinal one (65000 N); normal tires are about twice as stiff lengthwise (Sean; the Prius file here has 2.2 to 3.2). 31 live `.m` files hold these numbers (a search for 65000: Simulink tests, comparisons, solver tests, the MATLAB vs Simulink demo). First step: list them, propose one set of values in one place, then change them together, since the stored expected values move too.
 - **W147** (Sean, 2026-12-22 9:38 PM, L037; card #1; Off) **Solid lines in every demo.** The two new demos follow it; a first search found dotted or dashed lines in 16 older demo scripts (the most in the Work Zone, Tires, maneuver-envelope, model-ladder and RK4-vs-Simulink demos). Give each curve its own color, and a width where curves coincide; check lines drawn by the plotting functions too. Done when: no demo figure holds a dotted or dashed line, a test over all demos checks it, and Sean has looked at the changed panels.

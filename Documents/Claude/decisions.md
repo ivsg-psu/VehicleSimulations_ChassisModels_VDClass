@@ -1431,3 +1431,9 @@ Affects: card #1, W153, W155 to W157, W124, Documentation_VDClass_SuspensionMode
 Sean, 12:09 AM: "Please remove the card and return back to original goal: we are trying to clear out cards now for a fresh slate. Adding card right now only confuses this issue. Are the old cards up to date so Sean can review? We'll need to do a context refresh soon (session restart) anyway."
 Done: the suspension card is out; its plan and W155 to W157 are parked as one line, with the standard maneuvers and the simulated sensors. Four cards are left, each checked against the code: the retired files counted again (239, none called by live code), 31 files with the 2021 car's tires, 16 demos with dotted or dashed lines; three outdated looks closed.
 Affects: every card; W139, W140, W153, W155 to W157.
+
+## D280 · 2026-12-23 00:58 ET · Sean Brennan  (old files, group by group; cards #1 and #3 now; ← Q361)
+12:28 AM: "For A1.6 and A1.11, this will need a demo item and discussion with Claude. It's potentially a core file . The other A1 items are good to Archive." For A2 and A3, check that each original name is not called, "or if it is, that it has a function to receive that call". For A4, "a fast test, and for those that are missing, a W item to back-fill these comparisons".
+12:56 AM: "it seems like Card #1 can be started now as a background process"; "Please post Q panel for Card #3 to guide Sean through reviews quickly"; "Card #4 is goal - put everything into release and have cards cleared out completely."
+Done: 11 files of A1 in `Archive/`; the checks are in `retired_files_list.md`; W158, W159, B017 added. Suite after the move: 23 of 23 menu cases, 208 of 209 other tests; the one failure is A1.11.
+Affects: W012, W158, W159, B017, cards #1 to #4.

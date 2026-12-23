@@ -9,3 +9,4 @@ Code and data kept for reference that no current demo, function or test uses. Th
 | `fcn_VD_demoFigure.m` | `Functions/Demos/` | The demo window maker; the panel navigator owns each demo's figure since 2026-12-17 (D177, Q202 A) |
 | `script_test_fcn_VD_demoFigure.m` | `Functions/Demos/` | Its test (D177, Q202 A) |
 | `script_simulateFrictionUtilization.m` | `Functions/dt7dof_Simulink/` | Ran a model and data not in the repo, queried a road database and added another person's folders to the path (D189, Q224 A) |
+| 11 files of the old bicycle model: `fcn_VD_2DOFBicycleModelRK4`, `fcn_VD_bicycle2dofModel`, `fcn_VD_derivatives2DOFBicycleModelStateSpace`, `fcn_VD_Body2GlobalCoordinates`, `fcn_VD_checkInputsToFunctions`, `mdl_VD_BicycleModel.slx`, and five test scripts | `Functions/DEPRECATED/` | Nothing calls them; four of the tests failed in every run. What replaced each: `Documents/Claude/retired_files_list.md`, A1 (D280) |

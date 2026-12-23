@@ -1,6 +1,6 @@
 # The retired files: what would move, and what would stay
 
-*List for Q361 (card #2, W012). Made 2026-12-23 00:17 by Claude, by script (`Project_VDClass/scratch/Q361_list.pl`). **Nothing has been moved.** File names are links.*
+*List for Q361 (card #2, W012). Made 2026-12-23 00:17 by Claude, by script (`Project_VDClass/scratch/Q361_list.pl`). **Moved so far (Sean, 2026-12-23 12:28 AM): 11 files of A1. A1.6 and A1.11 stay (demo and discussion, W159). A2 to A4 are checked (next section) and have not moved.** File names are links.*
 
 | Group | Files | On the MATLAB path today | Proposal |
 |---|---|---|---|
@@ -14,24 +14,41 @@
 
 **To keep a file where it is,** name its number (for example "keep A3.4").
 
+## What the checks of 2026-12-23 found
+- **A2 and A3 (52 files, 34 function names):** 440 active `.m` files searched for the original names, without `DEPRECATED_` or `_OLD`. 15 names are still called (6 to 15 files each), and each has an active function that receives the call. The other 19 are called by nothing: the 16 `plotCompare` names, `plotTimeSteeringAngle` (its callers use `fcn_VD_plotTimeSteeringInputs` since 2026-12-02), `plotStationFrictionUtilization` and `plotTimeLateralOffsetError`.
+- **A4 (10 scripts):** 8 are covered today and 2 are not. All ten only draw plots; today's comparisons also fail when the two differ.
+
+| No. | Old comparison | Today |
+|---|---|---|
+| A4.1 | slip angles, old bicycle | `script_compare_dt2dofSlipAngles_MATvsSIM` |
+| A4.2 | dt7dof with steering and speed control | **missing** (W158) |
+| A4.3 | dt7dof with steering control (it runs the path-following model) | `script_compare_dt7dofPathFollowing_MATvsSIM` |
+| A4.4 | dt7dof | `script_compare_dt7dofOpenLoop_MATvsSIM` |
+| A4.5 | dt7dof aligning moments | `script_test_mdl_VD_dt7dofAligningMomentsBrush` |
+| A4.6 | dt7dof normal forces | `script_test_mdl_VD_dt7dofNormalForces` |
+| A4.7 | dt7dof tire forces | Fx, Fy inside `script_compare_dt7dofOpenLoop_MATvsSIM` |
+| A4.8 | dt7dof wheel slips | Kappa inside the same script |
+| A4.9 | st5dof with the friction estimator | **missing** (W158) |
+| A4.10 | st5dof | `script_compare_st5dofOpenLoop_MATvsSIM` |
+
 ## A1. Old bicycle model and reachability code (`Functions/DEPRECATED/`): 13 files
 Holds the five tests that fail in every run (A1.8 to A1.12). The names in the last column for A1.3 and A1.5 are guesses by Claude; the others come from the histories and headers of the new files.
 
 | No. | File | Used today instead |
 |---|---|---|
-| A1.1 | [fcn_VD_2DOFBicycleModelRK4.m](../../Functions/DEPRECATED/fcn_VD_2DOFBicycleModelRK4.m) | `fcn_VD_st2dofRK4` |
-| A1.2 | [fcn_VD_Body2GlobalCoordinates.m](../../Functions/DEPRECATED/fcn_VD_Body2GlobalCoordinates.m) | `fcn_VD_body2GlobalCoordinatesDerivatives` |
-| A1.3 | [fcn_VD_bicycle2dofModel.m](../../Functions/DEPRECATED/fcn_VD_bicycle2dofModel.m) | `fcn_VD_st2dofDerivatives` |
-| A1.4 | [fcn_VD_checkInputsToFunctions.m](../../Functions/DEPRECATED/fcn_VD_checkInputsToFunctions.m) | checks inside each function |
-| A1.5 | [fcn_VD_derivatives2DOFBicycleModelStateSpace.m](../../Functions/DEPRECATED/fcn_VD_derivatives2DOFBicycleModelStateSpace.m) | `fcn_VD_st2dofStateSpace` |
+| A1.1 | [fcn_VD_2DOFBicycleModelRK4.m](../../Archive/fcn_VD_2DOFBicycleModelRK4.m), moved | `fcn_VD_st2dofRK4` |
+| A1.2 | [fcn_VD_Body2GlobalCoordinates.m](../../Archive/fcn_VD_Body2GlobalCoordinates.m), moved | `fcn_VD_body2GlobalCoordinatesDerivatives` |
+| A1.3 | [fcn_VD_bicycle2dofModel.m](../../Archive/fcn_VD_bicycle2dofModel.m), moved | `fcn_VD_st2dofDerivatives` |
+| A1.4 | [fcn_VD_checkInputsToFunctions.m](../../Archive/fcn_VD_checkInputsToFunctions.m), moved | checks inside each function |
+| A1.5 | [fcn_VD_derivatives2DOFBicycleModelStateSpace.m](../../Archive/fcn_VD_derivatives2DOFBicycleModelStateSpace.m), moved | `fcn_VD_st2dofStateSpace` |
 | A1.6 | [fcn_VD_rotateReachabilityTree.m](../../Functions/DEPRECATED/fcn_VD_rotateReachabilityTree.m) | nothing by that name |
-| A1.7 | [mdl_VD_BicycleModel.slx](../../Functions/DEPRECATED/mdl_VD_BicycleModel.slx) | nothing by that name |
-| A1.8 | [script_test_fcn_VD_2DOFBicycleModelRK4.m](../../Functions/DEPRECATED/script_test_fcn_VD_2DOFBicycleModelRK4.m) | a test of the old code |
-| A1.9 | [script_test_fcn_VD_bicycle2dofModel.m](../../Functions/DEPRECATED/script_test_fcn_VD_bicycle2dofModel.m) | a test of the old code |
-| A1.10 | [script_test_fcn_VD_derivatives2DOFBicycleModelStateSpace.m](../../Functions/DEPRECATED/script_test_fcn_VD_derivatives2DOFBicycleModelStateSpace.m) | a test of the old code |
+| A1.7 | [mdl_VD_BicycleModel.slx](../../Archive/mdl_VD_BicycleModel.slx), moved | nothing by that name |
+| A1.8 | [script_test_fcn_VD_2DOFBicycleModelRK4.m](../../Archive/script_test_fcn_VD_2DOFBicycleModelRK4.m), moved | a test of the old code |
+| A1.9 | [script_test_fcn_VD_bicycle2dofModel.m](../../Archive/script_test_fcn_VD_bicycle2dofModel.m), moved | a test of the old code |
+| A1.10 | [script_test_fcn_VD_derivatives2DOFBicycleModelStateSpace.m](../../Archive/script_test_fcn_VD_derivatives2DOFBicycleModelStateSpace.m), moved | a test of the old code |
 | A1.11 | [script_test_fcn_VD_rotateReachabilityTree.m](../../Functions/DEPRECATED/script_test_fcn_VD_rotateReachabilityTree.m) | a test of the old code |
-| A1.12 | [script_test_fcn_VD_wheelVelocitiesBicycleModel.m](../../Functions/DEPRECATED/script_test_fcn_VD_wheelVelocitiesBicycleModel.m) | a test of the old code |
-| A1.13 | [script_test_mdl_VD_BicycleModel.m](../../Functions/DEPRECATED/script_test_mdl_VD_BicycleModel.m) | a test of the old code |
+| A1.12 | [script_test_fcn_VD_wheelVelocitiesBicycleModel.m](../../Archive/script_test_fcn_VD_wheelVelocitiesBicycleModel.m), moved | a test of the old code |
+| A1.13 | [script_test_mdl_VD_BicycleModel.m](../../Archive/script_test_mdl_VD_BicycleModel.m), moved | a test of the old code |
 
 ## A2. Old plotting functions (`Functions/VD_Utilities_Bicycle/`): 19 files
 The file names start with `DEPRECATED_`, so calling the old function name does not reach them today either.
