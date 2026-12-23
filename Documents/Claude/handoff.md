@@ -1,9 +1,9 @@
-# Handoff — 2026-12-23 01:41 ET
+# Handoff — 2026-12-23 02:03 ET
 Was doing: clearing the cards with Sean for a clean slate (D277, D279), on `claude/2026-12-22-clean-slate` (records only, pushed; no merge request needed, it travels with the next one). Four cards are left; Sean reviews them. No new cards until they are cleared.
 Files touched (uncommitted): none.
 Running now: nothing.
-Next step: W154 with B018 (normal tire stiffnesses, wheel order), W158, W135 with W160, W148, W147, W097, release. The goal is card #4: release everything and clear the cards. The suspension models (W155 to W157) come after.
-Open questions: Q367 (release before or after W159), Q359 (older items); G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
+Next step: Sean's answer on Q368 (tire values), then W154 with B018; B017; W135 with W160, W148, W147, W097, release. The goal is card #4: release everything and clear the cards. The suspension models (W155 to W157) come after.
+Open questions: Q368 (tire values of the 2021 test car), Q367 (release before or after W159), Q359 (older items); G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
 Waiting on the user: card #3 (the questions); one review of the delete list (`Project_VDClass\delete_ready.txt`, 15 lines, among them three `.slx.r2019b` backups); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one was re-applied and can go, the tire-anchors one is not checked.
 Waiting on other repos: W102 (DebugTools), W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus). Templates_2026_12_22 and its new menu parts are not taken here yet (card #4).
 Commit message ready: none pending.

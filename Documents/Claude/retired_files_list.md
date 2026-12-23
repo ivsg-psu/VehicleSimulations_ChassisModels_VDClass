@@ -16,19 +16,18 @@
 
 ## What the checks of 2026-12-23 found
 - **A2 and A3 (52 files, 34 function names):** 440 active `.m` files searched for the original names, without `DEPRECATED_` or `_OLD`. 15 names are still called (6 to 15 files each), and each has an active function that receives the call. The other 19 are called by nothing: the 16 `plotCompare` names, `plotTimeSteeringAngle` (its callers use `fcn_VD_plotTimeSteeringInputs` since 2026-12-02), `plotStationFrictionUtilization` and `plotTimeLateralOffsetError`.
-- **A4 (10 scripts):** 8 are covered today and 2 are not. All ten only draw plots; today's comparisons also fail when the two differ.
+- **A4 (10 scripts):** 8 were covered, and the 2 missing ones were written on 2026-12-23 (W158). All ten only draw plots; today's comparisons also fail when the two differ.
 
 | No. | Old comparison | Today |
 |---|---|---|
 | A4.1 | slip angles, old bicycle | `script_compare_dt2dofSlipAngles_MATvsSIM` |
-| A4.2 | dt7dof with steering and speed control | **missing** (W158) |
-| A4.3 | dt7dof with steering control (it runs the path-following model) | `script_compare_dt7dofPathFollowing_MATvsSIM` |
+| A4.2 | dt7dof with steering and speed control | `script_compare_dt7dofWithControl_MATvsSIM`$1 | dt7dof with steering control (it runs the path-following model) | `script_compare_dt7dofPathFollowing_MATvsSIM` |
 | A4.4 | dt7dof | `script_compare_dt7dofOpenLoop_MATvsSIM` |
 | A4.5 | dt7dof aligning moments | `script_test_mdl_VD_dt7dofAligningMomentsBrush` |
 | A4.6 | dt7dof normal forces | `script_test_mdl_VD_dt7dofNormalForces` |
 | A4.7 | dt7dof tire forces | Fx, Fy inside `script_compare_dt7dofOpenLoop_MATvsSIM` |
 | A4.8 | dt7dof wheel slips | Kappa inside the same script |
-| A4.9 | st5dof with the friction estimator | **missing** (W158) |
+| A4.9 | st5dof with the friction estimator | `script_compare_st5dofFriction_MATvsSIM` |
 | A4.10 | st5dof | `script_compare_st5dofOpenLoop_MATvsSIM` |
 
 ## A1. Old bicycle model and reachability code (`Functions/DEPRECATED/`): 13 files
