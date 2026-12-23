@@ -1,19 +1,20 @@
 function friction_coefficient = fcn_VD_st5dofEstimateFrictionCoefficient(...
                                 slip_angle, normal_force, aligning_moment, ...
-                                vehicle)
+                                vehicle, wheel_slip)
 %% fcn_VD_st5dofEstimateFrictionCoefficient
 %   This function calculates friction coefficient at all four wheels.
 %   Reference: https://www.tandfonline.com/doi/full/10.1080/00423114.2019.1580377
 %
 %   Note: Straight line condition gives friction coefficient equals to NaN.
-%   Note: it assumes no braking or driving slip, as the paper does. With
-%   wheel slip the estimate is wrong: with a true friction of 0.9 it reads
-%   1.09 at a 2 degree slip angle and 2 percent braking slip (W142).
+%   Note: give wheel_slip when the wheels brake or drive. Without it the
+%   estimate assumes no wheel slip, as the paper does, and is then wrong:
+%   with a true friction of 0.9 it reads 1.09 at a 2 degree slip angle and
+%   2 percent braking slip (W142).
 %
 % FORMAT:
 %
 %   friction_coefficient = fcn_VD_st5dofEstimateFrictionCoefficient(...
-%   slip_angle, normal_force, aligning_moment, vehicle)
+%   slip_angle, normal_force, aligning_moment, vehicle, (wheel_slip))
 %
 % INPUTS:
 %
@@ -23,6 +24,10 @@ function friction_coefficient = fcn_VD_st5dofEstimateFrictionCoefficient(...
 %   vehicle: MATLAB structure containing vehicle properties. Fields used:
 %   Ca, friction_ratio, and contact_patch_length: the contact patch's
 %   FULL length, m (one value, or one per axle).
+%   (OPTIONAL) wheel_slip: A 2x1 vector of wheel slips, (R omega - V)/V,
+%   negative when braking. Also needs vehicle.Cx (longitudinal stiffness,
+%   N). The estimate then comes from fcn_VD_tireBrushFrictionFromMoment,
+%   whose header says what it cannot read. Left out: no wheel slip.
 %
 % OUTPUTS:
 %
@@ -69,6 +74,8 @@ function friction_coefficient = fcn_VD_st5dofEstimateFrictionCoefficient(...
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_st5dofEstimateFrictionCoefficient
 %   % * Header only: says that wheel slip makes the estimate wrong
+%   % * New optional input, wheel_slip: right with braking and driving
+%   %   slip too (W142, Q325). Without it, as before.
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -101,7 +108,7 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs
     % Are there the right number of inputs?
-    if 4~=nargin
+    if 4~=nargin && 5~=nargin
         error('Incorrect number of input arguments.')
     end
     
@@ -109,6 +116,9 @@ if flag_check_inputs
     fcn_DebugTools_checkInputsToFunctions(slip_angle, '1column_of_numbers', 2);
     fcn_DebugTools_checkInputsToFunctions(normal_force, '1column_of_numbers', 2);
     fcn_DebugTools_checkInputsToFunctions(aligning_moment, '1column_of_numbers', 2);
+    if 5==nargin
+        fcn_DebugTools_checkInputsToFunctions(wheel_slip, '1column_of_numbers', 2);
+    end
 end
 
 %% Estimate Friction Coefficient
@@ -121,6 +131,14 @@ end
 %  |_|  |_|\__,_|_|_| |_|
 % 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% With wheel slip, the paper's closed formula below picks the wrong one of
+% the cubic's three solutions; the function called here picks the right one
+if 5==nargin
+    friction_coefficient = fcn_VD_tireBrushFrictionFromMoment(slip_angle, normal_force, ...
+        aligning_moment, wheel_slip, vehicle, FigNum=-1);
+    return
+end
+
 % The brush formulas are written for a positive slip angle, and the
 % moment is odd in the slip angle (B001). So turn each case into its
 % positive-slip twin: |slip angle|, and the moment times the slip

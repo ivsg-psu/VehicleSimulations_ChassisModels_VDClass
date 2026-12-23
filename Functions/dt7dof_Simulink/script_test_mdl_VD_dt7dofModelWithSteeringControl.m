@@ -2,7 +2,7 @@
 % tests the Simulink model mdl_VD_dt7dofModelWithSteeringControl: dt7dof
 % following a path with a steering controller (a fixed rear-wheel
 % torque), with a friction estimator on each tire
-% (sfcn_estimateFrictionForce, the aligning-moment estimator). Every
+% (sfcn_VD_frictionFromMoment, the aligning-moment estimator). Every
 % variable is passed with Simulink.SimulationInput (nothing read from the
 % base workspace).
 
@@ -36,6 +36,12 @@
 %   %   the shared dt7dof Subsystem References (W018, D231); vehicle.Ca
 %   %   and wheel_torque follow (rear drive is now [0 5 5 0]);
 %   %   friction_coefficient(3) is still a rear tire (rear right)
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModelWithSteeringControl
+%   % * New case 20003: the estimate holds while braking (W142)
+%   % * The front tires are columns 1 and 4 since the C5 reorder (W018);
+%   %   the cases still read columns 1:2 as front and 3:4 as rear
 
 % TO-DO:
 %
@@ -81,7 +87,7 @@ assert(size(frictionEstimate,1) == numel(timeHistory));
 figHandle = figure(figNum); clf;
 axesHandle = axes(figHandle);
 hold(axesHandle, 'on'); grid(axesHandle, 'on');
-plot(axesHandle, timeHistory, frictionEstimate(:,1:2), 'LineWidth', 1.5);
+plot(axesHandle, timeHistory, frictionEstimate(:,[1 4]), 'LineWidth', 1.5);
 yline(axesHandle, modelVariables.friction_coefficient(1), 'k--', 'true friction');
 ylim(axesHandle, [0 1.5]);
 xlabel(axesHandle, 'Time [s]'); ylabel(axesHandle, 'Friction estimate [-]');
@@ -123,7 +129,7 @@ frictionEstimate = simulationOutput.get('friction_coefficients_estimate');
 % The last second, front tires (steered, so cornering): the median, as the
 % estimate is noisy where the slip angle crosses zero
 lastSecond = timeHistory >= timeHistory(end) - 1;
-frontEstimates = frictionEstimate(lastSecond, 1:2);
+frontEstimates = frictionEstimate(lastSecond, [1 4]);
 frontMedian = median(frontEstimates(isfinite(frontEstimates)));
 fprintf(1, '   front estimate (median, last second): %.3f; true %.3f\n', frontMedian, modelVariables.friction_coefficient(1));
 assert(abs(frontMedian - modelVariables.friction_coefficient(1)) < 0.05*modelVariables.friction_coefficient(1));
@@ -146,13 +152,38 @@ simulationOutput = fcn_INTERNAL_runModel(modelVariables, 8);
 timeHistory = simulationOutput.get('time');
 frictionEstimate = simulationOutput.get('friction_coefficients_estimate');
 lastSeconds = timeHistory >= timeHistory(end) - 2;   % after the turn-in has settled
-rearEstimates = frictionEstimate(lastSeconds, 3:4);
+rearEstimates = frictionEstimate(lastSeconds, [2 3]);
 rearMedian = median(rearEstimates(isfinite(rearEstimates)));
-frontEstimates = frictionEstimate(lastSeconds, 1:2);
+frontEstimates = frictionEstimate(lastSeconds, [1 4]);
 frontMedian = median(frontEstimates(isfinite(frontEstimates)));
 fprintf(1, '   circle: front estimate %.3f, rear estimate %.3f; true %.3f\n', frontMedian, rearMedian, modelVariables.friction_coefficient(3));
 assert(abs(rearMedian - modelVariables.friction_coefficient(3)) < 0.05*modelVariables.friction_coefficient(3));
 assert(abs(frontMedian - modelVariables.friction_coefficient(1)) < 0.05*modelVariables.friction_coefficient(1));
+
+
+%% TEST case: braking on the circle, every tire's estimate still holds (W142)
+figNum = 20003;
+titleString = sprintf('TEST case: friction estimate while braking');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% About 1 to 1.6 percent braking slip. Before W142 the estimator ignored
+% it and read 0.67 to 0.77 here instead of 0.9
+modelVariables = fcn_INTERNAL_variables();
+circleRadius = 100;   % m
+circleStations = (0:0.5:2*pi*circleRadius)';
+circleAngles = circleStations/circleRadius;
+modelVariables.inputTrajectory = [circleRadius*sin(circleAngles), circleRadius*(1 - cos(circleAngles)), circleAngles, circleStations];
+modelVariables.vdParam.trajectorySize = size(modelVariables.inputTrajectory);
+modelVariables.wheel_torque = [-300, -200, -200, -300]; % N-m, FL RL RR FR
+simulationOutput = fcn_INTERNAL_runModel(modelVariables, 4);
+timeHistory = simulationOutput.get('time');
+frictionEstimate = simulationOutput.get('friction_coefficients_estimate');
+wheelSlips = simulationOutput.get('kappa');
+lastSeconds = timeHistory >= timeHistory(end) - 2;
+fprintf(1, '   braking slip %.3f to %.3f; median estimates FL RL RR FR %s; true 0.9\n', max(wheelSlips(lastSeconds,:),[],'all'), ...
+	min(wheelSlips(lastSeconds,:),[],'all'), mat2str(median(frictionEstimate(lastSeconds,:)), 3));
+assert(all(median(wheelSlips(lastSeconds,:)) < -0.005));   % the wheels do brake
+assert(all(abs(median(frictionEstimate(lastSeconds,:)) - modelVariables.friction_coefficient) < 0.02));
 
 
 %% Fast Mode Tests

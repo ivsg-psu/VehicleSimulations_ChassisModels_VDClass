@@ -44,7 +44,7 @@
 %
 % 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Release in progress (after VDClass_2026_12_21)
-%   % * Steering lag (W010, D175): the closed-loop solvers
+%   % * Steering actuator dynamics (W010, D175): the closed-loop solvers
 %   %   fcn_VD_st2dofClosedLoopRK4, fcn_VD_st5dofRK4 and fcn_VD_dt7dofRK4
 %   %   take a new option, SteeringSubsystem=, that puts a steering
 %   %   actuator (fcn_VD_controllerSubsystemSteeringFirstOrder, a
@@ -55,9 +55,9 @@
 %   % * New: fcn_VD_controllerSubsystemSteeringSecondOrder, a steering
 %   %   actuator with the natural frequency (3.5 Hz by default), damping
 %   %   ratio and slew rate set by the user, for the same option
-%   % * New menu demo: script_demo_VD_steeringLag, what
-%   %   steering lag is and what it does to st2dof, and its explanation,
-%   %   Documentation_VDClass_DemoExplanation_SteeringLag.md
+%   % * New menu demo: script_demo_VD_steeringActuatorDynamics, what
+%   %   they are and what they do to a car and its driver, and its explanation,
+%   %   Documentation_VDClass_DemoExplanation_SteeringActuatorDynamics.md
 %   % * WHAT MAY BREAK: two models of the tire library, fcn_VD_tireModel and
 %   %   fcn_VD_tireFromAnchors, give different forces than before:
 %   %   brush: its friction falls with sliding speed (Svendenius 2003, eq.
@@ -112,9 +112,42 @@
 %   %   estimate). Both options are off by default: calls without them give
 %   %   the same results, bit for bit. New function:
 %   %   fcn_VD_tireBrushStaticRatio, now shared with fcn_VD_tireBrush
-%   % * New menu demo, the last item: script_demo_VD_ABS, what ABS does to a
+%   % * New menu demo: script_demo_VD_ABS, what ABS does to a
 %   %   wheel and to the car, and its explanation,
 %   %   Documentation_VDClass_DemoExplanation_ABS.md
+%   % * The steering actuator (option SteeringSubsystem=) now also in the
+%   %   driver solver fcn_VD_st2dofClosedLoopControllerRK4, in
+%   %   fcn_VD_controllerDriverPathEvaluate and ...Tune (tune a driver with
+%   %   the lag in the loop), and in Simulink: fcn_VD_st2dofClosedLoopSimulink,
+%   %   fcn_VD_st5dofSimulink and fcn_VD_dt7dofSimulink, through one shared
+%   %   part, sub_VD_steeringActuator. Off by default: runs without it give
+%   %   the same results, bit for bit (W145)
+%   % * The friction estimators take the wheel slip, so they are right while
+%   %   braking or driving too: a fifth, optional input of
+%   %   fcn_VD_st5dofEstimateFrictionCoefficient and
+%   %   fcn_VD_dt7dofEstimateFrictionCoefficient, and always in the five
+%   %   Simulink models that estimate friction, whose estimates change while
+%   %   braking (they read as low as 0.67 for a true 0.9). New function:
+%   %   fcn_VD_tireBrushFrictionFromMoment (W142)
+%   % * New menu demo: script_demo_VD_frictionFromMoment, and
+%   %   its explanation, Documentation_VDClass_DemoExplanation_FrictionFromMoment.md
+%   % * Steering-actuator demo rebuilt: a step of the steering, the same into
+%   %   dt7dof open loop, and a driver tuned without the actuator who then
+%   %   drives with it (3 Hz bandwidth throughout)
+%   % * The demo menu in six groups by topic (models; the vehicle and its
+%   %   parts; maneuvers, scoring, plotting; drivers; road friction; working
+%   %   backward) instead of "new users" and "programmers": the demos'
+%   %   numbers change (W152)
+%   % * New menu demo: script_demo_VD_steeringControllerWithDynamics, a driver
+%   %   tuned with actuator dynamics and tire relaxation in the loop (W149);
+%   %   for it, the option TireRelaxationLength= also in
+%   %   fcn_VD_st2dofClosedLoopControllerRK4, fcn_VD_controllerDriverPathEvaluate
+%   %   and ...Tune
+%   % * Three demos start at once: their results are stored in Data (new
+%   %   function fcn_VD_demoStoredResults; set demoRecompute = true first to
+%   %   compute them again)
+%   % * New panel in script_demo_VD_rk4VsSimulink: three models with a
+%   %   steering actuator in both tools; its lines are solid now
 %
 % TO-DO:
 %
@@ -314,17 +347,12 @@ flagShowDemoMenu = true;
 
 if flagShowDemoMenu
 	demoExamples = fcn_VD_demoRunExample('examples');
-	% Only demos that are built go on the menu, new users' first (D029)
+	% Only demos that are built go on the menu, grouped by topic (D273)
 	demoExamples = demoExamples([demoExamples.IsBuilt]);
 	demoList = cell(numel(demoExamples), 3);
 	for ith_example = 1:numel(demoExamples)
-		if demoExamples(ith_example).Group == "newUsers"
-			groupText = 'New users';
-		else
-			groupText = 'Programmers';
-		end
 		demoList(ith_example,:) = {demoExamples(ith_example).Script, ...
-			sprintf('%s: %s', groupText, demoExamples(ith_example).Title), demoExamples(ith_example).RunTime};
+			sprintf('%s: %s', demoExamples(ith_example).GroupTitle, demoExamples(ith_example).Title), demoExamples(ith_example).RunTime};
 	end
 
 	% Before the menu: what the path clean-up did. Another repo's folders

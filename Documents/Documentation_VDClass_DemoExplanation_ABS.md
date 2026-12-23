@@ -1,6 +1,6 @@
 # Demo: anti-lock brakes (ABS), what they do to a wheel and to the car
 
-*`DemoScripts/script_demo_VD_ABS.m` (menu: "Subsystems: anti-lock brakes (ABS), what they do to a wheel and to the car", the last item); it shows `fcn_VD_controllerSubsystemABSSlipThreshold` in `fcn_VD_dt7dofRK4` through the option `BrakeSubsystem=` (W138, D242, D265). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical design is in `Documentation_VDClass_ABSSubsystem.md`.*
+*`DemoScripts/script_demo_VD_ABS.m` (menu: "Anti-lock brakes (ABS), what they do to a wheel and to the car"); it shows `fcn_VD_controllerSubsystemABSSlipThreshold` in `fcn_VD_dt7dofRK4` through the option `BrakeSubsystem=` (W138, D242, D265). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical design is in `Documentation_VDClass_ABSSubsystem.md`.*
 
 **Status:** 2026-12-22, Sean Brennan (drafted with Claude); accepted by Sean (Q343 A).
 

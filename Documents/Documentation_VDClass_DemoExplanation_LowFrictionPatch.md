@@ -1,6 +1,6 @@
 # Demo: driving over low-friction patches
 
-*`DemoScripts/script_demo_VD_lowFrictionPatch.m` (menu: "Environment: driving over low-friction patches", W048); it shows `fcn_VD_fillStandardRoadSurface` and the `RoadSurface` option of `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. How it was built, its results history and the sweep behind its brake torques are in the technical doc, `Documents/Documentation_VDClass_DemoLowFrictionPatch.md`; the road-surface design is `Documentation_VDClass_RoadSurface.md`.*
+*`DemoScripts/script_demo_VD_lowFrictionPatch.m` (menu: "Driving over low-friction patches"); it shows `fcn_VD_fillStandardRoadSurface` and the `RoadSurface` option of `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. How it was built, its results history and the sweep behind its brake torques are in the technical doc, `Documents/Documentation_VDClass_DemoLowFrictionPatch.md`; the road-surface design is `Documentation_VDClass_RoadSurface.md`.*
 
 **Status:** DRAFT, 2026-12-17, Sean Brennan (drafted with Claude, W109). Rewritten for the panel form of the demo (Templates v1.6): the panels below are the figure's panels.
 

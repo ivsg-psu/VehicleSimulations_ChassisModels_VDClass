@@ -548,7 +548,7 @@ assert(didError);
 
 %% TEST case: SteeringSubsystem: off changes nothing; a lag makes the lane change later and its error larger
 figNum = 20015;
-titleString = sprintf('TEST case: SteeringSubsystem, a first-order steering lag (W010)');
+titleString = sprintf('TEST case: SteeringSubsystem, a first-order steering actuator (W010)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 % The same driver (state feedback, 5 m look-ahead) and lane change at

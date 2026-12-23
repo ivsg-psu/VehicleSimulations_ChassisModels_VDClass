@@ -77,14 +77,21 @@
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST 20012 reads the tires demo's new results (D244: one tire, per
 %   %   newton of load; the g-g plot for every library model)
-%   % * steeringLag is on the list and built; TEST 20020: the steering-lag
+%   % * steeringActuatorDynamics is on the list and built; TEST 20020: the steering-actuator
 %   %   demo runs and its numbers say what its narration says (W010)
 %
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST 20012: the brush meets the peak in braking; its cornering peak
 %   %   is lower (friction falling with sliding speed, Q321)
-%   % * TEST 20020: the steering-lag demo's two new panels
+%   % * TEST 20020: the steering-actuator demo's three panels (Q344)
+%   % * TEST 20023: the friction-from-moment demo (W142)
+%   % * TEST 20001: groups by topic; each explanation gives its demo's
+%   %   menu title (W152)
+%   % * TEST 20024: the tuning-with-dynamics demo (W149); 20010 and 20023:
+%   %   the new Simulink panel (W150) and the map (D275)
+%   % * TEST 20020, 20023, 20024: the stored results are computed again and
+%   %   compared (fcn_VD_demoStoredResults)
 
 % TO-DO:
 %
@@ -142,7 +149,7 @@ assert(numel(unique(names)) == numel(names));
 assert(~any(ismember(names, {'examples', 'last'})));   % the reserved words
 for ith_example = 1:numel(examples)
 	thisExample = examples(ith_example);
-	assert(any(thisExample.Group == ["newUsers" "programmers"]));
+	assert(~isempty(thisExample.GroupTitle));
 	assert(~isempty(thisExample.Title) && ~isempty(thisExample.Description));
 	assert(islogical(thisExample.IsBuilt) && islogical(thisExample.IsInteractive));
 	assert(~isempty(thisExample.RunTime));   % the menu shows it
@@ -157,13 +164,22 @@ for ith_example = 1:numel(examples)
 		assert(strcmp(thisExample.Commands{end}, [thisExample.Script ';']));
 	end
 end
-% New users first (D029)
-groupOrder = double([examples.Group] == "programmers");
-assert(issorted(groupOrder));
+% Each group's demos stand together (D273)
+groupChanges = sum([examples(2:end).Group] ~= [examples(1:end-1).Group]);
+assert(groupChanges == numel(unique([examples.Group])) - 1);
+% Every demo's explanation gives the demo's title as the menu does
+explanationFiles = dir(fullfile('Documents', 'Documentation_VDClass_DemoExplanation_*.md'));
+explanationTexts = arrayfun(@(file) string(fileread(fullfile(file.folder, file.name))), explanationFiles);
+for ith_example = 1:numel(examples)
+	isExplanation = contains(explanationTexts, ['`DemoScripts/' examples(ith_example).Script '.m`']) & contains(explanationTexts, '(menu: "');
+	assert(any(isExplanation), 'No explanation found for %s', examples(ith_example).Script);
+	assert(any(contains(explanationTexts(isExplanation), ['(menu: "' examples(ith_example).Title '"'])), ...
+		'The explanation of %s does not give its menu title: %s', examples(ith_example).Script, examples(ith_example).Title);
+end
 % The demos that exist are on the list and built
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
-		"steeringLag" "tireRelaxation" "ABS"]
+		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -311,6 +327,11 @@ demoComparisons = evalin('base', 'comparisons');
 assert(numel(demoComparisons) == 5);
 assert(all([demoComparisons.MaxDifference] < fcn_VD_getTestTolerances('MATLABvsSimulink')));
 assert(evalin('base', 'maxDifferenceCoarse') > 1E-3);        % the coarse step really differs
+% With a steering actuator, three models, and it does change the steering (W150)
+actuatorRuns = evalin('base', 'actuatorComparisons');
+assert(numel(actuatorRuns) == 3);
+assert(all([actuatorRuns.MaxDifference] < fcn_VD_getTestTolerances('MATLABvsSimulink')));
+assert(all(arrayfun(@(run) max(abs(run.Command - run.SteeringSimulink)), actuatorRuns) > 1E-3));
 % st5dof and dt7dof: the public solvers, inputs held per step, differ
 % visibly but by less than 0.1 (W066 b)
 heldDifferences = [demoComparisons(4:5).HeldMaxDifference];
@@ -639,23 +660,45 @@ assert(firstRearOnIce > firstFrontOnIce, 'ice patch: the rear left wheel reached
 assert(evalin('base', 'openRun.Phi(end)') < -0.1, 'split mu from the road: the car did not turn right');
 close all
 
-%% TEST case: the steering-lag demo: what its narration says is what its runs show
+%% TEST case: the steering-actuator demo: what its narration says is what its runs show
 figNum = 20020;
-titleString = sprintf('TEST case: the steering-lag demo runs; same steady turn, a little later (W010)');
+titleString = sprintf('TEST case: the steering-actuator demo runs; same steady turn, a little later (W010)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
+% Computed again, not only loaded: a warning would mean that the stored
+% results no longer match the library's code
+lastwarn('', '');
+evalin('base', 'demoRecompute = true;');
 evalin('base', 'demoPauseSeconds = 0;');
-fcn_VD_demoRunExample('steeringLag');
+fcn_VD_demoRunExample('steeringActuatorDynamics');
 evalin('base', 'clear demoPauseSeconds');
-actuatorAnglesHere = evalin('base', 'actuatorAngles');
-stepAngleHere = evalin('base', 'stepAngle');
+[~, warningName] = lastwarn;
+assert(~strcmp(warningName, 'fcn_VD_demoStoredResults:changed'));
+results = evalin('base', 'sceneData');
+actuatorAnglesHere = results.ActuatorAngles;
+stepAngleHere = results.StepAngle;
 assert(max(actuatorAnglesHere(:)) <= stepAngleHere*(1 + 1E-12));               % "no overshoot"
-assert(all(abs(actuatorAnglesHere(end,:)/stepAngleHere - 1) < 1E-6));           % "the same final angle"
-assert(all(diff(evalin('base', 'timesTo90Percent')) < 0));                      % the 7 Hz one is quicker
-assert(abs(diff(evalin('base', 'finalYawRates'))) < 0.01*evalin('base', 'finalYawRates(1)'));   % "the same steady turn"
-% A slow input is delayed by 2 zeta/wn, 0.091 s at 3.5 Hz; the yaw rate
-% follows a step, so only about that
-assert(abs(evalin('base', 'yawRateDelay') - 2/(2*pi*3.5)) < 0.03);
+assert(abs(actuatorAnglesHere(end)/stepAngleHere - 1) < 1E-6);                  % "the same final angle"
+% The bandwidth: at 3 Hz the actuator's response is 1/sqrt(2)
+naturalFrequencyHere = results.NaturalFrequency;
+frequencyRatio = results.Bandwidth/naturalFrequencyHere;
+assert(abs(1/(1 + frequencyRatio^2) - 1/sqrt(2)) < 1E-12);
+% Open loop: "the same overshoot and the same steady turn, later". A slow
+% input is delayed by 2 zeta/wn; the yaw rate follows a step, so about that
+openLoopHere = results.OpenLoop;
+assert(abs(openLoopHere{2}.r(end) - openLoopHere{1}.r(end)) < 0.01*openLoopHere{1}.r(end));
+assert(abs(diff(results.PeakYawRates)) < 0.01*max(results.PeakYawRates));
+assert(abs(results.YawRateDelay - 2/(2*pi*naturalFrequencyHere)) < 0.03);
+% Closed loop, rows: tuned, gentle; columns: without, with the actuator.
+% The tuned driver settles without it and weaves with it, up to the
+% steering limit; the gentle one is hardly changed
+worstErrorsHere = results.WorstErrors;
+endErrorsHere = results.EndErrors;
+assert(worstErrorsHere(1,1) < 0.06 && endErrorsHere(1,1) < 0.005);
+assert(endErrorsHere(1,2) > 0.08 && worstErrorsHere(1,2) > 2*worstErrorsHere(1,1));
+assert(max(abs(results.ClosedLoop{1,2}.Steering)) > 0.9*results.MaxSteeringAngle);
+assert(abs(diff(worstErrorsHere(2,:))) < 0.02 && all(endErrorsHere(2,:) < 0.005));
+assert(worstErrorsHere(1,1) < worstErrorsHere(2,1));                            % the tuned one is the better one without it
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 
@@ -679,6 +722,72 @@ for ith_speed = 1:2
 	yawRatesHere = evalin('base', sprintf('carRuns{2,%d}.r', ith_speed));
 	assert(all(abs(yawRatesHere(lateRows)/evalin('base', sprintf('steadyYawRates(%d)', ith_speed)) - 1) < 0.02));
 end
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+
+%% TEST case: the friction demo's numbers support its narration
+figNum = 20023;
+titleString = sprintf('TEST case: the friction-from-moment demo runs; only the slip-aware reading holds (W142)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Computed again, not only loaded: a warning would mean that the stored
+% results no longer match the library's code
+lastwarn('', '');
+evalin('base', 'demoRecompute = true;');
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('frictionFromMoment');
+evalin('base', 'clear demoPauseSeconds');
+[~, warningName] = lastwarn;
+assert(~strcmp(warningName, 'fcn_VD_demoStoredResults:changed'));
+results = evalin('base', 'sceneData');
+isCornering = results.Times > 1 & results.Times < results.BrakeTime;
+assert(abs(results.ReadCorrectly - results.TrueFriction) < 1E-9);
+assert(results.ReadIgnoring > 1.2);                                              % panel 1: "off the old curve"
+assert(results.WorstAwareError < 1E-9);                                          % panel 2: "stays on the true friction"
+assert(max(abs(results.Readings.Ignoring(isCornering,1) - results.TrueFriction)) < 1E-3);   % "right while cornering"
+assert(results.IgnoringAtEnd > 2);                                               % "wrong once the car brakes"
+assert(results.Readings.Low(end,1) < results.TrueFriction && results.Readings.High(end,1) > 1.5);   % the measuring error matters
+% Panel 3, the map. Hardly any steering: unreadable on every road but ice
+% and snow. On a dry road, more steering reads better, all the way
+readingErrors = results.Map.ReadingErrors;
+isRow = @(friction) abs(results.Map.Frictions - friction) < 1E-9;
+assert(all(~(readingErrors(results.Map.Frictions > 0.4, 1) <= 0.5)));
+assert(all(readingErrors(isRow(0.9), results.Map.SteeringAngles > 0.06) < 0.2));
+% On ice, much steering: the whole patch slides, nothing to read
+assert(all(results.Map.SlidingShares(isRow(0.1), end-5:end) == 1) && all(isnan(readingErrors(isRow(0.1), end-5:end))));
+% Snow: a band in the middle works
+assert(any(readingErrors(isRow(0.3),:) < 0.1) && ~(readingErrors(isRow(0.3),1) <= 0.5) && ~(readingErrors(isRow(0.3),end) <= 0.5));
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+
+%% TEST case: the demo of tuning with the dynamics in the loop: its numbers support its narration
+figNum = 20024;
+titleString = sprintf('TEST case: the tuning-with-dynamics demo runs; only the driver tuned with them settles with them (W149)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Computed again, not only loaded: a warning would mean that the stored
+% results no longer match the library's code
+lastwarn('', '');
+evalin('base', 'demoRecompute = true;');
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('steeringControllerWithDynamics');
+evalin('base', 'clear demoPauseSeconds');
+[~, warningName] = lastwarn;
+assert(~strcmp(warningName, 'fcn_VD_demoStoredResults:changed'));
+results = evalin('base', 'sceneData');
+delaysHere = results.HalfForceDelays;
+assert(issorted(delaysHere, 'strictascend') && delaysHere(3) - delaysHere(2) < delaysHere(2));   % "little next to the actuator"
+passesHere = results.Passes;
+driversHere = results.Drivers;
+gainsHere = results.Gains;
+assert(all(passesHere{1}(:)));                                                   % "every setting tried settles"
+assert(~any(passesHere{2}(:, gainsHere >= 0.5), 'all'));                         % "the high gains no longer settle"
+assert(driversHere(2).ProportionalGain < driversHere(1).ProportionalGain);       % "at a lower gain"
+assert(driversHere(2).LookAheadTime > driversHere(1).LookAheadTime);             % "looking farther ahead"
+assert(results.SearchErrors(2) < 1.1*results.SearchErrors(1));                          % "as good as before"
+% Rows: st2dof, dt7dof; columns: without; with, tuned without; with, tuned with
+endErrorsHere = results.DriveEndErrors;
+assert(all(endErrorsHere(:,[1 3]) < 0.005, 'all') && all(endErrorsHere(:,2) > 0.1));
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 

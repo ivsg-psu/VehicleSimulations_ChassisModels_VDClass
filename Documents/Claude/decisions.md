@@ -1367,3 +1367,51 @@ Affects: W138, script_demo_VD_ABS, its explanation, Documentation_VDClass_ABSSub
 ## D267 · 2026-12-22 18:48 ET · Sean Brennan  (the ABS demo accepted; ← Q343 A)
 Sean: "A: Accept". W138 is done, waiting for its merge (MRG014). With it, card #2's three stages (steering lag, tire relaxation, ABS; D241) are done; its small open questions remain (Q325, SUB-Q001 to SUB-Q003).
 Affects: W138, card #2, Documentation_VDClass_ABSSubsystem.md, Documentation_VDClass_DemoExplanation_ABS.md.
+
+## D268 · 2026-12-22 20:38 ET · Sean Brennan  (what is left of the subsystems card; ← Q325 A, SUB-Q001 A, SUB-Q003 "Fix it now")
+Q325 A: the friction estimators, MATLAB and Simulink, take the wheel slip (W142). SUB-Q001 A: `fcn_VD_st2dofClosedLoopControllerRK4` gets the steering-actuator option. SUB-Q003, Sean's own words instead of an option: "Fix it now": the Simulink models get the steering actuator now, not as a later W-item (W145).
+Done by Claude, with these choices of its own: the evaluator and the tuner pass the option through; Simulink calls the actuator's MATLAB function (one shared part), so student-written actuators and both limits work; the friction estimate takes the physically possible solution of the cubic, since the paper's closed formula fails when braking; when two frictions fit, the smaller is given, with a flag. Merge: MRG014 is on main (180e9ae).
+Affects: W142, W145, W138, card #2, Documentation_VDClass_SteeringSubsystem.md, Documentation_VDClass_TireAnchors.md, README.md.
+
+## D269 · 2026-12-22 20:51 ET · Sean Brennan  (hard rule: no merge before the demo is approved; MRG015 withdrawn)
+Sean: "Let's no do merge requests before results are checked. Sean has seen no demo items that show the effects of steering lag or dynamics. Past demo results have shown that merge requests prior to demo check-offs have pushed incorrect code implementations. Please add a hard rule: there should be no merges until demo items of the code being merged have been completed and approved. Please withdraw this merge request until the demo item is presented to Sean."
+Done: the rule is in CLAUDE.md, Git section (L036). MRG015 is withdrawn; no pull request had been opened on GitHub, and the work stays on `claude/2026-12-22-subsystems-close`. Not yet shown to Sean: a driver tuned with the lag, the lag in Simulink, the friction estimate while braking.
+Affects: CLAUDE.md, W142, W145, W146, card #2.
+
+## D270 · 2026-12-22 21:00 ET · Sean Brennan  (the demos for the steering lag and the friction estimator; ← Q344, Q345 A, Q346 B)
+Q344, Sean: "The steering lag should not be changed. Rather, the demo should show in panel 1 the difference between an instantanous steering response versus response with an actuator. [...] (Panel 2) The same 2 inputs from panel 1 [...] are passed into a representative model (perhaps the 7dof model?). The 3 primary outputs appear as 3 subplots (a 1x3 grid): 1) yaw rate versus time, 2) lateral velocity versus time, and 3) XY plots. [...] Choose a nominal speed wherein vehicle dynamics are evident, 20 m/s. (Panel 3) Finally, the effect of actuator dynamics on closed-loop control should be shown. Choose a controller that is fairly well tuned at 20 m/s (a fixed time preview controller, for example) for the actuator-free case. Then show how the closed-loop behavior changes with actuator dynamics, for exactly the same controller gains and preview settings. [...] For all cases, assume actuator dynamics typical of industrial steering systems, e.g. 3 Hz bandwidth, critically damped."
+Q345 A: a new three-panel demo of the friction estimator. Q346 B: the demos first, then W146.
+Claude's readings, open to correction: bandwidth is the -3 dB one (natural frequency 4.66 Hz), and the library's default actuator stays as it is. Both demos built the same evening; they wait for Sean's review, and nothing merges before it (D269).
+Affects: script_demo_VD_steeringLag, script_demo_VD_frictionFromMoment, their explanations, W142, W145, W146.
+
+## D271 · 2026-12-22 21:38 ET · Sean Brennan  (the steering demo's review: name, lines, gain)
+Sean: "Technically, this is not steering lag - lag usually implies pure delays. This is steering dynamics. Demo and titles in demo need to be renamed to "steering actuator dynamics"." "Avoid dotted lines (this should be a general rule in demos). Choose a color for without actuator (black?) that will be consistent throughout all panels." "Gain is not shown in panel 3 step 2 [...] but gain is shown in Step 3. Gain should be shown, and in same format, in both locations."
+Done: renamed to script_demo_VD_steeringActuatorDynamics (menu, explanation, picture and the texts that point to it); solid lines in this demo and in the friction demo, black without and orange with the actuator throughout; gain and preview in the plot title and the narration of every step of panel 3. The rules are in CLAUDE.md (L037, L038). The other demos and functions: W147, W148.
+Affects: script_demo_VD_steeringActuatorDynamics, script_demo_VD_frictionFromMoment, CLAUDE.md, W147, W148.
+
+## D272 · 2026-12-22 22:17 ET · Sean Brennan  (both demos approved; where the rest is shown; the menu's groups; ← Q347, Q348 A, Q349 A)
+Q348 A: script_demo_VD_steeringActuatorDynamics approved. Q349 A: script_demo_VD_frictionFromMoment approved.
+Q347, Sean's own words: "MATLAB vs Simulink already has a demo - that test should live in another panel of that demo (Demo 7). For the friction portion, this comparison of estimators could be an addition to the "Driving over low-friction patches", or a demo right after this existing demo." "Demos 3 to 6 already demo steering controllers. The addition of actuator dynamics (and tire relaxation length) both affect this. Perhaps make this Demo 7, after the 3 to 6 sequence, to show how delays in force production due to actuators and relaxation can cause instabilities, but tuning controllers with these effects "in the loop" can still work. This would require renumbering the subsequent demos accordingly."
+On the menu: "the nuance of "new users" and "programmers" is at this point very confusing"; Sean lists the topics (models; steering controllers; MATLAB vs Simulink; combined steering and throttle; parameters; maneuvers; tires; braking and steering; assessment; plotting; friction; inversion of signal flows; subsystems) and asks for Claude's view "before reordering demos". Standard maneuvers: "many are missing from ISO / SAE / ASTM / etc. standards. Need to fix this as a W item".
+Still no merge: W149, W150 and W151 must be shown and approved first (D269).
+Affects: W142, W145, W149 to W153, fcn_VD_demoRunExample.
+
+## D273 · 2026-12-22 22:39 ET · Sean Brennan  (the demo menu in six groups by topic; ← Q350 A)
+Q350 A "Parts before drivers": the groups "new users" and "programmers" are replaced by Models; Vehicle and its parts; Maneuvers, scoring, plotting; Drivers; Road friction; Working backward (23 demos). Supersedes the "new users first" part of D029.
+Built with it, for Sean's review before any merge (D269): the new demo script_demo_VD_steeringControllerWithDynamics (W149), panel 7 of script_demo_VD_rk4VsSimulink (W150), panel 3 of script_demo_VD_frictionFromMoment (W151). Claude's additions: TireRelaxationLength in the driver solver, the evaluator and the tuner, which the new demo needs (L035); a test that each explanation gives its demo's menu title.
+Affects: fcn_VD_demoRunExample, script_demo_VD.m, Documentation_VDClass_DemoFlow.md, W149 to W152.
+
+## D274 · 2026-12-22 22:55 ET · Sean Brennan  (reviews before the merge; ← Q351 B, Q352 A, Q353 B)
+Q352 A: panel 7 of script_demo_VD_rk4VsSimulink (the steering actuator in both tools, W150) approved. Q351 B and Q353 B: Sean wants changes in script_demo_VD_steeringControllerWithDynamics (W149) and in panel 3 of script_demo_VD_frictionFromMoment (W151); what to change is still to come from Sean.
+Affects: W149, W150, W151.
+
+## D275 · 2026-12-22 23:21 ET · Sean Brennan  (stored results; the friction demo ends with a map; ← Q351 B, Q353 B)
+Sean, 11:10 PM: "the biggest issue is the long delay to start the demo. Could we simply save the calculations in a mat file once". Sean named script_demo_VD_steeringActuatorDynamics; Claude did it for that demo, for the new tuning demo (the slowest) and for the friction demo.
+On panel 3 of script_demo_VD_frictionFromMoment: "Sean cannot think of any "normal" tire where this condition comes up - longitudinal stiffness is usually MUCH higher (by a factor of ~2) than lateral. [...] It should be deleted." On panel 4: "the last thing viewed is itself a failure, which implies (incorrectly) that this friction estimation method overall is a poor choice [...] we need to emphasize both the "working" and "not working" areas. Could we approximately show these regimes in, for example, a steering magnitude (x-axis) versus friction magnitude (y-axis), assuming steady values"; the two-answer case "should again be deleted".
+Done: both parts deleted; the last panel is that map. Its borders rest on an assumed sensor error (5% plus 0.5 N-m). The Simulink estimators are shown in no demo now: Q354.
+Found: the car of the 2021 Simulink models has Ca 95000 to 110000 and Cx 65000, the unusual way round (W154).
+Affects: W149, W151, W154, fcn_VD_demoStoredResults.
+
+## D276 · 2026-12-22 23:27 ET · Sean Brennan  (every demo item approved; the merge may be asked for; ← Q351 A, Q354 A, Q355 A)
+Q351 A: script_demo_VD_steeringControllerWithDynamics approved. Q355 A: the map, panel 3 of script_demo_VD_frictionFromMoment, approved. Q354 A "Tests are enough" for the friction estimators in the five Simulink models. With Q348 A (steering actuator dynamics), Q350 A (the menu's groups) and Q352 A (the actuator in MATLAB and Simulink), every change on claude/2026-12-22-subsystems-close is approved (D269): merge request MRG016.
+Affects: W142, W145, W149 to W152.

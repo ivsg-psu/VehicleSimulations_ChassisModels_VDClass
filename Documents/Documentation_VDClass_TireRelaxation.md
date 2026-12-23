@@ -1,6 +1,6 @@
 # Design: the tire relaxation length (a tire force that lags over a rolling distance, in the solvers)
 
-*Card "Subsystems", stage 2 of 3 (D241): W131. Stage 1, the steering lag, is done (`Documentation_VDClass_SteeringSubsystem.md`; accepted, D258). Stage 3 (the ABS controller, W138) starts only after Sean has reviewed this stage.*
+*Card "Subsystems", stage 2 of 3 (D241): W131. Stage 1, the steering actuator dynamics, is done (`Documentation_VDClass_SteeringSubsystem.md`; accepted, D258). Stage 3 (the ABS controller, W138) starts only after Sean has reviewed this stage.*
 
 *Words: the **steady force** is what a tire model gives for the slip of this instant; the **ground force** is what the road actually pushes with, after the lag; the **relaxation length** sigma [m] is how far the tire must roll to cover 63% of a change in force.*
 
@@ -71,7 +71,7 @@ Whether a real wheel rings this much is not known here (no tire data). It would 
 So the lag matters most at **low** speed, since it is over a distance, and little even there. This is the demo's message.
 
 ## 4. The demo (Q336)
-`script_demo_VD_tireRelaxation`, after the steering-lag demo in the menu, in its style.
+`script_demo_VD_tireRelaxation`, after the steering-actuator demo in the menu, in its style.
 1. **What it is:** one tire, the slip angle steps. The force against distance rolled at two speeds (the curves coincide), then against time (the slow one takes longer).
 2. **What it does to the car:** the same steering step into st2dof at 5 m/s, then 20 m/s, through the steering actuator, with the lag off and on: a small, short overshoot at 5 m/s, nearly nothing at 20 m/s.
 

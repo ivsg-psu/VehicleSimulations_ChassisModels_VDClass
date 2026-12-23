@@ -1,6 +1,6 @@
 # Demo explanation: view and edit vehicle parameters (menu item "vehicleParameters")
 
-*A demo explanation (D114): what a person running the demo should notice, and the questions and choices behind its design. The demo is `DemoScripts/script_demo_VD_vehicleParameters.m`; the window is `fcn_VD_vehicleParameterWindow`; what each parameter means is in `fcn_VD_vehicleParameterTemplate` and in `README.md`, "Vehicle and road parameters".*
+*A demo explanation (D114): what a person running the demo should notice, and the questions and choices behind its design. The demo is `DemoScripts/script_demo_VD_vehicleParameters.m` (menu: "Vehicle parameters: view and edit them in a stepped window (fcn_VD_vehicleParameterWindow), on a COPY"); the window is `fcn_VD_vehicleParameterWindow`; what each parameter means is in `fcn_VD_vehicleParameterTemplate` and in `README.md`, "Vehicle and road parameters".*
 
 **Status:** DRAFT, 2026-12-18, Sean Brennan (drafted with Claude, W127). Rewritten for the stepped window (D185); the command-window menu of the 2026-12-11 draft is still there, as `fcn_VD_getStudentVehicle`. Sean tried the window on 2026-12-18 (T007): two labels renamed, two mass checks added.
 

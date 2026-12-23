@@ -232,9 +232,9 @@ assert(isequal(statesOff, statesPlain) && isequal(tOff, tPlain) && isequal(usedO
 % With no actuator, the tires get exactly what the controller asked for
 assert(isequal(commandedPlain, usedPlain));
 
-%% TEST case: a steering lag makes the lane change later; more lag, later still
+%% TEST case: a steering actuator makes the lane change later; more lag, later still
 figNum = 20007;
-titleString = sprintf('TEST case: a first-order steering lag delays the lane change');
+titleString = sprintf('TEST case: a first-order steering actuator delays the lane change');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 % The same driver and lane change, with no actuator and with first-order

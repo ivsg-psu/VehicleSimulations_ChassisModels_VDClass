@@ -1,6 +1,6 @@
 # Demo: Workflow 2 of 3, a driver follows a path, closed loop
 
-*`DemoScripts/script_demo_VD_workflowClosedLoop.m` (menu: "Workflow 2 of 3"); it shows `fcn_VD_fillStandardReferencePath`, `fcn_VD_st2dofClosedLoopControllerRK4`, `fcn_VD_pathTrackingError` and `fcn_VD_driverAssessment`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The workflow it shows is `README.md`, "How a simulation works" (D033); the driver is `fcn_VD_controllerDriverLookAheadP` (see `Documents/Documentation_VDClass_dt7dofControllerMap.md`).*
+*`DemoScripts/script_demo_VD_workflowClosedLoop.m` (menu: "Steering controller example 2: drive st2dof closed loop (a driver follows a path)"); it shows `fcn_VD_fillStandardReferencePath`, `fcn_VD_st2dofClosedLoopControllerRK4`, `fcn_VD_pathTrackingError` and `fcn_VD_driverAssessment`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The workflow it shows is `README.md`, "How a simulation works" (D033); the driver is `fcn_VD_controllerDriverLookAheadP` (see `Documents/Documentation_VDClass_dt7dofControllerMap.md`).*
 
 **Status:** DRAFT, 2026-12-17, Sean Brennan (drafted with Claude, W109). Rewritten for the panel form of the demo (Templates v1.6): the panels below are the figure's panels.
 

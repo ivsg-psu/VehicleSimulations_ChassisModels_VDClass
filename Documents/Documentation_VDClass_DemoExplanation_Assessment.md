@@ -1,6 +1,6 @@
 # Demo: assessment, judging one run with six pass/fail tests
 
-*`DemoScripts/script_demo_VD_assessment.m` (menu: "Assessment"); it shows `fcn_VD_errorAssessment`, `fcn_VD_inputAssessment` and `fcn_VD_driverAssessment`, whose headers give every option. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design.*
+*`DemoScripts/script_demo_VD_assessment.m` (menu: "Assessment: lateral error, arrival-time error, steering limits, pass/fail windows"); it shows `fcn_VD_errorAssessment`, `fcn_VD_inputAssessment` and `fcn_VD_driverAssessment`, whose headers give every option. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design.*
 
 **Status:** DRAFT, 2026-12-17, Sean Brennan (drafted with Claude, W109). Rewritten for the panel form of the demo (Templates v1.6): the panels below are the figure's panels.
 

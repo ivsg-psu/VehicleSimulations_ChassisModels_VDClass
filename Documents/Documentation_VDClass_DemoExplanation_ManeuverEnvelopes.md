@@ -1,6 +1,6 @@
 # Demo: maneuver envelopes and the point of no return
 
-*`DemoScripts/script_demo_VD_maneuverEnvelopes.m` (menu: "Real-time tools: maneuver envelopes and the point of no return"); it shows `fcn_VD_maneuverEnvelopesCapability`, `...Primitives`, `...Simulate`, `...Place`, `...Transform`, `...GrowObstacle`, `...Blocked` and `...PointOfNoReturn`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The design and the derivations are in `Documents/Documentation_VDClass_ManeuverEnvelopes.md`; the idea behind it, running the arrows backward, is in `README.md` (D039, D040).*
+*`DemoScripts/script_demo_VD_maneuverEnvelopes.m` (menu: "Maneuver envelopes and the point of no return"); it shows `fcn_VD_maneuverEnvelopesCapability`, `...Primitives`, `...Simulate`, `...Place`, `...Transform`, `...GrowObstacle`, `...Blocked` and `...PointOfNoReturn`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The design and the derivations are in `Documents/Documentation_VDClass_ManeuverEnvelopes.md`; the idea behind it, running the arrows backward, is in `README.md` (D039, D040).*
 
 **Status:** DRAFT, 2026-12-17, Sean Brennan (drafted with Claude, W109). Rewritten for the panel form of the demo (Templates v1.6): the panels below are the figure's panels. Times are from Claude's computer, in a hidden batch run.
 

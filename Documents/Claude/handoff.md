@@ -1,15 +1,17 @@
-# Handoff — 2026-12-22 18:48 ET
-Was doing: W138, the ABS controller (card #2, stage 3), on `claude/2026-12-22-abs-controller`: built, its demo accepted by Sean (D265 to D267; `Documents/Documentation_VDClass_ABSSubsystem.md`).
+# Handoff — 2026-12-22 23:27 ET
+Was doing: card #2's last pieces and their demos, on `claude/2026-12-22-subsystems-close`: W142, W145, W149 to W152. Every demo item approved (D276).
 Files touched (uncommitted): none.
 Running now: nothing.
-Next step: Sean merges MRG014; then a new branch from main. Then card #2 has only its small open questions left (Q325, SUB-Q001 to SUB-Q003).
-Open questions: Q325 (W142, the friction estimators), Q323, SUB-Q001 to SUB-Q003 (work queue, "Waiting on the user"). G5 and G6 done-when (Q260 B).
+Next step: Sean merges MRG016; then a new branch from main, note the merge hash, and start W146 (one steering actuator in every dt7dof model). Also open: W147, W148, W153, W154. SUB-Q002 is card #2's last open question.
+Open questions: SUB-Q002, Q323 (work queue, "Waiting on the user"). G5 and G6 done-when (Q260 B).
 Waiting on the user: whether to make a release (its notes are cut first, D135); card #1 (was #2) T008; older looks in the work queue; W060 held on Sean's word.
 Waiting on other repos: REQ_VDClass_W112 (Done 2026-12-22; its release Templates_2026_12_22 is not taken here yet); REQ_VDClass_W034 (VDCore took it as W152); W102 (DebugTools), W104 (_Kit).
 Commit message ready: none pending.
-Context not carried over: the chat was compacted several times; the decisions are in D241 to D267. Nothing else known to be missing.
+Context not carried over: the chat was compacted several times; the decisions are in D241 to D276. Nothing else known to be missing.
 
 ## State of the 2026-12-22 batch
+- The old S-functions `sfcn_estimateFrictionForce` and `..._Bicycle` are called by no model any more; kept, not retired. The three dt7dof path-following models keep their own step-dependent "Steering Lag" filter (Documentation_VDClass_SteeringSubsystem.md, section 6).
+- Python is not installed here; Perl (Git Bash) is.
 - W141: the aligning moment takes the wheel slip in both MATLAB functions (optional fifth input) and the four Simulink blocks; blocks match MATLAB to 1E-13 N-m. Scripts: `scratch\claudeRun_simMoment.m`, `claudeRun_mfVsBrush.m`, `claudeRun_estimatorBias.m`. Model tests that read the base workspace must run from a script's top level (`claudeRun_simTopA.m`, `B`), not inside a function.
 - Full suite in parallel parts: only the five older failures (2DOFBicycleModelRK4, bicycle2dofModel, derivatives2DOFBicycleModelStateSpace, rotateReachabilityTree, wheelVelocitiesBicycleModel). Menu-test case 14 needs case 13's variables: run them together (`scratch\claudeRun_cases13and14.m`); the splitter reports a false failure.
 - The five MATLAB vs Simulink comparisons that involve the changed code or solvers agree within 1E-6.

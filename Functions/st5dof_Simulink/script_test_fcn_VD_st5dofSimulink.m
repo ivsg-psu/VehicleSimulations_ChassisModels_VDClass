@@ -15,6 +15,10 @@
 % - In script_test_fcn_VD_st5dofSimulink
 %   % * TEST 20003: level for 50 m, then a 0.06 rad downgrade, looked up
 %   %   along the road (W115)
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofSimulink
+%   % * New case 20004: a steering actuator, against the MATLAB solver (SUB-Q003)
 
 % TO-DO:
 %
@@ -148,6 +152,38 @@ fprintf(1,'   speed-up on the slope %.4f m/s^2, downhill everywhere %.4f, level 
 	profileFit(1), everywhereFit(1), levelFit(1), 9.81*sin(-gradeDown));
 assert(abs(profileFit(1) - everywhereFit(1)) < 0.01*abs(everywhereFit(1)));
 assert(abs((everywhereFit(1) - levelFit(1)) - 9.81*sin(-gradeDown)) < 0.05*9.81*sin(-gradeDown));
+
+%% TEST case: st5dof with a steering actuator agrees with its MATLAB twin (SUB-Q003)
+figNum = 20004;
+titleString = sprintf('TEST case: SteeringSubsystem, MATLAB vs Simulink');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The first-order lag, the second-order actuator, and one that meets both
+% its rate limit and its angle limit
+modelVariables = fcn_INTERNAL_sineSteerVariables();
+totalTime = 4;
+inputTimes = (0:modelVariables.deltaT/10:totalTime)';
+steering = (inputTimes <= modelVariables.Period).*modelVariables.steering_amplitude.*sin(2*pi/modelVariables.Period*inputTimes);
+limited = fcn_VD_controllerSubsystemSteeringSecondOrder("defaults");
+limited.MaxSteeringRate = 0.05; limited.MaxSteeringAngle = 0.025;
+steeringSubsystems = { ...
+	struct('Function', @fcn_VD_controllerSubsystemSteeringFirstOrder, 'Parameters', fcn_VD_controllerSubsystemSteeringFirstOrder("defaults")); ...
+	struct('Function', @fcn_VD_controllerSubsystemSteeringSecondOrder, 'Parameters', fcn_VD_controllerSubsystemSteeringSecondOrder("defaults")); ...
+	struct('Function', @fcn_VD_controllerSubsystemSteeringSecondOrder, 'Parameters', limited)};
+for ith_actuator = 1:numel(steeringSubsystems)
+	simulinkResults = fcn_VD_st5dofSimulink(modelVariables, totalTime, SteeringSubsystem=steeringSubsystems{ith_actuator}, FigNum=-1);
+	[states, ~, inputsUsed] = fcn_VD_st5dofRK4([modelVariables.initial.longitudinalSpeed 0 0 modelVariables.initial.wheelSpeeds 0 0 0], ...
+		modelVariables.deltaT, [0 totalTime], [inputTimes steering repmat(modelVariables.wheel_torque, numel(inputTimes), 1)], ...
+		modelVariables.vehicle, FrictionCoefficient=modelVariables.friction_coefficient', LoadTransfer="longitudinal", ...
+		Substeps=1, StopSpeed=0.1, SteeringSubsystem=steeringSubsystems{ith_actuator}, FigNum=-1);
+	largestDifference = max(abs(states - [simulinkResults.States(:,1:5) simulinkResults.Pose]), [], 'all');
+	fprintf(1,'   actuator %d: largest difference of any state %.1e; the lag changes the steering by up to %.4f rad\n', ith_actuator, ...
+		largestDifference, max(abs(simulinkResults.SteeringCommanded - simulinkResults.Delta(:,1))));
+	assert(largestDifference < fcn_VD_getTestTolerances('MATLABvsSimulink'));
+	assert(max(abs(inputsUsed(:,1) - simulinkResults.Delta(:,1))) < 1E-12);
+	assert(max(abs(simulinkResults.SteeringCommanded - simulinkResults.Delta(:,1))) > 1E-3);   % it did something
+end
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

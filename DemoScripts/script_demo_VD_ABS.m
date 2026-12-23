@@ -38,7 +38,7 @@
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_demo_VD_ABS
 %   % * First write (W138, Q342 A), in the style of
-%   %   script_demo_VD_steeringLag
+%   %   script_demo_VD_steeringActuatorDynamics
 %   % * Sean's review (Q343): the ABS car blue and the stopped car red; new
 %   %   panel 2, the two straight stops side by side; panel 1, step 3, the
 %   %   braking force against the slip on the tire's curve

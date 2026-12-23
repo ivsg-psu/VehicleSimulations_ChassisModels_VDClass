@@ -19,6 +19,10 @@
 % - In script_test_fcn_VD_controllerDriverPathTune
 %   % * Expected values moved with the cornering coefficients of D209
 %   %   (8 front, 11 rear; Q252 A: the whole vehicle)
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_controllerDriverPathTune
+%   % * New case 20005: tuning with a steering actuator in the loop (SUB-Q001)
 
 % TO-DO:
 %
@@ -173,6 +177,33 @@ for ith_call = 1:numel(badCalls)
 	assert(didError, 'Bad call %d did not error.', ith_call);
 end
 
+
+%% TEST case: tuned with a steering actuator in the loop (SUB-Q001)
+figNum = 20005;
+titleString = sprintf('TEST case: SteeringSubsystem changes the best gain');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The lag limits how strongly the driver can steer: a gain that is best
+% with no actuator must not simply be carried over. The reported worst
+% error is the evaluator's, with the same actuator.
+testCase = fcn_VD_fillStandardTestCase('zero', FigNum=-1);
+vehicleParameters = testCase.VehicleParameters;
+baseParameters = struct('LookAheadDistance', 10, 'ProportionalGain', NaN, 'MaxSteeringAngle', 30*pi/180);
+structScenarios = struct('PathName', 'laneChange', 'Speed', 20);
+actuatorDefaults = fcn_VD_controllerSubsystemSteeringFirstOrder("defaults");
+steeringSubsystem = struct('Function', @fcn_VD_controllerSubsystemSteeringFirstOrder, 'Parameters', actuatorDefaults);
+steeringSubsystem.Parameters.TimeConstant = 0.2;   % s, a slow actuator
+gainsToTry = {logspace(-2, 0, 9)};
+[bestWithout, worstWithout] = fcn_VD_controllerDriverPathTune('lookAheadP', baseParameters, {'ProportionalGain'}, gainsToTry, ...
+	vehicleParameters, structScenarios);
+[bestWith, worstWith, structSearch] = fcn_VD_controllerDriverPathTune('lookAheadP', baseParameters, {'ProportionalGain'}, gainsToTry, ...
+	vehicleParameters, structScenarios, SteeringSubsystem=steeringSubsystem);
+fprintf(1,'   best gain %.3g (%.3f m) without the actuator, %.3g (%.3f m) with it; %d of %d gains pass with it\n', ...
+	bestWithout.ProportionalGain, worstWithout, bestWith.ProportionalGain, worstWith, sum(structSearch.FlagPass), numel(structSearch.FlagPass));
+[~, worstChecked] = fcn_VD_controllerDriverPathEvaluate('lookAheadP', bestWith, vehicleParameters, structScenarios, ...
+	SteeringSubsystem=steeringSubsystem);
+assert(abs(worstChecked - worstWith) < 1E-12);
+assert(bestWith.ProportionalGain < bestWithout.ProportionalGain);
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

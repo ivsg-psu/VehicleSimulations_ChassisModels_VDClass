@@ -1,11 +1,11 @@
 # Demo: every model run by RK4 in MATLAB and by Simulink
 
-*`DemoScripts/script_demo_VD_rk4VsSimulink.m` (menu: "Every model run by RK4 in MATLAB and by Simulink"); it shows each model's RK4 solver beside its Simulink twin: `fcn_VD_kinematicPointMassRK4` / `...Simulink`, `fcn_VD_kinematicBicycleRK4` / `...Simulink`, `fcn_VD_st2dofRK4` / `fcn_VD_st2dofSimulink`, and for st5dof and dt7dof their derivative functions and public solvers against `fcn_VD_st5dofSimulink` / `fcn_VD_dt7dofSimulink`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical comparison is `Documents/Documentation_VDClass_RK4vsSimulink.md` (W066); the solver is `fcn_VD_simulateRungeKutta` (D039, D040). Needs Simulink.*
+*`DemoScripts/script_demo_VD_rk4VsSimulink.m` (menu: "Every model run by RK4 in MATLAB and by Simulink, and their difference"); it shows each model's RK4 solver beside its Simulink twin: `fcn_VD_kinematicPointMassRK4` / `...Simulink`, `fcn_VD_kinematicBicycleRK4` / `...Simulink`, `fcn_VD_st2dofRK4` / `fcn_VD_st2dofSimulink`, and for st5dof and dt7dof their derivative functions and public solvers against `fcn_VD_st5dofSimulink` / `fcn_VD_dt7dofSimulink`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical comparison is `Documents/Documentation_VDClass_RK4vsSimulink.md` (W066); the solver is `fcn_VD_simulateRungeKutta` (D039, D040). Needs Simulink.*
 
-**Status:** DRAFT 2, 2026-12-17, Sean Brennan (drafted with Claude, W069). Grown from st2dof alone to all five models (card #4, D176).
+**Status:** 2026-12-22, Sean Brennan (drafted with Claude, W069). All five models since 2026-12-17; new panel 7, the steering actuator (W150, D272): approved by Sean (Q352 A, D274).
 
 ## Review now
-- **(Claude to user)** For st5dof and dt7dof, the line that matches Simulink to round-off steps the models' own equations with the steering taken at each Runge-Kutta stage, as Simulink does; the public solvers hold each input for a step and differ by about 3 cm (dotted). The demo says so in its narration. Is that the story to tell students here?
+- **(Claude to user)** For st5dof and dt7dof, the line that matches Simulink to round-off steps the models' own equations with the steering taken at each Runge-Kutta stage, as Simulink does; the public solvers hold each input for a step and differ by about 3 cm (green). The demo says so in its narration. Is that the story to tell students here?
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:
@@ -14,22 +14,23 @@ script_demo_VD_rk4VsSimulink
 ```
 To open it at a panel, for example the summary:
 ```matlab
-demoStartPanel = 7; script_demo_VD_rk4VsSimulink
+demoStartPanel = 8; script_demo_VD_rk4VsSimulink
 ```
 The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
 
 ## Panel by panel
-Each model panel has the two paths on top (the Y axis is stretched) and, below on a log scale, the largest difference of any state between the two tools at each time, with the tolerance (1E-6, `fcn_VD_getTestTolerances('MATLABvsSimulink')`) as a red dashed line.
+Each model panel has the two paths on top (the Y axis is stretched) and, below on a log scale, the largest difference of any state between the two tools at each time, with the tolerance (1E-6, `fcn_VD_getTestTolerances('MATLABvsSimulink')`) as a red line.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
-| 1 of 7 | The goal and the maneuver: the steering against time | The first three models get a 3° sine steer at 20 m/s on the Prius; st5dof and dt7dof get the settings their Simulink models were built with (a 1600 kg car, 2° at 25 m/s), drag and rolling resistance off. |
-| 2 of 7 | 1. The point mass | Given the yaw rate the bicycle's steering makes; the two tools agree to round-off. |
-| 3 of 7 | 2. The kinematic bicycle | The same. |
-| 4 of 7 | 3. st2dof, with a coarse 0.1 s step (dotted) | The tools agree near 1E-15; the coarse step changes Y by about 0.2 m. |
-| 5 of 7 | 4. st5dof | Agree near 1E-14; the public solver, holding the steering for each step, differs by about 0.03 (dotted). |
-| 6 of 7 | 5. dt7dof | The same. |
-| 7 of 7 | Summary: each model's largest difference, as bars on a log scale | All five far below the tolerance. |
+| 1 of 8 | The goal and the maneuver: the steering against time | The first three models get a 3° sine steer at 20 m/s on the Prius; st5dof and dt7dof get the settings their Simulink models were built with (a 1600 kg car, 2° at 25 m/s), drag and rolling resistance off. |
+| 2 of 8 | 1. The point mass | Given the yaw rate the bicycle's steering makes; the two tools agree to round-off. |
+| 3 of 8 | 2. The kinematic bicycle | The same. |
+| 4 of 8 | 3. st2dof, with a coarse 0.1 s step (green) | The tools agree near 1E-15; the coarse step changes Y by about 0.2 m. |
+| 5 of 8 | 4. st5dof | Agree near 1E-14; the public solver, holding the steering for each step, differs by about 0.03 (green). |
+| 6 of 8 | 5. dt7dof | The same. |
+| 7 of 8 | With a steering actuator (3 Hz, critically damped): st2dof with a driver, st5dof and dt7dof, each through the option `SteeringSubsystem` in both tools | The steering reached is the same in both; the largest difference of any state is 3E-13 (st2dof: exactly 0). Both tools call the same actuator function, so this checks its wiring and timing, not its equation, which has its own test. |
+| 8 of 8 | Summary: each model's largest difference, as bars on a log scale | All five far below the tolerance. |
 
 ## The idea
 A model solved with the same fixed step and the same inputs gives the same answer in either tool; what changes the answer is the step size, and how an input that changes within a step is sampled. One pair, as a student would type it:
@@ -50,7 +51,7 @@ testCase = fcn_VD_fillStandardTestCase('singleSine', AmplitudeDegrees=3, FigNum=
 1. **Why a log scale for the differences?** They span 13 orders of magnitude; on a linear scale the round-off would be a flat line at zero, and the reader could not tell "zero" from "small".
 2. **Why do st5dof and dt7dof use other settings?** Their Simulink models take a sine steer and fixed torques built in; the settings are those the models were built with (sections 2 and 3 of the technical doc).
 3. **Why show the public solvers' 3 cm too?** It is a real difference a student meets: the public solvers hold an input for each step. Showing it beside the round-off match says where it comes from, not the tool. Since W129 (2026-12-19) a student can close it with the solvers' option `InputSampling="stage"` (matches Simulink to 3E-13, `Documentation_VDClass_RK4vsSimulink.md` section 6, case 4); the demo still shows the default, held inputs, on purpose: that is the difference to explain.
-4. **Why one maneuver per model, not one for all?** Each Simulink model takes its inputs its own way; the point is the agreement of each pair, not a comparison between models (that is demo 2).
+4. **Why one maneuver per model, not one for all?** Each Simulink model takes its inputs its own way; the point is the agreement of each pair, not a comparison between models (that is the animated model ladder).
 
 **Left out on purpose:**
 - **Closed loops** in Simulink: the dt7dof path-following loop is compared in the technical doc, section 5.
@@ -86,3 +87,4 @@ The pairs: `script_compare_st5dofOpenLoop_MATvsSIM`, `script_compare_dt7dofOpenL
 ## Sources
 - `DemoScripts/script_demo_VD_rk4VsSimulink.m` and its panels (hidden run, 2026-12-17).
 - `Documents/Documentation_VDClass_RK4vsSimulink.md` (the technical comparison).
+- 2026-12-22, Claude (W150, D272): new panel 7, three models with a steering actuator; solid lines only (L037).

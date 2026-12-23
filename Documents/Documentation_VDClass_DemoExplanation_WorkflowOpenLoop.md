@@ -1,6 +1,6 @@
 # Demo: Workflow 1 of 3, steering planned in advance, open loop
 
-*`DemoScripts/script_demo_VD_workflowOpenLoop.m` (menu: "Workflow 1 of 3"); it shows `fcn_VD_fillStandardReferencePath`, `fcn_VD_steeringFillTestCase` and `fcn_VD_st2dofRK4`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The workflow it shows is `README.md`, "How a simulation works" (D033).*
+*`DemoScripts/script_demo_VD_workflowOpenLoop.m` (menu: "Steering controller example 1: drive st2dof open loop (steering given in advance)"); it shows `fcn_VD_fillStandardReferencePath`, `fcn_VD_steeringFillTestCase` and `fcn_VD_st2dofRK4`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The workflow it shows is `README.md`, "How a simulation works" (D033).*
 
 **Status:** DRAFT, 2026-12-17, Sean Brennan (drafted with Claude, W109). Rewritten for the panel form of the demo (Templates v1.6): the panels below are the figure's panels.
 
