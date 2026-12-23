@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q370 · S001 · W162 · D287 · T009 · B019 · L040 · R001**
+**ID ledger: next Q371 · S001 · W162 · D287 · T009 · B019 · L040 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -34,7 +34,7 @@
 - **What:** three clean-ups left (W146, the shared steering actuator, and W154, the test car's tires, are done and approved): (1) no hard-coded values in the dt7dof Simulink models (W135, W160); (2) "lag" only for a pure delay (W148); (3) solid lines in the 16 older demos that still have dotted or dashed ones (W147).
 - **Why:** Sean: "The models should not have inconsistencies between each other in terms of implementation details like this." (L035)
 - **Next by:** Claude
-- **Next:** in the background since 3:05 AM: W147 and W148 (then Sean looks at the changed panels), and a plan for W135 with W160 for Sean to agree.
+- **Next:** in the background since 3:05 AM: W147 and W148 (then Sean looks at the changed panels), and the plan for W135 with W160 waits for Sean (Q370).
 - **Sean's part:** Light: agree the stiffness values and which Simulink values become inputs; look at the changed demo panels.
 - **Duration:** not estimated yet
 - **Can start:** now
@@ -88,6 +88,7 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
+- Q370 (card #1, W135 with W160): the plan for values fixed inside the st5dof and dt7dof Simulink models, `Project_VDClass\scratch\W135_plan.md`. (A, recommended) before the release, only the three low-risk groups: other time steps than 0.01 s work, the steering and torque limits become settings, and the unused old numbers leave the parameter masks; after the release, the memory between runs, the retiring PathClass call, and outside input signals for 10 models; (B) all six groups before the release; (C) none before the release.
 - Q367 (cards #2 and #4): should the release wait for W159, the reachability stages? (A, recommended) release first, with bug B017 fixed; W159 right after, before the suspension; (B) W159 first, then the release.
 - Q359: which of twelve older items stay (Sean, Q357: "Keep some")? Claude suggests keeping W037 (more vehicle parameters) and W113 (kingpin geometry) and closing the rest: W009 (a walkthrough of the bigger models), W021 (Simulink twins of the closed loops: st2dof and dt7dof have them), W023 and W024 (a tire homework and a class project: VDCore's), W028 (tune on a simple model, check with steering limits: possible now), W036 b (st5dof run time), W077 (a figure for the hard Magic Formula: needs a paywalled parameter set), W085 and W089 (patch length and tire references against the literature), W114 (an animated wet-road ABS scene).
 - G5 and G6 have no "done when": Sean words them (Q260 B, D215).
