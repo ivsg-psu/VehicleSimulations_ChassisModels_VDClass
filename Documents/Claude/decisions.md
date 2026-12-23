@@ -1471,3 +1471,8 @@ Affects: W135, W160, cards #1 and #4 (the release waits for them).
 ## D288 · 2026-12-23 04:14 ET · Sean Brennan  (solid lines and the relaxation wording approved; ← Q371)
 4:13 AM: "Approve", for the seven before-and-now sheets (16 demos). W147 and W148 are checked off for the next merge.
 Affects: W147, W148, card #1.
+
+## D289 · 2026-12-23 04:39 ET · Sean Brennan  (a dotted route on the campus-drive map is fine; ← Q372)
+4:39 AM: "This is fine as an exception. Sean's comments about the dotted lines was mostly about having these appear alongside other plots. Dotted lines are especially confusing in XY plotting as they look like lane markings. The exception here is fine."
+Claude's reading: this removes the reason to hold W097 back, so it is done before the release, as card #4 says; no request to PlotRoad for a solid route. Demo 18 is shown to Sean again.
+Affects: W097, L037 (CLAUDE.md), card #4.
