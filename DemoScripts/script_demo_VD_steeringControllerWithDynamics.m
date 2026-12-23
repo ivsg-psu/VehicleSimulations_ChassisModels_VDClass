@@ -37,6 +37,8 @@
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_demo_VD_steeringControllerWithDynamics
 %   % * First write (W149, D272)
+%   % * Its results are stored in Data and loaded, so it starts at once
+%   %   (Sean, 11:10 PM; D275)
 
 % TO-DO:
 %
@@ -81,10 +83,65 @@ else
 	startPanel = 1;
 end
 
-%% The work: every result the panels show, computed first
-fprintf(1, 'Searching %d driver settings twice, without and with the dynamics (about 20 s)...\n', numel(previewTimes)*numel(proportionalGains));
+%% The work: every result the panels show
+% Computed once and stored in Data; loaded after that, so the demo starts at
+% once. It is computed again when a setting below or the vehicle differs, or
+% when demoRecompute is set to true first (after a change in the library)
 loadedVehicle = load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
-vehicleParameters = loadedVehicle.vehicleParameters;
+runsFile = fullfile('Data', 'demoData_steeringControllerWithDynamics.mat');
+resultSettings = struct('speed', speed, 'actuatorBandwidth', actuatorBandwidth, 'relaxationLength', relaxationLength,  ...
+	'previewTimes', previewTimes, 'proportionalGains', proportionalGains,  ...
+	'maxSteeringAngle', maxSteeringAngle, 'stepAngle', stepAngle, 'stepTime', stepTime, 'deltaT', deltaT,  ...
+	'endTime', endTime, ...
+	'vehicleParameters', loadedVehicle.vehicleParameters);
+flagRecompute = exist('demoRecompute','var') && isequal(demoRecompute, true);
+clear demoRecompute
+sceneData = fcn_VD_demoStoredResults(runsFile, resultSettings, @fcn_INTERNAL_computeResults, Recompute=flagRecompute);
+
+%% The panels: one per step of the story
+drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
+panels = [ ...
+	fcn_INTERNAL_makePanel({sprintf(['1. Why the side force is late: the steering steps to %.3f rad (%.0f deg) at %g m/s. An actuator turns ' ...
+	'the wheels (%g Hz), and a tire must roll about 0.3 m before its force is there.'], stepAngle, stepAngle*180/pi, speed, actuatorBandwidth)}, ...
+	3, secondsPerStep, drawStage(1)); ...
+	fcn_INTERNAL_makePanel({['2. Searching for a driver: every preview time with every gain, through a lane change. Numbers: the ' ...
+	'largest path error [m]. Green settles; red does not.']}, 3, secondsPerStep, drawStage(2)); ...
+	fcn_INTERNAL_makePanel({sprintf('3. The drivers on the road, in the model they were tuned on (st2dof), at %g m/s.', speed)}, ...
+	3, secondsPerStep, drawStage(3)); ...
+	fcn_INTERNAL_makePanel({['4. Does it hold in a more detailed car? The same drivers, not retuned, in dt7dof: four tires that ' ...
+	'can slide, and load transfer.']}, 3, secondsPerStep, drawStage(4))];
+
+%% Play the panels
+fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_steeringControllerWithDynamics', StartPanel=startPanel);
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_computeResults
+function sceneData = fcn_INTERNAL_computeResults(settings)
+% Everything the panels show, from the settings at the top of this script
+speed = settings.speed;
+actuatorBandwidth = settings.actuatorBandwidth;
+relaxationLength = settings.relaxationLength;
+previewTimes = settings.previewTimes;
+proportionalGains = settings.proportionalGains;
+maxSteeringAngle = settings.maxSteeringAngle;
+stepAngle = settings.stepAngle;
+stepTime = settings.stepTime;
+deltaT = settings.deltaT;
+endTime = settings.endTime;
+vehicleParameters = settings.vehicleParameters;
+
 
 % The two things that delay the side force
 actuatorParameters = fcn_VD_controllerSubsystemSteeringSecondOrder("defaults");
@@ -151,35 +208,7 @@ sceneData = struct('StepTimes', stepTimes - stepTime, 'FrontForces', frontForces
 	'PreviewTimes', previewTimes, 'Gains', proportionalGains, 'Passes', {passes}, 'WorstErrors', {worstErrors}, ...
 	'Drivers', drivers, 'SearchErrors', [errorWithout errorWith], 'Drives', {drives}, 'DriveErrors', driveErrors, ...
 	'DriveEndErrors', driveEndErrors, 'RunDriver', runDriver, 'EndTime', endTime);
-
-%% The panels: one per step of the story
-drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
-panels = [ ...
-	fcn_INTERNAL_makePanel({sprintf(['1. Why the side force is late: the steering steps to %.3f rad (%.0f deg) at %g m/s. An actuator turns ' ...
-	'the wheels (%g Hz), and a tire must roll about 0.3 m before its force is there.'], stepAngle, stepAngle*180/pi, speed, actuatorBandwidth)}, ...
-	3, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel({['2. Searching for a driver: every preview time with every gain, through a lane change. Numbers: the ' ...
-	'largest path error [m]. Green settles; red does not.']}, 3, secondsPerStep, drawStage(2)); ...
-	fcn_INTERNAL_makePanel({sprintf('3. The drivers on the road, in the model they were tuned on (st2dof), at %g m/s.', speed)}, ...
-	3, secondsPerStep, drawStage(3)); ...
-	fcn_INTERNAL_makePanel({['4. Does it hold in a more detailed car? The same drivers, not retuned, in dt7dof: four tires that ' ...
-	'can slide, and load transfer.']}, 3, secondsPerStep, drawStage(4))];
-
-%% Play the panels
-fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_steeringControllerWithDynamics', StartPanel=startPanel);
-
-
-%% Functions follow
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   ______                _   _
-%  |  ____|              | | (_)
-%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
-%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
-%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
-%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
-%
-% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+end % Ends fcn_INTERNAL_computeResults
 
 %% fcn_INTERNAL_describeDrive
 function drive = fcn_INTERNAL_describeDrive(namedStates, runTimes, steering, lanePath)

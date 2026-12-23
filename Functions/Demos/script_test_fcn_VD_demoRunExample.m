@@ -89,7 +89,9 @@
 %   % * TEST 20001: groups by topic; each explanation gives its demo's
 %   %   menu title (W152)
 %   % * TEST 20024: the tuning-with-dynamics demo (W149); 20010 and 20023:
-%   %   the new Simulink panels (W150, W151)
+%   %   the new Simulink panel (W150) and the map (D275)
+%   % * TEST 20020, 20023, 20024: the stored results are computed again and
+%   %   compared (fcn_VD_demoStoredResults)
 
 % TO-DO:
 %
@@ -663,31 +665,38 @@ figNum = 20020;
 titleString = sprintf('TEST case: the steering-actuator demo runs; same steady turn, a little later (W010)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
+% Computed again, not only loaded: a warning would mean that the stored
+% results no longer match the library's code
+lastwarn('', '');
+evalin('base', 'demoRecompute = true;');
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('steeringActuatorDynamics');
 evalin('base', 'clear demoPauseSeconds');
-actuatorAnglesHere = evalin('base', 'actuatorAngles');
-stepAngleHere = evalin('base', 'stepAngle');
+[~, warningName] = lastwarn;
+assert(~strcmp(warningName, 'fcn_VD_demoStoredResults:changed'));
+results = evalin('base', 'sceneData');
+actuatorAnglesHere = results.ActuatorAngles;
+stepAngleHere = results.StepAngle;
 assert(max(actuatorAnglesHere(:)) <= stepAngleHere*(1 + 1E-12));               % "no overshoot"
 assert(abs(actuatorAnglesHere(end)/stepAngleHere - 1) < 1E-6);                  % "the same final angle"
 % The bandwidth: at 3 Hz the actuator's response is 1/sqrt(2)
-naturalFrequencyHere = evalin('base', 'actuatorParameters.NaturalFrequency');
-frequencyRatio = evalin('base', 'actuatorBandwidth')/naturalFrequencyHere;
+naturalFrequencyHere = results.NaturalFrequency;
+frequencyRatio = results.Bandwidth/naturalFrequencyHere;
 assert(abs(1/(1 + frequencyRatio^2) - 1/sqrt(2)) < 1E-12);
 % Open loop: "the same overshoot and the same steady turn, later". A slow
 % input is delayed by 2 zeta/wn; the yaw rate follows a step, so about that
-openLoopHere = evalin('base', 'openLoop');
+openLoopHere = results.OpenLoop;
 assert(abs(openLoopHere{2}.r(end) - openLoopHere{1}.r(end)) < 0.01*openLoopHere{1}.r(end));
-assert(abs(diff(evalin('base', 'peakYawRates'))) < 0.01*max(evalin('base', 'peakYawRates')));
-assert(abs(evalin('base', 'yawRateDelay') - 2/(2*pi*naturalFrequencyHere)) < 0.03);
+assert(abs(diff(results.PeakYawRates)) < 0.01*max(results.PeakYawRates));
+assert(abs(results.YawRateDelay - 2/(2*pi*naturalFrequencyHere)) < 0.03);
 % Closed loop, rows: tuned, gentle; columns: without, with the actuator.
 % The tuned driver settles without it and weaves with it, up to the
 % steering limit; the gentle one is hardly changed
-worstErrorsHere = evalin('base', 'worstErrors');
-endErrorsHere = evalin('base', 'endErrors');
+worstErrorsHere = results.WorstErrors;
+endErrorsHere = results.EndErrors;
 assert(worstErrorsHere(1,1) < 0.06 && endErrorsHere(1,1) < 0.005);
 assert(endErrorsHere(1,2) > 0.08 && worstErrorsHere(1,2) > 2*worstErrorsHere(1,1));
-assert(evalin('base', 'max(abs(closedLoop{1,2}.Steering))') > 0.9*evalin('base', 'maxSteeringAngle'));
+assert(max(abs(results.ClosedLoop{1,2}.Steering)) > 0.9*results.MaxSteeringAngle);
 assert(abs(diff(worstErrorsHere(2,:))) < 0.02 && all(endErrorsHere(2,:) < 0.005));
 assert(worstErrorsHere(1,1) < worstErrorsHere(2,1));                            % the tuned one is the better one without it
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
@@ -721,21 +730,33 @@ figNum = 20023;
 titleString = sprintf('TEST case: the friction-from-moment demo runs; only the slip-aware reading holds (W142)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
+% Computed again, not only loaded: a warning would mean that the stored
+% results no longer match the library's code
+lastwarn('', '');
+evalin('base', 'demoRecompute = true;');
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('frictionFromMoment');
 evalin('base', 'clear demoPauseSeconds');
-trueFrictionHere = evalin('base', 'trueFriction');
-assert(abs(evalin('base', 'readCorrectly') - trueFrictionHere) < 1E-9);
-assert(evalin('base', 'readIgnoring') > 1.2);                                    % panel 1: "off the old curve"
-assert(evalin('base', 'worstAwareError') < 1E-9);                                % panel 2: "stays on the true friction"
-assert(evalin('base', 'max(abs(readings.Ignoring(runTimes > 1 & runTimes < brakeTime,1) - trueFriction))') < 1E-3);   % "right while cornering"
-assert(evalin('base', 'ignoringAtEnd') > 2);                                     % "wrong once the car brakes"
-assert(evalin('base', 'readings.Low(end,1) < trueFriction && readings.High(end,1) > 1.5'));   % the measuring error matters
-assert(evalin('base', 'readIcy > icyFriction && readIcy < 0.25'));               % the last panel: an upper bound
-% The Simulink panel (W151): too low when the wheel slip is ignored, right when told it
-assert(evalin('base', 'median(simulinkRun.Ignoring(simulinkRun.Times > 1,1), ''omitnan'')') < 0.8);
-assert(abs(evalin('base', 'median(simulinkRun.Aware(simulinkRun.Times > 1,1), ''omitnan'')') - trueFrictionHere) < 0.02);
-assert(evalin('base', 'flagTwoAnswers && readTwo < twoTrueFriction - 0.1'));     % the smaller of two, flagged
+[~, warningName] = lastwarn;
+assert(~strcmp(warningName, 'fcn_VD_demoStoredResults:changed'));
+results = evalin('base', 'sceneData');
+isCornering = results.Times > 1 & results.Times < results.BrakeTime;
+assert(abs(results.ReadCorrectly - results.TrueFriction) < 1E-9);
+assert(results.ReadIgnoring > 1.2);                                              % panel 1: "off the old curve"
+assert(results.WorstAwareError < 1E-9);                                          % panel 2: "stays on the true friction"
+assert(max(abs(results.Readings.Ignoring(isCornering,1) - results.TrueFriction)) < 1E-3);   % "right while cornering"
+assert(results.IgnoringAtEnd > 2);                                               % "wrong once the car brakes"
+assert(results.Readings.Low(end,1) < results.TrueFriction && results.Readings.High(end,1) > 1.5);   % the measuring error matters
+% Panel 3, the map. Hardly any steering: unreadable on every road but ice
+% and snow. On a dry road, more steering reads better, all the way
+readingErrors = results.Map.ReadingErrors;
+isRow = @(friction) abs(results.Map.Frictions - friction) < 1E-9;
+assert(all(~(readingErrors(results.Map.Frictions > 0.4, 1) <= 0.5)));
+assert(all(readingErrors(isRow(0.9), results.Map.SteeringAngles > 0.06) < 0.2));
+% On ice, much steering: the whole patch slides, nothing to read
+assert(all(results.Map.SlidingShares(isRow(0.1), end-5:end) == 1) && all(isnan(readingErrors(isRow(0.1), end-5:end))));
+% Snow: a band in the middle works
+assert(any(readingErrors(isRow(0.3),:) < 0.1) && ~(readingErrors(isRow(0.3),1) <= 0.5) && ~(readingErrors(isRow(0.3),end) <= 0.5));
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 
@@ -744,21 +765,28 @@ figNum = 20024;
 titleString = sprintf('TEST case: the tuning-with-dynamics demo runs; only the driver tuned with them settles with them (W149)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
+% Computed again, not only loaded: a warning would mean that the stored
+% results no longer match the library's code
+lastwarn('', '');
+evalin('base', 'demoRecompute = true;');
 evalin('base', 'demoPauseSeconds = 0;');
 fcn_VD_demoRunExample('steeringControllerWithDynamics');
 evalin('base', 'clear demoPauseSeconds');
-delaysHere = evalin('base', 'halfForceDelays');
+[~, warningName] = lastwarn;
+assert(~strcmp(warningName, 'fcn_VD_demoStoredResults:changed'));
+results = evalin('base', 'sceneData');
+delaysHere = results.HalfForceDelays;
 assert(issorted(delaysHere, 'strictascend') && delaysHere(3) - delaysHere(2) < delaysHere(2));   % "little next to the actuator"
-passesHere = evalin('base', 'passes');
-driversHere = evalin('base', 'drivers');
-gainsHere = evalin('base', 'proportionalGains');
+passesHere = results.Passes;
+driversHere = results.Drivers;
+gainsHere = results.Gains;
 assert(all(passesHere{1}(:)));                                                   % "every setting tried settles"
 assert(~any(passesHere{2}(:, gainsHere >= 0.5), 'all'));                         % "the high gains no longer settle"
 assert(driversHere(2).ProportionalGain < driversHere(1).ProportionalGain);       % "at a lower gain"
 assert(driversHere(2).LookAheadTime > driversHere(1).LookAheadTime);             % "looking farther ahead"
-assert(evalin('base', 'errorWith < 1.1*errorWithout'));                          % "as good as before"
+assert(results.SearchErrors(2) < 1.1*results.SearchErrors(1));                          % "as good as before"
 % Rows: st2dof, dt7dof; columns: without; with, tuned without; with, tuned with
-endErrorsHere = evalin('base', 'driveEndErrors');
+endErrorsHere = results.DriveEndErrors;
 assert(all(endErrorsHere(:,[1 3]) < 0.005, 'all') && all(endErrorsHere(:,2) > 0.1));
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all

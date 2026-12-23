@@ -322,7 +322,7 @@ examples(end).Title = 'Steering actuator dynamics, and what they do to a car and
 examples(end).Description = ['A step of the steering, instantaneous and through an actuator (3 Hz bandwidth, critically damped); ' ...
 	'both into dt7dof at 20 m/s, open loop (SteeringSubsystem=): the same motion, a little later; then a driver tuned ' ...
 	'without the actuator drives a lane change with it, and the car weaves (W010, Q344).'];
-examples(end).RunTime = 'about 40 s';
+examples(end).RunTime = 'about 35 s';
 examples(end).Script = 'script_demo_VD_steeringActuatorDynamics';
 
 examples(end+1).Name = 'tireRelaxation';
@@ -414,7 +414,7 @@ examples(end).Title = 'Steering controller example 5: tune the driver with actua
 examples(end).Description = ['A steering actuator and the tires'' relaxation both make the side force arrive late. A driver tuned ' ...
 	'without them weaves when they are added; searched again with both in the loop, a driver is found that settles ' ...
 	'(SteeringSubsystem=, TireRelaxationLength=; W149).'];
-examples(end).RunTime = 'about 1 min 35 s';
+examples(end).RunTime = 'about 1 min 15 s';
 examples(end).Script = 'script_demo_VD_steeringControllerWithDynamics';
 
 examples(end+1).Name = 'brakeAndSwerve';
@@ -460,9 +460,9 @@ examples(end+1).Name = 'frictionFromMoment';
 examples(end).Group = "roadFriction";
 examples(end).Title = 'Reading the road''s friction from a tire''s aligning moment';
 examples(end).Description = ['How the twist of a cornering tire tells the road''s friction; a car (dt7dof) that turns and then ' ...
-	'brakes, read by an estimator that ignores the wheel slip and by one that is told it, in MATLAB and in Simulink; and the three cases where ' ...
-	'the moment cannot tell (W142).'];
-examples(end).RunTime = 'about 1 min 10 s';
+	'brakes, read by an estimator that ignores the wheel slip and by one that is told it; and a map of ' ...
+	'steering against friction: where the method works, and where it does not (W142).'];
+examples(end).RunTime = 'about 55 s';
 examples(end).Script = 'script_demo_VD_frictionFromMoment';
 
 

@@ -56,6 +56,8 @@
 %   %   delay (Sean, 9:38 PM). Solid lines only, black without and orange
 %   %   with the actuator in every panel; the gain is shown the same way in
 %   %   every step of panel 3
+%   % * Its results are stored in Data and loaded, so it starts at once
+%   %   (Sean, 11:10 PM; D275)
 
 % TO-DO:
 %
@@ -103,10 +105,67 @@ else
 	startPanel = 1;
 end
 
-%% The work: every result the panels show, computed first
-fprintf(1, 'Running the open-loop and closed-loop cases (about 15 s)...\n');
+%% The work: every result the panels show
+% Computed once and stored in Data; loaded after that, so the demo starts at
+% once. It is computed again when a setting below or the vehicle differs, or
+% when demoRecompute is set to true first (after a change in the library)
 loadedVehicle = load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
-vehicleParameters = loadedVehicle.vehicleParameters;
+runsFile = fullfile('Data', 'demoData_steeringActuatorDynamics.mat');
+resultSettings = struct('speed', speed, 'stepAngle', stepAngle, 'stepTime', stepTime, 'actuatorBandwidth', actuatorBandwidth,  ...
+	'dampingRatio', dampingRatio, 'previewTime', previewTime, 'tunedGain', tunedGain,  ...
+	'gentleGain', gentleGain, 'maxSteeringAngle', maxSteeringAngle, 'deltaT', deltaT,  ...
+	'openLoopEndTime', openLoopEndTime, 'closedLoopEndTime', closedLoopEndTime, ...
+	'vehicleParameters', loadedVehicle.vehicleParameters);
+flagRecompute = exist('demoRecompute','var') && isequal(demoRecompute, true);
+clear demoRecompute
+sceneData = fcn_VD_demoStoredResults(runsFile, resultSettings, @fcn_INTERNAL_computeResults, Recompute=flagRecompute);
+
+%% The panels: one per step of the story
+drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
+panels = [ ...
+	fcn_INTERNAL_makePanel({sprintf(['1. The steering: the road wheels are asked to step to %.3f rad (%.0f deg). Instantaneous ' ...
+	'steering jumps there. Real wheels are turned there by an actuator, here %g Hz bandwidth and critically damped.'], ...
+	stepAngle, stepAngle*180/pi, actuatorBandwidth)}, 2, secondsPerStep, drawStage(1)); ...
+	fcn_INTERNAL_makePanel({sprintf(['2. Open loop: the same two steering inputs into a four-wheel car (dt7dof) at %g m/s, with ' ...
+	'nobody correcting. The actuator makes the car do the same thing, %.2f s later.'], speed, sceneData.YawRateDelay)}, ...
+	2, secondsPerStep, drawStage(2)); ...
+	fcn_INTERNAL_makePanel({sprintf(['3. Closed loop: a driver steers in proportion (the gain) to the path error seen %g s ahead (the preview), ' ...
+	'through a lane change at %g m/s. Same gain and preview without and with the actuator.'], previewTime, speed)}, ...
+	3, secondsPerStep, drawStage(3))];
+
+%% Play the panels
+fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_steeringActuatorDynamics', StartPanel=startPanel);
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_computeResults
+function sceneData = fcn_INTERNAL_computeResults(settings)
+% Everything the panels show, from the settings at the top of this script
+speed = settings.speed;
+stepAngle = settings.stepAngle;
+stepTime = settings.stepTime;
+actuatorBandwidth = settings.actuatorBandwidth;
+dampingRatio = settings.dampingRatio;
+previewTime = settings.previewTime;
+tunedGain = settings.tunedGain;
+gentleGain = settings.gentleGain;
+maxSteeringAngle = settings.maxSteeringAngle;
+deltaT = settings.deltaT;
+openLoopEndTime = settings.openLoopEndTime;
+closedLoopEndTime = settings.closedLoopEndTime;
+vehicleParameters = settings.vehicleParameters;
+
 
 % The actuator. Its bandwidth is the frequency where it follows a sine at
 % 71 percent of its size (-3 dB). Critically damped, that is
@@ -183,35 +242,7 @@ sceneData = struct('Times', times, 'StepAngle', stepAngle, 'StepTime', stepTime,
 	'OpenLoop', {openLoop}, 'YawRateDelay', yawRateDelay, 'GapBetweenPaths', gapBetweenPaths, 'PeakYawRates', peakYawRates, ...
 	'FinalYawRate', finalYawRate, 'Speed', speed, 'LanePath', lanePath, 'ClosedLoop', {closedLoop}, 'Gains', gains, ...
 	'WorstErrors', worstErrors, 'EndErrors', endErrors, 'PreviewTime', previewTime, 'MaxSteeringAngle', maxSteeringAngle);
-
-%% The panels: one per step of the story
-drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
-panels = [ ...
-	fcn_INTERNAL_makePanel({sprintf(['1. The steering: the road wheels are asked to step to %.3f rad (%.0f deg). Instantaneous ' ...
-	'steering jumps there. Real wheels are turned there by an actuator, here %g Hz bandwidth and critically damped.'], ...
-	stepAngle, stepAngle*180/pi, actuatorBandwidth)}, 2, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel({sprintf(['2. Open loop: the same two steering inputs into a four-wheel car (dt7dof) at %g m/s, with ' ...
-	'nobody correcting. The actuator makes the car do the same thing, %.2f s later.'], speed, yawRateDelay)}, ...
-	2, secondsPerStep, drawStage(2)); ...
-	fcn_INTERNAL_makePanel({sprintf(['3. Closed loop: a driver steers in proportion (the gain) to the path error seen %g s ahead (the preview), ' ...
-	'through a lane change at %g m/s. Same gain and preview without and with the actuator.'], previewTime, speed)}, ...
-	3, secondsPerStep, drawStage(3))];
-
-%% Play the panels
-fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_steeringActuatorDynamics', StartPanel=startPanel);
-
-
-%% Functions follow
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   ______                _   _
-%  |  ____|              | | (_)
-%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
-%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
-%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
-%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
-%
-% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+end % Ends fcn_INTERNAL_computeResults
 
 %% fcn_INTERNAL_drawScene
 function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex)

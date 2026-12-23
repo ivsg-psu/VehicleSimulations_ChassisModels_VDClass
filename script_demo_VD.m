@@ -143,6 +143,9 @@
 %   %   for it, the option TireRelaxationLength= also in
 %   %   fcn_VD_st2dofClosedLoopControllerRK4, fcn_VD_controllerDriverPathEvaluate
 %   %   and ...Tune
+%   % * Three demos start at once: their results are stored in Data (new
+%   %   function fcn_VD_demoStoredResults; set demoRecompute = true first to
+%   %   compute them again)
 %   % * New panel in script_demo_VD_rk4VsSimulink: three models with a
 %   %   steering actuator in both tools; its lines are solid now
 %

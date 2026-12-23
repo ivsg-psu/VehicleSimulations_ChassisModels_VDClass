@@ -68,3 +68,4 @@ The actuator: `script_test_fcn_VD_controllerSubsystemSteeringSecondOrder`. The d
 - 2026-12-22, Claude (Q332 A): panel 2 says the lag can matter more with a driver in the loop; the last-panel picture redrawn. Closed: is "hardly changes what the car does, only when" the message? Sean: yes, with that sentence added.
 - 2026-12-22, Claude (Q344, D270): rebuilt on Sean's three panels: the step, open loop on dt7dof, closed loop; 3 Hz bandwidth. The earlier version is in commit 366e5de.
 - 2026-12-22, Claude (D271): renamed from "steering lag"; solid lines, one color per case; the gain and preview shown the same way in every step of panel 3.
+- 2026-12-22, Claude (D275): the results are stored in `Data/demoData_steeringActuatorDynamics.mat`, so the demo starts at once; set `demoRecompute = true;` first to compute them again.

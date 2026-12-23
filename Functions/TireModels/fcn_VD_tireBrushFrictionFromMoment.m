@@ -28,7 +28,9 @@ function [friction_coefficient, flag_two_answers] = fcn_VD_tireBrushFrictionFrom
 %    for a positive slip angle). Two frictions then often give the same
 %    moment, and they can differ by as much as 0.5. The smaller one is
 %    given, and flag_two_answers says so: do not trust those. A moment
-%    with the usual sign always has one answer.
+%    with the usual sign always has one answer. (Normal tires are the other
+%    way round, about twice as stiff lengthwise, so this is a check on odd
+%    parameters, not a case to expect; Sean, 2026-12-22.)
 %  * A moment larger than any friction could give (a noisy signal): NaN.
 %
 % FORMAT:

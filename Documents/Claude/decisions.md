@@ -1400,3 +1400,14 @@ Affects: W142, W145, W149 to W153, fcn_VD_demoRunExample.
 Q350 A "Parts before drivers": the groups "new users" and "programmers" are replaced by Models; Vehicle and its parts; Maneuvers, scoring, plotting; Drivers; Road friction; Working backward (23 demos). Supersedes the "new users first" part of D029.
 Built with it, for Sean's review before any merge (D269): the new demo script_demo_VD_steeringControllerWithDynamics (W149), panel 7 of script_demo_VD_rk4VsSimulink (W150), panel 3 of script_demo_VD_frictionFromMoment (W151). Claude's additions: TireRelaxationLength in the driver solver, the evaluator and the tuner, which the new demo needs (L035); a test that each explanation gives its demo's menu title.
 Affects: fcn_VD_demoRunExample, script_demo_VD.m, Documentation_VDClass_DemoFlow.md, W149 to W152.
+
+## D274 · 2026-12-22 22:55 ET · Sean Brennan  (reviews before the merge; ← Q351 B, Q352 A, Q353 B)
+Q352 A: panel 7 of script_demo_VD_rk4VsSimulink (the steering actuator in both tools, W150) approved. Q351 B and Q353 B: Sean wants changes in script_demo_VD_steeringControllerWithDynamics (W149) and in panel 3 of script_demo_VD_frictionFromMoment (W151); what to change is still to come from Sean.
+Affects: W149, W150, W151.
+
+## D275 · 2026-12-22 23:21 ET · Sean Brennan  (stored results; the friction demo ends with a map; ← Q351 B, Q353 B)
+Sean, 11:10 PM: "the biggest issue is the long delay to start the demo. Could we simply save the calculations in a mat file once". Sean named script_demo_VD_steeringActuatorDynamics; Claude did it for that demo, for the new tuning demo (the slowest) and for the friction demo.
+On panel 3 of script_demo_VD_frictionFromMoment: "Sean cannot think of any "normal" tire where this condition comes up - longitudinal stiffness is usually MUCH higher (by a factor of ~2) than lateral. [...] It should be deleted." On panel 4: "the last thing viewed is itself a failure, which implies (incorrectly) that this friction estimation method overall is a poor choice [...] we need to emphasize both the "working" and "not working" areas. Could we approximately show these regimes in, for example, a steering magnitude (x-axis) versus friction magnitude (y-axis), assuming steady values"; the two-answer case "should again be deleted".
+Done: both parts deleted; the last panel is that map. Its borders rest on an assumed sensor error (5% plus 0.5 N-m). The Simulink estimators are shown in no demo now: Q354.
+Found: the car of the 2021 Simulink models has Ca 95000 to 110000 and Cx 65000, the unusual way round (W154).
+Affects: W149, W151, W154, fcn_VD_demoStoredResults.

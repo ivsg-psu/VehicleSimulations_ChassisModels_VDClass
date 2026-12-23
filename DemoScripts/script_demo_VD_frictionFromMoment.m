@@ -4,10 +4,9 @@
 % Panel 1: how a moment tells the friction, and why braking must be taken
 % into account. Panel 2: a car (dt7dof) that corners, then also brakes:
 % the friction read by an estimator that ignores the wheel slip, and by
-% one that takes it into account, against the true friction. Panel 3: the
-% same estimator inside a Simulink model, on another car. Panel 4: the
-% three cases where the moment cannot tell the friction. (Without
-% Simulink, panel 3 is left out.)
+% one that takes it into account, against the true friction. Panel 3: a map
+% of steering against friction: where the method works, and the two places
+% where it does not.
 %
 % The estimator is fcn_VD_dt7dofEstimateFrictionCoefficient, with and
 % without its optional input wheel_slip; with it, the answer comes from
@@ -37,7 +36,11 @@
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_demo_VD_frictionFromMoment
 %   % * First write (W142, Q345 A, D270)
-%   % * New panel 3: the estimator in Simulink, while braking (W151, D272)
+%   % * Panel 3 is now a map of where the method works, in place of three
+%   %   failure cases, one of them with a tire stiffer sideways than
+%   %   lengthwise, which no normal tire is (Sean, D275)
+%   % * Its results are stored in Data and loaded, so it starts at once
+%   %   (Sean, 11:10 PM; D275)
 
 % TO-DO:
 %
@@ -56,7 +59,11 @@ deltaT = 0.01;                       % s
 momentError = 0.05;                  % the measuring error tried in panel 2: 5 percent of the moment
 exampleSlipAngle = 0.02;             % rad (1.1 deg), the tire of panel 1
 exampleWheelSlip = -0.025;           % the braking slip of panel 1 (2.5 percent)
-exampleLoad = 4000;                  % N, on the tire of panels 1 and 3
+exampleLoad = 4000;                  % N, on the tire of panel 1
+mapSpeed = 20;                       % m/s, panel 3: steady cornering at this speed, not braking
+mapSteering = (0.25:0.25:8)*pi/180;  % rad, the steering angles of the map
+mapFrictions = 0.05:0.05:1;          % its road frictions
+sensorError = [0.05 0.5];            % the map's measuring error: 5 percent of the moment plus 0.5 N-m (assumed)
 secondsPerStep = 6;                  % how long each step shows while playing
 
 %% Check that this repo is set up
@@ -83,10 +90,69 @@ else
 	startPanel = 1;
 end
 
-%% The work: every result the panels show, computed first
-fprintf(1, 'Running the cornering and braking car, in MATLAB and in Simulink (about 15 s)...\n');
+%% The work: every result the panels show
+% Computed once and stored in Data; loaded after that, so the demo starts at
+% once. It is computed again when a setting below or the vehicle differs, or
+% when demoRecompute is set to true first (after a change in the library)
 loadedVehicle = load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
-vehicleParameters = loadedVehicle.vehicleParameters;
+runsFile = fullfile('Data', 'demoData_frictionFromMoment.mat');
+resultSettings = struct('trueFriction', trueFriction, 'speed', speed, 'steeringAngle', steeringAngle, 'brakeTorque', brakeTorque,  ...
+	'brakeTime', brakeTime, 'endTime', endTime, 'deltaT', deltaT, 'momentError', momentError,  ...
+	'exampleSlipAngle', exampleSlipAngle, 'exampleWheelSlip', exampleWheelSlip, 'exampleLoad', exampleLoad,  ...
+	'mapSpeed', mapSpeed, 'mapSteering', mapSteering, 'mapFrictions', mapFrictions,  ...
+	'sensorError', sensorError, ...
+	'vehicleParameters', loadedVehicle.vehicleParameters);
+flagRecompute = exist('demoRecompute','var') && isequal(demoRecompute, true);
+clear demoRecompute
+sceneData = fcn_VD_demoStoredResults(runsFile, resultSettings, @fcn_INTERNAL_computeResults, Recompute=flagRecompute);
+
+%% The panels: one per step of the story
+drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
+panels = [ ...
+	fcn_INTERNAL_makePanel({['1. How a tire tells the friction: cornering, it twists its steering axis (the aligning moment). ' ...
+	'A sensor in the steering can measure that, and how large it is depends on the road.']}, 3, secondsPerStep, drawStage(1)); ...
+	fcn_INTERNAL_makePanel({sprintf(['2. A car (dt7dof) turns at %g m/s and from %g s also brakes, about 0.4 g. The friction read ' ...
+	'at its front left tire, on a road of %.1f.'], speed, brakeTime, trueFriction)}, 3, secondsPerStep, drawStage(2))];
+panels(end+1) = fcn_INTERNAL_makePanel({sprintf(['3. Where to use it: the same car cornering steadily at %g m/s, not braking, at every steering angle on ' ...
+	'every road. The moment is measured with an error of %.0f%% plus %g N-m.'], mapSpeed, 100*sensorError(1), sensorError(2))}, ...
+	3, secondsPerStep, drawStage(3));
+
+%% Play the panels
+fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_frictionFromMoment', StartPanel=startPanel);
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_computeResults
+function sceneData = fcn_INTERNAL_computeResults(settings)
+% Everything the panels show, from the settings at the top of this script
+trueFriction = settings.trueFriction;
+speed = settings.speed;
+steeringAngle = settings.steeringAngle;
+brakeTorque = settings.brakeTorque;
+brakeTime = settings.brakeTime;
+endTime = settings.endTime;
+deltaT = settings.deltaT;
+momentError = settings.momentError;
+exampleSlipAngle = settings.exampleSlipAngle;
+exampleWheelSlip = settings.exampleWheelSlip;
+exampleLoad = settings.exampleLoad;
+mapSpeed = settings.mapSpeed;
+mapSteering = settings.mapSteering;
+mapFrictions = settings.mapFrictions;
+sensorError = settings.sensorError;
+vehicleParameters = settings.vehicleParameters;
+
 tires = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof", FigNum=-1);   % per wheel, FL RL RR FR
 frontTire = struct('Ca', tires.Ca(1), 'Cx', tires.Cx(1), 'contact_patch_length', tires.contact_patch_length(1), ...
 	'friction_ratio', tires.friction_ratio);
@@ -138,29 +204,10 @@ isBraking = runTimes > brakeTime + 0.5;
 ignoringAtEnd = readings.Ignoring(end,1);                      % front left
 worstAwareError = max(abs(readings.Aware(runTimes > 1,1) - trueFriction));
 
-% 3. The same estimator inside a Simulink model, mdl_VD_dt7dofModelFriction,
-% on the car that model was built with, braking through one bend. What it
-% reads, and what an estimator that ignores the wheel slip makes of the
-% same moments
-flagSimulink = ~isempty(ver('simulink')) && license('test', 'Simulink');
-simulinkRun = struct('Times', [], 'WheelSlips', [], 'Aware', [], 'Ignoring', []);
-if flagSimulink
-	simulinkRun = fcn_INTERNAL_runSimulink(trueFriction);
-end
-
-% 4. Where the moment cannot tell. a: straight ahead. b: the whole patch
-% slides. c: a tire stiffer sideways than lengthwise, braking hard: two
-% frictions give the same moment
-icyFriction = 0.2;
-icySlipAngle = 0.08;                                           % rad: this tire slides altogether on ice
-momentsIcy = fcn_INTERNAL_moment(icySlipAngle, exampleLoad, frictions, frontTire, 0);
-readIcy = fcn_VD_tireBrushFrictionFromMoment(icySlipAngle, exampleLoad, ...
-	fcn_INTERNAL_moment(icySlipAngle, exampleLoad, icyFriction, frontTire, 0), 0, frontTire);
-sidewaysTire = struct('Ca', 95000, 'Cx', 65000, 'contact_patch_length', 0.15, 'friction_ratio', 1);   % the group's 2021 test car
-twoSlipAngle = 0.03; twoWheelSlip = -0.08; twoTrueFriction = 0.9;
-momentsTwo = fcn_INTERNAL_moment(twoSlipAngle, exampleLoad, frictions, sidewaysTire, twoWheelSlip);
-measuredTwo = fcn_INTERNAL_moment(twoSlipAngle, exampleLoad, twoTrueFriction, sidewaysTire, twoWheelSlip);
-[readTwo, flagTwoAnswers] = fcn_VD_tireBrushFrictionFromMoment(twoSlipAngle, exampleLoad, measuredTwo, twoWheelSlip, sidewaysTire);
+% 3. Where it works: steady cornering of the same car, for every steering
+% angle on every road, and how far off the friction read is when the moment
+% is measured with sensorError
+corneringMap = fcn_INTERNAL_mapCornering(mapSpeed, mapSteering, mapFrictions, sensorError, vehicleParameters, tires);
 
 % What the drawing function needs, in one structure
 sceneData = struct('SlipAngles', slipAngles, 'ExampleFrictions', exampleFrictions, 'MomentsBySlip', momentsBySlip, ...
@@ -168,38 +215,8 @@ sceneData = struct('SlipAngles', slipAngles, 'ExampleFrictions', exampleFriction
 	'MeasuredBraking', measuredBraking, 'ReadIgnoring', readIgnoring, 'ReadCorrectly', readCorrectly, 'TrueFriction', trueFriction, ...
 	'ExampleSlipAngle', exampleSlipAngle, 'ExampleWheelSlip', exampleWheelSlip, 'Times', runTimes, 'WheelSlips', carWheelSlips, ...
 	'Moments', carMoments, 'Readings', readings, 'BrakeTime', brakeTime, 'IgnoringAtEnd', ignoringAtEnd, 'MomentError', momentError, ...
-	'MomentsIcy', momentsIcy, 'ReadIcy', readIcy, 'IcyFriction', icyFriction, 'MomentsTwo', momentsTwo, 'MeasuredTwo', measuredTwo, ...
-	'ReadTwo', readTwo, 'TwoTrueFriction', twoTrueFriction, 'SimulinkRun', simulinkRun);
-
-%% The panels: one per step of the story
-drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
-panels = [ ...
-	fcn_INTERNAL_makePanel({['1. How a tire tells the friction: cornering, it twists its steering axis (the aligning moment). ' ...
-	'A sensor in the steering can measure that, and how large it is depends on the road.']}, 3, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel({sprintf(['2. A car (dt7dof) turns at %g m/s and from %g s also brakes, about 0.4 g. The friction read ' ...
-	'at its front left tire, on a road of %.1f.'], speed, brakeTime, trueFriction)}, 3, secondsPerStep, drawStage(2))];
-if flagSimulink
-	panels(end+1) = fcn_INTERNAL_makePanel({sprintf(['%d. The same estimator inside a Simulink model of another car (tires stiffer sideways ' ...
-		'than lengthwise), braking all through one bend, on a road of %.1f.'], numel(panels) + 1, trueFriction)}, 2, secondsPerStep, drawStage(3));
-end
-panels(end+1) = fcn_INTERNAL_makePanel({sprintf('%d. Three cases where the moment cannot tell the friction, however good the sensor.', numel(panels) + 1)}, ...
-	3, secondsPerStep, drawStage(4));
-
-%% Play the panels
-fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_frictionFromMoment', StartPanel=startPanel);
-
-
-%% Functions follow
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   ______                _   _
-%  |  ____|              | | (_)
-%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
-%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
-%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
-%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
-%
-% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+	'WorstAwareError', worstAwareError, 'Map', corneringMap, 'MapSpeed', mapSpeed, 'SensorError', sensorError);
+end % Ends fcn_INTERNAL_computeResults
 
 %% fcn_INTERNAL_moment
 function moments = fcn_INTERNAL_moment(slipAngles, load, frictions, tire, wheelSlip)
@@ -227,10 +244,8 @@ switch stage
 		stepLines = fcn_INTERNAL_drawPrinciple(demoAxes, sceneData, stepIndex, colors);
 	case 2
 		stepLines = fcn_INTERNAL_drawCar(demoAxes, sceneData, stepIndex, colors);
-	case 3
-		stepLines = fcn_INTERNAL_drawSimulink(demoAxes, sceneData, stepIndex, colors);
 	otherwise
-		stepLines = fcn_INTERNAL_drawLimits(demoAxes, sceneData, stepIndex, colors);
+		stepLines = fcn_INTERNAL_drawMap(demoAxes, sceneData, stepIndex);
 end
 end % Ends fcn_INTERNAL_drawScene
 
@@ -329,102 +344,101 @@ switch stepIndex
 end
 end % Ends fcn_INTERNAL_drawCar
 
-%% fcn_INTERNAL_runSimulink
-function simulinkRun = fcn_INTERNAL_runSimulink(trueFriction)
-% The Simulink model with its own friction estimator (the settings of
-% script_test_mdl_VD_dt7dofModelFriction), steered through one bend while
-% every wheel brakes
-vehicle = struct('m', 1600, 'Izz', 2500, 'Iw', 1.2, 'Re', 0.32, 'a', 1.3, 'L', 2.6, 'b', 1.3, 'd', 1.5, 'h_cg', 0.42, ...
-	'Ca', [95000; 110000; 110000; 95000], 'Cx', 65000*ones(4,1), 'contact_patch_length', 0.15, 'friction_ratio', 1);   % FL RL RR FR
-modelVariables = struct('vehicle', vehicle, ...
-	'vdParam', struct('frictionCoefficientRatio', 1, 'sampling_time_gps', 0.01, 'sampling_time_imu', 0.01, 'longitudinalTransfer', 1, 'lateralTransfer', 1), ...
-	'initial', struct('longitudinalSpeed', 25, 'wheelSpeeds', 25*ones(1,4)/vehicle.Re, 'east', 0, 'north', 0, 'heading', 0), ...
-	'road_properties', struct('grade', 0, 'bank_angle', 0), 'friction_coefficient', trueFriction*ones(1,4), ...
-	'steering_amplitude', 2*pi/180, 'Period', 8, 'wheel_torque', [-300 -200 -200 -300], 'deltaT', 0.01);   % half of the 8 s sine: one bend
-modelName = 'mdl_VD_dt7dofModelFriction';
-fcn_VD_reloadIfStale(modelName, FigNum=-1);
-simulationInput = Simulink.SimulationInput(modelName);
-variableNames = fieldnames(modelVariables);
-for ith_variable = 1:numel(variableNames)
-	simulationInput = simulationInput.setVariable(variableNames{ith_variable}, modelVariables.(variableNames{ith_variable}));
+%% fcn_INTERNAL_mapCornering
+function corneringMap = fcn_INTERNAL_mapCornering(speed, steeringAngles, frictions, sensorError, vehicleParameters, tires)
+% dt7dof turning steadily at every steering angle (columns) on every road
+% (rows): what the outer front tire's moment says about the friction when
+% the moment is measured with an error, and what share of its contact
+% patch slides
+speedParameters = fcn_VD_controllerDriverSpeedProportional("defaults", vehicleParameters);
+speedParameters.TargetSpeed = speed;
+speedKeeper = struct('Function', @fcn_VD_controllerDriverSpeedProportional, 'Parameters', speedParameters);
+levelRoad = struct('grade', 0, 'bank_angle', 0);
+corneringMap = struct('SteeringAngles', steeringAngles, 'Frictions', frictions, ...
+	'ReadingErrors', nan(numel(frictions), numel(steeringAngles)), 'SlidingShares', nan(numel(frictions), numel(steeringAngles)));
+turnTime = 5;                                                  % s: a 1 s turn-in, then steady
+for ith_friction = 1:numel(frictions)
+	friction = frictions(ith_friction);
+	for ith_angle = 1:numel(steeringAngles)
+		steering = steeringAngles(ith_angle);
+		[states, ~, ~, runResults] = fcn_VD_dt7dofRK4([speed 0 0 0 0 0], 0.01, [0 turnTime], [0 0 0; 1 steering 0; turnTime steering 0], ...
+			vehicleParameters, FrictionCoefficient=friction, TorqueController=speedKeeper, FigNum=-1);
+		car = fcn_VD_statesToStruct(states(end,:), 'dt7dof', FigNum=-1);
+		wheelAngles = [steering; 0; 0; steering];
+		alpha = fcn_VD_dt7dofSlipAngles(car.U, car.V, car.r, wheelAngles, tires);
+		kappa = fcn_VD_dt7dofWheelSlips(car.U, car.V, car.r, [car.omegaFL; car.omegaRL; car.omegaRR; car.omegaFR], wheelAngles, tires);
+		loads = fcn_VD_dt7dofNormalForces(runResults.Acceleration(end-1,1:2)', tires, levelRoad, 'both');
+		moments = fcn_VD_dt7dofAligningMomentsBrush(alpha, loads, friction*ones(4,1), tires, kappa);
+		% The share of the patch that slides: 1 when all of it does
+		outer = 4;                                             % front right, in this left turn
+		elasticForce = hypot(tires.Cx(outer)*kappa(outer), tires.Ca(outer)*tan(alpha(outer)))/(1 + kappa(outer));
+		corneringMap.SlidingShares(ith_friction, ith_angle) = min(elasticForce/(3*friction*loads(outer)), 1);
+		% The moment measured too small, then too large
+		if 0 ~= moments(outer)
+			error_Nm = sensorError(1)*abs(moments) + sensorError(2);
+			readLow = fcn_VD_dt7dofEstimateFrictionCoefficient(alpha, loads, moments - sign(moments).*error_Nm, tires, kappa);
+			readHigh = fcn_VD_dt7dofEstimateFrictionCoefficient(alpha, loads, moments + sign(moments).*error_Nm, tires, kappa);
+			corneringMap.ReadingErrors(ith_friction, ith_angle) = max(abs([readLow(outer) readHigh(outer)] - friction))/friction;
+			if any(isnan([readLow(outer) readHigh(outer)]))
+				corneringMap.ReadingErrors(ith_friction, ith_angle) = NaN;   % the wrong moment fits no friction at all
+			end
+		end
+	end
 end
-simulationInput = simulationInput.setModelParameter('StopTime', '3.6');
-fcn_VD_setSimulinkFileFolders(FigNum=-1);   % Simulink's working files go outside the repository
-simulationOutput = sim(simulationInput);
-slipAngles = simulationOutput.get('alpha');
-normalForces = simulationOutput.get('Fz');
-wheelSlips = simulationOutput.get('kappa');
-simulinkRun = struct('Times', simulationOutput.get('time'), 'WheelSlips', wheelSlips, ...
-	'Aware', simulationOutput.get('friction_coefficients_estimate'), 'Ignoring', nan(size(slipAngles)));
-% The model does not record its moments; the MATLAB function gives the same
-% ones (to 1E-13 N-m) from the model's slips and loads
-for ith_time = 1:size(slipAngles,1)
-	moments = fcn_VD_dt7dofAligningMomentsBrush(slipAngles(ith_time,:)', normalForces(ith_time,:)', trueFriction*ones(4,1), vehicle, wheelSlips(ith_time,:)');
-	simulinkRun.Ignoring(ith_time,:) = fcn_VD_dt7dofEstimateFrictionCoefficient(slipAngles(ith_time,:)', normalForces(ith_time,:)', moments, vehicle)';
-end
-% With almost no slip angle there is nothing to read
-isStraight = abs(slipAngles) < 0.005;
-simulinkRun.Aware(isStraight) = NaN;
-simulinkRun.Ignoring(isStraight) = NaN;
-end % Ends fcn_INTERNAL_runSimulink
+end % Ends fcn_INTERNAL_mapCornering
 
-%% fcn_INTERNAL_drawSimulink
-function stepLines = fcn_INTERNAL_drawSimulink(demoAxes, sceneData, stepIndex, colors)
-% Panel 3, front left tire: its wheel slip, and the friction read from the
-% Simulink model's moments
-tiles = fcn_INTERNAL_makeTiles(demoAxes, 2, 1);
-simulinkRun = sceneData.SimulinkRun;
-times = simulinkRun.Times;
-plot(tiles(1), times, simulinkRun.WheelSlips(:,1), 'k-', 'LineWidth', 2);
-plot(tiles(2), times([1 end]), sceneData.TrueFriction*[1 1], '-', 'LineWidth', 6, 'Color', colors.True, 'DisplayName', 'true friction');
-plot(tiles(2), times, simulinkRun.Ignoring(:,1), '-', 'LineWidth', 2, 'Color', colors.Ignoring, 'DisplayName', 'read, ignoring the wheel slip');
-if stepIndex > 1
-	plot(tiles(2), times, simulinkRun.Aware(:,1), '-', 'LineWidth', 2, 'Color', colors.Aware, 'DisplayName', 'read by the Simulink model, with the wheel slip');
-end
-title(tiles(1), 'Wheel slip [-], negative: braking', 'FontSize', 9);
-title(tiles(2), 'Friction [-] against time [s]', 'FontSize', 9);
-set(tiles, 'XLim', times([1 end])');
-ylim(tiles(1), [-0.03 0.005]); ylim(tiles(2), [0 1.6]);
-legend(tiles(2), 'Location', 'northeast', 'FontSize', 8);
-isLate = times > 1;
-if stepIndex == 1
-	stepLines = {sprintf(['Ignoring the wheel slip reads too low on this car: about %.2f (median after 1 s). On the car of panel 2 it read ' ...
-		'too high: the direction depends on the tire.'], median(simulinkRun.Ignoring(isLate,1), 'omitnan'))};
-else
-	stepLines = {sprintf(['The Simulink model''s estimator is told the wheel slip, as in MATLAB: %.2f. Its speeds carry a little simulated ' ...
-		'sensor noise, so the line is not perfectly smooth.'], median(simulinkRun.Aware(isLate,1), 'omitnan'))};
-end
-end % Ends fcn_INTERNAL_drawSimulink
+%% fcn_INTERNAL_mapRegions
+function regions = fcn_INTERNAL_mapRegions(corneringMap)
+% Names every cell: 1 works (read within 20 percent), 2 rough (within 50),
+% 3 too little steering, 4 the tire slides
+regions = ones(size(corneringMap.ReadingErrors));
+regions(corneringMap.ReadingErrors > 0.2) = 2;
+isUnreadable = ~(corneringMap.ReadingErrors <= 0.5);
+regions(isUnreadable & corneringMap.SlidingShares < 0.5) = 3;
+regions(isUnreadable & corneringMap.SlidingShares >= 0.5) = 4;
+end % Ends fcn_INTERNAL_mapRegions
 
-%% fcn_INTERNAL_drawLimits
-function stepLines = fcn_INTERNAL_drawLimits(demoAxes, sceneData, stepIndex, colors)
-% The last panel: the moment each friction would give, in the three cases where
-% it does not name one friction
-limitAxes = fcn_INTERNAL_makeTiles(demoAxes, 1, 1);
+%% fcn_INTERNAL_drawMap
+function stepLines = fcn_INTERNAL_drawMap(demoAxes, sceneData, stepIndex)
+% Panel 3: steering against friction. Step 1 colors the area with too
+% little steering, step 2 adds the area where the tire slides, step 3 the
+% area between them, where the method works
+mapAxes = fcn_INTERNAL_makeTiles(demoAxes, 1, 1);
+set(mapAxes, 'InnerPosition', get(mapAxes, 'InnerPosition') + [0.05 0 -0.05 0]);   % room for the roads' names
+corneringMap = sceneData.Map;
+regions = fcn_INTERNAL_mapRegions(corneringMap);
+regionColors = [0.55 0.83 0.52; 0.98 0.90 0.55; 0.95 0.68 0.62; 0.66 0.78 0.92];   % works, rough, too little steering, slides
+notShown = [0.95 0.95 0.95];
+isShown = [stepIndex > 2, stepIndex > 2, true, stepIndex > 1];
+regionColors(~isShown,:) = repmat(notShown, sum(~isShown), 1);
+image(mapAxes, corneringMap.SteeringAngles, corneringMap.Frictions, reshape(regionColors(regions(:),:), [size(regions) 3]));
+angleStep = diff(corneringMap.SteeringAngles(1:2)); frictionStep = diff(corneringMap.Frictions(1:2));
+set(mapAxes, 'YDir', 'normal', 'XLim', corneringMap.SteeringAngles([1 end]) + angleStep/2*[-1 1], 'YLim', corneringMap.Frictions([1 end]) + frictionStep/2*[-1 1], ...
+	'YTick', [0.1 0.3 0.6 0.9], 'YTickLabel', {'0.1 ice', '0.3 snow', '0.6 wet', '0.9 dry'}, 'Layer', 'top');
+xlabel(mapAxes, 'Steering, road-wheel angle [rad]'); ylabel(mapAxes, 'Friction of the road');
+labels = {'WORKS', '', {'too little', 'steering'}, {'the tire slides:', 'use its slip instead'}};
+for ith_region = [1 3 4]
+	if isShown(ith_region)
+		[rows, columns] = find(regions == ith_region);
+		text(mapAxes, median(corneringMap.SteeringAngles(columns)), median(corneringMap.Frictions(rows)), labels{ith_region}, ...
+			'HorizontalAlignment', 'center', 'FontWeight', 'bold', 'FontSize', 10 + 6*(ith_region == 1));
+	end
+end
+fcn_VD_plotAddDegreeAxis(mapAxes, Axis='x', FigNum=-1);
 switch stepIndex
 	case 1
-		plot(limitAxes, sceneData.Frictions([1 end]), [0 0], 'k-', 'LineWidth', 3, 'DisplayName', 'moment, slip angle 0');
-		ylim(limitAxes, [-5 15]);
-		stepLines = {'Driving straight: no slip angle, so no moment on any road. The estimator answers NaN (not a number).'};
+		stepLines = {'Near the left edge the car hardly turns: the moment is small, and almost the same on every road.'};
 	case 2
-		plot(limitAxes, sceneData.Frictions, sceneData.MomentsIcy, 'k-', 'LineWidth', 2, 'DisplayName', 'moment, large slip angle (0.08 rad)');
-		plot(limitAxes, sceneData.IcyFriction, 0, 's', 'MarkerSize', 11, 'Color', colors.True, 'MarkerFaceColor', colors.True, 'DisplayName', sprintf('the true friction, %.1f', sceneData.IcyFriction));
-		plot(limitAxes, sceneData.ReadIcy, 0, 'o', 'MarkerSize', 9, 'Color', colors.Aware, 'MarkerFaceColor', colors.Aware, 'DisplayName', sprintf('reads %.2f', sceneData.ReadIcy));
-		ylim(limitAxes, [-5 1.2*max(sceneData.MomentsIcy)]);
-		stepLines = {sprintf(['The whole contact patch slides, here on ice: the moment is 0 for every friction up to %.2f. The ' ...
-			'estimator answers %.2f: the true friction is that or less.'], sceneData.ReadIcy, sceneData.ReadIcy)};
+		stepLines = {['At the lower right most or all of the contact patch slides, and the moment fades to nothing. It then only says "this much friction or ' ...
+			'less"; how much the tire slips tells more there.']};
 	otherwise
-		plot(limitAxes, sceneData.Frictions, sceneData.MomentsTwo, 'k-', 'LineWidth', 2, 'DisplayName', 'moment, braking hard (8% slip)');
-		plot(limitAxes, sceneData.Frictions([1 end]), sceneData.MeasuredTwo*[1 1], '-', 'LineWidth', 1.2, 'Color', colors.True, 'DisplayName', 'the moment measured');
-		plot(limitAxes, sceneData.TwoTrueFriction, sceneData.MeasuredTwo, 's', 'MarkerSize', 11, 'Color', colors.True, 'MarkerFaceColor', colors.True, 'DisplayName', sprintf('the true friction, %.1f', sceneData.TwoTrueFriction));
-		plot(limitAxes, sceneData.ReadTwo, sceneData.MeasuredTwo, 'o', 'MarkerSize', 9, 'Color', colors.Aware, 'MarkerFaceColor', colors.Aware, 'DisplayName', sprintf('reads %.2f', sceneData.ReadTwo));
-		stepLines = {sprintf(['A tire stiffer sideways than lengthwise, braking hard: two frictions give the same moment. The estimator ' ...
-			'answers the smaller, %.2f, and raises a flag; the truth here is %.1f.'], sceneData.ReadTwo, sceneData.TwoTrueFriction)};
+		degrees = corneringMap.SteeringAngles*180/pi;
+		works = @(friction) degrees(regions(abs(corneringMap.Frictions - friction) < 1E-9,:) == 1);
+		stepLines = {sprintf(['Between them it works (green, within 20%%; yellow, within 50%%): from %.1f deg of steering on a dry road, ' ...
+			'%.1f deg on a wet one, and %.1f to %.1f deg on snow. Use it when the car corners firmly but still grips.'], min(works(0.9)), min(works(0.6)), ...
+			min(works(0.3)), max(works(0.3)))};
 end
-xlim(limitAxes, sceneData.Frictions([1 end])');
-xlabel(limitAxes, 'Friction coefficient [-]'); ylabel(limitAxes, 'Aligning moment [N-m]');
-legend(limitAxes, 'Location', 'northwest', 'FontSize', 9);
-end % Ends fcn_INTERNAL_drawLimits
+end % Ends fcn_INTERNAL_drawMap
 
 %% fcn_INTERNAL_makePanel
 function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction)

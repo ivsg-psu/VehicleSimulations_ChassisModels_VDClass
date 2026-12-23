@@ -56,3 +56,4 @@ The options: `script_test_fcn_VD_st2dofClosedLoopControllerRK4` (20008 to 20010)
 
 ## Change log
 - 2026-12-22, Claude: first version (W149, D272).
+- 2026-12-22, Claude (D275): the results are stored in `Data/demoData_steeringControllerWithDynamics.mat`, so the demo starts at once; set `demoRecompute = true;` first to compute them again.
