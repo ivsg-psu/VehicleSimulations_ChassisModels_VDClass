@@ -1,6 +1,6 @@
 # The retired files: what would move, and what would stay
 
-*List for Q361 (card #2, W012). Made 2026-12-23 00:17 by Claude, by script (`Project_VDClass/scratch/Q361_list.pl`). **Moved so far (Sean, 2026-12-23 12:28 AM): 11 files of A1. A1.6 and A1.11 stay (demo and discussion, W159). A2 to A4 are checked (next section) and have not moved.** File names are links.*
+*List for Q361 (card #2, W012). Made 2026-12-23 00:17 by Claude, by script (`Project_VDClass/scratch/Q361_list.pl`). **Moved to `Archive/` (Sean, 2026-12-23): 73 files, all of group A except A1.6 and A1.11, which stay (W159).** File names are links.*
 
 | Group | Files | On the MATLAB path today | Proposal |
 |---|---|---|---|
@@ -55,79 +55,79 @@ The file names start with `DEPRECATED_`, so calling the old function name does n
 
 | No. | File | Used today instead |
 |---|---|---|
-| A2.1 | [DEPRECATED_fcn_VD_plotCompareAligningMoment.m](../../Functions/VD_Utilities_Bicycle/DEPRECATED_fcn_VD_plotCompareAligningMoment.m) | nothing: plots two runs together |
-| A2.2 | [DEPRECATED_fcn_VD_plotCompareLateralTireForce.m](../../Functions/VD_Utilities_Bicycle/DEPRECATED_fcn_VD_plotCompareLateralTireForce.m) | nothing: plots two runs together |
-| A2.3 | [DEPRECATED_fcn_VD_plotCompareLongitudinalTireForce.m](../../Functions/VD_Utilities_Bicycle/DEPRECATED_fcn_VD_plotCompareLongitudinalTireForce.m) | nothing: plots two runs together |
-| A2.4 | [DEPRECATED_fcn_VD_plotCompareNormalForce.m](../../Functions/VD_Utilities_Bicycle/DEPRECATED_fcn_VD_plotCompareNormalForce.m) | nothing: plots two runs together |
-| A2.5 | [DEPRECATED_fcn_VD_plotCompareSlipAngle.m](../../Functions/VD_Utilities_Bicycle/DEPRECATED_fcn_VD_plotCompareSlipAngle.m) | nothing: plots two runs together |
-| A2.6 | [DEPRECATED_fcn_VD_plotCompareSteeringAngle.m](../../Functions/VD_Utilities_Bicycle/DEPRECATED_fcn_VD_plotCompareSteeringAngle.m) | nothing: plots two runs together |
-| A2.7 | [DEPRECATED_fcn_VD_plotCompareWheelSlip.m](../../Functions/VD_Utilities_Bicycle/DEPRECATED_fcn_VD_plotCompareWheelSlip.m) | nothing: plots two runs together |
-| A2.8 | [DEPRECATED_fcn_VD_plotCompareWheelSpeed.m](../../Functions/VD_Utilities_Bicycle/DEPRECATED_fcn_VD_plotCompareWheelSpeed.m) | nothing: plots two runs together |
-| A2.9 | [DEPRECATED_fcn_VD_plotCompareWheelTorque.m](../../Functions/VD_Utilities_Bicycle/DEPRECATED_fcn_VD_plotCompareWheelTorque.m) | nothing: plots two runs together |
-| A2.10 | [DEPRECATED_fcn_VD_plotTimeAligningMoment.m](../../Functions/VD_Utilities_Bicycle/DEPRECATED_fcn_VD_plotTimeAligningMoment.m) | `fcn_VD_plotTimeAligningMoment` |
-| A2.11 | [DEPRECATED_fcn_VD_plotTimeFriction.m](../../Functions/VD_Utilities_Bicycle/DEPRECATED_fcn_VD_plotTimeFriction.m) | `fcn_VD_plotTimeFriction` |
-| A2.12 | [DEPRECATED_fcn_VD_plotTimeLateralTireForce.m](../../Functions/VD_Utilities_Bicycle/DEPRECATED_fcn_VD_plotTimeLateralTireForce.m) | `fcn_VD_plotTimeLateralTireForce` |
-| A2.13 | [DEPRECATED_fcn_VD_plotTimeLongitudinalTireForce.m](../../Functions/VD_Utilities_Bicycle/DEPRECATED_fcn_VD_plotTimeLongitudinalTireForce.m) | `fcn_VD_plotTimeLongitudinalTireForce` |
-| A2.14 | [DEPRECATED_fcn_VD_plotTimeNormalForce.m](../../Functions/VD_Utilities_Bicycle/DEPRECATED_fcn_VD_plotTimeNormalForce.m) | `fcn_VD_plotTimeNormalForce` |
-| A2.15 | [DEPRECATED_fcn_VD_plotTimeSlipAngle.m](../../Functions/VD_Utilities_Bicycle/DEPRECATED_fcn_VD_plotTimeSlipAngle.m) | `fcn_VD_plotTimeSlipAngle` |
-| A2.16 | [DEPRECATED_fcn_VD_plotTimeSteeringAngle.m](../../Functions/VD_Utilities_Bicycle/DEPRECATED_fcn_VD_plotTimeSteeringAngle.m) | `fcn_VD_plotTimeSteeringInputs` |
-| A2.17 | [DEPRECATED_fcn_VD_plotTimeWheelSlip.m](../../Functions/VD_Utilities_Bicycle/DEPRECATED_fcn_VD_plotTimeWheelSlip.m) | `fcn_VD_plotTimeWheelSlip` |
-| A2.18 | [DEPRECATED_fcn_VD_plotTimeWheelSpeed.m](../../Functions/VD_Utilities_Bicycle/DEPRECATED_fcn_VD_plotTimeWheelSpeed.m) | `fcn_VD_plotTimeWheelSpeed` |
-| A2.19 | [DEPRECATED_fcn_VD_plotTimeWheelTorque.m](../../Functions/VD_Utilities_Bicycle/DEPRECATED_fcn_VD_plotTimeWheelTorque.m) | `fcn_VD_plotTimeWheelTorque` |
+| A2.1 | [DEPRECATED_fcn_VD_plotCompareAligningMoment.m](../../Archive/DEPRECATED_fcn_VD_plotCompareAligningMoment.m), moved | nothing: plots two runs together |
+| A2.2 | [DEPRECATED_fcn_VD_plotCompareLateralTireForce.m](../../Archive/DEPRECATED_fcn_VD_plotCompareLateralTireForce.m), moved | nothing: plots two runs together |
+| A2.3 | [DEPRECATED_fcn_VD_plotCompareLongitudinalTireForce.m](../../Archive/DEPRECATED_fcn_VD_plotCompareLongitudinalTireForce.m), moved | nothing: plots two runs together |
+| A2.4 | [DEPRECATED_fcn_VD_plotCompareNormalForce.m](../../Archive/DEPRECATED_fcn_VD_plotCompareNormalForce.m), moved | nothing: plots two runs together |
+| A2.5 | [DEPRECATED_fcn_VD_plotCompareSlipAngle.m](../../Archive/DEPRECATED_fcn_VD_plotCompareSlipAngle.m), moved | nothing: plots two runs together |
+| A2.6 | [DEPRECATED_fcn_VD_plotCompareSteeringAngle.m](../../Archive/DEPRECATED_fcn_VD_plotCompareSteeringAngle.m), moved | nothing: plots two runs together |
+| A2.7 | [DEPRECATED_fcn_VD_plotCompareWheelSlip.m](../../Archive/DEPRECATED_fcn_VD_plotCompareWheelSlip.m), moved | nothing: plots two runs together |
+| A2.8 | [DEPRECATED_fcn_VD_plotCompareWheelSpeed.m](../../Archive/DEPRECATED_fcn_VD_plotCompareWheelSpeed.m), moved | nothing: plots two runs together |
+| A2.9 | [DEPRECATED_fcn_VD_plotCompareWheelTorque.m](../../Archive/DEPRECATED_fcn_VD_plotCompareWheelTorque.m), moved | nothing: plots two runs together |
+| A2.10 | [DEPRECATED_fcn_VD_plotTimeAligningMoment.m](../../Archive/DEPRECATED_fcn_VD_plotTimeAligningMoment.m), moved | `fcn_VD_plotTimeAligningMoment` |
+| A2.11 | [DEPRECATED_fcn_VD_plotTimeFriction.m](../../Archive/DEPRECATED_fcn_VD_plotTimeFriction.m), moved | `fcn_VD_plotTimeFriction` |
+| A2.12 | [DEPRECATED_fcn_VD_plotTimeLateralTireForce.m](../../Archive/DEPRECATED_fcn_VD_plotTimeLateralTireForce.m), moved | `fcn_VD_plotTimeLateralTireForce` |
+| A2.13 | [DEPRECATED_fcn_VD_plotTimeLongitudinalTireForce.m](../../Archive/DEPRECATED_fcn_VD_plotTimeLongitudinalTireForce.m), moved | `fcn_VD_plotTimeLongitudinalTireForce` |
+| A2.14 | [DEPRECATED_fcn_VD_plotTimeNormalForce.m](../../Archive/DEPRECATED_fcn_VD_plotTimeNormalForce.m), moved | `fcn_VD_plotTimeNormalForce` |
+| A2.15 | [DEPRECATED_fcn_VD_plotTimeSlipAngle.m](../../Archive/DEPRECATED_fcn_VD_plotTimeSlipAngle.m), moved | `fcn_VD_plotTimeSlipAngle` |
+| A2.16 | [DEPRECATED_fcn_VD_plotTimeSteeringAngle.m](../../Archive/DEPRECATED_fcn_VD_plotTimeSteeringAngle.m), moved | `fcn_VD_plotTimeSteeringInputs` |
+| A2.17 | [DEPRECATED_fcn_VD_plotTimeWheelSlip.m](../../Archive/DEPRECATED_fcn_VD_plotTimeWheelSlip.m), moved | `fcn_VD_plotTimeWheelSlip` |
+| A2.18 | [DEPRECATED_fcn_VD_plotTimeWheelSpeed.m](../../Archive/DEPRECATED_fcn_VD_plotTimeWheelSpeed.m), moved | `fcn_VD_plotTimeWheelSpeed` |
+| A2.19 | [DEPRECATED_fcn_VD_plotTimeWheelTorque.m](../../Archive/DEPRECATED_fcn_VD_plotTimeWheelTorque.m), moved | `fcn_VD_plotTimeWheelTorque` |
 
 ## A3. Old plotting functions (`Functions/VD_plot/`): 33 files
 The file names end in `_OLD`. The folder `OLD_willNotBeImplemented` holds the "compare" plots, which have no newer version.
 
 | No. | File | Used today instead |
 |---|---|---|
-| A3.1 | [fcn_VD_plotStationFrictionUtilization_OLD.m](../../Functions/VD_plot/fcn_VD_plotStationFrictionUtilization_OLD.m) | nothing by that name |
-| A3.2 | [fcn_VD_plotTimeAligningMoment_OLD.m](../../Functions/VD_plot/fcn_VD_plotTimeAligningMoment_OLD.m) | `fcn_VD_plotTimeAligningMoment` |
-| A3.3 | [fcn_VD_plotTimeFriction_OLD.m](../../Functions/VD_plot/fcn_VD_plotTimeFriction_OLD.m) | `fcn_VD_plotTimeFriction` |
-| A3.4 | [fcn_VD_plotTimeLateralAcceleration_OLD.m](../../Functions/VD_plot/fcn_VD_plotTimeLateralAcceleration_OLD.m) | `fcn_VD_plotTimeLateralAcceleration` |
-| A3.5 | [fcn_VD_plotTimeLateralOffsetError_OLD.m](../../Functions/VD_plot/fcn_VD_plotTimeLateralOffsetError_OLD.m) | nothing by that name |
-| A3.6 | [fcn_VD_plotTimeLongitudinalAcceleration_OLD.m](../../Functions/VD_plot/fcn_VD_plotTimeLongitudinalAcceleration_OLD.m) | `fcn_VD_plotTimeLongitudinalAcceleration` |
-| A3.7 | [fcn_VD_plotTimeLongitudinalVelocity_OLD.m](../../Functions/VD_plot/fcn_VD_plotTimeLongitudinalVelocity_OLD.m) | `fcn_VD_plotTimeLongitudinalVelocity` |
-| A3.8 | [fcn_VD_plotTimeLateralTireForce_OLD.m](../../Functions/VD_plot/OLD_finished/fcn_VD_plotTimeLateralTireForce_OLD.m) | `fcn_VD_plotTimeLateralTireForce` |
-| A3.9 | [fcn_VD_plotTimeLateralVelocity_OLD.m](../../Functions/VD_plot/OLD_finished/fcn_VD_plotTimeLateralVelocity_OLD.m) | `fcn_VD_plotTimeLateralVelocity` |
-| A3.10 | [fcn_VD_plotTimeLongitudinalTireForce_OLD.m](../../Functions/VD_plot/OLD_finished/fcn_VD_plotTimeLongitudinalTireForce_OLD.m) | `fcn_VD_plotTimeLongitudinalTireForce` |
-| A3.11 | [fcn_VD_plotTimeNormalForce_OLD.m](../../Functions/VD_plot/OLD_finished/fcn_VD_plotTimeNormalForce_OLD.m) | `fcn_VD_plotTimeNormalForce` |
-| A3.12 | [fcn_VD_plotTimeSteeringAngle_OLD.m](../../Functions/VD_plot/OLD_finished/fcn_VD_plotTimeSteeringAngle_OLD.m) | `fcn_VD_plotTimeSteeringInputs` |
-| A3.13 | [fcn_VD_plotTimeWheelSlip_OLD.m](../../Functions/VD_plot/OLD_finished/fcn_VD_plotTimeWheelSlip_OLD.m) | `fcn_VD_plotTimeWheelSlip` |
-| A3.14 | [fcn_VD_plotTimeWheelSpeed_OLD.m](../../Functions/VD_plot/OLD_finished/fcn_VD_plotTimeWheelSpeed_OLD.m) | `fcn_VD_plotTimeWheelSpeed` |
-| A3.15 | [fcn_VD_plotTimeWheelTorque_OLD.m](../../Functions/VD_plot/OLD_finished/fcn_VD_plotTimeWheelTorque_OLD.m) | `fcn_VD_plotTimeWheelTorque` |
-| A3.16 | [fcn_VD_plotTimeYawRate_OLD.m](../../Functions/VD_plot/OLD_finished/fcn_VD_plotTimeYawRate_OLD.m) | `fcn_VD_plotTimeYawRate` |
-| A3.17 | [fcn_VD_plotTimeYaw_OLD.m](../../Functions/VD_plot/OLD_finished/fcn_VD_plotTimeYaw_OLD.m) | `fcn_VD_plotTimeYaw` |
-| A3.18 | [fcn_VD_plotCompareAligningMoment_OLD.m](../../Functions/VD_plot/OLD_willNotBeImplemented/fcn_VD_plotCompareAligningMoment_OLD.m) | nothing: plots two runs together |
-| A3.19 | [fcn_VD_plotCompareLateralAcceleration_OLD.m](../../Functions/VD_plot/OLD_willNotBeImplemented/fcn_VD_plotCompareLateralAcceleration_OLD.m) | nothing: plots two runs together |
-| A3.20 | [fcn_VD_plotCompareLateralTireForce_OLD.m](../../Functions/VD_plot/OLD_willNotBeImplemented/fcn_VD_plotCompareLateralTireForce_OLD.m) | nothing: plots two runs together |
-| A3.21 | [fcn_VD_plotCompareLateralVelocity_OLD.m](../../Functions/VD_plot/OLD_willNotBeImplemented/fcn_VD_plotCompareLateralVelocity_OLD.m) | nothing: plots two runs together |
-| A3.22 | [fcn_VD_plotCompareLongitudinalAcceleration_OLD.m](../../Functions/VD_plot/OLD_willNotBeImplemented/fcn_VD_plotCompareLongitudinalAcceleration_OLD.m) | nothing: plots two runs together |
-| A3.23 | [fcn_VD_plotCompareLongitudinalTireForce_OLD.m](../../Functions/VD_plot/OLD_willNotBeImplemented/fcn_VD_plotCompareLongitudinalTireForce_OLD.m) | nothing: plots two runs together |
-| A3.24 | [fcn_VD_plotCompareLongitudinalVelocity_OLD.m](../../Functions/VD_plot/OLD_willNotBeImplemented/fcn_VD_plotCompareLongitudinalVelocity_OLD.m) | nothing: plots two runs together |
-| A3.25 | [fcn_VD_plotCompareNormalForce_OLD.m](../../Functions/VD_plot/OLD_willNotBeImplemented/fcn_VD_plotCompareNormalForce_OLD.m) | nothing: plots two runs together |
-| A3.26 | [fcn_VD_plotCompareSlipAngle_OLD.m](../../Functions/VD_plot/OLD_willNotBeImplemented/fcn_VD_plotCompareSlipAngle_OLD.m) | nothing: plots two runs together |
-| A3.27 | [fcn_VD_plotCompareSteeringAngle_OLD.m](../../Functions/VD_plot/OLD_willNotBeImplemented/fcn_VD_plotCompareSteeringAngle_OLD.m) | nothing: plots two runs together |
-| A3.28 | [fcn_VD_plotCompareTrajectory_OLD.m](../../Functions/VD_plot/OLD_willNotBeImplemented/fcn_VD_plotCompareTrajectory_OLD.m) | nothing: plots two runs together |
-| A3.29 | [fcn_VD_plotCompareWheelSlip_OLD.m](../../Functions/VD_plot/OLD_willNotBeImplemented/fcn_VD_plotCompareWheelSlip_OLD.m) | nothing: plots two runs together |
-| A3.30 | [fcn_VD_plotCompareWheelSpeed_OLD.m](../../Functions/VD_plot/OLD_willNotBeImplemented/fcn_VD_plotCompareWheelSpeed_OLD.m) | nothing: plots two runs together |
-| A3.31 | [fcn_VD_plotCompareWheelTorque_OLD.m](../../Functions/VD_plot/OLD_willNotBeImplemented/fcn_VD_plotCompareWheelTorque_OLD.m) | nothing: plots two runs together |
-| A3.32 | [fcn_VD_plotCompareYawRate_OLD.m](../../Functions/VD_plot/OLD_willNotBeImplemented/fcn_VD_plotCompareYawRate_OLD.m) | nothing: plots two runs together |
-| A3.33 | [fcn_VD_plotCompareYaw_OLD.m](../../Functions/VD_plot/OLD_willNotBeImplemented/fcn_VD_plotCompareYaw_OLD.m) | nothing: plots two runs together |
+| A3.1 | [fcn_VD_plotStationFrictionUtilization_OLD.m](../../Archive/fcn_VD_plotStationFrictionUtilization_OLD.m), moved | nothing by that name |
+| A3.2 | [fcn_VD_plotTimeAligningMoment_OLD.m](../../Archive/fcn_VD_plotTimeAligningMoment_OLD.m), moved | `fcn_VD_plotTimeAligningMoment` |
+| A3.3 | [fcn_VD_plotTimeFriction_OLD.m](../../Archive/fcn_VD_plotTimeFriction_OLD.m), moved | `fcn_VD_plotTimeFriction` |
+| A3.4 | [fcn_VD_plotTimeLateralAcceleration_OLD.m](../../Archive/fcn_VD_plotTimeLateralAcceleration_OLD.m), moved | `fcn_VD_plotTimeLateralAcceleration` |
+| A3.5 | [fcn_VD_plotTimeLateralOffsetError_OLD.m](../../Archive/fcn_VD_plotTimeLateralOffsetError_OLD.m), moved | nothing by that name |
+| A3.6 | [fcn_VD_plotTimeLongitudinalAcceleration_OLD.m](../../Archive/fcn_VD_plotTimeLongitudinalAcceleration_OLD.m), moved | `fcn_VD_plotTimeLongitudinalAcceleration` |
+| A3.7 | [fcn_VD_plotTimeLongitudinalVelocity_OLD.m](../../Archive/fcn_VD_plotTimeLongitudinalVelocity_OLD.m), moved | `fcn_VD_plotTimeLongitudinalVelocity` |
+| A3.8 | [fcn_VD_plotTimeLateralTireForce_OLD.m](../../Archive/fcn_VD_plotTimeLateralTireForce_OLD.m), moved | `fcn_VD_plotTimeLateralTireForce` |
+| A3.9 | [fcn_VD_plotTimeLateralVelocity_OLD.m](../../Archive/fcn_VD_plotTimeLateralVelocity_OLD.m), moved | `fcn_VD_plotTimeLateralVelocity` |
+| A3.10 | [fcn_VD_plotTimeLongitudinalTireForce_OLD.m](../../Archive/fcn_VD_plotTimeLongitudinalTireForce_OLD.m), moved | `fcn_VD_plotTimeLongitudinalTireForce` |
+| A3.11 | [fcn_VD_plotTimeNormalForce_OLD.m](../../Archive/fcn_VD_plotTimeNormalForce_OLD.m), moved | `fcn_VD_plotTimeNormalForce` |
+| A3.12 | [fcn_VD_plotTimeSteeringAngle_OLD.m](../../Archive/fcn_VD_plotTimeSteeringAngle_OLD.m), moved | `fcn_VD_plotTimeSteeringInputs` |
+| A3.13 | [fcn_VD_plotTimeWheelSlip_OLD.m](../../Archive/fcn_VD_plotTimeWheelSlip_OLD.m), moved | `fcn_VD_plotTimeWheelSlip` |
+| A3.14 | [fcn_VD_plotTimeWheelSpeed_OLD.m](../../Archive/fcn_VD_plotTimeWheelSpeed_OLD.m), moved | `fcn_VD_plotTimeWheelSpeed` |
+| A3.15 | [fcn_VD_plotTimeWheelTorque_OLD.m](../../Archive/fcn_VD_plotTimeWheelTorque_OLD.m), moved | `fcn_VD_plotTimeWheelTorque` |
+| A3.16 | [fcn_VD_plotTimeYawRate_OLD.m](../../Archive/fcn_VD_plotTimeYawRate_OLD.m), moved | `fcn_VD_plotTimeYawRate` |
+| A3.17 | [fcn_VD_plotTimeYaw_OLD.m](../../Archive/fcn_VD_plotTimeYaw_OLD.m), moved | `fcn_VD_plotTimeYaw` |
+| A3.18 | [fcn_VD_plotCompareAligningMoment_OLD.m](../../Archive/fcn_VD_plotCompareAligningMoment_OLD.m), moved | nothing: plots two runs together |
+| A3.19 | [fcn_VD_plotCompareLateralAcceleration_OLD.m](../../Archive/fcn_VD_plotCompareLateralAcceleration_OLD.m), moved | nothing: plots two runs together |
+| A3.20 | [fcn_VD_plotCompareLateralTireForce_OLD.m](../../Archive/fcn_VD_plotCompareLateralTireForce_OLD.m), moved | nothing: plots two runs together |
+| A3.21 | [fcn_VD_plotCompareLateralVelocity_OLD.m](../../Archive/fcn_VD_plotCompareLateralVelocity_OLD.m), moved | nothing: plots two runs together |
+| A3.22 | [fcn_VD_plotCompareLongitudinalAcceleration_OLD.m](../../Archive/fcn_VD_plotCompareLongitudinalAcceleration_OLD.m), moved | nothing: plots two runs together |
+| A3.23 | [fcn_VD_plotCompareLongitudinalTireForce_OLD.m](../../Archive/fcn_VD_plotCompareLongitudinalTireForce_OLD.m), moved | nothing: plots two runs together |
+| A3.24 | [fcn_VD_plotCompareLongitudinalVelocity_OLD.m](../../Archive/fcn_VD_plotCompareLongitudinalVelocity_OLD.m), moved | nothing: plots two runs together |
+| A3.25 | [fcn_VD_plotCompareNormalForce_OLD.m](../../Archive/fcn_VD_plotCompareNormalForce_OLD.m), moved | nothing: plots two runs together |
+| A3.26 | [fcn_VD_plotCompareSlipAngle_OLD.m](../../Archive/fcn_VD_plotCompareSlipAngle_OLD.m), moved | nothing: plots two runs together |
+| A3.27 | [fcn_VD_plotCompareSteeringAngle_OLD.m](../../Archive/fcn_VD_plotCompareSteeringAngle_OLD.m), moved | nothing: plots two runs together |
+| A3.28 | [fcn_VD_plotCompareTrajectory_OLD.m](../../Archive/fcn_VD_plotCompareTrajectory_OLD.m), moved | nothing: plots two runs together |
+| A3.29 | [fcn_VD_plotCompareWheelSlip_OLD.m](../../Archive/fcn_VD_plotCompareWheelSlip_OLD.m), moved | nothing: plots two runs together |
+| A3.30 | [fcn_VD_plotCompareWheelSpeed_OLD.m](../../Archive/fcn_VD_plotCompareWheelSpeed_OLD.m), moved | nothing: plots two runs together |
+| A3.31 | [fcn_VD_plotCompareWheelTorque_OLD.m](../../Archive/fcn_VD_plotCompareWheelTorque_OLD.m), moved | nothing: plots two runs together |
+| A3.32 | [fcn_VD_plotCompareYawRate_OLD.m](../../Archive/fcn_VD_plotCompareYawRate_OLD.m), moved | nothing: plots two runs together |
+| A3.33 | [fcn_VD_plotCompareYaw_OLD.m](../../Archive/fcn_VD_plotCompareYaw_OLD.m), moved | nothing: plots two runs together |
 
 ## A4. Old comparison scripts (`Functions/ComparisonScripts/`): 10 files
 
 | No. | File | Used today instead |
 |---|---|---|
-| A4.1 | [OLD_script_compare_dt2dofSlipAngle_MATvsSIM.m](../../Functions/ComparisonScripts/OLD_script_compare_dt2dofSlipAngle_MATvsSIM.m) | nothing by that name |
-| A4.2 | [script_compare_dt7dofModelWithFullControl_MATvsSIM.m](../../Functions/ComparisonScripts/ToAddFromOld/script_compare_dt7dofModelWithFullControl_MATvsSIM.m) | nothing by that name |
-| A4.3 | [script_compare_dt7dofModelWithSteeringControl_MATvsSIM.m](../../Functions/ComparisonScripts/ToAddFromOld/script_compare_dt7dofModelWithSteeringControl_MATvsSIM.m) | nothing by that name |
-| A4.4 | [script_compare_dt7dofModel_MATvsSIM.m](../../Functions/ComparisonScripts/ToAddFromOld/script_compare_dt7dofModel_MATvsSIM.m) | nothing by that name |
-| A4.5 | [script_compare_dtAligningMomentBrush_MATvsSIM.m](../../Functions/ComparisonScripts/ToAddFromOld/script_compare_dtAligningMomentBrush_MATvsSIM.m) | nothing by that name |
-| A4.6 | [script_compare_dtNormalForce_MATvsSIM.m](../../Functions/ComparisonScripts/ToAddFromOld/script_compare_dtNormalForce_MATvsSIM.m) | nothing by that name |
-| A4.7 | [script_compare_dtTireForceBrush_MATvsSIM.m](../../Functions/ComparisonScripts/ToAddFromOld/script_compare_dtTireForceBrush_MATvsSIM.m) | nothing by that name |
-| A4.8 | [script_compare_dtWheelSlip_MATvsSIM.m](../../Functions/ComparisonScripts/ToAddFromOld/script_compare_dtWheelSlip_MATvsSIM.m) | nothing by that name |
-| A4.9 | [script_compare_st5dofModelFriction_MATvsSIM.m](../../Functions/ComparisonScripts/ToAddFromOld/script_compare_st5dofModelFriction_MATvsSIM.m) | nothing by that name |
-| A4.10 | [script_compare_st5dofModel_MATvsSIM.m](../../Functions/ComparisonScripts/ToAddFromOld/script_compare_st5dofModel_MATvsSIM.m) | nothing by that name |
+| A4.1 | [OLD_script_compare_dt2dofSlipAngle_MATvsSIM.m](../../Archive/OLD_script_compare_dt2dofSlipAngle_MATvsSIM.m), moved | nothing by that name |
+| A4.2 | [script_compare_dt7dofModelWithFullControl_MATvsSIM.m](../../Archive/ComparisonScripts/script_compare_dt7dofModelWithFullControl_MATvsSIM.m), moved | nothing by that name |
+| A4.3 | [script_compare_dt7dofModelWithSteeringControl_MATvsSIM.m](../../Archive/ComparisonScripts/script_compare_dt7dofModelWithSteeringControl_MATvsSIM.m), moved | nothing by that name |
+| A4.4 | [script_compare_dt7dofModel_MATvsSIM.m](../../Archive/ComparisonScripts/script_compare_dt7dofModel_MATvsSIM.m), moved | nothing by that name |
+| A4.5 | [script_compare_dtAligningMomentBrush_MATvsSIM.m](../../Archive/ComparisonScripts/script_compare_dtAligningMomentBrush_MATvsSIM.m), moved | nothing by that name |
+| A4.6 | [script_compare_dtNormalForce_MATvsSIM.m](../../Archive/ComparisonScripts/script_compare_dtNormalForce_MATvsSIM.m), moved | nothing by that name |
+| A4.7 | [script_compare_dtTireForceBrush_MATvsSIM.m](../../Archive/ComparisonScripts/script_compare_dtTireForceBrush_MATvsSIM.m), moved | nothing by that name |
+| A4.8 | [script_compare_dtWheelSlip_MATvsSIM.m](../../Archive/ComparisonScripts/script_compare_dtWheelSlip_MATvsSIM.m), moved | nothing by that name |
+| A4.9 | [script_compare_st5dofModelFriction_MATvsSIM.m](../../Archive/ComparisonScripts/script_compare_st5dofModelFriction_MATvsSIM.m), moved | nothing by that name |
+| A4.10 | [script_compare_st5dofModel_MATvsSIM.m](../../Archive/ComparisonScripts/script_compare_st5dofModel_MATvsSIM.m), moved | nothing by that name |
 
 ## B. Old names that still work: 40 files, staying
 Each is a few lines that warn once and call the new name, so older code keeps running.

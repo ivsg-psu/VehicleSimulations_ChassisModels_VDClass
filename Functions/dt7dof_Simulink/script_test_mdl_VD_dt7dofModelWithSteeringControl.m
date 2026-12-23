@@ -42,6 +42,11 @@
 %   % * New case 20003: the estimate holds while braking (W142)
 %   % * The front tires are columns 1 and 4 since the C5 reorder (W018);
 %   %   the cases still read columns 1:2 as front and 3:4 as rear
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModelWithSteeringControl
+%   % * New TEST case 20004: the model's steering goes through the shared
+%   %   actuator, off by default; its own filter is gone (W146)
 
 % TO-DO:
 %
@@ -185,6 +190,34 @@ fprintf(1, '   braking slip %.3f to %.3f; median estimates FL RL RR FR %s; true 
 assert(all(median(wheelSlips(lastSeconds,:)) < -0.005));   % the wheels do brake
 assert(all(abs(median(frictionEstimate(lastSeconds,:)) - modelVariables.friction_coefficient) < 0.02));
 
+%% TEST case: the steering goes through the shared actuator (W146)
+figNum = 20004;
+titleString = sprintf('TEST case: steering actuator off and on');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Off (the default): the wheels get the driver's command itself
+modelVariables = fcn_INTERNAL_variables();
+simulationOutput = fcn_INTERNAL_runModel(modelVariables, 3);
+assert(isequal(simulationOutput.get('delta')*[1;0;0;0], simulationOutput.get('steeringCommanded')));
+
+% On: the wheels get what the actuator's MATLAB function makes of the
+% commands, one call per time step
+actuatorParameters = fcn_VD_controllerSubsystemSteeringFirstOrder("defaults");
+modelVariables.steeringActuator = fcn_VD_steeringActuatorForSimulink( ...
+	struct('Function', 'fcn_VD_controllerSubsystemSteeringFirstOrder', 'Parameters', actuatorParameters), modelVariables.deltaT);
+simulationOutput = fcn_INTERNAL_runModel(modelVariables, 3);
+steeringCommanded = simulationOutput.get('steeringCommanded');
+expectedAngles = zeros(size(steeringCommanded));
+actuatorStates = [];
+for ith_time = 1:numel(steeringCommanded)
+	[expectedAngles(ith_time), actuatorStates] = fcn_VD_controllerSubsystemSteeringFirstOrder( ...
+		steeringCommanded(ith_time), actuatorStates, actuatorParameters, modelVariables.deltaT, FigNum=-1);
+end
+wheelAngles = simulationOutput.get('delta');   % FL RL RR FR
+assert(max(abs(wheelAngles(:,[1 4]) - expectedAngles), [], 'all') < 1E-12);
+assert(all(wheelAngles(:,[2 3]) == 0, 'all'));
+assert(max(abs(wheelAngles(:,1) - steeringCommanded)) > 1E-3);   % the actuator does something
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -291,6 +324,11 @@ end % Ends fcn_INTERNAL_variables
 function simulationOutput = fcn_INTERNAL_runModel(modelVariables, totalTime)
 % Runs the model with every variable passed by setVariable
 simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofModelWithSteeringControl');
+if isfield(modelVariables, 'steeringActuator')
+	% it replaces the "off" one kept in the model's own workspace
+	simulationInput = simulationInput.setVariable('steeringActuator', modelVariables.steeringActuator, 'Workspace', 'mdl_VD_dt7dofModelWithSteeringControl');
+	modelVariables = rmfield(modelVariables, 'steeringActuator');
+end
 variableNames = fieldnames(modelVariables);
 for ith_variable = 1:numel(variableNames)
 	simulationInput = simulationInput.setVariable(variableNames{ith_variable}, modelVariables.(variableNames{ith_variable}));

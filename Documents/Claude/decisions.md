@@ -1437,3 +1437,16 @@ Affects: every card; W139, W140, W153, W155 to W157.
 12:56 AM: "it seems like Card #1 can be started now as a background process"; "Please post Q panel for Card #3 to guide Sean through reviews quickly"; "Card #4 is goal - put everything into release and have cards cleared out completely."
 Done: 11 files of A1 in `Archive/`; the checks are in `retired_files_list.md`; W158, W159, B017 added. Suite after the move: 23 of 23 menu cases, 208 of 209 other tests; the one failure is A1.11.
 Affects: W012, W158, W159, B017, cards #1 to #4.
+
+## D281 · 2026-12-23 01:14 ET · Sean Brennan  (card #3: T008, SUB-Q002, Q323)
+T008 A "Yes, close it". SUB-Q002 C "A later demo" (W161). Q323 A "Yes, download" (Svendenius 2007). Also, 1:07 AM: a question about a demo names the demo's number, and its panel and step if there is one.
+Affects: card #3, W161.
+
+## D282 · 2026-12-23 01:30 ET · Sean Brennan  (archive, W146's demo item, the thesis; ← Q362, Q364, Q365)
+Q362 A "Yes, all 62": the old plotting functions and comparison scripts are in `Archive/`. Q364 A "Step plus picture": W146 is shown in Demo 3, panel 7, step 2, and in one before-and-after picture in the chat. Q365 A "Yes": the 2007 thesis downloaded (4.6 MB) and the code's citations checked against it.
+Affects: W012, W146, W158, card #1, card #2.
+
+## D283 · 2026-12-23 01:41 ET · Sean Brennan  (W146 approved; what the maneuver envelopes are for; ← Q366 A, Q363)
+Q366 A "Approve" (Demo 3, panel 7, step 2): checked off for the next merge.
+Q363, Sean, 1:39 AM: "The idea behind a maneuver envelope is to calculate a tree of possible paths ahead and indeed move them using matrix transforms. The goal is to show that the transformation method is much faster than recalculating the trajectories over and over. And at least for small angles, the approximation error is quite small. The next goal is to extend this beyond just simple constant radius arc turns and include this as lane change maneuvers for a straight line road. Once this is confirmed, the next idea is to extend this for implementation on roads that have weaves and curves to show how this same transformation technique can be applied in station transverse coordinates directly. [...] And a simple example could show a family of potential lane change maneuvers in ST coordinates and then transform that back into equivalent lane change maneuvers on a winding road. The next step was to show that for a given set of aggressive lane change maneuvers, that a box put in front of the vehicle that is 10 centimeters on each side creates a point of no return [...]. The idea is to map this point of no return as a function of the box and the vehicle width. And then to see how to decompose objects ahead of the vehicle into essentially collection of these boxes and somehow calculate a method of superimposing these points of no return to create boundaries on the road wherein an object on the road maps to constraint sets that the vehicle must not enter, or otherwise a collision must occur. This is a fairly complicated and challenging demonstration, and so Claude is encouraged to tackle it, but probably wait for this to be the last step, since the design and layout may take some back and forth discussion with Sean."
+Affects: W159, B017, Documentation_VDClass_ManeuverEnvelopes.md section 7.7.

@@ -1,0 +1,319 @@
+function results = fcn_VD_dt7dofPathFollowing(toolName, totalTime, options)
+%% fcn_VD_dt7dofPathFollowing
+% Drives a four-wheel car (dt7dof) along a saved path, in MATLAB or in
+% Simulink, with the same settings and the same signals back, so that the
+% two can be compared. The driver steers in proportion to the path error
+% 20 m ahead (fcn_VD_dt7dofLookAheadLatController). A steering actuator can
+% be put between the driver and the tires.
+%
+%   "MATLAB":   a for loop; each step sets the steering, then takes one
+%               Runge-Kutta step of fcn_VD_dt7dofModelForController
+%   "Simulink": mdl_VD_dt7dofModelPathFollowing, given every variable
+%               directly (nothing is read from the base workspace)
+%
+% FORMAT:
+%
+%      results = fcn_VD_dt7dofPathFollowing(toolName, totalTime, ...
+%          (SteeringSubsystem=...), (DeltaT=...), (FigNum=...))
+%
+% INPUTS:
+%
+%      toolName: "MATLAB" or "Simulink".
+%
+%      totalTime: how long to drive, in s.
+%
+%      (OPTIONAL INPUTS, Name=Value)
+%
+%      SteeringSubsystem: [] (default: the driver's angle goes straight to
+%      the front wheels), or a structure with fields Function and
+%      Parameters, as in fcn_VD_dt7dofRK4.
+%
+%      DeltaT: the time step, in s. Default 0.01. "Simulink" takes 0.01
+%      only: the model's path lookup has that step fixed inside it.
+%
+%      FigNum: a figure number to plot the path driven. If -1, skips input
+%      checks and plotting (fast mode). Default [].
+%
+% OUTPUTS:
+%
+%      results: a structure of N x n histories, wheels in the order
+%      [FL RL RR FR] (README C5):
+%          Time (s), Pose [X Y yaw] (m, m, rad)
+%          States [U V r omega(1:4) ax ay]
+%          SteeringCommanded: the driver's angle (rad)
+%          Delta: the wheels' angles (rad)
+%          Alpha, Kappa: slip angles and wheel slips
+%          Fz, Fx, Fy: tire forces (N)
+%          ReferencePath: the path to follow, [X Y] (m)
+%
+% DEPENDENCIES:
+%
+%      fcn_VD_dt7dofLookAheadLatController
+%      fcn_VD_dt7dofModelForController
+%      fcn_VD_simulateRungeKutta
+%      fcn_VD_steeringActuatorForSimulink
+%      mdl_VD_dt7dofModelPathFollowing.slx, Data/reference_traversal.mat
+%
+% EXAMPLES:
+%
+%     See the script: script_test_fcn_VD_dt7dofPathFollowing
+%     for a full test suite.
+%
+% This function was written on 2026_12_23 by S. Brennan, drafted with Claude
+% Questions or comments? sbrennan@psu.edu
+
+% REVISION HISTORY:
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofPathFollowing
+%   % * First write (W146): moved here, unchanged, from inside
+%   %   script_compare_dt7dofPathFollowing_MATvsSIM, so the demo
+%   %   script_demo_VD_rk4VsSimulink runs the same code
+
+% TO-DO:
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu
+% - (add items here)
+
+arguments
+	toolName (1,1) string
+	totalTime (1,1) double {mustBePositive}
+	options.SteeringSubsystem = []
+	options.DeltaT (1,1) double {mustBePositive} = 0.01
+	options.FigNum = []
+end
+
+%% Debugging and Input checks
+flag_max_speed = isequal(options.FigNum,-1);
+flag_do_debug = 0;
+flag_check_inputs = 1;
+if ~flag_max_speed
+	MATLABFLAG_VD_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_VD_FLAG_CHECK_INPUTS");
+	MATLABFLAG_VD_FLAG_DO_DEBUG = getenv("MATLABFLAG_VD_FLAG_DO_DEBUG");
+	if ~isempty(MATLABFLAG_VD_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_VD_FLAG_DO_DEBUG)
+		flag_do_debug = str2double(MATLABFLAG_VD_FLAG_DO_DEBUG);
+		flag_check_inputs = str2double(MATLABFLAG_VD_FLAG_CHECK_INPUTS);
+	end
+else
+	flag_check_inputs = 0;
+end
+
+if flag_do_debug
+	st = dbstack; %#ok<*UNRCH>
+	fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
+end
+
+if flag_check_inputs
+	if ~any(toolName == ["MATLAB" "Simulink"])
+		error('fcn_VD_dt7dofPathFollowing:toolName', 'toolName must be "MATLAB" or "Simulink".');
+	end
+	if toolName == "Simulink" && options.DeltaT ~= 0.01
+		error('fcn_VD_dt7dofPathFollowing:deltaT', 'The Simulink model runs only with a time step of 0.01 s: its path lookup has that step fixed inside it.');
+	end
+end
+
+flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
+
+%% Main code starts here
+modelVariables = fcn_INTERNAL_variables;
+modelVariables.deltaT = options.DeltaT;
+if toolName == "Simulink"
+	results = fcn_INTERNAL_runSimulink(modelVariables, totalTime, options.SteeringSubsystem);
+else
+	results = fcn_INTERNAL_runMATLAB(modelVariables, totalTime, options.SteeringSubsystem);
+end
+results.ReferencePath = [modelVariables.reference_traversal.X modelVariables.reference_traversal.Y];
+
+%% Plot the results (for debugging)?
+if flag_do_plots
+	figHandle = figure(options.FigNum); clf(figHandle);
+	pathAxes = axes(figHandle);
+	hold(pathAxes, 'on'); grid(pathAxes, 'on');
+	plot(pathAxes, results.ReferencePath(:,1), results.ReferencePath(:,2), '-', 'Color', [0.75 0.75 0.75], 'LineWidth', 8, 'DisplayName', 'the path to follow');
+	plot(pathAxes, results.Pose(:,1), results.Pose(:,2), 'k-', 'LineWidth', 2, 'DisplayName', sprintf('dt7dof in %s', toolName));
+	xlim(pathAxes, [0 max(results.Pose(:,1))]);
+	xlabel(pathAxes, 'X [m]'); ylabel(pathAxes, 'Y [m]');
+	legend(pathAxes, 'Location', 'best');
+end
+
+if flag_do_debug
+	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
+end
+
+end % Ends main function
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_variables
+function modelVariables = fcn_INTERNAL_variables
+% The settings of the 2021 path-following test: a 1600 kg car at 25 m/s,
+% a look-ahead controller (20 m, gain 0.1), 5 N-m on each rear wheel,
+% friction 0.9, lateral and longitudinal load transfer
+vehicle.m   = 1600; % mass (kg)
+vehicle.Izz = 2500; % mass moment of inertia (kg m^2)
+vehicle.Iw  = 1.2;  % mass moment of inertia of a wheel (kg m^2)
+vehicle.Re  = 0.32; % effective radius of a wheel (m)
+vehicle.a   = 1.3;  % length from front axle to CG (m)
+vehicle.L   = 2.6;  % wheelbase (m)
+vehicle.b   = 1.3;  % length from rear axle to CG (m)
+vehicle.d   = 1.5;  % track width (m)
+vehicle.h_cg = 0.42; % height of the cg (m)
+vehicle.Ca  = [95000; 110000; 110000; 95000]; % wheel cornering stiffnesses, [FL; RL; RR; FR] (README C5)
+vehicle.Cx  = [65000; 65000; 65000; 65000];   % longitudinal stiffnesses
+vehicle.contact_patch_length = 0.15; % m
+vehicle.friction_ratio = 1;
+
+controller.look_ahead_distance = 20; % m
+controller.steering_Pgain = 0.1;     % P gain for steering control
+
+% The reference path, saved from the Path library
+% (fcn_Path_convertPathToTraversalStructure)
+loadedTraversal = load('reference_traversal.mat','reference_traversal');
+reference_traversal = loadedTraversal.reference_traversal;
+inputTrajectory = [reference_traversal.X, reference_traversal.Y, reference_traversal.Yaw, reference_traversal.Station];
+
+vdParam.fieldsTrajectory.east = 1;
+vdParam.fieldsTrajectory.north = 2;
+vdParam.fieldsTrajectory.yaw = 3;
+vdParam.fieldsTrajectory.station = 4;
+vdParam.searchDistance = 4; % m
+vdParam.trajectorySize = size(inputTrajectory);
+vdParam.sampling_time_gps = 0.01; % s
+vdParam.sampling_time_imu = 0.01; % s
+vdParam.longitudinalTransfer = 1;
+vdParam.lateralTransfer = 1;
+
+initial.longitudinalSpeed = 25; % m/s
+initial.wheelSpeeds = initial.longitudinalSpeed*ones(1,4)/vehicle.Re; % rad/s
+initial.east    = 0;
+initial.north   = 0;
+initial.heading = 0; % rad
+
+modelVariables = struct;
+modelVariables.vehicle = vehicle;
+modelVariables.controller = controller;
+modelVariables.reference_traversal = reference_traversal;
+modelVariables.inputTrajectory = inputTrajectory;
+modelVariables.vdParam = vdParam;
+modelVariables.initial = initial;
+modelVariables.road_properties = struct('grade', 0, 'bank_angle', 0);
+modelVariables.friction_coefficient = [0.9, 0.9, 0.9, 0.9];
+modelVariables.wheel_torque = [0, 5, 5, 0]; % N-m, [FL RL RR FR]: the rear wheels
+modelVariables.deltaT = 0.01; % s
+end % Ends fcn_INTERNAL_variables
+
+%% fcn_INTERNAL_runSimulink
+function resultsSIM = fcn_INTERNAL_runSimulink(modelVariables, totalTime, steeringSubsystem)
+% Runs mdl_VD_dt7dofModelPathFollowing with every variable passed by
+% setVariable (nothing from the base workspace), and collects its signals.
+% The model lists its wheels in README C5's order FL RL RR FR, like
+% modelVariables (W018 stage 5, D231).
+simulationInput = Simulink.SimulationInput('mdl_VD_dt7dofModelPathFollowing');
+variableNames = fieldnames(modelVariables);
+for ith_variable = 1:numel(variableNames)
+	simulationInput = simulationInput.setVariable(variableNames{ith_variable}, modelVariables.(variableNames{ith_variable}));
+end
+% The steering actuator replaces the "off" one kept in the model's workspace
+simulationInput = simulationInput.setVariable('steeringActuator', ...
+	fcn_VD_steeringActuatorForSimulink(steeringSubsystem, modelVariables.deltaT), 'Workspace', 'mdl_VD_dt7dofModelPathFollowing');
+simulationInput = simulationInput.setModelParameter('StopTime', num2str(totalTime, 17));
+fcn_VD_setSimulinkFileFolders(FigNum=-1); % Simulink's working files go outside the repository (W035)
+simulationOutput = sim(simulationInput);
+resultsSIM = struct('Time', simulationOutput.get('time'), 'Pose', simulationOutput.get('simulink_pose'), ...
+	'Delta', simulationOutput.get('delta'), 'SteeringCommanded', simulationOutput.get('steeringCommanded'), ...
+	'States', simulationOutput.get('States'), 'Alpha', simulationOutput.get('alpha'), ...
+	'Kappa', simulationOutput.get('kappa'), 'Fz', simulationOutput.get('Fz'), ...
+	'Fx', simulationOutput.get('Fx'), 'Fy', simulationOutput.get('Fy'));
+end % Ends fcn_INTERNAL_runSimulink
+
+%% fcn_INTERNAL_runMATLAB
+function resultsMAT = fcn_INTERNAL_runMATLAB(modelVariables, totalTime, steeringSubsystem)
+% The MATLAB twin of mdl_VD_dt7dofModelPathFollowing: a for loop over time;
+% the controller sets the steering at each step, the actuator (if any)
+% turns it into the wheels' angle, then one Runge-Kutta step (D103).
+% Returns the same fields as fcn_INTERNAL_runSimulink.
+vehicle = modelVariables.vehicle;
+controller = modelVariables.controller;
+referenceTraversal = modelVariables.reference_traversal;
+roadProperties = modelVariables.road_properties;
+frictionCoefficient = modelVariables.friction_coefficient(:);
+wheelTorque = modelVariables.wheel_torque(:);
+deltaT = modelVariables.deltaT;
+typeOfTransfer = 'both';
+
+simulationTimes = (0:deltaT:totalTime)';
+N_timeSteps = length(simulationTimes);
+resultsMAT = struct('Time', simulationTimes, 'Pose', nan(N_timeSteps,3), 'States', nan(N_timeSteps,9), 'Delta', nan(N_timeSteps,4), 'SteeringCommanded', nan(N_timeSteps,1), ...
+	'Alpha', nan(N_timeSteps,4), 'Kappa', nan(N_timeSteps,4), 'Fz', nan(N_timeSteps,4), ...
+	'Fx', nan(N_timeSteps,4), 'Fy', nan(N_timeSteps,4));
+
+% fcn_VD_dt7dofModelForController keeps the accelerations of the last step
+% in these globals (they set the load transfer of the next step)
+global flag_update global_acceleration %#ok<GVMIS>
+global_acceleration = zeros(7,1);
+
+initial = modelVariables.initial;
+states = [initial.longitudinalSpeed; 0; 0; initial.wheelSpeeds(:); initial.east; initial.north; initial.heading];
+actuatorStates = []; % none yet: the actuator starts as its Parameters say
+for ith_time = 1:N_timeSteps
+	t = simulationTimes(ith_time);
+	U = states(1); V = states(2); r = states(3); omega = states(4:7);
+	resultsMAT.States(ith_time,1:7) = states(1:7)';
+	resultsMAT.Pose(ith_time,:) = states(8:10)';
+
+	% The controller: steer toward the point on the path a look-ahead
+	% distance ahead
+	pose = states(8:10);
+	targetLookAheadPose = fcn_VD_dt7dofSnapLookAheadPoseOnToTraversal(pose, referenceTraversal, controller);
+	steeringAngle = fcn_VD_dt7dofLookAheadLatController(pose, targetLookAheadPose, controller);
+	resultsMAT.SteeringCommanded(ith_time,1) = steeringAngle(1);
+
+	% The steering actuator moves the front wheels (FL and FR)
+	if ~isempty(steeringSubsystem)
+		[frontAngle, actuatorStates] = feval(steeringSubsystem.Function, steeringAngle(1), actuatorStates, ...
+			steeringSubsystem.Parameters, deltaT, 'FigNum', -1);
+		steeringAngle([1 4]) = frontAngle;
+	end
+	resultsMAT.Delta(ith_time,:) = steeringAngle';
+
+	% Slips at time t
+	slipAngle = fcn_VD_dt7dofSlipAngles(U,V,r,steeringAngle,vehicle);
+	wheelSlip = fcn_VD_dt7dofWheelSlips(U,V,r,omega,steeringAngle,vehicle);
+	resultsMAT.Alpha(ith_time,:) = slipAngle';
+	resultsMAT.Kappa(ith_time,:) = wheelSlip';
+
+	% One Runge-Kutta step, from t to t+deltaT. FigNum=-1 skips the
+	% solver's input checks, which would call the model once more and so
+	% change the global acceleration memory.
+	flag_update = true; % set to true before every Runge-Kutta step
+	stepStates = fcn_VD_simulateRungeKutta(@(t,y,~) fcn_VD_dt7dofModelForController(t,y, ...
+		steeringAngle,wheelTorque,vehicle,roadProperties,frictionCoefficient,typeOfTransfer), ...
+		states,[t; t+deltaT],FigNum=-1);
+	states = stepStates(end,:)';
+	resultsMAT.States(ith_time,8:9) = global_acceleration(1:2)';
+
+	% Normal forces at time t, from the accelerations of the step before
+	% (as the Simulink model does)
+	if 1==ith_time
+		normalForce = fcn_VD_dt7dofNormalForces([0;0],vehicle,roadProperties,typeOfTransfer);
+	else
+		normalForce = fcn_VD_dt7dofNormalForces(resultsMAT.States(ith_time-1,8:9)',vehicle,roadProperties,typeOfTransfer);
+	end
+	resultsMAT.Fz(ith_time,:) = normalForce';
+
+	% Tire forces at time t
+	tireForce = fcn_VD_dt7dofTireForcesBrush(slipAngle,wheelSlip,normalForce,frictionCoefficient,vehicle);
+	resultsMAT.Fx(ith_time,:) = tireForce(:,1)';
+	resultsMAT.Fy(ith_time,:) = tireForce(:,2)';
+end
+end % Ends fcn_INTERNAL_runMATLAB

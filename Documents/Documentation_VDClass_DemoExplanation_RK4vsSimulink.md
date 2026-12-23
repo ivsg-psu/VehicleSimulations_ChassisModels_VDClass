@@ -2,7 +2,7 @@
 
 *`DemoScripts/script_demo_VD_rk4VsSimulink.m` (menu: "Every model run by RK4 in MATLAB and by Simulink, and their difference"); it shows each model's RK4 solver beside its Simulink twin: `fcn_VD_kinematicPointMassRK4` / `...Simulink`, `fcn_VD_kinematicBicycleRK4` / `...Simulink`, `fcn_VD_st2dofRK4` / `fcn_VD_st2dofSimulink`, and for st5dof and dt7dof their derivative functions and public solvers against `fcn_VD_st5dofSimulink` / `fcn_VD_dt7dofSimulink`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical comparison is `Documents/Documentation_VDClass_RK4vsSimulink.md` (W066); the solver is `fcn_VD_simulateRungeKutta` (D039, D040). Needs Simulink.*
 
-**Status:** 2026-12-22, Sean Brennan (drafted with Claude, W069). All five models since 2026-12-17; new panel 7, the steering actuator (W150, D272): approved by Sean (Q352 A, D274).
+$1 Panel 7, step 2 is new on 2026-12-23 (W146, Q364 A) approved by Sean (Q366 A, D283).
 
 ## Review now
 - **(Claude to user)** For st5dof and dt7dof, the line that matches Simulink to round-off steps the models' own equations with the steering taken at each Runge-Kutta stage, as Simulink does; the public solvers hold each input for a step and differ by about 3 cm (green). The demo says so in its narration. Is that the story to tell students here?
@@ -29,7 +29,7 @@ Each model panel has the two paths on top (the Y axis is stretched) and, below o
 | 4 of 8 | 3. st2dof, with a coarse 0.1 s step (green) | The tools agree near 1E-15; the coarse step changes Y by about 0.2 m. |
 | 5 of 8 | 4. st5dof | Agree near 1E-14; the public solver, holding the steering for each step, differs by about 0.03 (green). |
 | 6 of 8 | 5. dt7dof | The same. |
-| 7 of 8 | With a steering actuator (3 Hz, critically damped): st2dof with a driver, st5dof and dt7dof, each through the option `SteeringSubsystem` in both tools | The steering reached is the same in both; the largest difference of any state is 3E-13 (st2dof: exactly 0). Both tools call the same actuator function, so this checks its wiring and timing, not its equation, which has its own test. |
+$1| 7 of 8, step 2 | A driver steers dt7dof along a path at 25 m/s, without the actuator (purple) and with it (black) | MATLAB and Simulink again agree (2E-12). The driver was tuned without the actuator; with it the steering begins to weave, and both tools show the same weave. How to tune a driver with the actuator in the loop is shown by `script_demo_VD_steeringControllerWithDynamics`. |
 | 8 of 8 | Summary: each model's largest difference, as bars on a log scale | All five far below the tolerance. |
 
 ## The idea
@@ -87,4 +87,4 @@ The pairs: `script_compare_st5dofOpenLoop_MATvsSIM`, `script_compare_dt7dofOpenL
 ## Sources
 - `DemoScripts/script_demo_VD_rk4VsSimulink.m` and its panels (hidden run, 2026-12-17).
 - `Documents/Documentation_VDClass_RK4vsSimulink.md` (the technical comparison).
-- 2026-12-22, Claude (W150, D272): new panel 7, three models with a steering actuator; solid lines only (L037).
+$1- 2026-12-23, Claude (W146, Q364 A): panel 7 has a second step, a driver following a path, actuator off and on.

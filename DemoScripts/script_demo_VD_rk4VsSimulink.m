@@ -78,6 +78,10 @@
 %   one, in both tools (W145, W150, D272)
 % - Solid lines only (L037)
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The actuator panel has a second step: dt7dof with a driver following a
+%   path, actuator off and on, in both tools (W146, Q364 A)
+
 % TO-DO:
 %
 % 2026_12_06 by Sean Brennan, sbrennan@psu.edu
@@ -124,7 +128,7 @@ deltaT = testCase.DeltaT;
 timeInterval = testCase.TimeInterval;
 steeringInputsVsTime = testCase.SteeringInputsVsTime;
 wheelbase = vehicleParameters.DistancesWheelbase;
-fprintf(1, 'Running five models in MATLAB and in Simulink, three of them again with a steering actuator (about 20 s)...\n');
+fprintf(1, 'Running five models in MATLAB and in Simulink, four runs again with a steering actuator (about 25 s)...\n');
 comparisons = struct('Name', {}, 'Label', {}, 'Time', {}, 'MATLAB', {}, 'Simulink', {}, 'PathMATLAB', {}, 'PathSimulink', {}, ...
 	'Difference', {}, 'MaxDifference', {}, 'Setup', {}, 'HeldDifference', {}, 'HeldMaxDifference', {});
 
@@ -167,9 +171,12 @@ comparisons(end+1) = dt7Comparison;
 % one: the same actuator function, called once per time step in both tools
 actuatorComparisons = fcn_INTERNAL_actuatorRuns(vehicleParameters);
 
+% dt7dof with a driver following a path, with that actuator off and on
+followingComparisons = fcn_INTERNAL_followingRuns();
+
 %% The panels: one per step of the story
-drawPanel = @(panelKind, modelIndex) @(demoAxes, ~) fcn_INTERNAL_draw(demoAxes, comparisons, panelKind, modelIndex, ...
-	tolerance, timeCoarse, differenceCoarse, coarseDeltaT, steeringInputsVsTime, actuatorComparisons);
+drawPanel = @(panelKind, modelIndex) @(demoAxes, stepIndex) fcn_INTERNAL_draw(demoAxes, comparisons, panelKind, modelIndex, stepIndex, ...
+	tolerance, timeCoarse, differenceCoarse, coarseDeltaT, steeringInputsVsTime, actuatorComparisons, followingComparisons);
 panels = fcn_INTERNAL_makePanel({['Goal: does it matter whether a model runs in MATLAB (RK4, plain code) or in Simulink? ' ...
 	'Each of the five models, the same maneuver and step in both tools.']; ...
 	sprintf(['The maneuver for the first three: a %g%s sine steer at %g m/s (below). st5dof and dt7dof: the settings ' ...
@@ -190,12 +197,12 @@ for ith_model = 1:numel(comparisons)
 	end
 	panels(end+1) = fcn_INTERNAL_makePanel({thisLine}, 1, secondsPerStep, drawPanel("model", ith_model)); %#ok<SAGROW>
 end
-panels(end+1) = fcn_INTERNAL_makePanel({sprintf(['With a steering actuator (3 Hz, critically damped) between the command and the tires: ' ...
-	'the option SteeringSubsystem, in both tools. Both call the same actuator function, so this compares its wiring and ' ...
-	'timing. The angle is dt7dof''s; the largest difference of any state in the three models is %.1g.'], max([actuatorComparisons.MaxDifference]))}, 1, secondsPerStep, drawPanel("actuator", 0));
-allPass = all([comparisons.MaxDifference] < tolerance) && all([actuatorComparisons.MaxDifference] < tolerance);
+panels(end+1) = fcn_INTERNAL_makePanel({['With a steering actuator (3 Hz, critically damped) between the command and the tires: ' ...
+	'the option SteeringSubsystem. MATLAB and Simulink call the same actuator function, so this compares its wiring and timing.']}, ...
+	2, secondsPerStep, drawPanel("actuator", 0));
+allPass = all([comparisons.MaxDifference] < tolerance) && all([actuatorComparisons.MaxDifference followingComparisons.MaxDifference] < tolerance);
 if allPass
-	verdictText = sprintf('All five agree within the tolerance %.0g, and so do the three with a steering actuator: the two tools do the same calculation.', tolerance);
+	verdictText = sprintf('All five agree within the tolerance %.0g, and so do the runs with a steering actuator: the two tools do the same calculation.', tolerance);
 else
 	verdictText = sprintf('Not all agree within %.0g: see the red bars.', tolerance);
 end
@@ -358,6 +365,27 @@ for ith_model = 1:2
 end
 end % Ends fcn_INTERNAL_actuatorRuns
 
+%% fcn_INTERNAL_followingRuns
+function followingComparisons = fcn_INTERNAL_followingRuns()
+% dt7dof with a driver following a path at 25 m/s, in both tools: first
+% with the driver's angle straight to the wheels, then through the actuator
+% (PathClass warns once that this controller calls one of its older
+% functions, W160; not of use to a reader of this demo)
+setenv('MATLABFLAG_PATH_FLAG_WARN_SNAPPOINTONT', '1');
+actuatorParameters = fcn_VD_controllerSubsystemSteeringSecondOrder("defaults");
+actuatorParameters.NaturalFrequency = 3/sqrt(sqrt(2) - 1);   % Hz: a 3 Hz bandwidth
+actuator = struct('Function', @fcn_VD_controllerSubsystemSteeringSecondOrder, 'Parameters', actuatorParameters);
+labels = {'without actuator', 'with actuator'};
+actuators = {[], actuator};
+for ith_run = 2:-1:1
+	resultsMATLAB = fcn_VD_dt7dofPathFollowing("MATLAB", 6, SteeringSubsystem=actuators{ith_run}, FigNum=-1);
+	resultsSimulink = fcn_VD_dt7dofPathFollowing("Simulink", 6, SteeringSubsystem=actuators{ith_run}, FigNum=-1);
+	followingComparisons(ith_run) = fcn_INTERNAL_compareActuator(labels{ith_run}, resultsMATLAB.Time, ...
+		[resultsMATLAB.States resultsMATLAB.Pose], [resultsSimulink.States resultsSimulink.Pose], ...
+		resultsMATLAB.SteeringCommanded, resultsMATLAB.Delta(:,1), resultsSimulink.Delta(:,1));
+end
+end % Ends fcn_INTERNAL_followingRuns
+
 %% fcn_INTERNAL_compareActuator
 function comparison = fcn_INTERNAL_compareActuator(label, times, statesMATLAB, statesSimulink, command, steeringMATLAB, steeringSimulink)
 % One model's two runs with the actuator: the largest difference of any
@@ -393,13 +421,15 @@ end
 end % Ends fcn_INTERNAL_rk4Stages
 
 %% fcn_INTERNAL_draw
-function stepLines = fcn_INTERNAL_draw(demoAxes, comparisons, panelKind, modelIndex, tolerance, timeCoarse, differenceCoarse, coarseDeltaT, steeringInputsVsTime, actuatorComparisons)
+function stepLines = fcn_INTERNAL_draw(demoAxes, comparisons, panelKind, modelIndex, stepIndex, tolerance, timeCoarse, differenceCoarse, coarseDeltaT, steeringInputsVsTime, actuatorComparisons, followingComparisons)
 % Draws one panel into two tiles that take the place of demoAxes:
 %   "maneuver": the steering against time (top), nothing below
 %   "model":    that model's two paths (top) and the largest difference of
 %               any state against time, log scale, with the tolerance
 %   "actuator": the steering asked for and reached, in both tools, and the
 %               difference of the three models that take an actuator
+%               (step 1); a driver following a path, actuator off and on
+%               (step 2)
 %   "summary":  each model's largest difference, as bars on a log scale
 stepLines = {};
 [topAxes, bottomAxes] = fcn_INTERNAL_makeTiles(demoAxes, 0.5);
@@ -436,25 +466,44 @@ switch panelKind
 		xlabel(bottomAxes, 'Time [s]'); ylabel(bottomAxes, 'Difference [SI units]');
 		legend(bottomAxes, 'Location', 'north', 'FontSize', 8, 'NumColumns', 2, 'Interpreter', 'none');
 	case "actuator"
-		shown = actuatorComparisons(end);   % dt7dof
-		plot(topAxes, shown.Time, shown.Command, '-', 'Color', [0.65 0.65 0.65], 'LineWidth', 2, 'DisplayName', 'steering asked for');
-		plot(topAxes, shown.Time, shown.SteeringMATLAB, '-', 'Color', modelColors(end,:), 'LineWidth', 5, 'DisplayName', 'after the actuator, MATLAB');
-		plot(topAxes, shown.Time, shown.SteeringSimulink, '-', 'Color', [0.85 0.10 0.10], 'LineWidth', 1.5, 'DisplayName', 'after the actuator, Simulink');
-		xlim(topAxes, shown.Time([1 end]));
+		if stepIndex == 1
+			shownRuns = actuatorComparisons(end);   % dt7dof
+			compared = actuatorComparisons;
+			differenceColors = modelColors(3:5,:);
+			stepLines = {sprintf('A sine of steering into dt7dof (above), and three models (below): the largest difference of any state is %.1g.', max([compared.MaxDifference]))};
+		else
+			shownRuns = followingComparisons;
+			compared = followingComparisons;
+			differenceColors = [0.55 0.35 0.75; modelColors(end,:)];
+			stepLines = {sprintf(['A driver now steers dt7dof along a path at 25 m/s. The driver was tuned without the actuator: with it, the steering ' ...
+				'begins to weave, and MATLAB and Simulink show the same weave. Largest difference of any state: %.1g.'], max([compared.MaxDifference]))};
+		end
+		if stepIndex == 1
+			plot(topAxes, shownRuns.Time, shownRuns.Command, '-', 'Color', [0.65 0.65 0.65], 'LineWidth', 2, 'DisplayName', 'steering asked for');
+		else
+			plot(topAxes, shownRuns(1).Time, shownRuns(1).SteeringMATLAB, '-', 'Color', differenceColors(1,:), 'LineWidth', 5, 'DisplayName', 'without actuator, MATLAB');
+		end
+		plot(topAxes, shownRuns(end).Time, shownRuns(end).SteeringMATLAB, '-', 'Color', modelColors(end,:), 'LineWidth', 5, 'DisplayName', 'after the actuator, MATLAB');
+		plot(topAxes, shownRuns(end).Time, shownRuns(end).SteeringSimulink, '-', 'Color', [0.85 0.10 0.10], 'LineWidth', 1.5, 'DisplayName', 'Simulink');
+		if stepIndex == 2
+			plot(topAxes, shownRuns(1).Time, shownRuns(1).SteeringSimulink, '-', 'Color', [0.85 0.10 0.10], 'LineWidth', 1.5, 'HandleVisibility', 'off');
+		end
+		xlim(topAxes, shownRuns(1).Time([1 end]));
 		ylabel(topAxes, 'Road-wheel angle [rad]');
 		legend(topAxes, 'Location', 'northeast', 'FontSize', 8);
 		fcn_VD_plotAddDegreeAxis(topAxes, FigNum=-1);
 		set(bottomAxes, 'YScale', 'log');
-		for ith_model = 1:numel(actuatorComparisons)
-			thisLabel = actuatorComparisons(ith_model).Label;
-			if actuatorComparisons(ith_model).MaxDifference == 0
+		lastTime = max(arrayfun(@(run) run.Time(end), compared));
+		for ith_model = 1:numel(compared)
+			thisLabel = compared(ith_model).Label;
+			if compared(ith_model).MaxDifference == 0
 				thisLabel = [thisLabel ' (exactly 0)']; %#ok<AGROW>
 			end
-			plot(bottomAxes, actuatorComparisons(ith_model).Time, max(actuatorComparisons(ith_model).Difference, 1E-17), '-', ...
-				'Color', modelColors(2 + ith_model,:), 'LineWidth', 2, 'DisplayName', thisLabel);
+			plot(bottomAxes, compared(ith_model).Time, max(compared(ith_model).Difference, 1E-17), '-', ...
+				'Color', differenceColors(ith_model,:), 'LineWidth', 2, 'DisplayName', thisLabel);
 		end
-		plot(bottomAxes, [0 7], tolerance*[1 1], 'r-', 'LineWidth', 1, 'DisplayName', 'tolerance');
-		xlim(bottomAxes, [0 7]); ylim(bottomAxes, [1E-18 1E4]);
+		plot(bottomAxes, [0 lastTime], tolerance*[1 1], 'r-', 'LineWidth', 1, 'DisplayName', 'tolerance');
+		xlim(bottomAxes, [0 lastTime]); ylim(bottomAxes, [1E-18 1E4]);
 		set(bottomAxes, 'YTick', 10.^(-15:5:0));
 		xlabel(bottomAxes, 'Time [s]'); ylabel(bottomAxes, 'Difference [SI units]');
 		legend(bottomAxes, 'Location', 'north', 'FontSize', 8, 'NumColumns', 2);

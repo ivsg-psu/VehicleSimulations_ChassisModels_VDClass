@@ -128,6 +128,22 @@ The point of no return (7.4) answers the question for one path. The **no-maneuve
 
 **Code tests** (`script_test_fcn_VD_maneuverEnvelopesNoManeuverZone`): each row of the zone equals the point of no return along a straight path at that Y (`fcn_VD_maneuverEnvelopesPointOfNoReturn`); a start whose CG is already inside the grown obstacle is in the zone; far to the side, nothing is blocked; the zone is no wider than the grown box; the slower zone is shorter; bad inputs stop with an error; fast mode gives the same answer.
 
+### 7.7 Next: lane changes, curved roads and many boxes (W159, D283; not built)
+Sean's stages (2026-12-23, 1:39 AM; his words in D283), and what exists today. *ST coordinates: S is the distance along the road, T the distance to its left (README C9).*
+
+| Stage | What it shows | Today |
+|---|---|---|
+| 1 | A tree of paths, moved by matrices, is much faster than simulating again, with a small error | Demo "Maneuver envelopes", panel for step 5, has the two times; it does not show the error |
+| 2 | The same with lane changes on a straight road, not only turns of constant radius | missing |
+| 3 | The lane changes laid out in ST coordinates, then put on a winding road | missing; `fcn_Path_convertSt2XY` (PathClass) does the conversion |
+| 4 | The point of no return in front of one box (10 cm to each side), as a function of box and vehicle width | step 7 and section 7.6 have it for one 10 in cube, from constant steering, not lane changes; no map over widths |
+| 5 | Any object as a set of boxes, whose zones together bound where the car must not be | missing |
+
+**To settle with Sean before building** (Claude's notes, not tested)
+1. **Stage 3 is an approximation, stage 1 is not.** Turning and moving a path is exact when the motion does not depend on the place (section 3). Bending it along a road is not: the road's own curvature adds steering and lateral acceleration, about speed squared times curvature. At 25 m/s on a 500 m bend that is 1.25 m/s^2, already part of the friction available. The demo should show where that error stays small.
+2. **Stage 5: the zones of single boxes cannot simply be laid over each other.** With one box, the car may escape to the left; with a second box there, it cannot, yet neither box's own zone says so. So the union of the zones is too small, which is the unsafe side. What does add up is one step earlier: for each maneuver, mark the starts from which it hits any box; a start is past the point of no return when every maneuver is marked. That is still one table per box, computed once and shifted.
+3. **Where the reachability function fits:** `fcn_VD_convertTrajectoryToRelativeTransform` (and A1.6, its copy) should give the matrices of stage 1, after bug B017 is fixed; `fcn_VD_maneuverEnvelopesPlace` does the same with one rotation and one shift. One of the two should stay.
+
 ## 8. Plan
 
 1. Sean agrees this note (Q043, Q044, Q048: answered 13:03, D044).
@@ -150,6 +166,7 @@ Key: see `Documentation_VDClass_template.md`.
 (none open)
 
 ## Change log
+- 2026-12-23 01:41, Claude: section 7.7, Sean's next stages (D283, W159).
 
 - 2026-12-04 04:02, Claude: first draft, from Sean's 03:37 reframing (D039: show where blocks connect and what signals they pass, including UPWARD constraints) and 04:01 (D040: maneuver envelopes, transforms and the plainly exposed, vectorizable RK solver are the heart of the repo; "pick something that we can do well").
 - 2026-12-04 12:23, Claude: added step 6b and section 7 (point of no return), from Sean's 11:49, 12:09 and 12:21 messages (D041 to D043); Plan renumbered 7 → 8; Q048 added. Q047 (may Claude add this step; is the file closed) answered by Sean 12:23: "Question 047, A, yes."

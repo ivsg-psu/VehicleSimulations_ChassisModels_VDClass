@@ -26,15 +26,15 @@
 % 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofLookAheadLatController
 %   % * Wheels in README C5's order FL RL RR FR (W018 stage 3)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofLookAheadLatController
+%   % * The controller has no lag and no memory any more (W146): the first
+%   %   call gives the full angle, and repeated calls give the same one
 
 % TO-DO:
 %
 % 2026_12_03 by Sean Brennan, sbrennan@psu.edu
-% - The function keeps its last steering angle in a PERSISTENT variable,
-%   so its answer depends on earlier calls (even from another simulation).
-%   Each case below starts with "clear fcn_VD_dt7dofLookAheadLatController" to
-%   reset it. The newer fcn_VD_controllerDriverPath passes its states in and
-%   out instead (VDClass D016).
 % - OLD-style controller structure (steering_Pgain, look_ahead_distance),
 %   built by hand here (W006, W017). No FigNum: FAST cases wait for W007.
 
@@ -60,29 +60,23 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: the path is 1 m to the left: steer left, with a lag
+%% DEMO case: the path is 1 m to the left: steer left
 figNum = 10001;
 titleString = sprintf('DEMO case: steer toward the path');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-clear fcn_VD_dt7dofLookAheadLatController   % reset its remembered steering angle
 controller = struct('steering_Pgain', 0.05, 'look_ahead_distance', 10);
 pose = [0; 0; 0];                      % at the origin, heading along +X
 targetPose = [10; 1; 0];               % path point 10 m ahead, 1 m left
-steeringAngle1 = fcn_VD_dt7dofLookAheadLatController(pose, targetPose, controller);
-steeringAngle2 = fcn_VD_dt7dofLookAheadLatController(pose, targetPose, controller);
-steeringAngle3 = fcn_VD_dt7dofLookAheadLatController(pose, targetPose, controller);
+steeringAngle = fcn_VD_dt7dofLookAheadLatController(pose, targetPose, controller);
 
 % Check variable types and sizes: [FL; RL; RR; FR] (README C5)
-assert(isnumeric(steeringAngle2));
-assert(isequal(size(steeringAngle2), [4 1]));
+assert(isnumeric(steeringAngle));
+assert(isequal(size(steeringAngle), [4 1]));
 
-% Check variable values: the first call always gives 0; after that each
-% call moves halfway from the old angle to Kp*offset
+% Check variable values: the gain times the 1 m offset, at the first call
 desiredAngle = 0.05*1;
-assert(isequal(steeringAngle1, zeros(4,1)));
-assert(max(abs(steeringAngle2 - [0.5*desiredAngle; 0; 0; 0.5*desiredAngle])) < 1E-15);
-assert(max(abs(steeringAngle3 - [0.75*desiredAngle; 0; 0; 0.75*desiredAngle])) < 1E-15);
+assert(max(abs(steeringAngle - [desiredAngle; 0; 0; desiredAngle])) < 1E-15);
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -109,14 +103,11 @@ figNum = 20001;
 titleString = sprintf('TEST case: on the path');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-clear fcn_VD_dt7dofLookAheadLatController
 controller = struct('steering_Pgain', 0.05, 'look_ahead_distance', 10);
 heading = 0.7;
 pose = [3; 4; heading];
 targetPose = [3 + 10*cos(heading); 4 + 10*sin(heading); heading];
-for ith_call = 1:3
-	steeringAngle = fcn_VD_dt7dofLookAheadLatController(pose, targetPose, controller);
-end
+steeringAngle = fcn_VD_dt7dofLookAheadLatController(pose, targetPose, controller);
 assert(max(abs(steeringAngle)) < 1E-14);
 
 %% TEST case: path to the right: steer right (negative)
@@ -124,9 +115,7 @@ figNum = 20002;
 titleString = sprintf('TEST case: steer right');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-clear fcn_VD_dt7dofLookAheadLatController
 controller = struct('steering_Pgain', 0.05, 'look_ahead_distance', 10);
-fcn_VD_dt7dofLookAheadLatController([0; 0; 0], [10; -2; 0], controller);
 steeringAngle = fcn_VD_dt7dofLookAheadLatController([0; 0; 0], [10; -2; 0], controller);
 assert(steeringAngle(1) < 0 && steeringAngle(1)==steeringAngle(4));   % FL and FR
 assert(isequal(steeringAngle(2:3), [0; 0]));                             % RL and RR
@@ -136,11 +125,8 @@ figNum = 20003;
 titleString = sprintf('TEST case: steering limit');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-clear fcn_VD_dt7dofLookAheadLatController
 controller = struct('steering_Pgain', 5, 'look_ahead_distance', 10);
-for ith_call = 1:5
-	steeringAngle = fcn_VD_dt7dofLookAheadLatController([0; 0; 0], [10; 5; 0], controller);
-end
+steeringAngle = fcn_VD_dt7dofLookAheadLatController([0; 0; 0], [10; 5; 0], controller);
 assert(isequal(steeringAngle, [pi/6; 0; 0; pi/6]));   % [FL; RL; RR; FR]
 
 %% TEST case: bad inputs stop with an error
@@ -162,7 +148,16 @@ for ith_call = 1:numel(badCalls)
 	end
 	assert(didError, 'Bad call %d did not error.', ith_call);
 end
-clear fcn_VD_dt7dofLookAheadLatController
+
+%% TEST case: no memory: earlier calls do not change the answer (W146)
+figNum = 20005;
+titleString = sprintf('TEST case: no memory');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+controller = struct('steering_Pgain', 0.05, 'look_ahead_distance', 10);
+firstAnswer = fcn_VD_dt7dofLookAheadLatController([0; 0; 0], [10; 1; 0], controller);
+fcn_VD_dt7dofLookAheadLatController([0; 0; 0], [10; -5; 0], controller);   % a very different call in between
+assert(isequal(fcn_VD_dt7dofLookAheadLatController([0; 0; 0], [10; 1; 0], controller), firstAnswer));
 
 
 %% Fast Mode Tests

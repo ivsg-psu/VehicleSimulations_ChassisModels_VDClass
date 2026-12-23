@@ -411,7 +411,7 @@ A subsystem's fine-scale simulation (a very small time step, without the chassis
 
 **Not yet following this rule** (found 2026-12-17; each needs its own decision):
 - Two scripts loose at the top of `Functions/`: `script_VD_reproduceGaoChapter5Figs.m`, `script_test_rotations.m`.
-- Topic folders that are neither a family nor a plain-name folder yet: `BodyMotion`, `Maps`, `Parking` (to the maneuver repo, card #35), `SpeedPlannerCodes`, `VD_Utilities_Bicycle`.
+- Topic folders that are neither a family nor a plain-name folder yet: `BodyMotion`, `Maps`, `Parking` (to the maneuver repo, card #35), `SpeedPlannerCodes`.
 - `Functions/TireModels/`: tire models still live in the model folders (card #20); single- and double-track duplicates (card #26).
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
@@ -633,7 +633,7 @@ This is a timing check on top of the position check.
 
 ### OLD and DEPRECATED Code
 
-* **Files whose names start with `OLD_` or end in `_OLD`** (for example in `Functions/VD_plot/OLD_finished/`) are reference copies of earlier code. They are kept until their replacements are built and tested, and are not brought up to the current coding standards.
+* **Files whose names start with `OLD_` or end in `_OLD`** (in `Archive/` since 2026-12-23) are reference copies of earlier code. They are kept for comparison, are not on the MATLAB path, and are not brought up to the current coding standards.
 * **The `Functions/DEPRECATED/` folder** (and files named `DEPRECATED_...`) is, in Sean Brennan's words, "a "catch" item for when the library may be called by other code sets that did not yet update their calls into this code set, with intent to throw a clear warning to the user. The warnings are often global-flagged so that only one will be shown in a session, to avoid flooding screen of user when deprecated functions are repeatedly called." New code should call the replacement that the warning names.
 * **`ToAddFromOld/`** holds older code still to be brought into `Functions/`.
 

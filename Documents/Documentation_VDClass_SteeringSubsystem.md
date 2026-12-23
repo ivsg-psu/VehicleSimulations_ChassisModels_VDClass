@@ -13,7 +13,7 @@ One change per item, to look at one at a time (Sean, 2026-12-21):
 2. **Off means unchanged:** the before/after proof (section 5, steps 3 and 5).
 3. **What a lag does, and a surprise:** section 3.6; the long-look-ahead driver's peak error first falls (SUB-Q002).
 4. **The demo:** menu's last item, `script_demo_VD_steeringActuatorDynamics`, rebuilt 2026-12-22 on Sean's three panels; its explanation file, `Documentation_VDClass_DemoExplanation_SteeringActuatorDynamics.md`.
-5. **The open question** below: SUB-Q002.
+5. SUB-Q002 is answered (Sean, 2026-12-23: C, a later demo, W161).
 
 ## 1. What it is for
 
@@ -121,7 +121,7 @@ Every lag makes the car reach the middle of the two lanes later (all three test 
 
 - **The driver solver** `fcn_VD_st2dofClosedLoopControllerRK4` takes `SteeringSubsystem` (SUB-Q001 A), and so do `fcn_VD_controllerDriverPathEvaluate` and `...Tune`, which run on it. It matters: on the lane change at 20 m/s with a 10 m look-ahead, a 0.2 s lag moves the best gain from 0.178 to 0.1, and 0.178 no longer passes.
 - **Simulink** (SUB-Q003: "Fix it now"). `fcn_VD_st2dofClosedLoopSimulink`, `fcn_VD_st5dofSimulink` and `fcn_VD_dt7dofSimulink` take the same `SteeringSubsystem` structure as their MATLAB twins. One shared part, `Functions/ControllersSubsystem/sub_VD_steeringActuator.slx`, sits between the steering command and the tires: it calls the actuator's MATLAB function once per deltaT and holds the mean angle it returns, as MATLAB does. So the comparison tests the wiring and the timing, not the actuator's own equation, which has its own tests. Off, a switch passes the command through, and the three models' outputs are the same as before, bit for bit. On, MATLAB and Simulink differ by 3E-13 at most, rate and angle limits included.
-- **Not changed:** the three dt7dof path-following models (`...PathFollowing`, `...WithSteeringControl`, `...WithFullControl`) have had their own "Steering Lag" all along: a filter that moves halfway to the command each step. It is about 14 ms at a 0.01 s step, but its time constant changes with the step.
+- **One steering actuator in every dt7dof model** (W146, 2026-12-23). The three path-following models (`...PathFollowing`, `...WithSteeringControl`, `...WithFullControl`) and the MATLAB controller `fcn_VD_dt7dofLookAheadLatController` had a filter of their own that moved halfway to the command each step: a time constant of 14 ms at a 0.01 s step, 7 ms at 0.005 s. It is gone. The models now hold the shared `sub_VD_steeringActuator.slx`, after the 30 degree steering limit, off by default; a plain hold keeps the driver's one decision per step. On the saved path at 25 m/s, the peak offset goes from 0.9837 to 0.9834 m and the peak steering from 1.317 to 1.313 deg with the actuator off; with the first-order actuator (0.1 s) they are 0.9880 m and 1.387 deg.
 - The pure delay (`...SteeringLag`) and the fine-scale actuator (`...Steering`), D083.
 - A measured time constant for the 2013 Prius (the 0.1 s default is an estimate, E).
 
@@ -139,6 +139,7 @@ Every lag makes the car reach the middle of the two lanes later (all three test 
 - (C) Make it a later demo of its own (card #7, menu ideas), with steering controller example 4's tuning rerun with a lag.
 
 ## Change log
+- 2026-12-23: section 6, the private steering filter of the dt7dof path-following models replaced by the shared actuator (W146, Claude).
 
 - 2026-12-21 2:39 PM, Claude (VDClass·Subsystems session): first write, from the template; plan for stage 1 (W010).
 - 2026-12-21 3:20 PM, Claude: steps 3 to 6 done (results in section 5). Changed from the plan, after measuring: the demo uses dt7dof and the `stateFeedback` driver (section 4), and the peak-error test uses that driver only (section 3.6). Corrected an early reading: the deltaT check differs by 3.0 cm over the whole run, not "3 mm" (that was at one moment). Questions SUB-Q001 to SUB-Q003 added.

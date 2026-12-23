@@ -2,8 +2,9 @@ function tire_force = fcn_VD_st5dofTireForcesBrush(slip_angle,wheel_slip,...
                         normal_force,friction_coefficient,vehicle)
 %% fcn_VD_st5dofTireForcesBrush
 %   This function computes tire forces using Combined-Slip Brush Model.
-%   Ref: Tire Modeling and Friction Estimation by Jacob Svendenius (the
-%   "pg 44, 46" equation numbers below; not checked here). The same
+%   Ref: Tire Modeling and Friction Estimation by Jacob Svendenius,
+%   PhD thesis, Lund University, 2007 (the "pg 44, 46" equation numbers
+%   below, checked against it 2026-12-23). The same
 %   equations are in his 2003 licentiate thesis, "Tire Models for Use in
 %   Braking Applications" (ISRN LUTFD2/TFRT--3232--SE), checked
 %   2026-12-22 and named below as [2003], with its printed page numbers.
@@ -61,6 +62,11 @@ function tire_force = fcn_VD_st5dofTireForcesBrush(slip_angle,wheel_slip,...
 % - In fcn_VD_st5dofTireForcesBrush
 %   % * Comments only: each line names its equation and page in
 %   %   Svendenius's 2003 thesis (Q321)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofTireForcesBrush
+%   % * Comments only: the 2007 equation numbers are checked against the
+%   %   thesis itself (Q323, Q365)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
