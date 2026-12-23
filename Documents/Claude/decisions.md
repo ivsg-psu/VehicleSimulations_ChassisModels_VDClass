@@ -1463,3 +1463,7 @@ Affects: W154, B018, card #1.
 ## D286 · 2026-12-23 03:02 ET · Sean Brennan  (Demo 3, panel 7, step 2 approved with the new tires; ← Q369)
 3:00 AM: "Approve". W154 is checked off for the next merge.
 Affects: W154, card #1.
+
+## D287 · 2026-12-23 03:13 ET · Sean Brennan  (values fixed inside the Simulink models: all six groups before the release; ← Q370 B)
+3:13 AM: "All six before". The groups: (1) other time steps than 0.01 s; (2) steering and torque limits as settings; (3) unused mask numbers out, one model reads its car like the others; (4) no memory between runs in three older MATLAB models; (5) the retiring PathClass call replaced; (6) outside input signals for 10 models (D227, Q272).
+Affects: W135, W160, cards #1 and #4 (the release waits for them).
