@@ -11,7 +11,7 @@
 ## 1. What it is for
 
 - VDClass is the bottom layer that other vehicle-dynamics repos build on; it depends on none of them (D027). Its demos are named for what they show, never for a course or an assignment.
-- The demos show off the modeling tools (D029): first a few short paths for new users, then the depth of each group for programmers. The menu is easy to change, so it can grow with the library.
+- The demos show off the modeling tools (D029): grouped by topic since 2026-12-22 (section 3.3); before that, first a few short paths for new users, then the depth of each group for programmers. The menu is easy to change, so it can grow with the library.
 - Sean (00:20): the diagrams "directly suggest signal flows, origins, and destinations that we need to present and show using the demos". So every demo is described by the arrows it exercises (section 3).
 
 ## 2. The two diagrams
@@ -53,7 +53,11 @@ Letters are placeholders (to check: whether `fcn_DebugTools_menuManageSelections
 | environment | pavement under each tire: height, normal, friction (after W030; until then a menu line saying it is coming) | road → parameters into the chassis step |
 | real-time tools | the transforms and the maneuver tree (`fcn_VD_createTransformMatrix`, `fcn_VD_convertTrajectoryToRelativeTransform`, `fcn_VD_forwardReachabilityTreeRK4`) | chassis step reused many times from one state → a tree of reachable states → plotting |
 
-### 3.3 The menu as built (round 2, 2026-12-05 23:54; D071, D072, L010)
+### 3.3 The menu since 2026-12-22 (D273, Q350 A)
+
+Six groups by topic replace "new users" and "programmers", which had become confusing (Sean): **Models** · **Vehicle and its parts** · **Maneuvers, scoring, plotting** · **Drivers** · **Road friction** · **Working backward**. Their order lets each demo use only what an earlier one showed: the actuator and the tires' relaxation come before the drivers that must live with them. The list and its order are in the code only (`Functions/Demos/fcn_VD_demoRunExample.m`, EDIT HERE block). Refer to a demo by its name or title, never by its number: numbers change when a demo is added.
+
+### 3.4 The first menu as built (history; round 2, 2026-12-05 23:54; D071, D072, L010)
 
 Keys are numbers, not the letters above: the menu function matches keys without regard to case (so `a` and `A` would clash), and it walks through numbered options in order as its default. Every option runs one script (D072, L010). Options that run come first, in list order; the "coming" ones after them (Sean, 2026-12-05 23:45), so the numbers move as demos get built.
 

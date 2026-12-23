@@ -86,6 +86,10 @@
 %   %   is lower (friction falling with sliding speed, Q321)
 %   % * TEST 20020: the steering-actuator demo's three panels (Q344)
 %   % * TEST 20023: the friction-from-moment demo (W142)
+%   % * TEST 20001: groups by topic; each explanation gives its demo's
+%   %   menu title (W152)
+%   % * TEST 20024: the tuning-with-dynamics demo (W149); 20010 and 20023:
+%   %   the new Simulink panels (W150, W151)
 
 % TO-DO:
 %
@@ -143,7 +147,7 @@ assert(numel(unique(names)) == numel(names));
 assert(~any(ismember(names, {'examples', 'last'})));   % the reserved words
 for ith_example = 1:numel(examples)
 	thisExample = examples(ith_example);
-	assert(any(thisExample.Group == ["newUsers" "programmers"]));
+	assert(~isempty(thisExample.GroupTitle));
 	assert(~isempty(thisExample.Title) && ~isempty(thisExample.Description));
 	assert(islogical(thisExample.IsBuilt) && islogical(thisExample.IsInteractive));
 	assert(~isempty(thisExample.RunTime));   % the menu shows it
@@ -158,13 +162,22 @@ for ith_example = 1:numel(examples)
 		assert(strcmp(thisExample.Commands{end}, [thisExample.Script ';']));
 	end
 end
-% New users first (D029)
-groupOrder = double([examples.Group] == "programmers");
-assert(issorted(groupOrder));
+% Each group's demos stand together (D273)
+groupChanges = sum([examples(2:end).Group] ~= [examples(1:end-1).Group]);
+assert(groupChanges == numel(unique([examples.Group])) - 1);
+% Every demo's explanation gives the demo's title as the menu does
+explanationFiles = dir(fullfile('Documents', 'Documentation_VDClass_DemoExplanation_*.md'));
+explanationTexts = arrayfun(@(file) string(fileread(fullfile(file.folder, file.name))), explanationFiles);
+for ith_example = 1:numel(examples)
+	isExplanation = contains(explanationTexts, ['`DemoScripts/' examples(ith_example).Script '.m`']) & contains(explanationTexts, '(menu: "');
+	assert(any(isExplanation), 'No explanation found for %s', examples(ith_example).Script);
+	assert(any(contains(explanationTexts(isExplanation), ['(menu: "' examples(ith_example).Title '"'])), ...
+		'The explanation of %s does not give its menu title: %s', examples(ith_example).Script, examples(ith_example).Title);
+end
 % The demos that exist are on the list and built
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
-		"steeringActuatorDynamics" "tireRelaxation" "ABS"]
+		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -312,6 +325,11 @@ demoComparisons = evalin('base', 'comparisons');
 assert(numel(demoComparisons) == 5);
 assert(all([demoComparisons.MaxDifference] < fcn_VD_getTestTolerances('MATLABvsSimulink')));
 assert(evalin('base', 'maxDifferenceCoarse') > 1E-3);        % the coarse step really differs
+% With a steering actuator, three models, and it does change the steering (W150)
+actuatorRuns = evalin('base', 'actuatorComparisons');
+assert(numel(actuatorRuns) == 3);
+assert(all([actuatorRuns.MaxDifference] < fcn_VD_getTestTolerances('MATLABvsSimulink')));
+assert(all(arrayfun(@(run) max(abs(run.Command - run.SteeringSimulink)), actuatorRuns) > 1E-3));
 % st5dof and dt7dof: the public solvers, inputs held per step, differ
 % visibly but by less than 0.1 (W066 b)
 heldDifferences = [demoComparisons(4:5).HeldMaxDifference];
@@ -713,8 +731,35 @@ assert(evalin('base', 'worstAwareError') < 1E-9);                               
 assert(evalin('base', 'max(abs(readings.Ignoring(runTimes > 1 & runTimes < brakeTime,1) - trueFriction))') < 1E-3);   % "right while cornering"
 assert(evalin('base', 'ignoringAtEnd') > 2);                                     % "wrong once the car brakes"
 assert(evalin('base', 'readings.Low(end,1) < trueFriction && readings.High(end,1) > 1.5'));   % the measuring error matters
-assert(evalin('base', 'readIcy > icyFriction && readIcy < 0.25'));               % panel 3: an upper bound
+assert(evalin('base', 'readIcy > icyFriction && readIcy < 0.25'));               % the last panel: an upper bound
+% The Simulink panel (W151): too low when the wheel slip is ignored, right when told it
+assert(evalin('base', 'median(simulinkRun.Ignoring(simulinkRun.Times > 1,1), ''omitnan'')') < 0.8);
+assert(abs(evalin('base', 'median(simulinkRun.Aware(simulinkRun.Times > 1,1), ''omitnan'')') - trueFrictionHere) < 0.02);
 assert(evalin('base', 'flagTwoAnswers && readTwo < twoTrueFriction - 0.1'));     % the smaller of two, flagged
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+
+%% TEST case: the demo of tuning with the dynamics in the loop: its numbers support its narration
+figNum = 20024;
+titleString = sprintf('TEST case: the tuning-with-dynamics demo runs; only the driver tuned with them settles with them (W149)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+evalin('base', 'demoPauseSeconds = 0;');
+fcn_VD_demoRunExample('steeringControllerWithDynamics');
+evalin('base', 'clear demoPauseSeconds');
+delaysHere = evalin('base', 'halfForceDelays');
+assert(issorted(delaysHere, 'strictascend') && delaysHere(3) - delaysHere(2) < delaysHere(2));   % "little next to the actuator"
+passesHere = evalin('base', 'passes');
+driversHere = evalin('base', 'drivers');
+gainsHere = evalin('base', 'proportionalGains');
+assert(all(passesHere{1}(:)));                                                   % "every setting tried settles"
+assert(~any(passesHere{2}(:, gainsHere >= 0.5), 'all'));                         % "the high gains no longer settle"
+assert(driversHere(2).ProportionalGain < driversHere(1).ProportionalGain);       % "at a lower gain"
+assert(driversHere(2).LookAheadTime > driversHere(1).LookAheadTime);             % "looking farther ahead"
+assert(evalin('base', 'errorWith < 1.1*errorWithout'));                          % "as good as before"
+% Rows: st2dof, dt7dof; columns: without; with, tuned without; with, tuned with
+endErrorsHere = evalin('base', 'driveEndErrors');
+assert(all(endErrorsHere(:,[1 3]) < 0.005, 'all') && all(endErrorsHere(:,2) > 0.1));
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 

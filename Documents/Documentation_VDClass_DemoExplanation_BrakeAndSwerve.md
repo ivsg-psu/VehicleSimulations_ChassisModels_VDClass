@@ -1,6 +1,6 @@
 # Demo: braking and swerving with st5dof and dt7dof
 
-*`DemoScripts/script_demo_VD_brakeAndSwerve.m` (menu: "Chassis: braking and swerving"); it shows `fcn_VD_brushModelParameters`, `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4`, with `fcn_VD_st2dofRK4` as the linear-tire reference. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. How it was built, its results history and the reasons behind each step are in the technical doc, `Documents/Documentation_VDClass_DemoBrakeAndSwerve.md`; this file points there instead of repeating it.*
+*`DemoScripts/script_demo_VD_brakeAndSwerve.m` (menu: "Braking and swerving with st5dof and dt7dof"); it shows `fcn_VD_brushModelParameters`, `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4`, with `fcn_VD_st2dofRK4` as the linear-tire reference. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. How it was built, its results history and the reasons behind each step are in the technical doc, `Documents/Documentation_VDClass_DemoBrakeAndSwerve.md`; this file points there instead of repeating it.*
 
 **Status:** DRAFT, 2026-12-17, Sean Brennan (drafted with Claude, W109). Rewritten for the panel form of the demo (Templates v1.6): the panels below are the figure's panels.
 

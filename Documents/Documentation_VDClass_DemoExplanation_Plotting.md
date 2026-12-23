@@ -1,6 +1,6 @@
 # Demo: every plotting function on one run
 
-*`DemoScripts/script_demo_VD_plotting.m` (menu: "Plotting", W051); it shows all 17 time-history plotting functions, `Functions/VD_plot/fcn_VD_plot*`, on one dt7dof run. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The functions' headers give their inputs.*
+*`DemoScripts/script_demo_VD_plotting.m` (menu: "Every plotting function on one run, each in a tile of one figure"); it shows all 17 time-history plotting functions, `Functions/VD_plot/fcn_VD_plot*`, on one dt7dof run. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The functions' headers give their inputs.*
 
 **Status:** DRAFT, 2026-12-17, Sean Brennan (drafted with Claude, W109). Rewritten for the panel form of the demo (Templates v1.6): the panels below are the figure's panels.
 

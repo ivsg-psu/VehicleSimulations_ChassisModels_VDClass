@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q351 · S001 · W154 · D273 · T009 · B017 · L039 · R001**
+**ID ledger: next Q354 · S001 · W154 · D274 · T009 · B017 · L039 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -25,7 +25,7 @@
 ## Priorities
 *As of: 2026-12-22 10:33. Card #1 (demos and their documents) closed, so every card moved up one rank; notes and decisions before this time use the old numbers (old #2 is #1, old #3 is #2, and so on). Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030).*
 
-**Agents working now:** none (2026-12-22 20:38). MRG014 (ABS) is merged (180e9ae). W142 and W145 are built on `claude/2026-12-22-subsystems-close`; MRG015 is WITHDRAWN (D269) until Sean has approved every demo item: the steering-actuator and friction demos are approved (D272), W149 to W151 are still to be built and shown.
+**Agents working now:** none (2026-12-22 20:38). MRG014 (ABS) is merged (180e9ae). W142 and W145 are built on `claude/2026-12-22-subsystems-close`; MRG015 is WITHDRAWN (D269) until Sean has approved every demo item: the steering-actuator and friction demos are approved (D272), W149 to W151 are built and wait for his review (D273).
 
 ### #1 Tire modeling: one family, physically justified, compared on one plot
 *Done 2026-12-19 (unattended, D217): the anchor comparison rerun with D209's anchors; section 6's open questions all settled (the longitudinal coefficient per axle by the patch rule, 17.96 / 35.48; a smooth load corner; anchor 12, the moment's peak at a quarter of its zero crossing); B005 fixed in the same re-save of the Prius file. Branch `claude/2026-12-19-batch`, not merged.*
@@ -147,6 +147,7 @@
 - Q323: may Claude download Svendenius's 2007 PhD thesis ("Tire Modeling and Friction Estimation") from Lund University? The vehicle models' brush code cites it, unchecked. (A) yes; (B) no, the 2003 thesis is enough.
 - SUB-Q002: with a long-look-ahead driver a small lag first lowers the peak error (0.29 m with none, 0.10 m at 0.3 s, diverging by 0.6 s). (A, recommended) leave it in the design document; (B) add panels; (C) a later demo.
 ### Looks and reviews
+- **Before the merge (D269, D273):** Q351 the new demo `script_demo_VD_steeringControllerWithDynamics`; Q352 panel 7 of `script_demo_VD_rk4VsSimulink` (`demoStartPanel = 7`); Q353 panel 3 of `script_demo_VD_frictionFromMoment` (`demoStartPanel = 3`); and the menu's new groups (W152).
 - Demos 10, 12, 13 reworked to the L010 figure rules (W050): pictures `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W033c_script_demo_VD_<name>.png`.
 - Brake-and-swerve figures (W045) and low-friction patch figures (W048).
 ### Tests to run
@@ -156,7 +157,6 @@
 - **W149** (Sean, 2026-12-22, D272; card #2; blocks the merge) **New demo: a driver tuned with the dynamics in the loop.** After the four steering controller examples: actuator dynamics and tire relaxation can make a tuned driver unstable; tuning with both in the loop works again. Uses the tuner's option `SteeringSubsystem` (W145).
 - **W150** (Sean, 2026-12-22, D272; card #2; blocks the merge) **MATLAB against Simulink with the steering actuator:** a panel in `script_demo_VD_rk4VsSimulink`.
 - **W151** (Sean, 2026-12-22, D272; card #2; blocks the merge) **The Simulink friction estimate while braking:** shown with the friction demos, right after the low-friction-patch demo.
-- **W152** (Sean, 2026-12-22, D272, Q350; card #6) **The demo menu in groups by topic** instead of "new users" and "programmers" (`Group` in `fcn_VD_demoRunExample`, the menu's headings, test 20001, `Documentation_VDClass_DemoFlow.md`, the few texts that name a demo by number). Waits for Sean's agreement on the groups.
 - **W153** (Sean, 2026-12-22, D272; card #6; a plan first) **Standard maneuvers from ISO, SAE, ASTM and others.** Today: five paths (lane change, corner, eased corner, work zone, winding road) and five steering cases (zero, constant, single sine, repeated sine, PRBS), none tied to a standard. First step: a list of the standard tests with their sources checked, which of them this library can run, and Sean's choice.
 - **W147** (Sean, 2026-12-22 9:38 PM, L037; card #6; Off) **Solid lines in every demo.** The two new demos follow it; a first search found dotted or dashed lines in 17 more demo scripts (the most in the Work Zone, Tires, maneuver-envelope, model-ladder and RK4-vs-Simulink demos). Give each curve its own color, and a width where curves coincide; check lines drawn by the plotting functions too. Done when: no demo figure holds a dotted or dashed line, a test over all demos checks it, and Sean has looked at the changed panels.
 - **W148** (Sean, 2026-12-22 9:38 PM, L038; card #2; Off) **"Lag" only for a pure delay.** The demo, its documents and the test titles are renamed; still to do: comments and names elsewhere that call the actuator's or the tire's dynamics a lag (the option descriptions in the solvers, `fcn_VD_controllerSubsystemSteeringFirstOrder`, `Documentation_VDClass_SteeringSubsystem.md` section 3.6, the tire relaxation demo). `...SteeringLag` stays the name for the planned pure delay.
@@ -1034,6 +1034,7 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- W152 BUILT 2026-12-22 (D273 ← Q350), not merged: the demo menu in six groups by topic.
 - W145 BUILT 2026-12-22, not merged: waits for its demo item (D269) (card #2; D268 ← SUB-Q001, SUB-Q003): option `SteeringSubsystem` in `fcn_VD_st2dofClosedLoopControllerRK4`, `fcn_VD_controllerDriverPathEvaluate`, `...Tune`, `fcn_VD_st2dofClosedLoopSimulink`, `fcn_VD_st5dofSimulink` and `fcn_VD_dt7dofSimulink`; the shared part `sub_VD_steeringActuator.slx`.
 - W142 BUILT 2026-12-22, not merged: waits for its demo item (D269) (card #2; D268 ← Q325): the friction estimators take the wheel slip, `fcn_VD_tireBrushFrictionFromMoment` and `sfcn_VD_frictionFromMoment` (five Simulink models).
 - W138 FINISHED 2026-12-22, accepted (D267), merged 180e9ae (card #2, stage 3; D265, D266): options `BrakeSubsystem` and `TirePeakOverSliding` in `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4`, off by default; `fcn_VD_controllerSubsystemABSSlipThreshold`; the menu demo `script_demo_VD_ABS`.

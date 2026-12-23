@@ -1,6 +1,6 @@
 # Demo: Workflow 3a, one controller setting, simulated and scored
 
-*`DemoScripts/script_demo_VD_trackOneSetting.m` (menu: "Workflow 3a: one controller setting drives a sharp lane change, animated and scored"); it shows `fcn_VD_dt7dofRK4` with a steering controller, `fcn_VD_controllerDriverSpeedPlannedTorque` and `fcn_VD_pathTrackingError` (W054; case and look D073, D075, D077; assertion-evidence narration D078). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. Workflow 3b (`Documentation_VDClass_DemoExplanation_TuneLookAhead.md`) repeats this run for many settings.*
+*`DemoScripts/script_demo_VD_trackOneSetting.m` (menu: "Steering controller example 3: one controller setting drives a sharp lane change, animated and scored"); it shows `fcn_VD_dt7dofRK4` with a steering controller, `fcn_VD_controllerDriverSpeedPlannedTorque` and `fcn_VD_pathTrackingError` (W054; case and look D073, D075, D077; assertion-evidence narration D078). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. Workflow 3b (`Documentation_VDClass_DemoExplanation_TuneLookAhead.md`) repeats this run for many settings.*
 
 **Status:** DRAFT, 2026-12-17, Sean Brennan (drafted with Claude, W109). Rewritten for the panel form of the demo (Templates v1.6): the panels below are the figure's panels.
 

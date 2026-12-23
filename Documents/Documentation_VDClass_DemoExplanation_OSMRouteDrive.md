@@ -1,6 +1,6 @@
 # Demo explanation: from a map to a drive across campus (menu item "osmRouteDrive")
 
-*A demo explanation (D114): what a person running the demo should notice, panel by panel, and the questions and choices behind its design. The demo is `DemoScripts/script_demo_VD_osmRouteDrive.m` (W096; panel form W110). The details of each step are in the header of the function that does it (section 4 lists them).*
+*A demo explanation (D114): what a person running the demo should notice, panel by panel, and the questions and choices behind its design. The demo is `DemoScripts/script_demo_VD_osmRouteDrive.m` (menu: "From a map to a drive: across the Penn State campus as fast as the tires allow") (W096; panel form W110). The details of each step are in the header of the function that does it (section 4 lists them).*
 
 **Status:** DRAFT, 2026-12-17, Sean Brennan (drafted with Claude, W110). Rewritten for the panel form of the demo (Templates v1.6): the panels below are the figure's panels. The numbers are from the demo's run of 2026-12-17.
 

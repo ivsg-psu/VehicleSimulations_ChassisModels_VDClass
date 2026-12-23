@@ -1,6 +1,6 @@
 # Demo: a work zone shifts traffic onto a gravel shoulder: do pavement-tuned drivers cope?
 
-*`DemoScripts/script_demo_VD_workZoneGravel.m` (menu: "Environment: a work zone shifts traffic onto a gravel shoulder"); it shows `fcn_VD_dt7dofRK4` with a look-ahead steering controller and a road whose friction changes from place to place (`fcn_VD_fillStandardRoadSurface`). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. Its design doc, `Documents/Documentation_VDClass_DemoWorkZoneGravel.md`, walks through every step with a picture (its sections 4 and 4.1) and lists every design choice (its section 7); this file is the short version and points there.*
+*`DemoScripts/script_demo_VD_workZoneGravel.m` (menu: "A work zone shifts traffic onto a gravel shoulder: do pavement-tuned drivers cope?"); it shows `fcn_VD_dt7dofRK4` with a look-ahead steering controller and a road whose friction changes from place to place (`fcn_VD_fillStandardRoadSurface`). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. Its design doc, `Documents/Documentation_VDClass_DemoWorkZoneGravel.md`, walks through every step with a picture (its sections 4 and 4.1) and lists every design choice (its section 7); this file is the short version and points there.*
 
 **Status:** DRAFT, 2026-12-17, Sean Brennan (drafted with Claude, W109). Rewritten for the panel form of the demo (Templates v1.6): the panels below are the figure's panels.
 

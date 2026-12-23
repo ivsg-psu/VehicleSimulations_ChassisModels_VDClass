@@ -1,6 +1,6 @@
 # Demo: Workflow 3b, tuning a look-ahead controller
 
-*`DemoScripts/script_demo_VD_tuneLookAhead.m` (menu: "Workflow 3b: tune the look-ahead controller: the trade-off plane and its Pareto front"); it shows `fcn_VD_dt7dofRK4` with a steering controller, run for a grid of settings, and `fcn_VD_pathTrackingError` (W055; narration in Sean's words, D078; the look D076, D077, D080, D081). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. It repeats the run explained in `Documentation_VDClass_DemoExplanation_TrackOneSetting.md` for many settings.*
+*`DemoScripts/script_demo_VD_tuneLookAhead.m` (menu: "Steering controller example 4: tune the look-ahead controller: the trade-off plane and its Pareto front"); it shows `fcn_VD_dt7dofRK4` with a steering controller, run for a grid of settings, and `fcn_VD_pathTrackingError` (W055; narration in Sean's words, D078; the look D076, D077, D080, D081). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. It repeats the run explained in `Documentation_VDClass_DemoExplanation_TrackOneSetting.md` for many settings.*
 
 **Status:** DRAFT, 2026-12-17, Sean Brennan (drafted with Claude, W109). Rewritten for the panel form of the demo (Templates v1.6): the panels below are the figure's panels.
 

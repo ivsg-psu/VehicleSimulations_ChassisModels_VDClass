@@ -1,6 +1,6 @@
 # Demo: steering actuator dynamics, and what they do to a car and its driver
 
-*`DemoScripts/script_demo_VD_steeringActuatorDynamics.m` (menu: "Subsystems: steering actuator dynamics, and what they do to a car and its driver"); it shows `fcn_VD_controllerSubsystemSteeringSecondOrder`, alone and in `fcn_VD_dt7dofRK4` through the option `SteeringSubsystem=` (W010, D175). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical design is in `Documentation_VDClass_SteeringSubsystem.md`.*
+*`DemoScripts/script_demo_VD_steeringActuatorDynamics.m` (menu: "Steering actuator dynamics, and what they do to a car and its driver"); it shows `fcn_VD_controllerSubsystemSteeringSecondOrder`, alone and in `fcn_VD_dt7dofRK4` through the option `SteeringSubsystem=` (W010, D175). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical design is in `Documentation_VDClass_SteeringSubsystem.md`.*
 
 **Status:** 2026-12-22, Sean Brennan (drafted with Claude). Rebuilt on Sean's three panels (Q344, D270), changed after the first review (D271); **waiting for Sean's second look** (no merge before it, D269).
 

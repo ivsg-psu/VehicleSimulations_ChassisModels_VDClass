@@ -20,7 +20,8 @@ function [bestParameters, bestWorstError, structSearch] = fcn_VD_controllerDrive
 %          fcn_VD_controllerDriverPathTune(controllerType, baseParameters, ...
 %          gainNames, gainValues, vehicleParameters, structScenarios, ...
 %          (DeltaT=..., SettleTime=..., SettleTolerance=..., SettleWindow=..., ...
-%          MaxLateralError=..., AssessmentTests=..., SteeringSubsystem=..., FigNum=...))
+%          MaxLateralError=..., AssessmentTests=..., SteeringSubsystem=..., ...
+%          TireRelaxationLength=..., FigNum=...))
 %
 % INPUTS:
 %
@@ -42,7 +43,8 @@ function [bestParameters, bestWorstError, structSearch] = fcn_VD_controllerDrive
 %      (OPTIONAL INPUTS, as Name=Value)
 %
 %      DeltaT, SettleTime, SettleTolerance, SettleWindow, MaxLateralError,
-%      AssessmentTests, AdditionalTests, SteeringSubsystem: passed to
+%      AssessmentTests, AdditionalTests, SteeringSubsystem,
+%      TireRelaxationLength: passed to
 %      fcn_VD_controllerDriverPathEvaluate (same defaults).
 %
 %      FigNum: a figure of the best setting's runs. -1 skips input checks
@@ -90,6 +92,7 @@ function [bestParameters, bestWorstError, structSearch] = fcn_VD_controllerDrive
 % - In fcn_VD_controllerDriverPathTune
 %   % * New option SteeringSubsystem: the driver is tuned with a steering
 %   %   actuator in the loop (SUB-Q001). Off by default.
+%   % * New option TireRelaxationLength, the same (W149)
 
 % TO-DO:
 %
@@ -113,6 +116,7 @@ arguments
 	options.AssessmentTests struct = struct([])
 	options.AdditionalTests struct = struct([])
 	options.SteeringSubsystem = []
+	options.TireRelaxationLength = []
 	options.FigNum = []
 end
 
@@ -156,7 +160,8 @@ numCombinations = size(gainGrid, 1);
 
 evaluateOptions = {'DeltaT', options.DeltaT, 'SettleTime', options.SettleTime, 'SettleTolerance', options.SettleTolerance, ...
 	'SettleWindow', options.SettleWindow, 'MaxLateralError', options.MaxLateralError, 'AssessmentTests', options.AssessmentTests, ...
-	'AdditionalTests', options.AdditionalTests, 'SteeringSubsystem', options.SteeringSubsystem};
+	'AdditionalTests', options.AdditionalTests, 'SteeringSubsystem', options.SteeringSubsystem, ...
+	'TireRelaxationLength', options.TireRelaxationLength};
 
 flagPassAll = false(numCombinations, 1);
 worstErrors = nan(numCombinations, 1);

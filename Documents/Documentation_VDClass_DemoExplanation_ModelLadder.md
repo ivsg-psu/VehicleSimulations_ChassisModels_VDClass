@@ -1,6 +1,6 @@
 # Demo: models from simple to detailed, the same steering into three
 
-*`DemoScripts/script_demo_VD_modelLadder.m` (menu: "Models from simple to detailed"); it shows `fcn_VD_kinematicPointMassRK4`, `fcn_VD_kinematicBicycleRK4` and `fcn_VD_st2dofRK4`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The models themselves are described in `README.md` and in each function's header.*
+*`DemoScripts/script_demo_VD_modelLadder.m` (menu: "Models from simple to detailed: the same steering into point mass, kinematic bicycle, st2dof"); it shows `fcn_VD_kinematicPointMassRK4`, `fcn_VD_kinematicBicycleRK4` and `fcn_VD_st2dofRK4`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The models themselves are described in `README.md` and in each function's header.*
 
 **Status:** DRAFT, 2026-12-17, Sean Brennan (drafted with Claude, W109). Rewritten for the panel form of the demo (Templates v1.6): the panels below are the figure's panels.
 

@@ -1,6 +1,6 @@
 # Demo: the last chance to avoid an obstacle in the lane, at every speed
 
-*`DemoScripts/script_demo_VD_lastChance.m` (menu: "Real-time tools: the last chance to avoid an obstacle in the lane, at every speed"); it shows `fcn_VD_maneuverEnvelopesCapability`, `fcn_VD_maneuverEnvelopesPrimitives`, `fcn_VD_maneuverEnvelopesSimulate` and `fcn_VD_maneuverEnvelopesPointOfNoReturn` (W042, D059). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. It is step 8 of the maneuver-envelope demo on its own; that demo's explanation, `Documentation_VDClass_DemoExplanation_ManeuverEnvelopes.md`, builds up the envelopes and the point of no return step by step.*
+*`DemoScripts/script_demo_VD_lastChance.m` (menu: "The last chance to avoid an obstacle in the lane, at every speed"); it shows `fcn_VD_maneuverEnvelopesCapability`, `fcn_VD_maneuverEnvelopesPrimitives`, `fcn_VD_maneuverEnvelopesSimulate` and `fcn_VD_maneuverEnvelopesPointOfNoReturn` (W042, D059). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. It is step 8 of the maneuver-envelope demo on its own; that demo's explanation, `Documentation_VDClass_DemoExplanation_ManeuverEnvelopes.md`, builds up the envelopes and the point of no return step by step.*
 
 **Status:** DRAFT, 2026-12-17, Sean Brennan (drafted with Claude, W109). Rewritten for the panel form of the demo (Templates v1.6): the panels below are the figure's panels.
 

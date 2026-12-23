@@ -1,6 +1,6 @@
 # Demo: the model ladder animated, five models on one winding road
 
-*`DemoScripts/script_demo_VD_modelLadderAnimated.m` (menu: demo 2, "The model ladder animated"); it shows `fcn_VD_simulateModel` (one call for any model, here with one path-following driver and one speed plan for all), `fcn_VD_fillStandardReferencePath('ladderRoad')`, `fcn_VD_planSpeedFrictionLimited` and `fcn_VD_plotVehicleStickFigure`. A demo explanation (D114). The design and its decisions are in `Documentation_VDClass_DemoModelLadderAnimated.md`.*
+*`DemoScripts/script_demo_VD_modelLadderAnimated.m` (menu: "The model ladder animated: all five models on one winding road, side by side"); it shows `fcn_VD_simulateModel` (one call for any model, here with one path-following driver and one speed plan for all), `fcn_VD_fillStandardReferencePath('ladderRoad')`, `fcn_VD_planSpeedFrictionLimited` and `fcn_VD_plotVehicleStickFigure`. A demo explanation (D114). The design and its decisions are in `Documentation_VDClass_DemoModelLadderAnimated.md`.*
 
 **Status:** DRAFT 2, 2026-12-17, Sean Brennan (drafted with Claude, W070, W095, W128). Redone after Sean's two looks at the menu (D171 to D173; D178, MF19 to MF26).
 
@@ -8,7 +8,7 @@
 - **(Claude to user)** After MF19 to MF26: do the zone shading on panel 2, the comparison choices along the bottom of the drive, the zoom strip in the top-right corner, and the column of signs read as intended?
 
 ## How to run it
-First run `script_demo_VD` from the repo root, then choose demo 2 from its menu, or type:
+First run `script_demo_VD` from the repo root, then choose this demo from its menu, or type:
 ```matlab
 script_demo_VD_modelLadderAnimated
 ```

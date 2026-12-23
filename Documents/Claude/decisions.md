@@ -1395,3 +1395,8 @@ Q347, Sean's own words: "MATLAB vs Simulink already has a demo - that test shoul
 On the menu: "the nuance of "new users" and "programmers" is at this point very confusing"; Sean lists the topics (models; steering controllers; MATLAB vs Simulink; combined steering and throttle; parameters; maneuvers; tires; braking and steering; assessment; plotting; friction; inversion of signal flows; subsystems) and asks for Claude's view "before reordering demos". Standard maneuvers: "many are missing from ISO / SAE / ASTM / etc. standards. Need to fix this as a W item".
 Still no merge: W149, W150 and W151 must be shown and approved first (D269).
 Affects: W142, W145, W149 to W153, fcn_VD_demoRunExample.
+
+## D273 · 2026-12-22 22:39 ET · Sean Brennan  (the demo menu in six groups by topic; ← Q350 A)
+Q350 A "Parts before drivers": the groups "new users" and "programmers" are replaced by Models; Vehicle and its parts; Maneuvers, scoring, plotting; Drivers; Road friction; Working backward (23 demos). Supersedes the "new users first" part of D029.
+Built with it, for Sean's review before any merge (D269): the new demo script_demo_VD_steeringControllerWithDynamics (W149), panel 7 of script_demo_VD_rk4VsSimulink (W150), panel 3 of script_demo_VD_frictionFromMoment (W151). Claude's additions: TireRelaxationLength in the driver solver, the evaluator and the tuner, which the new demo needs (L035); a test that each explanation gives its demo's menu title.
+Affects: fcn_VD_demoRunExample, script_demo_VD.m, Documentation_VDClass_DemoFlow.md, W149 to W152.

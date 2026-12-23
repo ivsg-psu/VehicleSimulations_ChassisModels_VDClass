@@ -26,7 +26,8 @@
 %
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st2dofClosedLoopControllerRK4
-%   % * New cases 20008 and 20009: the option SteeringSubsystem (SUB-Q001)
+%   % * New cases 20008 and 20009: the option SteeringSubsystem (SUB-Q001);
+%   %   20010: the option TireRelaxationLength (W149)
 
 % TO-DO:
 %
@@ -308,6 +309,29 @@ catch thisError
 	errorID = thisError.identifier;
 end
 assert(strcmp(errorID, 'fcn_VD_st2dofClosedLoopControllerRK4:steeringSubsystem'));
+
+%% TEST case: TireRelaxationLength gives exactly the run of fcn_VD_st2dofClosedLoopRK4
+figNum = 20010;
+titleString = sprintf('TEST case: TireRelaxationLength equals the older closed loop, alone and with an actuator');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+loadedVehicle = load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
+referencePath = fcn_VD_fillStandardReferencePath('laneChange', FigNum=-1);
+oldParameters = struct('LookAheadDistance', 10, 'SteeringGain', 0.0979, 'MaxSteeringAngle', 30*pi/180);
+newParameters = struct('LookAheadDistance', 10, 'ProportionalGain', 0.0979, 'MaxSteeringAngle', 30*pi/180);
+steeringSubsystem = struct('Function', @fcn_VD_controllerSubsystemSteeringSecondOrder, ...
+	'Parameters', fcn_VD_controllerSubsystemSteeringSecondOrder("defaults"));
+noRelaxation = fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], 0.01, [0 5], 'lookAheadP', referencePath, newParameters, loadedVehicle.vehicleParameters, 20);
+relaxationChoices = {"rollingRadius", [], "rollingRadius", steeringSubsystem, [0.5 0.3], []};
+for ith_choice = 1:2:numel(relaxationChoices)
+	theseOptions = {'TireRelaxationLength', relaxationChoices{ith_choice}, 'SteeringSubsystem', relaxationChoices{ith_choice+1}};
+	oldStates = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], 0.01, [0 5], @fcn_VD_controllerDriverPathLookAhead, referencePath, ...
+		oldParameters, loadedVehicle.vehicleParameters, 20, theseOptions{:});
+	newStates = fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], 0.01, [0 5], 'lookAheadP', referencePath, ...
+		newParameters, loadedVehicle.vehicleParameters, 20, theseOptions{:});
+	assert(max(abs(oldStates - newStates), [], 'all') < 1E-12);
+	assert(max(abs(newStates - noRelaxation), [], 'all') > 1E-4);   % it did something
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

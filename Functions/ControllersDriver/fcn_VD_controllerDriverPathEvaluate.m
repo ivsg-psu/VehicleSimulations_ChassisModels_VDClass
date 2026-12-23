@@ -23,7 +23,8 @@ function [flagPass, worstError, structScenarioResults] = fcn_VD_controllerDriver
 %          fcn_VD_controllerDriverPathEvaluate(controllerType, ...
 %          controllerParameters, vehicleParameters, structScenarios, ...
 %          (DeltaT=..., SettleTime=..., SettleTolerance=..., SettleWindow=..., ...
-%          MaxLateralError=..., AssessmentTests=..., SteeringSubsystem=..., FigNum=...))
+%          MaxLateralError=..., AssessmentTests=..., SteeringSubsystem=..., ...
+%          TireRelaxationLength=..., FigNum=...))
 %
 % INPUTS:
 %
@@ -68,6 +69,9 @@ function [flagPass, worstError, structScenarioResults] = fcn_VD_controllerDriver
 %      the tires, as in fcn_VD_st2dofClosedLoopControllerRK4. The steering
 %      graded (and in SteeringAngle) is then the actuator's. Default []
 %      (none).
+%      TireRelaxationLength: "rollingRadius" or a length in m: the tires'
+%      forces build up over that rolling distance, as in
+%      fcn_VD_st2dofClosedLoopControllerRK4. Default [] (none).
 %      FigNum: a figure with the lateral error of every scenario. -1 skips
 %      input checks (fast mode). Default: [] (no plot).
 %
@@ -127,6 +131,7 @@ function [flagPass, worstError, structScenarioResults] = fcn_VD_controllerDriver
 % - In fcn_VD_controllerDriverPathEvaluate
 %   % * New option SteeringSubsystem: the driver is graded with a steering
 %   %   actuator in the loop (SUB-Q001). Off by default.
+%   % * New option TireRelaxationLength, the same (W149)
 
 % TO-DO:
 %
@@ -148,6 +153,7 @@ arguments
 	options.AdditionalTests struct = struct([])
 	options.MaxLateralAccelerationG (1,1) double = 0.7
 	options.SteeringSubsystem = []
+	options.TireRelaxationLength = []
 	options.FigNum = []
 end
 
@@ -233,7 +239,8 @@ for ith_scenario = 1:numScenarios
 	% Drive it
 	[states, ~, runTime, steeringAngle] = fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], deltaT, [0 endTime], ...
 		controllerType, referencePath, thisParameters, vehicleParameters, speed, ...
-		MaxLateralError=options.MaxLateralError, SteeringSubsystem=options.SteeringSubsystem, FigNum=subFigNum);
+		MaxLateralError=options.MaxLateralError, SteeringSubsystem=options.SteeringSubsystem, ...
+		TireRelaxationLength=options.TireRelaxationLength, FigNum=subFigNum);
 	flagFinished = abs(runTime(end) - endTime) < deltaT/2;
 	vehicle = fcn_VD_statesToStruct(states, 'st2dof', FigNum=-1);   % the states by name
 	[lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError([vehicle.X vehicle.Y], referencePath, FigNum=-1);

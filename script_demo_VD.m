@@ -129,11 +129,22 @@
 %   %   Simulink models that estimate friction, whose estimates change while
 %   %   braking (they read as low as 0.67 for a true 0.9). New function:
 %   %   fcn_VD_tireBrushFrictionFromMoment (W142)
-%   % * New menu demo, the last item: script_demo_VD_frictionFromMoment, and
+%   % * New menu demo: script_demo_VD_frictionFromMoment, and
 %   %   its explanation, Documentation_VDClass_DemoExplanation_FrictionFromMoment.md
 %   % * Steering-actuator demo rebuilt: a step of the steering, the same into
 %   %   dt7dof open loop, and a driver tuned without the actuator who then
 %   %   drives with it (3 Hz bandwidth throughout)
+%   % * The demo menu in six groups by topic (models; the vehicle and its
+%   %   parts; maneuvers, scoring, plotting; drivers; road friction; working
+%   %   backward) instead of "new users" and "programmers": the demos'
+%   %   numbers change (W152)
+%   % * New menu demo: script_demo_VD_steeringControllerWithDynamics, a driver
+%   %   tuned with actuator dynamics and tire relaxation in the loop (W149);
+%   %   for it, the option TireRelaxationLength= also in
+%   %   fcn_VD_st2dofClosedLoopControllerRK4, fcn_VD_controllerDriverPathEvaluate
+%   %   and ...Tune
+%   % * New panel in script_demo_VD_rk4VsSimulink: three models with a
+%   %   steering actuator in both tools; its lines are solid now
 %
 % TO-DO:
 %
@@ -333,17 +344,12 @@ flagShowDemoMenu = true;
 
 if flagShowDemoMenu
 	demoExamples = fcn_VD_demoRunExample('examples');
-	% Only demos that are built go on the menu, new users' first (D029)
+	% Only demos that are built go on the menu, grouped by topic (D273)
 	demoExamples = demoExamples([demoExamples.IsBuilt]);
 	demoList = cell(numel(demoExamples), 3);
 	for ith_example = 1:numel(demoExamples)
-		if demoExamples(ith_example).Group == "newUsers"
-			groupText = 'New users';
-		else
-			groupText = 'Programmers';
-		end
 		demoList(ith_example,:) = {demoExamples(ith_example).Script, ...
-			sprintf('%s: %s', groupText, demoExamples(ith_example).Title), demoExamples(ith_example).RunTime};
+			sprintf('%s: %s', demoExamples(ith_example).GroupTitle, demoExamples(ith_example).Title), demoExamples(ith_example).RunTime};
 	end
 
 	% Before the menu: what the path clean-up did. Another repo's folders

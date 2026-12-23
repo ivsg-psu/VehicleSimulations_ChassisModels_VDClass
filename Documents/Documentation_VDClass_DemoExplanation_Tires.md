@@ -1,6 +1,6 @@
 # Demo: the tire models side by side, on the same slips and loads
 
-*`DemoScripts/script_demo_VD_tires.m` (menu: "Tires"); it shows the five tire models of the tire library, `fcn_VD_tireModel` (linear, saturated linear, Dugoff, Magic Formula, brush), held to the same physics anchors. The linear tire is the one in st2dof; the brush tire is the one in st5dof and dt7dof. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The tire models are explained in `Documentation_VDClass_TireModels.md` and `Documentation_VDClass_TireAnchors.md` (the anchors, and which each model meets).*
+*`DemoScripts/script_demo_VD_tires.m` (menu: "The tire models side by side on the same slips and loads"); it shows the five tire models of the tire library, `fcn_VD_tireModel` (linear, saturated linear, Dugoff, Magic Formula, brush), held to the same physics anchors. The linear tire is the one in st2dof; the brush tire is the one in st5dof and dt7dof. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The tire models are explained in `Documentation_VDClass_TireModels.md` and `Documentation_VDClass_TireAnchors.md` (the anchors, and which each model meets).*
 
 **Status:** 2026-12-21, Sean Brennan (drafted with Claude). Rewritten for the demo's new story (D243 to D249), reviewed by Sean panel by panel in the figure.
 

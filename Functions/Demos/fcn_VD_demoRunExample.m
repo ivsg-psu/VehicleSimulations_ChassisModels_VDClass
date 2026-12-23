@@ -34,7 +34,8 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %
 %      examples: the list, one element per example, with fields
 %           Name        short name, used to run it
-%           Group       "newUsers" or "programmers" (D029)
+%           Group       short name of its topic group (see groupTitles)
+%           GroupTitle  the group's title, as the menu shows it
 %           Title       one line for the menu
 %           Description what it shows, in a few sentences
 %           RunTime     about how long it takes, as text for the menu
@@ -143,6 +144,9 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   % * ABS added after that (script_demo_VD_ABS, W138)
 %   % * frictionFromMoment added after that (W142); steeringActuatorDynamics's text
 %   %   follows its three new panels (Q344)
+%   % * The menu in six groups by topic, in place of "newUsers" and
+%   %   "programmers"; new field GroupTitle; steeringControllerWithDynamics
+%   %   added (Q350, W152, W149)
 
 % TO-DO:
 %
@@ -239,18 +243,30 @@ end % Ends main function
 
 %% fcn_INTERNAL_examples
 function examples = fcn_INTERNAL_examples
-% ---- EDIT HERE: the demos (D029: new users first) ----
+% ---- EDIT HERE: the demos ----
 % One block per demo. Script is the demo script's name; Setup holds any
 % lines run before it (keep it to a line or two: this is what users copy).
 % A demo not built yet has Script = '' and the menu shows it as "coming".
 % RunTime is what the menu shows: re-time a demo after changing it.
 % Everything runs in the base workspace, from the repo's root folder.
-examples = struct('Name', {}, 'Group', {}, 'Title', {}, 'Description', {}, 'RunTime', {}, ...
+examples = struct('Name', {}, 'Group', {}, 'GroupTitle', {}, 'Title', {}, 'Description', {}, 'RunTime', {}, ...
 	'Setup', {}, 'Script', {}, 'Commands', {}, 'IsBuilt', {}, 'IsInteractive', {});
 
-% ---- For new users ----
+% The groups, in the menu's order (Sean, 2026-12-22, Q350 A, D273): by topic,
+% so that each demo uses only what an earlier one showed. A demo's Group is
+% the short name; the menu shows the title. Refer to a demo by its name or
+% title, never by its number: the numbers change when a demo is added.
+groupTitles = { ...
+	'models', 'Models'; ...
+	'parts', 'Vehicle and its parts'; ...
+	'maneuvers', 'Maneuvers, scoring, plotting'; ...
+	'drivers', 'Drivers'; ...
+	'roadFriction', 'Road friction'; ...
+	'backward', 'Working backward'};
+
+% ---- Models ----
 examples(end+1).Name = 'modelLadder';
-examples(end).Group = "newUsers";
+examples(end).Group = "models";
 examples(end).Title = 'Models from simple to detailed: the same steering into point mass, kinematic bicycle, st2dof';
 examples(end).Description = ['The same open-loop steering and speed go into three models of growing detail ' ...
 	'(D030), one at a time, on one figure: the point mass and the kinematic bicycle lie on top of each other; ' ...
@@ -259,7 +275,7 @@ examples(end).RunTime = 'about 25 s';
 examples(end).Script = 'script_demo_VD_modelLadder';
 
 examples(end+1).Name = 'modelLadderAnimated';
-examples(end).Group = "newUsers";
+examples(end).Group = "models";
 examples(end).Title = 'The model ladder animated: all five models on one winding road, side by side';
 examples(end).Description = ['Point mass, kinematic bicycle, st2dof, st5dof and dt7dof drive the same winding road ' ...
 	'at 20 m/s, each on its own road, steered by the same driver; the camera climbs from the simplest model to ' ...
@@ -269,64 +285,19 @@ examples(end).Description = ['Point mass, kinematic bicycle, st2dof, st5dof and 
 examples(end).RunTime = 'about 1.5 min';
 examples(end).Script = 'script_demo_VD_modelLadderAnimated';
 
-examples(end+1).Name = 'workflowOpenLoop';
-examples(end).Group = "newUsers";
-examples(end).Title = 'Steering controller example 1: drive st2dof open loop (steering given in advance)';
-examples(end).Description = ['The steering for a lane change is planned in advance (on the kinematic bicycle); ' ...
-	'st2dof gets exactly that steering, with nothing watching where it goes, and lands about a meter short of ' ...
-	'the new lane''s center. One figure fills in step by step.'];
-examples(end).RunTime = 'about 15 s';
-examples(end).Script = 'script_demo_VD_workflowOpenLoop';
-
-examples(end+1).Name = 'workflowClosedLoop';
-examples(end).Group = "newUsers";
-examples(end).Title = 'Steering controller example 2: drive st2dof closed loop (a driver follows a path)';
-examples(end).Description = ['A reference path goes to a driver (a look-ahead steering controller), the driver ' ...
-	'steers st2dof, and the vehicle''s position goes back to the driver each step; the lateral error and the ' ...
-	'steering are assessed. One figure fills in step by step.'];
-examples(end).RunTime = 'about 20 s';
-examples(end).Script = 'script_demo_VD_workflowClosedLoop';
-
-examples(end+1).Name = 'trackOneSetting';
-examples(end).Group = "newUsers";
-examples(end).Title = 'Steering controller example 3: one controller setting drives a sharp lane change, animated and scored';
-examples(end).Description = ['A look-ahead steering controller drives dt7dof through a 45 m lane change at 25 m/s ' ...
-	'(speed held). The run is animated, then reduced to two numbers, peak lateral error and peak steering ' ...
-	'rate: one dot on the trade-off plane (D073, W054).'];
-examples(end).RunTime = 'about 45 s';
-examples(end).Script = 'script_demo_VD_trackOneSetting';
-
-examples(end+1).Name = 'tuneLookAhead';
-examples(end).Group = "newUsers";
-examples(end).Title = 'Steering controller example 4: tune the look-ahead controller: the trade-off plane and its Pareto front';
-examples(end).Description = ['The run of steering controller example 3, repeated for 65 settings of look-ahead and gain (the search ' ...
-	'is stored after its first run, so it starts quickly). Each run is a dot on the trade-off plane, the limits are shaded zones, and the Pareto front ' ...
-	'shows the best settings (D078, W055).'];
-examples(end).RunTime = 'about 35 s';
-examples(end).Script = 'script_demo_VD_tuneLookAhead';
-
 examples(end+1).Name = 'rk4VsSimulink';
-examples(end).Group = "newUsers";
+examples(end).Group = "models";
 examples(end).Title = 'Every model run by RK4 in MATLAB and by Simulink, and their difference';
 examples(end).Description = ['All five models, each on one simple maneuver, run by RK4 in MATLAB and by Simulink: ' ...
 	'they agree to round-off, while a coarser time step, or holding an input for each step, changes the answer ' ...
-	'far more (W069). Needs Simulink.'];
-examples(end).RunTime = 'about 40 s';
+	'far more; then three of them with a steering actuator (W069, W150). Needs Simulink.'];
+examples(end).RunTime = 'about 55 s';
 examples(end).Script = 'script_demo_VD_rk4VsSimulink';
 
-examples(end+1).Name = 'osmRouteDrive';
-examples(end).Group = "newUsers";
-examples(end).Title = 'From a map to a drive: across the Penn State campus as fast as the tires allow';
-examples(end).Description = ['OpenStreetMap data gives the road route from the Reber Building to the Berkey ' ...
-	'Creamery and its speed limits; a speed plan keeps within the tires'' grip; dt7dof drives it. The drive is played as ' ...
-	'panels, three ways at once: along the route, from above the car, and as speed against distance (W096, W105, W110). ' ...
-	'The map pictures need the internet.'];
-examples(end).RunTime = 'about 2 min 10 s';
-examples(end).Script = 'script_demo_VD_osmRouteDrive';
 
-% ---- For programmers: one per group ----
+% ---- Vehicle and its parts ----
 examples(end+1).Name = 'vehicleParameters';
-examples(end).Group = "programmers";
+examples(end).Group = "parts";
 examples(end).Title = 'Vehicle parameters: view and edit them in a stepped window (fcn_VD_vehicleParameterWindow), on a COPY';
 examples(end).Description = ['Opens a window on a temporary copy of the Prius file: one group of fields per step (masses, lengths, inertia, tires and steering, engine), a drawing that redraws as values change, and a check-and-save step that lists the changes and warns where fields disagree. The copy is in the ' ...
 	'computer''s temporary folder, so the file in Data is never changed. To edit your own vehicle, ' ...
@@ -335,17 +306,9 @@ examples(end).RunTime = 'waits for your answers';
 examples(end).Script = 'script_demo_VD_vehicleParameters';
 examples(end).IsInteractive = true;
 
-examples(end+1).Name = 'maneuvers';
-examples(end).Group = "programmers";
-examples(end).Title = 'Maneuvers: the standard reference paths and steering test cases';
-examples(end).Description = ['Every standard reference path (for a driver, closed loop) and steering test case ' ...
-	'(given in advance, open loop), each drawn and labeled with the one call that makes it.'];
-examples(end).RunTime = 'about 30 s';
-examples(end).Script = 'script_demo_VD_maneuvers';
-
 examples(end+1).Name = 'tires';
-examples(end).Group = "programmers";
-examples(end).Title = 'Tires: the tire models side by side on the same slips and loads';
+examples(end).Group = "parts";
+examples(end).Title = 'The tire models side by side on the same slips and loads';
 examples(end).Description = ['How a slipping tire makes a lateral force, a longitudinal force and an aligning ' ...
 	'moment: the linear tire (st2dof), then the brush tire, dry and wet; braking while turning on the friction ' ...
 	'circle, one tire model at a time; the slip angle where the linear tire stops being right; then the five ' ...
@@ -353,16 +316,44 @@ examples(end).Description = ['How a slipping tire makes a lateral force, a longi
 examples(end).RunTime = 'about 45 s';
 examples(end).Script = 'script_demo_VD_tires';
 
-examples(end+1).Name = 'brakeAndSwerve';
-examples(end).Group = "programmers";
-examples(end).Title = 'Chassis: braking and swerving with st5dof and dt7dof';
-examples(end).Description = ['Brush-tire parameters, stopping distance against brake torque, an open-loop swerve, ' ...
-	'a closed-loop lane change while braking, and split-mu braking with friction set per wheel.'];
+examples(end+1).Name = 'steeringActuatorDynamics';
+examples(end).Group = "parts";
+examples(end).Title = 'Steering actuator dynamics, and what they do to a car and its driver';
+examples(end).Description = ['A step of the steering, instantaneous and through an actuator (3 Hz bandwidth, critically damped); ' ...
+	'both into dt7dof at 20 m/s, open loop (SteeringSubsystem=): the same motion, a little later; then a driver tuned ' ...
+	'without the actuator drives a lane change with it, and the car weaves (W010, Q344).'];
 examples(end).RunTime = 'about 40 s';
-examples(end).Script = 'script_demo_VD_brakeAndSwerve';
+examples(end).Script = 'script_demo_VD_steeringActuatorDynamics';
+
+examples(end+1).Name = 'tireRelaxation';
+examples(end).Group = "parts";
+examples(end).Title = 'Tire relaxation length, what it is and what it does to the car';
+examples(end).Description = ['A tire''s force builds up only after it has rolled some distance: one tire after a step of its ' ...
+	'slip angle, at 20 and 5 m/s, over distance and over time; then the same steering step into st2dof at both speeds, ' ...
+	'without and with the lag (TireRelaxationLength=): the slow car changes the most (W131).'];
+examples(end).RunTime = 'about 20 s';
+examples(end).Script = 'script_demo_VD_tireRelaxation';
+
+examples(end+1).Name = 'ABS';
+examples(end).Group = "parts";
+examples(end).Title = 'Anti-lock brakes (ABS), what they do to a wheel and to the car';
+examples(end).Description = ['Braking harder than a wet road allows, on dt7dof: one front wheel locking, then kept rolling by ABS ' ...
+	'(BrakeSubsystem=); then the same braking while steering around a stopped car, without and with ABS (W138).'];
+examples(end).RunTime = 'about 25 s';
+examples(end).Script = 'script_demo_VD_ABS';
+
+
+% ---- Maneuvers, scoring, plotting ----
+examples(end+1).Name = 'maneuvers';
+examples(end).Group = "maneuvers";
+examples(end).Title = 'The standard reference paths and steering test cases';
+examples(end).Description = ['Every standard reference path (for a driver, closed loop) and steering test case ' ...
+	'(given in advance, open loop), each drawn and labeled with the one call that makes it.'];
+examples(end).RunTime = 'about 30 s';
+examples(end).Script = 'script_demo_VD_maneuvers';
 
 examples(end+1).Name = 'assessment';
-examples(end).Group = "programmers";
+examples(end).Group = "maneuvers";
 examples(end).Title = 'Assessment: lateral error, arrival-time error, steering limits, pass/fail windows';
 examples(end).Description = ['One closed-loop run (the one from steering controller example 2) judged by six tests: lateral error ' ...
 	'(whole run, a strict limit, and settled at the end), arrival-time error, steering angle and rate, each with ' ...
@@ -371,17 +362,84 @@ examples(end).RunTime = 'about 30 s';
 examples(end).Script = 'script_demo_VD_assessment';
 
 examples(end+1).Name = 'plotting';
-examples(end).Group = "programmers";
-examples(end).Title = 'Plotting: every plotting function on one run, each in a tile of one figure';
+examples(end).Group = "maneuvers";
+examples(end).Title = 'Every plotting function on one run, each in a tile of one figure';
 examples(end).Description = ['One dt7dof run (a lane change with light braking) drawn by all 17 fcn_VD_plot* ' ...
 	'time-history functions, each given a tile''s axes as its last input instead of a figure number (W051): ' ...
 	'path, speeds, yaw, steering and torque, accelerations, wheels, and the tire slips, loads and forces.'];
 examples(end).RunTime = 'about 30 s';
 examples(end).Script = 'script_demo_VD_plotting';
 
+
+% ---- Drivers ----
+examples(end+1).Name = 'workflowOpenLoop';
+examples(end).Group = "drivers";
+examples(end).Title = 'Steering controller example 1: drive st2dof open loop (steering given in advance)';
+examples(end).Description = ['The steering for a lane change is planned in advance (on the kinematic bicycle); ' ...
+	'st2dof gets exactly that steering, with nothing watching where it goes, and lands about a meter short of ' ...
+	'the new lane''s center. One figure fills in step by step.'];
+examples(end).RunTime = 'about 15 s';
+examples(end).Script = 'script_demo_VD_workflowOpenLoop';
+
+examples(end+1).Name = 'workflowClosedLoop';
+examples(end).Group = "drivers";
+examples(end).Title = 'Steering controller example 2: drive st2dof closed loop (a driver follows a path)';
+examples(end).Description = ['A reference path goes to a driver (a look-ahead steering controller), the driver ' ...
+	'steers st2dof, and the vehicle''s position goes back to the driver each step; the lateral error and the ' ...
+	'steering are assessed. One figure fills in step by step.'];
+examples(end).RunTime = 'about 20 s';
+examples(end).Script = 'script_demo_VD_workflowClosedLoop';
+
+examples(end+1).Name = 'trackOneSetting';
+examples(end).Group = "drivers";
+examples(end).Title = 'Steering controller example 3: one controller setting drives a sharp lane change, animated and scored';
+examples(end).Description = ['A look-ahead steering controller drives dt7dof through a 45 m lane change at 25 m/s ' ...
+	'(speed held). The run is animated, then reduced to two numbers, peak lateral error and peak steering ' ...
+	'rate: one dot on the trade-off plane (D073, W054).'];
+examples(end).RunTime = 'about 45 s';
+examples(end).Script = 'script_demo_VD_trackOneSetting';
+
+examples(end+1).Name = 'tuneLookAhead';
+examples(end).Group = "drivers";
+examples(end).Title = 'Steering controller example 4: tune the look-ahead controller: the trade-off plane and its Pareto front';
+examples(end).Description = ['The run of steering controller example 3, repeated for 65 settings of look-ahead and gain (the search ' ...
+	'is stored after its first run, so it starts quickly). Each run is a dot on the trade-off plane, the limits are shaded zones, and the Pareto front ' ...
+	'shows the best settings (D078, W055).'];
+examples(end).RunTime = 'about 35 s';
+examples(end).Script = 'script_demo_VD_tuneLookAhead';
+
+examples(end+1).Name = 'steeringControllerWithDynamics';
+examples(end).Group = "drivers";
+examples(end).Title = 'Steering controller example 5: tune the driver with actuator dynamics and tire relaxation in the loop';
+examples(end).Description = ['A steering actuator and the tires'' relaxation both make the side force arrive late. A driver tuned ' ...
+	'without them weaves when they are added; searched again with both in the loop, a driver is found that settles ' ...
+	'(SteeringSubsystem=, TireRelaxationLength=; W149).'];
+examples(end).RunTime = 'about 1 min 35 s';
+examples(end).Script = 'script_demo_VD_steeringControllerWithDynamics';
+
+examples(end+1).Name = 'brakeAndSwerve';
+examples(end).Group = "drivers";
+examples(end).Title = 'Braking and swerving with st5dof and dt7dof';
+examples(end).Description = ['Brush-tire parameters, stopping distance against brake torque, an open-loop swerve, ' ...
+	'a closed-loop lane change while braking, and split-mu braking with friction set per wheel.'];
+examples(end).RunTime = 'about 40 s';
+examples(end).Script = 'script_demo_VD_brakeAndSwerve';
+
+examples(end+1).Name = 'osmRouteDrive';
+examples(end).Group = "drivers";
+examples(end).Title = 'From a map to a drive: across the Penn State campus as fast as the tires allow';
+examples(end).Description = ['OpenStreetMap data gives the road route from the Reber Building to the Berkey ' ...
+	'Creamery and its speed limits; a speed plan keeps within the tires'' grip; dt7dof drives it. The drive is played as ' ...
+	'panels, three ways at once: along the route, from above the car, and as speed against distance (W096, W105, W110). ' ...
+	'The map pictures need the internet.'];
+examples(end).RunTime = 'about 2 min 10 s';
+examples(end).Script = 'script_demo_VD_osmRouteDrive';
+
+
+% ---- Road friction ----
 examples(end+1).Name = 'lowFrictionPatch';
-examples(end).Group = "programmers";
-examples(end).Title = 'Environment: driving over low-friction patches';
+examples(end).Group = "roadFriction";
+examples(end).Title = 'Driving over low-friction patches';
 examples(end).Description = ['Roads whose friction changes from place to place: braking across an ice patch, ' ...
 	'a lane change over a slippery patch, and split-mu braking with and without a driver steering. ' ...
 	'The friction under each wheel is looked up every step.'];
@@ -389,8 +447,8 @@ examples(end).RunTime = 'about 30 s';
 examples(end).Script = 'script_demo_VD_lowFrictionPatch';
 
 examples(end+1).Name = 'workZoneGravel';
-examples(end).Group = "programmers";
-examples(end).Title = 'Environment: a work zone shifts traffic onto a gravel shoulder: do pavement-tuned drivers cope?';
+examples(end).Group = "roadFriction";
+examples(end).Title = 'A work zone shifts traffic onto a gravel shoulder: do pavement-tuned drivers cope?';
 examples(end).Description = ['A 45 mph work zone moves the lane onto a gravel shoulder. Two steering controllers ' ...
 	'tuned on pavement (never retuned) drive it as the taper gets shorter, over one moving gravel patch, and with ' ...
 	'softer tires; about 170 runs, stored in a data file after the first run (about 4 min more), told step by ' ...
@@ -398,9 +456,20 @@ examples(end).Description = ['A 45 mph work zone moves the lane onto a gravel sh
 examples(end).RunTime = 'about 1 min 45 s';
 examples(end).Script = 'script_demo_VD_workZoneGravel';
 
+examples(end+1).Name = 'frictionFromMoment';
+examples(end).Group = "roadFriction";
+examples(end).Title = 'Reading the road''s friction from a tire''s aligning moment';
+examples(end).Description = ['How the twist of a cornering tire tells the road''s friction; a car (dt7dof) that turns and then ' ...
+	'brakes, read by an estimator that ignores the wheel slip and by one that is told it, in MATLAB and in Simulink; and the three cases where ' ...
+	'the moment cannot tell (W142).'];
+examples(end).RunTime = 'about 1 min 10 s';
+examples(end).Script = 'script_demo_VD_frictionFromMoment';
+
+
+% ---- Working backward ----
 examples(end+1).Name = 'maneuverEnvelopes';
-examples(end).Group = "programmers";
-examples(end).Title = 'Real-time tools: maneuver envelopes and the point of no return';
+examples(end).Group = "backward";
+examples(end).Title = 'Maneuver envelopes and the point of no return';
 examples(end).Description = ['What can this vehicle do from here, and what can it no longer avoid? Turning ' ...
 	'capability, steering primitives, one solver call for thousands of maneuvers, the envelope, placing it by a ' ...
 	'transform, an obstacle seen from the vehicle, and the point of no return.'];
@@ -408,53 +477,18 @@ examples(end).RunTime = 'about 50 s';
 examples(end).Script = 'script_demo_VD_maneuverEnvelopes';
 
 examples(end+1).Name = 'lastChance';
-examples(end).Group = "programmers";
-examples(end).Title = 'Real-time tools: the last chance to avoid an obstacle in the lane, at every speed';
+examples(end).Group = "backward";
+examples(end).Title = 'The last chance to avoid an obstacle in the lane, at every speed';
 examples(end).Description = ['Driving straight at a 10 in cube in the lane: how close can it get before nothing ' ...
 	'the driver does will miss it? The gap from the front bumper at the point of no return, for braking only, ' ...
 	'steering only and either, on a dry and a wet road (W042, D059).'];
 examples(end).RunTime = 'about 25 s';
 examples(end).Script = 'script_demo_VD_lastChance';
-
-% (last, so no other demo's menu number changes)
-examples(end+1).Name = 'steeringActuatorDynamics';
-examples(end).Group = "programmers";
-examples(end).Title = 'Subsystems: steering actuator dynamics, and what they do to a car and its driver';
-examples(end).Description = ['A step of the steering, instantaneous and through an actuator (3 Hz bandwidth, critically damped); ' ...
-	'both into dt7dof at 20 m/s, open loop (SteeringSubsystem=): the same motion, a little later; then a driver tuned ' ...
-	'without the actuator drives a lane change with it, and the car weaves (W010, Q344).'];
-examples(end).RunTime = 'about 20 s';
-examples(end).Script = 'script_demo_VD_steeringActuatorDynamics';
-
-examples(end+1).Name = 'tireRelaxation';
-examples(end).Group = "programmers";
-examples(end).Title = 'Subsystems: tire relaxation length, what it is and what it does to the car';
-examples(end).Description = ['A tire''s force builds up only after it has rolled some distance: one tire after a step of its ' ...
-	'slip angle, at 20 and 5 m/s, over distance and over time; then the same steering step into st2dof at both speeds, ' ...
-	'without and with the lag (TireRelaxationLength=): the slow car changes the most (W131).'];
-examples(end).RunTime = 'about 20 s';
-examples(end).Script = 'script_demo_VD_tireRelaxation';
-
-examples(end+1).Name = 'ABS';
-examples(end).Group = "programmers";
-examples(end).Title = 'Subsystems: anti-lock brakes (ABS), what they do to a wheel and to the car';
-examples(end).Description = ['Braking harder than a wet road allows, on dt7dof: one front wheel locking, then kept rolling by ABS ' ...
-	'(BrakeSubsystem=); then the same braking while steering around a stopped car, without and with ABS (W138).'];
-examples(end).RunTime = 'about 25 s';
-examples(end).Script = 'script_demo_VD_ABS';
-
-examples(end+1).Name = 'frictionFromMoment';
-examples(end).Group = "programmers";
-examples(end).Title = 'Friction: reading the road''s friction from a tire''s aligning moment';
-examples(end).Description = ['How the twist of a cornering tire tells the road''s friction; a car (dt7dof) that turns and then ' ...
-	'brakes, read by an estimator that ignores the wheel slip and by one that is told it; and the three cases where ' ...
-	'the moment cannot tell (W142).'];
-examples(end).RunTime = 'about 20 s';
-examples(end).Script = 'script_demo_VD_frictionFromMoment';
 % ---- end of EDIT HERE ----
 
-% Filled in from the above: the lines each demo runs, and whether it is built
+% Filled in from the above: the group's title, the lines each demo runs, and whether it is built
 for ith_example = 1:numel(examples)
+	examples(ith_example).GroupTitle = groupTitles{strcmp(groupTitles(:,1), examples(ith_example).Group), 2};
 	thisSetup = examples(ith_example).Setup;
 	if isempty(thisSetup)
 		thisSetup = {};

@@ -1,6 +1,6 @@
 # Demo: maneuvers, the standard paths and steering cases, one call each
 
-*`DemoScripts/script_demo_VD_maneuvers.m` (menu: "Maneuvers: the standard reference paths and steering test cases"); it shows `fcn_VD_fillStandardReferencePath` and `fcn_VD_fillStandardTestCase`, whose headers list every name. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design.*
+*`DemoScripts/script_demo_VD_maneuvers.m` (menu: "The standard reference paths and steering test cases"); it shows `fcn_VD_fillStandardReferencePath` and `fcn_VD_fillStandardTestCase`, whose headers list every name. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design.*
 
 **Status:** DRAFT, 2026-12-17, Sean Brennan (drafted with Claude, W109). Rewritten for the panel form of the demo (Templates v1.6): the panels below are the figure's panels.
 
