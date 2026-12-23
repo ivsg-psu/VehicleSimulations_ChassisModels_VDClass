@@ -1,4 +1,4 @@
-function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofClosedLoopSimulink(initialStates, deltaT, timeInterval, controllerName, referencePath, controllerParameters, vehicleParameters, U, options)
+function [stateTrajectory, t, steeringUsed, steeringCommanded] = fcn_VD_st2dofClosedLoopSimulink(initialStates, deltaT, timeInterval, controllerName, referencePath, controllerParameters, vehicleParameters, U, options)
 %% fcn_VD_st2dofClosedLoopSimulink
 % Simulink twin of fcn_VD_st2dofClosedLoopRK4: simulates the st2dof vehicle
 % with a driver steering controller in the loop, in the Simulink model
@@ -9,10 +9,10 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofClosedLoopSimulink(in
 %
 % FORMAT:
 %
-%      [stateTrajectory, t, steeringUsed] = ...
+%      [stateTrajectory, t, steeringUsed, steeringCommanded] = ...
 %          fcn_VD_st2dofClosedLoopSimulink(initialStates, deltaT, timeInterval, ...
 %          controllerName, referencePath, controllerParameters, ...
-%          vehicleParameters, U, (FigNum=...))
+%          vehicleParameters, U, (SteeringSubsystem=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -24,6 +24,11 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofClosedLoopSimulink(in
 %
 %      (OPTIONAL INPUTS, as Name=Value)
 %
+%      SteeringSubsystem: [] (default: none) or a structure
+%      that puts a steering actuator between the steering command and the
+%      tires, with fields Function, Parameters and, optionally,
+%      InitialStates: the same structure as in fcn_VD_st2dofClosedLoopRK4.
+%
 %      FigNum: a figure number to plot the path and the trajectory. -1
 %      skips input checks (fast mode). Default: [] (no plot).
 %
@@ -34,11 +39,15 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofClosedLoopSimulink(in
 %      t: an Nx1 vector of times, in s.
 %
 %      steeringUsed: an Nx1 vector of the steering held over each step,
-%      in rad.
+%      in rad: the angle the tires got.
+%
+%      steeringCommanded: an Nx1 vector of the controller's steering angle,
+%      in rad. Equal to steeringUsed unless a SteeringSubsystem is given.
 %
 % DEPENDENCIES:
 %
-%      mdl_VD_st2dofClosedLoop_R2025b_SLX (Simulink),
+%      mdl_VD_st2dofClosedLoop_R2025b_SLX (Simulink) and its shared part
+%      sub_VD_steeringActuator, fcn_VD_steeringActuatorForSimulink,
 %      fcn_VD_st2dofStatesToStruct and the named controller (called by the
 %      model), fcn_VD_plotTrajectory (plots only),
 %      fcn_VD_setSimulinkFileFolders
@@ -80,6 +89,12 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_st2dofClosedLoopSimulink(in
 % 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Calls fcn_VD_reloadIfStale before staging the model, so a copy loaded
 %   before its file changed (a pull, a merge) is never run (W137, D239)
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofClosedLoopSimulink
+%   % * New option SteeringSubsystem (SUB-Q003), through the shared part
+%   %   sub_VD_steeringActuator. Off by default; runs without it are
+%   %   unchanged.
 
 % TO-DO:
 %
@@ -96,6 +111,7 @@ arguments
 	controllerParameters (1,1) struct
 	vehicleParameters (1,1) struct
 	U (1,1) double
+	options.SteeringSubsystem = []
 	options.FigNum = []
 end
 
@@ -167,6 +183,9 @@ modelWithParameters = modelWithParameters.setVariable('U', U);
 modelWithParameters = modelWithParameters.setVariable('parameters', parameters);
 modelWithParameters = modelWithParameters.setVariable('referencePath', referencePath);
 modelWithParameters = modelWithParameters.setVariable('controllerParameters', controllerParameters);
+% The steering actuator (off when SteeringSubsystem is [])
+modelWithParameters = modelWithParameters.setVariable('steeringActuator', ...
+	fcn_VD_steeringActuatorForSimulink(options.SteeringSubsystem, deltaT, FigNum=options.FigNum), 'Workspace', erase(modelToUse, '.slx'));
 % The controller's name goes in as character codes: a Simulink block
 % parameter must be numeric. The block turns it back into text.
 modelWithParameters = modelWithParameters.setVariable('controllerNameCodes', double(controllerName));
@@ -186,6 +205,7 @@ numKeep = min(numTimeSteps, numSimSteps);
 
 t = simout.simTime(1:numKeep,1);
 steeringUsed = simout.steeringUsed(1:numKeep,1);
+steeringCommanded = simout.steeringCommanded(1:numKeep,1);
 stateTrajectory = [ ...
 	simout.V(1:numKeep,1), ...
 	simout.r(1:numKeep,1), ...

@@ -11,7 +11,8 @@ function simulinkResults = fcn_VD_st5dofSimulink(modelVariables, totalTime, opti
 %
 % FORMAT:
 %
-%      simulinkResults = fcn_VD_st5dofSimulink(modelVariables, totalTime, (FigNum=...))
+%      simulinkResults = fcn_VD_st5dofSimulink(modelVariables, totalTime, ...
+%          (SteeringSubsystem=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -45,6 +46,13 @@ function simulinkResults = fcn_VD_st5dofSimulink(modelVariables, totalTime, opti
 %
 %      (OPTIONAL INPUTS)
 %
+%      SteeringSubsystem (Name=Value): [] (default: none) or a structure
+%      that puts a steering actuator between the steering command and the
+%      tires, with fields Function, Parameters and, optionally,
+%      InitialStates: the same structure as in fcn_VD_st5dofRK4.
+%      The sine steering is then the actuator's command, taken once per
+%      deltaT, and Delta is the angle the tires got.
+%
 %      FigNum (Name=Value): a figure number to plot the path into. Empty
 %      (the default) plots nothing; -1 skips input checks (fast mode).
 %
@@ -62,12 +70,15 @@ function simulinkResults = fcn_VD_st5dofSimulink(modelVariables, totalTime, opti
 %          Fx, Fy       Nx2 tire forces in wheel coordinates, N
 %          Mz           Nx2 aligning moments, N-m
 %          Delta        Nx2 steering angles [front rear], rad
+%          SteeringCommanded  Nx1 steering command, rad (the front
+%                       wheels' Delta unless there is a SteeringSubsystem)
 %          WheelTorque  Nx2 wheel torques, N-m
 %
 % DEPENDENCIES:
 %
 %      Simulink, the model mdl_VD_st5dofModel.slx,
-%      fcn_VD_setSimulinkFileFolders
+%      its shared part sub_VD_steeringActuator.slx,
+%      fcn_VD_steeringActuatorForSimulink, fcn_VD_setSimulinkFileFolders
 %      fcn_VD_reloadIfStale
 %
 % EXAMPLES:
@@ -96,6 +107,12 @@ function simulinkResults = fcn_VD_st5dofSimulink(modelVariables, totalTime, opti
 % 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Calls fcn_VD_reloadIfStale before staging the model, so a copy loaded
 %   before its file changed (a pull, a merge) is never run (W137, D239)
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofSimulink
+%   % * New option SteeringSubsystem (SUB-Q003), through the shared part
+%   %   sub_VD_steeringActuator. Off by default; runs without it are
+%   %   unchanged.
 
 % TO-DO:
 %
@@ -105,6 +122,7 @@ function simulinkResults = fcn_VD_st5dofSimulink(modelVariables, totalTime, opti
 arguments
 	modelVariables (1,1) struct
 	totalTime (1,1) double {mustBePositive}
+	options.SteeringSubsystem = []
 	options.FigNum = []
 end
 
@@ -119,7 +137,8 @@ requiredVariables = {'vehicle','initial','road_properties','friction_coefficient
 	'vdParam','steering_amplitude','Period','wheel_torque','deltaT'};
 recordedSignals = { ... % {name in the model, field name in simulinkResults}
 	'time','Time'; 'States','States'; 'pose','Pose'; 'alpha','Alpha'; 'kappa','Kappa'; ...
-	'Fz','Fz'; 'Fx','Fx'; 'Fy','Fy'; 'Mz','Mz'; 'delta','Delta'; 'out_wheel_torque','WheelTorque'};
+	'Fz','Fz'; 'Fx','Fx'; 'Fy','Fy'; 'Mz','Mz'; 'delta','Delta'; 'out_wheel_torque','WheelTorque'; ...
+	'steeringCommanded','SteeringCommanded'};
 % End of EDIT HERE
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -141,6 +160,10 @@ for ith_variable = 1:numel(variableNames)
 	simulationInput = simulationInput.setVariable(variableNames{ith_variable}, ...
 		modelVariables.(variableNames{ith_variable})); % makes this variable available to the model
 end
+% The steering actuator (off when SteeringSubsystem is []); it replaces the
+% "off" one kept in the model's own workspace
+simulationInput = simulationInput.setVariable('steeringActuator', ...
+	fcn_VD_steeringActuatorForSimulink(options.SteeringSubsystem, modelVariables.deltaT, FigNum=options.FigNum), 'Workspace', modelName);
 simulationInput = simulationInput.setModelParameter('StopTime', num2str(totalTime, 17));
 
 % Simulink's working files (.slxc, slprj) go to a scratch folder outside

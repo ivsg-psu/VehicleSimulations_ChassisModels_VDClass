@@ -1367,3 +1367,8 @@ Affects: W138, script_demo_VD_ABS, its explanation, Documentation_VDClass_ABSSub
 ## D267 · 2026-12-22 18:48 ET · Sean Brennan  (the ABS demo accepted; ← Q343 A)
 Sean: "A: Accept". W138 is done, waiting for its merge (MRG014). With it, card #2's three stages (steering lag, tire relaxation, ABS; D241) are done; its small open questions remain (Q325, SUB-Q001 to SUB-Q003).
 Affects: W138, card #2, Documentation_VDClass_ABSSubsystem.md, Documentation_VDClass_DemoExplanation_ABS.md.
+
+## D268 · 2026-12-22 20:38 ET · Sean Brennan  (what is left of the subsystems card; ← Q325 A, SUB-Q001 A, SUB-Q003 "Fix it now")
+Q325 A: the friction estimators, MATLAB and Simulink, take the wheel slip (W142). SUB-Q001 A: `fcn_VD_st2dofClosedLoopControllerRK4` gets the steering-actuator option. SUB-Q003, Sean's own words instead of an option: "Fix it now": the Simulink models get the steering actuator now, not as a later W-item (W145).
+Done by Claude, with these choices of its own: the evaluator and the tuner pass the option through; Simulink calls the actuator's MATLAB function (one shared part), so student-written actuators and both limits work; the friction estimate takes the physically possible solution of the cubic, since the paper's closed formula fails when braking; when two frictions fit, the smaller is given, with a flag. Merge: MRG014 is on main (180e9ae).
+Affects: W142, W145, W138, card #2, Documentation_VDClass_SteeringSubsystem.md, Documentation_VDClass_TireAnchors.md, README.md.

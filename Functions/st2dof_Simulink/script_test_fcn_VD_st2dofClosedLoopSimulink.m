@@ -26,6 +26,10 @@
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st2dofClosedLoopSimulink
 %   % * States read by name (vehicle.Y), not by column number (W006)
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofClosedLoopSimulink
+%   % * New case 20002: a steering actuator, against the MATLAB twin (SUB-Q003)
 
 % TO-DO:
 %
@@ -130,6 +134,26 @@ for ith_path = 1:numel(testPaths)
 	maxDifference = max([max(abs(tSIM - tMAT)); max(abs(statesSIM - statesMAT), [], 'all'); max(abs(steerSIM - steerMAT))]);
 	fprintf(1,'   path %d: max difference MATLAB vs Simulink %.3e\n', ith_path, maxDifference);
 	assert(maxDifference < fcn_VD_getTestTolerances('MATLABvsSimulink'));
+end
+
+
+%% TEST case: with a steering actuator, agrees with the MATLAB twin (SUB-Q003)
+figNum = 20002;
+titleString = sprintf('TEST case: SteeringSubsystem agrees with fcn_VD_st2dofClosedLoopRK4');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+[vehicleParameters, U, deltaT, controllerParameters] = fcn_INTERNAL_sharedSettings();
+actuatorFunctions = {@fcn_VD_controllerSubsystemSteeringFirstOrder, @fcn_VD_controllerSubsystemSteeringSecondOrder};
+for ith_actuator = 1:numel(actuatorFunctions)
+	steeringSubsystem = struct('Function', actuatorFunctions{ith_actuator}, 'Parameters', actuatorFunctions{ith_actuator}("defaults"));
+	[statesSIM, ~, steerSIM, commandSIM] = fcn_VD_st2dofClosedLoopSimulink([0 0 0 -1 0], deltaT, [0 10], ...
+		'fcn_VD_controllerDriverPathLookAhead', [0 0; 500 0], controllerParameters, vehicleParameters, U, SteeringSubsystem=steeringSubsystem);
+	[statesMAT, ~, steerMAT, ~, commandMAT] = fcn_VD_st2dofClosedLoopRK4([0 0 0 -1 0], deltaT, [0 10], ...
+		@fcn_VD_controllerDriverPathLookAhead, [0 0; 500 0], controllerParameters, vehicleParameters, U, SteeringSubsystem=steeringSubsystem);
+	maxDifference = max([max(abs(statesSIM - statesMAT), [], 'all'); max(abs(steerSIM - steerMAT)); max(abs(commandSIM - commandMAT))]);
+	fprintf(1,'   actuator %d: max difference MATLAB vs Simulink %.3e\n', ith_actuator, maxDifference);
+	assert(maxDifference < fcn_VD_getTestTolerances('MATLABvsSimulink'));
+	assert(max(abs(steerSIM - commandSIM)) > 1E-4);   % the actuator did something
 end
 
 

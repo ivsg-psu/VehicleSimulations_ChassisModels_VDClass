@@ -23,7 +23,7 @@ function [flagPass, worstError, structScenarioResults] = fcn_VD_controllerDriver
 %          fcn_VD_controllerDriverPathEvaluate(controllerType, ...
 %          controllerParameters, vehicleParameters, structScenarios, ...
 %          (DeltaT=..., SettleTime=..., SettleTolerance=..., SettleWindow=..., ...
-%          MaxLateralError=..., AssessmentTests=..., FigNum=...))
+%          MaxLateralError=..., AssessmentTests=..., SteeringSubsystem=..., FigNum=...))
 %
 % INPUTS:
 %
@@ -64,6 +64,10 @@ function [flagPass, worstError, structScenarioResults] = fcn_VD_controllerDriver
 %      g's. Default 0.7 (D023). Standard paths: the lane change allows up
 %      to about 32.8 m/s, the intersection corner (7 m radius) about
 %      6.9 m/s.
+%      SteeringSubsystem: a steering actuator between the controller and
+%      the tires, as in fcn_VD_st2dofClosedLoopControllerRK4. The steering
+%      graded (and in SteeringAngle) is then the actuator's. Default []
+%      (none).
 %      FigNum: a figure with the lateral error of every scenario. -1 skips
 %      input checks (fast mode). Default: [] (no plot).
 %
@@ -118,12 +122,17 @@ function [flagPass, worstError, structScenarioResults] = fcn_VD_controllerDriver
 % - In fcn_VD_controllerDriverPathEvaluate
 %   % * The lateral error plotted is r - y (README C2: + when the vehicle
 %   %   is RIGHT of the path; W130)
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerDriverPathEvaluate
+%   % * New option SteeringSubsystem: the driver is graded with a steering
+%   %   actuator in the loop (SUB-Q001). Off by default.
 
 % TO-DO:
 %
 % 2026_12_03 by Sean Brennan, sbrennan@psu.edu
 % - st2dof only. Other models once their closed loops exist (W020, W022).
-% - Steering actuator limits (an "evaluation model", Someday W028).
+% - An "evaluation model" with steering limits by default (Someday W028).
 
 arguments
 	controllerType (1,:) char
@@ -138,6 +147,7 @@ arguments
 	options.AssessmentTests struct = struct([])
 	options.AdditionalTests struct = struct([])
 	options.MaxLateralAccelerationG (1,1) double = 0.7
+	options.SteeringSubsystem = []
 	options.FigNum = []
 end
 
@@ -223,7 +233,7 @@ for ith_scenario = 1:numScenarios
 	% Drive it
 	[states, ~, runTime, steeringAngle] = fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], deltaT, [0 endTime], ...
 		controllerType, referencePath, thisParameters, vehicleParameters, speed, ...
-		MaxLateralError=options.MaxLateralError, FigNum=subFigNum);
+		MaxLateralError=options.MaxLateralError, SteeringSubsystem=options.SteeringSubsystem, FigNum=subFigNum);
 	flagFinished = abs(runTime(end) - endTime) < deltaT/2;
 	vehicle = fcn_VD_statesToStruct(states, 'st2dof', FigNum=-1);   % the states by name
 	[lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError([vehicle.X vehicle.Y], referencePath, FigNum=-1);

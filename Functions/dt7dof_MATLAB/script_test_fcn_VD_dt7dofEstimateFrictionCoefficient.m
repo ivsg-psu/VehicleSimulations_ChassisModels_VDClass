@@ -28,6 +28,10 @@
 % - In script_test_fcn_VD_dt7dofEstimateFrictionCoefficient
 %   % * TEST case 20005: round trip with a vehicle made by
 %   %   fcn_VD_brushModelParameters, one patch length per wheel (B006)
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofEstimateFrictionCoefficient
+%   % * New case 20006: braking and driving slip (W142)
 
 % TO-DO:
 %
@@ -174,6 +178,25 @@ aligningMoment = fcn_VD_dt7dofAligningMomentsBrush(slipAngles, normalForces, tru
 frictionCoefficient = fcn_VD_dt7dofEstimateFrictionCoefficient(slipAngles, normalForces, aligningMoment, builtVehicle);
 assert(isequal(size(frictionCoefficient), [4 1]));
 assert(max(abs(frictionCoefficient - trueFriction)) < 1E-6);
+
+
+%% TEST case: with braking and driving slip, given to the estimator (W142)
+figNum = 20006;
+titleString = sprintf('TEST case: round trip with wheel slip');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+loadedVehicle = load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
+builtVehicle = fcn_VD_brushModelParameters(loadedVehicle.vehicleParameters, Model="dt7dof", FigNum=-1);
+slipAngles = [2; -1.8; 1.5; -1.4]*pi/180;
+normalForces = [4500; 4400; 3500; 3600];
+trueFriction = [0.8; 0.7; 0.6; 0.9];
+wheelSlips = [-0.02; -0.01; 0.015; -0.03];
+aligningMoment = fcn_VD_dt7dofAligningMomentsBrush(slipAngles, normalForces, trueFriction, builtVehicle, wheelSlips);
+frictionCoefficient = fcn_VD_dt7dofEstimateFrictionCoefficient(slipAngles, normalForces, aligningMoment, builtVehicle, wheelSlips);
+assert(max(abs(frictionCoefficient - trueFriction)) < 1E-6);
+% Not told of the wheel slip, it reads wrong: why the input matters
+unaware = fcn_VD_dt7dofEstimateFrictionCoefficient(slipAngles, normalForces, aligningMoment, builtVehicle);
+assert(max(abs(unaware - trueFriction)) > 0.05);
 
 
 %% Fast Mode Tests

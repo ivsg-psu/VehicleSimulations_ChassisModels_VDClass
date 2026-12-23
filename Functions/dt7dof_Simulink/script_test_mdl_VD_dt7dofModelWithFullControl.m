@@ -29,6 +29,13 @@
 %   % * The model's wheels are in README C5's order FL RL RR FR, through
 %   %   the shared dt7dof Subsystem References (W018, D231); vehicle.Ca
 %   %   follows
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofModelWithFullControl
+%   % * The front tires are columns 1 and 4 since the C5 reorder (W018);
+%   %   the case still read columns 1:2 as front
+%   % * The estimator is now sfcn_VD_frictionFromMoment, which takes the
+%   %   wheel slip (W142)
 
 % TO-DO:
 %
@@ -77,7 +84,7 @@ assert(size(frictionEstimate,1) == numel(timeHistory));
 figHandle = figure(figNum); clf;
 axesHandle = axes(figHandle);
 hold(axesHandle, 'on'); grid(axesHandle, 'on');
-plot(axesHandle, timeHistory, frictionEstimate(:,1:2), 'LineWidth', 1.5);
+plot(axesHandle, timeHistory, frictionEstimate(:,[1 4]), 'LineWidth', 1.5);
 yline(axesHandle, modelVariables.friction_coefficient(1), 'k--', 'true friction');
 ylim(axesHandle, [0 1.5]);
 xlabel(axesHandle, 'Time [s]'); ylabel(axesHandle, 'Friction estimate [-]');
@@ -119,7 +126,7 @@ frictionEstimate = simulationOutput.get('friction_coefficients_estimate');
 % The last second, front tires (steered, so cornering): the median, as the
 % estimate is noisy where the slip angle crosses zero
 lastSecond = timeHistory >= timeHistory(end) - 1;
-frontEstimates = frictionEstimate(lastSecond, 1:2);
+frontEstimates = frictionEstimate(lastSecond, [1 4]);
 frontMedian = median(frontEstimates(isfinite(frontEstimates)));
 fprintf(1, '   front estimate (median, last second): %.3f; true %.3f\n', frontMedian, modelVariables.friction_coefficient(1));
 assert(abs(frontMedian - modelVariables.friction_coefficient(1)) < 0.05*modelVariables.friction_coefficient(1));

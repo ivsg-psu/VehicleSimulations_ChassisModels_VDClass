@@ -23,6 +23,10 @@
 % - In script_test_fcn_VD_st2dofClosedLoopControllerRK4
 %   % * Vehicle states read by name (vehicle.Y), not by column number
 %   %   (W006); the controller's own states keep their columns
+%
+% 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofClosedLoopControllerRK4
+%   % * New cases 20008 and 20009: the option SteeringSubsystem (SUB-Q001)
 
 % TO-DO:
 %
@@ -256,6 +260,54 @@ for ith_call = 1:size(badCalls,1)
 	assert(strcmp(errorID, badCalls{ith_call,1}), 'Call %d gave ''%s'', expected ''%s''.', ith_call, errorID, badCalls{ith_call,1});
 end
 
+
+%% TEST case: SteeringSubsystem gives exactly the run of fcn_VD_st2dofClosedLoopRK4
+figNum = 20008;
+titleString = sprintf('TEST case: SteeringSubsystem equals the older closed loop, first and second order');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+testCase = fcn_VD_fillStandardTestCase('zero', FigNum=-1);
+referencePath = fcn_VD_fillStandardReferencePath('laneChange', FigNum=-1);
+oldParameters = struct('LookAheadDistance', 10, 'SteeringGain', 0.0979, 'MaxSteeringAngle', 30*pi/180);
+newParameters = struct('LookAheadDistance', 10, 'ProportionalGain', 0.0979, 'MaxSteeringAngle', 30*pi/180);
+noActuatorStates = fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], 0.01, [0 5], ...
+	'lookAheadP', referencePath, newParameters, testCase.VehicleParameters, 20);
+actuators = {@fcn_VD_controllerSubsystemSteeringFirstOrder, @fcn_VD_controllerSubsystemSteeringSecondOrder};
+for ith_actuator = 1:numel(actuators)
+	steeringSubsystem = struct('Function', actuators{ith_actuator}, 'Parameters', actuators{ith_actuator}("defaults"));
+	[oldStates, ~, oldSteering, ~, oldCommanded] = fcn_VD_st2dofClosedLoopRK4([0 0 0 0 0], 0.01, [0 5], ...
+		@fcn_VD_controllerDriverPathLookAhead, referencePath, oldParameters, testCase.VehicleParameters, 20, ...
+		SteeringSubsystem=steeringSubsystem);
+	[newStates, ~, ~, newSteering, ~, newCommanded] = fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], 0.01, [0 5], ...
+		'lookAheadP', referencePath, newParameters, testCase.VehicleParameters, 20, SteeringSubsystem=steeringSubsystem);
+	assert(max(abs(oldStates - newStates), [], 'all') < 1E-12);
+	assert(max(abs(oldSteering - newSteering)) < 1E-12);
+	assert(max(abs(oldCommanded - newCommanded)) < 1E-12);
+	% The actuator did something: the run differs from the one without it
+	assert(max(abs(newStates - noActuatorStates), [], 'all') > 1E-3);
+	assert(max(abs(newSteering - newCommanded)) > 1E-3);
+end
+
+%% TEST case: without SteeringSubsystem, the command is the steering used; an early stop shortens it too
+figNum = 20009;
+titleString = sprintf('TEST case: steeringCommanded, and a bad SteeringSubsystem');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+testCase = fcn_VD_fillStandardTestCase('zero', FigNum=-1);
+wrongWay = struct('LookAheadDistance', 5, 'ProportionalGain', -0.01, 'MaxSteeringAngle', 30*pi/180);
+[~, ~, t, steeringUsed, ~, steeringCommanded] = fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0.2 3*pi/180], 0.01, [0 5], ...
+	'lookAheadP', [0 0; 200 0], wrongWay, testCase.VehicleParameters, 20, MaxLateralError=1);
+assert(t(end) < 5);
+assert(isequal(steeringUsed, steeringCommanded));
+assert(numel(steeringCommanded)==numel(t));
+errorID = '';
+try
+	fcn_VD_st2dofClosedLoopControllerRK4([0 0 0 0 0], 0.01, [0 1], 'lookAheadP', [0 0; 200 0], wrongWay, ...
+		testCase.VehicleParameters, 20, SteeringSubsystem=struct('Function', @sin));
+catch thisError
+	errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'fcn_VD_st2dofClosedLoopControllerRK4:steeringSubsystem'));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

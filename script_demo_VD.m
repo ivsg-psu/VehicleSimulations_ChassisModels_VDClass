@@ -115,6 +115,20 @@
 %   % * New menu demo, the last item: script_demo_VD_ABS, what ABS does to a
 %   %   wheel and to the car, and its explanation,
 %   %   Documentation_VDClass_DemoExplanation_ABS.md
+%   % * The steering actuator (option SteeringSubsystem=) now also in the
+%   %   driver solver fcn_VD_st2dofClosedLoopControllerRK4, in
+%   %   fcn_VD_controllerDriverPathEvaluate and ...Tune (tune a driver with
+%   %   the lag in the loop), and in Simulink: fcn_VD_st2dofClosedLoopSimulink,
+%   %   fcn_VD_st5dofSimulink and fcn_VD_dt7dofSimulink, through one shared
+%   %   part, sub_VD_steeringActuator. Off by default: runs without it give
+%   %   the same results, bit for bit (W145)
+%   % * The friction estimators take the wheel slip, so they are right while
+%   %   braking or driving too: a fifth, optional input of
+%   %   fcn_VD_st5dofEstimateFrictionCoefficient and
+%   %   fcn_VD_dt7dofEstimateFrictionCoefficient, and always in the five
+%   %   Simulink models that estimate friction, whose estimates change while
+%   %   braking (they read as low as 0.67 for a true 0.9). New function:
+%   %   fcn_VD_tireBrushFrictionFromMoment (W142)
 %
 % TO-DO:
 %

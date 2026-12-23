@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q344 · S001 · W145 · D268 · T009 · B017 · L035 · R001**
+**ID ledger: next Q344 · S001 · W146 · D269 · T009 · B017 · L035 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Tidied 2026-12-08 04:07 (D086, item 4.1): finished items moved to Done as one line each; the full text of every entry before the tidy is in git: `git show be7f241:Documents/Claude/work_queue.md`. W001–W025 came from VDCore's request of 2026-12-03 (KIT-D049); VDC-… IDs are VDCore references only. Stages (VDC-D096): 1 what works keeps working, 2 quality, 3 new quantity. Off = Claude alone; On = needs Sean. -->
 
@@ -25,7 +25,7 @@
 ## Priorities
 *As of: 2026-12-22 10:33. Card #1 (demos and their documents) closed, so every card moved up one rank; notes and decisions before this time use the old numbers (old #2 is #1, old #3 is #2, and so on). Theme cards (Sean, D191, Q230 A): a card is a theme of work; its What is 1 to 3 lines, its Next one line. The details of each W-item are in "Item notes", "The W-item listings" (search the W-ID). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030).*
 
-**Agents working now:** none (2026-12-22 18:48). W138 (ABS) is accepted (D267); its merge, MRG014, waits for Sean.
+**Agents working now:** none (2026-12-22 20:38). MRG014 (ABS) is merged (180e9ae). W142 and W145 are built on `claude/2026-12-22-subsystems-close`; merge MRG015 waits for Sean.
 
 ### #1 Tire modeling: one family, physically justified, compared on one plot
 *Done 2026-12-19 (unattended, D217): the anchor comparison rerun with D209's anchors; section 6's open questions all settled (the longitudinal coefficient per axle by the patch rule, 17.96 / 35.48; a smooth load corner; anchor 12, the moment's peak at a quarter of its zero crossing); B005 fixed in the same re-save of the Prius file. Branch `claude/2026-12-19-batch`, not merged.*
@@ -49,12 +49,12 @@
 - **What:** three stages, each built, given a demo, then reviewed by Sean before the next (D241): (1) the steering lag `SteeringSubsystem=` (W010, D175); (2) the tire relaxation length as a subsystem switch (W131); (3) the slip-threshold ABS controller (W138, D242), then the wet-road ABS demo.
 - **Why:** real steering lags and real brakes modulate; controllers tuned without them hide that.
 - **Next by:** Sean
-- **Next:** all three stages done and accepted (D258, D264, D267); Sean merges MRG014, then answers Q325 and SUB-Q001 to SUB-Q003 (below), which say what is left of this card.
-- **Sean's part:** the merge and four short questions (the 3 reviews are done).
+- **Next:** all three stages merged (180e9ae); W142 and W145 (D268) built, Sean merges MRG015; then SUB-Q002 (below) is the last open question of this card.
+- **Sean's part:** the merge and one short question.
 - **Duration:** not estimated yet
 - **Can start:** now
-- **As of:** 2026-12-22 18:48
-- **ID:** W010, W141 (done 2026-12-22, D254: the vehicle models' aligning moment takes the wheel slip, MATLAB and Simulink), W142 (the friction estimators, MATLAB and Simulink, assume no wheel slip; extend them the same way, Q325), W131 (relaxation length, D203; `fcn_VD_tireRelaxation` already built, unused), W138 (done 2026-12-22, D267: ABS, slip thresholds), W114 (the animated wet-road ABS scene; Someday, D265), W144 (Someday, D261, D263: compare the relaxation length, one rolling radius, with cornering stiffness over carcass stiffness, which grows with the load, and find a citable source; Sean, 2026-12-22, online: most reported values are around 0.3 m)
+- **As of:** 2026-12-22 20:38
+- **ID:** W010, W141 (done 2026-12-22, D254: the vehicle models' aligning moment takes the wheel slip, MATLAB and Simulink), W142 (done 2026-12-22, D268: the friction estimators take the wheel slip, MATLAB and Simulink), W145 (done 2026-12-22, D268: the steering actuator in the driver solver, the tuner and Simulink), W131 (relaxation length, D203; `fcn_VD_tireRelaxation` already built, unused), W138 (done 2026-12-22, D267: ABS, slip thresholds), W114 (the animated wet-road ABS scene; Someday, D265), W144 (Someday, D261, D263: compare the relaxation length, one rolling radius, with cornering stiffness over carcass stiffness, which grows with the load, and find a citable source; Sean, 2026-12-22, online: most reported values are around 0.3 m)
 
 ### #3 Simulink models: parameters and inputs set at every call
 *Done 2026-12-20: W018, dt7dof's wheels in README C5 order FL RL RR FR everywhere, MATLAB and Simulink, with 6 shared Subsystem Reference files (PR #25); W137, every Simulink wrapper closes a stale loaded model (PR #26); released as VDClass_2026_12_20.*
@@ -143,12 +143,9 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- Q325: the friction estimators assume no wheel slip (W142). (A, recommended) extend them after the merge, in card #2; (B) leave them, with the note now in their headers.
 - G5 and G6 have no done-when (D154; G1, G2, G6 accepted as written, D214): Sean words them himself (Q260 B, D215).
 - Q323: may Claude download Svendenius's 2007 PhD thesis ("Tire Modeling and Friction Estimation") from Lund University? The vehicle models' brush code cites it, unchecked. (A) yes; (B) no, the 2003 thesis is enough.
-- SUB-Q001: `fcn_VD_st2dofClosedLoopControllerRK4` lacks the steering-actuator option. (A, recommended) add it, so a driver can be tuned with the lag in the loop; (B) leave it.
 - SUB-Q002: with a long-look-ahead driver a small lag first lowers the peak error (0.29 m with none, 0.10 m at 0.3 s, diverging by 0.6 s). (A, recommended) leave it in the design document; (B) add panels; (C) a later demo.
-- SUB-Q003: the Simulink models have no steering actuator (L032). (A, recommended) a W-item for later; (B) MATLAB only, said in the README.
 ### Looks and reviews
 - Demos 10, 12, 13 reworked to the L010 figure rules (W050): pictures `C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\W033c_script_demo_VD_<name>.png`.
 - Brake-and-swerve figures (W045) and low-friction patch figures (W048).
@@ -1021,7 +1018,9 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
-- W138 FINISHED 2026-12-22, accepted (D267), merge MRG014 pending (card #2, stage 3; D265, D266): options `BrakeSubsystem` and `TirePeakOverSliding` in `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4`, off by default; `fcn_VD_controllerSubsystemABSSlipThreshold`; the menu demo `script_demo_VD_ABS`.
+- W145 FINISHED 2026-12-22, merge MRG015 pending (card #2; D268 ← SUB-Q001, SUB-Q003): option `SteeringSubsystem` in `fcn_VD_st2dofClosedLoopControllerRK4`, `fcn_VD_controllerDriverPathEvaluate`, `...Tune`, `fcn_VD_st2dofClosedLoopSimulink`, `fcn_VD_st5dofSimulink` and `fcn_VD_dt7dofSimulink`; the shared part `sub_VD_steeringActuator.slx`.
+- W142 FINISHED 2026-12-22, merge MRG015 pending (card #2; D268 ← Q325): the friction estimators take the wheel slip, `fcn_VD_tireBrushFrictionFromMoment` and `sfcn_VD_frictionFromMoment` (five Simulink models).
+- W138 FINISHED 2026-12-22, accepted (D267), merged 180e9ae (card #2, stage 3; D265, D266): options `BrakeSubsystem` and `TirePeakOverSliding` in `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4`, off by default; `fcn_VD_controllerSubsystemABSSlipThreshold`; the menu demo `script_demo_VD_ABS`.
 - W131 FINISHED 2026-12-22, merged e98bdf2 (card #2, stage 2; D261 to D264, B016): option `TireRelaxationLength` in the three closed-loop solvers, off by default; `fcn_VD_tireRelaxationLength`; the menu demo `script_demo_VD_tireRelaxation`.
 - Card "Demos and their documents say what the code does now" CLOSED 2026-12-22 (then card #1; Q333 A; merged 0093374): the Work Zone demo's summary and legends fixed (D257, D258); earlier W132, W110, W126, W078, W128, W127. LA3 to LA5 done.
 - W143 FINISHED 2026-12-22 (merged 0093374; D257, D258): the brush tire keeps its solved friction; the runtime panel in the Tires demo; `fcn_VD_tireEquationsAlone`.
