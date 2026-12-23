@@ -49,6 +49,7 @@ VDClass is the lowest level of vehicle simulation, and its signals run both ways
 - Paths vs trajectories (D018, full text in `README.md` guideline C8): a variable named `...Path` is `[X Y(Z)]` with no time; a variable named `...Trajectory` always has time as its first column, `[t X Y(Z)]`, strictly increasing. Never call a time-free series a trajectory.
 
 ## Related repos
+- **HARD RULE: ask Sean before any request to another repo** (L040, Sean 2026-12-23 4:56 AM: "do not ask other repos for changes without checking with Sean first"). Claude shows Sean what would be asked, of which repo, and why; the request file (or a message to that repo's session) is written only after Sean's yes in the chat. The skill `change-requests` does not override this. A receipt answering another repo's request is not a request.
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
 - <repo>: <how this one depends on it>
 

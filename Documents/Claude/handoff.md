@@ -1,15 +1,16 @@
-# Handoff — 2026-12-23 04:54 ET
+# Handoff — 2026-12-23 04:56 ET
 Was doing: clearing the cards with Sean for a clean slate (D277, D279), on `claude/2026-12-22-clean-slate` (code and records, pushed, not merged). Four cards are left; Sean reviews them. No new cards until they are cleared.
 Files touched (uncommitted): none.
 Running now: nothing.
 Next step: W147 and W148 are approved (Q371, D288). W135 with W160 is built and committed (all six groups); its demo items (Demo 3, panel 8) wait for Sean's look (Q373). W097's wrapper is written in `Project_VDClass\scratch\W097\new\` but not installed: PlotRoad lacks four details (W162, asked); Q374 decides whether the release waits. Then Sean's looks, W097, the merge request (each change with its approval, D269), the release (card #4). After that W159, then the suspension models (W155 to W157).
-Open questions: Q374 (W097), Q373 (Demo 3, panel 8), Q367 (release before or after W159), Q359 (older items); G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
+Open questions: Q375 (the request already sent to PlotRoad), Q374 (W097), Q373 (Demo 3, panel 8), Q367 (release before or after W159), Q359 (older items); G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
 Waiting on the user: card #3 (the questions); one review of the delete list (`Project_VDClass\delete_ready.txt`, 15 lines, among them three `.slx.r2019b` backups); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one was re-applied and can go, the tire-anchors one is not checked.
 Waiting on other repos: W102 (DebugTools), W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus). Templates_2026_12_22 and its new menu parts are not taken here yet (card #4).
 Commit message ready: none pending.
 Context not carried over: the chat was compacted several times; the decisions are in D241 to D289. Nothing else known to be missing.
 
 ## Rules that bite (CLAUDE.md has the words)
+- No request to another repo before Sean says yes (L040).
 - No merge request before Sean has seen and approved a demo item for every change (D269, L036). Demos: solid lines only, one color per thing, settings shown in every step (L037). "Lag" only for a pure delay (L038).
 - A mechanism changed in some models becomes a W-item for the others in the same turn (L035).
 

@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q375 · S001 · W163 · D290 · T009 · B019 · L040 · R001**
+**ID ledger: next Q376 · S001 · W163 · D290 · T009 · B019 · L041 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -88,6 +88,7 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
+- Q375 (W162): the request already sent to PlotRoad without Sean's OK. (A) let it stand; (B) withdraw it: with Sean's yes, Claude writes PlotRoad a short withdrawal, since sent requests are never edited or deleted.
 - Q374 (card #4, W097): PlotRoad's map drawing lacks four details that a viewer or a caller notices (asked for in REQ_VDClass_W162). (A, recommended) release with VDClass's own drawing and switch when PlotRoad has them; (B) hold the release for PlotRoad; (C) switch now, with a wrapped text line, thinner plan curve and lost distance marks. Sheet: `Project_VDClass\scratch\W097\W097_sheet.png` (Demo 18, panels 6 to 8).
 - Q373 (card #1, W135 with W160): approve Demo 3 (MATLAB vs Simulink), panel 8, steps 1 to 3, and the hidden-memory picture? Pictures: `Project_VDClass\scratch\rk4_step9.png` to `rk4_step11.png`, `W160_memory.png`. (A) approve; (B) change something.
 - Q367 (cards #2 and #4): should the release wait for W159, the reachability stages? (A, recommended) release first, with bug B017 fixed; W159 right after, before the suspension; (B) W159 first, then the release.
@@ -137,6 +138,7 @@
 - W114 (Someday, D265): the animated wet-road ABS scene. W144 (Someday, D261, D263): compare the relaxation length, one rolling radius, with cornering stiffness over carcass stiffness, and find a citable source (Sean, online: most values are around 0.3 m). The LuGre forms and the hard Magic Formula (D203).
 
 ## Rules learned (to place into the kit)
+- L040 (Sean, 2026-12-23 4:56 AM) "Rule: do not ask other repos for changes without checking with Sean first" → CLAUDE.md, Related repos. REQ_VDClass_W162 (PlotRoad, 4:54 AM) had already gone out without asking. For the kit's weekly review: the skill `change-requests` has no such step.
 - L039 (Claude's own slip, 2026-12-23, found 2:32 AM) Scripts that edit records wrote a literal dollar-sign-one where kept text belonged, and seven lines in three files lost their beginnings; restored from git the same night. Guard: such a script stops when its result holds that mark, and the lines `git diff` shows as removed are read before each commit of records.
 - L038 (Sean, 2026-12-22 9:38 PM, D271) "lag usually implies pure delays. This is steering dynamics." → CLAUDE.md, Conventions.
 - L037 (Sean, 2026-12-22 9:38 PM, D271) "Avoid dotted lines (this should be a general rule in demos)." → CLAUDE.md, Conventions; a candidate for the template's demo guide.
