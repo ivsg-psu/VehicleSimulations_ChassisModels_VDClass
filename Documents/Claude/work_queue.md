@@ -25,7 +25,7 @@
 ## Priorities
 *As of: 2026-12-23 23:58. One card is open; the release is made. After it: the suspension models (parked below, starting with W037). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
-**Agents working now:** none (2026-12-23 23:58). Last release: VDClass_2026_12_23b (main db30152, MRG022).
+**Agents working now:** none (2026-12-24 01:27). Last release: VDClass_2026_12_23b (main db30152, MRG022).
 
 ### #1 The first last-moment demo shows the whole front of the object
 *Built and tested on branch `claude/2026-12-23-first-demo-outline`: both demos now show the outline across the whole front of the object. Sean has not seen it in the first one yet.*
@@ -34,13 +34,13 @@
 - **What:** the outlines and keep-out zones of `script_demo_VD_lastMomentSwerve`, panels 10 to 13 and 15, run from the right edge to the left edge of the grown object; its text on the check of the looked-up paths covers the slower swerves from the shoulder (up to 3.4 s, about 15 cm off).
 - **Why:** both demos should show the same thing (Sean, Q388 A, D311).
 - **Next by:** Sean
-- **Next:** T021, Sean's look at the changed panels, after the MATLAB update.
-- **Then:** Claude runs the full suite once on the updated MATLAB, then posts the merge request.
-- **Waits on:** T021 and the MATLAB update
+- **Next:** T021, Sean's look at the changed panels.
+- **Then:** Claude posts the merge request; the full suite already passes on the updated MATLAB (R2025b Update 7, 2026-12-24 01:27).
+- **Waits on:** T021
 - **Sean's part:** Light: a look at the changed panels
-- **Duration:** Sean 5 min, Claude 15 min
+- **Duration:** Sean 5 min, Claude 5 min
 - **Can start:** now
-- **As of:** 2026-12-23 23:58
+- **As of:** 2026-12-24 01:27
 - **ID:** W165
 
 ## Waiting on the user
