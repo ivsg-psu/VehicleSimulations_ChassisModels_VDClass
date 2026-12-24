@@ -162,6 +162,11 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 % - In fcn_VD_demoRunExample
 %   % * RunTime of the eight demos that now open at once from stored results
 
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * lastMomentSwerve added (script_demo_VD_lastMomentSwerve, W159)
+%   % * its description and RunTime after Sean's look (D302)
+
 % TO-DO:
 %
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu
@@ -498,6 +503,16 @@ examples(end).Description = ['Driving straight at a 10 in cube in the lane: how 
 	'steering only and either, on a dry and a wet road (W042, D059).'];
 examples(end).RunTime = 'about 20 s';
 examples(end).Script = 'script_demo_VD_lastChance';
+
+examples(end+1).Name = 'lastMomentSwerve';
+examples(end).Group = "backward";
+examples(end).Title = 'The last moment to swerve around an object, looked up instead of simulated';
+examples(end).Description = ['A box, then a car parked partly in the lane: where is the last place to start a lane change to the ' ...
+	'left, on a straight road and on curves? Paths simulated once are looked up from the road''s curvature. Hard ' ...
+	'steering against a lane change; checks against the real car and against a search that simulates; ' ...
+	'and whether the method works, over 150 cases (W159).'];
+examples(end).RunTime = 'about 2 min 30 s';
+examples(end).Script = 'script_demo_VD_lastMomentSwerve';
 % ---- end of EDIT HERE ----
 
 % Filled in from the above: the group's title, the lines each demo runs, and whether it is built

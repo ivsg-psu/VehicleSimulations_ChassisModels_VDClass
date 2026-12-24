@@ -44,7 +44,19 @@
 % - VDClass_2026_12_23: steering actuator, tire relaxation and anti-lock
 %   % brakes; Simulink models that take any input and time step; new menu
 %
-% (no release in progress)
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Release in progress
+%   % * New in Functions/ManeuverEnvelopes (W159):
+%   %   fcn_VD_maneuverEnvelopesSteadyTurn, what holds a car in a turn;
+%   %   fcn_VD_maneuverEnvelopesTurnTable and
+%   %   fcn_VD_maneuverEnvelopesCorrectForCurve, the paths of a car that
+%   %   is already turning, looked up from the road's curvature
+%   %   fcn_VD_maneuverEnvelopesSwerveTable, ...SwervePaths and
+%   %   ...KeepOutZone, the last moment to swerve around an object
+%   % * New demo script_demo_VD_lastMomentSwerve: that last moment, looked
+%   %   up instead of simulated, and whether it holds in general
+%   % * fcn_VD_rotateReachabilityTree and its test, unfinished, moved to
+%   %   Archive (Q379 A)
 %
 % TO-DO:
 %

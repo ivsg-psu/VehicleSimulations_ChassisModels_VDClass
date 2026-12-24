@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q377 · S001 · W164 · D295 · T009 · B020 · L042 · R001**
+**ID ledger: next Q385 · S001 · W165 · D306 · T010 · B020 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -23,77 +23,50 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-23 00:10. Clean slate (Sean, 2026-12-23 12:09 AM, D279): only open work is a card, four in all, each checked against the code today. New ideas wait under "Parked", as one line each, until these are cleared. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-23 19:52. The slate of 2026-12-23 is cleared: all four cards are done, and VDClass_2026_12_23 is released. Two cards are left, both older than that slate. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
-**Agents working now:** none (2026-12-23 00:10). MRG016 is merged (a21aa9c).
+**Agents working now:** none (2026-12-23 06:30). Released: VDClass_2026_12_23 (main 1d72fd1, MRG017).
 
-### #1 Every model does the same thing in the same way
-*The steering actuator, tire relaxation, anti-lock brakes and friction estimate are merged. What is left is places that still do it their own way.*
-- **Status:** Now
-- **Goal:** G2
-- **What:** one clean-up left; W146, W147, W148 and W154 are done and approved: no hard-coded values in the dt7dof and st5dof Simulink models (W135, W160), built, waiting for its demo items.
-- **Why:** Sean: "The models should not have inconsistencies between each other in terms of implementation details like this." (L035)
-- **Next by:** Claude
-- **Next:** nothing left but the merge (card #4).
-- **Sean's part:** Light: agree the stiffness values and which Simulink values become inputs; look at the changed demo panels.
+### #1 A family of path trees says where the car can no longer avoid a collision
+*Release first, then this (Sean, Q367). It also clears the last failing test of the suite.*
+- **Status:** Waiting
+- **Goal:** G6
+- **What:** W159, five stages: (1) a tree of paths moved by matrices, with its speed and its error; (2) lane changes on a straight road; (3) the same in station-transverse coordinates on a winding road; (4) the point of no return in front of a box, over box and vehicle width; (5) objects as many boxes, whose boundaries the car must not cross.
+- **Why:** Sean: "The goal is to show that the transformation method is much faster than recalculating the trajectories over and over."
+- **How:** `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7, with Sean's rules for the friction margin and for many boxes (D284).
+- **Next by:** Sean
+- **Next:** Sean merges MRG018 (`claude/2026-12-23-after-release`); the demo is approved (D305).
+- **Then:** several objects and winding roads (stages 3 and 5); Claude also takes the self-check of `fcn_VD_createTransformMatrix` out of fast mode (W164).
+- **Waits on:** the merge of MRG018
+- **Sean's part:** Heavy: "the design and layout may take some back and forth discussion with Sean".
 - **Duration:** not estimated yet
 - **Can start:** now
-- **As of:** 2026-12-23 00:10
-- **ID:** W135, W160
+- **As of:** 2026-12-23 19:52
+- **ID:** W159, W164
 
-### #2 The retired code is out of the way, and the test suite has no failures
-*239 old files. No live code calls any of them. One test still fails in every run: the unfinished reachability test (A1.11), kept for W159.*
+### #2 Three older clean-ups are done
 - **Status:** Waiting
 - **Goal:** G4
-- **What:** (1) old files inside `Functions/` moved to `Archive/` (W012): 73 done, the reachability function and its test stay; the reachability transform looked at again with a demo item (W159, bug B017); the missing MATLAB vs Simulink comparisons are written (W158, done); the 39 old names that still work (with their test) and the 124 files of `ToAddFromOld/`, already off the MATLAB path, stay. Every file is in [retired_files_list.md](retired_files_list.md); (2) two old Magic Formula coefficient functions whose figures mix two different tires (W086, bugs B010 and B011); (3) 13 pairs of single-track and double-track twins merged into one function each (W017), and the component folders finished (W016).
-- **Why:** a suite with no failures is worth more than one with five that must be explained each time.
-- **Next by:** Sean
-- **Next:** Q367 decides; then W159 (B017 first).
-- **Sean's part:** Light: Q367; then the design talks for W159. An older note (2026-11-29) keeps the old code because it is "needed to compare names with student theses".
-- **Waits on:** the release (Sean, Q367 A: release first, then W159)
-- **Duration:** not estimated yet
-- **Can start:** W158 now; the rest when answered
-- **As of:** 2026-12-23 00:10
-- **ID:** W012, W158, W159, W086, W017, W016
-
-### #3 Sean's open questions and looks are done
-*Only what Sean alone can judge or decide.*
-- **Status:** Now
-- **Goal:** G3
-- **What:** the short questions under "Waiting on the user"; then the delete list, one review.
-- **Why:** they hold finished work open.
-- **Next by:** Sean
-- **Next:** the questions under "Waiting on the user".
-- **Sean's part:** Light: about 30 min.
-- **Duration:** Sean 30 min
-- **Can start:** now
-- **As of:** 2026-12-23 00:10
-- **ID:** Q359, Q323 (questions only)
-
-### #4 The work since 2026-12-21 is released
-*Steering actuator dynamics, tire relaxation, anti-lock brakes, the friction estimate and the regrouped menu are merged, not released.*
-- **Status:** Waiting
-- **Goal:** G5
-- **What:** the map drawing calls PlotRoad's own function (W097; the PlotRoad release it needs is installed); then the release notes; then Sean makes the release.
-- **Why:** other repos install releases, not `main`.
+- **What:** two old Magic Formula coefficient functions whose figures mix two different tires, retired (W086, which closes bugs B010 and B011); 13 pairs of single-track and double-track twins merged into one function each (W017); the component folders finished (W016).
+- **Why:** less code to keep consistent.
 - **Next by:** Claude
-- **Next:** Sean merges MRG017 (branch `claude/2026-12-22-clean-slate`); then the release VDClass_2026_12_23.
-- **Sean's part:** Light: make the release.
-- **Waits on:** card #1, so the release holds one steering actuator and normal tires
+- **Next:** W086, with the list of its callers for Sean's yes before anything is retired.
+- **Sean's part:** Light: one yes for W086; a look at the plan for W017.
+- **Waits on:** nothing; behind card #1
 - **Duration:** not estimated yet
-- **Can start:** now (W097)
-- **As of:** 2026-12-23 00:10
-- **ID:** W097
+- **Can start:** now
+- **As of:** 2026-12-23 06:22
+- **ID:** W086, W017, W016
 
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
 - G5 and G6 have no "done when": Sean words them (Q260 B, D215).
 ### Tests to run
-- (none)
+- none
 ### Waiting on other repos (nothing to do here)
 - PlotRoad: a receipt that W162 is dropped (W163).
-- DebugTools: the release check for uncut notes (W102). The kit: the same as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004). Templates: a held request, on Sean's word (W060).
+- The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004). Templates: a held request, on Sean's word (W060).
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).
 
 ## Bugs (open)
@@ -103,15 +76,8 @@
 
 ## Item notes
 - **W162, W163** (2026-12-23 05:20) The request to PlotRoad for four changes, withdrawn on Sean's yes (Q375, D291): REQ_VDClass_W163. Closes when PlotRoad's receipt says W162 is dropped.
-- **W158** *DONE 2026-12-23 02:03: three new scripts compare all five models; largest difference 1.3E-10 (N), limit 1E-6; the estimator's noise is off in both tools and so not compared.* (Sean, 2026-12-23 12:28 AM: "for those that are missing, a W item to back-fill these comparisons"; card #2; Off) **Missing MATLAB vs Simulink comparisons.** Two old scripts have none today: dt7dof with steering and speed control (`mdl_VD_dt7dofModelWithFullControl`, A4.2) and st5dof with the friction estimator (`mdl_VD_st5dofModelFriction`, A4.9). Three more models have none either and never had one: `mdl_VD_dt7dofModelWithSteeringControl`, `mdl_VD_dt7dofModelFriction`, `mdl_VD_st5dofModelFriction_ConstantSpeed`. After W146, which changes the two controlled dt7dof models. Done when: each has a comparison that fails above 1E-6.
 - **W159** (Sean, 2026-12-23 12:28 AM: "For A1.6 and A1.11, this will need a demo item and discussion with Claude. It's potentially a core file."; card #2) **The reachability transform.** A1.6 is, line for line, the live `fcn_VD_convertTrajectoryToRelativeTransform`. What is unfinished is the idea in its test (A1.11): simulate one tree of paths once, then turn and move the whole tree by matrices instead of simulating again. **Answered (Sean, 2026-12-23 1:39 AM, D283):** five stages, from trees moved by matrices to boxes whose points of no return bound the road; "probably wait for this to be the last step", with discussion. Stages, what exists, and Sean's rules for the friction margin and for many boxes (D284): `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7. B017 is fixed.
 - **W153** (Sean, 2026-12-22, D272; parked; a list first) **Standard maneuvers from ISO, SAE, ASTM and others.** Today: five paths (lane change, corner, eased corner, work zone, winding road) and five steering cases (zero, constant, single sine, repeated sine, PRBS), none tied to a standard. First step: a list of the standard tests with their sources checked, which of them this library can run, and Sean's choice.
-- **W154** (Sean, 2026-12-22 11:10 PM, D275; card #1; Off, numbers for Sean to agree) **The 2021 test car's tires are the wrong way round.** Its cornering stiffness (95000 and 110000 N/rad) is larger than its longitudinal one (65000 N); normal tires are about twice as stiff lengthwise (Sean; the Prius file here has 2.2 to 3.2). 31 live `.m` files hold these numbers (a search for 65000: Simulink tests, comparisons, solver tests, the MATLAB vs Simulink demo). First step: list them, propose one set of values in one place, then change them together, since the stored expected values move too. *DONE 2026-12-23 02:32 (Q368 A, D285): the car is in `fcn_VD_fillTestCar2021`, 32 files call it. Not merged before Q369.* *Proposal, 2026-12-23 2:01 AM (Q368): `Project_VDClass\scratch\W154_proposal.md`, with every file, its wheel order and the before-and-after numbers. Also found: st5dof rings with this car today, because two tires per axle turn one wheel's inertia (444 1/s; the limit for a 0.01 s step is 278 1/s).*
-- **W146** (Sean, 2026-12-22 8:48 PM; card #1; Off, no question needed to start) *Built and tested 2026-12-23; Approved by Sean (Q366 A, Demo 3, panel 7, step 2); goes with the next merge.* **One steering actuator in every dt7dof model.** Found with W145: three Simulink models, `mdl_VD_dt7dofModelPathFollowing`, `...WithSteeringControl` and `...WithFullControl`, have a block "Steering Lag" of their own (each step moves halfway to the command: y = 0.5 u + 0.5 y_before), and the MATLAB controller `fcn_VD_dt7dofLookAheadLatController` has the same filter inside it (`delta_f = 0.5*(delta_f + ...)`, kept in a persistent variable). Its time constant is deltaT/ln 2, 14 ms at 0.01 s, so the car changes when only the time step does; the other models use `SteeringSubsystem`.
-  - *Fix:* take the filter out of the three models and the controller, and put the shared part `sub_VD_steeringActuator.slx` in its place (off by default, as everywhere else); MATLAB callers get the lag from `SteeringSubsystem`. Results change by design: the old lag can be had with the first-order actuator, but not bit for bit, since the shared one gives the step's mean angle.
-  - *Touches:* `script_compare_dt7dofPathFollowing_MATvsSIM`, `script_test_dt7dofModelWithSteeringControl`, `script_test_fcn_VD_dt7dofLookAheadLatController` (it expects half the angle at the first step), the three models' test scripts, `Documentation_VDClass_RK4vsSimulink.md` section 5, `Documentation_VDClass_SteeringSubsystem.md` section 6. Check for callers outside this list first.
-  - *Also:* look through the other models for further differences of this kind (a private filter, limit or constant that its twins do not have) and list them here before fixing any.
-  - *Done when:* no model or controller has a steering lag of its own; MATLAB and Simulink agree within 1E-6 with the actuator off and on; halving deltaT no longer changes the lag.
 
 ## Parked / Someday
 - **Kept by Sean (Q359, D294):**
@@ -181,11 +147,13 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- W102 CLOSED 2026-12-23 06:30: DebugTools' receipt says Done, in release DebugTools_2026_12_23 (its release check warns of uncut release notes). Not tried on VDClass yet.
+- **The slate of 2026-12-23 is cleared; VDClass_2026_12_23 released** (2026-12-23 06:22; MRG017, main 1d72fd1): old card #1 (W146, W147, W148, W154, W135, W160), #2 without its older clean-ups (W012, W158, B017), #3 (T008, Q359, Q323, SUB-Q002), #4 (W097 and the release).
 - W009, W021, W023, W024, W028, W036 (b), W077 CLOSED 2026-12-23 05:50 without being done (Sean, Q359): model walkthrough, Simulink closed-loop twins, tire homework, class project, tuning against steering limits, st5dof run time, the hard Magic Formula figure. Their text: `git show a21aa9c:Documents/Claude/work_queue.md`.
 - W135, W160 FINISHED 2026-12-23 05:42 (Sean: "Approve", Q373, Demo 3, panel 8): the st5dof and dt7dof Simulink models take their values from the call. Card #1 is done.
 - B019 FIXED 2026-12-23 05:39 (Sean, 5:27 AM: Demo 3 "is sometimes throwing errors"). Symptom: "Dialog parameter index must be in the range from 1 through 3" in the path-following model. Cause: the repo's files changed while MATLAB was open, and Simulink kept the old model in memory with the new functions. Reproduced with the old model in a temporary folder. Real cause: the guard for this, `fcn_VD_reloadIfStale` (W137, D239), existed since 2026-12-20, but the new `fcn_VD_dt7dofPathFollowing` and 21 scripts did not call it. Fix, second version (the first, a duplicate guard, is taken out again): all of them call it. Guard: TEST 20007 in its test finds any file that runs a model without it.
 - W147, W148 FINISHED 2026-12-23 04:14 (Sean: "Approve", Q371): solid lines in every demo, checked by the menu test; "lag" only for a pure delay. The output name `laggedForces` of `fcn_VD_tireRelaxation` and some test variables keep their names.
-- B017 FIXED 2026-12-23 03:02: `fcn_VD_convertTrajectoryToRelativeTransform` is right for a car that starts anywhere (before, 16 m off for a start at [20, 5] m). BUG case 90001 in its test failed before the fix and passes after it. The unfinished copy, `fcn_VD_rotateReachabilityTree` (A1.6), still has the error; it is dealt with in W159.
+- B017 FIXED 2026-12-23 03:02: `fcn_VD_convertTrajectoryToRelativeTransform` is right for a car that starts anywhere (before, 16 m off for a start at [20, 5] m). BUG case 90001 in its test failed before the fix and passes after it. The unfinished copy, `fcn_VD_rotateReachabilityTree` (A1.6), still has the error; it is in `Archive/` since 2026-12-23 (D303).
 - W154 FINISHED 2026-12-23 3:00 AM (Sean: "Approve", Q369): the 2021 test car's normal tires, one function; Demo 3, panel 7, step 2 approved as it looks now.
 - B018 FIXED 2026-12-23 02:32 (with W154): four dt7dof test scripts had the old wheel order (stiffness, and torque in three of them); they take the car from `fcn_VD_fillTestCar2021` now.
 - Q323, Q365 FINISHED 2026-12-23: Svendenius's 2007 thesis is in `LargeData/References/` (git-ignored); equations (4.10), (4.13), (4.14) on p. 44 and (4.17), (4.18) on p. 46 match the brush tire code of st5dof and dt7dof, whose headers now say so.

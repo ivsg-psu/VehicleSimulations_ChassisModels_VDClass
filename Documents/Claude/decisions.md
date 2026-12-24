@@ -1497,3 +1497,56 @@ Affects: B017, B019, W159, card #4.
 
 ## D294 · 2026-12-23 05:50 ET · Sean Brennan  (older ideas: five kept, seven closed; ← Q359)
 Keep: W037 "High priority"; W113 "Medium priority"; W085 "Someday item. Would like to check these against models"; W089 "Someday item. Would like to add water depth and LuGre models to the tire model set"; W114 "This is in support of the wet-road models of W089". Remove: W009, W021, W023, W024, W028, W036b, W077.
+
+## D295 · 2026-12-23 06:22 ET · Sean Brennan  (MRG017 merged, VDClass_2026_12_23 released)
+6:20 AM: "MRG017 squash-merged, branch deleted on origin". 6:21 AM: "Release VDClass_2026_12_23 is made". Checked: main 1d72fd1 is identical to the tested branch; GitHub lists the release as the latest, not a pre-release.
+Affects: card #4 of the 2026-12-23 slate.
+
+## D296 · 2026-12-23 06:52 ET · Sean Brennan  (path trees are corrected by a table, one offset per path point, looked up by curvature; ← Q381)
+6:41 AM: "For each path-point (each having a different arc) there will be a unique offset." 6:52 AM: "Before moving forward with functionalizing this method, let's check Claude's note" (st5dof).
+Claude reads this as Q381 A; Sean did not name the option. The check: the table holds with st5dof if the stored turns lie closer together near the grip limit (Documentation_VDClass_PathTrees.md section 2.6).
+Affects: W159, Q382.
+
+## D297 · 2026-12-23 07:01 ET · Sean Brennan  (the table of path corrections and Demo 22's panel use st5dof; ← Q382 A)
+"st5dof, five turns": five stored turns, spaced evenly in the steering that holds the turn; the table is kept in a data file for the demo.
+Affects: W159, Demo 22.
+
+## D298 · 2026-12-23 07:09 ET · Sean Brennan  (the method's document is the first part of a demo; the obstacle comes next)
+"Yes, please document this method with a flow chart and step-by-step diagram within an MD file, and we'll use this as the first part of a demo." It also confirms D296.
+"A function would ingest the precalculated values that are specific to a maneuver tree 'template' and return the true maneuver tree for the given curvature. Note: the results will be model-specific, friction specific, probably speed-specific. But the goal is to generate very fast estimates of maneuvering trajectories."
+The obstacle: "take the vehicle's half width and dilate the 10 centimeter square in the sideways direction by a half width and dilate the front of the object facing the vehicle by the distance from the vehicle's origin to the front bumper. This way we could treat the vehicle as a point mass"; "impose a maneuver tree that is constrained to a particular acceleration limit up against the box to determine the last moment at which a recovery maneuver is allowed"; "the recovery maneuver is always going to be toward the center of the pavement, and [...] the object, at least at first, is going to be on the right side of the pavement. This will reduce our maneuver tree from many possible turning maneuvers down to only one"; wider objects "by essentially pushing the offset point in the negative station direction".
+Closes Q377 (Claude's reading: the step-by-step story replaces the panel of errors).
+Affects: W159, Q383, Documentation_VDClass_ManeuverTrees.md.
+
+## D299 · 2026-12-23 10:18 and 10:22 ET · Sean Brennan  (the swerve is one period of a sine; the last-moment outline is the keep-out zone; ← Q383)
+"We could make the tree template a single 'wave' of a sinewave, with varying amplitude and frequency, rather than a constant steering input. [...] It's a common template maneuver because it generates this offset, starts and ends steering at zero degrees, and is easy to parameterize by only 2 values: frequency and amplitude."
+"this 'last moment' outline around an object creates the keep-out zone for vehicle control systems - any entry into this area, while following the road (e.g. 'straight line' means constant transverse position, even on curving roads)." To do: the 10 cm box, then a car parked partially in the right-hand lane, on a straight road and then on a curved one. "We'd use these results as panels for a demo addition."
+Closes Q383 (Claude's reading: the sine swerve is the recovery that decides the last moment).
+Affects: W159, Q384, Documentation_VDClass_ManeuverTrees.md part 3.
+
+## D300 · 2026-12-23 11:12 ET · Sean Brennan  (the last-moment swerve goes no further left than the centre line; ← Q384 A)
+"To the centre line": the car's CG stays on the right of the pavement's centre.
+Affects: W159, fcn_VD_maneuverEnvelopesKeepOutZone (FarthestLeft = 0).
+
+## D301 · 2026-12-23 11:16 ET · Sean Brennan  (what the new demo shows)
+"When ready, Claude can use the results to begin a demo to be added to the list that illustrates the main concepts, differences between lane-change and hard steering, shows a few verifications including a panel that compares computational difficulty of the method versus iterative search using simulations, and discusses tradeoffs. The demo should finish with a summary figure that has a plot or plots that answer the question: does this method work, generally?"
+Affects: W159, script_demo_VD_lastMomentSwerve.
+
+## D302 · 2026-12-23 17:05 ET · Sean Brennan  (first look at the last-moment demo, T009: what changes)
+Every road panel: equal axes; the stick-figure cars of the earlier demos for both cars; a light grey road, "two 12-foot lanes, solid yellow on left, dotted white down the middle (in 10ft stripe/20ft gap repeated pattern), and solid white on right", 4 ft shoulders; the parked car "straddling the shoulder into the slow lane". "center is correct spelling". The center of the pavement is the dashed white line: "Sean's preference is to use the dashed white for now, but it might be confusing - we'll have to see how it lays out" (the other choice: a thin purple line, "target recovery offset").
+A new panel after panel 1: the car shrunk to a point and the obstacle grown, before and after. The followed path swerves left. The followed path shown lightly on every placed tree, and "radius" after 250 m. The lane change set by its period and amplitude, with equations. One panel for the corner to miss, the next for the paths that just miss it. The keep-out zone closed by a thin line. New words for the curve panels and for check 1.
+The tradeoffs panel: "it might be getting into levels of detail that confuse more than help". Claude removed it; the table's cost is one sentence in the panel on the work. The last panel: "Good last panel - very clear."
+Affects: W159, T009b, script_demo_VD_lastMomentSwerve.
+
+## D303 · 2026-12-23 17:05 ET · Sean Brennan  (the old rotate function and its failing test are archived; ← Q379 A)
+"Q379 (A)": `fcn_VD_rotateReachabilityTree` and its test are in `Archive/`.
+Affects: W159, retired_files_list.md.
+
+## D304 · 2026-12-23 17:59 ET · Sean Brennan  (second look at the last-moment demo: two changes, the rest approved; ← T009b)
+Panel 1 reworded in Sean's words, as "must", "anywhere" and "no time" "are not quite true". A new panel between 5 and 6: the tree of lane changes, and that tree placed three times on the curve, with "There's no requirement that steering has to be a constant input. A lane change input may be preferred because it keeps the swerving vehicle from departing the road suddenly after missing an object." "Panel 5 looks good." "Rest of the demo looks good!"
+Claude reads this as: the dashed white center line stays, and only panels 1 and 6 still need Sean's look before the merge.
+Affects: W159, T009c.
+
+## D305 · 2026-12-23 19:52 ET · Sean Brennan  (the last-moment demo is approved, all 17 panels; ← T009c)
+"Approved", on panels 1 and 6; the other panels were approved in D304. The demo rule (D269) is met for the branch `claude/2026-12-23-after-release`; Claude posts merge request MRG018.
+Affects: W159, MRG018.
