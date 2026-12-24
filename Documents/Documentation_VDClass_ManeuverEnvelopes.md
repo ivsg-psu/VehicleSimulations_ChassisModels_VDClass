@@ -128,16 +128,16 @@ The point of no return (7.4) answers the question for one path. The **no-maneuve
 
 **Code tests** (`script_test_fcn_VD_maneuverEnvelopesNoManeuverZone`): each row of the zone equals the point of no return along a straight path at that Y (`fcn_VD_maneuverEnvelopesPointOfNoReturn`); a start whose CG is already inside the grown obstacle is in the zone; far to the side, nothing is blocked; the zone is no wider than the grown box; the slower zone is shorter; bad inputs stop with an error; fast mode gives the same answer.
 
-### 7.7 Lane changes, curved roads and many boxes (W159, D283; partly built)
+### 7.7 Lane changes, curved roads and many boxes (W159, D283; built)
 Sean's stages (2026-12-23, 1:39 AM; his words in D283), and what exists on 2026-12-23. The built parts are described in `Documentation_VDClass_ManeuverTrees.md` and shown in `script_demo_VD_lastMomentSwerve`. *ST coordinates: S is the distance along the road, T the distance to its left (README C9).*
 
 | Stage | What it shows | Today |
 |---|---|---|
 | 1 | A tree of paths, moved by matrices, is much faster than simulating again, with a small error | done: `fcn_VD_maneuverEnvelopesTurnTable` and `...CorrectForCurve`; the errors and times are in `Documentation_VDClass_PathTrees.md` |
 | 2 | The same with lane changes on a straight road, not only turns of constant radius | done: `fcn_VD_maneuverEnvelopesSwerveTable` and `...SwervePaths` |
-| 3 | The lane changes laid out in ST coordinates, then put on a winding road | done for curves of one radius; a changing radius is missing (`fcn_Path_convertSt2XY`, PathClass, does the conversion) |
+| 3 | The lane changes laid out in ST coordinates, then put on a winding road | done: `fcn_VD_maneuverEnvelopesKeepOutZone` takes the curvature along the road and looks up its mean over each swerve (`Documentation_VDClass_ManeuverTrees.md` part 5) |
 | 4 | The point of no return in front of one box (10 cm to each side), as a function of box and vehicle width | done for one object of any width, at every place in the lane: `fcn_VD_maneuverEnvelopesKeepOutZone`; no map over vehicle widths |
-| 5 | Any object as a set of boxes, whose zones together bound where the car must not be | done: `fcn_VD_maneuverEnvelopesKeepOutZone` takes several boxes; `Documentation_VDClass_ManeuverTrees.md` part 4. No demo item yet |
+| 5 | Any object as a set of boxes, whose zones together bound where the car must not be | done: `fcn_VD_maneuverEnvelopesKeepOutZone` takes several boxes; `Documentation_VDClass_ManeuverTrees.md` part 4, and the demo `script_demo_VD_severalObjects` |
 
 **Agreed with Sean (D284, 2026-12-23), and Claude's notes**
 1. **Stage 3, a friction margin for the curve.** Turning and moving a path is exact when the motion does not depend on the place (section 3); bending it along a road is not, because the curve itself uses friction. Sean's rule: build the tree with the road's friction minus the largest friction demand of staying in the lane. With 0.9 and 0.2, the tree uses at most 0.7 g (6.87 m/s^2). At 25 m/s, 0.2 g is a curve of 319 m radius.

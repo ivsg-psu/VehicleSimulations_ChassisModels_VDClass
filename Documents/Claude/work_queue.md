@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q387 (Q390 to Q399, W170 to W179, B021 to B024, T020 to T024 are reserved for the card #2 session) · S001 · W165 · D307 · T010 · B020 · L042 · R001**
+**ID ledger: next Q388 (Q390 to Q399, W170 to W179, B021 to B024, T020 to T024 are reserved for the card #2 session) · S001 · W165 · D309 · T011 · B020 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -23,25 +23,25 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-23 20:22. Two cards are open. The first part of card #1 is merged (MRG018); card #2, older clean-up, runs beside it in its own session. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-23 21:28. Two cards are open. The first part of card #1 is merged (MRG018); card #2, older clean-up, runs beside it in its own session. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
-**Agents working now:** one, on card #2, in its own worktree (2026-12-23 20:22). It may use only Q390 to Q399, W170 to W179, B021 to B024 and T020 to T024. Last release: VDClass_2026_12_23 (main 1d72fd1, MRG017). Merged since, not released: MRG018 (main 81b6ec1).
+**Agents working now:** one, on card #2, in its own worktree (2026-12-23 21:28). It may use only Q390 to Q399, W170 to W179, B021 to B024 and T020 to T024. Last release: VDClass_2026_12_23 (main 1d72fd1, MRG017). Merged since, not released: MRG018 (main 81b6ec1).
 
 ### #1 A family of path trees says where the car can no longer avoid a collision
-*Four of the five stages are built: paths moved without simulating again, lane changes, and the last moment to swerve for one object and for several. Several objects have no demo item yet. Winding roads were tried; how to build them is Sean's choice.*
+*All five stages are built and tested: paths moved without simulating again, lane changes, and the last moment to swerve for one object, for several, and on roads whose radius changes. The first demo is approved and merged; the second is new and waits for Sean's look.*
 - **Status:** Waiting
 - **Goal:** G6
-- **What:** five stages: (1) a tree of paths moved without simulating again: done; (2) lane changes on a straight road: done; (3) the same on a winding road: done for curves of one radius, tried for a changing radius (Q386); (4) the point of no return in front of one object: done, at every place in the lane, for any object width; (5) objects as many boxes, whose boundaries the car must not cross: built and tested, no demo item yet (Q385).
+- **What:** five stages, all built: (1) a tree of paths moved without simulating again; (2) lane changes on a straight road; (3) the same on a winding road; (4) the point of no return in front of one object; (5) several objects, or one odd shape as many boxes.
 - **Why:** Sean: "The goal is to show that the transformation method is much faster than recalculating the trajectories over and over."
 - **How:** `Documentation_VDClass_ManeuverTrees.md`: the method (parts 1 to 3), several objects (part 4), winding roads (part 5). The stages, with Sean's rules (D284): `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7.
 - **Next by:** Sean
-- **Next:** Sean looks at the three pictures of part 4 and answers Q385 (where the demo shows them) and Q386 (winding roads).
-- **Then:** Claude builds the demo item for several objects, then winding roads. Each change gets a demo item for Sean before its merge.
-- **Waits on:** Q385 and Q386
+- **Next:** T010, Sean's look at the new demo on several objects; and Q387, the room beside the car on winding roads.
+- **Then:** Claude makes the changes Sean asks for, then posts the merge request (MRG019).
+- **Waits on:** T010
 - **Sean's part:** Heavy: "the design and layout may take some back and forth discussion with Sean".
-- **Duration:** not estimated yet
+- **Duration:** Sean 5 min for the demo
 - **Can start:** now
-- **As of:** 2026-12-23 20:22
+- **As of:** 2026-12-23 21:28
 - **ID:** W159
 
 ### #2 Three older clean-ups are done
@@ -50,21 +50,20 @@
 - **What:** two old Magic Formula coefficient functions whose figures mix two different tires, retired (W086, which closes bugs B010 and B011); 13 pairs of single-track and double-track twins merged into one function each (W017); the component folders finished (W016).
 - **Why:** less code to keep consistent.
 - **Next by:** Claude
-- **Next:** the list of callers for W086, the plan for W017 and the list for W016, in a session of its own (branch `claude/card2-cleanups-3db36b`; Sean, 2026-12-23 8:00 PM: "in parallel, can we do Card #2"). Nothing is retired before Sean's yes.
+- **Next:** in its own session (branch `claude/card2-cleanups-3db36b`; Sean, 2026-12-23 8:00 PM: "in parallel, can we do Card #2"), which asks Sean its questions there (Q392, Q393 open at 9:05 PM). Its records are copied here when it reports.
 - **Sean's part:** Light: one yes for W086; a look at the plan for W017.
 - **Duration:** not estimated yet
 - **Can start:** now
-- **As of:** 2026-12-23 20:22
+- **As of:** 2026-12-23 21:28
 - **ID:** W086, W017, W016
 
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- **Q385 (W159): where should a demo show the last moment to swerve around several objects?** The three pictures are in `Documentation_VDClass_ManeuverTrees.md` part 4. A, recommended: a new short demo of its own, since the last-moment demo is approved and already takes 2.5 minutes. B: three more panels in the last-moment demo, before its checks.
-- **Q386 (W159): how should the last moment be found on roads whose radius changes?** A, recommended: look up the mean curvature over the swerve, with a side margin of about 0.3 m instead of 0.1 m, checked against the simulated car. B: simulate extra tables for roads that ease in and out of curves: more accurate, but many more simulations and a larger table.
+- **Q387 (W159): how much room must stay free beside the car on a road whose radius changes?** A, recommended: keep 0.3 m (D308), since only one speed and one friction were tried. B: 0.1 m, as on other roads: the simulated car never touched in 252 cases, and the last moment comes 1.5 to 3 m later.
 - G5 and G6 have no "done when": Sean words them (Q260 B, D215).
 ### Tests to run
-- none
+- T010: Look at the new demo, last in the menu (`script_demo_VD_severalObjects`; 9 panels, about 1 min 40 s). (1) Does the story run in a good order? (2) Is panel 7, the road whose radius changes, clear? (3) Approve it for the merge, or say what to change.
 ### Waiting on other repos (nothing to do here)
 - PlotRoad: a receipt that W162 is dropped (W163).
 - The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004). Templates: a held request, on Sean's word (W060).

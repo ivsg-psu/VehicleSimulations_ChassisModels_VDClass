@@ -922,6 +922,10 @@ assert(fromMiddleHere.WithTruck.LastStations < fromMiddleHere.Alone.LastStations
 assert(fromMiddleHere.ManyBoxes.LastStations > fromMiddleHere.OneBox.LastStations + 1);        % eight boxes follow the shape
 laterHere = [severalSceneHere.VanOnRoads(1).LastStations] - [severalSceneHere.VanOnRoads([2 3]).LastStations];
 assert(all(laterHere(~isnan(laterHere)) > 0));                                                % "comes earlier on a curve"
+assert(all(severalSceneHere.ChangingGaps > 0.1));                                             % "the car never comes closer than"
+changingHere = [severalSceneHere.ChangingZones.LastStations];
+changingHere = changingHere(all(~isnan(changingHere), 2), :);
+assert(all(changingHere(:,2) < changingHere(:,1) + 0.51) && all(changingHere(:,2) > changingHere(:,3) - 0.51));   % between the two roads
 close all
 
 %% Fast Mode Tests

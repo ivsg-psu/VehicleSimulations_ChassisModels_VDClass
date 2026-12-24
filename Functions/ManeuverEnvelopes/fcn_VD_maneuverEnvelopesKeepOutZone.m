@@ -48,12 +48,17 @@ function zone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, objectBox, tran
 %      (OPTIONAL INPUTS, Name=Value)
 %
 %      RoadCurvature: of the center of the pavement, 1/m, positive for a
-%      curve to the left. Default 0.
+%      curve to the left. One number for a straight road (0, the default) or
+%      a curve of one radius; or, for a road whose radius changes, rows of
+%      [station curvature], stations rising (straight lines between them,
+%      the end values beyond them). Then each swerve is looked up at the
+%      mean curvature over its length (D308).
 %
 %      FarthestLeft: the furthest left the CG may go, T in m. Default 0,
 %      the center of the pavement. Inf for no limit.
 %
-%      SideSpace: room to leave between car and object, m. Default 0.1.
+%      SideSpace: room to leave between car and object, m. Default 0.1, or
+%      0.3 on a road whose radius changes.
 %
 %      LookAhead: how far beyond the end of the swerve the car's new place
 %      on the road must be free, m. Default: the distance to stop within the
@@ -91,7 +96,10 @@ function zone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, objectBox, tran
 %          Spans             the zone place by place, for any number of
 %                            objects: rows of [T startStation endStation], m.
 %                            A place has several rows when the car can be
-%                            safe between two objects
+%                            safe between two objects. (On a road whose
+%                            radius changes: only the first row)
+%          UsedCurvatures    M x 1, the curvature each swerve was looked up
+%                            at, 1/m
 %
 % DEPENDENCIES:
 %
@@ -116,6 +124,7 @@ function zone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, objectBox, tran
 %   % * First write (W159, D299, D300)
 %   % * Several objects, by Sean's shift rule; Spans and LookAhead. For one
 %   %   object the results are as before (W159, D284)
+%   % * Roads whose radius changes (W159, D308)
 
 % TO-DO:
 %
@@ -128,7 +137,7 @@ arguments
 	transversePositions
 	options.RoadCurvature = 0
 	options.FarthestLeft = 0
-	options.SideSpace = 0.1
+	options.SideSpace = []
 	options.LookAhead = []
 	options.FigNum = []
 end
@@ -166,13 +175,14 @@ if flag_check_inputs
 	if ~isnumeric(transversePositions) || ~iscolumn(transversePositions) || any(diff(transversePositions) <= 0)
 		error('fcn_VD_maneuverEnvelopesKeepOutZone:badPositions', 'transversePositions must be an M x 1 column, rising.');
 	end
-	if ~isscalar(options.RoadCurvature) || ~isfinite(options.RoadCurvature)
-		error('fcn_VD_maneuverEnvelopesKeepOutZone:badCurvature', 'RoadCurvature must be one finite number (1/m).');
+	isTable = ~isvector(options.RoadCurvature) && size(options.RoadCurvature,2)==2 && all(diff(options.RoadCurvature(:,1)) > 0);
+	if ~isnumeric(options.RoadCurvature) || ~all(isfinite(options.RoadCurvature),'all') || ~(isscalar(options.RoadCurvature) || isTable)
+		error('fcn_VD_maneuverEnvelopesKeepOutZone:badCurvature', 'RoadCurvature must be one finite number (1/m), or rows of [station curvature] with rising stations.');
 	end
 	if ~isempty(options.LookAhead) && (~isscalar(options.LookAhead) || ~(options.LookAhead >= 0))
 		error('fcn_VD_maneuverEnvelopesKeepOutZone:badLookAhead', 'LookAhead must be one number, 0 or more (m).');
 	end
-	if ~isscalar(options.FarthestLeft) || isnan(options.FarthestLeft) || ~isscalar(options.SideSpace) || ~(options.SideSpace >= 0)
+	if ~isscalar(options.FarthestLeft) || isnan(options.FarthestLeft) || (~isempty(options.SideSpace) && (~isscalar(options.SideSpace) || ~(options.SideSpace >= 0)))
 		error('fcn_VD_maneuverEnvelopesKeepOutZone:badLimits', 'FarthestLeft must be one number, and SideSpace one number, 0 or more.');
 	end
 end
@@ -180,6 +190,64 @@ end
 flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
 
 %% Main code starts here
+flag_isWinding = size(options.RoadCurvature,1) > 1;
+if isempty(options.SideSpace)
+	options.SideSpace = 0.1 + 0.2*flag_isWinding;     % the look-up is less exact on a winding road
+end
+if flag_isWinding
+	zone = fcn_INTERNAL_windingRoad(swerveTable, objectBox, transversePositions, options);
+else
+	zone = fcn_INTERNAL_fixedCurvature(swerveTable, objectBox, transversePositions, options);
+end
+
+%% Plot the results (for debugging)?
+if flag_do_plots
+	figHandle = figure(options.FigNum);
+	clf(figHandle);
+	axesHandle = axes(figHandle);
+	hold(axesHandle,'on');
+	grid(axesHandle,'on');
+	if ~isempty(zone.ZonePath)
+		fill(axesHandle, zone.ZonePath(:,1), zone.ZonePath(:,2), [1 0.85 0.8], 'EdgeColor', 'none', 'DisplayName', 'keep-out zone (for the CG)');
+	elseif ~isempty(zone.Spans)
+		% One thin strip per row
+		halfStrip = median(diff(transversePositions))/2;
+		if isnan(halfStrip)
+			halfStrip = 0.05;
+		end
+		patch(axesHandle, zone.Spans(:,[2 3 3 2])', zone.Spans(:,1)' + halfStrip*[-1; -1; 1; 1], [1 0.85 0.8], 'EdgeColor', 'none', 'DisplayName', 'keep-out zone (for the CG)');
+	end
+	plot(axesHandle, zone.LastStations, transversePositions, 'r-', 'LineWidth', 2.5, 'DisplayName', 'last moment');
+	grownLines = plot(axesHandle, zone.GrownBox(:,[1 2 2 1 1])', zone.GrownBox(:,[3 3 4 4 3])', '-', 'Color', [0.95 0.5 0.3], 'LineWidth', 1, 'DisplayName', 'object, grown');
+	set(grownLines(2:end), 'HandleVisibility', 'off');
+	patch(axesHandle, objectBox(:,[1 2 2 1])', objectBox(:,[3 3 4 4])', [0.3 0.3 0.3], 'DisplayName', 'object');
+	xlabel(axesHandle, 'Station along the road (m)');
+	ylabel(axesHandle, 'Transverse T (m, left is positive)');
+	title(axesHandle, sprintf('Keep-out zone, road curvature %.4f to %.4f 1/m', min(zone.UsedCurvatures), max(zone.UsedCurvatures)));
+	legend(axesHandle, 'Location', 'best');
+end
+
+if flag_do_debug
+	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
+end
+
+end % Ends main function
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_fixedCurvature
+function zone = fcn_INTERNAL_fixedCurvature(swerveTable, objectBox, transversePositions, options)
+% The zone on a road of one curvature
 roadCurvature = options.RoadCurvature;
 Npositions = numel(transversePositions);
 Nobjects = size(objectBox, 1);
@@ -356,52 +424,87 @@ zone = struct( ...
 	'GrownBox', grownBox, ...
 	'ZonePath', zonePath, ...
 	'FirstObject', firstObject, ...
-	'Spans', spans);
+	'Spans', spans, ...
+	'UsedCurvatures', repmat(roadCurvature, Npositions, 1));
+end % Ends fcn_INTERNAL_fixedCurvature
 
-%% Plot the results (for debugging)?
-if flag_do_plots
-	figHandle = figure(options.FigNum);
-	clf(figHandle);
-	axesHandle = axes(figHandle);
-	hold(axesHandle,'on');
-	grid(axesHandle,'on');
-	if ~isempty(zonePath)
-		fill(axesHandle, zonePath(:,1), zonePath(:,2), [1 0.85 0.8], 'EdgeColor', 'none', 'DisplayName', 'keep-out zone (for the CG)');
-	elseif ~isempty(spans)
-		% One thin strip per row
-		halfStrip = median(diff(transversePositions))/2;
-		if isnan(halfStrip)
-			halfStrip = 0.05;
-		end
-		patch(axesHandle, spans(:,[2 3 3 2])', spans(:,1)' + halfStrip*[-1; -1; 1; 1], [1 0.85 0.8], 'EdgeColor', 'none', 'DisplayName', 'keep-out zone (for the CG)');
+%% fcn_INTERNAL_windingRoad
+function zone = fcn_INTERNAL_windingRoad(swerveTable, objectBox, transversePositions, options)
+% The last moment on a road whose curvature changes. A swerve that starts at
+% station s is looked up at the mean curvature of the road over that swerve
+% (D308). That mean depends on s, and s on the mean, so:
+%   1. the zone is found for several fixed curvatures;
+%   2. going down the road, the last moment is the first place where a start
+%      is later than the last moment for the mean curvature ahead of it.
+road = options.RoadCurvature;
+fixedOptions = {'FarthestLeft', options.FarthestLeft, 'SideSpace', options.SideSpace, 'LookAhead', options.LookAhead, 'FigNum', -1};
+Npositions = numel(transversePositions);
+
+% The stations that matter: from 150 m before the first object to the last
+stations = (min(objectBox(:,1)) - 150:0.5:max(objectBox(:,2)))';
+reach = [stations; stations(end) + (0.5:0.5:1.2*swerveTable.Speed*swerveTable.Periods(end))'];
+curvatures = interp1(road(:,1), road(:,2), min(max(reach, road(1,1)), road(end,1)));
+integral = [0; cumsum(0.25*(curvatures(1:end-1) + curvatures(2:end)))];       % of the curvature over the station
+
+% Zones for fixed curvatures, over the range on this road
+curvatureGrid = linspace(min(curvatures), max(curvatures), 9);
+if curvatureGrid(end) - curvatureGrid(1) < 1E-9
+	curvatureGrid = curvatureGrid(1) + [-1E-9 1E-9];
+end
+Ngrid = numel(curvatureGrid);
+gridStations = nan(Npositions, Ngrid);
+gridPeriods = nan(Npositions, Ngrid);
+for ith_grid = 1:Ngrid
+	gridZone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, objectBox, transversePositions, 'RoadCurvature', curvatureGrid(ith_grid), fixedOptions{:});
+	gridStations(:,ith_grid) = gridZone.LastStations;
+	gridPeriods(:,ith_grid) = gridZone.Periods;
+end
+
+for ith_position = Npositions:-1:1
+	% With no swerve for one of the curvatures, the interpolation gives NaN
+	% near it: such a start does not count
+	meanCurvatures = curvatures(1:numel(stations));
+	for ith_pass = 1:3
+		periods = interp1(curvatureGrid, gridPeriods(ith_position,:), meanCurvatures);
+		periods(isnan(periods)) = 1.5;
+		meanCurvatures = (interp1(reach, integral, stations + swerveTable.Speed*periods) - integral(1:numel(stations)))./(swerveTable.Speed*periods);
+		meanCurvatures = min(max(meanCurvatures, curvatureGrid(1)), curvatureGrid(end));
 	end
-	plot(axesHandle, lastStations, transversePositions, 'r-', 'LineWidth', 2.5, 'DisplayName', 'last moment');
-	grownLines = plot(axesHandle, grownBox(:,[1 2 2 1 1])', grownBox(:,[3 3 4 4 3])', '-', 'Color', [0.95 0.5 0.3], 'LineWidth', 1, 'DisplayName', 'object, grown');
-	set(grownLines(2:end), 'HandleVisibility', 'off');
-	patch(axesHandle, objectBox(:,[1 2 2 1])', objectBox(:,[3 3 4 4])', [0.3 0.3 0.3], 'DisplayName', 'object');
-	xlabel(axesHandle, 'Station along the road (m)');
-	ylabel(axesHandle, 'Transverse T (m, left is positive)');
-	title(axesHandle, sprintf('Keep-out zone, road curvature %.4f 1/m', roadCurvature));
-	legend(axesHandle, 'Location', 'best');
+	latest = interp1(curvatureGrid, gridStations(ith_position,:), meanCurvatures);
+	isInTime = stations <= latest;
+	lastRow = find(isInTime(1:end-1) & ~isInTime(2:end), 1);
+	if isempty(lastRow)
+		lastRow = numel(stations);     % none needed, or none possible
+	end
+
+	% The swerve itself, at that mean curvature
+	thisZone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, objectBox, transversePositions(ith_position), 'RoadCurvature', meanCurvatures(lastRow), fixedOptions{:});
+	moved = min(0, stations(lastRow) - thisZone.LastStations);
+	if lastRow==numel(stations) && thisZone.FlagNeedsSwerve
+		thisZone.FlagImpossible = true;
+		moved = NaN;
+	end
+	thisZone.LastStations = thisZone.LastStations + moved;
+	thisZone.BumperDistances = thisZone.BumperDistances - moved;
+	thisZone.SwerveStations = thisZone.SwerveStations + moved;
+	if isnan(moved)
+		thisZone.Spans = zeros(0, 3);
+	elseif ~isempty(thisZone.Spans)
+		thisZone.Spans = [transversePositions(ith_position) thisZone.LastStations thisZone.Spans(1,3)];
+	end
+	thisZone.UsedCurvatures = meanCurvatures(lastRow);
+	places(ith_position) = thisZone; %#ok<AGROW>
 end
 
-if flag_do_debug
-	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);
+zone = places(1);
+for fieldName = ["LastStations" "BumperDistances" "FlagNeedsSwerve" "FlagImpossible" "Periods" "AmplitudeShares" "Amplitudes" "FirstObject" "Spans" "UsedCurvatures"]
+	zone.(fieldName) = vertcat(places.(fieldName));
 end
-
-end % Ends main function
-
-%% Functions follow
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   ______                _   _
-%  |  ____|              | | (_)
-%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
-%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
-%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
-%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
-%
-% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+zone.Transverse = transversePositions;
+zone.SwerveStations = [places.SwerveStations];
+zone.SwerveTransverse = [places.SwerveTransverse];
+zone.ZonePath = [];
+end % Ends fcn_INTERNAL_windingRoad
 
 %% fcn_INTERNAL_largestShare
 function share = fcn_INTERNAL_largestShare(furthest, amplitudeShares, allowed)

@@ -6,7 +6,7 @@
 
 ## Review now
 
-- **(Claude to user)** The flow chart (1.2), the step pictures (1.3), the obstacle trial (part 2), the keep-out zone (part 3, above all 3.6). The demo is approved (D305). New: part 4, several objects, and part 5, a trial on winding roads.
+- **(Claude to user)** The flow chart (1.2), the step pictures (1.3), the obstacle trial (part 2), the keep-out zone (part 3, above all 3.6). The demo is approved (D305). New: part 4, several objects, and part 5, roads whose radius changes.
 
 # Part 1. A maneuver tree for any curve, without simulating again
 
@@ -262,7 +262,16 @@ At 55 mph, friction 0.75, 0.5 g, on a straight road and on curves of 250 m radiu
 
 **Limits:** the simulated car was followed until 1 s after the swerve; after that it is taken to keep its place. One speed and one friction. All objects stand still. One zone of 40 places takes about 60 ms with two objects, against 7 ms with one.
 
-# Part 5. Roads whose radius changes (trial)
+# Part 5. Roads whose radius changes
+
+Built: `RoadCurvature` may be rows of `[station curvature]`. Each swerve is then looked up at the mean curvature over its length, and 0.3 m is left free beside the car instead of 0.1 m (Sean, D308).
+
+```matlab
+road = [-35 0; 5 1/250];      % straight until station -35 m, 250 m radius from station 5 m
+zone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, parkedCar, linspace(-2.7,-1.4,40)', RoadCurvature=road);
+```
+
+## 5.1 The trial: which curvature to look up
 
 The table holds curves of one radius. On a winding road the curvature changes during the swerve, so one value must be chosen to look up. Trial (55 mph, 0.5 g, swerves of 1.0, 1.4 and 1.8 s, five starting places per road): a look-ahead driver keeps the lane within 8 cm, the swerve is added to its steering, and st5dof is simulated.
 
@@ -282,25 +291,39 @@ Largest error of the looked-up path, m to the side:
 - **In distance along the road,** the car reaches 1 m to the side up to 1.4 m later than the mean says, and up to 2.2 m earlier. Later is the unsafe side, so the outline needs a margin on such roads.
 - **These changes are abrupt:** real roads usually ease into a curve more gently, which should make the errors smaller. Not tested.
 
-Q386 A (D308): the mean is used, with a wider side margin.
+## 5.2 How it was checked
+
+The last moment for the 10 cm box and the parked car, at nine places along each of the seven roads above and from two places in the lane (252 cases). A look-ahead driver keeps the simulated car in its lane, then the swerve is added:
+
+| | 0.3 m beside the car (built) | 0.1 m |
+|---|---|---|
+| Touches | never | never |
+| Closest | 28 cm | 9 cm |
+| Started 4 m later | touches in 19 of 252 | not run |
+| Started 8 m later | touches in all 252 | not run |
+
+- **What the wider margin costs:** on three of these roads, the swerve must start 1.5 to 3 m earlier. Since 0.1 m never touched either, 0.3 m may be more than is needed: Q387.
+- **Limits:** one speed and friction. The road's curvature is measured along the center of the pavement and changes in at least 40 m. On such a road `Spans` gives only the first stretch of the zone.
+- **Time:** about 20 ms for one place.
 
 ## Plan
 
 1. ~~The sine swerves as a table, and the outline as a library function, each with a test.~~ 2026-12-23.
 2. ~~The demo.~~ 2026-12-23; approved by Sean (D305).
 3. ~~Several objects (Sean's shift rule, D284).~~ Built and tested 2026-12-23 (part 4), with a demo of its own, `script_demo_VD_severalObjects`; waits for Sean's look (T010).
-4. Winding roads: tried (part 5); how to build them waits for Q386.
+4. ~~Winding roads.~~ Built and tested 2026-12-23 (part 5, D308); panel 7 of the several-objects demo.
 
 ## Tests for the user
 
-- none open (T009 to T009c: the demo is approved, D305)
+- T010, the several-objects demo, in `Documents/Claude/work_queue.md`. (T009 to T009c: the last-moment demo is approved, D305.)
 
 ## Open questions
 
-(none)
+- **Q387** (Claude, 2026-12-23): how much room beside the car on a road whose radius changes? A, recommended: keep 0.3 m, since only one speed and friction were tried. B: 0.1 m, as on other roads: it never touched in 252 cases, and the last moment comes 1.5 to 3 m later.
 
 ## Change log
 
+- 2026-12-23 9:28 PM, Claude: part 5 is built (D308), with its check (5.2).
 - 2026-12-23 9:15 PM, Claude: the free road is counted from the end of the swerve, as Sean's rule says; the function had counted from 1 s after it, which was too cautious. The numbers of 4.5 are from new runs. Q385 closed (A, a new short demo, D307) and Q386 (A, the mean curvature with a side margin of about 0.3 m, D308).
 - 2026-12-23, Claude: part 5, the trial on winding roads (W159 stage 3).
 - 2026-12-23, Claude: part 4, several objects (W159 stage 5).
@@ -311,4 +334,4 @@ Q386 A (D308): the mean is used, with a wider side margin.
 ## Sources
 
 - Sean's words: D283, D284, D296 to D301. The studies behind the table: `Documentation_VDClass_PathTrees.md`.
-- `Project_VDClass\scratch\claudeRun_W159_method.m` (the flow chart and step pictures), `claudeRun_W159_lastSwerve.m` (all of part 2), `claudeRun_W159_sine.m`, `_keepOut.m`, `_tail.m`, `_howFarLeft.m` (part 3), `claudeRun_W159_multi.m`, `_multiPictures.m`, `_scenes.m` (part 4), `_winding.m` (part 5).
+- `Project_VDClass\scratch\claudeRun_W159_method.m` (the flow chart and step pictures), `claudeRun_W159_lastSwerve.m` (all of part 2), `claudeRun_W159_sine.m`, `_keepOut.m`, `_tail.m`, `_howFarLeft.m` (part 3), `claudeRun_W159_multi.m`, `_multiPictures.m`, `_scenes.m` (part 4), `_winding.m`, `_windZone.m`, `_margin.m` (part 5).
