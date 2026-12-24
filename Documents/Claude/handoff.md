@@ -1,10 +1,10 @@
-# Handoff — 2026-12-23 18:25 ET
+# Handoff — 2026-12-23 19:52 ET
 Was doing: card #1, W159 stage 1. The table of path corrections (D296, D297) is built and tested: three new functions in `Functions/ManeuverEnvelopes`. The method and a trial of the last swerve past an obstacle are in `Documentation_VDClass_ManeuverTrees.md` (D298). Part 3 there is Sean's sine swerve and the last-moment outline (keep-out zone), now library code: `fcn_VD_maneuverEnvelopesSwerveTable`, `...SwervePaths`, `...KeepOutZone` (D299, D300), shown by the new demo `script_demo_VD_lastMomentSwerve` (D301). 150 cases, none late. The demo was reworked at 5:05 PM to Sean's notes (D302). The full suite passes (2026-12-23 18:25; menu cases 13 and 14 run together, case 26 by claudeRun_W159_menuCase).
 Files touched: the three functions and tests above, the demo with `Data/demoData_lastMomentSwerve.mat`, the menu and its test (case 20026), the documents and records; committed on `claude/2026-12-23-after-release`.
 Running now: nothing.
-Next step: Sean looks at panels 1 and 6 of the demo (T009c; the rest is approved, D304), then the merge request; then the Plan in `Documentation_VDClass_ManeuverTrees.md`. After card #1's stages: the suspension models, starting with W037 (high priority).
+Next step: Sean merges MRG018 (this branch; the demo is approved, D305); then a new branch from `origin/main`, and the Plan in `Documentation_VDClass_ManeuverTrees.md`. After card #1's stages: the suspension models, starting with W037 (high priority).
 Open questions: G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
-Waiting on the user: T009c; one review of the delete list (`Project_VDClass\delete_ready.txt`); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one can go, the tire-anchors one is not checked.
+Waiting on the user: the merge of MRG018; one review of the delete list (`Project_VDClass\delete_ready.txt`); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one can go, the tire-anchors one is not checked.
 Waiting on other repos: W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus). PlotRoad: a receipt that W162 is dropped (W163). Templates_2026_12_22 is done, but its new menu parts are not taken here yet; ask Sean whether to.
 Found this session: Demo 22's bend is 0.41 g, where a tree made for a car going straight is 0.87 m off; the st2dof tree uses only 0.42 g of the 0.75 available, which matters from stage 2 on.
 Commit message ready: none pending.

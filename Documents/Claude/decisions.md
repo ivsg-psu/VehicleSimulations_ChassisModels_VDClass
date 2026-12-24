@@ -1546,3 +1546,7 @@ Affects: W159, retired_files_list.md.
 Panel 1 reworded in Sean's words, as "must", "anywhere" and "no time" "are not quite true". A new panel between 5 and 6: the tree of lane changes, and that tree placed three times on the curve, with "There's no requirement that steering has to be a constant input. A lane change input may be preferred because it keeps the swerving vehicle from departing the road suddenly after missing an object." "Panel 5 looks good." "Rest of the demo looks good!"
 Claude reads this as: the dashed white center line stays, and only panels 1 and 6 still need Sean's look before the merge.
 Affects: W159, T009c.
+
+## D305 · 2026-12-23 19:52 ET · Sean Brennan  (the last-moment demo is approved, all 17 panels; ← T009c)
+"Approved", on panels 1 and 6; the other panels were approved in D304. The demo rule (D269) is met for the branch `claude/2026-12-23-after-release`; Claude posts merge request MRG018.
+Affects: W159, MRG018.

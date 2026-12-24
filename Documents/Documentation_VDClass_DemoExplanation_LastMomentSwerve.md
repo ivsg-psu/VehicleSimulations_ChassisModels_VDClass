@@ -66,10 +66,10 @@ It opens within a few seconds, from stored results (`demoRecompute = true` first
 `script_test_fcn_VD_maneuverEnvelopesSwerveTable`, `..._SwervePaths` and `..._KeepOutZone` (which simulates the real car, and starts it 5 m later to see it hit). The demo's numbers: case 20026 of `script_test_fcn_VD_demoRunExample`.
 
 ## Plan
-1. Sean's look at panels 1 and 6 (T009c).
+(nothing planned; the demo is approved, D305)
 
 ## Tests for the user
-- T009c, in `Documents/Claude/work_queue.md`.
+- none open (T009c approved, D305)
 
 ## Open questions
 - (none open)
@@ -78,6 +78,7 @@ It opens within a few seconds, from stored results (`demoRecompute = true` first
 - 2026-12-23, Claude: first write (W159).
 - 2026-12-23, Claude: reworked to Sean's notes of 5:05 PM (D302): true scale, a real road and cars, the new panel 2, equations in panel 7, check 1 over the whole table, no tradeoffs panel.
 - 2026-12-23, Claude: after Sean's second look (D304): panel 1 reworded, new panel 6 with the tree of lane changes.
+- 2026-12-23 7:52 PM, Claude: Sean approved panels 1 and 6 (T009c, D305); all 17 panels are approved.
 
 ## Sources
-- `DemoScripts/script_demo_VD_lastMomentSwerve.m` and its panels (hidden run, 2026-12-23). Sean's words: D296 to D304.
+- `DemoScripts/script_demo_VD_lastMomentSwerve.m` and its panels (hidden run, 2026-12-23). Sean's words: D296 to D305.

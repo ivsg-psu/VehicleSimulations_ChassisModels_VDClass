@@ -6,7 +6,7 @@
 
 ## Review now
 
-- **(Claude to user)** The flow chart (1.2), the step pictures (1.3), the obstacle trial (part 2), the keep-out zone (part 3, above all 3.6), and the demo (T009).
+- **(Claude to user)** The flow chart (1.2), the step pictures (1.3), the obstacle trial (part 2), the keep-out zone (part 3, above all 3.6). The demo is approved (D305).
 
 # Part 1. A maneuver tree for any curve, without simulating again
 
@@ -216,12 +216,12 @@ plot(zone.LastStations, zone.Transverse)
 ## Plan
 
 1. ~~The sine swerves as a table, and the outline as a library function, each with a test.~~ 2026-12-23.
-2. ~~The demo.~~ 2026-12-23; waits for Sean's look (T009).
+2. ~~The demo.~~ 2026-12-23; approved by Sean (D305).
 3. Several objects (Sean's shift rule, D284), and winding roads.
 
 ## Tests for the user
 
-- T009, in `Documents/Claude/work_queue.md`.
+- none open (T009 to T009c: the demo is approved, D305)
 
 ## Open questions
 
