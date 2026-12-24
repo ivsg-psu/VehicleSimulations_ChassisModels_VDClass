@@ -1583,3 +1583,26 @@ Affects: W016, W017, W086, W170 to W174, B010, B011, B021, B022.
 ## D313 · 2026-12-23 22:59 ET · Sean Brennan  (both cards merged; a release follows)
 "Both merged" (10:59 PM). Checked: main 85a4c53 (MRG019, 10:41 PM) and d5e574a (card #2, 10:56 PM; it went in as MRG021, in place of MRG020). Card #1's files on main are identical to the approved branch. 11:08 PM: "prepare a release once the tests pass". Claude prepares VDClass_2026_12_23b; W165 (the first demo's longer outline) stays out, since Sean has not seen it.
 Affects: W159, card #1, card #2, W165.
+
+## D314 · 2026-12-23 23:41 ET · Sean Brennan  (VDClass_2026_12_23b released)
+"Released". Checked on GitHub: the latest release, not a pre-release; its tag is main db30152 (MRG022), identical to the prepared branch. The old branches are deleted.
+Affects: W166.
+
+## D315 · 2026-12-24 01:36 ET · Sean Brennan  (first last-moment demo approved; its merge request on hold)
+"Approved" (T021: the longer outlines and zones of `script_demo_VD_lastMomentSwerve`, panels 10 to 13 and 15), then "HOLD on merge request". Claude posts no merge request for `claude/2026-12-23-first-demo-outline` until Sean says so. No reason given.
+Affects: W165.
+
+## D316 · 2026-12-24 01:45 ET · Sean Brennan  ← Q400, Q401, Q402, Q403 (clean-up before the evening's last merge)
+Sean, 01:37: "Sean would like this last merge of the evening to clean out any remaining to-do items in this repo."
+- Q400 A: the parked items stay parked: "if they are going onto a card, let's keep all on just one card as a holding area. But if they don't need to go onto a card, that's better for now since the card would be unorganized." So they stay in "Parked / Someday", with no card.
+- Q401 A: finish lines for G5 and G6, in Claude's draft words (closes Q260 B).
+- Q402 A: the two leftover worktrees of 2026-12-17 are removed.
+- Q403 B: the README's look-ahead tuning GIF stays as it is, "with a Someday note to return back to tune the controller once the core chassis components are all finished ... we currently do not have any suspension dynamics and this will affect the normal forces and hence tire forces." Recorded as W176.
+Affects: the work queue, G5, G6, W176.
+
+## D317 · 2026-12-24 01:52 ET · Sean Brennan  ← Q404, Q358, Q405, Q406 (clean-up, second panel)
+- Q404 A: Claude posts the merge request MRG023 after this clean-up (ends the hold of D315).
+- Q358, another count: "The original four wheel model = 7 DOFs (LatVel, LongVel, YawRate, 4 tire speeds). Heave / roll / pitch are all captured by suspension behavior and so shouldn't be counted. Each suspension component added to a tire adds 2 DOF per tire (a tire's vertical position and velocity), 2*4 = 8 total DOFs to the current model. 7+8 = 15 total." Meaning, as Claude reads it: 15 counts states (7 speeds, and a position and a speed for each of 4 wheels). What the body's heave, roll and pitch follow from is Q407, asked when the work starts.
+- Q405 A: the new demo-window parts of Templates_2026_12_22 are taken later, as parked work (W177).
+- Q406 A: the naming request goes to Templates now (REQ_VDClass_W060).
+Affects: MRG023, W156, W177, W060.
