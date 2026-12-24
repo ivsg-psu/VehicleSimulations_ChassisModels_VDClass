@@ -8,6 +8,11 @@
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_tireBrushStaticRatio
 %   % * First write (W138, D265)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireBrushStaticRatio
+%   % * Calls the shared wheel and brush-tire functions in place of the
+%   %   st5dof and dt7dof twins (W017)
 
 % TO-DO:
 %
@@ -75,7 +80,7 @@ for stiffnessRatio = [15 24 45]
 		forces = zeros(numel(slips), 1);
 		for ith_slip = 1:2:numel(slips)-1
 			rows = [ith_slip; ith_slip+1];
-			pairForces = fcn_VD_st5dofTireForcesBrush(noAngle(rows), slips(rows), [1; 1], frictions(rows), struct('Ca', [1; 1], 'Cx', stiffnessRatio*[1; 1]));
+			pairForces = fcn_VD_tireBrushForces(noAngle(rows), slips(rows), [1; 1], frictions(rows), struct('Ca', [1; 1], 'Cx', stiffnessRatio*[1; 1]));
 			forces(rows) = -pairForces(:,1);
 		end
 		assert(abs(max(forces) - peakOverSliding) < 1E-4);

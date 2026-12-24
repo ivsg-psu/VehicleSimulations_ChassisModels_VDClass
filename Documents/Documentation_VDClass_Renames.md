@@ -152,6 +152,25 @@ Path following joins speed keeping under the stem `fcn_VD_controllerDriver...`. 
 
 The st2dof closed-loop Simulink model takes the controller's name as an input (character codes); only a comment in its MATLAB Function block named the old name, and that was updated (scratch `claudeRun_W064_rename.m`; the saved model holds no old name).
 
+### 4.10 One function for each single-track and double-track twin (W017, 2026-12-23)
+The st5dof and dt7dof versions of each job became one function (`Documentation_VDClass_TwinFunctions.md`; Q391 B). Both old names are warning wrappers. The input order is unchanged except where noted.
+
+| Before (`fcn_VD_st5dof...` and `fcn_VD_dt7dof...`) | After | Folder |
+|---|---|---|
+| `...WheelVelocities` (dt7dof only) | `fcn_VD_wheelsVelocities`: the number of wheels comes before `vehicle` | `Wheels/` (new) |
+| `...SlipAngles` | `fcn_VD_wheelsSlipAngles` | `Wheels/` |
+| `...WheelSlips` | `fcn_VD_wheelsSlipRatios` | `Wheels/` |
+| `...NormalForces` | `fcn_VD_wheelsNormalForces`: option `NumberOfWheels`; unknown transfer names are refused (B021) | `Wheels/` |
+| `...Wheel2BodyCoordinates` | `fcn_VD_wheelsForcesToBody` | `Wheels/` |
+| `...ForceEquation` | `fcn_VD_wheelsBodyAcceleration` | `Wheels/` |
+| `...StateEquation` | `fcn_VD_wheelsStateEquation` | `Wheels/` |
+| `...CombinedSlips` | `fcn_VD_tireBrushCombinedSlips` | `TireModels/` |
+| `...TireForcesBrush` | `fcn_VD_tireBrushForces` | `TireModels/` |
+| `...AligningMomentsBrush` | `fcn_VD_tireBrushAligningMoments` | `TireModels/` |
+| `...EstimateFrictionCoefficient` | `fcn_VD_tireBrushFrictionFromMoment`: wheel slip comes before `vehicle`; `[]` when it is not known | `TireModels/` |
+
+Unchanged names: `fcn_VD_st5dofRK4`, `fcn_VD_dt7dofRK4` and the two `...Derivatives`. They are front doors to `fcn_VD_brushVehicleRK4` and `fcn_VD_brushVehicleDerivatives` (`BrushVehicle_MATLAB/`, new). With these there are 60 old names in `Functions/DEPRECATED/`.
+
 ## 5. Moves (names unchanged)
 
 | File | From | To |

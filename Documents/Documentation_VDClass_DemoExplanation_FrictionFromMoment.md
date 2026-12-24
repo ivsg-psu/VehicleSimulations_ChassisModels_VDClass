@@ -1,6 +1,6 @@
 # Demo: reading the road's friction from a tire's aligning moment
 
-*`DemoScripts/script_demo_VD_frictionFromMoment.m` (menu: "Reading the road's friction from a tire's aligning moment"); it shows `fcn_VD_dt7dofEstimateFrictionCoefficient` without and with its input `wheel_slip`, and `fcn_VD_tireBrushFrictionFromMoment`, which gives the answer with it (W142). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The estimator's limits are in `Documentation_VDClass_TireAnchors.md`, section 6.9.*
+*`DemoScripts/script_demo_VD_frictionFromMoment.m` (menu: "Reading the road's friction from a tire's aligning moment"); it shows `fcn_VD_tireBrushFrictionFromMoment` without and with its input `wheel_slip`, which gives the answer with it (W142). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The estimator's limits are in `Documentation_VDClass_TireAnchors.md`, section 6.9.*
 
 **Status:** 2026-12-22, Sean Brennan (drafted with Claude). Approved by Sean (Q349 A, Q355 A; D272, D276).
 
@@ -28,7 +28,7 @@ demoStartPanel = 2; script_demo_VD_frictionFromMoment
 ## The idea
 ```matlab
 % slip angles, loads, moments and wheel slips: one row per wheel, FL RL RR FR
-friction = fcn_VD_dt7dofEstimateFrictionCoefficient(slipAngles, normalForces, aligningMoments, tires, wheelSlips);
+friction = fcn_VD_tireBrushFrictionFromMoment(slipAngles, normalForces, aligningMoments, wheelSlips, tires);
 ```
 Leave `wheelSlips` out and the estimator assumes none, as in the paper it comes from.
 

@@ -21,7 +21,7 @@ function tireForces = fcn_VD_tireBrush(tireSlips, corneringStiffnesses, longitud
 %      forces, sliding part .............. (3.24), p. 32
 %      total force ....................... (3.36), p. 35
 %      aligning moment ................... (3.39) to (3.41), p. 37
-% The force equations run in fcn_VD_st5dofTireForcesBrush, the code of the
+% The force equations run in fcn_VD_tireBrushForces, the code of the
 % vehicle models, so the numbers are theirs. The vehicle models use ONE
 % constant friction (PeakOverSliding = 1 here).
 %
@@ -90,7 +90,7 @@ function tireForces = fcn_VD_tireBrush(tireSlips, corneringStiffnesses, longitud
 % DEPENDENCIES:
 %
 %      fcn_DebugTools_checkInputsToFunctions
-%      fcn_VD_st5dofTireForcesBrush
+%      fcn_VD_tireBrushForces
 %      fcn_VD_tireBrushStaticRatio
 %
 % EXAMPLES:
@@ -135,6 +135,12 @@ function tireForces = fcn_VD_tireBrush(tireSlips, corneringStiffnesses, longitud
 %   %   the forces are unchanged
 %   % * That solve moved to fcn_VD_tireBrushStaticRatio, which the vehicle
 %   %   models use too (W138); the forces are unchanged
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireBrush
+%   % * The forces come from fcn_VD_tireBrushForces, all tires in one call;
+%   %   fcn_VD_st5dofTireForcesBrush took them two at a time (W171). The
+%   %   forces are unchanged, bit for bit
 
 % TO-DO:
 %
@@ -229,16 +235,9 @@ if ~isempty(onGround)
 	frictions = fcn_INTERNAL_frictionLaw(slidingSpeedRatios, frictionCoefficients(onGround), ...
 		longitudinalStiffnesses(onGround)./loads, options.PeakOverSliding);
 
-	% Forces: thesis (3.18), (3.20), (3.23), (3.24), (3.36), pp. 29-35, two
-	% tires at a time through the st5dof function (a lone last tire goes
-	% through with itself)
-	groundForces = zeros(numel(onGround), 2);
-	for ith_pair = 1:2:numel(onGround)
-		rows = min([ith_pair; ith_pair + 1], numel(onGround));
-		pairVehicle = struct('Ca', corneringStiffnesses(onGround(rows)), 'Cx', longitudinalStiffnesses(onGround(rows)), 'friction_ratio', 1);
-		groundForces(rows,:) = fcn_VD_st5dofTireForcesBrush(slipAngles(rows), slipRatios(rows), loads(rows), ...
-			frictions(rows), pairVehicle);   % already ISO: Fy negative for a positive slip angle
-	end
+	% Forces: thesis (3.18), (3.20), (3.23), (3.24), (3.36), pp. 29-35
+	tireValues = struct('Ca', corneringStiffnesses(onGround), 'Cx', longitudinalStiffnesses(onGround), 'friction_ratio', 1);
+	groundForces = fcn_VD_tireBrushForces(slipAngles, slipRatios, loads, frictions, tireValues, FigNum=-1);   % already ISO: Fy negative for a positive slip angle
 	tireForces(onGround, 1:2) = groundForces;
 
 	% Aligning moments: thesis (3.39) to (3.41), p. 37

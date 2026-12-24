@@ -49,6 +49,11 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_mdl_VD_dt7dofTireForcesBrush
 %   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofTireForcesBrush
+%   % * Calls the shared wheel and brush-tire functions in place of the
+%   %   st5dof and dt7dof twins (W017)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -117,7 +122,7 @@ sim('mdl_VD_dt7dofTireForcesBrush.slx', TotalTime);
 tolerance = 1e-9;
 % 1. Normal forces: the accelerations are two sine waves; rebuild them from
 %    the Sine Wave blocks' settings and compare, wheel by wheel, with
-%    fcn_VD_dt7dofNormalForces (which lists its wheels FL RL RR FR).
+%    fcn_VD_wheelsNormalForces (which lists its wheels FL RL RR FR).
 sineBlocks = {'mdl_VD_dt7dofTireForcesBrush/State Input/Sine Wave1', 'mdl_VD_dt7dofTireForcesBrush/State Input/Sine Wave2'};
 sineValues = zeros(numel(time), 2);
 for ith_sine = 1:2
@@ -130,10 +135,10 @@ end
 sineValues = [0 0; sineValues(1:end-1,:)];   % load transfer uses the previous step's acceleration, as fcn_VD_dt7dofDerivatives does (D233)
 expectedFz = zeros(numel(time), 4);
 for ith_time = 1:numel(time)
-	expectedFz(ith_time,:) = fcn_VD_dt7dofNormalForces(sineValues(ith_time,:)', vehicle, road_properties, 'both')';
+	expectedFz(ith_time,:) = fcn_VD_wheelsNormalForces(sineValues(ith_time,:)', vehicle, road_properties, 'both')';
 end
 assert(max(abs(Fz - expectedFz), [], 'all') < 1e-6*max(abs(expectedFz), [], 'all'), ...
-	'Normal forces differ from fcn_VD_dt7dofNormalForces (wheel order FL RL RR FR?)');
+	'Normal forces differ from fcn_VD_wheelsNormalForces (wheel order FL RL RR FR?)');
 % 2. Front or rear: run again with no steering. Steering changes only the
 %    front wheels' (1 and 4) slip angles, both by the same angle.
 alphaSteered = alpha; kappaSteered = kappa; FxSteered = Fx; FySteered = Fy; FzSteered = Fz;
@@ -188,10 +193,10 @@ simulated_Fx = simulationOutput.get('Fx');
 simulated_Fy = simulationOutput.get('Fy');
 assert(size(simulated_Fz,1) == N_rows);
 for ith_time = 1:N_rows
-	expectedAlpha = fcn_VD_dt7dofSlipAngles(tableU(ith_time), tableV(ith_time), tableR(ith_time), tableDelta(ith_time,:)', vehicle);
-	expectedKappa = fcn_VD_dt7dofWheelSlips(tableU(ith_time), tableV(ith_time), tableR(ith_time), tableOmega(ith_time,:)', tableDelta(ith_time,:)', vehicle);
-	expectedFz = fcn_VD_dt7dofNormalForces(previousA(ith_time,:)', vehicle, road_properties, 'both');
-	expectedForces = fcn_VD_dt7dofTireForcesBrush(expectedAlpha, expectedKappa, expectedFz, friction_coefficient', vehicle);
+	expectedAlpha = fcn_VD_wheelsSlipAngles(tableU(ith_time), tableV(ith_time), tableR(ith_time), tableDelta(ith_time,:)', vehicle);
+	expectedKappa = fcn_VD_wheelsSlipRatios(tableU(ith_time), tableV(ith_time), tableR(ith_time), tableOmega(ith_time,:)', tableDelta(ith_time,:)', vehicle);
+	expectedFz = fcn_VD_wheelsNormalForces(previousA(ith_time,:)', vehicle, road_properties, 'both');
+	expectedForces = fcn_VD_tireBrushForces(expectedAlpha, expectedKappa, expectedFz, friction_coefficient', vehicle);
 	assert(max(abs(simulated_Fz(ith_time,:)' - expectedFz)) < 1E-8);
 	assert(max(abs(simulated_Fx(ith_time,:)' - expectedForces(:,1))) < 1E-8);
 	assert(max(abs(simulated_Fy(ith_time,:)' - expectedForces(:,2))) < 1E-8);

@@ -34,6 +34,11 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_compare_dt7dofFriction_MATvsSIM
 %   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_dt7dofFriction_MATvsSIM
+%   % * Calls the shared wheel and brush-tire functions in place of the
+%   %   st5dof and dt7dof twins (W017)
 
 % TO-DO:
 %
@@ -215,7 +220,7 @@ for ith_time = 1:numel(results.Time)
 	slipAngle = results.Alpha(ith_time,:)';
 	wheelSlip = results.Kappa(ith_time,:)';
 	normalForce = results.Fz(ith_time,:)';
-	aligningMoment = fcn_VD_dt7dofAligningMomentsBrush(slipAngle, normalForce, frictionCoefficient(:), vehicle, wheelSlip);
+	aligningMoment = fcn_VD_tireBrushAligningMoments(slipAngle, normalForce, frictionCoefficient(:), vehicle, wheelSlip);
 	frictionEstimate(ith_time,:) = fcn_VD_tireBrushFrictionFromMoment(slipAngle, normalForce, aligningMoment, wheelSlip, vehicle, FigNum=-1)';
 end
 end % Ends fcn_INTERNAL_estimateFriction
@@ -258,22 +263,22 @@ for ith_time = 1:N_timeSteps
 	steeringAngle = [frontSteering; 0; 0; frontSteering];   % [FL; RL; RR; FR]
 
 	% Slips at time t
-	slipAngle = fcn_VD_dt7dofSlipAngles(U,V,r,steeringAngle,vehicle);
-	wheelSlip = fcn_VD_dt7dofWheelSlips(U,V,r,omega,steeringAngle,vehicle);
+	slipAngle = fcn_VD_wheelsSlipAngles(U,V,r,steeringAngle,vehicle);
+	wheelSlip = fcn_VD_wheelsSlipRatios(U,V,r,omega,steeringAngle,vehicle);
 	resultsMAT.Alpha(ith_time,:) = slipAngle';
 	resultsMAT.Kappa(ith_time,:) = wheelSlip';
 
 	% Normal forces at time t, from the accelerations of the step before
 	% (as the Simulink model does)
 	if 1==ith_time
-		normalForce = fcn_VD_dt7dofNormalForces([0;0],vehicle,roadProperties,typeOfTransfer);
+		normalForce = fcn_VD_wheelsNormalForces([0;0],vehicle,roadProperties,typeOfTransfer);
 	else
-		normalForce = fcn_VD_dt7dofNormalForces(resultsMAT.States(ith_time-1,8:9)',vehicle,roadProperties,typeOfTransfer);
+		normalForce = fcn_VD_wheelsNormalForces(resultsMAT.States(ith_time-1,8:9)',vehicle,roadProperties,typeOfTransfer);
 	end
 	resultsMAT.Fz(ith_time,:) = normalForce';
 
 	% Tire forces at time t
-	tireForce = fcn_VD_dt7dofTireForcesBrush(slipAngle,wheelSlip,normalForce,frictionCoefficient,vehicle);
+	tireForce = fcn_VD_tireBrushForces(slipAngle,wheelSlip,normalForce,frictionCoefficient,vehicle);
 	resultsMAT.Fx(ith_time,:) = tireForce(:,1)';
 	resultsMAT.Fy(ith_time,:) = tireForce(:,2)';
 

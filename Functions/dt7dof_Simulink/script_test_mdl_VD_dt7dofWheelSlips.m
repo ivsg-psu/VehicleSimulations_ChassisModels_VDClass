@@ -41,6 +41,11 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_mdl_VD_dt7dofWheelSlips
 %   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofWheelSlips
+%   % * Calls the shared wheel and brush-tire functions in place of the
+%   %   st5dof and dt7dof twins (W017)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -141,7 +146,7 @@ simulationOutput = sim(simulationInput);
 simulated_kappa = simulationOutput.get('kappa');
 assert(size(simulated_kappa,1) == N_rows);
 for ith_time = 1:N_rows
-	expectedKappa = fcn_VD_dt7dofWheelSlips(tableU(ith_time), tableV(ith_time), tableR(ith_time), tableOmega(ith_time,:)', tableDelta(ith_time,:)', vehicle);
+	expectedKappa = fcn_VD_wheelsSlipRatios(tableU(ith_time), tableV(ith_time), tableR(ith_time), tableOmega(ith_time,:)', tableDelta(ith_time,:)', vehicle);
 	assert(max(abs(simulated_kappa(ith_time,:)' - expectedKappa)) < 1E-12);
 end
 

@@ -46,6 +46,11 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_mdl_VD_dt7dofNormalForces
 %   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofNormalForces
+%   % * Calls the shared wheel and brush-tire functions in place of the
+%   %   st5dof and dt7dof twins (W017)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -105,7 +110,7 @@ sim('mdl_VD_dt7dofNormalForces.slx', TotalTime);
 %% Check the results against the MATLAB function, wheel by wheel
 % The model's accelerations are two sine waves; rebuild them from the
 % Sine Wave blocks' own settings, then compute the normal forces with
-% fcn_VD_dt7dofNormalForces, which lists its wheels in README C5's order
+% fcn_VD_wheelsNormalForces, which lists its wheels in README C5's order
 % FL RL RR FR. Every column must match: a Mux wired in another order fails
 % here (W018). Load transfer uses the PREVIOUS step's acceleration (zero
 % at the start), in the model as in fcn_VD_dt7dofDerivatives (D233).
@@ -121,11 +126,11 @@ end
 sineValues = [0 0; sineValues(1:end-1,:)];   % the previous step's acceleration (D233)
 expectedFz = zeros(numel(time), 4);
 for ith_time = 1:numel(time)
-	expectedFz(ith_time,:) = fcn_VD_dt7dofNormalForces(sineValues(ith_time,:)', vehicle, road_properties, 'both')';
+	expectedFz(ith_time,:) = fcn_VD_wheelsNormalForces(sineValues(ith_time,:)', vehicle, road_properties, 'both')';
 end
 largestDifference = max(abs(Fz - expectedFz), [], 'all');
 assert(largestDifference < 1e-6*max(abs(expectedFz), [], 'all'), ...
-	'Simulink normal forces differ from fcn_VD_dt7dofNormalForces by %.3g N (wheel order FL RL RR FR?)', largestDifference);
+	'Simulink normal forces differ from fcn_VD_wheelsNormalForces by %.3g N (wheel order FL RL RR FR?)', largestDifference);
 % The check can tell the wheels apart: each pair of columns differs
 for first = 1:3
 	for second = first+1:4
@@ -152,7 +157,7 @@ simulationOutput = sim(simulationInput);
 simulated_Fz = simulationOutput.get('Fz');
 assert(size(simulated_Fz,1) == N_rows);
 for ith_time = 1:N_rows
-	expectedFz = fcn_VD_dt7dofNormalForces(previousA(ith_time,:)', vehicle, road_properties, 'both');
+	expectedFz = fcn_VD_wheelsNormalForces(previousA(ith_time,:)', vehicle, road_properties, 'both');
 	assert(max(abs(simulated_Fz(ith_time,:)' - expectedFz)) < 1E-8);
 end
 

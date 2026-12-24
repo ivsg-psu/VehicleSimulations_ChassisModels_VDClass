@@ -106,6 +106,10 @@ function [bodyPitch, bodyRoll, forwardAccel, sidewaysAccel] = fcn_VD_calcBodyPit
 %   %   % repo (D107); inputs must now be K x 1 columns; the ISO sign
 %   %   % convention and the steady-turning form of the sideways
 %   %   % acceleration stated in the header. Results unchanged.
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_calcBodyPitchRollFromAccel
+%   % * Comments name the shared wheel and brush-tire functions (W017)
 
 % TO-DO:
 %
@@ -114,7 +118,7 @@ function [bodyPitch, bodyRoll, forwardAccel, sidewaysAccel] = fcn_VD_calcBodyPit
 %   % * Optional: the vertical load on each wheel (front-rear and
 %   %   % left-right load transfer) from the same accelerations, the
 %   %   % center of mass height, wheelbase and track
-%   %   % (fcn_VD_dt7dofNormalForces holds the load-transfer formulas)
+%   %   % (fcn_VD_wheelsNormalForces holds the load-transfer formulas)
 %   % * Optional: the gains from vehicle parameters (roll stiffness,
 %   %   % pitch stiffness, center of mass height) instead of degrees per g
 

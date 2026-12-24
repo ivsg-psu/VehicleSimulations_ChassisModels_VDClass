@@ -27,6 +27,11 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_plotTireCurves
 %   % * Solid lines only, told apart by color and width (L037, W147)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotTireCurves
+%   % * Calls the shared wheel and brush-tire functions in place of the
+%   %   st5dof and dt7dof twins (W017)
 
 % TO-DO:
 %
@@ -281,7 +286,7 @@ function [tireCurves, curveInfo] = fcn_INTERNAL_linearAndBrushCurves(frictionCoe
 %   linear: fcn_VD_st2dofTireForcesLinear (lateral). Its longitudinal
 %           stiffness and its trail are taken from the brush parameters,
 %           so that both models have the same slopes at zero slip.
-%   brush:  fcn_VD_st5dofTireForcesBrush, fcn_VD_st5dofAligningMomentsBrush,
+%   brush:  fcn_VD_tireBrushForces, fcn_VD_tireBrushAligningMoments,
 %           with the parameters of fcn_VD_brushModelParameters (st5dof:
 %           per axle). Forces divided by the axle load are the same as per
 %           wheel.
@@ -304,22 +309,22 @@ numberOfAngles = numel(slipAngles);
 brushFy = zeros(numberOfAngles,1);
 brushMz = zeros(numberOfAngles,1);
 for ith_angle = 1:numberOfAngles
-	tireForces = fcn_VD_st5dofTireForcesBrush(slipAngles(ith_angle)*[1; 1], [0; 0], axleLoads, mu, vehicleBrush);
+	tireForces = fcn_VD_tireBrushForces(slipAngles(ith_angle)*[1; 1], [0; 0], axleLoads, mu, vehicleBrush);
 	brushFy(ith_angle) = tireForces(1,2);
-	moments = fcn_VD_st5dofAligningMomentsBrush(slipAngles(ith_angle)*[1; 1], axleLoads, mu, vehicleBrush);
+	moments = fcn_VD_tireBrushAligningMoments(slipAngles(ith_angle)*[1; 1], axleLoads, mu, vehicleBrush);
 	brushMz(ith_angle) = moments(1);
 end
 numberOfSlips = numel(kappa);
 brushFx = zeros(numberOfSlips,1);
 for ith_slip = 1:numberOfSlips
-	tireForces = fcn_VD_st5dofTireForcesBrush([0; 0], kappa(ith_slip)*[1; 1], axleLoads, mu, vehicleBrush);
+	tireForces = fcn_VD_tireBrushForces([0; 0], kappa(ith_slip)*[1; 1], axleLoads, mu, vehicleBrush);
 	brushFx(ith_slip) = tireForces(1,1);
 end
 
 % Linear: the st2dof function for Fy; Fx = Cx*kappa; Mz = -trail*Fy, with
 % the brush model's trail at zero slip (its moment over its force as the
 % slip angle goes to zero): a/3, with a half the patch's full length
-% contact_patch_length (Xi1 in fcn_VD_st5dofAligningMomentsBrush; B008)
+% contact_patch_length (Xi1 in fcn_VD_tireBrushAligningMoments; B008)
 linearFy = zeros(numberOfAngles,1);
 for ith_angle = 1:numberOfAngles
 	axleForces = fcn_VD_st2dofTireForcesLinear(slipAngles(ith_angle)*[1 1], vehicleParameters, -1);
