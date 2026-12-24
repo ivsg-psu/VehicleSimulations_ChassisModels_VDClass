@@ -1550,3 +1550,7 @@ Affects: W159, T009c.
 ## D305 · 2026-12-23 19:52 ET · Sean Brennan  (the last-moment demo is approved, all 17 panels; ← T009c)
 "Approved", on panels 1 and 6; the other panels were approved in D304. The demo rule (D269) is met for the branch `claude/2026-12-23-after-release`; Claude posts merge request MRG018.
 Affects: W159, MRG018.
+
+## D306 · 2026-12-23 19:53 ET · Sean Brennan  (MRG018 merged)
+Pull request 35, squash-merged by Sean. Checked: main 81b6ec1 is identical to the approved branch at cb9d866. No release asked for yet.
+Affects: W159, card #1.
