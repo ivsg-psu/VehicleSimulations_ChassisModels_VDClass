@@ -42,6 +42,8 @@
 %   %   cars; new panel, the car shrunk to a point; the two numbers of the
 %   %   lane change with their equations; check 1 over the whole table, with
 %   %   the stored turns shown; the tradeoffs panel removed
+%   % * The outlines run across the whole front of the object, as in
+%   %   script_demo_VD_severalObjects (W165, D311)
 
 % TO-DO:
 %
@@ -121,9 +123,13 @@ swerveTable = storedResults.SwerveTable;
 rightmostPlace = -laneWidth + swerveTable.HalfWidth;          % the car just inside the lane
 places = linspace(rightmostPlace, -0.6, 60)';
 roadCurvatures = [0 1 -1]/curveRadius;
+% The outlines run across the whole front of the object, from the right edge
+% to the left edge of the grown box, also where it stands on the shoulder
+boxPlaces = fcn_INTERNAL_acrossFront(smallBox, swerveTable);
+carPlaces = fcn_INTERNAL_acrossFront(parkedCar, swerveTable);
 for ith_road = 1:3
-	sceneData.BoxZones(ith_road) = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, smallBox, places, RoadCurvature=roadCurvatures(ith_road));
-	sceneData.CarZones(ith_road) = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, parkedCar, places, RoadCurvature=roadCurvatures(ith_road));
+	sceneData.BoxZones(ith_road) = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, smallBox, boxPlaces, RoadCurvature=roadCurvatures(ith_road));
+	sceneData.CarZones(ith_road) = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, parkedCar, carPlaces, RoadCurvature=roadCurvatures(ith_road));
 end
 
 % How long the two basic steps take on this computer
@@ -142,7 +148,11 @@ sceneData.SimulationsBySearch = Nplaces*mean(storedResults.SearchCounts);
 sceneData.SimulationsPerOutline = numel(swerveTable.Periods);       % each swerve once, then slid by hand
 sceneData.SimulationsForTable = swerveTable.NumberOfSimulations;
 pathCheck = storedResults.PathCheck;
-usedPeriods = [vertcat(sceneData.BoxZones.Periods); vertcat(sceneData.CarZones.Periods)];     % the swerves in the outlines
+allPeriods = [vertcat(sceneData.BoxZones.Periods); vertcat(sceneData.CarZones.Periods)];      % the swerves in the outlines
+allPlaces = [vertcat(sceneData.BoxZones.Transverse); vertcat(sceneData.CarZones.Transverse)];
+usedPeriods = allPeriods(allPlaces >= rightmostPlace);                                        % from places in the lane
+slowestUsed = max(allPeriods);                                                                % from the shoulder: further to go
+shoulderError = max(pathCheck.Errors(:, 1:find(swerveTable.Periods >= slowestUsed, 1)), [], 'all');
 speedUp = sceneData.SimulationsBySearch*sceneData.SecondsPerSimulation/sceneData.SecondsPerLookUp;
 
 % The check against the real car, all conditions together
@@ -211,8 +221,8 @@ panels = [ ...
 	fcn_INTERNAL_makePanel({sprintf(['Check 1: are the looked-up paths right? The worst agreement is expected as far as possible from any stored turn: halfway between two. ' ...
 	'Of all such places in the table, this one is the worst for the swerves used. Looked up and simulated still agree within %.0f cm.'], ...
 	100*pathCheck.LargestShort), ...
-	sprintf('The outlines in this demo use swerves with periods of %.1f to %.1f s. The slowest in the table, %.0f s, agree within %.0f cm.', ...
-	min(usedPeriods), max(usedPeriods), swerveTable.Periods(end), 100*pathCheck.LargestError)}, ...
+	sprintf('From places in the lane, the outlines use swerves of %.1f to %.1f s. From the shoulder they are slower, up to %.1f s, and agree within %.0f cm.', ...
+	min(usedPeriods), max(usedPeriods), slowestUsed, 100*shoulderError)}, ...
 	1, secondsPerStep + 3, @(a,s) fcn_INTERNAL_drawPathCheck(a, sceneData)); ...
 	fcn_INTERNAL_makePanel({['Check 2: is the outline right? The car''s real, turning body is simulated, and slid up to the parked car until it touches ' ...
 	'(circles). The outline comes a little earlier: that is the safe side.']}, ...
@@ -239,6 +249,14 @@ fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_lastMomentSwe
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_acrossFront
+function places = fcn_INTERNAL_acrossFront(objectBox, table)
+% Places for the car's CG, across the whole front of an object as grown by
+% the car's size (0.1 m is left free beside it)
+growth = table.HalfWidth + 0.1;
+places = linspace(objectBox(3) - growth + 0.001, objectBox(4) + growth - 0.001, 60)';
+end % Ends fcn_INTERNAL_acrossFront
 
 %% fcn_INTERNAL_computeResults
 function results = fcn_INTERNAL_computeResults(settings)
@@ -303,9 +321,9 @@ results.Checks = checks;
 % Check 2's circles: the parked car, on the demo's three roads
 table = results.SwerveTable;
 roadCurvatures = [0 1 -1]/settings.curveRadius;
-circlePlaces = linspace(-settings.laneWidth + table.HalfWidth, -1.6, 7)';
+circlePlaces = linspace(settings.parkedCar(3) - table.HalfWidth, -1.6, 9)';     % from its right side, on the shoulder
 results.CirclePlaces = circlePlaces;
-results.CircleDistances = nan(7, 3);
+results.CircleDistances = nan(9, 3);
 for ith_road = 1:3
 	zone = fcn_VD_maneuverEnvelopesKeepOutZone(table, settings.parkedCar, circlePlaces, RoadCurvature=roadCurvatures(ith_road), FigNum=-1);
 	for ith_place = find(~isnan(zone.LastStations))'
@@ -519,7 +537,7 @@ lines = {['Does this method work, generally? ' answer]};
 if Nimpossible > 0 || any(isMissed)
 	lines{end+1} = sprintf('In %d more the real car misses the object without the room to spare; in %d no such swerve exists, and the car must brake.', nnz(isMissed), Nimpossible);
 end
-lines{end+1} = 'Not tried: braking while swerving, curves that change radius, a car that is not yet steady when it starts, other cars.';
+lines{end+1} = 'Not tried: braking while swerving, a car that is not yet steady when it starts, other cars. (Several objects, and curves that change radius: the next demo.)';
 end % Ends fcn_INTERNAL_verdict
 
 %% fcn_INTERNAL_makePanel
@@ -989,16 +1007,16 @@ function stepLines = fcn_INTERNAL_drawOutline(demoAxes, sceneData, whichObject, 
 stepLines = {};
 colors = fcn_INTERNAL_colors;
 if whichObject==1
-	zone = sceneData.BoxZones(whichRoad); viewLimits = [-30 12];
+	zone = sceneData.BoxZones(whichRoad); viewLimits = [-34 12];
 else
-	zone = sceneData.CarZones(whichRoad); viewLimits = [-38 12];
+	zone = sceneData.CarZones(whichRoad); viewLimits = [-46 12];
 end
 grownBox = zone.GrownBox;
 hasLast = find(~isnan(zone.LastStations));
 [~, middle] = min(abs(zone.Transverse(hasLast) + sceneData.LaneWidth/2));
 shown = hasLast(round([middle, 1, 0.5*middle, 0.5*(middle + 0.9*numel(hasLast)), 0.9*numel(hasLast)]));     % the middle of the lane first
 fcn_INTERNAL_equalView(demoAxes, viewLimits, 0);
-fcn_INTERNAL_drawRoad(demoAxes, sceneData, [-60 40], 0);
+fcn_INTERNAL_drawRoad(demoAxes, sceneData, [-90 40], 0);
 carNow = shown(min(max(stepIndex, 1), 5));
 if stepIndex==6
 	carNow = shown(1);
@@ -1030,7 +1048,8 @@ else
 	fcn_INTERNAL_drawPoint(demoAxes, zone.LastStations(carNow), zone.Transverse(carNow), 'the car as a point, its CG');
 end
 if stepIndex==6
-	stepLines = {'The shaded area, closed by the thin line, is the keep-out zone: a CG that enters it while following the road can no longer swerve past.'};
+	stepLines = {['The thick red line is not a path: it joins the last places to start, across the whole front of the object. Behind it, closed by the thin line, ' ...
+		'is the keep-out zone: a CG that enters it while following the road can no longer swerve past.']};
 else
 	plot(demoAxes, grownBox(1), grownBox(4), 'o', 'Color', [0.55 0 0.6], 'LineWidth', 2.5, 'MarkerSize', 13, 'DisplayName', 'the corner to miss');
 end
@@ -1046,8 +1065,8 @@ colors = fcn_INTERNAL_colors;
 zone = sceneData.CarZones(stepIndex + 1);
 curvature = (3 - 2*stepIndex)/sceneData.CurveRadius;
 hasLast = ~isnan(zone.LastStations);
-fcn_INTERNAL_equalView(demoAxes, [-42 18], sign(curvature)*2);
-fcn_INTERNAL_drawRoad(demoAxes, sceneData, [-70 50], curvature);
+fcn_INTERNAL_equalView(demoAxes, [-62 18], sign(curvature)*4);
+fcn_INTERNAL_drawRoad(demoAxes, sceneData, [-90 50], curvature);
 [X, Y] = fcn_INTERNAL_roadToMap(fcn_INTERNAL_finer(zone.ZonePath(:,1)), fcn_INTERNAL_finer(zone.ZonePath(:,2)), curvature);
 patch(demoAxes, 'XData', X, 'YData', Y, 'FaceColor', colors.Zone, 'FaceAlpha', 0.75, 'EdgeColor', colors.Outline, 'LineWidth', 1, 'DisplayName', 'keep-out zone for the CG');
 [~, middle] = min(abs(zone.Transverse + sceneData.LaneWidth/2));
@@ -1074,8 +1093,8 @@ function stepLines = fcn_INTERNAL_drawThreeRoads(demoAxes, sceneData)
 stepLines = {};
 colors = fcn_INTERNAL_colors;
 names = {'straight road', 'left curve', 'right curve'};
-fcn_INTERNAL_equalView(demoAxes, [-38 8], -1);
-fcn_INTERNAL_drawRoad(demoAxes, sceneData, [-60 40], 0);
+fcn_INTERNAL_equalView(demoAxes, [-62 8], -1);
+fcn_INTERNAL_drawRoad(demoAxes, sceneData, [-90 40], 0);
 fcn_INTERNAL_drawParkedCar(demoAxes, sceneData, 0);
 for ith_road = [2 3 1]
 	zone = sceneData.CarZones(ith_road);
@@ -1144,8 +1163,8 @@ function stepLines = fcn_INTERNAL_drawRealCar(demoAxes, sceneData, stepIndex)
 colors = fcn_INTERNAL_colors;
 names = {'a straight road', 'a left curve', 'a right curve'};
 zone = sceneData.CarZones(stepIndex);
-fcn_INTERNAL_equalView(demoAxes, [-38 8], -1);
-fcn_INTERNAL_drawRoad(demoAxes, sceneData, [-60 40], 0);
+fcn_INTERNAL_equalView(demoAxes, [-62 8], -1);
+fcn_INTERNAL_drawRoad(demoAxes, sceneData, [-90 40], 0);
 fcn_INTERNAL_drawParkedCar(demoAxes, sceneData, 0);
 plot(demoAxes, zone.LastStations, zone.Transverse, '-', 'Color', colors.Outline, 'LineWidth', 3.5, 'DisplayName', 'last-moment outline');
 plot(demoAxes, -sceneData.CircleDistances(:,stepIndex) - sceneData.SwerveTable.CGToFrontBumper, sceneData.CirclePlaces, 'o', 'Color', 'k', ...

@@ -1583,3 +1583,7 @@ Affects: W016, W017, W086, W170 to W174, B010, B011, B021, B022.
 ## D313 · 2026-12-23 22:59 ET · Sean Brennan  (both cards merged; a release follows)
 "Both merged" (10:59 PM). Checked: main 85a4c53 (MRG019, 10:41 PM) and d5e574a (card #2, 10:56 PM; it went in as MRG021, in place of MRG020). Card #1's files on main are identical to the approved branch. 11:08 PM: "prepare a release once the tests pass". Claude prepares VDClass_2026_12_23b; W165 (the first demo's longer outline) stays out, since Sean has not seen it.
 Affects: W159, card #1, card #2, W165.
+
+## D314 · 2026-12-23 23:41 ET · Sean Brennan  (VDClass_2026_12_23b released)
+"Released". Checked on GitHub: the latest release, not a pre-release; its tag is main db30152 (MRG022), identical to the prepared branch. The old branches are deleted.
+Affects: W166.

@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q400 · S001 · W176 (W167 to W169 are free too) · D314 · T021 · B023 · L042 · R001**
+**ID ledger: next Q400 · S001 · W176 (W167 to W169 are free too) · D315 · T022 · B023 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -23,39 +23,24 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-23 23:09. The two cards of this evening are done and merged (MRG019, MRG021). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-23 23:58. One card is open; the release is made. After it: the suspension models (parked below, starting with W037). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
-**Agents working now:** none (2026-12-23 23:09). Last release: VDClass_2026_12_23 (main 1d72fd1, MRG017). Merged since, not released: MRG018, MRG019, MRG021 (main d5e574a).
+**Agents working now:** none (2026-12-23 23:58). Last release: VDClass_2026_12_23b (main db30152, MRG022).
 
-### #1 VDClass_2026_12_23b is released
-*It holds the last moment to swerve (two demos) and the one solver for st5dof and dt7dof. Everything in it is merged and approved; only the notes and records are still on a branch.*
-- **Status:** Waiting
-- **Goal:** G5
-- **What:** the release notes, the one-line history, the README's folder lists and the records are merged; then the release is made on GitHub.
-- **Why:** other repos install VDClass from its newest release.
-- **Next by:** Sean
-- **Next:** Sean merges MRG022 (branch `claude/2026-12-23-after-merges`), then makes the release VDClass_2026_12_23b.
-- **Then:** Claude checks the release on GitHub and starts card #2.
-- **Waits on:** the merge of MRG022
-- **Sean's part:** Light: one merge, one release
-- **Duration:** Sean 10 min
-- **Can start:** now
-- **As of:** 2026-12-23 23:09
-- **ID:** W166
-
-### #2 The first last-moment demo shows the whole front of the object
-*The second demo's outline now runs across the whole front of the objects (D309). The first demo's still stops where the car no longer fits in the lane.*
+### #1 The first last-moment demo shows the whole front of the object
+*Built and tested on branch `claude/2026-12-23-first-demo-outline`: both demos now show the outline across the whole front of the object. Sean has not seen it in the first one yet.*
 - **Status:** Waiting
 - **Goal:** G6
 - **What:** the outlines and keep-out zones of `script_demo_VD_lastMomentSwerve`, panels 10 to 13 and 15, run from the right edge to the left edge of the grown object; its text on the check of the looked-up paths covers the slower swerves from the shoulder (up to 3.4 s, about 15 cm off).
 - **Why:** both demos should show the same thing (Sean, Q388 A, D311).
-- **Next by:** Claude
-- **Next:** apply the prepared change (`Project_VDClass\scratch\W159_src\w165.pl`), compute the demo's results again, and show Sean the panels.
-- **Waits on:** the release (it stays out of it)
+- **Next by:** Sean
+- **Next:** T021, Sean's look at the changed panels, after the MATLAB update.
+- **Then:** Claude runs the full suite once on the updated MATLAB, then posts the merge request.
+- **Waits on:** T021 and the MATLAB update
 - **Sean's part:** Light: a look at the changed panels
-- **Duration:** Claude 30 min, Sean 5 min
-- **Can start:** after the release
-- **As of:** 2026-12-23 23:09
+- **Duration:** Sean 5 min, Claude 15 min
+- **Can start:** now
+- **As of:** 2026-12-23 23:58
 - **ID:** W165
 
 ## Waiting on the user
@@ -63,9 +48,9 @@
 ### Questions
 - G5 and G6 have no "done when": Sean words them (Q260 B, D215).
 ### Tests to run
-- none
+- T021: Look at the first last-moment demo again (`demoStartPanel = 10; script_demo_VD_lastMomentSwerve`). (1) Are the longer outlines and zones of panels 10 to 13 and 15 clear? (2) Approve them for the merge, or say what to change.
 ### Merges
-- MRG022: `claude/2026-12-23-after-merges` (release notes and records), then the release VDClass_2026_12_23b.
+- none
 ### Waiting on other repos (nothing to do here)
 - PlotRoad: a receipt that W162 is dropped (W163).
 - The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004). Templates: a held request, on Sean's word (W060).
@@ -148,6 +133,7 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- **W166, the release VDClass_2026_12_23b** (2026-12-23 23:41, D314; MRG022, main db30152).
 - **Old card #1, W159** (2026-12-23 22:41; MRG018, MRG019; main 85a4c53): the last moment to swerve, looked up: one object, several, and roads whose radius changes; two demos, approved (D305, D310). W164 with it.
 - **Old card #2, W086, W017, W016** (2026-12-23 22:56; MRG021; main d5e574a): two tire functions retired, one function for each st5dof and dt7dof twin (W170 to W174), component folders finished; B010, B011, B021, B022 closed (D312).
 - **W164** (2026-12-23 20:22): the self-check of `fcn_VD_createTransformMatrix` no longer runs in fast mode; one matrix takes 0.003 ms instead of 0.19 ms, and the test compares 343 of them with MATLAB's own.

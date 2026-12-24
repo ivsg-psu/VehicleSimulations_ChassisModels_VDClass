@@ -895,7 +895,16 @@ assert(numel(swerveChecksHere.Early) == 150 && all(swerveChecksHere.Early > 0));
 assert(~any(swerveChecksHere.FlagImpossible));
 assert(swerveSceneHere.PathCheck.LargestShort < 0.1);                              % "agree within", for the swerves the outlines use
 assert(swerveSceneHere.PathCheck.LargestError < 0.25);                             % and for the slowest in the table
-assert(max([vertcat(swerveSceneHere.CarZones.Periods); vertcat(swerveSceneHere.BoxZones.Periods)]) < swerveSceneHere.PathCheck.ShortPeriod + 0.05);
+inLaneHere = [vertcat(swerveSceneHere.CarZones.Transverse); vertcat(swerveSceneHere.BoxZones.Transverse)] >= -swerveSceneHere.LaneWidth + swerveSceneHere.SwerveTable.HalfWidth;
+periodsHere = [vertcat(swerveSceneHere.CarZones.Periods); vertcat(swerveSceneHere.BoxZones.Periods)];
+assert(max(periodsHere(inLaneHere)) < swerveSceneHere.PathCheck.ShortPeriod + 0.05);
+carZoneHere = swerveSceneHere.CarZones(1);                                         % the outline runs across the whole front
+assert(abs(carZoneHere.Transverse(1) - carZoneHere.GrownBox(3)) < 0.01 && abs(carZoneHere.Transverse(end) - carZoneHere.GrownBox(4)) < 0.01);
+for roadHere = 1:3                                                                 % and the simulated car is never earlier than it, also on the shoulder
+	lookedUpHere = interp1(swerveSceneHere.CarZones(roadHere).Transverse, swerveSceneHere.CarZones(roadHere).BumperDistances, swerveSceneHere.CirclePlaces);
+	realHere = swerveSceneHere.CircleDistances(:,roadHere);
+	assert(nnz(~isnan(realHere)) >= 7 && all(lookedUpHere(~isnan(realHere)) > realHere(~isnan(realHere))));
+end
 laterHere = [swerveSceneHere.CarZones([2 3]).BumperDistances] - swerveSceneHere.CarZones(1).BumperDistances;
 assert(all(laterHere(~isnan(laterHere)) > 0));                                     % "on a curve it comes earlier", at every place in the lane
 assert(max(swerveSceneHere.BoxMiddle.SwerveTransverse) < 0.01);                    % "no further left than the dashed center line"
