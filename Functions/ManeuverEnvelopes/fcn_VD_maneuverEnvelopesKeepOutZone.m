@@ -208,6 +208,7 @@ lookAhead = options.LookAhead;
 if isempty(lookAhead)
 	lookAhead = swerveTable.Speed^2/(2*9.81*swerveTable.AccelerationLimit);
 end
+endRow = find(swerveTable.TimesAfter <= 0, 1, 'last');         % the end of the swerve; the stored paths go on for 1 s
 
 % Finer periods, from the stored ones
 finePeriods = linspace(swerves.Periods(1), swerves.Periods(end), 121);
@@ -263,7 +264,7 @@ for ith_position = find(flagNeedsSwerve)'
 		enters(ith_object,:) = fcn_INTERNAL_firstReach(distances, offsets, rightSides(ith_object) - startT);
 	end
 	flagClears = ~isnan(leaves);
-	stillThere = repmat(distances(end,:) + lookAhead/stationPerMeter, Nobjects, 1);
+	stillThere = repmat(max(distances(end,:), distances(endRow,:) + lookAhead/stationPerMeter), Nobjects, 1);
 	leaves(~flagClears) = stillThere(~flagClears);     % ends beside it: free road is needed up to the look-ahead
 	for ith_object = 1:Nobjects*(Nobjects > 1)
 		% Unless it only peaks there and ends right of the object again
@@ -298,9 +299,9 @@ for ith_position = find(flagNeedsSwerve)'
 		end
 
 		% The latest one that stays clear. (After the swerve the path ends:
-		% the car is taken to keep its place, for the look-ahead distance.)
+		% the car is taken to keep its place, until the look-ahead ends.)
 		[latest, best] = max(starts);
-		while isfinite(latest) && fcn_INTERNAL_touches(latest + distances(:,best)*stationPerMeter, startT + offsets(:,best), grownBox, rightSides, lookAhead)
+		while isfinite(latest) && fcn_INTERNAL_touches(latest + distances(:,best)*stationPerMeter, startT + offsets(:,best), grownBox, rightSides, latest + distances(endRow,best)*stationPerMeter + lookAhead)
 			starts(best) = -Inf;
 			[latest, best] = max(starts);
 		end
@@ -451,14 +452,15 @@ reached(usable) = distances(upper-1) + fraction.*(distances(upper) - distances(u
 end % Ends fcn_INTERNAL_firstReach
 
 %% fcn_INTERNAL_touches
-function flagTouches = fcn_INTERNAL_touches(stations, transverse, grownBox, rightSides, lookAhead)
+function flagTouches = fcn_INTERNAL_touches(stations, transverse, grownBox, rightSides, freeUntil)
 % Does this one path enter a grown object, on the way or while the car
-% keeps its place after it? (1 mm of the left side is let go)
+% keeps its place after it, up to station freeUntil? (1 mm of the left side
+% is let go)
 flagTouches = false;
 for ith_object = 1:size(grownBox,1)
 	leftSide = grownBox(ith_object,4) - 0.001;
 	flagInside = stations > grownBox(ith_object,1) & stations < grownBox(ith_object,2) & transverse > rightSides(ith_object) & transverse < leftSide;
-	flagAfter = stations(end) < grownBox(ith_object,2) & stations(end) + lookAhead > grownBox(ith_object,1) + 1E-6 ...
+	flagAfter = stations(end) < grownBox(ith_object,2) & freeUntil > grownBox(ith_object,1) + 1E-6 ...
 		& transverse(end) > rightSides(ith_object) & transverse(end) < leftSide;
 	flagTouches = flagTouches || any(flagInside) || flagAfter;
 end

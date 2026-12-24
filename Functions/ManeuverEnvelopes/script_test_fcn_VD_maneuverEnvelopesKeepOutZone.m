@@ -227,7 +227,8 @@ stopDistance = swerveTable.Speed^2/(2*9.81*swerveTable.AccelerationLimit);
 wall = [20 21 -4 4];
 withWall = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, [parkedCar; wall], middle);
 assert(withWall.FlagImpossible);
-assert(withWall.SwerveStations(end) + stopDistance <= withWall.GrownBox(2,1) + 0.01);
+swerveEnd = find(swerveTable.TimesAfter <= 0, 1, 'last');
+assert(abs(withWall.SwerveStations(swerveEnd) + stopDistance - withWall.GrownBox(2,1)) < 0.01);     % it stops just in front of the wall
 assert(fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, wall, middle).FlagImpossible);
 assert(isempty(fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, wall, middle).Spans));
 
@@ -406,7 +407,8 @@ offsets = offsets(:,isAllowed);
 
 % After the swerve, the car keeps its place for the distance to stop
 lookAhead = swerveTable.Speed^2/(2*9.81*swerveTable.AccelerationLimit);
-distances = [distances; distances(end,:) + (0.02:0.02:1)'*lookAhead];
+swerveEnd = find(swerveTable.TimesAfter <= 0, 1, 'last');
+distances = [distances; distances(swerveEnd,:) + (0.02:0.02:1)'*lookAhead];
 offsets = [offsets; repmat(offsets(end,:), 50, 1)];
 latest = -Inf;
 for start = firstNear:-0.1:firstNear-150

@@ -236,7 +236,7 @@ With one object, the hardest swerve allowed is always the best. With several it 
 
 ![A queue in the left lane: a smaller swerve passes between the queue and the parked car, started 1.4 m earlier](../Images/ManeuverTrees_severalGap.png)
 
-Here, laying the zones of the single objects over each other gives a last moment that is up to 2.0 m too late. In random crowded scenes it was too late in 535 of 697 cases, mostly because another object stood where the swerve ends. For the car and the van of 4.1 it happens to be right.
+Here, laying the zones of the single objects over each other gives a last moment that is up to 2.0 m too late. In random crowded scenes it was too late in 614 of 822 cases, mostly because another object stood where the swerve ends. For the car and the van of 4.1 it happens to be right.
 
 ## 4.3 An odd shape as many boxes
 
@@ -255,9 +255,9 @@ At 55 mph, friction 0.75, 0.5 g, on a straight road and on curves of 250 m radiu
 | Check | Result |
 |---|---|
 | One object, against the function before the change | no difference in any output |
-| 874 cases in random scenes of 2 to 6 objects: st5dof simulated again, with the car's real rectangle | never touches; smallest gap 3 cm |
-| The same scenes, against a search over starts, periods and sizes: can it be passed at all? | the same answer in 1140 of 1143 cases; in 3, only the rule found a way past, since the search tries fewer swerves |
-| The same: is there a later start? | in 56 of the 874, more than 0.5 m later, 4.6 m at most: the rule is early there, which is safe. More often the rule finds the later one, because the search tries fewer swerves |
+| 822 cases in random scenes of 2 to 6 objects: st5dof simulated again, with the car's real rectangle | never touches; smallest gap 2 cm |
+| The same scenes, against a search over starts, periods and sizes: can it be passed at all? | the same answer in 1072 of 1075 cases; in 3, only the rule found a way past, since the search tries fewer swerves |
+| The same: is there a later start? | in 55 of the 822, more than 0.5 m later, 1.4 m at most: the rule is early there, which is safe. More often the rule finds the later one, because the search tries fewer swerves |
 | The three pictured scenes, four places in the lane, three roads | never touches; started 6 m later, it touches in 34 of 36 |
 
 **Limits:** the simulated car was followed until 1 s after the swerve; after that it is taken to keep its place. One speed and one friction. All objects stand still. One zone of 40 places takes about 60 ms with two objects, against 7 ms with one.
@@ -282,13 +282,13 @@ Largest error of the looked-up path, m to the side:
 - **In distance along the road,** the car reaches 1 m to the side up to 1.4 m later than the mean says, and up to 2.2 m earlier. Later is the unsafe side, so the outline needs a margin on such roads.
 - **These changes are abrupt:** real roads usually ease into a curve more gently, which should make the errors smaller. Not tested.
 
-Not built yet: Q386.
+Q386 A (D308): the mean is used, with a wider side margin.
 
 ## Plan
 
 1. ~~The sine swerves as a table, and the outline as a library function, each with a test.~~ 2026-12-23.
 2. ~~The demo.~~ 2026-12-23; approved by Sean (D305).
-3. ~~Several objects (Sean's shift rule, D284).~~ Built and tested 2026-12-23 (part 4); the demo waits for Q385.
+3. ~~Several objects (Sean's shift rule, D284).~~ Built and tested 2026-12-23 (part 4), with a demo of its own, `script_demo_VD_severalObjects`; waits for Sean's look (T010).
 4. Winding roads: tried (part 5); how to build them waits for Q386.
 
 ## Tests for the user
@@ -297,11 +297,11 @@ Not built yet: Q386.
 
 ## Open questions
 
-- **Q385** (Claude, 2026-12-23): where should the demo show several objects (the three pictures of part 4)? A, recommended: a new short demo of its own, since the last-moment demo is approved and already takes 2.5 minutes. B: three more panels in the last-moment demo, before its checks.
-- **Q386** (Claude, 2026-12-23): how should winding roads be handled? A, recommended: look up the mean curvature over the swerve, with a larger side margin (about 0.3 m instead of 0.1 m), to be checked against the simulated car. B: simulate extra tables for roads that ease in and out of curves: more accurate, but many more simulations and a table with two more dimensions.
+(none)
 
 ## Change log
 
+- 2026-12-23 9:15 PM, Claude: the free road is counted from the end of the swerve, as Sean's rule says; the function had counted from 1 s after it, which was too cautious. The numbers of 4.5 are from new runs. Q385 closed (A, a new short demo, D307) and Q386 (A, the mean curvature with a side margin of about 0.3 m, D308).
 - 2026-12-23, Claude: part 5, the trial on winding roads (W159 stage 3).
 - 2026-12-23, Claude: part 4, several objects (W159 stage 5).
 - 2026-12-23 11:46 AM, Claude: section 3.6. Q384 (how far left: center line, own lane, or no limit) answered by Sean at 11:12 AM: "To the center line" (D300).

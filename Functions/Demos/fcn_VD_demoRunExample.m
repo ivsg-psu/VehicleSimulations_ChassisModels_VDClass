@@ -166,6 +166,7 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 % - In fcn_VD_demoRunExample
 %   % * lastMomentSwerve added (script_demo_VD_lastMomentSwerve, W159)
 %   % * its description and RunTime after Sean's look (D302)
+%   % * severalObjects added (script_demo_VD_severalObjects, W159, D307)
 
 % TO-DO:
 %
@@ -513,6 +514,15 @@ examples(end).Description = ['A box, then a car parked partly in the lane: where
 	'and whether the method works, over 150 cases (W159).'];
 examples(end).RunTime = 'about 2 min 30 s';
 examples(end).Script = 'script_demo_VD_lastMomentSwerve';
+
+examples(end+1).Name = 'severalObjects';
+examples(end).Group = "backward";
+examples(end).Title = 'The last moment to swerve around several objects at once';
+examples(end).Description = ['Goes on from the demo before it: a van behind the parked car, a queue in the left lane, a truck across ' ...
+	'the road further on, and a car at an angle given as many boxes. One rule finds the last moment for all of them: slide the ' ...
+	'swerve back until it touches none. Checked with the simulated car, also in random scenes (W159).'];
+examples(end).RunTime = 'about 1 min 30 s';
+examples(end).Script = 'script_demo_VD_severalObjects';
 % ---- end of EDIT HERE ----
 
 % Filled in from the above: the group's title, the lines each demo runs, and whether it is built

@@ -112,6 +112,7 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST 20026: the last-moment swerve demo (W159)
+%   % * TEST 20027: the several-objects demo (W159)
 
 % TO-DO:
 %
@@ -199,7 +200,7 @@ end
 % The demos that exist are on the list and built
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
-		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve"]
+		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve" "severalObjects"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -901,6 +902,26 @@ assert(max(swerveSceneHere.BoxMiddle.SwerveTransverse) < 0.01);                 
 assert(swerveSceneHere.HardShift > swerveSceneHere.BoxMiddle.BumperDistances);     % "it may even start a little later"
 assert(swerveSceneHere.SimulationsBySearch > swerveSceneHere.SimulationsForTable); % the table costs less than one search
 assert(swerveSceneHere.SecondsPerLookUp < 0.2*swerveSceneHere.SimulationsPerOutline*swerveSceneHere.SecondsPerSimulation);
+close all
+
+%% TEST case: the several-objects demo runs; the simulated car never touches
+figNum = 20027;
+titleString = sprintf('TEST case: the several-objects demo runs; the simulated car never touches (W159)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_runComputedAgain('severalObjects');
+fcn_INTERNAL_assertSolidLines('severalObjects');
+severalSceneHere = evalin('base', 'sceneData');
+assert(numel(severalSceneHere.Checks.Gap) > 250 && all(severalSceneHere.Checks.Gap > 0));     % "never touches an object"
+assert(all(severalSceneHere.Checks.Reserve(~isnan(severalSceneHere.Checks.Reserve)) > 0));    % the outline is never late
+assert(all(severalSceneHere.DriveGaps > 0));                                                  % "it passes with ... to spare"
+fromMiddleHere = severalSceneHere.FromMiddle;
+assert(fromMiddleHere.WithVan.LastStations < fromMiddleHere.Alone.LastStations - 5);           % the van asks for an earlier start
+assert(max(fromMiddleHere.WithQueue.SwerveTransverse) < max(fromMiddleHere.Alone.SwerveTransverse) - 0.5);   % "a smaller swerve fits"
+assert(fromMiddleHere.WithTruck.LastStations < fromMiddleHere.Alone.LastStations - 5);         % room to stop for the truck
+assert(fromMiddleHere.ManyBoxes.LastStations > fromMiddleHere.OneBox.LastStations + 1);        % eight boxes follow the shape
+laterHere = [severalSceneHere.VanOnRoads(1).LastStations] - [severalSceneHere.VanOnRoads([2 3]).LastStations];
+assert(all(laterHere(~isnan(laterHere)) > 0));                                                % "comes earlier on a curve"
 close all
 
 %% Fast Mode Tests

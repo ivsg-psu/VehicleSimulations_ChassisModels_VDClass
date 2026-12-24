@@ -1554,3 +1554,11 @@ Affects: W159, MRG018.
 ## D306 · 2026-12-23 19:53 ET · Sean Brennan  (MRG018 merged)
 Pull request 35, squash-merged by Sean. Checked: main 81b6ec1 is identical to the approved branch at cb9d866. No release asked for yet.
 Affects: W159, card #1.
+
+## D307 · 2026-12-23 21:05 ET · Sean Brennan  (several objects get a demo of their own; ← Q385 A)
+"New short demo".
+Affects: W159, script_demo_VD_severalObjects, T010.
+
+## D308 · 2026-12-23 21:06 ET · Sean Brennan  (winding roads: the mean curvature, with a wider side margin; ← Q386 A)
+"Q386 (A)": look up the mean curvature over the swerve, with a side margin of about 0.3 m instead of 0.1 m, checked against the simulated car.
+Affects: W159 stage 3, fcn_VD_maneuverEnvelopesKeepOutZone.
