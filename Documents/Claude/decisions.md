@@ -1567,3 +1567,7 @@ Affects: W159 stage 3, fcn_VD_maneuverEnvelopesKeepOutZone.
 Panel 2, step 3: "it looks like the second object would be hit, but title stays to slide trajectory backward until it is not hit. So title and diagram do not seem to agree with each other. Also, the enclosed area here should include both objects as a keep-out zone." And: "unclear why the last-moment boundary does not extend entirely across front faces of both objects in the road."
 Claude had calculated the outline only for places where the car fits in the lane, up to 0.5 m from the center line. It now runs across the whole front of the objects as grown by the car's size, in every panel that shows it; the zone is closed around all of them; and panel 2 shows swerves that start on the outline.
 Affects: W159, T010b, script_demo_VD_severalObjects.
+
+## D310 · 2026-12-23 22:35 ET · Sean Brennan  (the several-objects demo is approved, all 9 panels; ← T010b)
+"Approved". The demo rule (D269) is met for the branch `claude/2026-12-23-several-objects`; Claude posts merge request MRG019. Q387 and Q388 stay open.
+Affects: W159, MRG019.

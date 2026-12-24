@@ -310,12 +310,12 @@ The last moment for the 10 cm box and the parked car, at nine places along each 
 
 1. ~~The sine swerves as a table, and the outline as a library function, each with a test.~~ 2026-12-23.
 2. ~~The demo.~~ 2026-12-23; approved by Sean (D305).
-3. ~~Several objects (Sean's shift rule, D284).~~ Built and tested 2026-12-23 (part 4), with a demo of its own, `script_demo_VD_severalObjects`; waits for Sean's second look (T010b).
+3. ~~Several objects (Sean's shift rule, D284).~~ Built and tested 2026-12-23 (part 4), with a demo of its own, `script_demo_VD_severalObjects`; approved by Sean (D310).
 4. ~~Winding roads.~~ Built and tested 2026-12-23 (part 5, D308); panel 7 of the several-objects demo.
 
 ## Tests for the user
 
-- T010b, the several-objects demo, in `Documents/Claude/work_queue.md`. (T009 to T009c: the last-moment demo is approved, D305.)
+- none open (both demos are approved, D305 and D310)
 
 ## Open questions
 

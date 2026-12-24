@@ -5,7 +5,7 @@
 **Status:** DRAFT, 2026-12-23, Sean Brennan (drafted with Claude).
 
 ## Review now
-- **(Claude to user)** Changed after Sean's first look (D309): panel 2, step 3, and the outlines and zones of panels 3, 5, 6 and 7.
+- (nothing; the demo is approved, D310)
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:
@@ -57,10 +57,10 @@ It opens within a few seconds, from stored results (`demoRecompute = true` first
 `script_test_fcn_VD_maneuverEnvelopesKeepOutZone`: several objects against the simulated car and against a plain search, and roads whose radius changes against the simulated car. The demo's numbers: case 20027 of `script_test_fcn_VD_demoRunExample`.
 
 ## Plan
-1. Sean's second look at the demo (T010b).
+(nothing planned; the demo is approved, D310)
 
 ## Tests for the user
-- T010b, in `Documents/Claude/work_queue.md`.
+- none open (T010b approved, D310)
 
 ## Open questions
 - (none open)
@@ -70,4 +70,4 @@ It opens within a few seconds, from stored results (`demoRecompute = true` first
 - 2026-12-23, Claude: after Sean's first look (D309): outlines across the whole front of the objects, closed keep-out zones, swerves drawn from the outline in panel 2.
 
 ## Sources
-- `DemoScripts/script_demo_VD_severalObjects.m` and its panels (hidden run, 2026-12-23). Sean's words: D283, D284, D307 to D309.
+- `DemoScripts/script_demo_VD_severalObjects.m` and its panels (hidden run, 2026-12-23). Sean's words: D283, D284, D307 to D310.
