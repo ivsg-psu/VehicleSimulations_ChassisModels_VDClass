@@ -302,7 +302,7 @@ The last moment for the 10 cm box and the parked car, at nine places along each 
 | Started 4 m later | touches in 19 of 252 | not run |
 | Started 8 m later | touches in all 252 | not run |
 
-- **What the wider margin costs:** on three of these roads, the swerve must start 1.5 to 3 m earlier. Since 0.1 m never touched either, 0.3 m may be more than is needed: Q387.
+- **What the wider margin costs:** on three of these roads, the swerve must start 1.5 to 3 m earlier. Since 0.1 m never touched either, 0.3 m may be more than is needed; it stays, since only one speed and friction were tried (Sean, Q387 A, D311).
 - **Limits:** one speed and friction. The road's curvature is measured along the center of the pavement and changes in at least 40 m. On such a road `Spans` gives only the first stretch of the zone.
 - **Time:** about 20 ms for one place.
 
@@ -319,7 +319,7 @@ The last moment for the 10 cm box and the parked car, at nine places along each 
 
 ## Open questions
 
-- **Q387** (Claude, 2026-12-23): how much room beside the car on a road whose radius changes? A, recommended: keep 0.3 m, since only one speed and friction were tried. B: 0.1 m, as on other roads: it never touched in 252 cases, and the last moment comes 1.5 to 3 m later.
+(none)
 
 ## Change log
 

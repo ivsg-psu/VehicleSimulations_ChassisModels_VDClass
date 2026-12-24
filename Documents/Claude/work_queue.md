@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q389 (Q390 to Q399, W170 to W179, B021 to B024, T020 to T024 are reserved for the card #2 session) · S001 · W165 · D311 · T011 · B020 · L042 · R001**
+**ID ledger: next Q400 (Q390 to Q399, W170 to W179, B021 to B024, T020 to T024 are reserved for the card #2 session) · S001 · W166 · D312 · T011 · B020 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -23,7 +23,7 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-23 22:35. Two cards are open, and both wait for a merge: card #1 (MRG019) and card #2 (MRG020). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-23 22:38. Two cards are open, and both wait for a merge: card #1 (MRG019) and card #2 (MRG020). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
 **Agents working now:** none (2026-12-23 22:05); card #2's session is finished and waits for its merge. It may use only Q390 to Q399, W170 to W179, B021 to B024 and T020 to T024. Last release: VDClass_2026_12_23 (main 1d72fd1, MRG017). Merged since, not released: MRG018 (main 81b6ec1).
 
@@ -36,13 +36,13 @@
 - **How:** `Documentation_VDClass_ManeuverTrees.md`: the method (parts 1 to 3), several objects (part 4), winding roads (part 5). The stages, with Sean's rules (D284): `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7.
 - **Next by:** Sean
 - **Next:** Sean merges MRG019 (branch `claude/2026-12-23-several-objects`; the demo is approved, D310).
-- **Then:** this card is done, except for Q387 (the room beside the car on winding roads) and Q388 (the first demo's outline), which are small changes on a new branch if Sean wants them.
+- **Then:** Claude extends the first demo's outline across the whole front of the object, as in the second (W165, Q388 A), and Sean looks at panels 10 to 13 and 15 of that demo.
 - **Waits on:** the merge of MRG019
 - **Sean's part:** Heavy: "the design and layout may take some back and forth discussion with Sean".
 - **Duration:** Sean 5 min for the merge
 - **Can start:** now
-- **As of:** 2026-12-23 22:35
-- **ID:** W159
+- **As of:** 2026-12-23 22:38
+- **ID:** W159, W165
 
 ### #2 Three older clean-ups are done
 - **Status:** Waiting
@@ -61,8 +61,6 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- **Q387 (W159): how much room must stay free beside the car on a road whose radius changes?** A, recommended: keep 0.3 m (D308), since only one speed and one friction were tried. B: 0.1 m, as on other roads: the simulated car never touched in 252 cases, and the last moment comes 1.5 to 3 m later.
-- **Q388 (W159): should the first last-moment demo (approved, D305) get the same longer outline?** Its outline also covers only the places where the car fits in the lane, so it stops short of the box's and the parked car's edges (panels 10 to 13 and 15). A, recommended: yes, so both demos show the same thing; Sean looks at those panels again. B: leave it as approved.
 - G5 and G6 have no "done when": Sean words them (Q260 B, D215).
 ### Tests to run
 - none

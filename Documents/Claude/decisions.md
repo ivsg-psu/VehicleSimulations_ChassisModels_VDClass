@@ -1571,3 +1571,7 @@ Affects: W159, T010b, script_demo_VD_severalObjects.
 ## D310 · 2026-12-23 22:35 ET · Sean Brennan  (the several-objects demo is approved, all 9 panels; ← T010b)
 "Approved". The demo rule (D269) is met for the branch `claude/2026-12-23-several-objects`; Claude posts merge request MRG019. Q387 and Q388 stay open.
 Affects: W159, MRG019.
+
+## D311 · 2026-12-23 22:38 ET · Sean Brennan  (no demo for W164; 0.3 m stays; the first demo's outline is extended; ← Q389 A, Q387 A, Q388 A)
+Q389 A: the speed fix of `fcn_VD_createTransformMatrix` (W164) may merge without a demo item. Q387 A: 0.3 m stays free beside the car on roads whose radius changes. Q388 A: the first last-moment demo gets the same longer outline, on a new branch after the merges; Sean looks at the changed panels.
+Affects: MRG019, W164, W159, W165.
