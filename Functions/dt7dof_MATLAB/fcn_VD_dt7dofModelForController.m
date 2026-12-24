@@ -78,6 +78,11 @@ function [dydt, acceleration] = fcn_VD_dt7dofModelForController(t,y,steering_ang
 %   %   comes out as a second output (W135): the model keeps no memory, so
 %   %   one run cannot change the next. Calls without it work as before,
 %   %   and warn once
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofModelForController
+%   % * Calls the shared wheel and brush-tire functions in place of the
+%   %   dt7dof ones (W017)
 
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
@@ -141,9 +146,9 @@ pose  = y(8:10); % position and orientation of the vehicle
 
 %% Slips
 % Slip Angle/Lateral Slip
-slip_angle = fcn_VD_dt7dofSlipAngles(U,V,r,steering_angle,vehicle);
+slip_angle = fcn_VD_wheelsSlipAngles(U,V,r,steering_angle,vehicle);
 % Wheel Slip/Longitudinal Slip
-wheel_slip = fcn_VD_dt7dofWheelSlips(U,V,r,omega,steering_angle,vehicle);
+wheel_slip = fcn_VD_wheelsSlipRatios(U,V,r,omega,steering_angle,vehicle);
 
 %% Normal Forces
 % Load transfer is calculated from the acceleration of the previous time-step
@@ -152,17 +157,17 @@ flag_first_call = false;
 if flag_old_way
     [previous_acceleration, flag_first_call] = fcn_INTERNAL_oldWayAcceleration();
 end
-normal_force = fcn_VD_dt7dofNormalForces(previous_acceleration(1:2),vehicle,...
-    road_properties,type_of_transfer);
+normal_force = fcn_VD_wheelsNormalForces(previous_acceleration(1:2),vehicle,...
+    road_properties,type_of_transfer, NumberOfWheels=4);
 
 %% Tire Forces
-tire_force = fcn_VD_dt7dofTireForcesBrush(slip_angle,wheel_slip,normal_force,...
+tire_force = fcn_VD_tireBrushForces(slip_angle,wheel_slip,normal_force,...
     friction_coefficient,vehicle);
 
 %% Newtonian Dynamics
-acceleration = fcn_VD_dt7dofForceEquation(tire_force,wheel_torque,...
+acceleration = fcn_VD_wheelsBodyAcceleration(tire_force,wheel_torque,...
     steering_angle,vehicle,road_properties);
-DvelDt = fcn_VD_dt7dofStateEquation(t,y(1:7),acceleration);
+DvelDt = fcn_VD_wheelsStateEquation(t,y(1:7),acceleration);
 if flag_old_way && flag_first_call
     fcn_INTERNAL_oldWaySave(acceleration);
 end

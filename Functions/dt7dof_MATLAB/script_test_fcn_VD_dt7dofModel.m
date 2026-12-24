@@ -23,6 +23,10 @@
 % - In script_test_fcn_VD_dt7dofModel
 %   % * previous_acceleration is given in every case but the old-way one;
 %   %   TEST 20005: no memory between calls (W135)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofModel
+%   % * Comments name the shared wheel and brush-tire functions (W017)
 
 % TO-DO:
 %
@@ -132,7 +136,7 @@ againRates = fcn_VD_dt7dofModel(0.5, y, 0.02, 2, zeros(4,1), vehicle, road, 0.9*
 assert(isequal(firstRates, againRates));
 assert(isequal(size(firstAcceleration), [7 1]));
 assert(~isequal(firstRates, otherRates));   % the last step's acceleration does move load
-% ... and that load transfer is fcn_VD_dt7dofNormalForces': nothing else changes
+% ... and that load transfer is fcn_VD_wheelsNormalForces': nothing else changes
 assert(isequal(firstRates(8:10), otherRates(8:10)));
 
 %% TEST case: bad inputs stop with an error

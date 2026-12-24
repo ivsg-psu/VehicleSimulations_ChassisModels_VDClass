@@ -46,13 +46,13 @@ The convention is D105 (Sean, 8:34 PM): ISO. A positive slip angle gives a posit
 Checked 2026-12-08 around 8:40 PM, in hidden batch runs (`scratch\claudeRun_W067_blocks.m`, `scratch\claudeRun_W067_runs.m`):
 
 1. **Every Simulink aligning-moment block has B007.** This covers the st5dof model, the dt7dof aligning-moment model, and both friction models. All have the same 57- or 58-block subsystem, with one Abs block, two Trigonometry blocks and no Sign block.
-   - When run, the dt7dof aligning-moment model matches `fcn_VD_dt7dofAligningMomentsBrush` to 9E-13 where the slip is 0 or more, and is off by up to 4.2E3 where the slip is negative.
+   - When run, the dt7dof aligning-moment model matches `fcn_VD_tireBrushAligningMoments` to 9E-13 where the slip is 0 or more, and is off by up to 4.2E3 where the slip is negative.
    - Each block computes the 2021 formula with tan(slip) instead of tan(|slip|). That formula is not odd in the slip angle.
 2. **The Simulink friction estimator is matched to that formula.**
    - `sfcn_estimateFrictionForce_Bicycle` (st5dof), and the MATLAB Function block in the dt7dof friction model, invert the formula directly.
    - Their inputs come from a "fric est Calculate Xis" subsystem, built with tan(slip) and with no Abs or Sign block.
    - So the estimator recovers the true friction for both slip signs: in the st5dof friction model, the median estimate is 0.900 for positive slip and 0.900 for negative slip, against a true 0.9, with noise models on.
-3. **The MATLAB estimators** (`fcn_VD_st5dofEstimateFrictionCoefficient`, `fcn_VD_dt7dofEstimateFrictionCoefficient`) take the fixed, odd Mz. At line 99 they form `sign(slip).*Mz` and then use tan(|slip|).
+3. **The MATLAB estimators** (`fcn_VD_tireBrushFrictionFromMoment`) take the fixed, odd Mz. At line 99 they form `sign(slip).*Mz` and then use tan(|slip|).
 
 **What this means for the fix (Sean's to decide).** The local sign difference in Simulink is real, but its cause is not an SAE sign flip. It is the 2021 formula, used in the same way by the Mz blocks and by the estimator built on them. Correcting only the Mz blocks would break the Simulink estimator for negative slip. A consistent fix would change both:
 - in the Mz blocks: tan(|slip|), with the result multiplied by sign(slip);

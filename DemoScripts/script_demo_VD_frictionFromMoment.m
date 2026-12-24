@@ -8,7 +8,7 @@
 % of steering against friction: where the method works, and the two places
 % where it does not.
 %
-% The estimator is fcn_VD_dt7dofEstimateFrictionCoefficient, with and
+% The estimator is fcn_VD_tireBrushFrictionFromMoment, with and
 % without its optional input wheel_slip; with it, the answer comes from
 % fcn_VD_tireBrushFrictionFromMoment (W142). Explained panel by panel in
 % Documents/Documentation_VDClass_DemoExplanation_FrictionFromMoment.md.
@@ -41,6 +41,11 @@
 %   %   lengthwise, which no normal tire is (Sean, D275)
 %   % * Its results are stored in Data and loaded, so it starts at once
 %   %   (Sean, 11:10 PM; D275)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_frictionFromMoment
+%   % * Calls the shared wheel and brush-tire functions in place of the
+%   %   st5dof and dt7dof twins (W017)
 
 % TO-DO:
 %
@@ -188,17 +193,17 @@ carSlipAngles = nan(numTimes,4); carWheelSlips = nan(numTimes,4); carMoments = n
 readings = struct('Ignoring', nan(numTimes,4), 'Aware', nan(numTimes,4), 'Low', nan(numTimes,4), 'High', nan(numTimes,4));
 for ith_time = 2:numTimes
 	wheelAngles = [inputsUsed(ith_time,1); 0; 0; inputsUsed(ith_time,1)];
-	alpha = fcn_VD_dt7dofSlipAngles(car.U(ith_time), car.V(ith_time), car.r(ith_time), wheelAngles, tires);
-	kappa = fcn_VD_dt7dofWheelSlips(car.U(ith_time), car.V(ith_time), car.r(ith_time), wheelSpeeds(ith_time,:)', wheelAngles, tires);
-	loads = fcn_VD_dt7dofNormalForces(runResults.Acceleration(ith_time-1,1:2)', tires, levelRoad, 'both');
-	moments = fcn_VD_dt7dofAligningMomentsBrush(alpha, loads, trueFriction*ones(4,1), tires, kappa);
+	alpha = fcn_VD_wheelsSlipAngles(car.U(ith_time), car.V(ith_time), car.r(ith_time), wheelAngles, tires);
+	kappa = fcn_VD_wheelsSlipRatios(car.U(ith_time), car.V(ith_time), car.r(ith_time), wheelSpeeds(ith_time,:)', wheelAngles, tires);
+	loads = fcn_VD_wheelsNormalForces(runResults.Acceleration(ith_time-1,1:2)', tires, levelRoad, 'both');
+	moments = fcn_VD_tireBrushAligningMoments(alpha, loads, trueFriction*ones(4,1), tires, kappa);
 	carSlipAngles(ith_time,:) = alpha'; carWheelSlips(ith_time,:) = kappa'; carMoments(ith_time,:) = moments';
 	% The estimator, not told of the wheel slip, then told; then with the
 	% moment measured a little too small and too large
-	readings.Ignoring(ith_time,:) = fcn_VD_dt7dofEstimateFrictionCoefficient(alpha, loads, moments, tires)';
-	readings.Aware(ith_time,:) = fcn_VD_dt7dofEstimateFrictionCoefficient(alpha, loads, moments, tires, kappa)';
-	readings.Low(ith_time,:) = fcn_VD_dt7dofEstimateFrictionCoefficient(alpha, loads, (1 - momentError)*moments, tires, kappa)';
-	readings.High(ith_time,:) = fcn_VD_dt7dofEstimateFrictionCoefficient(alpha, loads, (1 + momentError)*moments, tires, kappa)';
+	readings.Ignoring(ith_time,:) = fcn_VD_tireBrushFrictionFromMoment(alpha, loads, moments, [], tires)';
+	readings.Aware(ith_time,:) = fcn_VD_tireBrushFrictionFromMoment(alpha, loads, moments, kappa, tires)';
+	readings.Low(ith_time,:) = fcn_VD_tireBrushFrictionFromMoment(alpha, loads, (1 - momentError)*moments, kappa, tires)';
+	readings.High(ith_time,:) = fcn_VD_tireBrushFrictionFromMoment(alpha, loads, (1 + momentError)*moments, kappa, tires)';
 end
 isBraking = runTimes > brakeTime + 0.5;
 ignoringAtEnd = readings.Ignoring(end,1);                      % front left
@@ -228,7 +233,7 @@ slipAngles = slipAngles(:).*ones(numCases,1);
 frictions = frictions(:).*ones(numCases,1);
 moments = zeros(numCases, 1);
 for ith_case = 1:numCases
-	pair = fcn_VD_st5dofAligningMomentsBrush(slipAngles(ith_case)*[1;1], load*[1;1], frictions(ith_case)*[1;1], tire, wheelSlip*[1;1]);
+	pair = fcn_VD_tireBrushAligningMoments(slipAngles(ith_case)*[1;1], load*[1;1], frictions(ith_case)*[1;1], tire, wheelSlip*[1;1]);
 	moments(ith_case) = pair(1);
 end
 end % Ends fcn_INTERNAL_moment
@@ -365,10 +370,10 @@ for ith_friction = 1:numel(frictions)
 			vehicleParameters, FrictionCoefficient=friction, TorqueController=speedKeeper, FigNum=-1);
 		car = fcn_VD_statesToStruct(states(end,:), 'dt7dof', FigNum=-1);
 		wheelAngles = [steering; 0; 0; steering];
-		alpha = fcn_VD_dt7dofSlipAngles(car.U, car.V, car.r, wheelAngles, tires);
-		kappa = fcn_VD_dt7dofWheelSlips(car.U, car.V, car.r, [car.omegaFL; car.omegaRL; car.omegaRR; car.omegaFR], wheelAngles, tires);
-		loads = fcn_VD_dt7dofNormalForces(runResults.Acceleration(end-1,1:2)', tires, levelRoad, 'both');
-		moments = fcn_VD_dt7dofAligningMomentsBrush(alpha, loads, friction*ones(4,1), tires, kappa);
+		alpha = fcn_VD_wheelsSlipAngles(car.U, car.V, car.r, wheelAngles, tires);
+		kappa = fcn_VD_wheelsSlipRatios(car.U, car.V, car.r, [car.omegaFL; car.omegaRL; car.omegaRR; car.omegaFR], wheelAngles, tires);
+		loads = fcn_VD_wheelsNormalForces(runResults.Acceleration(end-1,1:2)', tires, levelRoad, 'both');
+		moments = fcn_VD_tireBrushAligningMoments(alpha, loads, friction*ones(4,1), tires, kappa);
 		% The share of the patch that slides: 1 when all of it does
 		outer = 4;                                             % front right, in this left turn
 		elasticForce = hypot(tires.Cx(outer)*kappa(outer), tires.Ca(outer)*tan(alpha(outer)))/(1 + kappa(outer));
@@ -376,8 +381,8 @@ for ith_friction = 1:numel(frictions)
 		% The moment measured too small, then too large
 		if 0 ~= moments(outer)
 			error_Nm = sensorError(1)*abs(moments) + sensorError(2);
-			readLow = fcn_VD_dt7dofEstimateFrictionCoefficient(alpha, loads, moments - sign(moments).*error_Nm, tires, kappa);
-			readHigh = fcn_VD_dt7dofEstimateFrictionCoefficient(alpha, loads, moments + sign(moments).*error_Nm, tires, kappa);
+			readLow = fcn_VD_tireBrushFrictionFromMoment(alpha, loads, moments - sign(moments).*error_Nm, kappa, tires);
+			readHigh = fcn_VD_tireBrushFrictionFromMoment(alpha, loads, moments + sign(moments).*error_Nm, kappa, tires);
 			corneringMap.ReadingErrors(ith_friction, ith_angle) = max(abs([readLow(outer) readHigh(outer)] - friction))/friction;
 			if any(isnan([readLow(outer) readHigh(outer)]))
 				corneringMap.ReadingErrors(ith_friction, ith_angle) = NaN;   % the wrong moment fits no friction at all

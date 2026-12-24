@@ -12,6 +12,11 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_VD_deprecatedNames
 %   % * First write (W043, D066)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_VD_deprecatedNames
+%   % * 21 more old names: the single-track and double-track twins (W017),
+%   %   and a case that each still gives the shared function's answer
 
 % TO-DO:
 %
@@ -42,10 +47,10 @@ steeringAngles = [0.1; 0.1; 0; 0];
 lastwarn('');
 oldAnswer = fcn_VD_dtWheel2BodyCoordinates(wheelVariable, steeringAngles);
 [warningText, warningID] = lastwarn;
-newAnswer = fcn_VD_dt7dofWheel2BodyCoordinates(wheelVariable, steeringAngles);
+newAnswer = fcn_VD_wheelsForcesToBody(wheelVariable, steeringAngles);
 assert(isequal(oldAnswer, newAnswer));
 assert(strcmp(warningID, 'VDClass:deprecatedName'));
-assert(contains(warningText, 'fcn_VD_dt7dofWheel2BodyCoordinates'));
+assert(contains(warningText, 'fcn_VD_wheelsForcesToBody'));
 
 %% Code tests start here
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -77,7 +82,7 @@ for ith_file = 1:numel(listing)
 	assert(contains(wrapperText, 'VDClass:deprecatedName'), '%s: wrong warning ID', oldName);
 	assert(strcmp(fileparts(which(oldName)), thisFolder), '%s is shadowed by another file on the path', oldName);
 end
-assert(wrapperCount == 39, 'Expected 39 wrappers, found %d', wrapperCount);
+assert(wrapperCount == 60, 'Expected 60 wrappers, found %d', wrapperCount);
 
 %% TEST case: the warning comes once, not on every call
 figNum = 20002;
@@ -93,6 +98,37 @@ lastwarn('');
 fcn_VD_dtWheel2BodyCoordinates(wheelVariable, steeringAngles);
 [~, warningID] = lastwarn;
 assert(isempty(warningID));
+
+%% TEST case: the twins' old names give the shared functions' answers
+figNum = 20003;
+titleString = sprintf('TEST case: the old names of the merged twins');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+previousWarning = warning('off', 'VDClass:deprecatedName');
+road = struct('grade', 0.02, 'bank_angle', 0.03);
+for modelName = {'st5dof', 'dt7dof'}
+	N = 2 + 2*strcmp(modelName{1}, 'dt7dof');
+	car = struct('m', 1500, 'Izz', 2500, 'a', 1.2, 'b', 1.4, 'L', 2.6, 'd', 1.6, 'h_cg', 0.5, 'Re', 0.3, 'Iw', 1.2, ...
+		'Ca', 45000, 'Cx', 90000, 'contact_patch_length', 0.18, 'friction_ratio', 1);
+	old = @(jobName) str2func(['fcn_VD_' modelName{1} jobName]);
+	steering = 0.05*ones(N,1); slips = -0.02*(1:N)'; angles = 0.01*(1:N)'; loads = 3000 + 100*(1:N)'; mu = 0.7*ones(N,1); spin = 60 + (1:N)';
+	assert(isequal(feval(old('SlipAngles'), 20, 0.3, 0.2, steering, car), fcn_VD_wheelsSlipAngles(20, 0.3, 0.2, steering, car)));
+	assert(isequal(feval(old('WheelSlips'), 20, 0.3, 0.2, spin, steering, car), fcn_VD_wheelsSlipRatios(20, 0.3, 0.2, spin, steering, car)));
+	assert(isequal(feval(old('NormalForces'), [-3; 1], car, road, 'longitudinal'), fcn_VD_wheelsNormalForces([-3; 1], car, road, 'longitudinal', NumberOfWheels=N)));
+	assert(isequal(feval(old('CombinedSlips'), angles, slips), fcn_VD_tireBrushCombinedSlips(angles, slips)));
+	forces = fcn_VD_tireBrushForces(angles, slips, loads, mu, car);
+	assert(isequal(feval(old('TireForcesBrush'), angles, slips, loads, mu, car), forces));
+	moments = fcn_VD_tireBrushAligningMoments(angles, loads, mu, car, slips);
+	assert(isequal(feval(old('AligningMomentsBrush'), angles, loads, mu, car, slips), moments));
+	assert(isequaln(feval(old('EstimateFrictionCoefficient'), angles, loads, moments, car, slips), fcn_VD_tireBrushFrictionFromMoment(angles, loads, moments, slips, car)));
+	assert(isequaln(feval(old('EstimateFrictionCoefficient'), angles, loads, moments, car), fcn_VD_tireBrushFrictionFromMoment(angles, loads, moments, [], car)));
+	assert(isequal(feval(old('Wheel2BodyCoordinates'), forces, steering), fcn_VD_wheelsForcesToBody(forces, steering)));
+	accelerations = fcn_VD_wheelsBodyAcceleration(forces, zeros(N,1), steering, car, road);
+	assert(isequal(feval(old('ForceEquation'), forces, zeros(N,1), steering, car, road), accelerations));
+	assert(isequal(feval(old('StateEquation'), 0, [20; 0.3; 0.2; spin], accelerations), fcn_VD_wheelsStateEquation(0, [20; 0.3; 0.2; spin], accelerations)));
+end
+assert(isequal(fcn_VD_dt7dofWheelVelocities(20, 0.3, 0.2, car), fcn_VD_wheelsVelocities(20, 0.3, 0.2, 4, car)));
+warning(previousWarning);
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

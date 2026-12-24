@@ -3,7 +3,7 @@ function sfcn_VD_frictionFromMoment(block)
 % Purpose:
 %   The friction estimator inside the Simulink models: calls
 %   fcn_VD_tireBrushFrictionFromMoment, as the MATLAB estimators
-%   (fcn_VD_st5dofEstimateFrictionCoefficient, ...dt7dof...) do when they
+%   (fcn_VD_tireBrushFrictionFromMoment, ...dt7dof...) do when they
 %   are given the wheel slip, so MATLAB and Simulink share one solution.
 %
 % INPUTS (each N x 1, one row per tire; N comes from the model):
@@ -26,6 +26,10 @@ function sfcn_VD_frictionFromMoment(block)
 %   % * First write (W142, Q325 A): takes the place of the chain "fric est
 %   %   Calculate Xis" and sfcn_estimateFrictionForce, which ignored the
 %   %   wheel slip
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In sfcn_VD_frictionFromMoment
+%   % * Comments name the shared wheel and brush-tire functions (W017)
 
 % TO-DO:
 %

@@ -41,6 +41,11 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_mdl_VD_dt7dofSlipAngles
 %   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_mdl_VD_dt7dofSlipAngles
+%   % * Calls the shared wheel and brush-tire functions in place of the
+%   %   st5dof and dt7dof twins (W017)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -146,7 +151,7 @@ simulationOutput = sim(simulationInput);
 simulated_alpha = simulationOutput.get('alpha');
 assert(size(simulated_alpha,1) == N_rows);
 for ith_time = 1:N_rows
-	expectedAlpha = fcn_VD_dt7dofSlipAngles(tableU(ith_time), tableV(ith_time), tableR(ith_time), tableDelta(ith_time,:)', vehicle);
+	expectedAlpha = fcn_VD_wheelsSlipAngles(tableU(ith_time), tableV(ith_time), tableR(ith_time), tableDelta(ith_time,:)', vehicle);
 	assert(max(abs(simulated_alpha(ith_time,:)' - expectedAlpha)) < 1E-12);
 end
 

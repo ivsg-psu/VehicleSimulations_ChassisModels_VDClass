@@ -37,8 +37,8 @@ function [curves, parameters] = fcn_VD_tireFromAnchors(anchor, modelName, slipAn
 %                      C = 2.55, near the typical 2.4 of Lesson 26), D from
 %                      the slope t C_alpha, E = 0.
 %   "brush"            the combined-slip brush tire of st5dof/dt7dof
-%                      (fcn_VD_st5dofTireForcesBrush,
-%                      fcn_VD_dt7dofAligningMomentsBrush) with C_alpha,
+%                      (fcn_VD_tireBrushForces,
+%                      fcn_VD_tireBrushAligningMoments) with C_alpha,
 %                      C_x, and a friction that falls with the sliding
 %                      speed toward mu, so the braking curve peaks at the
 %                      anchor's height (fcn_VD_tireBrush, PeakOverSliding;
@@ -139,6 +139,10 @@ function [curves, parameters] = fcn_VD_tireFromAnchors(anchor, modelName, slipAn
 % - In fcn_VD_tireFromAnchors
 %   % * The brush tire's friction falls with sliding speed (fcn_VD_tireBrush,
 %   %   Svendenius 2003, eq. 4.14) in place of a static friction (Q321 A)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireFromAnchors
+%   % * Comments name the shared wheel and brush-tire functions (W017)
 
 % TO-DO:
 %

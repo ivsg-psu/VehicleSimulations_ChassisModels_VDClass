@@ -15,11 +15,20 @@
 %   % * First write (W077)
 %   % * The brush moment's trail is a/3 with a half the patch length
 %   %   (B008 fix, D119)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireMagicFormula
+%   % * TO-DO on the load stages closed: their functions are retired to
+%   %   Archive (W086)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireMagicFormula
+%   % * Calls the shared wheel and brush-tire functions in place of the
+%   %   st5dof and dt7dof twins (W017)
 
 % TO-DO:
 %
-% 2026_12_09 by Sean Brennan, sbrennan@psu.edu
-% - Add the load stages (W077, D111) when they exist.
+% (none)
 
 
 %% Set up the workspace
@@ -326,15 +335,15 @@ numberOfAngles = numel(slipAngles);
 brushFy = zeros(numberOfAngles,1);
 brushMz = zeros(numberOfAngles,1);
 for ith_angle = 1:numberOfAngles
-	tireForces = fcn_VD_st5dofTireForcesBrush(slipAngles(ith_angle)*[1; 1], [0; 0], axleLoads, mu, vehicleBrush);
+	tireForces = fcn_VD_tireBrushForces(slipAngles(ith_angle)*[1; 1], [0; 0], axleLoads, mu, vehicleBrush);
 	brushFy(ith_angle) = tireForces(1,2);
-	moments = fcn_VD_st5dofAligningMomentsBrush(slipAngles(ith_angle)*[1; 1], axleLoads, mu, vehicleBrush);
+	moments = fcn_VD_tireBrushAligningMoments(slipAngles(ith_angle)*[1; 1], axleLoads, mu, vehicleBrush);
 	brushMz(ith_angle) = moments(1);
 end
 numberOfSlips = numel(kappa);
 brushFx = zeros(numberOfSlips,1);
 for ith_slip = 1:numberOfSlips
-	tireForces = fcn_VD_st5dofTireForcesBrush([0; 0], kappa(ith_slip)*[1; 1], axleLoads, mu, vehicleBrush);
+	tireForces = fcn_VD_tireBrushForces([0; 0], kappa(ith_slip)*[1; 1], axleLoads, mu, vehicleBrush);
 	brushFx(ith_slip) = tireForces(1,1);
 end
 brushMzOverFzPatch = brushMz/(frontLoad*patchLength);

@@ -87,11 +87,15 @@
 % - The slow part is computed once and kept in
 %   % Data/demoData_lowFrictionPatch.mat, so the demo opens at once (Sean, 2026-12-23
 %   % 5:27 AM); a changed setting or vehicle computes it again
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_lowFrictionPatch
+%   % * Comments name the shared wheel and brush-tire functions (W017)
 
 % TO-DO:
 %
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu
-% - A step with the friction estimator (fcn_VD_dt7dofEstimateFrictionCoefficient)
+% - A step with the friction estimator (fcn_VD_tireBrushFrictionFromMoment)
 %   crossing a patch: estimated vs true mu (Q067 D, not chosen yet).
 
 
