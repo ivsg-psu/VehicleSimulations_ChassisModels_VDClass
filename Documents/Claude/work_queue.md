@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q400 · S001 · W176 (W167 to W169 are free too) · D316 · T022 · B023 · L042 · R001**
+**ID ledger: next Q408 · S001 · W178 (W167 to W169 are free too) · D318 · T022 · B023 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -8,8 +8,8 @@
 - **G2 Every model, solver and tool in the library runs, is checked and is explained, and MATLAB and Simulink give the same answers.** Done when: every model has an asserted MATLAB = Simulink comparison, no placeholder tests are left, and the pieces that cannot run either work or are retired.
 - **G3 Each tire model is cross-model consistent, physically justified, compared on one plot, and documented with its sources.** (Sean, 2026-12-15 3:31 AM, D154.) Done when (Claude's draft, carried over): every built tire model is on the template plot in the tire demo, each figure uses one tire in both directions, and Sean has judged it.
 - **G4 The repo installs well as a core utility for use within other IVSG repos: clear layout and names, code organized clearly within the repo, unrelated code moved out of this repo to the other repos where it belongs.** Done when: the Template v1.4 rules are met, the old-code moves are applied, and all functions and scripts reside in clearly designated folders with supporting demonstration scripts, comparison scripts, and documentation. (Sean, 2026-12-15 3:31 AM, D154.)
-- **G5 The repo has processes to stay tidy and responsive: shared release rules, internal mechanisms to rapidly respond to requests received, and an internal list of other repos that have or are likely to require coordination activities, documented in the README.** (Sean, 2026-12-15 3:31 AM, D154.) Done when: not set yet.
-- **G6 The backward direction, the repo's core: maneuver envelopes, transforms and the plainly exposed Runge-Kutta solver take motion back to inputs, capability and points of no return, and are shown and explained.** (Sean chose to add this goal, Q174 A, 2026-12-15; wording Claude's.) Done when: not set yet.
+- **G5 The repo has processes to stay tidy and responsive: shared release rules, internal mechanisms to rapidly respond to requests received, and an internal list of other repos that have or are likely to require coordination activities, documented in the README.** (Sean, 2026-12-15 3:31 AM, D154.) Done when: the release rules, how requests are answered, and the list of related repos are in the README (D316).
+- **G6 The backward direction, the repo's core: maneuver envelopes, transforms and the plainly exposed Runge-Kutta solver take motion back to inputs, capability and points of no return, and are shown and explained.** (Sean chose to add this goal, Q174 A, 2026-12-15; wording Claude's.) Done when: maneuver envelopes, transforms and the Runge-Kutta solver each have a tested function, a menu demo and a document (D316).
 
 ## Names
 - **The model ladder (rungs)**: VDClass's five vehicle models, simplest first: point mass, kinematic bicycle, st2dof, st5dof, dt7dof.
@@ -23,45 +23,28 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-24 01:36. One card is open; the release is made. After it: the suspension models (parked below, starting with W037). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-24 01:53. No card is open. Next, on Sean's word: the suspension models (parked below, starting with W037). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
-**Agents working now:** none (2026-12-24 01:36). Last release: VDClass_2026_12_23b (main db30152, MRG022).
+**Agents working now:** none (2026-12-24 01:53). Last release: VDClass_2026_12_23b (main db30152, MRG022).
 
-### #1 The first last-moment demo shows the whole front of the object
-*Built and tested on branch `claude/2026-12-23-first-demo-outline`: both demos now show the outline across the whole front of the object. Sean approved it (D315); the merge request is on hold.*
-- **Status:** Waiting
-- **Goal:** G6
-- **What:** the outlines and keep-out zones of `script_demo_VD_lastMomentSwerve`, panels 10 to 13 and 15, run from the right edge to the left edge of the grown object; its text on the check of the looked-up paths covers the slower swerves from the shoulder (up to 3.4 s, about 15 cm off).
-- **Why:** both demos should show the same thing (Sean, Q388 A, D311).
-- **Next by:** Sean
-- **Next:** Sean lifts the hold on the merge request (D315).
-- **Then:** Claude posts the merge request; the full suite already passes on the updated MATLAB (R2025b Update 7, 2026-12-24 01:27).
-- **Waits on:** Sean's word on the merge request
-- **Sean's part:** Light: say when to merge, then merge
-- **Duration:** Sean 5 min, Claude 5 min
-- **Can start:** now
-- **As of:** 2026-12-24 01:36
-- **ID:** W165
+*No card is open. The next one is made from "Parked / Someday" on Sean's word, starting with the suspension models.*
 
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- G5 and G6 have no "done when": Sean words them (Q260 B, D215).
+- none
 ### Tests to run
 - none (T021 approved, D315)
 ### Merges
-- MRG023, `claude/2026-12-23-first-demo-outline` (W165): approved, on hold by Sean (D315). Claude posts it only on Sean's word.
+- none (MRG023 brought this list to main)
 ### Waiting on other repos (nothing to do here)
-- PlotRoad: a receipt that W162 is dropped (W163).
-- The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004). Templates: a held request, on Sean's word (W060).
+- The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004). Templates: function names that start with their topic (W060, REQ_VDClass_W060, sent 2026-12-24).
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).
 
 ## Bugs (open)
 - none open. Closed since the last tidy: B002 to B022; their records are in git (see the top of this file) and, for B021 and B022, in the release notes.
 
 ## Item notes
-- **W162, W163** (2026-12-23 05:20) The request to PlotRoad for four changes, withdrawn on Sean's yes (Q375, D291): REQ_VDClass_W163. Closes when PlotRoad's receipt says W162 is dropped.
-- **W159** (Sean, 2026-12-23 12:28 AM: "For A1.6 and A1.11, this will need a demo item and discussion with Claude. It's potentially a core file."; card #2) **The reachability transform.** A1.6 is, line for line, the live `fcn_VD_convertTrajectoryToRelativeTransform`. What is unfinished is the idea in its test (A1.11): simulate one tree of paths once, then turn and move the whole tree by matrices instead of simulating again. **Answered (Sean, 2026-12-23 1:39 AM, D283):** five stages, from trees moved by matrices to boxes whose points of no return bound the road; "probably wait for this to be the last step", with discussion. Stages 1, 2 and 4 are done, and stage 3 for curves of one radius (2026-12-23, D296 to D305). Stages, what exists, and Sean's rules for the friction margin and for many boxes (D284): `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7. B017 is fixed.
 - **W153** (Sean, 2026-12-22, D272; parked; a list first) **Standard maneuvers from ISO, SAE, ASTM and others.** Today: five paths (lane change, corner, eased corner, work zone, winding road) and five steering cases (zero, constant, single sine, repeated sine, PRBS), none tied to a standard. First step: a list of the standard tests with their sources checked, which of them this library can run, and Sean's choice.
 
 ## Parked / Someday
@@ -73,9 +56,11 @@
   - **W085, someday:** the contact patch length against published values. Sean: "Would like to check these against models".
   - **W114, someday:** the animated wet-road ABS scene, "in support of the wet-road models of W089".
 - W161 (Sean, SUB-Q002 C, 2026-12-23 1:14 AM): a later demo of a driver who looks far ahead: a small steering delay first helps (0.29 m error with none, 0.10 m at 0.3 s), then the car goes unstable by 0.6 s (`Documentation_VDClass_SteeringSubsystem.md` section 3.6).
-- **Next after the clean slate (Sean, D278):** suspension models, one wheel (W155), then every wheel of the four-wheel car (W156), then their kinematics for anti-dive and anti-squat (W157). Plan and its open question (Q358): `Documentation_VDClass_SuspensionModels.md`. After them the standard maneuvers from ISO, SAE, ASTM and others (W153; Sean: "not really critical or useful until" then) and the low-friction demo with moving weight (W124).
+- **Next after the clean slate (Sean, D278):** suspension models, one wheel (W155), then every wheel of the four-wheel car (W156), then their kinematics for anti-dive and anti-squat (W157). Plan (15 states, D317) and its open question (Q407): `Documentation_VDClass_SuspensionModels.md`. After them the standard maneuvers from ISO, SAE, ASTM and others (W153; Sean: "not really critical or useful until" then) and the low-friction demo with moving weight (W124).
 - Simulated sensor measurements (W140), then an ABS that tracks a slip estimated from them (W139, D242).
-*Someday items stay here, not as cards (cards.md §4 step 3).*
+*Someday items stay here, not as cards (cards.md §4 step 3; Sean, D316).*
+- W177 (Sean, 2026-12-24 1:52 AM, D317): take the demo-window parts of Templates_2026_12_22 (play controls for animations, the reader's zoom kept from frame to frame, a legend that shrinks; RCPT_Templates_for_VDClass_W112) into `fcn_VD_demoPanels`. All demos use that window, so all need a check, and Sean a look.
+- W176 (Sean, 2026-12-24 1:45 AM, D316, someday): tune the look-ahead controller again once the core chassis parts are finished (suspension above all: it changes the normal forces, hence the tire forces), then redraw the README GIF `Images/tuneLookAheadController.gif`, whose numbers are from before the tire change of 2026-12-22. A script that redraws it from the demo is `claudeRun_tuneGif.m` in `Project_VDClass\scratch`; its result has not been looked at.
 - W121 (Sean, 2026-12-17 11:28 AM, D173, someday): demo 12 (brake and swerve), panel 3 shown beside the AASHTO curve-geometry guideline, "which is essentially the same curve in the lateral direction ... both curves foundationally come from the relationship of tire behavior to road friction".
 - W122 (Sean, 2026-12-17 11:28 AM, D173, someday): demo 12, panel 4 as 3D animations of vehicles making an offset maneuver with an open-loop steering input, from the AnimateCar3D repo (in development); "hold our edits on this particular demo item until that repo is ready".
 - W123 (Sean, 2026-12-17 11:28 AM, D173, someday): demo 13 (assessment) redone from panel 3: lateral error and arrival time as complementary goals; arrival time against time (an ideal 45-degree line, its error a lower and upper bound, in green); a time-space plot (arrival-time error x, lateral error y, time z): a green square tube moving up, the measurement a blue string that should stay inside it (and leaves it, as in panel 6). "a lot of iteration": not to hold up the release.
@@ -86,7 +71,7 @@
 - W046 (Sean 2026-12-05 09:29, someday): "a formal method for tuning the controller gains. In that note, please mention that an easy way to do this would be to analyze the eigenvalues of the closed loop system and use pole placement. Another option is to use LQR methods." Why: the `stateFeedback` gains in `script_demo_VD_brakeAndSwerve.m` step 4 and the dt7dof/st5dof tests 20006–20007 (L 5 m, Kp 0.05, Kh 0.5) were set by hand (Claude 2026-12-05 09:26). Ways: (a) pole placement: linearize the st2dof bicycle model plus the look-ahead error at a speed, close the loop, place the eigenvalues; (b) LQR: choose state and steering weights, get the gains from the Riccati equation. Either way the gains depend on speed (a gain schedule). Related: W028 (tune on simple models, evaluate on fuller ones), `fcn_VD_tuneSteeringController` (today's grid search).
 - W038 (Sean 2026-12-04 17:29, someday): "the collection and move of all the parameter specific functions and helpers into a separate repo". Scope when started: `Functions/Parameters/` (`fcn_VD_getStudentVehicle`, `fcn_VD_processParameters`, ...), the parameter `.mat` files in `Data/`, and the W036 helpers (tire geometry from sidewall markings, friction guide); the README "Vehicle and road parameters" section moves with them. Needs the repo owner to create the repo; list every caller first; VDClass then installs it as a dependency through the bootstrap.
 
-- W114 (Someday, D265): the animated wet-road ABS scene. W144 (Someday, D261, D263): compare the relaxation length, one rolling radius, with cornering stiffness over carcass stiffness, and find a citable source (Sean, online: most values are around 0.3 m). The LuGre forms and the hard Magic Formula (D203).
+- W144 (Someday, D261, D263): compare the relaxation length, one rolling radius, with cornering stiffness over carcass stiffness, and find a citable source (Sean, online: most values are around 0.3 m). The LuGre forms and the hard Magic Formula (D203).
 
 ## Rules learned (to place into the kit)
 - L041 (Sean, 2026-12-23 5:27 AM) demos open within a few seconds, from stored results → CLAUDE.md, Conventions. Start times measured for all demos but the parameter window; eight were over 4 s and open in under 2 s now, with the same pictures. The menu test computes them again.
@@ -133,6 +118,10 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- **Old card #1, W165** (2026-12-24 01:36, approved D315; MRG023): the first last-moment demo shows the outline across the whole front of the object, as the second does (Q388 A). The full suite passes on MATLAB R2025b Update 7. T021 closed.
+- **Clean-up of 2026-12-24** (D316, D317): G5 and G6 have finish lines; the two worktrees of 2026-12-17 are removed; Q358 is answered; W060 is sent to Templates.
+- **W162, W163** (2026-12-24 01:42): the withdrawn PlotRoad request is closed; PlotRoad's receipts say Declined (W162) and Done (W163), 2026-12-23 22:54.
+- **The delete list** was reviewed 2026-12-24 01:32 and is empty.
 - **W166, the release VDClass_2026_12_23b** (2026-12-23 23:41, D314; MRG022, main db30152).
 - **Old card #1, W159** (2026-12-23 22:41; MRG018, MRG019; main 85a4c53): the last moment to swerve, looked up: one object, several, and roads whose radius changes; two demos, approved (D305, D310). W164 with it.
 - **Old card #2, W086, W017, W016** (2026-12-23 22:56; MRG021; main d5e574a): two tire functions retired, one function for each st5dof and dt7dof twin (W170 to W174), component folders finished; B010, B011, B021, B022 closed (D312).

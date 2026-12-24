@@ -4,10 +4,10 @@
 
 *Words: the **body** (sprung mass) is what the springs carry; a **wheel** here includes the hub and brake that move with it (unsprung mass). **Heave** is the body moving straight up and down. **Lift-off** is a tire leaving the road: it can push, never pull. **Wheel hop** is the wheel bouncing between road and spring, near 10 Hz on a car.*
 
-**Status:** PARKED PLAN, 2026-12-23 00:03, Claude. Nothing is built. Needs Sean's answer to Q358 before step 2; step 1 does not depend on it.
+**Status:** PARKED PLAN, 2026-12-23 00:03, Claude. Nothing is built. Q358 is answered (15, D317); Q407 comes up before step 2; step 1 does not depend on it.
 
 ## Review now
-1. **Q358, how many degrees of freedom the whole-car model has** (section 3). Claude's count does not come to 15.
+1. **Q407, what the body's heave, roll and pitch follow from** (section 3). Sean answered the count (Q358): 15.
 2. The demos each step will show (sections 2 to 4), since nothing merges before Sean has approved them (D269).
 
 ## 1. Why, and what is asked
@@ -41,17 +41,19 @@ Heights are measured from rest. The "larger of 0" is lift-off: the tire's force 
 3. Lift-off: the same bump taken faster until the tire leaves the road; tire force against time, resting at zero while it flies.
 
 ## 3. Step 2: a suspension at every wheel (W156)
-**Q358, the count.** dt7dof has 7 degrees of freedom: forward, sideways, yaw, and 4 wheel spins. Counting what a suspension adds:
+**The count: 15 (Sean, 2026-12-24, D317).** In Sean's words: "Heave / roll / pitch are all captured by suspension behavior and so shouldn't be counted. Each suspension component added to a tire adds 2 DOF per tire (a tire's vertical position and velocity)". As states, the numbers the solver carries besides the car's place on the map:
 
-| What moves | Degrees of freedom | States |
-|---|---|---|
-| the 4 wheels up and down | 4 | 8 |
-| the body: heave, pitch, roll | 3 | 6 |
-| **total with dt7dof** | **14** | 14 more than dt7dof |
+| What moves | States |
+|---|---|
+| dt7dof: forward, sideways and yaw speed, and 4 wheel spins | 7 |
+| the 4 wheels up and down: a height and a speed each | 8 |
+| **total** | **15** |
 
-Sean's "8 states, 2 for each tire" is the first row, and 7 + 8 = 15 adds states to degrees of freedom. The second row is missing from it: without heave, pitch and roll the body cannot dive or squat, which step 3 needs. So Claude reads the goal as a **14-degree-of-freedom** model (a common size for a full-car model; from Claude's memory, not checked against a source).
-- (A, recommended) 14 degrees of freedom, named `dt14dof`: both rows.
-- (B) Another count that Sean has in mind for 15, for example with the steering as one more degree of freedom; Sean says which.
+Counted strictly, a height and its speed are one degree of freedom and two states, so these 15 are states.
+
+**Q407, asked before step 2 is built:** the springs and dampers need the body's height at each corner, so the model needs a rule for heave, roll and pitch.
+- (A) They follow at once from the four spring forces and the car's acceleration, by equilibrium. 15 states, as Sean counts; the body then has no bounce or roll motion of its own (near 1 Hz on a car).
+- (B) The body moves by its own mass and inertias: 6 more states, 21 in all.
 
 **How it joins what exists:** the tire, the road, the steering actuator, tire relaxation and anti-lock brakes are reused as they are. Only the tires' vertical loads change: they come from the springs and the road instead of the load-transfer formula.
 
@@ -74,7 +76,7 @@ The suspension's arms pass part of a tire's braking, driving and cornering force
 Step 1, its demo, Sean's review, merge; then step 2 the same way; then step 3. Each step is its own branch. MATLAB first in each, Simulink after it matches the checks (L032).
 
 ## Open questions
-- **Q358:** (A) 14 degrees of freedom, or (B) another count that Sean names.
+- **Q407:** heave, roll and pitch (A) by equilibrium, 15 states, or (B) with the body's own motion, 21 states (section 3).
 
 ## Change log
 - 2026-12-23 00:03, Claude: first write (D278).

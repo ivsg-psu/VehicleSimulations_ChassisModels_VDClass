@@ -46,7 +46,11 @@
 % - VDClass_2026_12_23b: the last moment to swerve around objects, looked
 %   % up instead of simulated; one solver for st5dof and dt7dof
 %
-% (no release in progress)
+% 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Release in progress
+%   % * script_demo_VD_lastMomentSwerve: the outlines and keep-out zones run
+%   %   across the whole front of the object, as in
+%   %   script_demo_VD_severalObjects
 %
 % TO-DO:
 %
