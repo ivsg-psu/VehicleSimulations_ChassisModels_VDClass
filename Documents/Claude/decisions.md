@@ -1587,3 +1587,7 @@ Affects: W159, card #1, card #2, W165.
 ## D314 · 2026-12-23 23:41 ET · Sean Brennan  (VDClass_2026_12_23b released)
 "Released". Checked on GitHub: the latest release, not a pre-release; its tag is main db30152 (MRG022), identical to the prepared branch. The old branches are deleted.
 Affects: W166.
+
+## D315 · 2026-12-24 01:36 ET · Sean Brennan  (first last-moment demo approved; its merge request on hold)
+"Approved" (T021: the longer outlines and zones of `script_demo_VD_lastMomentSwerve`, panels 10 to 13 and 15), then "HOLD on merge request". Claude posts no merge request for `claude/2026-12-23-first-demo-outline` until Sean says so. No reason given.
+Affects: W165.

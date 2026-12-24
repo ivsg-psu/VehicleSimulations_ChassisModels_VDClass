@@ -1,10 +1,10 @@
-# Handoff — 2026-12-24 01:27 ET
+# Handoff — 2026-12-24 01:36 ET
 Was doing: W165, on `claude/2026-12-23-first-demo-outline`: the outlines and zones of `script_demo_VD_lastMomentSwerve` run across the whole front of the object, and its results are computed again. VDClass_2026_12_23b is released (main db30152, D314).
 Files touched: all committed on that branch. Its menu test (case 20026) and panel check pass; the full suite passes on this branch, on the updated MATLAB (R2025b Update 7, 25.2.0.3360999; 2026-12-24 01:27).
 Running now: nothing.
-Next step: T021, Sean's look at the first demo; then its merge request (MRG023). After that: the suspension models, starting with W037 (high priority).
+Next step: none until Sean speaks: T021 is approved, but its merge request (MRG023) is ON HOLD (D315); do not post it before Sean says so. After that: the suspension models, starting with W037 (high priority).
 Open questions: G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
-Waiting on the user: T021; one review of the delete list (`Project_VDClass\delete_ready.txt`); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one can go, the tire-anchors one is not checked.
+Waiting on the user: the hold on MRG023; one review of the delete list (`Project_VDClass\delete_ready.txt`); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one can go, the tire-anchors one is not checked.
 Waiting on other repos: W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus). PlotRoad: a receipt that W162 is dropped (W163). Templates_2026_12_22 is done, but its new menu parts are not taken here yet; ask Sean whether to.
 Found this session: Demo 22's bend is 0.41 g, where a tree made for a car going straight is 0.87 m off; the st2dof tree uses only 0.42 g of the 0.75 available, which matters from stage 2 on.
 Commit message ready: none pending.

@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q400 · S001 · W176 (W167 to W169 are free too) · D315 · T022 · B023 · L042 · R001**
+**ID ledger: next Q400 · S001 · W176 (W167 to W169 are free too) · D316 · T022 · B023 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -23,24 +23,24 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-23 23:58. One card is open; the release is made. After it: the suspension models (parked below, starting with W037). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-24 01:36. One card is open; the release is made. After it: the suspension models (parked below, starting with W037). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
-**Agents working now:** none (2026-12-24 01:27). Last release: VDClass_2026_12_23b (main db30152, MRG022).
+**Agents working now:** none (2026-12-24 01:36). Last release: VDClass_2026_12_23b (main db30152, MRG022).
 
 ### #1 The first last-moment demo shows the whole front of the object
-*Built and tested on branch `claude/2026-12-23-first-demo-outline`: both demos now show the outline across the whole front of the object. Sean has not seen it in the first one yet.*
+*Built and tested on branch `claude/2026-12-23-first-demo-outline`: both demos now show the outline across the whole front of the object. Sean approved it (D315); the merge request is on hold.*
 - **Status:** Waiting
 - **Goal:** G6
 - **What:** the outlines and keep-out zones of `script_demo_VD_lastMomentSwerve`, panels 10 to 13 and 15, run from the right edge to the left edge of the grown object; its text on the check of the looked-up paths covers the slower swerves from the shoulder (up to 3.4 s, about 15 cm off).
 - **Why:** both demos should show the same thing (Sean, Q388 A, D311).
 - **Next by:** Sean
-- **Next:** T021, Sean's look at the changed panels.
+- **Next:** Sean lifts the hold on the merge request (D315).
 - **Then:** Claude posts the merge request; the full suite already passes on the updated MATLAB (R2025b Update 7, 2026-12-24 01:27).
-- **Waits on:** T021
-- **Sean's part:** Light: a look at the changed panels
+- **Waits on:** Sean's word on the merge request
+- **Sean's part:** Light: say when to merge, then merge
 - **Duration:** Sean 5 min, Claude 5 min
 - **Can start:** now
-- **As of:** 2026-12-24 01:27
+- **As of:** 2026-12-24 01:36
 - **ID:** W165
 
 ## Waiting on the user
@@ -48,9 +48,9 @@
 ### Questions
 - G5 and G6 have no "done when": Sean words them (Q260 B, D215).
 ### Tests to run
-- T021: Look at the first last-moment demo again (`demoStartPanel = 10; script_demo_VD_lastMomentSwerve`). (1) Are the longer outlines and zones of panels 10 to 13 and 15 clear? (2) Approve them for the merge, or say what to change.
+- none (T021 approved, D315)
 ### Merges
-- none
+- MRG023, `claude/2026-12-23-first-demo-outline` (W165): approved, on hold by Sean (D315). Claude posts it only on Sean's word.
 ### Waiting on other repos (nothing to do here)
 - PlotRoad: a receipt that W162 is dropped (W163).
 - The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004). Templates: a held request, on Sean's word (W060).
