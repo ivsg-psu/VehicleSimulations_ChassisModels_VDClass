@@ -2,11 +2,11 @@
 
 *Words: **twins** are two functions that do the same job, one for the single-track model st5dof (2 wheels: front, rear) and one for the double-track model dt7dof (4 wheels: FL RL RR FR, README C5). A **front door** is a short function that keeps a known name and only calls the shared one. **Identical** means equal to the last bit (`isequaln`).*
 
-**Status:** BUILT by Claude, 2026-12-23, on branch `claude/card2-cleanups-3db36b` (Sean, 8:24 PM: "Q391: B, do all and RK4 also"). Not merged: it waits for its demo item.
+**Status:** BUILT by Claude, 2026-12-23, on branch `claude/card2-cleanups-3db36b` (Sean, 8:24 PM: "Q391: B, do all and RK4 also"). Demo item T020 approved by Sean, 9:46 PM. Not merged yet.
 
 ## Review now
 
-- **(Claude to user)** Section 3.1, what was built and how it compares; then T020 under "Tests for the user": the demo item.
+(nothing)
 
 ## 1. What it is for
 
@@ -184,31 +184,13 @@ Each step is one commit or more on a `claude/` branch, with its tests passing, a
 
 **Weakest point of this plan:** step 5. The two RK4 files are long but plain: a reader follows one model from top to bottom, and the README calls the "plainly exposed" solver the core of this library. One file for both models has more indirection (`wheelLayout.X` in place of `vehicle.a`). It is the wrong choice if a reader of the shared file cannot say which line gives the front-left wheel's load, or if the speed limit of section 6 is not met. So step 5 starts only after Sean has read the result of step 4.
 
-**Demo item (D269):** Q394 A: the RK4 against Simulink demo, T020 below.
+**Demo item (D269):** Q394 A: the RK4 against Simulink demo, T020, approved (change log).
 
 ## Tests for the user
 
 Key: see `Documentation_VDClass_template.md`.
 
-**T020.** The demo item for the merged twins (Q394 A). Setup, in a freshly started MATLAB (it resets that MATLAB's path for this session only; about a minute of computing first):
-
-```matlab
-close all; clear functions; clc
-run('C:\Users\snb10\Desktop\Claude\Project_VDClass\scratch\card2\card2_openDemo.m')
-```
-
-Look at panels 5 (st5dof), 6 (dt7dof), 7 and 8 (actuator, driver, other inputs), and 9 (summary).
-- (A) The demo looks as it did before the merge, and st5dof and dt7dof drive as they should.
-- (B) Something looks different or wrong: which panel?
-
-Code tests cover the rest: every number in the demo is identical to the old code's, bit for bit (checked 2026-12-23 9:17 PM). The script works in an empty folder of its own, because in the repo this demo draws the stored results of the old code, even with `demoRecompute = true` when the new ones agree to 1E-9.
-
-The second half of the item, B021, needs only a look at the two messages:
-
-| Call | Message |
-|---|---|
-| `fcn_VD_st5dofRK4(..., LoadTransfer="both")` | A single-track car has no left and right, so LoadTransfer cannot be "both": use "longitudinal" or "none". |
-| `fcn_VD_dt7dofRK4(..., LoadTransfer="sideways")` | LoadTransfer must be "both" (dt7dof only), "longitudinal" or "none". |
+(none; T020 is in the change log)
 
 ## Open questions
 
@@ -223,6 +205,7 @@ Key: see `Documentation_VDClass_template.md`.
 - 2026-12-23, Claude: first draft, for card #2 of the work queue.
 - 2026-12-23, Claude: Q391 answered by Sean at 8:24 PM: "Q391: B, do all and RK4 also". The question: how far should the twins be merged? A: steps 1 to 4, then Sean decides on RK4; B: all five steps without a stop; C: the small functions only; D: only B021. All five steps built the same evening; section 3.1.
 - 2026-12-23, Claude: Q394 answered by Sean at 9:10 PM: "A, the RK4 demo". The question: which demo shows the merged functions, before any merge? A: the existing RK4 against Simulink demo, with B021's errors as two calls; B: that demo with a new panel, old and new on top of each other; C: none. T020 written.
+- 2026-12-23, Sean, 9:46 PM: **T020 "Approved".** The step: look at the RK4 against Simulink demo, panels 5 to 9, run by `card2_openDemo.m` in an empty folder, so that every result was computed by the merged code and not read from the repo's stored file; and at the two error messages of B021 (`LoadTransfer="both"` for st5dof, `"sideways"` for dt7dof). Every number in the demo is identical to the old code's. Not covered by it, and said so: st5dof's new floor on the axle load, which the demo does not reach.
 
 ## Sources
 
