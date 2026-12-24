@@ -20,7 +20,6 @@ Purpose (Sean, 2026-12-09 12:06 AM): "we really haven't compared the different t
 | Brush (Svendenius) | `fcn_VD_st5dofTireForcesBrush`, `fcn_VD_st5dofAligningMomentsBrush` (and the dt7dof copies) | yes | Mz sign fixed (B001, B007); moment halved, the code now uses a = L/2 (B008, D119). Not yet in `Functions/TireModels/` (W084) |
 | Saturated linear | `Functions/TireModels/fcn_VD_tireSaturatedLinear.m` | yes (section 2.1) | linear up to the full-skid force; Mz = trail × force (D116) |
 | Magic Formula, stages 0–3 | `Functions/TireModels/fcn_VD_tireMagicFormula.m` (`Stage=0..3`) | yes (its own figure, section 4.1) | matched to the brush slope and peak |
-| Magic Formula, load stages | `fcn_VD_tireMagicFormulaCoefficients1989`, `fcn_VD_tireMagicFormulaCoefficientsMF52` | yes (section 5.1) | Fx and Fy; MF 5.2 Mz not yet; a full published set needed |
 | Dugoff, LuGre | not yet | | W079, after the W076 demo (D116); LuGre has internal states |
 
 ## 2. The template plot
@@ -126,36 +125,13 @@ Checking (Sean: "The approach listed in section 4 is exactly what I teach"):
 
 Not checked against MATLAB's own Magic Formula blocks: Sean noted their code may come from his own group, which would make that check circular.
 
-### 5.1 The two load stages, coded (W077, D111, 2026-12-09)
+### 5.1 The two load stages (retired 2026-12-23)
 
-> **Known wrong, to be fixed in W086 (B010, B011; found by Sean 2026-12-09 10:18 AM).** Each figure below pairs two different tires: the lateral curves from one source, the longitudinal from another. A real tire's peak longitudinal force is about 5 % (at most 10 %) above its peak lateral force (Sean); here it is 69 % above (1989 form) and 11–18 % above (MF 5.2). The functions compute each direction from whatever coefficients they are given, so they reproduce published curves correctly; the error is in presenting the pair as one tire. Also to come in W086: an aligning moment from both functions, as the lateral force times a pneumatic trail estimated from the contact patch, instead of no moment.
+Two functions once computed the Magic Formula's coefficients from the wheel load: `fcn_VD_tireMagicFormulaCoefficients1989` (Racer's 1989 form) and `fcn_VD_tireMagicFormulaCoefficientsMF52` (MF 5.2). They are now in `Archive/`, with their tests and figures (W086, Q390 A).
 
-Both functions return B, C, D, E, Sh, Sv for a given normal force, to pass to `fcn_VD_tireMagicFormula(..., Stage=3)`. Their tests are code checks: each factor by hand, the nominal-load values, the stiffness peak, the E limiter, fast mode. Both PASS.
-
-**1. The 1989 form**, `fcn_VD_tireMagicFormulaCoefficients1989(Fz, coefficients, kind)`.
-- Kinds and sources:
-  - "longitudinal", b0–b10, the racer.nl form;
-  - "moment", c0–c17, the racer.nl form, with zero camber;
-  - "lateral", a0–a8, the Lesson 26 stage-4 form. The racer page has no lateral formula ("More on this later...").
-- Units are as published: Fz in kN inside, slip angle in degrees, slip in percent.
-
-![The 1989 load form at 2, 4 and 6 kN: lateral force over load (left, an illustration coefficient set), longitudinal force over load (middle, Racer's example set from Genta's book). The three longitudinal curves lie on top of each other.](../Images/TireCurves_magicFormulaLoad1989.png)
-
-- **Longitudinal:** Racer's example set, from Genta's book, a Ferrari with a peak friction of 1.69. It has no load terms (b1 = b3 = b5 = 0), so Fx/Fz is the same at every load and the three curves are one. The Racer page notes the same about it.
-- **Lateral:** an **illustration set, not published values.** It is chosen so that at the Prius front wheel load (4.09 kN) the peak is μ = 1 and the stiffness is the Prius file's 10.2 per rad. The cornering coefficient falls with load: 13.2, 10.2 and 7.3 per rad at 2, 4 and 6 kN. No published a-set was found in a freely readable source; the slides' table, if they have one, is a picture.
-- **Moment:** coded and tested by hand, but not drawn: there are no c-values to draw it with.
-
-**2. The MF 5.2 form**, `fcn_VD_tireMagicFormulaCoefficientsMF52(Fz, tireParameters, kind)`.
-- Kinds: "longitudinal" and "lateral". The equations follow the racer.nl page's MF 5.2 code, which agrees with TNO's slide for pure longitudinal slip.
-- Pure slip only, zero camber, scaling factors 1. Parameters go by their MF-Tyre names (FNOMIN, PCX1, PDX1, …).
-- The slip-sign terms PEX4 and PEY3 are refused for now.
-- The MF 5.2 aligning moment is not coded yet. It has a different structure (a trail times Fy, plus a residual moment) and needs q-coefficients that no free source gives.
-
-![The MF 5.2 load form at 2, 4 and 6 kN: lateral force over load (left, Racer's example extract), longitudinal force over load (middle, TNO's fitted set). The longitudinal peak falls as the load rises.](../Images/TireCurves_magicFormulaLoadMF52.png)
-
-- **Longitudinal:** TNO's fitted set (FNOMIN 4000 N, PCX1 1.5676, PDX1 1.1887, PDX2 −0.0665, PEX1–3, PHX1–2, PKX1 21.13, PKX2 0.3673), as I read it from the presentation. PKX3, PVX1 and PVX2 are not given there and are zero here. The peak of Fx/Fz falls with load: 1.222, 1.189 and 1.155 at 2, 4 and 6 kN. That is the load sensitivity the 1989 example lacks.
-- **Lateral:** the example extract on the racer page (PCY1 1.34, PDY1 1.04, PKY1 −25, PKY2 2.71). Its nominal load is not given; 4000 N is assumed (E). PKY1 is negative (the "adapted ISO" convention of MF-Tyre sets), so Y is Fy directly, already in VDClass's ISO sign.
-- **For a real tire,** a full published set is the next step: Pacejka's Appendix 3, paywalled, so Sean would need to supply it (the test script's TO-DO). Reproducing one of its figures would then check the code against the source.
+- **Why:** each figure drew its sideways curve from one tire and its forward curve from another (B010, B011). A real tire's forward peak is about 5 %, at most 10 %, above its sideways peak (Sean, 2026-12-09); the figures showed 69 % and 11 to 18 %. The equations followed their sources; the mix of tires was the error. No full published set was available to repair them, and nothing else used the functions.
+- **Used today:** `fcn_VD_tireModel("magicFormula", ...)`, one tire in both directions, with a stiffness that follows the load (`fcn_VD_tireLoadSensitivity`).
+- **To bring them back:** a full published set is needed first, such as Pacejka's Appendix 3 (item 1 above).
 
 ## 6. Parameters
 
@@ -196,6 +172,7 @@ In words:
 - (none open)
 
 ## Change log
+- 2026-12-23, Claude (W086): Sean's yes to Q390 A at 8:19 PM. The two load-stage functions, their tests and figures moved to `Archive/`; section 5.1 shortened, and their row taken out of section 1. B010 and B011 end with them.
 - 2026-12-23, Claude (W147): the friction limits are solid lines, light and dark grey; the pictures of the three models and of the Magic Formula stages redrawn (their curves keep the test scripts' own line styles, and use today's tire parameters, so sections 2, 2.1, 3 and 4's numbers for them were brought up to date: 8.0 per rad, was 10.20).
 - 2026-12-09 10:35 AM (Claude): **B008 fixed again, the intended way (D119, replacing D115).** Sean, 10:26 AM: "The intended correction was to allow the user to actually enter the patch length as the total length of the contact patch. As the name implies. And have the brush moment code divided by 2. Not change the definition of length throughout the entire code set to meet the expectations of one minor function." That is option B of Q125 as written below; the 10:10 AM fix had applied option A. Now: the builder stores the full length again; 4 MATLAB functions and 13 Simulink `tp0` blocks (8 models, each saved back in its own release; originals backed up) use half of it. Tests: 21 MATLAB and MATLAB-vs-Simulink scripts PASS, and the 5 Simulink model tests PASS when run in the base workspace. Section 6.1 has its diagram.
 - 2026-12-09 10:10 AM (Claude):
