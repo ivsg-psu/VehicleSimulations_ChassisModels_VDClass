@@ -101,12 +101,15 @@ function curveValues = fcn_VD_tireMagicFormula(slipValues, coefficients, options
 %   %   Lesson 26 (Sean 2026-12-09 12:25 AM: each intermediate stage coded,
 %   %   "as it could teach students more directly what the terms in the
 %   %   model actually do in terms of the curve's shape")
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireMagicFormula
+%   % * TO-DO on the load stages closed: their functions are retired to
+%   %   Archive (W086)
 
 % TO-DO:
 %
-% 2026_12_09 by Sean Brennan, sbrennan@psu.edu
-% - The load stages (W077, D111) as their own functions, giving B, C, D,
-%   E, Sh, Sv from the normal force.
+% (none)
 
 arguments
 	slipValues

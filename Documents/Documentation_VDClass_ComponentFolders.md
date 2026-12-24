@@ -2,17 +2,17 @@
 
 *Words: a **component folder** holds one exchangeable part of a simulation (tire models, driver controllers, subsystem controllers, road surfaces). A name's **stem** is its first part, which should tell the folder: `fcn_VD_tire...` is in `Functions/TireModels/`. To **retire** a file is to move it to `Archive/`: it stays in the repo with its history, but MATLAB no longer finds it.*
 
-**Status:** REVIEW. Written by Claude, 2026-12-23. One move is done (CF1); nothing has been retired.
+**Status:** REVIEW. Written by Claude, 2026-12-23. One move is done (CF1), and W086's six files are retired (Q390 A).
 
 ## Review now
 
-- **(Claude to user)** Section 1 (W086, Q390), section 3.1 (files to retire, Q392) and section 3.2 (two functions to move, Q393).
+- **(Claude to user)** Section 3.1 (files to retire, Q392) and section 3.2 (two functions to move, Q393).
 
 ## 1. W086: the two load-stage Magic Formula functions
 
 `fcn_VD_tireMagicFormulaCoefficients1989` and `fcn_VD_tireMagicFormulaCoefficientsMF52` compute the Magic Formula's coefficients from the wheel load. Each one's figure takes its sideways curve from one tire and its forward curve from another (B010, B011).
 
-### 1.1 Every caller and mention (searched 2026-12-23)
+### 1.1 Every caller and mention (searched 2026-12-23, before the move)
 
 | Where | Found |
 |---|---|
@@ -25,10 +25,11 @@
 | Images | `Images/TireCurves_magicFormulaLoad1989.png` and `Images/TireCurves_magicFormulaLoadMF52.png`, both used only in section 5.1 |
 | Not checked | other repos and student code |
 
-### 1.2 What would move, on Sean's yes
+### 1.2 What moved (done 2026-12-23, Q390 A)
 1. To `Archive/`: the two functions, their two tests, and the two images (6 files, `git mv`), with a row in `Archive/README.md`.
 2. `Documentation_VDClass_TireCurves.md`: section 5.1 becomes a short note (what the functions were, why they left, where they are), and the row at line 23 goes. The release notes keep their history.
-3. B010 and B011 close.
+3. B010 and B011 close (in the work queue, by the session that writes it).
+4. The TO-DO comments in `fcn_VD_tireMagicFormula` and its test that waited for the load stages are closed.
 
 **What is lost:** the only code here that follows a published load form of the Magic Formula (MF 5.2). **What remains:** `fcn_VD_tireModel("magicFormula", ...)`, whose stiffness follows the load by `fcn_VD_tireLoadSensitivity`, with one tire in both directions. Pacejka's Appendix 3, the full published set, was never available here; if it is found, the archived functions are the place to start.
 
@@ -79,7 +80,7 @@ Not edited here, because another session is using them:
 
 ## Plan
 
-1. Sean answers Q390, Q392 and Q393.
+1. Sean answers Q392 and Q393 (Q390 is answered and done).
 2. The approved moves, one commit per question, each with the tests of what it touches, then the full suite once.
 3. A demo item is needed before any merge (D269). Retiring and moving files should show nothing new: Sean decides whether these need one.
 
@@ -95,11 +96,6 @@ Key: see `Documentation_VDClass_template.md`.
 
 ### Question list
 
-**Q390 (Claude to user, 2026-12-23).** Retire the two load-stage Magic Formula functions, with their tests and two figures (section 1.2)?
-- A *(Recommended)*: yes, all six files to `Archive/`, and section 5.1 of the tire-curves document becomes a short note.
-- B: keep them, and repair the figures instead: one tire in both directions. That needs a full published coefficient set, which is not in the repo.
-- C: leave them as they are, with the present warning in section 5.1.
-
 **Q392 (Claude to user, 2026-12-23).** Retire the six leftover files CF2 to CF5 (section 3.1)?
 - A *(Recommended)*: yes, all six.
 - B: only CF2, the older copy that hides the newer script.
@@ -112,6 +108,7 @@ Key: see `Documentation_VDClass_template.md`.
 ## Change log
 
 - 2026-12-23, Claude: first version, for card #2 of the work queue.
+- 2026-12-23, Claude: Q390 answered by Sean at 8:19 PM: "Q390: A, retire". The question: retire the two load-stage Magic Formula functions, with their tests and two figures? A: yes, all six files to `Archive/`; B: keep them and repair the figures, which needs a full published set; C: leave them with the warning. Section 1.2 is done.
 
 ## Sources
 

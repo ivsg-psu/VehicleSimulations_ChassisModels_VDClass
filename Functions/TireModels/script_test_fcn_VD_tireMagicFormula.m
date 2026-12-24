@@ -15,11 +15,15 @@
 %   % * First write (W077)
 %   % * The brush moment's trail is a/3 with a half the patch length
 %   %   (B008 fix, D119)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireMagicFormula
+%   % * TO-DO on the load stages closed: their functions are retired to
+%   %   Archive (W086)
 
 % TO-DO:
 %
-% 2026_12_09 by Sean Brennan, sbrennan@psu.edu
-% - Add the load stages (W077, D111) when they exist.
+% (none)
 
 
 %% Set up the workspace
