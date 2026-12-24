@@ -124,6 +124,22 @@ for ith_call = 1:size(badCalls,1)
 end
 
 
+%% TEST case: an axle that lifts off gives no tire force, with two wheels too
+figNum = 20003;
+titleString = sprintf('TEST case: a load below zero is held at zero');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile(pwd,'Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+car = fcn_VD_brushModelParameters(vehicleParameters, Model="st5dof", FigNum=-1);
+road = struct('grade', 0, 'bank_angle', 0);
+liftDeceleration = 9.81*car.a/car.h_cg;   % the rear axle carries nothing at this braking (about 2 g)
+states = [20; 0.5; 0.1; 60; 60; 0; 0; 0];
+for share = [0.9 1.1]
+	[~, ~, tireForce] = fcn_VD_st5dofDerivatives(states, [0 0 0], car, [-share*liftDeceleration; 0], [0.75; 0.75], road, 'longitudinal');
+	assert(any(tireForce(1,:) ~= 0));                      % the front axle always pushes
+	assert(any(tireForce(2,:) ~= 0) == (share < 1));       % the rear one only while it is on the ground
+end
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %

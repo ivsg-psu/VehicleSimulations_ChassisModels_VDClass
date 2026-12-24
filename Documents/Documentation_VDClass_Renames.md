@@ -184,6 +184,8 @@ Unchanged names: `fcn_VD_st5dofRK4`, `fcn_VD_dt7dofRK4` and the two `...Derivati
 
 Checked before moving: whether the Simulink wrapper finds its model through a folder path (`fcn_VD_setSimulinkFileFolders`). Whether `fcn_VD_st2dofStatesToStruct` duplicates `fcn_VD_statesToStruct(…, 'st2dof')` is left for later (moved now, decided later).
 
+Moved 2026-12-23, names unchanged (Q393 A, W016): `fcn_VD_roadFrictionCoefficient` (+ test) from `Parameters/` to `RoadSurfaces/`; `fcn_VD_tireGeometryFromSidewall` (+ test) from `Parameters/` to `TireModels/`; the two st2dof part models (+ tests) from subfolders of `st2dof_Simulink/` to that folder.
+
 ## 6. Folders
 
 No folder is renamed: a folder name is in the path setup of `script_demo_VD.m` and in every `fullfile` that reaches it. `Functions/DEPRECATED/` (already there, on the path) gets the wrappers of section 7.

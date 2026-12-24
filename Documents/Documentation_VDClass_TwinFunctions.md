@@ -206,6 +206,7 @@ Key: see `Documentation_VDClass_template.md`.
 - 2026-12-23, Claude: Q391 answered by Sean at 8:24 PM: "Q391: B, do all and RK4 also". The question: how far should the twins be merged? A: steps 1 to 4, then Sean decides on RK4; B: all five steps without a stop; C: the small functions only; D: only B021. All five steps built the same evening; section 3.1.
 - 2026-12-23, Claude: Q394 answered by Sean at 9:10 PM: "A, the RK4 demo". The question: which demo shows the merged functions, before any merge? A: the existing RK4 against Simulink demo, with B021's errors as two calls; B: that demo with a new panel, old and new on top of each other; C: none. T020 written.
 - 2026-12-23, Sean, 9:46 PM: **T020 "Approved".** The step: look at the RK4 against Simulink demo, panels 5 to 9, run by `card2_openDemo.m` in an empty folder, so that every result was computed by the merged code and not read from the repo's stored file; and at the two error messages of B021 (`LoadTransfer="both"` for st5dof, `"sideways"` for dt7dof). Every number in the demo is identical to the old code's. Not covered by it, and said so: st5dof's new floor on the axle load, which the demo does not reach.
+- 2026-12-23, Sean, about 9:48 PM, by click: Q395 "A: Yes, all three". The question: may st5dof's load floor, the two retired Magic Formula functions (W086) and the two moved st2dof models merge without a demo item? A: yes, all three; B: a plot of the load floor first. A test of the load floor was added for st5dof.
 
 ## Sources
 

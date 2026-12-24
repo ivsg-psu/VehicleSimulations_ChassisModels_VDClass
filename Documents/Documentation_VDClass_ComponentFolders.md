@@ -2,11 +2,11 @@
 
 *Words: a **component folder** holds one exchangeable part of a simulation (tire models, driver controllers, subsystem controllers, road surfaces). A name's **stem** is its first part, which should tell the folder: `fcn_VD_tire...` is in `Functions/TireModels/`. To **retire** a file is to move it to `Archive/`: it stays in the repo with its history, but MATLAB no longer finds it.*
 
-**Status:** REVIEW. Written by Claude, 2026-12-23. One move is done (CF1), and W086's six files are retired (Q390 A).
+**Status:** DONE. Written by Claude, 2026-12-23; every move in it was approved by Sean and made the same day (Q390, Q392, Q393: all A).
 
 ## Review now
 
-- **(Claude to user)** Section 3.1 (files to retire, Q392) and section 3.2 (two functions to move, Q393).
+(nothing)
 
 ## 1. W086: the two load-stage Magic Formula functions
 
@@ -40,14 +40,14 @@
 | `TireModels/` | one interface, `fcn_VD_tireModel`, five families | **no chassis model uses it**: st2dof has its own linear tire, st5dof and dt7dof their own brush. The brush copies are W017 (`Documentation_VDClass_TwinFunctions.md`). Letting a chassis model choose its tire family is new function, not a move: W175 |
 | `ControllersDriver/` | done | nothing |
 | `ControllersSubsystem/` | done for ABS and the steering actuator | nothing for this card |
-| `RoadSurfaces/` | done, used by both brush solvers | CF6 below |
+| `RoadSurfaces/` | done, used by both brush solvers | nothing |
 | `Assessment/`, `ManeuverEnvelopes/` | done | nothing |
 
 ## 3. The moves
 
 **CF1, done:** the two st2dof part models and their tests were alone in subfolders, `st2dof_Simulink/SlipAngles/` and `st2dof_Simulink/TireModels/` (the second easy to mistake for `Functions/TireModels/`). They are now in `Functions/st2dof_Simulink/`, as README's "one level of subfolders" says. Their names already began with the model. Nothing refers to the old folders. Six scripts run after the move, all PASS: both tests, both MATLAB against Simulink comparisons, and the tests of `fcn_VD_exportSimulinkReleaseCopies` and `fcn_VD_reloadIfStale`.
 
-### 3.1 Files to retire (Q392)
+### 3.1 Files retired to `Archive/` (Q392 A)
 
 | No. | File | Why |
 |---|---|---|
@@ -56,14 +56,14 @@
 | CF4 | `Functions/dt7dof_Simulink/sfcn_estimateFrictionForce.m`, `Functions/st5dof_Simulink/sfcn_estimateFrictionForce_Bicycle.m` | No st5dof or dt7dof Simulink model names them any more, only comments in two tests; `sfcn_VD_frictionFromMoment` replaced both on 2026-12-22 (W142) |
 | CF5 | `Functions/VD_plot/script_test_fcn_VD_plotLateralTireForce.m`, `...plotLongitudinalTireForce.m` | Tests named after functions that do not exist. They call `fcn_VD_plotTimeLateralTireForce` and `fcn_VD_plotTimeLongitudinalTireForce`, which have their own tests, with more checks |
 
-### 3.2 Two functions whose name points to another folder (Q393)
+### 3.2 Two functions moved to the folder their name points to (Q393 A)
 
 | No. | Function (with its test) | From | To |
 |---|---|---|---|
 | CF6 | `fcn_VD_roadFrictionCoefficient` | `Parameters/` | `RoadSurfaces/`, beside `fcn_VD_roadSurface` and `fcn_VD_roadFrictionColormap` |
 | CF7 | `fcn_VD_tireGeometryFromSidewall` | `Parameters/` | `TireModels/` |
 
-Callers use the names, not the folders, so no code changes. Not done without asking, because D065 says the topic folders keep their files, and because both do supply parameters.
+Callers use the names, not the folders, so no code changed. Sean was asked first, because D065 says the topic folders keep their files, and because both do supply parameters.
 
 ### 3.3 Left where they are
 - The road-database files (`fcn_udpDB2V_receiveFriction`, its test, `sfcn_udpDB2V_receiveWrapper`, `sfcn_udpV2DB_queryFriction`) in `dt7dof_Simulink/`: no model names them, but README keeps a place for road surfaces with an outside data source.
@@ -80,9 +80,7 @@ Not edited here, because another session is using them:
 
 ## Plan
 
-1. Sean answers Q392 and Q393 (Q390 is answered and done).
-2. The approved moves, one commit per question, each with the tests of what it touches, then the full suite once.
-3. A demo item is needed before any merge (D269). Retiring and moving files should show nothing new: Sean decides whether these need one.
+Done. What is left of the subject is W175 (section 2): letting a chassis model choose its tire family.
 
 ## Tests for the user
 
@@ -96,19 +94,13 @@ Key: see `Documentation_VDClass_template.md`.
 
 ### Question list
 
-**Q392 (Claude to user, 2026-12-23).** Retire the six leftover files CF2 to CF5 (section 3.1)?
-- A *(Recommended)*: yes, all six.
-- B: only CF2, the older copy that hides the newer script.
-- C: none.
-
-**Q393 (Claude to user, 2026-12-23).** Move the road-friction and tire-size functions out of `Parameters/` (CF6, CF7, section 3.2)?
-- A *(Recommended)*: move both, so each name tells its folder.
-- B: leave both; they supply parameters.
+(none)
 
 ## Change log
 
 - 2026-12-23, Claude: first version, for card #2 of the work queue.
 - 2026-12-23, Claude: Q390 answered by Sean at 8:19 PM: "Q390: A, retire". The question: retire the two load-stage Magic Formula functions, with their tests and two figures? A: yes, all six files to `Archive/`; B: keep them and repair the figures, which needs a full published set; C: leave them with the warning. Section 1.2 is done.
+- 2026-12-23, Claude: Q392 and Q393 answered by Sean, about 9:48 PM, by click: both "A". Q392: retire the six leftover files CF2 to CF5? A: all six; B: only CF2; C: none. Q393: move CF6 and CF7 out of `Parameters/`? A: both; B: neither. All ten files moved; B022 is fixed by CF2.
 
 ## Sources
 
