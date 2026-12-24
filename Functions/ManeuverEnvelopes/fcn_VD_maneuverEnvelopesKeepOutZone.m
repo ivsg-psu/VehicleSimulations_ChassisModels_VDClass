@@ -1,9 +1,10 @@
 function zone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, objectBox, transversePositions, options)
 %% fcn_VD_maneuverEnvelopesKeepOutZone
-% The LAST-MOMENT OUTLINE in front of an object on the right side of the
-% road, and the keep-out zone behind it: once the car's CG is in the zone,
-% no swerve to the left within the limits gets the car past the object
-% (Sean, D299; design note Documentation_VDClass_ManeuverTrees.md, part 3).
+% The LAST-MOMENT OUTLINE in front of one or more objects on the road, and
+% the keep-out zone behind it: once the car's CG is in the zone, no swerve
+% to the left within the limits gets the car past them
+% (Sean, D299; design note Documentation_VDClass_ManeuverTrees.md, parts 3
+% and 4).
 %
 % The car follows the road at a constant transverse position, on a
 % straight road or on a curve. For each position:
@@ -16,6 +17,12 @@ function zone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, objectBox, tran
 %   4. That swerve is slid up to the corner. Where it starts is the last
 %      moment. There is no search over starting places, and no simulation.
 %
+% Several objects: a swerve that clears the nearest one may run into
+% another. It is then slid further back until it clears that one too, and
+% so on (Sean's shift rule, D284). Smaller swerves are tried as well, which
+% may fit between two objects. Laying the zones of single objects over each
+% other is NOT enough: it can give a last moment that is too late.
+%
 % Compare fcn_VD_maneuverEnvelopesNoManeuverZone: hard steering that is
 % never undone, or braking, on a straight road, tested on a grid.
 %
@@ -23,14 +30,16 @@ function zone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, objectBox, tran
 %
 %      zone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, objectBox, ...
 %          transversePositions, (RoadCurvature=...), (FarthestLeft=...), ...
-%          (SideSpace=...), (FigNum=...))
+%          (SideSpace=...), (LookAhead=...), (FigNum=...))
 %
 % INPUTS:
 %
 %      swerveTable: from fcn_VD_maneuverEnvelopesSwerveTable. It sets the
 %      vehicle, the speed, the friction and the acceleration limit.
 %
-%      objectBox: [nearStation farStation rightT leftT], m. Stations are
+%      objectBox: [nearStation farStation rightT leftT], m, one row per
+%      object. They may be anywhere on the road, also left of the car, and
+%      may overlap (several boxes for one odd shape). Stations are
 %      along the center of the pavement; T is measured from that center,
 %      positive to the left.
 %
@@ -46,6 +55,11 @@ function zone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, objectBox, tran
 %
 %      SideSpace: room to leave between car and object, m. Default 0.1.
 %
+%      LookAhead: how far beyond the end of the swerve the car's new place
+%      on the road must be free, m. Default: the distance to stop within the
+%      table's acceleration limit. Objects further on are not looked at: a
+%      car that has finished its swerve can still stop for them.
+%
 %      FigNum: a figure number to plot the zone. If -1, skips input checks
 %      and plotting (fast mode). Default [].
 %
@@ -56,19 +70,28 @@ function zone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, objectBox, tran
 %          LastStations      M x 1, where the CG is at the last moment, m;
 %                            NaN where no swerve is needed or none is
 %                            possible
-%          BumperDistances   M x 1, front bumper to object there, m
+%          BumperDistances   M x 1, front bumper to object there, m (with
+%                            several: the nearest one in the car's way)
 %          FlagNeedsSwerve   M x 1, true where the car would touch the
 %                            grown object
 %          FlagImpossible    M x 1, true where it needs a swerve and no
-%                            stored swerve does it: the car must brake
+%                            stored swerve does it: the car must brake.
+%                            (With several: for at least one of them)
 %          Periods, AmplitudeShares, Amplitudes   M x 1: the swerve used
 %                            (s, share of the full amplitude, rad)
 %          SwerveStations, SwerveTransverse       N x M: its path
 %          GrownBox          [nearStation farStation rightT leftT] of the
-%                            grown object, m
+%                            grown objects, m, one row each
 %          ZonePath          closed [station T] outline of the zone, from
 %                            the outline to the far end of the grown
-%                            object ([] when no position has a last moment)
+%                            object ([] when no position has a last moment,
+%                            and for several objects: use Spans)
+%          FirstObject       M x 1, the row of the nearest object in the
+%                            car's way (NaN: none)
+%          Spans             the zone place by place, for any number of
+%                            objects: rows of [T startStation endStation], m.
+%                            A place has several rows when the car can be
+%                            safe between two objects
 %
 % DEPENDENCIES:
 %
@@ -91,11 +114,13 @@ function zone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, objectBox, tran
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_maneuverEnvelopesKeepOutZone
 %   % * First write (W159, D299, D300)
+%   % * Several objects, by Sean's shift rule; Spans and LookAhead. For one
+%   %   object the results are as before (W159, D284)
 
 % TO-DO:
 %
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu
-% - Objects on the left (now: mirror the road and the object); several objects.
+% - Swerves to the right (now: mirror the road and the objects)
 
 arguments
 	swerveTable
@@ -104,6 +129,7 @@ arguments
 	options.RoadCurvature = 0
 	options.FarthestLeft = 0
 	options.SideSpace = 0.1
+	options.LookAhead = []
 	options.FigNum = []
 end
 
@@ -134,14 +160,17 @@ if flag_check_inputs
 	if ~isstruct(swerveTable) || ~all(isfield(swerveTable, neededFields))
 		error('fcn_VD_maneuverEnvelopesKeepOutZone:badTable', 'swerveTable must come from fcn_VD_maneuverEnvelopesSwerveTable.');
 	end
-	if ~isnumeric(objectBox) || ~isequal(size(objectBox), [1 4]) || ~(objectBox(2) > objectBox(1)) || ~(objectBox(4) > objectBox(3))
-		error('fcn_VD_maneuverEnvelopesKeepOutZone:badObject', 'objectBox must be [nearStation farStation rightT leftT], each pair rising.');
+	if ~isnumeric(objectBox) || size(objectBox,2)~=4 || isempty(objectBox) || ~all(objectBox(:,2) > objectBox(:,1)) || ~all(objectBox(:,4) > objectBox(:,3))
+		error('fcn_VD_maneuverEnvelopesKeepOutZone:badObject', 'objectBox must have rows of [nearStation farStation rightT leftT], each pair rising.');
 	end
 	if ~isnumeric(transversePositions) || ~iscolumn(transversePositions) || any(diff(transversePositions) <= 0)
 		error('fcn_VD_maneuverEnvelopesKeepOutZone:badPositions', 'transversePositions must be an M x 1 column, rising.');
 	end
 	if ~isscalar(options.RoadCurvature) || ~isfinite(options.RoadCurvature)
 		error('fcn_VD_maneuverEnvelopesKeepOutZone:badCurvature', 'RoadCurvature must be one finite number (1/m).');
+	end
+	if ~isempty(options.LookAhead) && (~isscalar(options.LookAhead) || ~(options.LookAhead >= 0))
+		error('fcn_VD_maneuverEnvelopesKeepOutZone:badLookAhead', 'LookAhead must be one number, 0 or more (m).');
 	end
 	if ~isscalar(options.FarthestLeft) || isnan(options.FarthestLeft) || ~isscalar(options.SideSpace) || ~(options.SideSpace >= 0)
 		error('fcn_VD_maneuverEnvelopesKeepOutZone:badLimits', 'FarthestLeft must be one number, and SideSpace one number, 0 or more.');
@@ -153,6 +182,7 @@ flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
 %% Main code starts here
 roadCurvature = options.RoadCurvature;
 Npositions = numel(transversePositions);
+Nobjects = size(objectBox, 1);
 
 % The swerves on this curve. A car right of the center of a left curve
 % drives a slightly wider circle; the middle position stands for all
@@ -160,11 +190,24 @@ Npositions = numel(transversePositions);
 middleT = mean(transversePositions([1 end]));
 swerves = fcn_VD_maneuverEnvelopesSwervePaths(swerveTable, roadCurvature/(1 - roadCurvature*middleT), FigNum=-1);
 
-% The object, grown by the car's size. On a left curve the car's nose
+% The objects, grown by the car's size. On a left curve the car's nose
 % points into the curve and its tail hangs out to the right: allow for it
-tailAllowance = swerveTable.CGToRearBumper*max(0, sin(swerves.Headings(1,1,1)));
+steadyHeading = swerves.Headings(1,1,1);
+tailAllowance = swerveTable.CGToRearBumper*max(0, sin(steadyHeading));
 sideGrowth = swerveTable.HalfWidth + options.SideSpace;
 grownBox = objectBox + [-swerveTable.CGToFrontBumper, swerveTable.CGToRearBumper, -sideGrowth, sideGrowth + tailAllowance];
+
+% The same on the right side of an object, for a car that stays to the
+% right of it: on a left curve the nose hangs out, on a right curve the tail
+noseAllowance = max(swerveTable.CGToFrontBumper*max(0, sin(steadyHeading)), swerveTable.CGToRearBumper*max(0, -sin(steadyHeading)));
+rightSides = grownBox(:,3) - noseAllowance;
+
+% How far beyond the end of a swerve the lane must be free: a car that has
+% just swerved must still be able to stop (Sean, D284)
+lookAhead = options.LookAhead;
+if isempty(lookAhead)
+	lookAhead = swerveTable.Speed^2/(2*9.81*swerveTable.AccelerationLimit);
+end
 
 % Finer periods, from the stored ones
 finePeriods = linspace(swerves.Periods(1), swerves.Periods(end), 121);
@@ -175,74 +218,144 @@ fineDistances = toFinePeriods(swerves.Distances);
 fineOffsets = toFinePeriods(swerves.Offsets);
 fineAmplitudes = interp1(swerves.Periods, swerves.FullAmplitudes, finePeriods, 'makima');
 furthest = reshape(max(fineOffsets, [], 1), Nfine, Nshares);   % how far left each swerve goes
+final = reshape(fineOffsets(end,:,:), Nfine, Nshares);         % where it ends: up to 0.2 m less
 
 lastStations = nan(Npositions, 1);
+firstObject = nan(Npositions, 1);
 periods = nan(Npositions, 1);
 shares = nan(Npositions, 1);
 amplitudes = nan(Npositions, 1);
 swerveStations = nan(Ninstants, Npositions);
 swerveTransverse = nan(Ninstants, Npositions);
-flagNeedsSwerve = transversePositions > grownBox(3) & transversePositions < grownBox(4);
+flagNeedsSwerve = any(transversePositions' > grownBox(:,3) & transversePositions' < grownBox(:,4), 1)';
+flagImpossible = false(Npositions, 1);
+spans = zeros(0, 3);
 for ith_position = find(flagNeedsSwerve)'
 	startT = transversePositions(ith_position);
-	needed = grownBox(4) - startT;                % how far left it must move
 	allowed = options.FarthestLeft - startT;      % how far left it may move
 	stationPerMeter = 1/(1 - roadCurvature*startT);   % stations are along the center, not along the car's own line
 
-	% For each period: the hardest swerve that goes no further than allowed
+	% The swerves to try, for each period. With one object, the hardest that
+	% goes no further than allowed is always the best. With several, a
+	% smaller one may fit between two of them: try more
 	share = fcn_INTERNAL_largestShare(furthest, swerves.AmplitudeShares, allowed);
-	[distances, offsets] = fcn_INTERNAL_pathsAtShares(fineDistances, fineOffsets, swerves.AmplitudeShares, share);
+	if Nobjects > 1
+		largest = min(allowed, max(furthest(:,end)));
+		gapEnds = rightSides' - startT - 0.001;      % just right of an object
+		gapEnds = gapEnds(gapEnds > 0 & gapEnds < largest);
+		mostShare = share;
+		for target = [largest*(1:11)/12, gapEnds]
+			share = [share, fcn_INTERNAL_largestShare(furthest, swerves.AmplitudeShares, target)]; %#ok<AGROW>
+		end
+		for target = gapEnds
+			share = [share, min(mostShare, fcn_INTERNAL_largestShare(final, swerves.AmplitudeShares, target))]; %#ok<AGROW>
+		end
+	end
+	whichPeriod = repmat(1:Nfine, 1, numel(share)/Nfine);
+	[distances, offsets] = fcn_INTERNAL_pathsAtShares(fineDistances, fineOffsets, swerves.AmplitudeShares, share, whichPeriod);
 
-	% How far down the road it reaches the object's left side
-	flagReached = offsets >= needed;
-	[flagEver, firstRow] = max(flagReached, [], 1);
-	usable = find(flagEver & firstRow > 1);
-	distanceToCorner = nan(1, Nfine);
-	upper = sub2ind([Ninstants Nfine], firstRow(usable), usable);
-	fraction = (needed - offsets(upper-1))./(offsets(upper) - offsets(upper-1));
-	distanceToCorner(usable) = distances(upper-1) + fraction.*(distances(upper) - distances(upper-1));
+	% Where each swerve comes level with the right and the left side of each
+	% object. Between the two, it must not be beside that object
+	enters = nan(Nobjects, numel(share));
+	leaves = nan(Nobjects, numel(share));
+	for ith_object = 1:Nobjects
+		leaves(ith_object,:) = fcn_INTERNAL_firstReach(distances, offsets, grownBox(ith_object,4) - startT);
+		enters(ith_object,:) = fcn_INTERNAL_firstReach(distances, offsets, rightSides(ith_object) - startT);
+	end
+	flagClears = ~isnan(leaves);
+	stillThere = repmat(distances(end,:) + lookAhead/stationPerMeter, Nobjects, 1);
+	leaves(~flagClears) = stillThere(~flagClears);     % ends beside it: free road is needed up to the look-ahead
+	for ith_object = 1:Nobjects*(Nobjects > 1)
+		% Unless it only peaks there and ends right of the object again
+		isBeside = offsets >= rightSides(ith_object) - startT;
+		peaksOnly = find(~flagClears(ith_object,:) & any(isBeside,1) & ~isBeside(end,:));
+		[~, rowsFromEnd] = max(flipud(isBeside(:,peaksOnly)), [], 1);
+		leaves(ith_object,peaksOnly) = distances(sub2ind(size(distances), Ninstants + 2 - rowsFromEnd, peaksOnly));
+	end
+	flagNeverMeets = isnan(enters) | (grownBox(:,4) <= startT);
 
-	% It must stay clear until the car has passed the object. (A second
-	% after the swerve the path ends: the car is taken to keep its place.)
-	passedAt = distanceToCorner + (grownBox(2) - grownBox(1))/stationPerMeter;
-	flagBeside = distances > distanceToCorner & distances < passedAt;
-	flagTouches = any(flagBeside & offsets < needed - 0.001, 1);
-	distanceToCorner(flagTouches) = NaN;
+	% The objects ahead in the car's own lane, nearest first. For each: slide
+	% the swerve up to its corner, then further back for every other object
+	% it would touch, until it touches none (Sean's shift rule, D284)
+	inLane = find(startT > grownBox(:,3) & startT < grownBox(:,4));
+	[~, order] = sort(grownBox(inLane,1));
+	inLane = inLane(order)';
+	reachedStation = -Inf;
+	for ith_object = inLane
+		starts = grownBox(ith_object,1) - leaves(ith_object,:)*stationPerMeter;
+		starts(~flagClears(ith_object,:)) = -Inf;
+		if Nobjects > 1
+			for ith_shift = 1:Nobjects + 1
+				flagConflict = ~flagNeverMeets & starts + leaves*stationPerMeter > grownBox(:,1) + 1E-9 ...
+					& starts + enters*stationPerMeter < grownBox(:,2) - 1E-9;
+				if ~any(flagConflict,'all')
+					break
+				end
+				shifted = grownBox(:,1) - leaves*stationPerMeter;
+				shifted(~flagConflict) = Inf;
+				starts = min(starts, min(shifted, [], 1));
+			end
+		end
 
-	[shortest, best] = min(distanceToCorner);
-	if ~isnan(shortest)
-		lastStations(ith_position) = grownBox(1) - shortest*stationPerMeter;
-		periods(ith_position) = finePeriods(best);
-		shares(ith_position) = share(best);
-		amplitudes(ith_position) = share(best)*fineAmplitudes(best);
-		swerveStations(:,ith_position) = lastStations(ith_position) + distances(:,best)*stationPerMeter;
-		swerveTransverse(:,ith_position) = startT + offsets(:,best);
+		% The latest one that stays clear. (After the swerve the path ends:
+		% the car is taken to keep its place, for the look-ahead distance.)
+		[latest, best] = max(starts);
+		while isfinite(latest) && fcn_INTERNAL_touches(latest + distances(:,best)*stationPerMeter, startT + offsets(:,best), grownBox, rightSides, lookAhead)
+			starts(best) = -Inf;
+			[latest, best] = max(starts);
+		end
+		if isfinite(latest)
+			if latest > reachedStation
+				spans(end+1,:) = [startT latest grownBox(ith_object,2)]; %#ok<AGROW>
+			else
+				spans(end,3) = max(spans(end,3), grownBox(ith_object,2));   % no safe place between the two
+			end
+			reachedStation = spans(end,3);
+		else
+			flagImpossible(ith_position) = true;
+		end
+		if ith_object==inLane(1)
+			firstObject(ith_position) = ith_object;
+			if isfinite(latest)
+				lastStations(ith_position) = latest;
+				periods(ith_position) = finePeriods(whichPeriod(best));
+				shares(ith_position) = share(best);
+				amplitudes(ith_position) = share(best)*fineAmplitudes(whichPeriod(best));
+				swerveStations(:,ith_position) = latest + distances(:,best)*stationPerMeter;
+				swerveTransverse(:,ith_position) = startT + offsets(:,best);
+			end
+		end
 	end
 end
 
-% The zone's outline: along the last moments, along the grown object's
-% left side to its far end, and back along the rightmost position
+% The zone's outline, for one object: along the last moments, along the
+% grown object's left side to its far end, and back along the rightmost
+% position. For several objects, Spans says it place by place
 flagHasLast = ~isnan(lastStations);
-if any(flagHasLast)
+zonePath = [];
+if any(flagHasLast) && Nobjects==1
 	outline = [lastStations(flagHasLast) transversePositions(flagHasLast)];
 	zonePath = [outline; grownBox(1) grownBox(4); grownBox(2) grownBox(4); grownBox(2) outline(1,2); outline(1,:)];
-else
-	zonePath = [];
 end
 
+bumperDistances = nan(Npositions, 1);
+flagHasObject = ~isnan(firstObject);
+bumperDistances(flagHasObject) = grownBox(firstObject(flagHasObject),1) - lastStations(flagHasObject);
 zone = struct( ...
 	'Transverse', transversePositions, ...
 	'LastStations', lastStations, ...
-	'BumperDistances', grownBox(1) - lastStations, ...
+	'BumperDistances', bumperDistances, ...
 	'FlagNeedsSwerve', flagNeedsSwerve, ...
-	'FlagImpossible', flagNeedsSwerve & ~flagHasLast, ...
+	'FlagImpossible', flagImpossible, ...
 	'Periods', periods, ...
 	'AmplitudeShares', shares, ...
 	'Amplitudes', amplitudes, ...
 	'SwerveStations', swerveStations, ...
 	'SwerveTransverse', swerveTransverse, ...
 	'GrownBox', grownBox, ...
-	'ZonePath', zonePath);
+	'ZonePath', zonePath, ...
+	'FirstObject', firstObject, ...
+	'Spans', spans);
 
 %% Plot the results (for debugging)?
 if flag_do_plots
@@ -253,10 +366,18 @@ if flag_do_plots
 	grid(axesHandle,'on');
 	if ~isempty(zonePath)
 		fill(axesHandle, zonePath(:,1), zonePath(:,2), [1 0.85 0.8], 'EdgeColor', 'none', 'DisplayName', 'keep-out zone (for the CG)');
+	elseif ~isempty(spans)
+		% One thin strip per row
+		halfStrip = median(diff(transversePositions))/2;
+		if isnan(halfStrip)
+			halfStrip = 0.05;
+		end
+		patch(axesHandle, spans(:,[2 3 3 2])', spans(:,1)' + halfStrip*[-1; -1; 1; 1], [1 0.85 0.8], 'EdgeColor', 'none', 'DisplayName', 'keep-out zone (for the CG)');
 	end
 	plot(axesHandle, lastStations, transversePositions, 'r-', 'LineWidth', 2.5, 'DisplayName', 'last moment');
-	plot(axesHandle, grownBox([1 2 2 1 1]), grownBox([3 3 4 4 3]), '-', 'Color', [0.95 0.5 0.3], 'LineWidth', 1, 'DisplayName', 'object, grown');
-	fill(axesHandle, objectBox([1 2 2 1]), objectBox([3 3 4 4]), [0.3 0.3 0.3], 'DisplayName', 'object');
+	grownLines = plot(axesHandle, grownBox(:,[1 2 2 1 1])', grownBox(:,[3 3 4 4 3])', '-', 'Color', [0.95 0.5 0.3], 'LineWidth', 1, 'DisplayName', 'object, grown');
+	set(grownLines(2:end), 'HandleVisibility', 'off');
+	patch(axesHandle, objectBox(:,[1 2 2 1])', objectBox(:,[3 3 4 4])', [0.3 0.3 0.3], 'DisplayName', 'object');
 	xlabel(axesHandle, 'Station along the road (m)');
 	ylabel(axesHandle, 'Transverse T (m, left is positive)');
 	title(axesHandle, sprintf('Keep-out zone, road curvature %.4f 1/m', roadCurvature));
@@ -300,14 +421,45 @@ end
 end % Ends fcn_INTERNAL_largestShare
 
 %% fcn_INTERNAL_pathsAtShares
-function [distances, offsets] = fcn_INTERNAL_pathsAtShares(fineDistances, fineOffsets, amplitudeShares, share)
-% The path of each period at its own share: a blend of the two nearest
+function [distances, offsets] = fcn_INTERNAL_pathsAtShares(fineDistances, fineOffsets, amplitudeShares, share, whichPeriod)
+% One path for each share, at its period: a blend of the two nearest
 [Ninstants, Nperiods, Nshares] = size(fineOffsets);
 lower = min(sum(amplitudeShares' <= share, 1), Nshares - 1);
 fraction = (share - amplitudeShares(lower))./(amplitudeShares(lower+1) - amplitudeShares(lower));
-firstElements = (0:Nperiods-1)*Ninstants + (lower-1)*Ninstants*Nperiods;
+firstElements = (whichPeriod-1)*Ninstants + (lower-1)*Ninstants*Nperiods;
 rows = (1:Ninstants)' + firstElements;
 nextRows = rows + Ninstants*Nperiods;
 distances = (1 - fraction).*fineDistances(rows) + fraction.*fineDistances(nextRows);
 offsets = (1 - fraction).*fineOffsets(rows) + fraction.*fineOffsets(nextRows);
 end % Ends fcn_INTERNAL_pathsAtShares
+
+%% fcn_INTERNAL_firstReach
+function reached = fcn_INTERNAL_firstReach(distances, offsets, target)
+% How far along each path (column) it has first moved left by target; 0
+% when it starts there or further left, NaN when it never gets there
+[Ninstants, Npaths] = size(offsets);
+if target <= 0
+	reached = zeros(1, Npaths);
+	return
+end
+[flagEver, firstRow] = max(offsets >= target, [], 1);
+usable = find(flagEver & firstRow > 1);
+reached = nan(1, Npaths);
+upper = sub2ind([Ninstants Npaths], firstRow(usable), usable);
+fraction = (target - offsets(upper-1))./(offsets(upper) - offsets(upper-1));
+reached(usable) = distances(upper-1) + fraction.*(distances(upper) - distances(upper-1));
+end % Ends fcn_INTERNAL_firstReach
+
+%% fcn_INTERNAL_touches
+function flagTouches = fcn_INTERNAL_touches(stations, transverse, grownBox, rightSides, lookAhead)
+% Does this one path enter a grown object, on the way or while the car
+% keeps its place after it? (1 mm of the left side is let go)
+flagTouches = false;
+for ith_object = 1:size(grownBox,1)
+	leftSide = grownBox(ith_object,4) - 0.001;
+	flagInside = stations > grownBox(ith_object,1) & stations < grownBox(ith_object,2) & transverse > rightSides(ith_object) & transverse < leftSide;
+	flagAfter = stations(end) < grownBox(ith_object,2) & stations(end) + lookAhead > grownBox(ith_object,1) + 1E-6 ...
+		& transverse(end) > rightSides(ith_object) & transverse(end) < leftSide;
+	flagTouches = flagTouches || any(flagInside) || flagAfter;
+end
+end % Ends fcn_INTERNAL_touches

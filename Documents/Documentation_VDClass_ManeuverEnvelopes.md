@@ -137,7 +137,7 @@ Sean's stages (2026-12-23, 1:39 AM; his words in D283), and what exists on 2026-
 | 2 | The same with lane changes on a straight road, not only turns of constant radius | done: `fcn_VD_maneuverEnvelopesSwerveTable` and `...SwervePaths` |
 | 3 | The lane changes laid out in ST coordinates, then put on a winding road | done for curves of one radius; a changing radius is missing (`fcn_Path_convertSt2XY`, PathClass, does the conversion) |
 | 4 | The point of no return in front of one box (10 cm to each side), as a function of box and vehicle width | done for one object of any width, at every place in the lane: `fcn_VD_maneuverEnvelopesKeepOutZone`; no map over vehicle widths |
-| 5 | Any object as a set of boxes, whose zones together bound where the car must not be | missing |
+| 5 | Any object as a set of boxes, whose zones together bound where the car must not be | done: `fcn_VD_maneuverEnvelopesKeepOutZone` takes several boxes; `Documentation_VDClass_ManeuverTrees.md` part 4. No demo item yet |
 
 **Agreed with Sean (D284, 2026-12-23), and Claude's notes**
 1. **Stage 3, a friction margin for the curve.** Turning and moving a path is exact when the motion does not depend on the place (section 3); bending it along a road is not, because the curve itself uses friction. Sean's rule: build the tree with the road's friction minus the largest friction demand of staying in the lane. With 0.9 and 0.2, the tree uses at most 0.7 g (6.87 m/s^2). At 25 m/s, 0.2 g is a curve of 319 m radius.

@@ -6,6 +6,7 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_maneuverEnvelopesKeepOutZone
 %   % * First write (W159, D299, D300)
+%   % * Several objects: against the real car and a plain search (W159, D284)
 
 % TO-DO:
 %
@@ -145,6 +146,7 @@ badCalls = { ...
 	@() fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, smallBox, [0; -1]), 'badPositions'; ...
 	@() fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, smallBox, places, RoadCurvature=NaN), 'badCurvature'; ...
 	@() fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, smallBox, places, SideSpace=-1), 'badLimits'; ...
+	@() fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, smallBox, places, LookAhead=-1), 'badLookAhead'; ...
 	@() fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, smallBox, places, RoadCurvature=1/50), 'outsideTable'};
 for ith_call = 1:size(badCalls,1)
 	errorFound = '';
@@ -155,6 +157,91 @@ for ith_call = 1:size(badCalls,1)
 	end
 	assert(endsWith(errorFound, badCalls{ith_call,2}), 'Bad call %d gave "%s".', ith_call, errorFound);
 end
+
+%% TEST case: the same object twice gives the same answer as once
+figNum = 20005;
+titleString = sprintf('TEST case: the same object twice');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+for roadCurvature = [0 1/250 -1/250]
+	once = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, parkedCar, places, RoadCurvature=roadCurvature);
+	twice = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, [parkedCar; parkedCar], places, RoadCurvature=roadCurvature);
+	assert(isequal(isnan(once.LastStations), isnan(twice.LastStations)));
+	assert(max(abs(once.LastStations - twice.LastStations)) < 1E-9);
+	assert(isequaln(once.Spans, twice.Spans));
+end
+
+%% TEST case: a parked car with a truck behind it, against the real car
+% The swerve that just clears the first object runs into the second, so the
+% last moment must come earlier than for each object alone
+figNum = 20006;
+titleString = sprintf('TEST case: two objects, against the real car');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+carAndTruck = [parkedCar; 5.5 13.5 -3.9 -1.2];
+for roadCurvature = [0 1/250 -1/250]
+	both = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, carAndTruck, testPlaces, RoadCurvature=roadCurvature);
+	alone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, carAndTruck(1,:), testPlaces, RoadCurvature=roadCurvature);
+	assert(all(both.FirstObject==1) && ~any(both.FlagImpossible));
+	assert(all(both.LastStations < alone.LastStations - 0.5));
+	for ith_place = 1:3
+		start = [both.LastStations(ith_place) testPlaces(ith_place)];
+		swerve = [both.Amplitudes(ith_place) both.Periods(ith_place)];
+		for ith_object = 1:2
+			assert(~fcn_INTERNAL_realCarHits(start, swerve, roadCurvature, carAndTruck(ith_object,:), swerveTable, vehicleParameters));
+		end
+		% The first object's own last swerve hits the truck
+		start = [alone.LastStations(ith_place) testPlaces(ith_place)];
+		swerve = [alone.Amplitudes(ith_place) alone.Periods(ith_place)];
+		assert(fcn_INTERNAL_realCarHits(start, swerve, roadCurvature, carAndTruck(2,:), swerveTable, vehicleParameters));
+	end
+end
+
+%% TEST case: Spans against a search over starts, periods and widths
+figNum = 20007;
+titleString = sprintf('TEST case: the zone against a plain search');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+stoppedCar = [2 6.5 0.95 2.7];              % in the other lane, across the center line's left
+scenes = {carAndTruck, [parkedCar; 14 18.5 0.95 2.7], [parkedCar; 150 154.5 -4.145 -2.4], [parkedCar; stoppedCar]};
+expectedRows = [1 1 2 1];
+for ith_scene = 1:numel(scenes)
+	startT = -1.829;
+	zone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, scenes{ith_scene}, startT);
+	assert(size(zone.Spans,1)==expectedRows(ith_scene), 'Scene %d: %d rows.', ith_scene, size(zone.Spans,1));
+	latest = fcn_INTERNAL_searchLatest(swerveTable, zone.GrownBox, startT);
+	assert(zone.LastStations > latest - 1.0, 'Scene %d: the search finds a start %.2f m later.', ith_scene, latest - zone.LastStations);
+	assert(zone.LastStations < latest + 1.5, 'Scene %d: the search finds none within %.2f m.', ith_scene, zone.LastStations - latest);
+end
+
+%% TEST case: a wall across the road behind the object; a gap between two objects
+figNum = 20008;
+titleString = sprintf('TEST case: wall, and gap');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+middle = -1.829;
+alone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, parkedCar, middle);
+stopDistance = swerveTable.Speed^2/(2*9.81*swerveTable.AccelerationLimit);
+
+% No swerve passes the wall. Passing the parked car needs room to stop after it
+wall = [20 21 -4 4];
+withWall = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, [parkedCar; wall], middle);
+assert(withWall.FlagImpossible);
+assert(withWall.SwerveStations(end) + stopDistance <= withWall.GrownBox(2,1) + 0.01);
+assert(fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, wall, middle).FlagImpossible);
+assert(isempty(fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, wall, middle).Spans));
+
+% Beyond the look-ahead distance the wall does not change the last moment
+farWall = [parkedCar; 200 201 -4 4];
+assert(abs(fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, farWall, middle).LastStations - alone.LastStations) < 0.01);
+assert(fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, farWall, middle, LookAhead=250).LastStations < alone.LastStations - 10);
+
+% A long object on the left: the swerve must be smaller, and stay between
+gap = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, [parkedCar; 0 60 0.6 2], middle);
+assert(~gap.FlagImpossible);
+assert(max(gap.SwerveTransverse(gap.SwerveStations > gap.GrownBox(2,1))) < gap.GrownBox(2,3));
+assert(max(alone.SwerveTransverse) > gap.GrownBox(2,3));
+assert(gap.LastStations < alone.LastStations - 0.1);
 
 
 %% Fast Mode Tests
@@ -210,6 +297,11 @@ for ith_test = 1:Niterations
 	fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, parkedCar, places, RoadCurvature=1/250, FigNum=-1);
 end
 fprintf(1,'   one zone of 40 places: %.1f ms\n', 1000*toc/Niterations);
+tic;
+for ith_test = 1:5
+	fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, carAndTruck, places, RoadCurvature=1/250, FigNum=-1);
+end
+fprintf(1,'   the same with two objects: %.1f ms\n', 1000*toc/5);
 
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');
@@ -295,3 +387,37 @@ else
 	Y = 1/curvature - (1/curvature - transverse).*cos(heading);
 end
 end % Ends fcn_INTERNAL_roadToMap
+
+%% fcn_INTERNAL_searchLatest
+function latest = fcn_INTERNAL_searchLatest(swerveTable, grownBox, startT)
+% The latest start on a straight road, by trying every start (0.1 m apart),
+% period and size, with none of the function's shortcuts
+swerves = fcn_VD_maneuverEnvelopesSwervePaths(swerveTable, 0);
+Ninstants = size(swerves.Offsets, 1);
+periods = linspace(swerves.Periods(1), swerves.Periods(end), 81);
+sizes = linspace(0, 1, 121);
+distances = reshape(interpn(1:Ninstants, swerves.Periods, swerves.AmplitudeShares, swerves.Distances, (1:Ninstants)', periods, sizes), Ninstants, []);
+offsets = startT + reshape(interpn(1:Ninstants, swerves.Periods, swerves.AmplitudeShares, swerves.Offsets, (1:Ninstants)', periods, sizes), Ninstants, []);
+firstNear = min(grownBox(startT > grownBox(:,3) & startT < grownBox(:,4), 1));
+firstLeft = grownBox(grownBox(:,1)==firstNear & startT < grownBox(:,4), 4);
+isAllowed = max(offsets,[],1) <= 0 & offsets(end,:) >= firstLeft(1);
+distances = distances(:,isAllowed);
+offsets = offsets(:,isAllowed);
+
+% After the swerve, the car keeps its place for the distance to stop
+lookAhead = swerveTable.Speed^2/(2*9.81*swerveTable.AccelerationLimit);
+distances = [distances; distances(end,:) + (0.02:0.02:1)'*lookAhead];
+offsets = [offsets; repmat(offsets(end,:), 50, 1)];
+latest = -Inf;
+for start = firstNear:-0.1:firstNear-150
+	flagTouches = false(1, size(distances,2));
+	for ith_object = 1:size(grownBox,1)
+		flagTouches = flagTouches | any(start + distances > grownBox(ith_object,1) & start + distances < grownBox(ith_object,2) & ...
+			offsets > grownBox(ith_object,3) & offsets < grownBox(ith_object,4), 1);
+	end
+	if ~all(flagTouches)
+		latest = start;
+		return
+	end
+end
+end % Ends fcn_INTERNAL_searchLatest

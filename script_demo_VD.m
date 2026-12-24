@@ -55,6 +55,9 @@
 %   %   ...KeepOutZone, the last moment to swerve around an object
 %   % * New demo script_demo_VD_lastMomentSwerve: that last moment, looked
 %   %   up instead of simulated, and whether it holds in general
+%   % * fcn_VD_maneuverEnvelopesKeepOutZone also takes several objects
+%   % * fcn_VD_createTransformMatrix: no self-check in fast mode, about 50
+%   %   times faster there (W164)
 %   % * fcn_VD_rotateReachabilityTree and its test, unfinished, moved to
 %   %   Archive (Q379 A)
 %

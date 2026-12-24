@@ -6,7 +6,7 @@
 
 ## Review now
 
-- **(Claude to user)** The flow chart (1.2), the step pictures (1.3), the obstacle trial (part 2), the keep-out zone (part 3, above all 3.6). The demo is approved (D305).
+- **(Claude to user)** The flow chart (1.2), the step pictures (1.3), the obstacle trial (part 2), the keep-out zone (part 3, above all 3.6). The demo is approved (D305). New: part 4, several objects, and part 5, a trial on winding roads.
 
 # Part 1. A maneuver tree for any curve, without simulating again
 
@@ -213,11 +213,83 @@ plot(zone.LastStations, zone.Transverse)
 
 ![All 150 cases: the looked-up last moment against the real car's, and how early it is in each condition](../Images/DemoExplanation_LastMomentSwerve_lastPanel.png)
 
+# Part 4. Several objects
+
+`fcn_VD_maneuverEnvelopesKeepOutZone` takes any number of boxes, one row each, anywhere on the road (Sean's stage 5 and his shift rule, D283, D284). For one object it gives exactly the numbers it gave before.
+
+```matlab
+parkedCar = [0 4.48 -4.145 -2.4];           % [near station, far station, right T, left T]
+van = [5.7 11.3 -3.3 -1.2];
+zone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, [parkedCar; van], linspace(-2.7,-1.4,40)');
+zone.Spans                                   % rows of [T, start, end]: where the car must not be
+```
+
+## 4.1 The shift rule
+
+Slide the swerve up to the first object in the car's way. If it touches another object, slide it further back until it clears that one, and repeat until it touches none. Each shift is calculated, not searched.
+
+![The last swerve for the parked car runs into a van behind it; started 9 m earlier, it clears both](../Images/ManeuverTrees_severalShift.png)
+
+## 4.2 A smaller swerve can fit between two objects
+
+With one object, the hardest swerve allowed is always the best. With several it may run into the next one, so smaller swerves are tried too.
+
+![A queue in the left lane: a smaller swerve passes between the queue and the parked car, started 1.4 m earlier](../Images/ManeuverTrees_severalGap.png)
+
+Here, laying the zones of the single objects over each other gives a last moment that is up to 2.0 m too late. In random crowded scenes it was too late in 535 of 697 cases, mostly because another object stood where the swerve ends. For the car and the van of 4.1 it happens to be right.
+
+## 4.3 An odd shape as many boxes
+
+![A car standing at an angle, as one box and as eight: with eight, the last moment comes 3 m later](../Images/ManeuverTrees_severalBoxes.png)
+
+Eight boxes follow the shape more closely than one, so the last moment comes 3 m later, and the simulated car still clears it.
+
+## 4.4 How far to look
+
+After the swerve, the car's new place on the road must be free for the distance it needs to stop: 61.6 m at 55 mph and 0.5 g (Sean's rule, counted from the end of the swerve; `LookAhead` changes it). When something further on blocks the whole road, the swerve must come early enough to stop in front of it. `FlagImpossible` says that an object in the lane cannot be passed at all: the car must brake.
+
+## 4.5 How it was checked
+
+At 55 mph, friction 0.75, 0.5 g, on a straight road and on curves of 250 m radius to the left and right:
+
+| Check | Result |
+|---|---|
+| One object, against the function before the change | no difference in any output |
+| 874 cases in random scenes of 2 to 6 objects: st5dof simulated again, with the car's real rectangle | never touches; smallest gap 3 cm |
+| The same scenes, against a search over starts, periods and sizes: can it be passed at all? | the same answer in 1140 of 1143 cases; in 3, only the rule found a way past, since the search tries fewer swerves |
+| The same: is there a later start? | in 56 of the 874, more than 0.5 m later, 4.6 m at most: the rule is early there, which is safe. More often the rule finds the later one, because the search tries fewer swerves |
+| The three pictured scenes, four places in the lane, three roads | never touches; started 6 m later, it touches in 34 of 36 |
+
+**Limits:** the simulated car was followed until 1 s after the swerve; after that it is taken to keep its place. One speed and one friction. All objects stand still. One zone of 40 places takes about 60 ms with two objects, against 7 ms with one.
+
+# Part 5. Roads whose radius changes (trial)
+
+The table holds curves of one radius. On a winding road the curvature changes during the swerve, so one value must be chosen to look up. Trial (55 mph, 0.5 g, swerves of 1.0, 1.4 and 1.8 s, five starting places per road): a look-ahead driver keeps the lane within 8 cm, the swerve is added to its steering, and st5dof is simulated.
+
+Largest error of the looked-up path, m to the side:
+
+| Road | Curvature at the start | **Mean over the swerve** | Largest over the swerve |
+|---|---|---|---|
+| One radius, 250 m | 0.02 | **0.02** | 0.02 |
+| Straight to a left curve of 250 m, within 40 m | 0.19 | **0.19** | 0.31 |
+| Left curve to straight, within 40 m | 0.17 | **0.14** | 0.17 |
+| Straight to a right curve, within 40 m | 0.25 | **0.11** | 0.15 |
+| Left curve to right curve, within 60 m | 0.35 | **0.11** | 0.19 |
+| Right curve to left curve, within 60 m | 0.19 | **0.21** | 0.41 |
+| Winding, 250 m radius at the bends, one wave in 150 m | 0.16 | **0.20** | 0.39 |
+
+- **The mean is the best single choice:** never more than 0.21 m off. Blending point by point along the road (each point of the path from its own local curvature) was worse, up to 1.0 m.
+- **In distance along the road,** the car reaches 1 m to the side up to 1.4 m later than the mean says, and up to 2.2 m earlier. Later is the unsafe side, so the outline needs a margin on such roads.
+- **These changes are abrupt:** real roads usually ease into a curve more gently, which should make the errors smaller. Not tested.
+
+Not built yet: Q386.
+
 ## Plan
 
 1. ~~The sine swerves as a table, and the outline as a library function, each with a test.~~ 2026-12-23.
 2. ~~The demo.~~ 2026-12-23; approved by Sean (D305).
-3. Several objects (Sean's shift rule, D284), and winding roads.
+3. ~~Several objects (Sean's shift rule, D284).~~ Built and tested 2026-12-23 (part 4); the demo waits for Q385.
+4. Winding roads: tried (part 5); how to build them waits for Q386.
 
 ## Tests for the user
 
@@ -225,10 +297,13 @@ plot(zone.LastStations, zone.Transverse)
 
 ## Open questions
 
-(none)
+- **Q385** (Claude, 2026-12-23): where should the demo show several objects (the three pictures of part 4)? A, recommended: a new short demo of its own, since the last-moment demo is approved and already takes 2.5 minutes. B: three more panels in the last-moment demo, before its checks.
+- **Q386** (Claude, 2026-12-23): how should winding roads be handled? A, recommended: look up the mean curvature over the swerve, with a larger side margin (about 0.3 m instead of 0.1 m), to be checked against the simulated car. B: simulate extra tables for roads that ease in and out of curves: more accurate, but many more simulations and a table with two more dimensions.
 
 ## Change log
 
+- 2026-12-23, Claude: part 5, the trial on winding roads (W159 stage 3).
+- 2026-12-23, Claude: part 4, several objects (W159 stage 5).
 - 2026-12-23 11:46 AM, Claude: section 3.6. Q384 (how far left: center line, own lane, or no limit) answered by Sean at 11:12 AM: "To the center line" (D300).
 - 2026-12-23 10:30 AM, Claude: part 3, on Sean's requests of 10:18 and 10:22 AM. Q383 (which swerve: ends on the center line, or hard left only) is closed by Sean's sine swerve (D299).
 - 2026-12-23, Claude: first version, on Sean's request of 7:09 AM (D298).
@@ -236,4 +311,4 @@ plot(zone.LastStations, zone.Transverse)
 ## Sources
 
 - Sean's words: D283, D284, D296 to D301. The studies behind the table: `Documentation_VDClass_PathTrees.md`.
-- `Project_VDClass\scratch\claudeRun_W159_method.m` (the flow chart and step pictures), `claudeRun_W159_lastSwerve.m` (all of part 2), `claudeRun_W159_sine.m`, `_keepOut.m`, `_tail.m`, `_howFarLeft.m` (part 3).
+- `Project_VDClass\scratch\claudeRun_W159_method.m` (the flow chart and step pictures), `claudeRun_W159_lastSwerve.m` (all of part 2), `claudeRun_W159_sine.m`, `_keepOut.m`, `_tail.m`, `_howFarLeft.m` (part 3), `claudeRun_W159_multi.m`, `_multiPictures.m`, `_scenes.m` (part 4), `_winding.m` (part 5).
