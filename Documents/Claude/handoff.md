@@ -1,10 +1,10 @@
-# Handoff — 2026-12-23 22:38 ET
-Was doing: card #1 (W159), after MRG018 (main 81b6ec1, D306). On `claude/2026-12-23-several-objects`: `fcn_VD_maneuverEnvelopesKeepOutZone` takes several objects (Sean's shift rule) and roads whose radius changes (mean curvature, 0.3 m beside the car, D308), with kept tests; the new demo `script_demo_VD_severalObjects` (D307, 9 panels, stored results); W164. Written up in `Documentation_VDClass_ManeuverTrees.md` parts 4 and 5.
-Files touched: all committed on `claude/2026-12-23-several-objects`. The full suite passes (2026-12-23 21:43): 217 function tests, menu cases 1 to 27 (13 and 14 together; 26 and 27 by claudeRun_W159_menuCase and claudeRun_SO_menuCase if the split run leaves them out).
+# Handoff — 2026-12-23 23:14 ET
+Was doing: the release VDClass_2026_12_23b (card #1, W166), on Sean's request of 11:08 PM. Main d5e574a holds both cards of the evening: the last moment to swerve (W159; MRG018, MRG019) and one function for each st5dof and dt7dof twin (W017, W016, W086; MRG021). Branch `claude/2026-12-23-after-merges` holds the release notes, the one-line history, the README's folder lists and the records.
+Files touched: documents, README and the history in `script_demo_VD.m` only; no code. On main d5e574a (2026-12-23 23:14) everything passes: 204 function tests, menu cases 1 to 27, and the five MATLAB against Simulink comparisons (`claudeRun_W131_compareA`, `...B`).
 Running now: nothing.
-Next step: Sean merges MRG019 (this branch; the demo is approved, D310) and MRG020 (card #2, `claude/card2-cleanups-3db36b`), in any order, both as merge commits. Then: fetch, check main, start a new branch, run the full suite once on both together, do the closing work listed on card #2, then W165 (the first demo's outline, Q388 A). No release was asked for; `script_demo_VD.m` has its notes under "Release in progress". After card #1: the suspension models, starting with W037 (high priority).
+Next step: Sean merges MRG022, then makes the release; check it on GitHub (latest, not a pre-release). Then card #2 (W165): the prepared change is `Project_VDClass\scratch\W159_src\w165.pl`. After the cards: the suspension models, starting with W037 (high priority).
 Open questions: G5 and G6 done-when (Q260 B); Q358 (parked with the suspension plan).
-Waiting on the user: the merges of MRG019 and MRG020; delete the branch `claude/2026-12-23-after-release` on GitHub (merged; Claude's push brought it back, and it holds nothing that is needed); one review of the delete list (`Project_VDClass\delete_ready.txt`); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one can go, the tire-anchors one is not checked.
+Waiting on the user: the merge of MRG022 and the release; delete the branches `claude/2026-12-23-after-release` and `claude/card2-cleanups-3db36b` on GitHub (their work is on main); one review of the delete list (`Project_VDClass\delete_ready.txt`); two leftover worktrees under `.claude\worktrees` (2026-12-17, detached): the demo8-panels one can go, the tire-anchors one is not checked.
 Waiting on other repos: W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus). PlotRoad: a receipt that W162 is dropped (W163). Templates_2026_12_22 is done, but its new menu parts are not taken here yet; ask Sean whether to.
 Found this session: Demo 22's bend is 0.41 g, where a tree made for a car going straight is 0.87 m off; the st2dof tree uses only 0.42 g of the 0.75 available, which matters from stage 2 on.
 Commit message ready: none pending.
@@ -31,4 +31,3 @@ Context not carried over: none.
 - The thesis PDF in `LargeData/References/` is git-ignored; the repo is public: never commit it.
 - Small things seen, not fixed: `README.md` line 13 points to a logo file that is not in the repo; the README's look-ahead tuning GIF shows results from before the tire change; the seven demos sped up last (2, 8, 17, 18, 19, 22, 23) were not run by Sean since.
 - Process entries 51256 and 86208 (MATLAB) have ended but still show in Windows; harmless, gone at the next restart.
-- `sfcn_estimateFrictionForce` and `..._Bicycle` are called by no model any more (card #2).

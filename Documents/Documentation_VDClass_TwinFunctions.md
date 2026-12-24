@@ -2,7 +2,7 @@
 
 *Words: **twins** are two functions that do the same job, one for the single-track model st5dof (2 wheels: front, rear) and one for the double-track model dt7dof (4 wheels: FL RL RR FR, README C5). A **front door** is a short function that keeps a known name and only calls the shared one. **Identical** means equal to the last bit (`isequaln`).*
 
-**Status:** BUILT by Claude, 2026-12-23, on branch `claude/card2-cleanups-3db36b` (Sean, 8:24 PM: "Q391: B, do all and RK4 also"). Demo item T020 approved by Sean, 9:46 PM. Not merged yet.
+**Status:** BUILT by Claude, 2026-12-23, on branch `claude/card2-cleanups-3db36b` (Sean, 8:24 PM: "Q391: B, do all and RK4 also"). Demo item T020 approved by Sean, 9:46 PM. Merged the same evening (MRG021, main d5e574a).
 
 ## Review now
 

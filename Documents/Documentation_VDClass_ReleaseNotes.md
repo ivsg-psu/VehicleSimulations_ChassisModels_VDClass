@@ -6,6 +6,44 @@ The shorter notes written for users, from VDClass_2026_12_12 on, are on GitHub's
 
 Each dated entry is kept word for word from the history in `script_demo_VD.m`. Some functions have been renamed since: an entry uses the names of its own time. In older entries, "(new release)" under a date means that a release was made just after that entry.
 
+## VDClass_2026_12_23b: the last moment to swerve, looked up instead of simulated; one solver for st5dof and dt7dof
+
+### 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+
+- WHAT MAY BREAK:
+  * fcn_VD_st5dofRK4, fcn_VD_dt7dofRK4 and the two ...Derivatives stop with
+    an error when LoadTransfer is a name they do not know, or "both" for
+    st5dof; before, they silently used no load transfer (B021)
+  * Eleven jobs that had a function each for st5dof and dt7dof now have one
+    function for both (W017). The 21 old names still work and warn;
+    Documents/Documentation_VDClass_Renames.md lists the new ones
+  * Moved to Archive, which is not on the MATLAB path:
+    fcn_VD_tireMagicFormulaCoefficients1989 and ...MF52, whose figures
+    mixed two different tires (W086, B010, B011);
+    fcn_VD_rotateReachabilityTree, unfinished (Q379 A); two friction
+    S-functions that no model uses, and four leftover scripts (W016)
+- New in Functions/ManeuverEnvelopes (W159):
+  * fcn_VD_maneuverEnvelopesSteadyTurn, what holds a car in a turn
+  * fcn_VD_maneuverEnvelopesTurnTable and
+    fcn_VD_maneuverEnvelopesCorrectForCurve, the paths of a car that is
+    already turning, looked up from the road's curvature
+  * fcn_VD_maneuverEnvelopesSwerveTable, ...SwervePaths and
+    ...KeepOutZone, the last moment to swerve around one object or
+    several, on straight roads, curves, and roads whose radius changes
+- New demos: script_demo_VD_lastMomentSwerve and
+  script_demo_VD_severalObjects
+- One Runge-Kutta solver and one set of equations for st5dof and dt7dof,
+  Functions/BrushVehicle_MATLAB; one function per wheel job for two or
+  four wheels, Functions/Wheels. fcn_VD_st5dofRK4 and fcn_VD_dt7dofRK4
+  keep their names. Same results as before, bit for bit; one rule is new:
+  st5dof's axle load cannot go below zero, at about 2 g of braking (W017)
+- fcn_VD_roadFrictionCoefficient is now in Functions/RoadSurfaces, and
+  fcn_VD_tireGeometryFromSidewall in Functions/TireModels; same names
+- fcn_VD_createTransformMatrix: no self-check in fast mode, about 50 times
+  faster there (W164)
+- Fixed: an older copy of script_VD_reproduceGaoChapter5Figs ran instead of
+  the newer one (B022)
+
 ## VDClass_2026_12_23: steering actuator, tire relaxation, anti-lock brakes; Simulink models that take any input
 
 ### 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

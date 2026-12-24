@@ -1575,3 +1575,11 @@ Affects: W159, MRG019.
 ## D311 · 2026-12-23 22:38 ET · Sean Brennan  (no demo for W164; 0.3 m stays; the first demo's outline is extended; ← Q389 A, Q387 A, Q388 A)
 Q389 A: the speed fix of `fcn_VD_createTransformMatrix` (W164) may merge without a demo item. Q387 A: 0.3 m stays free beside the car on roads whose radius changes. Q388 A: the first last-moment demo gets the same longer outline, on a new branch after the merges; Sean looks at the changed panels.
 Affects: MRG019, W164, W159, W165.
+
+## D312 · 2026-12-23 20:19 to 21:48 ET · Sean Brennan  (card #2's answers, given in its own session; ← Q390 to Q395, T020)
+Q390 "A, retire" (8:19 PM): the two load-stage Magic Formula functions go to Archive. Q391 "B, do all and RK4 also" (8:24 PM): all st5dof and dt7dof twins become one function each, the solvers included. Q394 "A, the RK4 demo" (9:10 PM): the RK4 against Simulink demo shows them. T020 "Approved" (9:46 PM). Q392 A and Q393 A (about 9:48 PM): six leftover files to Archive; two functions move to their own folders. Q395 A: st5dof's load floor, the retired tire functions and two moved Simulink models may merge without a demo item. Copied here from the change logs of `Documentation_VDClass_TwinFunctions.md` and `Documentation_VDClass_ComponentFolders.md`, where the questions stand in full.
+Affects: W016, W017, W086, W170 to W174, B010, B011, B021, B022.
+
+## D313 · 2026-12-23 22:59 ET · Sean Brennan  (both cards merged; a release follows)
+"Both merged" (10:59 PM). Checked: main 85a4c53 (MRG019, 10:41 PM) and d5e574a (card #2, 10:56 PM; it went in as MRG021, in place of MRG020). Card #1's files on main are identical to the approved branch. 11:08 PM: "prepare a release once the tests pass". Claude prepares VDClass_2026_12_23b; W165 (the first demo's longer outline) stays out, since Sean has not seen it.
+Affects: W159, card #1, card #2, W165.

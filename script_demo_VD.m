@@ -43,24 +43,10 @@
 %   % and Magic Formula tires corrected in the tire library
 % - VDClass_2026_12_23: steering actuator, tire relaxation and anti-lock
 %   % brakes; Simulink models that take any input and time step; new menu
+% - VDClass_2026_12_23b: the last moment to swerve around objects, looked
+%   % up instead of simulated; one solver for st5dof and dt7dof
 %
-% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - Release in progress
-%   % * New in Functions/ManeuverEnvelopes (W159):
-%   %   fcn_VD_maneuverEnvelopesSteadyTurn, what holds a car in a turn;
-%   %   fcn_VD_maneuverEnvelopesTurnTable and
-%   %   fcn_VD_maneuverEnvelopesCorrectForCurve, the paths of a car that
-%   %   is already turning, looked up from the road's curvature
-%   %   fcn_VD_maneuverEnvelopesSwerveTable, ...SwervePaths and
-%   %   ...KeepOutZone, the last moment to swerve around an object
-%   % * New demo script_demo_VD_lastMomentSwerve: that last moment, looked
-%   %   up instead of simulated, and whether it holds in general
-%   % * fcn_VD_maneuverEnvelopesKeepOutZone also takes several objects, and
-%   %   roads whose radius changes; new demo script_demo_VD_severalObjects
-%   % * fcn_VD_createTransformMatrix: no self-check in fast mode, about 50
-%   %   times faster there (W164)
-%   % * fcn_VD_rotateReachabilityTree and its test, unfinished, moved to
-%   %   Archive (Q379 A)
+% (no release in progress)
 %
 % TO-DO:
 %

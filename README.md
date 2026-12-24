@@ -356,10 +356,10 @@ A chassis model (kinematic, st2dof, st5dof, dt7dof, ...) describes only the vehi
 
 | Component | Folder | What it does | Default |
 |---|---|---|---|
-| Tire model | `Functions/TireModels/` (planned) | Tire forces from slip, normal load and the friction coefficient at each wheel | linear tire |
+| Tire model | `Functions/TireModels/` (one interface, `fcn_VD_tireModel`; the chassis models do not choose from it yet, W175) | Tire forces from slip, normal load and the friction coefficient at each wheel | linear tire |
 | Driver controller: path following | `Functions/ControllersDriver/` | Steering command from the vehicle state and a reference path | look-ahead controller |
 | Driver controller: speed keeping | `Functions/ControllersDriver/` | Total wheel torque from the vehicle state and a target speed | none (open-loop torque) |
-| Subsystem controller | `Functions/ControllersSubsystem/` (planned) | What reaches the wheels from the driver's command: ABS, the steering actuator, and their coarse approximations | none |
+| Subsystem controller | `Functions/ControllersSubsystem/` (ABS and the steering actuator) | What reaches the wheels from the driver's command: ABS, the steering actuator, and their coarse approximations | none |
 | Road surface | `Functions/RoadSurfaces/` (first part built: flat ground, friction boxes along the road; W048) | Friction coefficient at each wheel's position (X, Y) | uniform road (same friction everywhere) |
 | Body to global coordinates | `Functions/Body2GlobalCoordinates_MATLAB/` | Integrates body velocities into the pose `[X Y Phi]` | (one method) |
 
@@ -388,8 +388,8 @@ A subsystem's fine-scale simulation (a very small time step, without the chassis
 *DRAFT for Sean's review (2026-12-17, card #29, W015): the decisions already made (D061, D064, D065, D066, D083, D114, L024), gathered into one rule.*
 
 **Folders.** `Functions/` has one level of subfolders, of two kinds:
-1. **Model folders**, one per model and tool: `<model>_MATLAB`, `<model>_Simulink` (and `<model>_Python` for a port). The model stems are `KinematicPointMass`, `KinematicBicycle`, `st2dof`, `st5dof`, `dt7dof`, `FirstOrderEngineModel`. Every file in a model folder carries its model's stem: `fcn_VD_dt7dofRK4`, `fcn_VD_st2dofClosedLoopRK4` (D065).
-2. **Topic folders**, one per component family or job: `TireModels`, `RoadSurfaces`, `ControllersDriver`, `ControllersSubsystem`, `ManeuverEnvelopes`, `Assessment`, `Parameters`, `VD_plot`, `VD_Utilities`, `Demos`, `ComparisonScripts`. A family's files all start with the family's stem, so a sorted listing keeps the family together and the name tells the folder: `fcn_VD_maneuverEnvelopes<Thing>` (D061), `fcn_VD_controller<Role><Topic><Variant>` (D083). A folder that is not a family (`VD_Utilities`, `Parameters`) keeps plain verb-noun names (D065).
+1. **Model folders**, one per model and tool: `<model>_MATLAB`, `<model>_Simulink` (and `<model>_Python` for a port). The model stems are `KinematicPointMass`, `KinematicBicycle`, `st2dof`, `st5dof`, `dt7dof`, `FirstOrderEngineModel`. Every file in a model folder carries its model's stem: `fcn_VD_dt7dofRK4`, `fcn_VD_st2dofClosedLoopRK4` (D065). `BrushVehicle_MATLAB` holds the one solver and the one set of equations that st5dof and dt7dof share; `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4` call them (W017).
+2. **Topic folders**, one per component family or job: `TireModels`, `Wheels` (slip, load and forces at each wheel, for two or four wheels), `RoadSurfaces`, `ControllersDriver`, `ControllersSubsystem`, `ManeuverEnvelopes`, `Assessment`, `Parameters`, `VD_plot`, `VD_Utilities`, `Demos`, `ComparisonScripts`. A family's files all start with the family's stem, so a sorted listing keeps the family together and the name tells the folder: `fcn_VD_maneuverEnvelopes<Thing>` (D061), `fcn_VD_controller<Role><Topic><Variant>` (D083). A folder that is not a family (`VD_Utilities`, `Parameters`) keeps plain verb-noun names (D065).
 
 **Names.**
 - Functions are `fcn_VD_<verbNoun>`, built from the general to the specific (D083); each has its test script beside it, `script_test_fcn_VD_<same>` (guideline D).
@@ -412,9 +412,7 @@ A subsystem's fine-scale simulation (a very small time step, without the chassis
 - Retired code, kept for reference, is in `Archive/`, off the path (D177).
 
 **Not yet following this rule** (found 2026-12-17; each needs its own decision):
-- Two scripts loose at the top of `Functions/`: `script_VD_reproduceGaoChapter5Figs.m`, `script_test_rotations.m`.
 - Topic folders that are neither a family nor a plain-name folder yet: `BodyMotion`, `Maps`, `Parking` (to the maneuver repo, card #35), `SpeedPlannerCodes`.
-- `Functions/TireModels/`: tire models still live in the model folders (card #20); single- and double-track duplicates (card #26).
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 

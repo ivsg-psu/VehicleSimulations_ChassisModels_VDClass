@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q400 (Q390 to Q399, W170 to W179, B021 to B024, T020 to T024 are reserved for the card #2 session) · S001 · W166 · D312 · T011 · B020 · L042 · R001**
+**ID ledger: next Q400 · S001 · W176 (W167 to W169 are free too) · D314 · T021 · B023 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -23,40 +23,40 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-23 22:38. Two cards are open, and both wait for a merge: card #1 (MRG019) and card #2 (MRG020). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-23 23:09. The two cards of this evening are done and merged (MRG019, MRG021). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
-**Agents working now:** none (2026-12-23 22:05); card #2's session is finished and waits for its merge. It may use only Q390 to Q399, W170 to W179, B021 to B024 and T020 to T024. Last release: VDClass_2026_12_23 (main 1d72fd1, MRG017). Merged since, not released: MRG018 (main 81b6ec1).
+**Agents working now:** none (2026-12-23 23:09). Last release: VDClass_2026_12_23 (main 1d72fd1, MRG017). Merged since, not released: MRG018, MRG019, MRG021 (main d5e574a).
 
-### #1 A family of path trees says where the car can no longer avoid a collision
-*All five stages are built, tested and approved: paths moved without simulating again, lane changes, and the last moment to swerve for one object, for several, and on roads whose radius changes. The second demo waits for its merge.*
+### #1 VDClass_2026_12_23b is released
+*It holds the last moment to swerve (two demos) and the one solver for st5dof and dt7dof. Everything in it is merged and approved; only the notes and records are still on a branch.*
+- **Status:** Waiting
+- **Goal:** G5
+- **What:** the release notes, the one-line history, the README's folder lists and the records are merged; then the release is made on GitHub.
+- **Why:** other repos install VDClass from its newest release.
+- **Next by:** Sean
+- **Next:** Sean merges MRG022 (branch `claude/2026-12-23-after-merges`), then makes the release VDClass_2026_12_23b.
+- **Then:** Claude checks the release on GitHub and starts card #2.
+- **Waits on:** the merge of MRG022
+- **Sean's part:** Light: one merge, one release
+- **Duration:** Sean 10 min
+- **Can start:** now
+- **As of:** 2026-12-23 23:09
+- **ID:** W166
+
+### #2 The first last-moment demo shows the whole front of the object
+*The second demo's outline now runs across the whole front of the objects (D309). The first demo's still stops where the car no longer fits in the lane.*
 - **Status:** Waiting
 - **Goal:** G6
-- **What:** five stages, all built: (1) a tree of paths moved without simulating again; (2) lane changes on a straight road; (3) the same on a winding road; (4) the point of no return in front of one object; (5) several objects, or one odd shape as many boxes.
-- **Why:** Sean: "The goal is to show that the transformation method is much faster than recalculating the trajectories over and over."
-- **How:** `Documentation_VDClass_ManeuverTrees.md`: the method (parts 1 to 3), several objects (part 4), winding roads (part 5). The stages, with Sean's rules (D284): `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7.
-- **Next by:** Sean
-- **Next:** Sean merges MRG019 (branch `claude/2026-12-23-several-objects`; the demo is approved, D310).
-- **Then:** Claude extends the first demo's outline across the whole front of the object, as in the second (W165, Q388 A), and Sean looks at panels 10 to 13 and 15 of that demo.
-- **Waits on:** the merge of MRG019
-- **Sean's part:** Heavy: "the design and layout may take some back and forth discussion with Sean".
-- **Duration:** Sean 5 min for the merge
-- **Can start:** now
-- **As of:** 2026-12-23 22:38
-- **ID:** W159, W165
-
-### #2 Three older clean-ups are done
-- **Status:** Waiting
-- **Goal:** G4
-- **What:** two old Magic Formula coefficient functions whose figures mix two different tires, retired (W086, which closes bugs B010 and B011); 13 pairs of single-track and double-track twins merged into one function each (W017); the component folders finished (W016).
-- **Why:** less code to keep consistent.
-- **Next by:** Sean
-- **Next:** Sean merges MRG020 (branch `claude/card2-cleanups-3db36b`), with "Create a merge commit". Its session reports the work done and approved. Then Claude closes W016, W017, W086, W170 to W174, B010, B011, B021 and B022, records Q390 to Q395 and T020, and updates the folder lists in `README.md` and the notes in `script_demo_VD.m`. W175 stays open.
-- **Waits on:** the merge of MRG020
-- **Sean's part:** Light: one yes for W086; a look at the plan for W017.
-- **Duration:** not estimated yet
-- **Can start:** now
-- **As of:** 2026-12-23 22:05
-- **ID:** W086, W017, W016
+- **What:** the outlines and keep-out zones of `script_demo_VD_lastMomentSwerve`, panels 10 to 13 and 15, run from the right edge to the left edge of the grown object; its text on the check of the looked-up paths covers the slower swerves from the shoulder (up to 3.4 s, about 15 cm off).
+- **Why:** both demos should show the same thing (Sean, Q388 A, D311).
+- **Next by:** Claude
+- **Next:** apply the prepared change (`Project_VDClass\scratch\W159_src\w165.pl`), compute the demo's results again, and show Sean the panels.
+- **Waits on:** the release (it stays out of it)
+- **Sean's part:** Light: a look at the changed panels
+- **Duration:** Claude 30 min, Sean 5 min
+- **Can start:** after the release
+- **As of:** 2026-12-23 23:09
+- **ID:** W165
 
 ## Waiting on the user
 *Only what is still undecided or untested.*
@@ -65,17 +65,14 @@
 ### Tests to run
 - none
 ### Merges
-- MRG019: `claude/2026-12-23-several-objects` (card #1), with "Create a merge commit" as well.
-- MRG020: `claude/card2-cleanups-3db36b` (card #2), with "Create a merge commit", not a squash, so that card #1's branch does not conflict.
+- MRG022: `claude/2026-12-23-after-merges` (release notes and records), then the release VDClass_2026_12_23b.
 ### Waiting on other repos (nothing to do here)
 - PlotRoad: a receipt that W162 is dropped (W163).
 - The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004). Templates: a held request, on Sean's word (W060).
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).
 
 ## Bugs (open)
-- B010 (found 2026-12-09 10:18 AM by Sean, reading TireCurves section 5.1 item 1) The 1989-form load-stage figure and test pair two different tires: the lateral curves come from Claude's illustration a-set (peak Fy/Fz = 1.0), the longitudinal curves from Racer's Genta (Ferrari) b-set (peak Fx/Fz = 1.69). Sean: "the friction ellipse does not allow significant variation in the peak lateral force versus the peak longitudinal force [...] That isn't physically possible." Repro: `script_test_fcn_VD_tireMagicFormulaCoefficients1989`, DEMO figure (`Images/W077_magicFormulaLoad1989.png`). Expected: one tire in both directions, peak Fx about 5 % (at most 10 %) above peak Fy (Sean). Actual: 69 % above. The function computes each direction from whatever coefficients it is given; the mix is in the test's DEMO and the doc, which present it as one tire (the doc does not say so plainly). Also: the lateral formula is Lesson 26's 1987 form, while the longitudinal and moment forms are Racer's 1989 ones. Fix: W086. Guard (planned): a test that the figure's Fx and Fy peaks are within 10 % of each other.
-- B011 (found 2026-12-09 10:18 AM by Sean, section 5.1 item 2) The MF 5.2 figure pairs TNO's fitted longitudinal set (peak Fx/Fz 1.222, 1.189, 1.155 at 2, 4, 6 kN) with Racer's lateral example extract (PDY1 1.04, so peak Fy/Fz 1.04 at every load): Fx peaks 11 %, 14 % and 18 % above Fy (Claude's arithmetic from the doc's numbers), past the 10 % Sean gives as the most for a real tire, and again two different tires. Repro: `script_test_fcn_VD_tireMagicFormulaCoefficientsMF52`, DEMO figure. Fix: W086. Guard (planned): as B010.
-*Both leave with the two old functions if Sean agrees (card #2). Closed since the last tidy: B002 to B009, B012 to B016; their records are in git (see the top of this file).*
+- none open. Closed since the last tidy: B002 to B022; their records are in git (see the top of this file) and, for B021 and B022, in the release notes.
 
 ## Item notes
 - **W162, W163** (2026-12-23 05:20) The request to PlotRoad for four changes, withdrawn on Sean's yes (Q375, D291): REQ_VDClass_W163. Closes when PlotRoad's receipt says W162 is dropped.
@@ -83,6 +80,7 @@
 - **W153** (Sean, 2026-12-22, D272; parked; a list first) **Standard maneuvers from ISO, SAE, ASTM and others.** Today: five paths (lane change, corner, eased corner, work zone, winding road) and five steering cases (zero, constant, single sine, repeated sine, PRBS), none tied to a standard. First step: a list of the standard tests with their sources checked, which of them this library can run, and Sean's choice.
 
 ## Parked / Someday
+- W175 (from the component folders, 2026-12-23): a chassis model chooses its tire family through `fcn_VD_tireModel`; today none does (`Documentation_VDClass_ComponentFolders.md` section 2).
 - **Kept by Sean (Q359, D294):**
   - **W037, high priority:** more vehicle parameters (wheel mass, springs, dampers, inertias, brake split and more); the suspension models (W155 to W157) need them.
   - **W113, medium priority:** kingpin geometry (steering axis angles, trail) as parameters; suits the suspension kinematics (W157).
@@ -150,6 +148,8 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- **Old card #1, W159** (2026-12-23 22:41; MRG018, MRG019; main 85a4c53): the last moment to swerve, looked up: one object, several, and roads whose radius changes; two demos, approved (D305, D310). W164 with it.
+- **Old card #2, W086, W017, W016** (2026-12-23 22:56; MRG021; main d5e574a): two tire functions retired, one function for each st5dof and dt7dof twin (W170 to W174), component folders finished; B010, B011, B021, B022 closed (D312).
 - **W164** (2026-12-23 20:22): the self-check of `fcn_VD_createTransformMatrix` no longer runs in fast mode; one matrix takes 0.003 ms instead of 0.19 ms, and the test compares 343 of them with MATLAB's own.
 - **W159, stages 1, 2 and 4, and stage 3 for curves of one radius** (2026-12-23 19:52, Sean's approval D305; MRG018, main 81b6ec1): six functions in `Functions/ManeuverEnvelopes` with their tests, and the demo `script_demo_VD_lastMomentSwerve`. T009, T009b, T009c, Q377 to Q384 closed. The rest of W159 stays on card #1.
 - W102 CLOSED 2026-12-23 06:30: DebugTools' receipt says Done, in release DebugTools_2026_12_23 (its release check warns of uncut release notes). Not tried on VDClass yet.
@@ -182,7 +182,7 @@
 - W137 FINISHED 2026-12-20 (card #4; D239, L033; PR #26): `fcn_VD_reloadIfStale` in all 7 Simulink wrappers; a loaded model saved at a different time than its file is closed, so the file runs. Found when demo 7 reported 8 from a stale loaded dt7dof model.
 - W136 FINISHED 2026-12-20 (card #6; RCPT_VDCore_for_VDClass_W136 Done): VDCore has no dt7dof callers; no change needed.
 - W018 FINISHED 2026-12-20 (card #4; D223 to D236, L032; PR #25): dt7dof's wheels in README C5 order FL RL RR FR, MATLAB and Simulink; 6 shared Subsystem Reference files.
-- W134 FINISHED 2026-12-19 23:14 (card #6; REQ_PlotRoad_W033): a saved data file of the demo's campus route drive (steps 1-5 of `script_demo_VD_osmRouteDrive.m`, same settings) sent to PlotRoad through the shared requests folder, for its menu demo; nothing in this repo changed. Runner: `Project_VDClass\scratch\claudeRun_W134_reberDrive.m`.
+- W134 FINISHED 2026-12-19 23:09 (card #6; REQ_PlotRoad_W033): a saved data file of the demo's campus route drive (steps 1-5 of `script_demo_VD_osmRouteDrive.m`, same settings) sent to PlotRoad through the shared requests folder, for its menu demo; nothing in this repo changed. Runner: `Project_VDClass\scratch\claudeRun_W134_reberDrive.m`.
 - W130 FINISHED 2026-12-19 (card #4; D211, Q253 A; merged from claude/2026-12-18-c2Signs, d4767cc): the code follows README C2: tracking error r - y (+ right), heading error path minus vehicle; closed-loop runs bit for bit unchanged.
 - W127 FINISHED 2026-12-18 (old card #8; D185, T007; merged from claude/2026-12-18-demo9Window): demo 9's stepped parameter window, the one template of vehicle fields, demo 9's explanation rewritten (L030).
 - W115 FINISHED 2026-12-18 (card #4; Q225 B; merged from claude/2026-12-18-simulinkGrade, ada559a): the Simulink st5dof and dt7dof models read the grade along the road.
