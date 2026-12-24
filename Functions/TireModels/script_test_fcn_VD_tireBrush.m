@@ -15,6 +15,10 @@
 %   % * Added TEST 20003 (a sum over the bristles) and TEST 20004 (friction
 %   %   that falls with sliding speed, Svendenius 2003, eq. 4.14)
 %   % * TEST 20004: the static friction kept between calls (W143)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireBrush
+%   % * Calls the shared brush-tire functions (W171)
 
 % TO-DO:
 %
@@ -84,7 +88,7 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
 %% TEST case: the very numbers of the vehicle models' brush code
 figNum = 20001;
-titleString = sprintf('TEST case: against fcn_VD_st5dofTireForcesBrush and fcn_VD_dt7dofAligningMomentsBrush');
+titleString = sprintf('TEST case: against fcn_VD_tireBrushForces and fcn_VD_tireBrushAligningMoments');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 slips = [0.02 0.01; -0.04 -0.05; 0.1 0.2; -0.2 0];
@@ -95,13 +99,13 @@ Cx = [90000; 85000; 80000; 75000];
 tireForces = fcn_VD_tireBrush(slips, Ca, Cx, mu, loads, PatchLengths=0.18);
 for ith_pair = [1 3]
 	rows = [ith_pair; ith_pair + 1];
-	direct = fcn_VD_st5dofTireForcesBrush(slips(rows,1), slips(rows,2), loads(rows), mu(rows), struct('Ca', Ca(rows), 'Cx', Cx(rows)));
+	direct = fcn_VD_tireBrushForces(slips(rows,1), slips(rows,2), loads(rows), mu(rows), struct('Ca', Ca(rows), 'Cx', Cx(rows)));
 	assert(max(abs(tireForces(rows,1:2) - direct), [], 'all') < 1E-9);
 end
 % The moment: the vehicle models' code knows the slip angle alone, so the
 % two agree when there is no wheel slip
 noWheelSlip = fcn_VD_tireBrush([slips(:,1) zeros(4,1)], Ca, Cx, mu, loads, PatchLengths=0.18);
-directMoment = fcn_VD_dt7dofAligningMomentsBrush(slips(:,1), loads, mu, ...
+directMoment = fcn_VD_tireBrushAligningMoments(slips(:,1), loads, mu, ...
 	struct('Ca', Ca, 'contact_patch_length', 0.18*ones(4,1), 'friction_ratio', 1));
 assert(max(abs(noWheelSlip(:,3) - directMoment)) < 1E-9);
 

@@ -47,6 +47,11 @@
 % - The slow part is computed once and kept in
 %   % Data/demoData_ABS.mat, so the demo opens at once (Sean, 2026-12-23
 %   % 5:27 AM); a changed setting or vehicle computes it again
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_ABS
+%   % * Calls the shared wheel and brush-tire functions in place of the
+%   %   st5dof and dt7dof twins (W017)
 
 % TO-DO:
 %
@@ -226,7 +231,7 @@ curveSlips = (0:0.001:0.99)';
 curveForces = zeros(size(curveSlips));
 for ith_slip = 1:numel(curveSlips)
 	frictionHere = roadFriction*(1 + (staticRatio - 1)*exp(-(curveSlips(ith_slip)/speedScale)^velocityExponent));
-	pairForces = fcn_VD_st5dofTireForcesBrush([0; 0], -curveSlips(ith_slip)*[1; 1], curveLoad*[1; 1], frictionHere*[1; 1], ...
+	pairForces = fcn_VD_tireBrushForces([0; 0], -curveSlips(ith_slip)*[1; 1], curveLoad*[1; 1], frictionHere*[1; 1], ...
 		struct('Ca', wheelValues.Ca(1)*[1; 1], 'Cx', wheelValues.Cx(1)*[1; 1]));
 	curveForces(ith_slip) = -pairForces(1,1)/curveLoad;
 end

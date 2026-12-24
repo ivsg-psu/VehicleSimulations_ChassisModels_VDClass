@@ -22,6 +22,11 @@
 % - In script_test_fcn_VD_tireDugoff
 %   % * Expected values moved with the cornering coefficients of D209
 %   %   (8 front, 11 rear; Q252 A: the whole vehicle)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireDugoff
+%   % * Calls the shared wheel and brush-tire functions in place of the
+%   %   st5dof and dt7dof twins (W017)
 
 % TO-DO:
 %
@@ -137,7 +142,7 @@ assert(YlargeWet < 0.375*4086 && YlargeWet > 0.98*0.375*4086);
 
 %% TEST case: matched to the brush tire at small slip and near the peak
 figNum = 20004;
-titleString = sprintf('TEST case: Dugoff against the brush tire (fcn_VD_st5dofTireForcesBrush)');
+titleString = sprintf('TEST case: Dugoff against the brush tire (fcn_VD_tireBrushForces)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 % The brush tire of st5dof, front axle (both wheels lumped: twice the
@@ -156,7 +161,7 @@ mu = 0.75;
 testAngles = [0.0002 0.0005 0.6];
 brushLateral = zeros(size(testAngles));
 for ith_angle = 1:numel(testAngles)
-	brushForce = fcn_VD_st5dofTireForcesBrush([testAngles(ith_angle); 0], [0; 0], [axleLoad; axleLoad], [mu; mu], brushVehicle);
+	brushForce = fcn_VD_tireBrushForces([testAngles(ith_angle); 0], [0; 0], [axleLoad; axleLoad], [mu; mu], brushVehicle);
 	brushLateral(ith_angle) = -brushForce(1,2);   % ISO sign: Fy = -Y
 end
 [~, dugoffLateral] = fcn_VD_tireDugoff(testAngles', 0, axleCa, axleCx, mu, axleLoad);

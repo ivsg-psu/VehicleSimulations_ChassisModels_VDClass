@@ -39,6 +39,11 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_compare_st5dofFriction_MATvsSIM
 %   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_st5dofFriction_MATvsSIM
+%   % * Calls the shared wheel and brush-tire functions in place of the
+%   %   st5dof and dt7dof twins (W017)
 
 % TO-DO:
 %
@@ -222,7 +227,7 @@ for ith_time = 1:numel(results.Time)
 	slipAngle = results.Alpha(ith_time,:)';
 	wheelSlip = results.Kappa(ith_time,:)';
 	normalForce = results.Fz(ith_time,:)';
-	aligningMoment = fcn_VD_st5dofAligningMomentsBrush(slipAngle, normalForce, frictionCoefficient(:), vehicle, wheelSlip);
+	aligningMoment = fcn_VD_tireBrushAligningMoments(slipAngle, normalForce, frictionCoefficient(:), vehicle, wheelSlip);
 	frictionEstimate(ith_time,:) = fcn_VD_tireBrushFrictionFromMoment(slipAngle, normalForce, aligningMoment, wheelSlip, vehicle, FigNum=-1)';
 end
 end % Ends fcn_INTERNAL_estimateFriction
@@ -268,8 +273,8 @@ for ith_time = 1:N_timeSteps
 	steeringAngle = [frontSteering; 0];
 
 	% Slips at time t
-	slipAngle = fcn_VD_st5dofSlipAngles(U,V,r,steeringAngle,vehicle);
-	wheelSlip = fcn_VD_st5dofWheelSlips(U,V,r,omega,steeringAngle,vehicle);
+	slipAngle = fcn_VD_wheelsSlipAngles(U,V,r,steeringAngle,vehicle);
+	wheelSlip = fcn_VD_wheelsSlipRatios(U,V,r,omega,steeringAngle,vehicle);
 	if flagConstantSpeed
 		wheelSlip = [0; 0]; % this model holds the wheel slips at zero
 	end
@@ -279,17 +284,17 @@ for ith_time = 1:N_timeSteps
 	% Normal forces at time t, from the accelerations of the step before
 	% (as the Simulink model does)
 	if 1==ith_time
-		normalForce = fcn_VD_st5dofNormalForces([0;0],vehicle,roadProperties,typeOfTransfer);
+		normalForce = fcn_VD_wheelsNormalForces([0;0],vehicle,roadProperties,typeOfTransfer);
 	else
-		normalForce = fcn_VD_st5dofNormalForces(resultsMAT.States(ith_time-1,6:7)',vehicle,roadProperties,typeOfTransfer);
+		normalForce = fcn_VD_wheelsNormalForces(resultsMAT.States(ith_time-1,6:7)',vehicle,roadProperties,typeOfTransfer);
 	end
 	resultsMAT.Fz(ith_time,:) = normalForce';
 
 	% Tire forces and aligning moments at time t
-	tireForce = fcn_VD_st5dofTireForcesBrush(slipAngle,wheelSlip,normalForce,frictionCoefficient,vehicle);
+	tireForce = fcn_VD_tireBrushForces(slipAngle,wheelSlip,normalForce,frictionCoefficient,vehicle);
 	resultsMAT.Fx(ith_time,:) = tireForce(:,1)';
 	resultsMAT.Fy(ith_time,:) = tireForce(:,2)';
-	aligningMoment = fcn_VD_st5dofAligningMomentsBrush(slipAngle,normalForce,frictionCoefficient,vehicle,wheelSlip);
+	aligningMoment = fcn_VD_tireBrushAligningMoments(slipAngle,normalForce,frictionCoefficient,vehicle,wheelSlip);
 	resultsMAT.Mz(ith_time,:) = aligningMoment';
 
 	% One Runge-Kutta step, from t to t+deltaT
@@ -315,9 +320,9 @@ function [dydt, acceleration] = fcn_INTERNAL_constantSpeedRates(t, y, normalForc
 % the yaw rate and the pose change. The forward speed and the wheel speeds
 % are held, and the wheel slips are zero.
 steeringAngle = [(1-1*(0<t-period))*steeringAmplitude*sin((2*pi/period)*t); 0];
-slipAngle = fcn_VD_st5dofSlipAngles(y(1),y(2),y(3),steeringAngle,vehicle);
-tireForce = fcn_VD_st5dofTireForcesBrush(slipAngle,[0; 0],normalForce,frictionCoefficient,vehicle);
-acceleration = fcn_VD_st5dofForceEquation(tireForce,[0; 0],steeringAngle,vehicle,roadProperties);
-dydt = [fcn_VD_st5dofStateEquation(t,y(1:5),acceleration); fcn_VD_body2GlobalCoordinatesDerivatives(y(6:8), y(1:3), -1)];
+slipAngle = fcn_VD_wheelsSlipAngles(y(1),y(2),y(3),steeringAngle,vehicle);
+tireForce = fcn_VD_tireBrushForces(slipAngle,[0; 0],normalForce,frictionCoefficient,vehicle);
+acceleration = fcn_VD_wheelsBodyAcceleration(tireForce,[0; 0],steeringAngle,vehicle,roadProperties);
+dydt = [fcn_VD_wheelsStateEquation(t,y(1:5),acceleration); fcn_VD_body2GlobalCoordinatesDerivatives(y(6:8), y(1:3), -1)];
 dydt([1 4 5]) = 0;
 end % Ends fcn_INTERNAL_constantSpeedRates

@@ -28,6 +28,11 @@
 % - In script_test_fcn_VD_dt7dofModelForController
 %   % * previous_acceleration is given in every case but the old-way one;
 %   %   TEST 20005: no memory between calls (W135)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofModelForController
+%   % * Calls the shared wheel and brush-tire functions in place of the
+%   %   st5dof and dt7dof twins (W017)
 
 % TO-DO:
 %
@@ -118,12 +123,12 @@ friction = [0.9; 0.8; 0.8; 0.9];
 dydt = fcn_VD_dt7dofModelForController(0, y, steeringAngle, wheelTorque, vehicle, road, friction, 'both', [0; 0]);
 
 % By hand, with no load transfer yet (the remembered acceleration starts at zero)
-slipAngle = fcn_VD_dt7dofSlipAngles(y(1), y(2), y(3), steeringAngle, vehicle);
-wheelSlip = fcn_VD_dt7dofWheelSlips(y(1), y(2), y(3), y(4:7), steeringAngle, vehicle);
-normalForce = fcn_VD_dt7dofNormalForces([0; 0], vehicle, road, 'both');
-tireForce = fcn_VD_dt7dofTireForcesBrush(slipAngle, wheelSlip, normalForce, friction, vehicle);
-acceleration = fcn_VD_dt7dofForceEquation(tireForce, wheelTorque, steeringAngle, vehicle, road);
-expected = [fcn_VD_dt7dofStateEquation(0, y(1:7), acceleration); ...
+slipAngle = fcn_VD_wheelsSlipAngles(y(1), y(2), y(3), steeringAngle, vehicle);
+wheelSlip = fcn_VD_wheelsSlipRatios(y(1), y(2), y(3), y(4:7), steeringAngle, vehicle);
+normalForce = fcn_VD_wheelsNormalForces([0; 0], vehicle, road, 'both', NumberOfWheels=4);
+tireForce = fcn_VD_tireBrushForces(slipAngle, wheelSlip, normalForce, friction, vehicle);
+acceleration = fcn_VD_wheelsBodyAcceleration(tireForce, wheelTorque, steeringAngle, vehicle, road);
+expected = [fcn_VD_wheelsStateEquation(0, y(1:7), acceleration); ...
 	y(1)*cos(y(10)) - y(2)*sin(y(10)); y(1)*sin(y(10)) + y(2)*cos(y(10)); y(3)];
 assert(max(abs(dydt - expected)) < 1E-9);
 
@@ -161,7 +166,7 @@ againRates = fcn_VD_dt7dofModelForController(0, y, 0.02*[1; 0; 0; 1], zeros(4,1)
 assert(isequal(firstRates, againRates));
 assert(isequal(size(firstAcceleration), [7 1]));
 assert(~isequal(firstRates, otherRates));   % the last step's acceleration does move load
-% ... and that load transfer is fcn_VD_dt7dofNormalForces': nothing else changes
+% ... and that load transfer is fcn_VD_wheelsNormalForces': nothing else changes
 assert(isequal(firstRates(8:10), otherRates(8:10)));
 
 %% TEST case: bad inputs stop with an error

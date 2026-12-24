@@ -88,6 +88,11 @@ function results = fcn_VD_dt7dofPathFollowing(toolName, totalTime, options)
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_dt7dofPathFollowing
 %   % * Calls fcn_VD_reloadIfStale before it runs a model (B019)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofPathFollowing
+%   % * Calls the shared wheel and brush-tire functions in place of the
+%   %   st5dof and dt7dof twins (W017)
 
 % TO-DO:
 %
@@ -300,8 +305,8 @@ for ith_time = 1:N_timeSteps
 	resultsMAT.Delta(ith_time,:) = steeringAngle';
 
 	% Slips at time t
-	slipAngle = fcn_VD_dt7dofSlipAngles(U,V,r,steeringAngle,vehicle);
-	wheelSlip = fcn_VD_dt7dofWheelSlips(U,V,r,omega,steeringAngle,vehicle);
+	slipAngle = fcn_VD_wheelsSlipAngles(U,V,r,steeringAngle,vehicle);
+	wheelSlip = fcn_VD_wheelsSlipRatios(U,V,r,omega,steeringAngle,vehicle);
 	resultsMAT.Alpha(ith_time,:) = slipAngle';
 	resultsMAT.Kappa(ith_time,:) = wheelSlip';
 
@@ -317,14 +322,14 @@ for ith_time = 1:N_timeSteps
 	% Normal forces at time t, from the accelerations of the step before
 	% (as the Simulink model does)
 	if 1==ith_time
-		normalForce = fcn_VD_dt7dofNormalForces([0;0],vehicle,roadProperties,typeOfTransfer);
+		normalForce = fcn_VD_wheelsNormalForces([0;0],vehicle,roadProperties,typeOfTransfer, NumberOfWheels=4);
 	else
-		normalForce = fcn_VD_dt7dofNormalForces(resultsMAT.States(ith_time-1,8:9)',vehicle,roadProperties,typeOfTransfer);
+		normalForce = fcn_VD_wheelsNormalForces(resultsMAT.States(ith_time-1,8:9)',vehicle,roadProperties,typeOfTransfer, NumberOfWheels=4);
 	end
 	resultsMAT.Fz(ith_time,:) = normalForce';
 
 	% Tire forces at time t
-	tireForce = fcn_VD_dt7dofTireForcesBrush(slipAngle,wheelSlip,normalForce,frictionCoefficient,vehicle);
+	tireForce = fcn_VD_tireBrushForces(slipAngle,wheelSlip,normalForce,frictionCoefficient,vehicle);
 	resultsMAT.Fx(ith_time,:) = tireForce(:,1)';
 	resultsMAT.Fy(ith_time,:) = tireForce(:,2)';
 end

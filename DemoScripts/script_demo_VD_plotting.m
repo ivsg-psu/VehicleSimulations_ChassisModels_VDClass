@@ -79,6 +79,11 @@
 
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Solid lines only, told apart by color and width (L037, W147)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_plotting
+%   % * Calls the shared wheel and brush-tire functions in place of the
+%   %   st5dof and dt7dof twins (W017)
 
 % TO-DO:
 %
@@ -168,16 +173,16 @@ for ith_point = 1:numPoints
 	wheelOmega = wheelSpeeds(ith_point,:)';
 	steeringAngles = inputsUsed(ith_point,1)*[1; 0; 0; 1];   % front wheels (FL, FR: slots 1 and 4) steer
 	frictionHere = frictionAtWheels(ith_point,:)';
-	thisSlipAngle = fcn_VD_dt7dofSlipAngles(U, V, r, steeringAngles, brushVehicle);
-	thisWheelSlip = fcn_VD_dt7dofWheelSlips(U, V, r, wheelOmega, steeringAngles, brushVehicle);
-	thisNormalForce = fcn_VD_dt7dofNormalForces(bodyAcceleration(max(ith_point-1,1),1:2)', brushVehicle, flatRoad, 'both');
-	thisTireForce = fcn_VD_dt7dofTireForcesBrush(thisSlipAngle, thisWheelSlip, thisNormalForce, frictionHere, brushVehicle);
+	thisSlipAngle = fcn_VD_wheelsSlipAngles(U, V, r, steeringAngles, brushVehicle);
+	thisWheelSlip = fcn_VD_wheelsSlipRatios(U, V, r, wheelOmega, steeringAngles, brushVehicle);
+	thisNormalForce = fcn_VD_wheelsNormalForces(bodyAcceleration(max(ith_point-1,1),1:2)', brushVehicle, flatRoad, 'both');
+	thisTireForce = fcn_VD_tireBrushForces(thisSlipAngle, thisWheelSlip, thisNormalForce, frictionHere, brushVehicle);
 	slipAngles(ith_point,:) = thisSlipAngle';
 	wheelSlips(ith_point,:) = thisWheelSlip';
 	normalForces(ith_point,:) = thisNormalForce';
 	longitudinalTireForces(ith_point,:) = thisTireForce(:,1)';
 	lateralTireForces(ith_point,:) = thisTireForce(:,2)';
-	aligningMoments(ith_point,:) = fcn_VD_dt7dofAligningMomentsBrush(thisSlipAngle, thisNormalForce, frictionHere, brushVehicle, thisWheelSlip)';
+	aligningMoments(ith_point,:) = fcn_VD_tireBrushAligningMoments(thisSlipAngle, thisNormalForce, frictionHere, brushVehicle, thisWheelSlip)';
 end
 
 % What the drawing function needs, in one structure

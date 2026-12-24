@@ -143,8 +143,8 @@ function modelRun = fcn_VD_simulateModel(modelName, inputsVsTime, vehicleParamet
 %
 %      fcn_VD_kinematicPointMassRK4, fcn_VD_kinematicBicycleRK4,
 %      fcn_VD_st2dofRK4, fcn_VD_st5dofRK4, fcn_VD_dt7dofRK4,
-%      fcn_VD_st2dofSlipAngles, fcn_VD_st5dofSlipAngles,
-%      fcn_VD_dt7dofSlipAngles, fcn_VD_statesToStruct
+%      fcn_VD_st2dofSlipAngles, fcn_VD_wheelsSlipAngles,
+%      fcn_VD_wheelsSlipAngles, fcn_VD_statesToStruct
 %
 % EXAMPLES:
 %
@@ -198,6 +198,11 @@ function modelRun = fcn_VD_simulateModel(modelName, inputsVsTime, vehicleParamet
 %   % * dt7dof's solver now gives its wheels in README C5's order itself
 %   %   (W018), so its outputs are no longer reordered here; the results
 %   %   are the same.
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_simulateModel
+%   % * Calls the shared wheel and brush-tire functions in place of the
+%   %   st5dof and dt7dof twins (W017)
 
 % TO-DO:
 %
@@ -452,7 +457,7 @@ switch modelName
 		r = named.r;
 		slipAngles = zeros(numberOfRows,4);
 		for ith_row = 1:numberOfRows
-			axleSlip = fcn_VD_st5dofSlipAngles(U(ith_row), V(ith_row), r(ith_row), [steeringUsed(ith_row); 0], results.Vehicle);
+			axleSlip = fcn_VD_wheelsSlipAngles(U(ith_row), V(ith_row), r(ith_row), [steeringUsed(ith_row); 0], results.Vehicle);
 			slipAngles(ith_row,:) = axleSlip([1 2 2 1])';
 		end
 		% Axle values [front rear] to wheels [FL RL RR FR], each axle's
@@ -476,7 +481,7 @@ switch modelName
 		r = named.r;
 		slipAngles = zeros(numberOfRows,4);
 		for ith_row = 1:numberOfRows
-			wheelSlip = fcn_VD_dt7dofSlipAngles(U(ith_row), V(ith_row), r(ith_row), ...
+			wheelSlip = fcn_VD_wheelsSlipAngles(U(ith_row), V(ith_row), r(ith_row), ...
 				[steeringUsed(ith_row); 0; 0; steeringUsed(ith_row)], results.Vehicle);
 			slipAngles(ith_row,:) = wheelSlip';
 		end

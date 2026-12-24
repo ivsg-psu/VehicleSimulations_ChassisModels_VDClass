@@ -39,6 +39,11 @@
 % - In script_test_fcn_VD_st5dofModel
 %   % * The last step's acceleration is passed to the model, not kept in
 %   %   global variables (W135)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofModel
+%   % * Calls the shared wheel and brush-tire functions in place of the
+%   %   st5dof and dt7dof twins (W017)
 
 % TO-DO:
 % - 2025_12_29 by Sean Brennan, sbrennan@psu.edu
@@ -123,9 +128,9 @@ for t = 0:deltaT:TotalTime
 
     % Estimate Slips for time 't'
     % Slip Angle/Lateral Slip
-    slip_angle = fcn_VD_st5dofSlipAngles(U,V,r,steering_angle,vehicle);
+    slip_angle = fcn_VD_wheelsSlipAngles(U,V,r,steering_angle,vehicle);
     % Wheel Slip/Longitudinal Slip
-    wheel_slip = fcn_VD_st5dofWheelSlips(U,V,r,omega,steering_angle,vehicle);
+    wheel_slip = fcn_VD_wheelsSlipRatios(U,V,r,omega,steering_angle,vehicle);
     matlab_alpha(counter,:) = slip_angle';
     matlab_kappa(counter,:) = wheel_slip';
 
@@ -146,16 +151,16 @@ for t = 0:deltaT:TotalTime
 
     % Estimate Normal Forces for time 't'
     if 1==counter
-        normal_force = fcn_VD_st5dofNormalForces([0;0],vehicle,road_properties,...
+        normal_force = fcn_VD_wheelsNormalForces([0;0],vehicle,road_properties,...
             type_of_transfer);
     else
-        normal_force = fcn_VD_st5dofNormalForces(matlab_States(counter-1,6:7)',vehicle,...
+        normal_force = fcn_VD_wheelsNormalForces(matlab_States(counter-1,6:7)',vehicle,...
             road_properties,type_of_transfer);
     end
     matlab_Fz(counter,:) = normal_force';
 
     % Estimate Tire forces for time 't'
-    tire_force = fcn_VD_st5dofTireForcesBrush(slip_angle,wheel_slip,normal_force,...
+    tire_force = fcn_VD_tireBrushForces(slip_angle,wheel_slip,normal_force,...
         friction_coefficient,vehicle);
     matlab_Fx(counter,:) = tire_force(:,1)';
     matlab_Fy(counter,:) = tire_force(:,2)';

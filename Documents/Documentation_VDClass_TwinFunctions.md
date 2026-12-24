@@ -2,11 +2,11 @@
 
 *Words: **twins** are two functions that do the same job, one for the single-track model st5dof (2 wheels: front, rear) and one for the double-track model dt7dof (4 wheels: FL RL RR FR, README C5). A **front door** is a short function that keeps a known name and only calls the shared one. **Identical** means equal to the last bit (`isequaln`).*
 
-**Status:** DESIGN, a plan only. Drafted by Claude, 2026-12-23. No function has been merged or changed.
+**Status:** BUILT by Claude, 2026-12-23, on branch `claude/card2-cleanups-3db36b` (Sean, 8:24 PM: "Q391: B, do all and RK4 also"). Not merged: it waits for its demo item.
 
 ## Review now
 
-- **(Claude to user)** Section 2 (what differs), section 4 (the proposed functions) and section 7 (the order of work). Then Q391 under "Open questions": how far to go.
+- **(Claude to user)** Section 3.1, what was built and how it compares; then Q394 under "Open questions": the demo item.
 
 ## 1. What it is for
 
@@ -57,7 +57,31 @@ Time per call of the derivatives: st5dof 16.0 µs today, 17.6 µs in the prototy
 
 **Not tested:** pairs 12 and 13 have no prototype. Pair 12 is judged from a line-by-line comparison only.
 
-## 4. The proposed functions
+### 3.1 What was built, and how it compares (2026-12-23)
+
+Old functions, frozen before the work (`Project_VDClass\scratch\card2\old\`), against the new ones:
+
+| What | Result |
+|---|---|
+| Pairs 1 to 10 and `fcn_VD_tireBrush`, random inputs, 2 and 4 wheels, positive loads | identical, all 400 to 1200 cases each |
+| Pair 11, `Derivatives` | identical, 3000 of 3000 for each model |
+| Pair 12, `RK4`, every option (steering and speed controllers, actuator, ABS, friction peak, relaxation length, ice, split friction, grade, bank, stage inputs, substeps, stopping, spinning out) | identical in all 49 runs, every output |
+| Speed of the solvers | st5dof 3 to 7 % slower, dt7dof 2 to 3 % slower (100 pairs of runs, twice; single runs scatter by 10 to 20 %, since other work shared the computer) |
+| Full test suite and the MATLAB against Simulink comparisons | all 207 unit tests, all menu demo cases and all 14 comparisons pass. Menu case 14 needs case 13's values, as before, so those two were run together. After the last edit, which only made the derivatives faster, the exact comparisons and the 18 tests and comparisons nearest to the solver were run again, all passing |
+
+**What changed on purpose**
+1. B021: both solvers, the derivatives and `fcn_VD_wheelsNormalForces` refuse an unknown load-transfer name, and refuse `"both"` for a single-track car. The solvers and the normal forces do so in fast mode too.
+2. st5dof holds an axle's load at zero or more (section 2, difference 2).
+3. The debug plot of `fcn_VD_st5dofRK4` now has solid lines, as dt7dof's (L037).
+4. Errors of the two `...Derivatives` carry the shared function's name.
+
+**Where the plan changed while building**
+1. The shared functions keep today's input order and take the number of wheels from the rows they are given; the callers do not pass a `wheelLayout`. So a caller changes only a name.
+2. `fcn_VD_wheelsLayout(numberOfWheels, vehicle)` also keeps a few ready-made columns (`Front`, `Rear`, `FrontToRear`). A first version without them was up to 30 % slower than the old solvers, past the limit of section 6.
+3. Pair 13, `Model`: not merged, as section 4.4 proposed; both call the shared functions.
+4. `...EstimateFrictionCoefficient` without wheel slip keeps its closed formula, inside `fcn_VD_tireBrushFrictionFromMoment`. The friction demo shows what that formula gets wrong.
+
+## 4. The functions, as planned
 
 ### 4.1 One small description of the wheels
 `wheelLayout = fcn_VD_wheelsLayout(vehicle)` gives, one row per wheel: `IsFront`, `Side` (+1 left, 0 center, -1 right), `X` and `Y` from the CG (m), and `LoadShare` of its axle (1 or 0.5). It reads `vehicle.Model`, which `fcn_VD_brushModelParameters` already writes ("st5dof" or "dt7dof"). It is the only place that knows how many wheels a model has.
@@ -92,7 +116,7 @@ Time per call of the derivatives: st5dof 16.0 µs today, 17.6 µs in the prototy
 ### 4.4 Pair 13, `Model`: not merged
 Only their own tests, the tests of `...Derivatives` and four comparison scripts call `fcn_VD_st5dofModel` and `fcn_VD_dt7dofModel`. They need global variables when called the old way, and the solvers do the same job without them. Merging them would polish code that is on its way out. Proposal: they stay as they are and call the shared small functions inside. Retiring them is a separate question for later, after the comparison scripts use `...Derivatives`.
 
-## 5. All callers today
+## 5. All callers before the work
 
 Counted 2026-12-23 in `Functions/`, `DemoScripts/`, `Data/` and `script_demo_VD.m`, comments left out; the function itself and its own test are not listed. "Tests" is the number of other test scripts. "Old name" is the wrapper in `Functions/DEPRECATED/`. Documents leave out the release notes, the list of renames and the project records.
 
@@ -160,7 +184,7 @@ Each step is one commit or more on a `claude/` branch, with its tests passing, a
 
 **Weakest point of this plan:** step 5. The two RK4 files are long but plain: a reader follows one model from top to bottom, and the README calls the "plainly exposed" solver the core of this library. One file for both models has more indirection (`wheelLayout.X` in place of `vehicle.a`). It is the wrong choice if a reader of the shared file cannot say which line gives the front-left wheel's load, or if the speed limit of section 6 is not met. So step 5 starts only after Sean has read the result of step 4.
 
-**Demo item (D269):** nothing should look different, so the proposed item is the menu's "Every model run by RK4 in MATLAB and by Simulink, and their difference", which runs both models, plus one panel for B021. Sean decides whether that is enough before any merge.
+**Demo item (D269):** see Q394.
 
 ## Tests for the user
 
@@ -174,15 +198,15 @@ Key: see `Documentation_VDClass_template.md`.
 
 ### Question list
 
-**Q391 (Claude to user, 2026-12-23).** How far should the twins be merged?
-- A *(Recommended)*: steps 1 to 4, then Sean reads the shared derivatives and decides on step 5 (RK4).
-- B: all five steps, without a stop.
-- C: steps 1 to 3 only (the small functions). The derivatives and the solvers stay as twins, and each formula still exists in two or three places.
-- D: step 1 only (the fault), and the twins stay.
+**Q394 (Claude to user, 2026-12-23).** Which demo shows the merged functions, before any merge (D269)? They are meant to change nothing that a demo shows.
+- A *(Recommended)*: the existing menu demo "Every model run by RK4 in MATLAB and by Simulink, and their difference". It runs st5dof and dt7dof through the shared solver and compares them with the unchanged Simulink models. The refusals of B021 are then shown as two calls in the chat.
+- B: that demo with a new panel that draws old and new results on top of each other, with their difference.
+- C: no demo item, since nothing visible changes.
 
 ## Change log
 
 - 2026-12-23, Claude: first draft, for card #2 of the work queue.
+- 2026-12-23, Claude: Q391 answered by Sean at 8:24 PM: "Q391: B, do all and RK4 also". The question: how far should the twins be merged? A: steps 1 to 4, then Sean decides on RK4; B: all five steps without a stop; C: the small functions only; D: only B021. All five steps built the same evening; section 3.1.
 
 ## Sources
 

@@ -2,7 +2,7 @@ function [friction_coefficient, flag_two_answers] = fcn_VD_tireBrushFrictionFrom
 %% fcn_VD_tireBrushFrictionFromMoment
 % Reads the road's friction coefficient from a tire's aligning moment, with
 % braking or driving slip as well as a slip angle. It is the inverse of
-% fcn_VD_dt7dofAligningMomentsBrush and fcn_VD_st5dofAligningMomentsBrush.
+% fcn_VD_tireBrushAligningMoments.
 %
 % How it works. In the brush tire the moment depends on the friction only
 % through psi, the share of the contact patch that slides:
@@ -48,7 +48,9 @@ function [friction_coefficient, flag_two_answers] = fcn_VD_tireBrushFrictionFrom
 %      aligning_moment: an Nx1 vector of aligning moments, N-m.
 %
 %      wheel_slip: an Nx1 vector of wheel slips, (R omega - V)/V: negative
-%      when braking.
+%      when braking. Or []: the wheel slip is not known, and the paper's
+%      closed formula, which takes the tire to roll freely, gives the
+%      answer. It is wrong when the wheel does brake or drive.
 %
 %      vehicle: a structure with Ca (cornering stiffness, N/rad), Cx
 %      (longitudinal stiffness, N), contact_patch_length (the patch's full
@@ -65,7 +67,7 @@ function [friction_coefficient, flag_two_answers] = fcn_VD_tireBrushFrictionFrom
 %      friction_coefficient: an Nx1 vector of friction coefficients.
 %
 %      flag_two_answers: an Nx1 vector, true where a second friction gives
-%      the same moment.
+%      the same moment (always false when wheel_slip is []).
 %
 % DEPENDENCIES:
 %
@@ -84,6 +86,13 @@ function [friction_coefficient, flag_two_answers] = fcn_VD_tireBrushFrictionFrom
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_tireBrushFrictionFromMoment
 %   % * First write (W142, Q325 A)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireBrushFrictionFromMoment
+%   % * wheel_slip may be []: the closed formula for a freely rolling tire,
+%   %   moved here unchanged from fcn_VD_st5dofEstimateFrictionCoefficient
+%   %   and fcn_VD_dt7dofEstimateFrictionCoefficient, which are now old
+%   %   names for this function (W171, Q391 B)
 
 % TO-DO:
 %
@@ -94,7 +103,7 @@ arguments
 	slip_angle (:,1) double
 	normal_force (:,1) double
 	aligning_moment (:,1) double
-	wheel_slip (:,1) double
+	wheel_slip double
 	vehicle (1,1) struct
 	options.FigNum = []
 end
@@ -121,16 +130,29 @@ end
 
 numTires = numel(slip_angle);
 if flag_check_inputs
-	if numel(normal_force)~=numTires || numel(aligning_moment)~=numTires || numel(wheel_slip)~=numTires
+	if numel(normal_force)~=numTires || numel(aligning_moment)~=numTires || (~isempty(wheel_slip) && numel(wheel_slip)~=numTires)
 		error('fcn_VD_tireBrushFrictionFromMoment:sizes', 'slip_angle, normal_force, aligning_moment and wheel_slip must have one row per tire.');
 	end
-	if ~all(isfield(vehicle, {'Ca','Cx','contact_patch_length','friction_ratio'}))
-		error('fcn_VD_tireBrushFrictionFromMoment:vehicle', 'vehicle needs the fields Ca, Cx, contact_patch_length and friction_ratio.');
+	if ~all(isfield(vehicle, {'Ca','contact_patch_length','friction_ratio'})) || (~isempty(wheel_slip) && ~isfield(vehicle, 'Cx'))
+		error('fcn_VD_tireBrushFrictionFromMoment:vehicle', 'vehicle needs the fields Ca, Cx (with wheel slip), contact_patch_length and friction_ratio.');
 	end
 end
 flag_do_plots = ~isempty(options.FigNum) && ~flag_max_speed;
 
 %% Main code starts here
+if isempty(wheel_slip)
+	friction_coefficient = fcn_INTERNAL_freelyRolling(slip_angle, normal_force, aligning_moment, vehicle);
+	flag_two_answers = false(numTires, 1);
+	wheel_slip = zeros(numTires, 1);   % for the plot
+	if ~isfield(vehicle, 'Cx')
+		vehicle.Cx = vehicle.Ca;       % not used without wheel slip
+	end
+	flag_closed_formula = true;
+else
+	wheel_slip = wheel_slip(:);
+	flag_closed_formula = false;
+end
+
 % The two slips, as in the aligning-moment functions: the elastic force,
 % and the lateral share of the gripping and of the sliding rubber
 denominator = 1 + wheel_slip;
@@ -146,27 +168,29 @@ slide_share = vehicle.friction_ratio(:).*sigma_y./max(sqrt(sigma_x.^2 + sigma_y.
 momentScale = vehicle.contact_patch_length(:)/2.*elastic_force/3;
 scaledMoment = sign(slip_angle).*aligning_moment./max(momentScale, eps);   % positive for grip, either slip angle
 
-psi = nan(numTires, 1);
-flag_two_answers = false(numTires, 1);
-for ith_tire = 1:numTires
-	if 0==slip_angle(ith_tire) || ~isfinite(scaledMoment(ith_tire)) || ~isfinite(elastic_force(ith_tire))
-		continue   % nothing to read
+if ~flag_closed_formula
+	psi = nan(numTires, 1);
+	flag_two_answers = false(numTires, 1);
+	for ith_tire = 1:numTires
+		if 0==slip_angle(ith_tire) || ~isfinite(scaledMoment(ith_tire)) || ~isfinite(elastic_force(ith_tire))
+			continue   % nothing to read
+		end
+		if 0==aligning_moment(ith_tire)
+			psi(ith_tire) = 1;   % the whole patch slides
+			continue
+		end
+		thisGrip = grip_share(ith_tire);
+		thisSlide = slide_share(ith_tire);
+		solutions = roots([-(4*thisGrip - 3*thisSlide), 9*thisGrip - 6*thisSlide, -(6*thisGrip - 3*thisSlide), thisGrip - scaledMoment(ith_tire)]);
+		flagPossible = abs(imag(solutions)) < 1E-7 & real(solutions) > 0 & real(solutions) < 1 + 1E-9;
+		possible = real(solutions(flagPossible));
+		if ~isempty(possible)
+			psi(ith_tire) = max(possible);   % the smaller friction, when there are two
+			flag_two_answers(ith_tire) = numel(possible) > 1;
+		end
 	end
-	if 0==aligning_moment(ith_tire)
-		psi(ith_tire) = 1;   % the whole patch slides
-		continue
-	end
-	thisGrip = grip_share(ith_tire);
-	thisSlide = slide_share(ith_tire);
-	solutions = roots([-(4*thisGrip - 3*thisSlide), 9*thisGrip - 6*thisSlide, -(6*thisGrip - 3*thisSlide), thisGrip - scaledMoment(ith_tire)]);
-	flagPossible = abs(imag(solutions)) < 1E-7 & real(solutions) > 0 & real(solutions) < 1 + 1E-9;
-	possible = real(solutions(flagPossible));
-	if ~isempty(possible)
-		psi(ith_tire) = max(possible);   % the smaller friction, when there are two
-		flag_two_answers(ith_tire) = numel(possible) > 1;
-	end
+	friction_coefficient = elastic_force./(3*psi.*normal_force);
 end
-friction_coefficient = elastic_force./(3*psi.*normal_force);
 
 %% Plot the results (for debugging)?
 if flag_do_plots
@@ -210,4 +234,60 @@ end % Ends main function
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% (none)
+%% fcn_INTERNAL_freelyRolling
+function friction_coefficient = fcn_INTERNAL_freelyRolling(slip_angle, normal_force, aligning_moment, vehicle)
+% The closed formula of https://www.tandfonline.com/doi/full/10.1080/00423114.2019.1580377,
+% for a tire with a slip angle and no wheel slip (coded by Satya Prasad,
+% 2021). It solves the cubic for the friction force directly.
+aligning_moment = sign(slip_angle).*aligning_moment;
+tanAbsSlip = tan(abs(slip_angle));
+% equation 13a, 13b on pg 9
+% The brush formula is written with a, HALF the contact patch's length;
+% the vehicle structure holds the full length, so it is halved here, as
+% in the aligning-moment function (B008, D119)
+halfPatchLength = vehicle.contact_patch_length(:)/2;
+Xi1 = (halfPatchLength.*vehicle.Ca.*tanAbsSlip)/3;
+Xi2 = ((2-vehicle.friction_ratio)*halfPatchLength.*(vehicle.Ca.^2).*(tanAbsSlip.^2))/3;
+Xi3 = ((1-2*vehicle.friction_ratio/3)*halfPatchLength.*(vehicle.Ca.^3).*(tanAbsSlip.^3))/3;
+Xi4 = ((4/27-vehicle.friction_ratio/9)*halfPatchLength.*(vehicle.Ca.^4).*(tanAbsSlip.^4))/3;
+
+diff_Mz_Xil = aligning_moment-Xi1; % Difference between aligning moment and Xi1
+diff_Mz_Xil(0==diff_Mz_Xil) = eps; % To avoid division by zero
+
+% equation 20 on pg 10
+p = (-3*(aligning_moment-Xi1).*Xi3 - Xi2.^2)./(3*diff_Mz_Xil.^2);
+% equation 21 on pg 10
+q = (2*Xi2.^3 + 9*(aligning_moment-Xi1).*Xi2.*Xi3 + 27*((aligning_moment-Xi1).^2).*Xi4)./(27*diff_Mz_Xil.^3);
+
+indices_negative_p = 0>p; % indices/tires with negative 'p'
+indices_positive_p = 0<p; % indices/tires with positive 'p'
+
+% p, q, Xi2, difference between Mz & Xi1 values corresponding to indices/tires with -ve p
+pNegative   = p(indices_negative_p);
+qNegative   = q(indices_negative_p);
+Xi2Negative = Xi2(indices_negative_p);
+diff_Mz_XilNegative = diff_Mz_Xil(indices_negative_p);
+
+% p, q, Xi2, difference between Mz & Xi1 values corresponding to indices/tires with non -ve p
+pPositive   = p(indices_positive_p);
+pPositive(0==pPositive) = eps; % To avoid division by zero
+qPositive   = q(indices_positive_p);
+Xi2Positive = Xi2(indices_positive_p);
+diff_Mz_XilPositive = diff_Mz_Xil(indices_positive_p);
+
+friction_force = nan(numel(slip_angle),1); % initialize output variable
+% write frictional force to the output
+if ~isempty(pNegative)
+	% equation 19 on pg 10
+	friction_force(indices_negative_p) = -2*sign(qNegative).*sqrt(-pNegative/3).*...
+	    cosh(acosh(-1.5*(abs(qNegative)./pNegative).*sqrt(-3./pNegative))/3) - ...
+	    Xi2Negative./(3*diff_Mz_XilNegative);
+end
+if ~isempty(pPositive)
+	% equation 19 on pg 10
+	friction_force(indices_positive_p) = -2*sqrt(pPositive/3).*...
+	    sinh(asinh(1.5*(qPositive./pPositive).*sqrt(3./pPositive))/3) - ...
+	    Xi2Positive./(3*diff_Mz_XilPositive);
+end
+friction_coefficient = friction_force./normal_force; % calculate friction coefficient
+end % Ends fcn_INTERNAL_freelyRolling
