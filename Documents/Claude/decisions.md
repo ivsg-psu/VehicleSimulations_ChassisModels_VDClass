@@ -1562,3 +1562,8 @@ Affects: W159, script_demo_VD_severalObjects, T010.
 ## D308 · 2026-12-23 21:06 ET · Sean Brennan  (winding roads: the mean curvature, with a wider side margin; ← Q386 A)
 "Q386 (A)": look up the mean curvature over the swerve, with a side margin of about 0.3 m instead of 0.1 m, checked against the simulated car.
 Affects: W159 stage 3, fcn_VD_maneuverEnvelopesKeepOutZone.
+
+## D309 · 2026-12-23 21:59 ET · Sean Brennan  (first look at the several-objects demo, T010: what changes)
+Panel 2, step 3: "it looks like the second object would be hit, but title stays to slide trajectory backward until it is not hit. So title and diagram do not seem to agree with each other. Also, the enclosed area here should include both objects as a keep-out zone." And: "unclear why the last-moment boundary does not extend entirely across front faces of both objects in the road."
+Claude had calculated the outline only for places where the car fits in the lane, up to 0.5 m from the center line. It now runs across the whole front of the objects as grown by the car's size, in every panel that shows it; the zone is closed around all of them; and panel 2 shows swerves that start on the outline.
+Affects: W159, T010b, script_demo_VD_severalObjects.

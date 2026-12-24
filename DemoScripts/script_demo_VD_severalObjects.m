@@ -39,6 +39,9 @@
 % - In script_demo_VD_severalObjects
 %   % * First write (W159, D307). The drawing functions are copies of those
 %   %   in script_demo_VD_lastMomentSwerve
+%   % * After Sean's look (T010, D309): the last-moment outline runs across
+%   %   the whole front of the objects, the keep-out zone is closed around
+%   %   them, and panel 2 shows swerves that start on the outline
 
 % TO-DO:
 %
@@ -119,7 +122,6 @@ sceneData.VehicleParameters = vehicleParameters;
 carLength = swerveTable.CGToFrontBumper + swerveTable.CGToRearBumper;
 sceneData.Queue = [queueStarts' queueStarts'+carLength repmat(queueRight + [0 2*swerveTable.HalfWidth], numel(queueStarts), 1)];
 [sceneData.AngledBoxes, sceneData.AngledOneBox] = fcn_INTERNAL_cutIntoBoxes(angledCar, carLength, 2*swerveTable.HalfWidth, numberOfBoxes);
-places = linspace(-laneWidth + swerveTable.HalfWidth, -0.5, 60)';    % from the car just inside the lane, to the left
 middle = -laneWidth/2;
 roadCurvatures = [0 1 -1]/curveRadius;
 sceneData.Middle = middle;
@@ -132,10 +134,13 @@ scenes = struct('Alone', parkedCar, 'WithVan', [parkedCar; van], 'WithQueue', [p
 	'WithTruck', [parkedCar; truck], 'OneBox', sceneData.AngledOneBox, 'ManyBoxes', sceneData.AngledBoxes);
 for sceneName = string(fieldnames(scenes))'
 	sceneData.FromMiddle.(sceneName) = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, scenes.(sceneName), middle);
-	sceneData.Outline.(sceneName) = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, scenes.(sceneName), places);
+	% The outline runs across the whole front of the objects the car can
+	% pass on their left: from their right edge to their left edge, grown
+	sceneData.Outline.(sceneName) = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, scenes.(sceneName), fcn_INTERNAL_acrossFront(scenes.(sceneName), swerveTable, 0.1));
 end
 for ith_road = 1:3
-	sceneData.VanOnRoads(ith_road) = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, scenes.WithVan, places, RoadCurvature=roadCurvatures(ith_road));
+	sceneData.VanOnRoads(ith_road) = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, scenes.WithVan, ...
+		fcn_INTERNAL_acrossFront(scenes.WithVan, swerveTable, 0.1), RoadCurvature=roadCurvatures(ith_road));
 	vanFromMiddle(ith_road) = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, scenes.WithVan, middle, RoadCurvature=roadCurvatures(ith_road)); %#ok<SAGROW>
 end
 fromMiddle = sceneData.FromMiddle;
@@ -143,6 +148,7 @@ fromMiddle = sceneData.FromMiddle;
 % The parked car where the road goes from straight to a left curve, and the
 % two roads it lies between, all with the wider margin of a changing radius
 sceneData.ChangingRoad = resultSettings.changingRoad;
+places = fcn_INTERNAL_acrossFront(parkedCar, swerveTable, 0.3);
 sceneData.ChangingZones = [ ...
 	fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, parkedCar, places, SideSpace=0.3), ...
 	fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, parkedCar, places, RoadCurvature=sceneData.ChangingRoad), ...
@@ -282,6 +288,19 @@ end
 results.Checks = checks;
 results.Nimpossible = Nimpossible;
 end % Ends fcn_INTERNAL_computeResults
+
+%% fcn_INTERNAL_acrossFront
+function places = fcn_INTERNAL_acrossFront(objects, table, sideSpace)
+% Places for the car's CG, across the whole front of the objects as grown by
+% the car's size: from their right edge to their left edge. Objects that
+% reach over the center line have no swerve to their left, and are left out
+growth = table.HalfWidth + sideSpace;
+canPass = objects(:,4) + growth < 0;
+if ~any(canPass)
+	error('script_demo_VD_severalObjects:nothingToPass', 'Every object reaches the center line: no swerve to the left passes them.');
+end
+places = linspace(min(objects(canPass,3)) - growth + 0.001, max(objects(canPass,4)) + growth - 0.001, 60)';
+end % Ends fcn_INTERNAL_acrossFront
 
 %% fcn_INTERNAL_cutIntoBoxes
 function [boxes, oneBox] = fcn_INTERNAL_cutIntoBoxes(pose, carLength, carWidth, numberOfBoxes)
@@ -633,11 +652,15 @@ end % Ends fcn_INTERNAL_drawGrown
 
 %% fcn_INTERNAL_drawZone
 function fcn_INTERNAL_drawZone(axesHandle, zone)
-% The keep-out zone, from its spans, and the last-moment outline
+% The keep-out zone, closed all around by a thin line, and the last-moment
+% outline along its front. The zone reaches from the last moment, at each
+% place across the road, to the far end of the last object there
 colors = fcn_INTERNAL_colors;
-halfStrip = median(diff(zone.Transverse))/2;
-patch(axesHandle, zone.Spans(:,[2 3 3 2])', zone.Spans(:,1)' + halfStrip*[-1; -1; 1; 1], colors.Zone, 'EdgeColor', 'none', 'FaceAlpha', 0.75, 'DisplayName', 'keep-out zone for the CG');
-plot(axesHandle, zone.LastStations, zone.Transverse, '-', 'Color', colors.Outline, 'LineWidth', 3.5, 'DisplayName', 'last-moment outline');
+stations = [zone.Spans(:,2); flipud(zone.Spans(:,3))];
+transverse = [zone.Spans(:,1); flipud(zone.Spans(:,1))];
+patch(axesHandle, 'XData', stations, 'YData', transverse, 'FaceColor', colors.Zone, 'FaceAlpha', 0.75, 'EdgeColor', colors.Outline, 'LineWidth', 1, ...
+	'DisplayName', 'keep-out zone for the CG');
+plot(axesHandle, zone.LastStations, zone.Transverse, '-', 'Color', colors.Outline, 'LineWidth', 3.5, 'DisplayName', 'last-moment outline: where swerves must start');
 end % Ends fcn_INTERNAL_drawZone
 
 %% fcn_INTERNAL_drawSwerve
@@ -657,17 +680,17 @@ end % Ends fcn_INTERNAL_finish
 function stepLines = fcn_INTERNAL_drawGoal(demoAxes, sceneData, stepIndex)
 % Step 1: the scene. Step 2: the same with the car as a point
 colors = fcn_INTERNAL_colors;
-fcn_INTERNAL_equalView(demoAxes, [-38 18], 0);
-fcn_INTERNAL_drawRoad(demoAxes, sceneData, [-60 40], 0);
+fcn_INTERNAL_equalView(demoAxes, [-52 18], 0);
+fcn_INTERNAL_drawRoad(demoAxes, sceneData, [-80 40], 0);
 fcn_INTERNAL_drawParkedCar(demoAxes, sceneData, 0);
 fcn_INTERNAL_drawSolid(demoAxes, sceneData.Van, 0, 'van');
 if stepIndex==1
-	fcn_INTERNAL_drawCar(demoAxes, sceneData, [-33 sceneData.Middle 0], 0, colors.Template, 'moving car');
+	fcn_INTERNAL_drawCar(demoAxes, sceneData, [-40 sceneData.Middle 0], 0, colors.Template, 'moving car');
 	stepLines = {};
 else
-	fcn_INTERNAL_drawCar(demoAxes, sceneData, [-33 sceneData.Middle 0], 0, 0.5*colors.Template + 0.5, '');
+	fcn_INTERNAL_drawCar(demoAxes, sceneData, [-40 sceneData.Middle 0], 0, 0.5*colors.Template + 0.5, '');
 	fcn_INTERNAL_drawGrown(demoAxes, sceneData.FromMiddle.WithVan.GrownBox, 0);
-	fcn_INTERNAL_drawPoint(demoAxes, -33, sceneData.Middle, 'the car as a point, its CG');
+	fcn_INTERNAL_drawPoint(demoAxes, -40, sceneData.Middle, 'the car as a point, its CG');
 	stepLines = {'As before, the car is shrunk to a point, its CG, and every object is grown by the car''s size. The point must stay out of all the brown boxes.'};
 end
 fcn_INTERNAL_finish(demoAxes);
@@ -679,8 +702,8 @@ function stepLines = fcn_INTERNAL_drawShift(demoAxes, sceneData, stepIndex)
 colors = fcn_INTERNAL_colors;
 alone = sceneData.FromMiddle.Alone;
 both = sceneData.FromMiddle.WithVan;
-fcn_INTERNAL_equalView(demoAxes, [-38 18], 0);
-fcn_INTERNAL_drawRoad(demoAxes, sceneData, [-60 40], 0);
+fcn_INTERNAL_equalView(demoAxes, [-52 18], 0);
+fcn_INTERNAL_drawRoad(demoAxes, sceneData, [-80 40], 0);
 if stepIndex==3
 	fcn_INTERNAL_drawZone(demoAxes, sceneData.Outline.WithVan);
 end
@@ -699,7 +722,13 @@ switch stepIndex
 		plot(demoAxes, both.GrownBox(2,1), both.GrownBox(2,4), 'o', 'Color', [0.55 0 0.6], 'LineWidth', 2.5, 'MarkerSize', 13, 'DisplayName', 'the corner that decides');
 		stepLines = {sprintf('Step 2: started %.1f m before the parked car, it clears both. Now the van''s corner decides.', both.BumperDistances)};
 	otherwise
-		stepLines = {'Step 3: the same from every place in the lane gives the last-moment outline and the keep-out zone.'};
+		outline = sceneData.Outline.WithVan;
+		shown = round(linspace(6, numel(outline.Transverse) - 6, 5));
+		sampleHandles = plot(demoAxes, outline.SwerveStations(:,shown), outline.SwerveTransverse(:,shown), '-', 'Color', colors.Result, 'LineWidth', 1.5, 'DisplayName', 'swerves that start on it');
+		set(sampleHandles(2:end), 'HandleVisibility', 'off');
+		plot(demoAxes, outline.LastStations(shown), outline.Transverse(shown), 'o', 'Color', colors.Outline, 'MarkerFaceColor', 'w', 'LineWidth', 1.5, 'MarkerSize', 6, 'HandleVisibility', 'off');
+		stepLines = {['Step 3: the same from every place across both objects. The thick red line is not a path: it joins the last places to start. ' ...
+			'Every swerve that starts on it (green) clears both. A CG inside the shaded zone can no longer swerve past.']};
 end
 fcn_INTERNAL_finish(demoAxes);
 end % Ends fcn_INTERNAL_drawShift
@@ -711,8 +740,8 @@ function stepLines = fcn_INTERNAL_drawQueue(demoAxes, sceneData, stepIndex)
 colors = fcn_INTERNAL_colors;
 alone = sceneData.FromMiddle.Alone;
 both = sceneData.FromMiddle.WithQueue;
-fcn_INTERNAL_equalView(demoAxes, [-38 18], 0);
-fcn_INTERNAL_drawRoad(demoAxes, sceneData, [-60 40], 0);
+fcn_INTERNAL_equalView(demoAxes, [-52 18], 0);
+fcn_INTERNAL_drawRoad(demoAxes, sceneData, [-80 40], 0);
 if stepIndex==3
 	fcn_INTERNAL_drawZone(demoAxes, sceneData.Outline.WithQueue);
 end
@@ -778,8 +807,8 @@ end % Ends fcn_INTERNAL_drawTrap
 function stepLines = fcn_INTERNAL_drawBoxes(demoAxes, sceneData, stepIndex)
 % Step 1: one box. Step 2: many
 colors = fcn_INTERNAL_colors;
-fcn_INTERNAL_equalView(demoAxes, [-38 18], 0);
-fcn_INTERNAL_drawRoad(demoAxes, sceneData, [-60 40], 0);
+fcn_INTERNAL_equalView(demoAxes, [-64 18], 0);
+fcn_INTERNAL_drawRoad(demoAxes, sceneData, [-80 40], 0);
 if stepIndex==1
 	boxes = sceneData.AngledOneBox;
 	fcn_INTERNAL_drawZone(demoAxes, sceneData.Outline.OneBox);
@@ -805,8 +834,8 @@ function stepLines = fcn_INTERNAL_drawRoads(demoAxes, sceneData)
 % The outlines on three roads, in station-transverse coordinates
 stepLines = {};
 colors = fcn_INTERNAL_colors;
-fcn_INTERNAL_equalView(demoAxes, [-50 18], 0);
-fcn_INTERNAL_drawRoad(demoAxes, sceneData, [-80 40], 0);
+fcn_INTERNAL_equalView(demoAxes, [-76 18], 0);
+fcn_INTERNAL_drawRoad(demoAxes, sceneData, [-100 40], 0);
 fcn_INTERNAL_drawParkedCar(demoAxes, sceneData, 0);
 fcn_INTERNAL_drawSolid(demoAxes, sceneData.Van, 0, 'van');
 names = {'straight road', sprintf('left curve, %.0f m radius', sceneData.CurveRadius), sprintf('right curve, %.0f m radius', sceneData.CurveRadius)};
@@ -824,7 +853,7 @@ function stepLines = fcn_INTERNAL_drawChanging(demoAxes, sceneData)
 stepLines = {};
 colors = fcn_INTERNAL_colors;
 tiles = fcn_INTERNAL_makeTiles(demoAxes, 2, 1);
-viewLimits = [-50 18];
+viewLimits = [-64 18];
 road = sceneData.ChangingRoad;
 zone = sceneData.ChangingFromMiddle;
 swerveSpan = zone.LastStations + [0 sceneData.SwerveTable.Speed*zone.Periods];
@@ -834,12 +863,12 @@ plot(tiles(1), [viewLimits(1); road(:,1); viewLimits(2)], [road(1,2); road(:,2);
 plot(tiles(1), swerveSpan, zone.UsedCurvatures*[1 1], '-', 'Color', colors.Result, 'LineWidth', 3);
 text(tiles(1), viewLimits(1) + 1, 0.17*highest, 'straight');
 text(tiles(1), viewLimits(2) - 1, 0.90*highest, sprintf('%.0f m radius', sceneData.CurveRadius), 'HorizontalAlignment', 'right');
-text(tiles(1), swerveSpan(2) - 0.5, zone.UsedCurvatures, sprintf('mean over the swerve: %.0f m radius', 1/zone.UsedCurvatures), 'Color', colors.Result, 'HorizontalAlignment', 'right', 'VerticalAlignment', 'top');
+text(tiles(1), swerveSpan(1) + 0.5, 0.97*highest, sprintf('mean over the swerve: %.0f m radius', 1/zone.UsedCurvatures), 'Color', colors.Result, 'VerticalAlignment', 'top');
 set(tiles(1), 'XLim', viewLimits, 'YLim', [0 highest]);
 fcn_INTERNAL_label(tiles(1), '', 'Curvature (1/m)', 'The road''s curvature; shaded: the swerve from the middle of the lane');
 
 fcn_INTERNAL_equalView(tiles(2), viewLimits, -1);
-fcn_INTERNAL_drawRoad(tiles(2), sceneData, [-80 40], 0);
+fcn_INTERNAL_drawRoad(tiles(2), sceneData, [-100 40], 0);
 fcn_INTERNAL_drawParkedCar(tiles(2), sceneData, 0);
 lineColors = [colors.Roads(1,:); colors.Outline; colors.Roads(2,:)];
 lineWidths = [2 3.5 2];
@@ -848,7 +877,7 @@ for ith_zone = 1:3
 	handles(ith_zone) = plot(tiles(2), sceneData.ChangingZones(ith_zone).LastStations, sceneData.ChangingZones(ith_zone).Transverse, '-', ...
 		'Color', lineColors(ith_zone,:), 'LineWidth', lineWidths(ith_zone));
 end
-legend(tiles(2), handles, {'straight road', 'this road', 'full curve'}, 'Location', 'southwest', 'Orientation', 'horizontal', 'FontSize', 8);
+legend(tiles(2), handles, {'straight road', 'this road', 'full curve'}, 'Location', 'northeast', 'Orientation', 'horizontal', 'FontSize', 8);
 fcn_INTERNAL_label(tiles(2), 'Station from the parked car (m)', 'T (m)', 'The last-moment outline lies between those of the two roads');
 end % Ends fcn_INTERNAL_drawChanging
 

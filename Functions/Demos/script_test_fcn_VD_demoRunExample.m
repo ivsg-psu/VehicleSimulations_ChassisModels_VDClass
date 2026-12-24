@@ -918,6 +918,10 @@ assert(all(severalSceneHere.DriveGaps > 0));                                    
 fromMiddleHere = severalSceneHere.FromMiddle;
 assert(fromMiddleHere.WithVan.LastStations < fromMiddleHere.Alone.LastStations - 5);           % the van asks for an earlier start
 assert(max(fromMiddleHere.WithQueue.SwerveTransverse) < max(fromMiddleHere.Alone.SwerveTransverse) - 0.5);   % "a smaller swerve fits"
+outlineHere = severalSceneHere.Outline.WithVan;                                               % the outline runs across the whole front of both
+assert(abs(outlineHere.Transverse(1) - min(outlineHere.GrownBox(:,3))) < 0.01 && abs(outlineHere.Transverse(end) - max(outlineHere.GrownBox(:,4))) < 0.01);
+assert(~any(isnan(outlineHere.LastStations)) && size(outlineHere.Spans,1)==numel(outlineHere.Transverse));    % one closed zone, with no holes
+assert(max(outlineHere.Spans(:,3)) > max(outlineHere.GrownBox(:,2)) - 0.01);                   % and it holds both objects
 assert(fromMiddleHere.WithTruck.LastStations < fromMiddleHere.Alone.LastStations - 5);         % room to stop for the truck
 assert(fromMiddleHere.ManyBoxes.LastStations > fromMiddleHere.OneBox.LastStations + 1);        % eight boxes follow the shape
 laterHere = [severalSceneHere.VanOnRoads(1).LastStations] - [severalSceneHere.VanOnRoads([2 3]).LastStations];

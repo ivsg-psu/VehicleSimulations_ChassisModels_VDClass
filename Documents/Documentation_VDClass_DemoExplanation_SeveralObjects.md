@@ -5,7 +5,7 @@
 **Status:** DRAFT, 2026-12-23, Sean Brennan (drafted with Claude).
 
 ## Review now
-- **(Claude to user)** The whole demo is new: 9 panels, about 1 min 40 s.
+- **(Claude to user)** Changed after Sean's first look (D309): panel 2, step 3, and the outlines and zones of panels 3, 5, 6 and 7.
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:
@@ -23,7 +23,7 @@ It opens within a few seconds, from stored results (`demoRecompute = true` first
 | Panel | What it shows | What to notice |
 |---|---|---|
 | 1 | The goal: a parked car, and a van just behind it | Step 2: as with one object, the car becomes a point and both objects are grown. |
-| 2 | The shift rule | Step 1: the last swerve for the parked car touches the van (thick red). Step 2: started 9 m earlier, it clears both, and the van's corner decides. Step 3: the outline. |
+| 2 | The shift rule | Step 1: the last swerve for the parked car touches the van (thick red). Step 2: started 9 m earlier, it clears both, and the van's corner decides. Step 3: the outline, thick red, is not a path: it joins the last places to start. The green swerves that start on it all clear both objects. The keep-out zone, closed by a thin line, holds both. |
 | 3 | A queue of cars in the left lane | The largest swerve no longer fits. A smaller one does, but moves over more slowly, so it starts earlier. |
 | 4 | A truck across the lane, further on | Top: the car clears the parked car, but has 42 m left where it needs 62 m to stop. Bottom: started 13 m earlier, it can stop. |
 | 5 | A car standing at an angle, as one box and as eight | The eight boxes follow its shape, and the last moment comes 3 m later. |
@@ -45,6 +45,7 @@ It opens within a few seconds, from stored results (`demoRecompute = true` first
 5. **Why only 82 cases on the right of panel 9?** There, an object decides the last moment. In the others the room to stop does, or the same swerve, started later, touches nothing within 20 m.
 6. **What if no swerve gets past?** `FlagImpossible` says so: the car must brake. This happened in 64 more random cases.
 7. **Why 0.3 m beside the car in panel 7?** The mean curvature is not the real one, so the looked-up path is up to about 0.2 m off (Sean, D308). It asks for the swerve 1.5 to 3 m earlier. In 252 other cases the simulated car never touched with 0.1 m either (`Documentation_VDClass_ManeuverTrees.md`, part 5).
+8. **Why does the outline start on the shoulder?** It runs across the whole front of the objects, from the right edge to the left edge of the grown boxes, also where a car would seldom drive (Sean, D309). In panel 3 it covers the parked car only: the queue reaches the center line, so no swerve to the left passes it.
 
 **Left out on purpose:** moving objects, other speeds and road friction, reaction time, braking while swerving, swerves to the right.
 
@@ -56,16 +57,17 @@ It opens within a few seconds, from stored results (`demoRecompute = true` first
 `script_test_fcn_VD_maneuverEnvelopesKeepOutZone`: several objects against the simulated car and against a plain search, and roads whose radius changes against the simulated car. The demo's numbers: case 20027 of `script_test_fcn_VD_demoRunExample`.
 
 ## Plan
-1. Sean's look at the demo (T010).
+1. Sean's second look at the demo (T010b).
 
 ## Tests for the user
-- T010, in `Documents/Claude/work_queue.md`.
+- T010b, in `Documents/Claude/work_queue.md`.
 
 ## Open questions
 - (none open)
 
 ## Change log
 - 2026-12-23, Claude: first write (W159, D307), with panel 7 on a changing radius (D308).
+- 2026-12-23, Claude: after Sean's first look (D309): outlines across the whole front of the objects, closed keep-out zones, swerves drawn from the outline in panel 2.
 
 ## Sources
-- `DemoScripts/script_demo_VD_severalObjects.m` and its panels (hidden run, 2026-12-23). Sean's words: D283, D284, D307, D308.
+- `DemoScripts/script_demo_VD_severalObjects.m` and its panels (hidden run, 2026-12-23). Sean's words: D283, D284, D307 to D309.
