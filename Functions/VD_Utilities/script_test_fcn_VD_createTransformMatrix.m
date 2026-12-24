@@ -14,6 +14,11 @@
 %   %   used a variable made in an earlier section, so the section
 %   %   failed when run alone (as fcn_DebugTools_testRepoForRelease
 %   %   runs it), and it opened a stray figure. VDCore W065.
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_createTransformMatrix
+%   % * Fast mode is checked against makehgtform and normal mode over many
+%   %   angles, and must be faster than normal mode (W164)
 
 % TO-DO:
 %
@@ -94,6 +99,24 @@ assert(isequal(get(gcf,'Number'),figNum));
 
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
+
+%% TEST case: fast mode gives the right matrix, with no self-check inside
+figNum = 20001;
+titleString = sprintf('TEST case: fast mode against makehgtform');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+angles = [-170 -90 -20 0 35 90 180]*pi/180;     % rad
+for roll = angles
+	for pitch = angles
+		for yaw = angles
+			translations = [1 -2 3] + [roll pitch yaw];
+			fastMatrix = fcn_VD_createTransformMatrix([roll pitch yaw], translations, (-1));
+			expected = makehgtform('translate',translations)*makehgtform('zrotate',yaw)*makehgtform('yrotate',pitch)*makehgtform('xrotate',roll);
+			assert(max(abs(fastMatrix - expected),[],'all') < 1E-12);
+			assert(isequal(fastMatrix, fcn_VD_createTransformMatrix([roll pitch yaw], translations)));
+		end
+	end
+end
 
 
 %% Fast Mode Tests
@@ -196,6 +219,8 @@ for ith_test = 1:Niterations
 	transformationMatrix = fcn_VD_createTransformMatrix( rotations, translations, (-1));
 end
 fast_method = toc;
+fprintf(1,'   one matrix: %.4f ms in normal mode, %.4f ms in fast mode\n', 1000*slow_method/Niterations, 1000*fast_method/Niterations);
+assert(fast_method < slow_method/3);
 
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');

@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q385 · S001 · W165 · D306 · T010 · B020 · L042 · R001**
+**ID ledger: next Q400 (Q390 to Q399, W170 to W179, B021 to B024, T020 to T024 are reserved for the card #2 session) · S001 · W166 · D312 · T011 · B020 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -23,39 +23,39 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-23 19:52. The slate of 2026-12-23 is cleared: all four cards are done, and VDClass_2026_12_23 is released. Two cards are left, both older than that slate. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-23 22:38. Two cards are open, and both wait for a merge: card #1 (MRG019) and card #2 (MRG020). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
-**Agents working now:** none (2026-12-23 06:30). Released: VDClass_2026_12_23 (main 1d72fd1, MRG017).
+**Agents working now:** none (2026-12-23 22:05); card #2's session is finished and waits for its merge. It may use only Q390 to Q399, W170 to W179, B021 to B024 and T020 to T024. Last release: VDClass_2026_12_23 (main 1d72fd1, MRG017). Merged since, not released: MRG018 (main 81b6ec1).
 
 ### #1 A family of path trees says where the car can no longer avoid a collision
-*Release first, then this (Sean, Q367). It also clears the last failing test of the suite.*
+*All five stages are built, tested and approved: paths moved without simulating again, lane changes, and the last moment to swerve for one object, for several, and on roads whose radius changes. The second demo waits for its merge.*
 - **Status:** Waiting
 - **Goal:** G6
-- **What:** W159, five stages: (1) a tree of paths moved by matrices, with its speed and its error; (2) lane changes on a straight road; (3) the same in station-transverse coordinates on a winding road; (4) the point of no return in front of a box, over box and vehicle width; (5) objects as many boxes, whose boundaries the car must not cross.
+- **What:** five stages, all built: (1) a tree of paths moved without simulating again; (2) lane changes on a straight road; (3) the same on a winding road; (4) the point of no return in front of one object; (5) several objects, or one odd shape as many boxes.
 - **Why:** Sean: "The goal is to show that the transformation method is much faster than recalculating the trajectories over and over."
-- **How:** `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7, with Sean's rules for the friction margin and for many boxes (D284).
+- **How:** `Documentation_VDClass_ManeuverTrees.md`: the method (parts 1 to 3), several objects (part 4), winding roads (part 5). The stages, with Sean's rules (D284): `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7.
 - **Next by:** Sean
-- **Next:** Sean merges MRG018 (`claude/2026-12-23-after-release`); the demo is approved (D305).
-- **Then:** several objects and winding roads (stages 3 and 5); Claude also takes the self-check of `fcn_VD_createTransformMatrix` out of fast mode (W164).
-- **Waits on:** the merge of MRG018
+- **Next:** Sean merges MRG019 (branch `claude/2026-12-23-several-objects`; the demo is approved, D310).
+- **Then:** Claude extends the first demo's outline across the whole front of the object, as in the second (W165, Q388 A), and Sean looks at panels 10 to 13 and 15 of that demo.
+- **Waits on:** the merge of MRG019
 - **Sean's part:** Heavy: "the design and layout may take some back and forth discussion with Sean".
-- **Duration:** not estimated yet
+- **Duration:** Sean 5 min for the merge
 - **Can start:** now
-- **As of:** 2026-12-23 19:52
-- **ID:** W159, W164
+- **As of:** 2026-12-23 22:38
+- **ID:** W159, W165
 
 ### #2 Three older clean-ups are done
 - **Status:** Waiting
 - **Goal:** G4
 - **What:** two old Magic Formula coefficient functions whose figures mix two different tires, retired (W086, which closes bugs B010 and B011); 13 pairs of single-track and double-track twins merged into one function each (W017); the component folders finished (W016).
 - **Why:** less code to keep consistent.
-- **Next by:** Claude
-- **Next:** W086, with the list of its callers for Sean's yes before anything is retired.
+- **Next by:** Sean
+- **Next:** Sean merges MRG020 (branch `claude/card2-cleanups-3db36b`), with "Create a merge commit". Its session reports the work done and approved. Then Claude closes W016, W017, W086, W170 to W174, B010, B011, B021 and B022, records Q390 to Q395 and T020, and updates the folder lists in `README.md` and the notes in `script_demo_VD.m`. W175 stays open.
+- **Waits on:** the merge of MRG020
 - **Sean's part:** Light: one yes for W086; a look at the plan for W017.
-- **Waits on:** nothing; behind card #1
 - **Duration:** not estimated yet
 - **Can start:** now
-- **As of:** 2026-12-23 06:22
+- **As of:** 2026-12-23 22:05
 - **ID:** W086, W017, W016
 
 ## Waiting on the user
@@ -64,6 +64,9 @@
 - G5 and G6 have no "done when": Sean words them (Q260 B, D215).
 ### Tests to run
 - none
+### Merges
+- MRG019: `claude/2026-12-23-several-objects` (card #1), with "Create a merge commit" as well.
+- MRG020: `claude/card2-cleanups-3db36b` (card #2), with "Create a merge commit", not a squash, so that card #1's branch does not conflict.
 ### Waiting on other repos (nothing to do here)
 - PlotRoad: a receipt that W162 is dropped (W163).
 - The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004). Templates: a held request, on Sean's word (W060).
@@ -76,7 +79,7 @@
 
 ## Item notes
 - **W162, W163** (2026-12-23 05:20) The request to PlotRoad for four changes, withdrawn on Sean's yes (Q375, D291): REQ_VDClass_W163. Closes when PlotRoad's receipt says W162 is dropped.
-- **W159** (Sean, 2026-12-23 12:28 AM: "For A1.6 and A1.11, this will need a demo item and discussion with Claude. It's potentially a core file."; card #2) **The reachability transform.** A1.6 is, line for line, the live `fcn_VD_convertTrajectoryToRelativeTransform`. What is unfinished is the idea in its test (A1.11): simulate one tree of paths once, then turn and move the whole tree by matrices instead of simulating again. **Answered (Sean, 2026-12-23 1:39 AM, D283):** five stages, from trees moved by matrices to boxes whose points of no return bound the road; "probably wait for this to be the last step", with discussion. Stages, what exists, and Sean's rules for the friction margin and for many boxes (D284): `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7. B017 is fixed.
+- **W159** (Sean, 2026-12-23 12:28 AM: "For A1.6 and A1.11, this will need a demo item and discussion with Claude. It's potentially a core file."; card #2) **The reachability transform.** A1.6 is, line for line, the live `fcn_VD_convertTrajectoryToRelativeTransform`. What is unfinished is the idea in its test (A1.11): simulate one tree of paths once, then turn and move the whole tree by matrices instead of simulating again. **Answered (Sean, 2026-12-23 1:39 AM, D283):** five stages, from trees moved by matrices to boxes whose points of no return bound the road; "probably wait for this to be the last step", with discussion. Stages 1, 2 and 4 are done, and stage 3 for curves of one radius (2026-12-23, D296 to D305). Stages, what exists, and Sean's rules for the friction margin and for many boxes (D284): `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7. B017 is fixed.
 - **W153** (Sean, 2026-12-22, D272; parked; a list first) **Standard maneuvers from ISO, SAE, ASTM and others.** Today: five paths (lane change, corner, eased corner, work zone, winding road) and five steering cases (zero, constant, single sine, repeated sine, PRBS), none tied to a standard. First step: a list of the standard tests with their sources checked, which of them this library can run, and Sean's choice.
 
 ## Parked / Someday
@@ -147,6 +150,8 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- **W164** (2026-12-23 20:22): the self-check of `fcn_VD_createTransformMatrix` no longer runs in fast mode; one matrix takes 0.003 ms instead of 0.19 ms, and the test compares 343 of them with MATLAB's own.
+- **W159, stages 1, 2 and 4, and stage 3 for curves of one radius** (2026-12-23 19:52, Sean's approval D305; MRG018, main 81b6ec1): six functions in `Functions/ManeuverEnvelopes` with their tests, and the demo `script_demo_VD_lastMomentSwerve`. T009, T009b, T009c, Q377 to Q384 closed. The rest of W159 stays on card #1.
 - W102 CLOSED 2026-12-23 06:30: DebugTools' receipt says Done, in release DebugTools_2026_12_23 (its release check warns of uncut release notes). Not tried on VDClass yet.
 - **The slate of 2026-12-23 is cleared; VDClass_2026_12_23 released** (2026-12-23 06:22; MRG017, main 1d72fd1): old card #1 (W146, W147, W148, W154, W135, W160), #2 without its older clean-ups (W012, W158, B017), #3 (T008, Q359, Q323, SUB-Q002), #4 (W097 and the release).
 - W009, W021, W023, W024, W028, W036 (b), W077 CLOSED 2026-12-23 05:50 without being done (Sean, Q359): model walkthrough, Simulink closed-loop twins, tire homework, class project, tuning against steering limits, st5dof run time, the hard Magic Formula figure. Their text: `git show a21aa9c:Documents/Claude/work_queue.md`.

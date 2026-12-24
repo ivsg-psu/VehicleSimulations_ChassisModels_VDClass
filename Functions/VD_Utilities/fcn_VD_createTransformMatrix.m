@@ -55,6 +55,11 @@ function transformationMatrix = fcn_VD_createTransformMatrix( rotations, transla
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_createTransformMatrix
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_createTransformMatrix
+%   % * The self-check (the same matrix, made two other ways) no longer runs
+%   %   in fast mode, where it took nearly all the time (W164)
 
 % TO-DO:
 % - 2026_09_14 by Sean Brennan, sbrennan@psu.edu
@@ -177,9 +182,9 @@ transformationMatrix = [...
     zeros(1,3) 1;
     ];
 
-% For debugging
-% Check that this is correct?
-if 1==1
+% Check the matrix against two other ways of making it? Not in fast mode:
+% the check takes far longer than the matrix itself
+if flag_check_inputs
     Ttemp = tform(se3([yaw, pitch, roll],"eul",'ZYX',translations));
 
     assert(isequal(round(transformationMatrix,4),round(Ttemp,4)));

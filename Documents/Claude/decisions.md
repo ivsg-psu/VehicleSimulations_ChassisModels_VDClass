@@ -1550,3 +1550,28 @@ Affects: W159, T009c.
 ## D305 · 2026-12-23 19:52 ET · Sean Brennan  (the last-moment demo is approved, all 17 panels; ← T009c)
 "Approved", on panels 1 and 6; the other panels were approved in D304. The demo rule (D269) is met for the branch `claude/2026-12-23-after-release`; Claude posts merge request MRG018.
 Affects: W159, MRG018.
+
+## D306 · 2026-12-23 19:53 ET · Sean Brennan  (MRG018 merged)
+Pull request 35, squash-merged by Sean. Checked: main 81b6ec1 is identical to the approved branch at cb9d866. No release asked for yet.
+Affects: W159, card #1.
+
+## D307 · 2026-12-23 21:05 ET · Sean Brennan  (several objects get a demo of their own; ← Q385 A)
+"New short demo".
+Affects: W159, script_demo_VD_severalObjects, T010.
+
+## D308 · 2026-12-23 21:06 ET · Sean Brennan  (winding roads: the mean curvature, with a wider side margin; ← Q386 A)
+"Q386 (A)": look up the mean curvature over the swerve, with a side margin of about 0.3 m instead of 0.1 m, checked against the simulated car.
+Affects: W159 stage 3, fcn_VD_maneuverEnvelopesKeepOutZone.
+
+## D309 · 2026-12-23 21:59 ET · Sean Brennan  (first look at the several-objects demo, T010: what changes)
+Panel 2, step 3: "it looks like the second object would be hit, but title stays to slide trajectory backward until it is not hit. So title and diagram do not seem to agree with each other. Also, the enclosed area here should include both objects as a keep-out zone." And: "unclear why the last-moment boundary does not extend entirely across front faces of both objects in the road."
+Claude had calculated the outline only for places where the car fits in the lane, up to 0.5 m from the center line. It now runs across the whole front of the objects as grown by the car's size, in every panel that shows it; the zone is closed around all of them; and panel 2 shows swerves that start on the outline.
+Affects: W159, T010b, script_demo_VD_severalObjects.
+
+## D310 · 2026-12-23 22:35 ET · Sean Brennan  (the several-objects demo is approved, all 9 panels; ← T010b)
+"Approved". The demo rule (D269) is met for the branch `claude/2026-12-23-several-objects`; Claude posts merge request MRG019. Q387 and Q388 stay open.
+Affects: W159, MRG019.
+
+## D311 · 2026-12-23 22:38 ET · Sean Brennan  (no demo for W164; 0.3 m stays; the first demo's outline is extended; ← Q389 A, Q387 A, Q388 A)
+Q389 A: the speed fix of `fcn_VD_createTransformMatrix` (W164) may merge without a demo item. Q387 A: 0.3 m stays free beside the car on roads whose radius changes. Q388 A: the first last-moment demo gets the same longer outline, on a new branch after the merges; Sean looks at the changed panels.
+Affects: MRG019, W164, W159, W165.

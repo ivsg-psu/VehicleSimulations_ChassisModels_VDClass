@@ -173,7 +173,7 @@ In the demo, step 2 would stop at 100 places: 1000 places take about 2 s to simu
 1. The design talk: Q377 and Q379.
 2. `fcn_VD_maneuverEnvelopesPlace` takes many places; the table of corrections (D296, D297), built (section 7).
 3. Panel 7 of Demo 22 with the three steps, and its explanation file.
-4. The self-check in `fcn_VD_createTransformMatrix` moves out of fast mode (W164).
+4. ~~The self-check in `fcn_VD_createTransformMatrix` moves out of fast mode (W164).~~ Done 2026-12-23: 0.003 ms per matrix instead of 0.19 ms.
 5. Sean looks at the demo item before any merge request (D269).
 
 ## 7. What is built
@@ -188,7 +188,7 @@ All in `Functions/ManeuverEnvelopes/`, each with its test script:
 
 Tested at 55 mph, halfway between the stored turns, against st5dof simulated again: at most 0.061 m off for five of the 21 paths, 7.0 m without the correction. Looking up and placing all 21 paths took about 0.5 ms; simulating one path took about 30 ms. (The first version, the same morning, laid the paths out by the car's nose: 0.044 m and 2.9 m. They now follow the road, which is what a planner knows.) The tests of the new functions run at 55 mph only; 35 and 75 mph are covered by the scratch study of section 2.6.
 
-Not built yet: many places in one call (plan step 2), the panel (step 3), and W164 (step 4).
+Not built yet: many places in one call (plan step 2), and the panel (step 3).
 
 ## Tests for the user
 
