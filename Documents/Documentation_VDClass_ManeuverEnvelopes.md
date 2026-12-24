@@ -128,15 +128,15 @@ The point of no return (7.4) answers the question for one path. The **no-maneuve
 
 **Code tests** (`script_test_fcn_VD_maneuverEnvelopesNoManeuverZone`): each row of the zone equals the point of no return along a straight path at that Y (`fcn_VD_maneuverEnvelopesPointOfNoReturn`); a start whose CG is already inside the grown obstacle is in the zone; far to the side, nothing is blocked; the zone is no wider than the grown box; the slower zone is shorter; bad inputs stop with an error; fast mode gives the same answer.
 
-### 7.7 Next: lane changes, curved roads and many boxes (W159, D283; not built)
-Sean's stages (2026-12-23, 1:39 AM; his words in D283), and what exists today. *ST coordinates: S is the distance along the road, T the distance to its left (README C9).*
+### 7.7 Lane changes, curved roads and many boxes (W159, D283; partly built)
+Sean's stages (2026-12-23, 1:39 AM; his words in D283), and what exists on 2026-12-23. The built parts are described in `Documentation_VDClass_ManeuverTrees.md` and shown in `script_demo_VD_lastMomentSwerve`. *ST coordinates: S is the distance along the road, T the distance to its left (README C9).*
 
 | Stage | What it shows | Today |
 |---|---|---|
-| 1 | A tree of paths, moved by matrices, is much faster than simulating again, with a small error | Demo "Maneuver envelopes", panel for step 5, has the two times; it does not show the error |
-| 2 | The same with lane changes on a straight road, not only turns of constant radius | missing |
-| 3 | The lane changes laid out in ST coordinates, then put on a winding road | missing; `fcn_Path_convertSt2XY` (PathClass) does the conversion |
-| 4 | The point of no return in front of one box (10 cm to each side), as a function of box and vehicle width | step 7 and section 7.6 have it for one 10 in cube, from constant steering, not lane changes; no map over widths |
+| 1 | A tree of paths, moved by matrices, is much faster than simulating again, with a small error | done: `fcn_VD_maneuverEnvelopesTurnTable` and `...CorrectForCurve`; the errors and times are in `Documentation_VDClass_PathTrees.md` |
+| 2 | The same with lane changes on a straight road, not only turns of constant radius | done: `fcn_VD_maneuverEnvelopesSwerveTable` and `...SwervePaths` |
+| 3 | The lane changes laid out in ST coordinates, then put on a winding road | done for curves of one radius; a changing radius is missing (`fcn_Path_convertSt2XY`, PathClass, does the conversion) |
+| 4 | The point of no return in front of one box (10 cm to each side), as a function of box and vehicle width | done for one object of any width, at every place in the lane: `fcn_VD_maneuverEnvelopesKeepOutZone`; no map over vehicle widths |
 | 5 | Any object as a set of boxes, whose zones together bound where the car must not be | missing |
 
 **Agreed with Sean (D284, 2026-12-23), and Claude's notes**
@@ -172,6 +172,7 @@ Key: see `Documentation_VDClass_template.md`.
 (none open)
 
 ## Change log
+- 2026-12-23 7:53 PM, Claude: section 7.7, the stages built today marked as done (W159, D305).
 - 2026-12-23 02:09, Claude: section 7.7, Sean's friction margin and shift rule (D284), with a test of the shift.
 - 2026-12-23 01:41, Claude: section 7.7, Sean's next stages (D283, W159).
 

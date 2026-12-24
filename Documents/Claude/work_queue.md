@@ -23,25 +23,25 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-23 19:52. The slate of 2026-12-23 is cleared: all four cards are done, and VDClass_2026_12_23 is released. Two cards are left, both older than that slate. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-23 19:53. Two cards are open. Card #1 has a merge request waiting (MRG018); card #2 is older clean-up and comes after it. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
-**Agents working now:** none (2026-12-23 06:30). Released: VDClass_2026_12_23 (main 1d72fd1, MRG017).
+**Agents working now:** none (2026-12-23 19:53). Last release: VDClass_2026_12_23 (main 1d72fd1, MRG017). Waiting for its merge: MRG018.
 
 ### #1 A family of path trees says where the car can no longer avoid a collision
-*Release first, then this (Sean, Q367). It also clears the last failing test of the suite.*
+*Three of the five stages are done for one object: paths moved without simulating again, lane changes, and the last moment to swerve. They are shown in the new last demo of the menu, which Sean approved. Winding roads and several objects are left.*
 - **Status:** Waiting
 - **Goal:** G6
-- **What:** W159, five stages: (1) a tree of paths moved by matrices, with its speed and its error; (2) lane changes on a straight road; (3) the same in station-transverse coordinates on a winding road; (4) the point of no return in front of a box, over box and vehicle width; (5) objects as many boxes, whose boundaries the car must not cross.
+- **What:** five stages: (1) a tree of paths moved without simulating again: done; (2) lane changes on a straight road: done; (3) the same on a winding road: done for curves of one radius, a changing radius is left; (4) the point of no return in front of one object: done, at every place in the lane, for any object width; (5) objects as many boxes, whose boundaries the car must not cross: left.
 - **Why:** Sean: "The goal is to show that the transformation method is much faster than recalculating the trajectories over and over."
-- **How:** `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7, with Sean's rules for the friction margin and for many boxes (D284).
+- **How:** the method and what is built: `Documentation_VDClass_ManeuverTrees.md`; the stages, with Sean's rules for the friction margin and for many boxes (D284): `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7.
 - **Next by:** Sean
-- **Next:** Sean merges MRG018 (`claude/2026-12-23-after-release`); the demo is approved (D305).
-- **Then:** several objects and winding roads (stages 3 and 5); Claude also takes the self-check of `fcn_VD_createTransformMatrix` out of fast mode (W164).
+- **Next:** Sean merges MRG018 (branch `claude/2026-12-23-after-release`, 45 files; every demo panel is approved, D305).
+- **Then:** Claude starts a new branch with the self-check of `fcn_VD_createTransformMatrix` taken out of fast mode (W164), then several objects by Sean's shift rule (stage 5), then winding roads (rest of stage 3). Each gets a demo item for Sean before its merge.
 - **Waits on:** the merge of MRG018
 - **Sean's part:** Heavy: "the design and layout may take some back and forth discussion with Sean".
-- **Duration:** not estimated yet
+- **Duration:** Sean 5 min for the merge; the stages left are not estimated yet
 - **Can start:** now
-- **As of:** 2026-12-23 19:52
+- **As of:** 2026-12-23 19:53
 - **ID:** W159, W164
 
 ### #2 Three older clean-ups are done
@@ -64,6 +64,8 @@
 - G5 and G6 have no "done when": Sean words them (Q260 B, D215).
 ### Tests to run
 - none
+### Merges
+- MRG018: `claude/2026-12-23-after-release`, the last moment to swerve (card #1).
 ### Waiting on other repos (nothing to do here)
 - PlotRoad: a receipt that W162 is dropped (W163).
 - The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004). Templates: a held request, on Sean's word (W060).
@@ -76,7 +78,7 @@
 
 ## Item notes
 - **W162, W163** (2026-12-23 05:20) The request to PlotRoad for four changes, withdrawn on Sean's yes (Q375, D291): REQ_VDClass_W163. Closes when PlotRoad's receipt says W162 is dropped.
-- **W159** (Sean, 2026-12-23 12:28 AM: "For A1.6 and A1.11, this will need a demo item and discussion with Claude. It's potentially a core file."; card #2) **The reachability transform.** A1.6 is, line for line, the live `fcn_VD_convertTrajectoryToRelativeTransform`. What is unfinished is the idea in its test (A1.11): simulate one tree of paths once, then turn and move the whole tree by matrices instead of simulating again. **Answered (Sean, 2026-12-23 1:39 AM, D283):** five stages, from trees moved by matrices to boxes whose points of no return bound the road; "probably wait for this to be the last step", with discussion. Stages, what exists, and Sean's rules for the friction margin and for many boxes (D284): `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7. B017 is fixed.
+- **W159** (Sean, 2026-12-23 12:28 AM: "For A1.6 and A1.11, this will need a demo item and discussion with Claude. It's potentially a core file."; card #2) **The reachability transform.** A1.6 is, line for line, the live `fcn_VD_convertTrajectoryToRelativeTransform`. What is unfinished is the idea in its test (A1.11): simulate one tree of paths once, then turn and move the whole tree by matrices instead of simulating again. **Answered (Sean, 2026-12-23 1:39 AM, D283):** five stages, from trees moved by matrices to boxes whose points of no return bound the road; "probably wait for this to be the last step", with discussion. Stages 1, 2 and 4 are done, and stage 3 for curves of one radius (2026-12-23, D296 to D305). Stages, what exists, and Sean's rules for the friction margin and for many boxes (D284): `Documentation_VDClass_ManeuverEnvelopes.md` section 7.7. B017 is fixed.
 - **W153** (Sean, 2026-12-22, D272; parked; a list first) **Standard maneuvers from ISO, SAE, ASTM and others.** Today: five paths (lane change, corner, eased corner, work zone, winding road) and five steering cases (zero, constant, single sine, repeated sine, PRBS), none tied to a standard. First step: a list of the standard tests with their sources checked, which of them this library can run, and Sean's choice.
 
 ## Parked / Someday
@@ -147,6 +149,7 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- **W159, stages 1, 2 and 4, and stage 3 for curves of one radius** (2026-12-23 19:52, Sean's approval D305; commits 83897c6 to 43b076e, merge request MRG018): six functions in `Functions/ManeuverEnvelopes` with their tests, and the demo `script_demo_VD_lastMomentSwerve`. T009, T009b, T009c, Q377 to Q384 closed. The rest of W159 stays on card #1.
 - W102 CLOSED 2026-12-23 06:30: DebugTools' receipt says Done, in release DebugTools_2026_12_23 (its release check warns of uncut release notes). Not tried on VDClass yet.
 - **The slate of 2026-12-23 is cleared; VDClass_2026_12_23 released** (2026-12-23 06:22; MRG017, main 1d72fd1): old card #1 (W146, W147, W148, W154, W135, W160), #2 without its older clean-ups (W012, W158, B017), #3 (T008, Q359, Q323, SUB-Q002), #4 (W097 and the release).
 - W009, W021, W023, W024, W028, W036 (b), W077 CLOSED 2026-12-23 05:50 without being done (Sean, Q359): model walkthrough, Simulink closed-loop twins, tire homework, class project, tuning against steering limits, st5dof run time, the hard Magic Formula figure. Their text: `git show a21aa9c:Documents/Claude/work_queue.md`.
