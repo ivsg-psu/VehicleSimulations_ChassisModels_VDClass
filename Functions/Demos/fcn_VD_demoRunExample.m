@@ -167,6 +167,10 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   % * lastMomentSwerve added (script_demo_VD_lastMomentSwerve, W159)
 %   % * its description and RunTime after Sean's look (D302)
 %   % * severalObjects added (script_demo_VD_severalObjects, W159, D307)
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * wheelOnSpring added (script_demo_VD_wheelOnSpring, W180)
 
 % TO-DO:
 %
@@ -361,6 +365,14 @@ examples(end).Description = ['Braking harder than a wet road allows, on dt7dof: 
 	'(BrakeSubsystem=); then the same braking while steering around a stopped car, without and with ABS (W138).'];
 examples(end).RunTime = 'about 35 s';
 examples(end).Script = 'script_demo_VD_ABS';
+
+examples(end+1).Name = 'wheelOnSpring';
+examples(end).Group = "parts";
+examples(end).Title = 'One wheel on a spring and damper, moved up and down by the road';
+examples(end).Description = ['The first suspension animation: a 20 kg wheel on a soft spring (1.5 Hz, damping ratio 0.45) drives along ' ...
+	'a smooth random road, seen from the side; the spring shortens and lengthens as the road moves its lower end (W180).'];
+examples(end).RunTime = 'about 20 s';
+examples(end).Script = 'script_demo_VD_wheelOnSpring';
 
 
 % ---- Maneuvers, scoring, plotting ----

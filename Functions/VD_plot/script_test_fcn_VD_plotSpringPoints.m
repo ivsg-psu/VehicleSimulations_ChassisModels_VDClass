@@ -55,7 +55,7 @@ sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % For automatic testing only: check the results
 assert(isnumeric(springPoints));
-assert(isequal(size(springPoints), [14 2]));   % 5 coils: 2*5 + 4 points
+assert(isequal(size(springPoints), [10 2]));   % 3 coils: 2*3 + 4 points
 assert(max(abs(springPoints(end,:) - [0 0.3])) < 1E-12);
 assert(isscalar(findobj(figHandle,'Type','line')));
 
@@ -71,7 +71,7 @@ elongations = [-0.15 -0.10 -0.05 0 0.05 0.10 0.15];   % m, negative is compresse
 for ith_spring = 1:numel(elongations)
 	% The points only; the color, the line width and the place are chosen here
 	springPoints = fcn_VD_plotSpringPoints(elongations(ith_spring));
-	plot(axesHandle, springPoints(:,1) + 0.18*ith_spring, springPoints(:,2), '-', 'LineWidth', 2, 'Color', [0 0.4470 0.7410]);
+	plot(axesHandle, springPoints(:,1) + 0.18*ith_spring, springPoints(:,2), '-', 'LineWidth', 2, 'Color', [0 0.4470 0.7410]);   % 0.18 m apart
 end
 
 set(axesHandle, 'DataAspectRatio', [1 1 1], 'XLim', [0.05 1.40], 'YLim', [0 0.5], ...
@@ -203,14 +203,14 @@ cornerGrowth = diff(stretchedPoints(3:end-2,2)) - diff(nominalPoints(3:end-2,2))
 assert(max(abs(cornerGrowth - 0.08/(2*numCoils))) < tolerance);
 assert(isequal(stretchedPoints(:,1), nominalPoints(:,1)));   % nothing moves sideways
 
-%% TEST case: the default coil width is a third of the nominal height
+%% TEST case: the default coil width is half of the nominal height
 figNum = 20004;
-titleString = sprintf('TEST case: the default coil width is a third of the nominal height');
+titleString = sprintf('TEST case: the default coil width is half of the nominal height');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
 springPoints = fcn_VD_plotSpringPoints(0, NominalHeight=0.6);
-assert(abs(max(springPoints(:,1)) - min(springPoints(:,1)) - 0.2) < tolerance);
+assert(abs(max(springPoints(:,1)) - min(springPoints(:,1)) - 0.3) < tolerance);
 
 %% TEST case: without FigNum no figure opens
 figNum = 20005;

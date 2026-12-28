@@ -162,7 +162,7 @@ Every simulation in this library passes signals through the same five stages, le
 | Driver | A driver-like controller: turns the reference path and the vehicle's current states into a steering command, and a target speed into a drive or brake torque | `Functions/ControllersDriver/` (`fcn_VD_controllerDriverPath`, `fcn_VD_controllerDriverSpeedProportional`, `fcn_VD_controllerDriverSpeedPlannedTorque`) |
 | Chassis model | The vehicle itself: from its inputs and parameters, its states over time | `Functions/<model>_MATLAB/` and `Functions/<model>_Simulink/` (point mass, kinematic bicycle, st2dof, st5dof, dt7dof) |
 | Assessment | Turns the outputs into numbers and pass/fail: tracking error, steering limits, and tuning a controller's settings | `Functions/Assessment/` (`fcn_VD_pathTrackingError`, `fcn_VD_driverAssessment`); `Functions/ControllersDriver/` (`fcn_VD_controllerDriverPathEvaluate`, `fcn_VD_controllerDriverPathTune`) |
-| Plotting | Shows the signals over time, the path driven, and the vehicle itself as a stick figure that shows what each model has | `Functions/VD_plot/` (`fcn_VD_plotTime...`, `fcn_VD_plotTrajectory`, `fcn_VD_plotVehicleStickFigure`) |
+| Plotting | Shows the signals over time, the path driven, and the vehicle itself as a stick figure that shows what each model has | `Functions/VD_plot/` (`fcn_VD_plotTime...`, `fcn_VD_plotTrajectory`, `fcn_VD_plotVehicleStickFigure`, `fcn_VD_plotSpringPoints`) |
 
 Two loops close the flow. In **closed loop**, the vehicle's states go back to the driver at every time step, so it can correct its steering. In **tuning** (dashed), the assessment tries many driver settings and keeps the best one. An **open-loop** run has no driver: the maneuver's open-loop commands go straight into the chassis model (the lower arrow).
 
@@ -361,6 +361,7 @@ A chassis model (kinematic, st2dof, st5dof, dt7dof, ...) describes only the vehi
 | Driver controller: speed keeping | `Functions/ControllersDriver/` | Total wheel torque from the vehicle state and a target speed | none (open-loop torque) |
 | Subsystem controller | `Functions/ControllersSubsystem/` (ABS and the steering actuator) | What reaches the wheels from the driver's command: ABS, the steering actuator, and their coarse approximations | none |
 | Road surface | `Functions/RoadSurfaces/` (first part built: flat ground, friction boxes along the road; W048) | Friction coefficient at each wheel's position (X, Y) | uniform road (same friction everywhere) |
+| Suspension | `Functions/Suspension/` (started: one wheel on a spring and damper over a moving road, `fcn_VD_suspensionOneWheel`; no chassis model uses it yet, W155) | A wheel's motion up and down, and the road's push on it, from the road's height | none |
 | Body to global coordinates | `Functions/Body2GlobalCoordinates_MATLAB/` | Integrates body velocities into the pose `[X Y Phi]` | (one method) |
 
 Rules:
@@ -389,7 +390,7 @@ A subsystem's fine-scale simulation (a very small time step, without the chassis
 
 **Folders.** `Functions/` has one level of subfolders, of two kinds:
 1. **Model folders**, one per model and tool: `<model>_MATLAB`, `<model>_Simulink` (and `<model>_Python` for a port). The model stems are `KinematicPointMass`, `KinematicBicycle`, `st2dof`, `st5dof`, `dt7dof`, `FirstOrderEngineModel`. Every file in a model folder carries its model's stem: `fcn_VD_dt7dofRK4`, `fcn_VD_st2dofClosedLoopRK4` (D065). `BrushVehicle_MATLAB` holds the one solver and the one set of equations that st5dof and dt7dof share; `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4` call them (W017).
-2. **Topic folders**, one per component family or job: `TireModels`, `Wheels` (slip, load and forces at each wheel, for two or four wheels), `RoadSurfaces`, `ControllersDriver`, `ControllersSubsystem`, `ManeuverEnvelopes`, `Assessment`, `Parameters`, `VD_plot`, `VD_Utilities`, `Demos`, `ComparisonScripts`. A family's files all start with the family's stem, so a sorted listing keeps the family together and the name tells the folder: `fcn_VD_maneuverEnvelopes<Thing>` (D061), `fcn_VD_controller<Role><Topic><Variant>` (D083). A folder that is not a family (`VD_Utilities`, `Parameters`) keeps plain verb-noun names (D065).
+2. **Topic folders**, one per component family or job: `TireModels`, `Wheels` (slip, load and forces at each wheel, for two or four wheels), `Suspension`, `RoadSurfaces`, `ControllersDriver`, `ControllersSubsystem`, `ManeuverEnvelopes`, `Assessment`, `Parameters`, `VD_plot`, `VD_Utilities`, `Demos`, `ComparisonScripts`. A family's files all start with the family's stem, so a sorted listing keeps the family together and the name tells the folder: `fcn_VD_maneuverEnvelopes<Thing>` (D061), `fcn_VD_controller<Role><Topic><Variant>` (D083). A folder that is not a family (`VD_Utilities`, `Parameters`) keeps plain verb-noun names (D065).
 
 **Names.**
 - Functions are `fcn_VD_<verbNoun>`, built from the general to the specific (D083); each has its test script beside it, `script_test_fcn_VD_<same>` (guideline D).
@@ -468,19 +469,13 @@ The following are the top level directories within the repository:
 
 * [PathPlanning_PathTools_PathClassLibrary](https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary) - tools for paths (lists of XY points): snapping a point onto a path, stations, offsets. Used for reference paths and tracking errors.
 
-* [PathPlanning_PathTools_GetUserInputPath](https://github.com/ivsg-psu/PathPlanning_PathTools_GetUserInputPath) - draw a path by clicking on a plot.
-
-* [Classes_Grading_PrepareSubmission](https://github.com/ivsg-psu/Classes_Grading_PrepareSubmission) - packs a student's homework for submission.
-
-* [PathPlanning_GeomTools_GeomClassLibrary](https://github.com/ivsg-psu/PathPlanning_GeomTools_GeomClassLibrary) - geometry tools (lines, arcs, intersections).
-
 * [FieldDataCollection_GPSRelatedCodes_GPSClass](https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass) - GPS coordinate conversions.
 
 * [FieldDataCollection_VisualizingFieldData_PlotRoad](https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad) - plotting of roads and vehicle paths, including on maps.
 
 * [VehicleSimulations_VehiclePlotting_PlotTire](https://github.com/ivsg-psu/VehicleSimulations_VehiclePlotting_PlotTire) - plotting of tires and tire forces.
 
-    The demo script_demo_VD installs each of these into the "Utilities" folder under the root folder. The list itself is in the file dependencies.json at the repo root; that file is the one list of dependencies. (DebugTools is always installed and is not listed there.)
+    The demo script_demo_VD installs each of these into the "Utilities" folder under the root folder. The list itself is in the file dependencies.json at the repo root; that file is the one list of dependencies.
 
     Each time script_demo_VD runs, it also takes off the MATLAB path every folder that belongs to another git repository, and any other folder that holds functions with the same names as this repo's or its libraries', so that this repo runs its own code. The menu shows what was taken off, above its table. Only the current MATLAB session is affected: restarting MATLAB gives back the usual path.
 

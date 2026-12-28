@@ -1,0 +1,251 @@
+% script_test_fcn_VD_suspensionOneWheel.m
+% tests fcn_VD_suspensionOneWheel.m
+%
+% IVSG template: test script v1.2 (2026-12-12)
+
+% REVISION HISTORY:
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_suspensionOneWheel
+%   % * First write (W180)
+
+% TO-DO:
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu
+% - (fill in items here)
+
+
+%% Set up the workspace
+close all
+
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1
+%
+% Each DEMO case is written to be copied: the call is on its own line,
+% exactly as a person would type it, with a comment explaining each input.
+% Anything only the test needs is marked "For automatic testing only".
+
+close all;
+fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
+
+%% DEMO case: a road that rises and falls 2 cm, once a second
+figNum = 10001;
+titleString = sprintf('DEMO case: a road that rises and falls 2 cm, once a second');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figHandle = figure(figNum); clf(figHandle);
+
+% 1. The road's height under the wheel, and its rate of change, at time t
+roadMotion = @(t) deal(0.02*sin(2*pi*t), 0.02*2*pi*cos(2*pi*t));
+
+% 2. The times to simulate, in s
+times = (0:0.01:5)';
+
+% The call, exactly as you would type it. The wheel is the default one:
+% 20 kg on a 1.5 Hz spring, damping ratio 0.45
+[wheelStates, results] = fcn_VD_suspensionOneWheel(roadMotion, times, FigNum=figNum);
+
+sgtitle(figHandle, titleString, 'Interpreter','none');
+
+% For automatic testing only: check the results
+assert(isequal(size(wheelStates), [numel(times) 2]));
+assert(isstruct(results));
+assert(max(abs(results.SpringElongations - (wheelStates(:,1) - results.RoadHeights))) < 1E-12);
+assert(numel(findobj(figHandle,'Type','axes')) == 2);
+
+%% Check assertions for basic path operations and function testing
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              _   _
+%      /\                     | | (_)
+%     /  \   ___ ___  ___ _ __| |_ _  ___  _ __  ___
+%    / /\ \ / __/ __|/ _ \ '__| __| |/ _ \| '_ \/ __|
+%   / ____ \\__ \__ \  __/ |  | |_| | (_) | | | \__ \
+%  /_/    \_\___/___/\___|_|   \__|_|\___/|_| |_|___/
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST cases\n');
+
+%% TEST case: on a flat road nothing moves, and the road carries the weight
+figNum = 20001;
+titleString = sprintf('TEST case: on a flat road nothing moves, and the road carries the weight');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+flatRoad = @(t) deal(zeros(size(t)), zeros(size(t)));
+[wheelStates, results] = fcn_VD_suspensionOneWheel(flatRoad, (0:0.01:1)');
+assert(all(wheelStates == 0, 'all'));
+assert(max(abs(results.RoadForces - 20*9.81)) < 1E-9);
+
+%% TEST case: pushed down and let go, it swings as the textbook says
+figNum = 20002;
+titleString = sprintf('TEST case: pushed down and let go, it swings as the textbook says');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% From z0 at rest: z = z0*exp(-zeta*wn*t)*(cos(wd*t) + zeta/sqrt(1-zeta^2)*sin(wd*t))
+naturalRate = 2*pi*1.5;
+dampingRatio = 0.45;
+dampedRate = naturalRate*sqrt(1 - dampingRatio^2);
+times = (0:0.005:3)';
+wheelStates = fcn_VD_suspensionOneWheel(flatRoad, times, InitialStates=[-0.05; 0]);
+textbook = -0.05*exp(-dampingRatio*naturalRate*times).*(cos(dampedRate*times) + dampingRatio/sqrt(1 - dampingRatio^2)*sin(dampedRate*times));
+assert(max(abs(wheelStates(:,1) - textbook)) < 1E-8);
+
+%% TEST case: on a sine road it follows the exact steady solution, slow, at resonance and fast
+figNum = 20003;
+titleString = sprintf('TEST case: on a sine road it follows the exact steady solution, slow, at resonance and fast');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% For the road zr = A*sin(w*t) the steady solution is the imaginary part of
+% A*H*exp(i*w*t), with H = (wn^2 + 2*zeta*wn*i*w)/(wn^2 - w^2 + 2*zeta*wn*i*w)
+sizeRatios = zeros(1,3);
+roadFrequencies = [0.2 1.5 6];               % Hz
+for ith_frequency = 1:3
+	roadRate = 2*pi*roadFrequencies(ith_frequency);
+	response = (naturalRate^2 + 2i*dampingRatio*naturalRate*roadRate)/(naturalRate^2 - roadRate^2 + 2i*dampingRatio*naturalRate*roadRate);
+	times = (0:0.002:3)';
+	steadyHeights = imag(0.02*response*exp(1i*roadRate*times));
+	steadySpeeds = imag(0.02*response*1i*roadRate*exp(1i*roadRate*times));
+	roadMotion = @(t) deal(0.02*sin(roadRate*t), 0.02*roadRate*cos(roadRate*t));
+	wheelStates = fcn_VD_suspensionOneWheel(roadMotion, times, InitialStates=[steadyHeights(1); steadySpeeds(1)]);
+	assert(max(abs(wheelStates(:,1) - steadyHeights)) < 1E-7);
+	assert(max(abs(wheelStates(:,2) - steadySpeeds)) < 1E-6);
+	sizeRatios(ith_frequency) = abs(response);
+end
+% Slow waves: the wheel rides along. Near its own frequency it moves more
+% than the road. Fast ones: less
+assert(abs(sizeRatios(1) - 1) < 0.05 && sizeRatios(2) > 1.3 && sizeRatios(3) < 0.5);
+
+%% TEST case: halving the time step hardly changes the answer
+figNum = 20004;
+titleString = sprintf('TEST case: halving the time step hardly changes the answer');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+roadMotion = @(t) deal(0.02*sin(9*t) + 0.01*sin(14*t), 0.18*cos(9*t) + 0.14*cos(14*t));
+coarseStates = fcn_VD_suspensionOneWheel(roadMotion, (0:0.01:4)');
+fineStates = fcn_VD_suspensionOneWheel(roadMotion, (0:0.005:4)');
+assert(max(abs(coarseStates - fineStates(1:2:end,:)), [], 'all') < 1E-6);
+
+%% TEST case: the road's force is the mass times gravity plus its acceleration
+figNum = 20005;
+titleString = sprintf('TEST case: the road''s force is the mass times gravity plus its acceleration');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+times = (0:0.001:2)';
+[wheelStates, results] = fcn_VD_suspensionOneWheel(roadMotion, times, Mass=30, NaturalFrequency=2, DampingRatio=0.3);
+accelerations = (wheelStates(3:end,2) - wheelStates(1:end-2,2))/0.002;   % from the speeds, not from the forces
+assert(max(abs(results.RoadForces(2:end-1) - 30*(9.81 + accelerations))) < 0.05);
+assert(abs(results.SpringRate - 30*(4*pi)^2) < 1E-9 && abs(results.DamperRate - 2*0.3*30*4*pi) < 1E-9);
+
+%% TEST case: inputs that make no sense are refused, with a message saying why
+figNum = 20006;
+titleString = sprintf('TEST case: inputs that make no sense are refused, with a message saying why');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+goodTimes = (0:0.1:1)';
+badCalls = { ...
+	{[0 1], goodTimes}, 'roadMotion'; ...
+	{flatRoad, goodTimes'}, 'times'; ...
+	{flatRoad, flipud(goodTimes)}, 'times'; ...
+	{flatRoad, goodTimes, 'Mass', 0}, 'mass'; ...
+	{flatRoad, goodTimes, 'NaturalFrequency', -1}, 'naturalFrequency'; ...
+	{flatRoad, goodTimes, 'DampingRatio', -0.1}, 'dampingRatio'; ...
+	{flatRoad, goodTimes, 'InitialStates', [0 0]}, 'initialStates'; ...
+	{flatRoad, goodTimes, 'FigNum', 0.5}, 'figNum'};
+for ith_call = 1:size(badCalls, 1)
+	foundIdentifier = 'no error';
+	try
+		fcn_VD_suspensionOneWheel(badCalls{ith_call,1}{:});
+	catch errorStruct
+		foundIdentifier = errorStruct.identifier;
+	end
+	assert(strcmp(foundIdentifier, ['fcn_VD_suspensionOneWheel:' badCalls{ith_call,2}]), ...
+		'Bad call %d gave "%s", expected "%s"', ith_call, foundIdentifier, badCalls{ith_call,2});
+end
+
+%% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8
+
+close all;
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+
+%% Basic fast mode - NO FIGURE, FAST MODE
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+fastStates = fcn_VD_suspensionOneWheel(roadMotion, goodTimes, FigNum=-1);
+assert(isequal(fastStates, fcn_VD_suspensionOneWheel(roadMotion, goodTimes)));
+
+% Make sure plot did NOT open up
+assert(isempty(findall(groot, 'Type', 'figure')));
+
+%% BUG cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ____  _    _  _____
+% |  _ \| |  | |/ ____|
+% | |_) | |  | | |  __    ___ __ _ ___  ___  ___
+% |  _ <| |  | | | |_ |  / __/ _` / __|/ _ \/ __|
+% | |_) | |__| | |__| | | (_| (_| \__ \  __/\__ \
+% |____/ \____/ \_____|  \___\__,_|___/\___||___/
+%
+% See: http://patorjk.com/software/taag/#p=display&v=0&f=Big&t=BUG%20cases
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% All bug case figures start with the number 9
+
+%% BUG
+% (none yet)
+
+%% Fail conditions
+if 1==0
+
+	%% Fails because the road is a list, not a function of time
+	fcn_VD_suspensionOneWheel([0 0.02 0], (0:0.1:0.2)');
+
+end
+
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

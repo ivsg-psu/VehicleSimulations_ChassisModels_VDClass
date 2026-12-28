@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q410 · S001 · W181 (W167 to W169 are free too) · D319 · T022 · B023 · L042 · R001**
+**ID ledger: next Q411 · S001 · W181 (W167 to W169 are free too) · D320 · T023 · B023 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -23,12 +23,12 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-27 21:37. One card is open: the suspension animations. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-27 22:20. One card is open: the suspension animations. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
 **Agents working now:** none (2026-12-27 21:37). Last release: VDClass_2026_12_23b (main db30152, MRG022).
 
 ### #1 A viewer sees a wheel's spring compress and stretch in a side, front or rear view
-*The function that gives the points of a drawn spring is built and tested. Next comes one wheel on a moving road, its spring moving with it; later the same drawing goes into the vehicle stick figures.*
+*The drawn spring is built, and a menu demo shows one wheel driving along a random road with its spring moving. Sean has not looked at it yet. Later the same drawing goes into the vehicle stick figures.*
 - **Status:** Now
 - **Goal:** G1
 - **What:** drawing tools for the suspension, spring first; the damper later, perhaps not at all (Sean, D318).
@@ -36,22 +36,21 @@
 - **How:** a function gives the points only; the plotting tools choose place, color and line width. The spring must read inside one subplot of the 760 x 720 demo window.
 - **Then:** Claude puts springs into the side, front and rear views of the stick figures; then the suspension models themselves (W037, W155).
 - **Next by:** Sean
-- **Next:** pick the spring's look (Q408); then Claude animates one wheel (W180).
-- **Sean's part:** Light: one look now, one look at the animation
-- **Duration:** Claude 45 min (estimate), Sean 10 min
+- **Next:** look at the animation (T022); then Claude puts springs into a stick figure's side view.
+- **Sean's part:** Light: one look at the animation
+- **Duration:** Claude 1 h for the stick figure's side view (estimate), Sean 5 min
 - **Can start:** now
-- **As of:** 2026-12-27 21:37
+- **As of:** 2026-12-27 22:20
 - **W-items:**
-  - W178 (Sean, light): `fcn_VD_plotSpringPoints` and its test are done; its default coils and width wait for Q408
-  - W180 (Claude, now): one wheel as the mass, on a smooth, somewhat random road height under its center, its spring drawn moving; next: agree with Sean what the spring stands for (a real tire's spring moves by less than 1 mm on a smooth road)
+  - T022 (Sean, light): the one-wheel animation: does the spring's motion read well, is the wheel's motion believable
+  - W178, W180 (Sean, light): `fcn_VD_plotSpringPoints`, `fcn_VD_suspensionOneWheel`, `fcn_VD_roadSurfaceRandomHeight` and the demo are built and tested; they close with T022
 
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- **Q408**, the drawn spring's default look, from the comparison sheet `Project_VDClass\scratch\springPoints_looks.png`: (A) 3 coils, 15 cm wide (recommended: its coils stay apart at 10 cm of compression); (B) 5 coils, 10 cm (as built); (C) 4 coils, 12 cm. (W178)
-- **Q409**, `dependencies.json` lists only the libraries the code uses, as RepoCensus asks: GeometryClass, GetUserInputPath and PrepareSubmission come off, DebugTools goes on, and the README follows. (A) yes, on this branch, after a test install (recommended); (B) leave the list as it is. (W179)
+- none
 ### Tests to run
-- none (T021 approved, D315)
+- **T022**, the one-wheel spring animation (W180): run `script_demo_VD`, then the menu's "One wheel on a spring and damper, moved up and down by the road" (about 20 s). Judge: can the spring be seen to shorten and lengthen at this size; does the wheel move believably; is anything drawn that distracts.
 ### Merges
 - none (MRG023 brought this list to main)
 ### Waiting on other repos (nothing to do here)
@@ -62,7 +61,7 @@
 - none open. Closed since the last tidy: B002 to B022; their records are in git (see the top of this file) and, for B021 and B022, in the release notes.
 
 ## Item notes
-- **W179** (REQ_RepoCensus_W040, its file text replaced by REQ_RepoCensus_W042, 2026-12-24; receipt Taken 2026-12-27 21:37): the dependency list. Checked 2026-12-27: no `.m` file calls the three libraries that come off (only an old script in `ToAddFromOld` names two of them); the Simulink files were not searched here. Not tried: an install with the new list. Waits for Q409.
+- **W179** (REQ_RepoCensus_W040, its file text replaced by REQ_RepoCensus_W042, 2026-12-24; receipt Taken 2026-12-27 21:37): the dependency list. Checked 2026-12-27: no `.m` file calls the three libraries that come off (only an old script in `ToAddFromOld` names two of them); the Simulink files were not searched here. Sean: yes (Q409 A, D319). The setup ran with the new list in a separate copy (`Project_VDClass\scratch\W179_install`), and 11 tests that use the libraries pass there. The file and the README are changed on `claude/2026-12-27-suspension-animation`. Resumes when: that branch is on main; then the receipt gets its `Done:` line.
 - **W153** (Sean, 2026-12-22, D272; parked; a list first) **Standard maneuvers from ISO, SAE, ASTM and others.** Today: five paths (lane change, corner, eased corner, work zone, winding road) and five steering cases (zero, constant, single sine, repeated sine, PRBS), none tied to a standard. First step: a list of the standard tests with their sources checked, which of them this library can run, and Sean's choice.
 
 ## Parked / Someday

@@ -42,11 +42,12 @@ function springPoints = fcn_VD_plotSpringPoints(springElongation, options)
 %      Default 0.3 (a drawing choice, about one tire radius; not measured
 %      from a vehicle).
 %
-%      CoilWidth: the coils' width, side to side, in m. Default: one third
-%      of NominalHeight.
+%      CoilWidth: the coils' width, side to side, in m. Default: half of
+%      NominalHeight.
 %
 %      NumCoils: how many coils to draw, a whole number, 1 or more.
-%      Default 5.
+%      Default 3. (These two defaults are Sean's choice, Q408: the coils
+%      stay apart in a small panel, even when compressed by a third.)
 %
 %      FigNum: [] (default) plots nothing. A number plots the spring in
 %      that figure's current axes, without clearing them. -1 is fast mode:
@@ -91,8 +92,8 @@ function springPoints = fcn_VD_plotSpringPoints(springElongation, options)
 arguments
 	springElongation
 	options.NominalHeight = 0.3
-	options.CoilWidth = []      % [] is one third of NominalHeight
-	options.NumCoils = 5
+	options.CoilWidth = []      % [] is half of NominalHeight
+	options.NumCoils = 3
 	options.FigNum = []
 end
 
@@ -165,7 +166,7 @@ if flag_check_inputs
 end
 
 if isempty(coilWidth)
-	coilWidth = nominalHeight/3;
+	coilWidth = nominalHeight/2;
 end
 
 % Does user want to show the plots?

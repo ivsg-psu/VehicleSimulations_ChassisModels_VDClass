@@ -53,6 +53,12 @@
 %   %   script_demo_VD_severalObjects
 %   % * New fcn_VD_plotSpringPoints: the points that draw a coil spring at a
 %   %   given elongation, for the suspension animations (W178)
+%   % * New demo, script_demo_VD_wheelOnSpring: one wheel on a spring and
+%   %   damper, moved by the road; with it fcn_VD_suspensionOneWheel and
+%   %   fcn_VD_roadSurfaceRandomHeight (W180)
+%   % * dependencies.json lists only the libraries the code uses:
+%   %   GeometryClass, GetUserInputPath and PrepareSubmission are out,
+%   %   DebugTools is in (W179)
 %
 % TO-DO:
 %

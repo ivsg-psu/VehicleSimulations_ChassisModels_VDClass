@@ -1,12 +1,12 @@
-# Handoff — 2026-12-27 21:37 ET
-Was doing: W178, the drawn spring for the suspension animations (D318), on `claude/2026-12-27-suspension-animation`: `fcn_VD_plotSpringPoints` and its test are built, and the test passes.
+# Handoff — 2026-12-27 22:20 ET
+Was doing: the first suspension animation (D318, D319), on `claude/2026-12-27-suspension-animation`: `fcn_VD_plotSpringPoints` (W178), the demo `script_demo_VD_wheelOnSpring` with `fcn_VD_suspensionOneWheel` and `fcn_VD_roadSurfaceRandomHeight` (W180), and the shorter library list (W179). Their tests, the demo's panel check and the menu test's cases for it pass; the full suite has not been run on this branch.
 Files touched: all committed on that branch.
 Running now: nothing.
-Next step: apply Q408 (default coils and width: the function, its header and its test), then W180, one wheel on a moving road with its spring drawn moving. Agree first what that spring stands for: a real tire's spring moves by less than 1 mm on a smooth road (estimate: 200 kN/m, 40 kg, 5 cm at 1 Hz), too little to see; a soft spring near 1.5 Hz moves by centimeters.
-Open questions: Q408, Q409; Q407 (parked with the suspension plan).
-Waiting on the user: Q408, Q409.
+Next step: Sean's look (T022); then springs in a stick figure's side view. When this branch is on main, add `Done:` to the receipt `Requests\RepoCensus\RCPT_VDClass_for_RepoCensus_W040.md` (W179).
+Open questions: Q407 (parked with the suspension plan).
+Waiting on the user: T022.
 Waiting on other repos: W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus).
-Found this session: the kit's template check counts 871 failures in this repo, none in the two new files.
+Found this session: the kit's template check counts 876 failures in this repo, none in the three new functions and their tests; the new demo has four about the file names and version of this repo's demos. Drawing one frame of a two-plot panel takes about 80 ms, so an animation's frames need 0.1 s each to play at true speed.
 Commit message ready: none pending.
 Context not carried over: none.
 

@@ -1613,3 +1613,9 @@ Sean: "we want a simple animation of a spring damper that can be "attached" behi
 - Then one tire as the mass, base-excited: the road's height acts only at the tire's center, with "relatively smooth but somewhat random vertical inputs".
 - "The damper can be added later (and we might neglect it entirely) after the spring animation is built out."
 Affects: W178, W180, W155.
+
+## D319 · 2026-12-27, answered between 21:38 and 22:06 ET · Sean Brennan  ← Q408 (A), Q409 (A), Q410 (A, in his words)
+- Q408 A: the drawn spring has 3 coils and is 15 cm wide by default (half its nominal height).
+- Q410: "the spring should be soft and matched to a 1.5 Hertz natural frequency with a damping ratio of about 0.45. And let's assume the unsprung mass, including all of the tire and hub assembly combined, is 20 kg."
+- Q409 A: dependencies.json lists only the libraries the code uses, after a test install.
+Affects: W178, W179, W180.
