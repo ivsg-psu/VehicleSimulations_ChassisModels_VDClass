@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q412 · S001 · W181 (W167 to W169 are free too) · D321 · T023 · B023 · L042 · R001**
+**ID ledger: next Q415 · S001 · W183 (W167 to W169 are free too) · D322 · T024 · B023 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -23,34 +23,36 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-28 07:42. One card is open: the suspension animations. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-28 08:32. One card is open: the suspension animations. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
-**Agents working now:** none (2026-12-28 07:42). Last release: VDClass_2026_12_23b (main db30152, MRG022).
+**Agents working now:** none (2026-12-28 08:32). Last release: VDClass_2026_12_23b (main db30152, MRG022).
 
 ### #1 A viewer sees a wheel's spring compress and stretch in a side, front or rear view
-*The drawn spring is built, and a menu demo shows a quarter-car (a 306 kg box above a rigid tire) driving along a random road with its spring moving. Sean has seen the first version, not this one (D320). Later the same drawing goes into the vehicle stick figures.*
+*The drawn spring is built, and a menu demo shows a quarter-car (a 306 kg box above a rigid tire) driving along a random road with its spring moving; Sean approved it (D321). New and not yet seen by Sean: the drawn damper, in two styles and three positions, and a rougher road where the tire lifts off. Later the same drawing goes into the vehicle stick figures.*
 - **Status:** Now
 - **Goal:** G1
-- **What:** drawing tools for the suspension, spring first; the damper later, perhaps not at all (Sean, D318).
+- **What:** drawing tools for the suspension: the spring (D318) and the damper (D321).
 - **Why:** the suspension models come next (parked below), and they are hard to follow without seeing the spring work.
 - **How:** a function gives the points only; the plotting tools choose place, color and line width. The spring must read inside one subplot of the 760 x 720 demo window.
 - **Then:** Claude puts springs into the side, front and rear views of the stick figures; then the suspension models themselves (W037, W155).
 - **Next by:** Sean
-- **Next:** look at the quarter-car animation (T022b); then Claude puts springs into a stick figure's side view.
+- **Next:** choose the damper's default style and position (Q413, Q414) and look at the lift-off panel (T023); then Claude puts spring and damper into a stick figure's side view.
 - **Sean's part:** Light: one look at the animation
 - **Duration:** Claude 1 h for the stick figure's side view (estimate), Sean 5 min
 - **Can start:** now
-- **As of:** 2026-12-28 07:42
+- **As of:** 2026-12-28 08:32
 - **W-items:**
-  - T022b (Sean, light): the quarter-car animation: do box, spring and tire read well together, is the body's motion believable
-  - W178, W180 (Sean, light): `fcn_VD_plotSpringPoints`, `fcn_VD_suspensionQuarterCarRigidTire`, `fcn_VD_roadSurfaceRandomHeight` and the demo are built and tested; they close with T022b
+  - T023 (Sean, light): the damper's sliding, and the lift-off panel
+  - W181 (Sean, light): the damper drawn by `fcn_VD_plotDamperPoints`, two styles and three positions, compared in the demo's panel 1; built and tested, waits for Q413 and Q414
+  - W182 (Sean, light): the demo's panel 4, a rougher road and the moments where the tire lifts off (`results.IsLiftOff`); built and tested, closes with T023
 
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- none
+- **Q413**, the damper's default style (W181), seen in panel 1 of `script_demo_VD_quarterCar`: (A) "patch", a solid rod sliding in a solid tube; (B) "line", a T-shaped piston in an open box.
+- **Q414**, the damper's default position (W181), seen in the same panel: (A) "inside" the spring, as Sean first set it; (B) "right" of the spring, which stays centered; (C) "split", the pair centered above the tire.
 ### Tests to run
-- **T022b**, the quarter-car animation (W180, D320): run `script_demo_VD`, then the menu's "A quarter-car on its spring and damper, moved up and down by the road" (about 20 s). Judge: do the box, the spring and the rigid tire read well together at this size; does the body move believably; is anything drawn that distracts.
+- **T023**, the damper and the lift-off panel (W181, W182, D321): run `script_demo_VD`, then `script_demo_VD_quarterCar` (about 50 s). Judge: is the damper's sliding easy to see at this size; is it clear in panel 4 when and why the tire lifts off; is the rougher road rough enough.
 ### Merges
 - none (MRG023 brought this list to main)
 ### Waiting on other repos (nothing to do here)
@@ -135,6 +137,7 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- **W178, W180** (approved 2026-12-28 08:03, D321; commit a1224cf): the drawn spring (`fcn_VD_plotSpringPoints`) and the quarter-car animation (`fcn_VD_suspensionQuarterCarRigidTire`, `fcn_VD_roadSurfaceRandomHeight`, `script_demo_VD_quarterCar`). T022 and T022b closed.
 - **W060** (2026-12-27 21:37): Templates' receipt says Done, in release Templates_2026_12_24b: a family of three or more related functions may start with the words they share. Nothing here needs renaming.
 - **Old card #1, W165** (2026-12-24 01:36, approved D315; MRG023): the first last-moment demo shows the outline across the whole front of the object, as the second does (Q388 A). The full suite passes on MATLAB R2025b Update 7. T021 closed.
 - **Clean-up of 2026-12-24** (D316, D317): G5 and G6 have finish lines; the two worktrees of 2026-12-17 are removed; Q358 is answered; W060 is sent to Templates.

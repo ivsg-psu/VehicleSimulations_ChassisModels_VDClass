@@ -1629,3 +1629,11 @@ Affects: W178, W179, W180.
 Source of the 1225 kg: a search summary Sean attached, itself an estimate (sprung 1215 to 1240 kg of 1380 kg curb; unsprung 38 to 42 kg per front corner, 32 to 40 kg per rear one; more of the sprung mass on the front). Toyota publishes no split.
 Replaces the 20 kg mass of Q410 (D319). Claude's choice: the model, the demo and its explanation were renamed to say quarter-car (`fcn_VD_suspensionQuarterCarRigidTire`, `script_demo_VD_quarterCar`), since none had reached main.
 Affects: W178, W180, W155, W037.
+
+## D321 · 2026-12-28 08:03 ET · Sean Brennan  ← T022b, Q412 (answered in his own words)
+- "Looks right." The quarter-car animation of commit a1224cf is approved (closes T022b, W178, W180).
+- "Let's add panel 3 with more aggressive road profile; the goal is to ID situations where tire lifts off ground." It became panel 4, since the damper's looks come first. Claude's reading of "ID": the model finds the moments where the road would have to pull; it does not let the tire fly (W182).
+- "let's now explicitly show the damper (aka the "shock") alongside the spring", from a helper function, in two styles: "a patch style: rectangle moving within another rectangle with the wider rectangle at top", and "a line style: a piston (drawn as a T shape) whose bottom is anchored to the tire, sliding up and down inside a 3-sided box". This replaces "we might neglect it entirely" (D318).
+- "That shock's position should be another optional input and would consist of 3 locations": inside the spring, along its axis (default); right of the spring, the spring centered above the tire; spring and shock offset left and right, the pair centered above the tire.
+- "Can first part of demo be used to show, via very short animations, the 2 drawing options? ... It will also help Sean decide on which default to use, for best appearance." The defaults are Q413 (style) and Q414 (position).
+Affects: W181, W182, W155.

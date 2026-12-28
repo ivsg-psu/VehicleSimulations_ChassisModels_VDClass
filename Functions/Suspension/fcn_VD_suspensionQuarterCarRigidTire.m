@@ -22,16 +22,25 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion
 % So for a given fn and zeta the body's motion does not depend on its mass;
 % the spring, the damper and the forces grow in proportion to it.
 %
-% The tire does not deform and never leaves the road, so its center moves
+% The tire does not deform and is held on the road, so its center moves
 % exactly as the road does, and the tire's own mass does not enter the
 % equation. The road acts only at the point below the tire's center: the
 % tire's round shape is left out.
+%
+% LIFT-OFF: the road can push the tire up, but it cannot pull it down. The
+% push it takes to hold the tire on the road is
+%
+%      roadForce = suspension force + TireMass*(g + zrDotDot)
+%
+% Where that is below 0, a real tire would leave the road. This model finds
+% those moments (results.IsLiftOff) but does not let the tire fly: from the
+% first one on, the motion is only an approximation.
 %
 % FORMAT:
 %
 %      [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion, times, ...
 %          (Mass=...), (NaturalFrequency=...), (DampingRatio=...), ...
-%          (InitialStates=...), (FigNum=...))
+%          (TireMass=...), (InitialStates=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -40,7 +49,9 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion
 %      with t a column of times in s; it gives columns of the road's height
 %      under the tire, in m, and of that height's rate of change, in m/s.
 %      A function rather than a list, since the Runge-Kutta solver also
-%      looks at the road between two times.
+%      looks at the road between two times. It is also asked for the road
+%      0.1 ms before times(1) and after times(end), for the road's
+%      acceleration.
 %
 %      times: N x 1, the times to simulate, in s, strictly increasing.
 %
@@ -55,6 +66,9 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion
 %
 %      DampingRatio: 0 is no damping, 1 is critical damping. Default 0.45
 %      (Sean, D320).
+%
+%      TireMass: tire, wheel and hub together, in kg. Default 20 (Sean,
+%      Q410). It changes only the road's push, not the motion.
 %
 %      InitialStates: [height; vertical speed] of the body at times(1), in m
 %      and m/s. Default: [], the body moves with the road at that moment.
@@ -76,6 +90,10 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion
 %          SuspensionForces  : N x 1, N: the push of spring and damper up
 %                              on the body, and down on the tire; at rest it
 %                              is the body's weight
+%          RoadForces        : N x 1, N: the road's push up on the tire; at
+%                              rest it is the weight of body and tire
+%          IsLiftOff         : N x 1, true where RoadForces is below 0: a
+%                              real tire would leave the road
 %          SpringRate        : N/m
 %          DamperRate        : N*s/m
 %
@@ -108,13 +126,14 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion
 % - In fcn_VD_suspensionQuarterCarRigidTire
 %   % * Renamed from fcn_VD_suspensionOneWheel: the mass is now a quarter of
 %   %   the car's body, above a rigid tire (D320)
-%   % * RoadForces became SuspensionForces: the tire's mass is not here, so
-%   %   the road's own push is not known
+%   % * New output SuspensionForces; RoadForces now includes the tire's mass,
+%   %   the new input TireMass
+%   % * New output IsLiftOff: where the road would have to pull (W182, D321)
 
 % TO-DO:
 %
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu
-% - The tire's own mass and spring, and lift-off: W155,
+% - The tire's own spring, and a tire that flies after lift-off: W155,
 %   % Documents/Documentation_VDClass_SuspensionModels.md, section 2
 
 
@@ -126,6 +145,7 @@ arguments
 	options.Mass = 306
 	options.NaturalFrequency = 1.5
 	options.DampingRatio = 0.45
+	options.TireMass = 20
 	options.InitialStates = []
 	options.FigNum = []
 end
@@ -183,6 +203,9 @@ if flag_check_inputs
 	if ~isFiniteScalar(options.DampingRatio) || options.DampingRatio < 0
 		error('fcn_VD_suspensionQuarterCarRigidTire:dampingRatio', 'DampingRatio must be one number, 0 or more.');
 	end
+	if ~isFiniteScalar(options.TireMass) || options.TireMass < 0
+		error('fcn_VD_suspensionQuarterCarRigidTire:tireMass', 'TireMass must be one number of kg, 0 or more.');
+	end
 	if ~isempty(options.InitialStates) && ~(isnumeric(options.InitialStates) && isequal(size(options.InitialStates), [2 1]) ...
 			&& all(isfinite(options.InitialStates)))
 		error('fcn_VD_suspensionQuarterCarRigidTire:initialStates', 'InitialStates must be a column [height; vertical speed], in m and m/s.');
@@ -227,6 +250,15 @@ results.RoadHeights = roadHeights;
 results.RoadHeightRates = roadHeightRates;
 results.SpringElongations = springElongations;
 results.SuspensionForces = mass*gravity - springRate*springElongations - damperRate*elongationRates;
+
+% The road's push on the tire. The road's acceleration comes from its rate
+% just before and just after each time, so any roadMotion will do
+smallStep = 1E-4;   % s
+[~, ratesAfter] = roadMotion(times + smallStep);
+[~, ratesBefore] = roadMotion(times - smallStep);
+roadAccelerations = (ratesAfter - ratesBefore)/(2*smallStep);
+results.RoadForces = results.SuspensionForces + options.TireMass*(gravity + roadAccelerations);
+results.IsLiftOff = results.RoadForces < 0;
 results.SpringRate = springRate;
 results.DamperRate = damperRate;
 

@@ -1,12 +1,16 @@
 %% script_demo_VD_quarterCar
 % Demo: a quarter of a car on its spring, moved up and down by the road.
-% Panel 1: the parts, at rest. Panel 2: the quarter-car drives along a
-% smooth but random road, seen from the side; the tire is rigid and follows
-% the road, the spring shortens and lengthens, and the plot below draws the
-% heights and the spring's change of length.
+% Panel 1: the ways to draw the damper (the "shock") with the spring, two
+% styles in three positions, all moving. Panel 2: the parts, at rest.
+% Panel 3: the quarter-car drives along a smooth but random road, seen from
+% the side; the tire is rigid and follows the road, the spring shortens and
+% lengthens, and the plot below draws the heights and the spring's change of
+% length. Panel 4: a rougher road, and the moments where the road would have
+% to pull to keep the tire down: there a real tire lifts off.
 %
-% It is the first of the suspension animations (D318, D320, W180): the
-% spring's points come from fcn_VD_plotSpringPoints, the motion from
+% It is the first of the suspension animations (D318, D320, D321, W180): the
+% spring's points come from fcn_VD_plotSpringPoints, the damper's from
+% fcn_VD_plotDamperPoints, the motion from
 % fcn_VD_suspensionQuarterCarRigidTire, the road from
 % fcn_VD_roadSurfaceRandomHeight. Explained panel by panel in
 % Documents/Documentation_VDClass_DemoExplanation_QuarterCar.md.
@@ -17,7 +21,7 @@
 %       script_demo_VD_quarterCar
 % To open it at a chosen panel (as its explanation file may ask), set
 % demoStartPanel first:
-%       demoStartPanel = 2; script_demo_VD_quarterCar
+%       demoStartPanel = 4; script_demo_VD_quarterCar
 %
 % It shows its work as panels in one figure, played by fcn_VD_demoPanels:
 % the text at the top narrates each panel, and the buttons along the
@@ -39,6 +43,8 @@
 % - In script_demo_VD_quarterCar
 %   % * Renamed from script_demo_VD_wheelOnSpring: the mass is now a box, a
 %   %   quarter of the car's body, held above a rigid tire (D320)
+%   % * The damper is drawn; new panel 1 compares its looks (W181, D321)
+%   % * New panel 4: a rougher road, and where the tire lifts off (W182)
 
 % TO-DO:
 %
@@ -47,17 +53,23 @@
 
 %% Settings for this demo (EDIT HERE)
 bodyMass = 306;                      % kg: a quarter of the 2013 Prius' sprung mass, about 1225 kg (an estimate, D320)
-naturalFrequency = 1.5;              % Hz, of the body on its spring
+tireMass = 20;                       % kg: tire, wheel and hub; it matters only for the road's push
+naturalFrequency = 1.5;             % Hz, of the body on its spring
 dampingRatio = 0.45;                 % 1 is critical damping
 speed = 10;                          % m/s: with these waves, the road shakes the tire at 0.5 to 2.5 Hz
 roadRMSHeight = 0.03;                % m, the road's roughness
 roadWaveLengths = [4 20];            % m, its shortest and longest waves
 roadSeed = 1;                        % which random road; on this one the tire has no reason to leave the road
+roughWaveLengths = [2 10];           % m, panel 4: the same bumps, half as long; here the tire lifts off
+damperStyle = "patch";               % how panels 2 to 4 draw the damper: "patch" or "line"
+damperPosition = "inside";           % and where: "inside", "right" or "split"
 tireRadius = 0.3;                    % m, drawing only
 springHeightAtRest = 0.45;           % m, drawing only: from the tire's center to the body, long enough to show above the tire
 deltaT = 0.01;                       % s
 endTime = 12;                        % s
-samplesPerFrame = 10;                % one frame every 10 samples: 0.1 s of the run, a little longer than a frame takes to draw
+samplesPerFrame = 12;                % one frame every 12 samples: 0.12 s of the run, a little longer than a frame takes to draw
+roughSamplesPerFrame = 6;           % panel 4 plays at half speed, since a lift-off lasts less than 0.1 s
+looksElongation = 0.1;               % m, panel 1: how far the body goes up and down
 secondsPerStill = 5;                 % how long the still panel shows while playing
 
 %% Check that this repo is set up
@@ -90,7 +102,29 @@ end
 roadMotion = @(t) fcn_INTERNAL_roadMotion(t, speed, roadRMSHeight, roadWaveLengths, roadSeed);
 times = (0:deltaT:endTime)';
 [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion, times, Mass=bodyMass, ...
-	NaturalFrequency=naturalFrequency, DampingRatio=dampingRatio, FigNum=-1);
+	NaturalFrequency=naturalFrequency, DampingRatio=dampingRatio, TireMass=tireMass, FigNum=-1);
+
+% The same drive on the rougher road
+roughRoadMotion = @(t) fcn_INTERNAL_roadMotion(t, speed, roadRMSHeight, roughWaveLengths, roadSeed);
+[roughBodyStates, roughResults] = fcn_VD_suspensionQuarterCarRigidTire(roughRoadMotion, times, Mass=bodyMass, ...
+	NaturalFrequency=naturalFrequency, DampingRatio=dampingRatio, TireMass=tireMass, FigNum=-1);
+
+% Its lift-off moments: every unbroken stretch where the road would have to
+% pull, and the first frame that shows the hardest pull of each
+roughFrameIndices = 1:roughSamplesPerFrame:numel(times);
+liftOffStarts = find(diff([0; roughResults.IsLiftOff]) == 1);
+liftOffEnds = find(diff([roughResults.IsLiftOff; 0]) == -1);
+liftOffFrames = zeros(1, numel(liftOffStarts));
+for ith_liftOff = 1:numel(liftOffStarts)
+	[~, hardestPull] = min(roughResults.RoadForces(liftOffStarts(ith_liftOff):liftOffEnds(ith_liftOff)));
+	liftOffFrames(ith_liftOff) = min(ceil((liftOffStarts(ith_liftOff) + hardestPull - 2)/roughSamplesPerFrame) + 1, numel(roughFrameIndices));
+end
+if isempty(liftOffStarts)
+	liftOffText = 'On this road it never happens.';
+else
+	liftOffText = sprintf('It happens %d times in %g s (the blue marks), first at %.1f s; from then on the motion is only an approximation.', ...
+		numel(liftOffStarts), endTime, times(liftOffStarts(1)));
+end
 
 % The frames, and the two worth jumping to: the spring at its shortest and
 % at its longest
@@ -99,25 +133,38 @@ frameElongations = results.SpringElongations(frameIndices);
 [shortestElongation, shortestFrame] = min(frameElongations);
 [longestElongation, longestFrame] = max(frameElongations);
 
-% What the drawing function needs, in one structure
-sceneData = struct('Times', times, 'Speed', speed, 'TireRadius', tireRadius, 'SpringHeightAtRest', springHeightAtRest, ...
-	'BodyMass', bodyMass, 'BodyHeights', bodyStates(:,1), 'RoadHeights', results.RoadHeights, ...
-	'SpringElongations', results.SpringElongations, 'FrameIndices', frameIndices);
-% The road drawn under the tire, longer than the run at both ends
-sceneData.RoadStations = (-2:0.02:speed*endTime + 2)';
-sceneData.RoadProfile = fcn_VD_roadSurfaceRandomHeight(sceneData.RoadStations, RMSHeight=roadRMSHeight, ...
-	WaveLengths=roadWaveLengths, Seed=roadSeed, FigNum=-1);
+% What the drawing functions need, in one structure per road
+carLooks = struct('TireRadius', tireRadius, 'SpringHeightAtRest', springHeightAtRest, 'BodyMass', bodyMass, ...
+	'DamperStyle', damperStyle, 'DamperPosition', damperPosition);
+% The road drawn under the tire is longer than the run at both ends
+roadStations = (-2:0.02:speed*endTime + 2)';
+makeRoadProfile = @(waveLengths) fcn_VD_roadSurfaceRandomHeight(roadStations, RMSHeight=roadRMSHeight, ...
+	WaveLengths=waveLengths, Seed=roadSeed, FigNum=-1);
+sceneData = struct('CarLooks', carLooks, 'Times', times, 'Speed', speed, 'BodyHeights', bodyStates(:,1), 'Results', results, ...
+	'FrameIndices', frameIndices, 'RoadStations', roadStations, 'RoadProfile', makeRoadProfile(roadWaveLengths));
+roughSceneData = struct('CarLooks', carLooks, 'Times', times, 'Speed', speed, 'BodyHeights', roughBodyStates(:,1), 'Results', roughResults, ...
+	'FrameIndices', roughFrameIndices, 'RoadStations', roadStations, 'RoadProfile', makeRoadProfile(roughWaveLengths));
+
+% Panel 1's motion: up and down twice in 4.5 s
+looksSecondsPerFrame = 0.15;
+looksElongations = looksElongation*sin(2*pi/2.25*(0:looksSecondsPerFrame:4.5));
 
 %% The panels: one per step of the story
-drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
+drawStage = @(stage, stageData) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, stageData, stage, stepIndex);
 panels = [ ...
-	fcn_INTERNAL_makePanel({sprintf(['1. At rest: a quarter of the car''s body (%g kg) on a spring and a damper (in the motion, but not drawn), ' ...
-	'above a rigid tire. The spring is %.1f kN/m, for a natural frequency of %g Hz; the damping ratio is %g.'], ...
-	bodyMass, results.SpringRate/1000, naturalFrequency, dampingRatio)}, 1, secondsPerStill, drawStage(1), []); ...
-	fcn_INTERNAL_makePanel({sprintf(['2. Driving at %g m/s: the tire follows the road, and the body follows through the spring. The spring gets up to ' ...
+	fcn_INTERNAL_makePanel({['1. Ways to draw the damper (the "shock", green) with the spring (blue): two styles, in three positions. ' ...
+	'Its lower part stands on the tire, its upper part hangs from the body, and one slides in the other.']}, ...
+	numel(looksElongations), looksSecondsPerFrame, @(demoAxes, stepIndex) fcn_INTERNAL_drawLooks(demoAxes, carLooks, looksElongations(stepIndex)), []); ...
+	fcn_INTERNAL_makePanel({sprintf(['2. At rest: a quarter of the car''s body (%g kg) on a spring and a damper, above a rigid tire. ' ...
+	'The spring is %.1f kN/m, for a natural frequency of %g Hz; the damping ratio is %g.'], ...
+	bodyMass, results.SpringRate/1000, naturalFrequency, dampingRatio)}, 1, secondsPerStill, drawStage("rest", sceneData), []); ...
+	fcn_INTERNAL_makePanel({sprintf(['3. Driving at %g m/s: the tire follows the road, and the body follows through the spring. The spring gets up to ' ...
 	'%.1f cm shorter and %.1f cm longer than at rest (the blue marks on the progress bar).'], ...
 	speed, -100*shortestElongation, 100*longestElongation)}, ...
-	numel(frameIndices), samplesPerFrame*deltaT, drawStage(2), sort([shortestFrame longestFrame]))];
+	numel(frameIndices), samplesPerFrame*deltaT, drawStage("smooth", sceneData), sort([shortestFrame longestFrame])); ...
+	fcn_INTERNAL_makePanel({sprintf(['4. Bumps as high, but half as long, at half speed. A road can push but not pull: where its push falls ' ...
+	'below 0, a real tire lifts off. This model holds it down. %s'], liftOffText)}, ...
+	numel(roughFrameIndices), samplesPerFrame*deltaT, drawStage("rough", roughSceneData), unique(liftOffFrames))];
 
 %% Play the panels
 fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_quarterCar', StartPanel=startPanel);
@@ -156,25 +203,22 @@ end % Ends fcn_INTERNAL_makePanel
 
 %% fcn_INTERNAL_drawScene
 function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex)
-% Draws one panel, from scratch. Stage 1: at rest on a flat road, with the
-% parts named. Stage 2: one frame of the drive
+% Draws one panel, from scratch. Stage "rest": on a flat road, with the
+% parts named. "smooth" and "rough": one frame of the drive, with the heights
+% or with the road's push below it
 stepLines = {};
-roadColor = [0.55 0.55 0.55];
-tireColor = [0.2 0.2 0.2];
-bodyColor = [0.85 0.33 0.10];
-springColor = [0 0.4470 0.7410];
-[sideAxes, timeAxes] = fcn_INTERNAL_makeAxes(demoAxes);
-radius = sceneData.TireRadius;
+colors = fcn_INTERNAL_colors;
+[sideAxes, timeAxes] = fcn_INTERNAL_makeAxes(demoAxes, [0.42 0], [0.62 0.29]);
+results = sceneData.Results;
 
-if stage == 1
-	bodyHeight = 0; roadHeight = 0; elongation = 0;
+if stage == "rest"
+	roadHeight = 0; elongation = 0;
 	roadAcross = [-2; 2]; roadUp = [0; 0];
 	now = 1;
 else
 	now = sceneData.FrameIndices(stepIndex);
-	bodyHeight = sceneData.BodyHeights(now);
-	roadHeight = sceneData.RoadHeights(now);
-	elongation = sceneData.SpringElongations(now);
+	roadHeight = results.RoadHeights(now);
+	elongation = results.SpringElongations(now);
 	% The view moves with the tire, which stays at 0
 	roadAcross = sceneData.RoadStations - sceneData.Speed*sceneData.Times(now);
 	isSeen = roadAcross >= -1.7 & roadAcross <= 1.7;
@@ -182,37 +226,41 @@ else
 	roadUp = sceneData.RoadProfile(isSeen);
 end
 
-% The side view: the road, then the spring, then in front of it the rigid
-% tire as an open ring, whose center moves with the road, then the body
+% The side view: the road, then the car on it
 groundBottom = -0.4;
-patch(sideAxes, [roadAcross; roadAcross(end); roadAcross(1)], [roadUp; groundBottom; groundBottom], roadColor, ...
+patch(sideAxes, [roadAcross; roadAcross(end); roadAcross(1)], [roadUp; groundBottom; groundBottom], colors.Road, ...
 	'FaceAlpha', 0.35, 'EdgeColor', 'none');
-plot(sideAxes, roadAcross, roadUp, '-', 'LineWidth', 3, 'Color', roadColor);
-tireCenter = radius + roadHeight;
-springPoints = fcn_VD_plotSpringPoints(elongation, NominalHeight=sceneData.SpringHeightAtRest, FigNum=-1);
-plot(sideAxes, springPoints(:,1), tireCenter + springPoints(:,2), '-', 'LineWidth', 3, 'Color', springColor);
-circleAngles = linspace(0, 2*pi, 73);
-plot(sideAxes, radius*cos(circleAngles), tireCenter + radius*sin(circleAngles), '-', 'LineWidth', 4, 'Color', tireColor);
-plot(sideAxes, 0, tireCenter, 'o', 'MarkerSize', 8, 'MarkerFaceColor', tireColor, 'MarkerEdgeColor', 'k');
-plot(sideAxes, 0, roadHeight, 'o', 'MarkerSize', 7, 'MarkerFaceColor', roadColor, 'MarkerEdgeColor', 'k');
-bodyBottom = radius + sceneData.SpringHeightAtRest + bodyHeight;   % the spring's top end
-boxWidth = 0.9; boxHeight = 0.22;                                  % m, drawing only
-rectangle(sideAxes, 'Position', [-boxWidth/2, bodyBottom, boxWidth, boxHeight], 'FaceColor', bodyColor, 'EdgeColor', 'k');
-text(sideAxes, 0, bodyBottom + boxHeight/2, sprintf('1/4 body: %g kg', sceneData.BodyMass), 'Color', 'w', 'FontWeight', 'bold', ...
-	'HorizontalAlignment', 'center');
-if stage == 1
-	text(sideAxes, 0.55, 0.67, 'spring', 'Color', springColor, 'FontWeight', 'bold');
-	plot(sideAxes, [0.13 0.53], [0.67 0.67], '-', 'LineWidth', 1, 'Color', springColor);
-	text(sideAxes, 0.36, 0.3, 'tire (rigid)', 'Color', tireColor, 'FontWeight', 'bold');
-	text(sideAxes, 0.36, -0.1, 'road (acts at the dot)', 'Color', 0.7*roadColor, 'FontWeight', 'bold');
+plot(sideAxes, roadAcross, roadUp, '-', 'LineWidth', 3, 'Color', colors.Road);
+fcn_INTERNAL_drawCar(sideAxes, 0, roadHeight, elongation, sceneData.CarLooks, sprintf('1/4 body: %g kg', sceneData.CarLooks.BodyMass));
+if stage == "rest"
+	text(sideAxes, 0.55, 0.67, 'spring', 'Color', colors.Spring, 'FontWeight', 'bold');
+	text(sideAxes, 0.55, 0.54, 'damper', 'Color', colors.DamperRod, 'FontWeight', 'bold');
+	text(sideAxes, 0.36, 0.3, 'tire (rigid)', 'Color', colors.Tire, 'FontWeight', 'bold');
+	text(sideAxes, 0.36, -0.1, 'road (acts at the dot)', 'Color', 0.7*colors.Road, 'FontWeight', 'bold');
 else
-	text(sideAxes, 0.55, 0.62, sprintf('spring: %+.1f cm', 100*elongation), 'Color', springColor, 'FontWeight', 'bold', 'FontSize', 12);
+	text(sideAxes, 0.55, 0.62, sprintf('spring: %+.1f cm', 100*elongation), 'Color', colors.Spring, 'FontWeight', 'bold', 'FontSize', 12);
+end
+set(sideAxes, 'DataAspectRatio', [1 1 1], 'XLim', [-1.5 1.5], 'YLim', [-0.2 1.15]);   % the same in every step, so nothing jumps
+xlabel(sideAxes, 'Distance from the tire''s center [m]', 'Interpreter', 'none');
+ylabel(sideAxes, 'Height [m]', 'Interpreter', 'none');
+xlabel(timeAxes, 'Time [s]', 'Interpreter', 'none');
+set(timeAxes, 'XLim', sceneData.Times([1 end])');
+
+if stage == "rough"
+	% Did the road have to pull at any moment since the last frame?
+	sinceLastFrame = max(1, now - diff(sceneData.FrameIndices([1 2])) + 1):now;
+	if any(results.IsLiftOff(sinceLastFrame))
+		plot(sideAxes, 0, roadHeight, 'o', 'MarkerSize', 11, 'MarkerFaceColor', colors.LiftOff, 'MarkerEdgeColor', 'k');
+		text(sideAxes, 0.45, 0.2, 'TIRE LIFTS OFF', 'Color', colors.LiftOff, 'FontWeight', 'bold', 'FontSize', 12);
+	end
+	fcn_INTERNAL_drawRoadPush(timeAxes, sceneData, now, colors);
+	return
 end
 
 % The plot over time, drawn up to this moment
-curves = 100*[sceneData.RoadHeights, sceneData.BodyHeights, sceneData.SpringElongations];   % cm
-curveColors = [roadColor; bodyColor; springColor];
-if stage == 2
+curves = 100*[results.RoadHeights, sceneData.BodyHeights, results.SpringElongations];   % cm
+curveColors = [colors.Road; colors.Body; colors.Spring];
+if stage == "smooth"
 	soFar = 1:now;
 	for ith_curve = 1:3
 		plot(timeAxes, sceneData.Times(soFar), curves(soFar,ith_curve), '-', 'LineWidth', 2.5, 'Color', curveColors(ith_curve,:));
@@ -220,13 +268,8 @@ if stage == 2
 	end
 end
 
-% The same limits in every step, so nothing jumps
-set(sideAxes, 'DataAspectRatio', [1 1 1], 'XLim', [-1.5 1.5], 'YLim', [-0.2 1.15]);
-set(timeAxes, 'XLim', sceneData.Times([1 end])', 'YLim', max(abs(curves), [], 'all')*[-1.1 1.6]);
-xlabel(sideAxes, 'Distance from the tire''s center [m]', 'Interpreter', 'none');
-ylabel(sideAxes, 'Height [m]', 'Interpreter', 'none');
+set(timeAxes, 'YLim', max(abs(curves), [], 'all')*[-1.1 1.6]);
 ylabel(timeAxes, 'Change from rest [cm]', 'Interpreter', 'none');
-xlabel(timeAxes, 'Time [s]', 'Interpreter', 'none');
 labelTexts = {'road and tire height', 'body height', 'spring length'};
 labelStarts = [0.02 0.32 0.52];
 for ith_curve = 1:3
@@ -235,23 +278,119 @@ for ith_curve = 1:3
 end
 end % Ends fcn_INTERNAL_drawScene
 
+%% fcn_INTERNAL_drawRoadPush
+function fcn_INTERNAL_drawRoadPush(timeAxes, sceneData, now, colors)
+% The road's push on the tire up to this moment, in red where the road
+% would have to pull
+pushes = sceneData.Results.RoadForces/1000;     % kN
+pulls = pushes;
+pulls(~sceneData.Results.IsLiftOff) = NaN;
+soFar = 1:now;
+plot(timeAxes, sceneData.Times([1 end]), [0 0], '-', 'LineWidth', 1, 'Color', 'k');
+plot(timeAxes, sceneData.Times(soFar), pushes(soFar), '-', 'LineWidth', 2.5, 'Color', colors.Push);
+plot(timeAxes, sceneData.Times(soFar), pulls(soFar), '-', 'LineWidth', 5, 'Color', colors.LiftOff);
+plot(timeAxes, sceneData.Times(now), pushes(now), 'o', 'MarkerSize', 7, 'MarkerFaceColor', colors.Push, 'MarkerEdgeColor', 'k');
+pushRange = max(pushes) - min(pushes);
+set(timeAxes, 'YLim', [min(pushes) - 0.1*pushRange, max(pushes) + 0.3*pushRange]);
+ylabel(timeAxes, 'Force [kN]', 'Interpreter', 'none');
+text(timeAxes, 0.02, 0.97, 'the road''s push on the tire', 'Units', 'normalized', 'VerticalAlignment', 'top', 'Color', colors.Push, 'FontWeight', 'bold');
+text(timeAxes, 0.42, 0.97, 'below 0: the tire lifts off', 'Units', 'normalized', 'VerticalAlignment', 'top', 'Color', colors.LiftOff, 'FontWeight', 'bold');
+end % Ends fcn_INTERNAL_drawRoadPush
+
+%% fcn_INTERNAL_drawLooks
+function stepLines = fcn_INTERNAL_drawLooks(demoAxes, carLooks, elongation)
+% The two styles (rows) and three positions (columns) of the damper, all
+% with the same elongation: the body goes up and down, the tire stands still
+stepLines = {};
+colors = fcn_INTERNAL_colors;
+looksAxes = fcn_INTERNAL_makeAxes(demoAxes, 0, 1.04);
+styles = ["patch" "line"];
+positions = ["inside" "right" "split"];
+columnTitles = ["in the spring" "spring centered" "pair centered"];
+columnCenters = [-1.3 0 1.3];                   % m
+rowBottoms = [1.3 0];                           % m
+for ith_style = 1:2
+	for ith_position = 1:3
+		carLooks.DamperStyle = styles(ith_style);
+		carLooks.DamperPosition = positions(ith_position);
+		plot(looksAxes, columnCenters(ith_position) + [-0.45 0.45], rowBottoms(ith_style)*[1 1], '-', 'LineWidth', 3, 'Color', colors.Road);
+		fcn_INTERNAL_drawCar(looksAxes, columnCenters(ith_position), rowBottoms(ith_style), elongation, carLooks, '');
+	end
+	text(looksAxes, -2.2, rowBottoms(ith_style) + 0.5, sprintf('"%s"', styles(ith_style)), 'FontWeight', 'bold', 'FontSize', 12, 'Interpreter', 'none');
+end
+for ith_position = 1:3
+	text(looksAxes, columnCenters(ith_position), 2.6, {sprintf('"%s"', positions(ith_position)), columnTitles(ith_position)}, ...
+		'HorizontalAlignment', 'center', 'FontWeight', 'bold', 'Interpreter', 'none');
+end
+set(looksAxes, 'DataAspectRatio', [1 1 1], 'XLim', [-2.3 2], 'YLim', [-0.1 2.8], 'XTick', [], 'YTick', []);
+end % Ends fcn_INTERNAL_drawLooks
+
+%% fcn_INTERNAL_drawCar
+function fcn_INTERNAL_drawCar(axesHandle, across, roadHeight, elongation, carLooks, bodyText)
+% One quarter-car standing at (across, roadHeight): damper, spring, the
+% rigid tire as an open ring in front of them, and the body on top
+colors = fcn_INTERNAL_colors;
+radius = carLooks.TireRadius;
+restHeight = carLooks.SpringHeightAtRest;
+tireCenter = roadHeight + radius;
+damperShapes = fcn_VD_plotDamperPoints(elongation, DrawStyle=carLooks.DamperStyle, Position=carLooks.DamperPosition, ...
+	NominalHeight=restHeight, FigNum=-1);
+springPoints = fcn_VD_plotSpringPoints(elongation, NominalHeight=restHeight, FigNum=-1);
+
+% The axle, as wide as the spring and the damper beside each other need
+mountEnds = [min(0, damperShapes.SpringOffset), max(0, damperShapes.DamperOffset)];
+plot(axesHandle, across + mountEnds, tireCenter*[1 1], '-', 'LineWidth', 4, 'Color', colors.Tire);
+
+lowerPoints = damperShapes.LowerPoints + [across tireCenter];
+upperPoints = damperShapes.UpperPoints + [across tireCenter];
+if strcmp(carLooks.DamperStyle, "patch")
+	patch(axesHandle, lowerPoints(:,1), lowerPoints(:,2), colors.DamperRod, 'EdgeColor', 'k');
+	patch(axesHandle, upperPoints(:,1), upperPoints(:,2), colors.DamperTube, 'EdgeColor', 'k');
+else
+	plot(axesHandle, lowerPoints(:,1), lowerPoints(:,2), '-', 'LineWidth', 2.5, 'Color', colors.DamperRod);
+	plot(axesHandle, upperPoints(:,1), upperPoints(:,2), '-', 'LineWidth', 2.5, 'Color', colors.DamperTube);
+end
+plot(axesHandle, across + damperShapes.SpringOffset + springPoints(:,1), tireCenter + springPoints(:,2), '-', 'LineWidth', 3, 'Color', colors.Spring);
+
+circleAngles = linspace(0, 2*pi, 73);
+plot(axesHandle, across + radius*cos(circleAngles), tireCenter + radius*sin(circleAngles), '-', 'LineWidth', 4, 'Color', colors.Tire);
+plot(axesHandle, across, tireCenter, 'o', 'MarkerSize', 8, 'MarkerFaceColor', colors.Tire, 'MarkerEdgeColor', 'k');
+plot(axesHandle, across, roadHeight, 'o', 'MarkerSize', 7, 'MarkerFaceColor', colors.Road, 'MarkerEdgeColor', 'k');
+
+bodyBottom = tireCenter + restHeight + elongation;           % the spring's top end
+boxWidth = 0.9; boxHeight = 0.22;                            % m
+rectangle(axesHandle, 'Position', [across - boxWidth/2, bodyBottom, boxWidth, boxHeight], 'FaceColor', colors.Body, 'EdgeColor', 'k');
+text(axesHandle, across, bodyBottom + boxHeight/2, bodyText, 'Color', 'w', 'FontWeight', 'bold', 'HorizontalAlignment', 'center');
+end % Ends fcn_INTERNAL_drawCar
+
+%% fcn_INTERNAL_colors
+function colors = fcn_INTERNAL_colors
+% One thing keeps one color through all panels
+colors.Road = [0.55 0.55 0.55];
+colors.Tire = [0.2 0.2 0.2];
+colors.Body = [0.85 0.33 0.10];
+colors.Spring = [0 0.4470 0.7410];
+colors.DamperRod = [0.27 0.42 0.08];
+colors.DamperTube = [0.47 0.67 0.19];
+colors.Push = [0.49 0.18 0.56];
+colors.LiftOff = [0.86 0 0.1];
+end % Ends fcn_INTERNAL_colors
+
 %% fcn_INTERNAL_makeAxes
-function [sideAxes, timeAxes] = fcn_INTERNAL_makeAxes(demoAxes)
-% A side view above a plot over time, in the place of the navigator's axes.
-% The navigator deletes every axes tagged 'demoPanels_tile' before
-% the next step (fcn_VD_demoPanels, DrawFcn).
+function varargout = fcn_INTERNAL_makeAxes(demoAxes, bottoms, heights)
+% New axes in the place of the navigator's own, one output each; bottoms and
+% heights are fractions of the navigator's plot box. The navigator deletes
+% every axes tagged 'demoPanels_tile' before the next step
+% (fcn_VD_demoPanels, DrawFcn).
 demoFigure = ancestor(demoAxes, 'figure');
 set(demoAxes, 'Units', 'normalized');
 plotBox = get(demoAxes, 'InnerPosition');
 set(demoAxes, 'Visible', 'off');
-bottoms = [0.42 0];                      % of the plot box: side view, plot over time
-heights = [0.62 0.29];
-newAxes = gobjects(1,2);
-for ith_axes = 1:2
-	newAxes(ith_axes) = axes(demoFigure, 'Units', 'normalized', 'Tag', 'demoPanels_tile', 'InnerPosition', ...
+varargout = cell(1, numel(bottoms));
+for ith_axes = 1:numel(bottoms)
+	thisAxes = axes(demoFigure, 'Units', 'normalized', 'Tag', 'demoPanels_tile', 'InnerPosition', ...
 		[plotBox(1), plotBox(2) + bottoms(ith_axes)*plotBox(4), plotBox(3), heights(ith_axes)*plotBox(4)]);
-	hold(newAxes(ith_axes), 'on'); grid(newAxes(ith_axes), 'on'); box(newAxes(ith_axes), 'on');
+	hold(thisAxes, 'on'); grid(thisAxes, 'on'); box(thisAxes, 'on');
+	varargout{ith_axes} = thisAxes;
 end
-sideAxes = newAxes(1);
-timeAxes = newAxes(2);
 end % Ends fcn_INTERNAL_makeAxes

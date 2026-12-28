@@ -13,6 +13,7 @@
 % - In script_test_fcn_VD_suspensionQuarterCarRigidTire
 %   % * Renamed with its function; the mass is now a quarter of the body
 %   % * New TEST 20006: the motion does not depend on the mass (D320)
+%   % * New TEST 20008: the road's push and lift-off, by hand (W182)
 
 % TO-DO:
 %
@@ -96,6 +97,7 @@ flatRoad = @(t) deal(zeros(size(t)), zeros(size(t)));
 [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(flatRoad, (0:0.01:1)');
 assert(all(bodyStates == 0, 'all'));
 assert(max(abs(results.SuspensionForces - 306*9.81)) < 1E-9);
+assert(max(abs(results.RoadForces - (306 + 20)*9.81)) < 1E-9 && ~any(results.IsLiftOff));
 
 %% TEST case: pushed down and let go, it swings as the textbook says
 figNum = 20002;
@@ -186,6 +188,7 @@ badCalls = { ...
 	{flatRoad, goodTimes, 'Mass', 0}, 'mass'; ...
 	{flatRoad, goodTimes, 'NaturalFrequency', -1}, 'naturalFrequency'; ...
 	{flatRoad, goodTimes, 'DampingRatio', -0.1}, 'dampingRatio'; ...
+	{flatRoad, goodTimes, 'TireMass', -1}, 'tireMass'; ...
 	{flatRoad, goodTimes, 'InitialStates', [0 0]}, 'initialStates'; ...
 	{flatRoad, goodTimes, 'FigNum', 0.5}, 'figNum'};
 for ith_call = 1:size(badCalls, 1)
@@ -197,6 +200,31 @@ for ith_call = 1:size(badCalls, 1)
 	end
 	assert(strcmp(foundIdentifier, ['fcn_VD_suspensionQuarterCarRigidTire:' badCalls{ith_call,2}]), ...
 		'Bad call %d gave "%s", expected "%s"', ith_call, foundIdentifier, badCalls{ith_call,2});
+end
+
+%% TEST case: the road's push equals the textbook's on a sine road, and lift-off starts at the wave height it predicts
+figNum = 20008;
+titleString = sprintf('TEST case: the road''s push equals the textbook''s on a sine road, and lift-off starts at the wave height it predicts');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% On the steady sine road zr = A*sin(w*t), body and tire accelerate by the
+% imaginary parts of -w^2*A*H*exp(i*w*t) and -w^2*A*exp(i*w*t). The push is
+% the weight plus mass times acceleration of both, so it first reaches 0 at
+% A = weight/(w^2*|M*H + m|)
+bodyMass = 306; tireMass = 20; roadRate = 2*pi*2.5;
+response = (naturalRate^2 + 2i*dampingRatio*naturalRate*roadRate)/(naturalRate^2 - roadRate^2 + 2i*dampingRatio*naturalRate*roadRate);
+liftOffAmplitude = (bodyMass + tireMass)*9.81/(roadRate^2*abs(bodyMass*response + tireMass));
+times = (0:0.001:2)';
+for amplitudeRatio = [0.99 1.01]
+	amplitude = amplitudeRatio*liftOffAmplitude;
+	roadMotion = @(t) deal(amplitude*sin(roadRate*t), amplitude*roadRate*cos(roadRate*t));
+	startStates = [imag(amplitude*response); imag(amplitude*response*1i*roadRate)];
+	[~, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion, times, TireMass=tireMass, InitialStates=startStates);
+	textbookForces = (bodyMass + tireMass)*9.81 - roadRate^2*amplitude*imag((bodyMass*response + tireMass)*exp(1i*roadRate*times));
+	assert(max(abs(results.RoadForces - textbookForces)) < 0.01);        % N, of about 3200 N
+	assert(any(results.IsLiftOff) == (amplitudeRatio > 1));
+	assert(isequal(results.IsLiftOff, results.RoadForces < 0));
 end
 
 %% Fast Mode Tests

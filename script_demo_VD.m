@@ -56,7 +56,10 @@
 %   % * New demo, script_demo_VD_quarterCar: a quarter of the car's body on
 %   %   a spring and damper above a rigid tire, moved by the road; with it
 %   %   fcn_VD_suspensionQuarterCarRigidTire and
-%   %   fcn_VD_roadSurfaceRandomHeight (W180)
+%   %   fcn_VD_roadSurfaceRandomHeight (W180). On a rougher road it finds
+%   %   where the tire lifts off (W182)
+%   % * New fcn_VD_plotDamperPoints: the damper (the "shock") drawn in two
+%   %   styles and three positions beside the spring (W181)
 %   % * dependencies.json lists only the libraries the code uses:
 %   %   GeometryClass, GetUserInputPath and PrepareSubmission are out,
 %   %   DebugTools is in (W179)

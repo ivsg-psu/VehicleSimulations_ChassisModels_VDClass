@@ -120,7 +120,8 @@
 %
 % 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_demoRunExample
-%   % * TEST 20028: now the quarter-car demo (D320)
+%   % * TEST 20028: now the quarter-car demo (D320), with its lift-off
+%   %   moments and the damper's stroke (D321)
 
 % TO-DO:
 %
@@ -949,26 +950,36 @@ changingHere = changingHere(all(~isnan(changingHere), 2), :);
 assert(all(changingHere(:,2) < changingHere(:,1) + 0.51) && all(changingHere(:,2) > changingHere(:,3) - 0.51));   % between the two roads
 close all
 
-%% TEST case: the quarter-car demo runs; its spring moves enough to see, and the tire has no reason to leave the road
+%% TEST case: the quarter-car demo runs; its spring moves enough to see, and the tire lifts off only on the rougher road
 figNum = 20028;
-titleString = sprintf('TEST case: the quarter-car demo runs; its spring moves enough to see, and the tire has no reason to leave the road (W180)');
+titleString = sprintf('TEST case: the quarter-car demo runs; its spring moves enough to see, and the tire lifts off only on the rougher road (W180 to W182)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 fcn_VD_demoRunExample('quarterCar');
 fcn_INTERNAL_assertSolidLines('quarterCar');
 springResultsHere = evalin('base', 'results');
-% The model keeps the tire on the road, so the road must never have to pull:
-% its push is the suspension's force plus the tire's own weight and
-% acceleration, for a light (20 kg) and a heavy (42 kg) wheel (D320)
-tireAccelerationsHere = gradient(springResultsHere.RoadHeightRates, evalin('base', 'deltaT'));
-for tireMassHere = [20 42]
-	assert(all(springResultsHere.SuspensionForces + tireMassHere*(9.81 + tireAccelerationsHere) > 0));
+assert(~any(springResultsHere.IsLiftOff));                                                    % panel 3: the tire stays down
+% Panel 4, the rougher road: the tire does lift off, a few times; each time
+% has a mark, and the frame it leads to shows it
+roughResultsHere = evalin('base', 'roughResults');
+liftOffFramesHere = evalin('base', 'liftOffFrames');
+roughIndicesHere = evalin('base', 'roughFrameIndices');
+samplesHere = evalin('base', 'roughSamplesPerFrame');
+assert(sum(diff([0; roughResultsHere.IsLiftOff]) == 1) == numel(liftOffFramesHere));
+assert(numel(liftOffFramesHere) >= 2 && numel(liftOffFramesHere) <= 9);
+for thisFrameHere = liftOffFramesHere
+	assert(any(roughResultsHere.IsLiftOff(max(1, roughIndicesHere(thisFrameHere) - samplesHere + 1):roughIndicesHere(thisFrameHere))));
+end
+% The damper is drawn within its stroke in every panel, in both styles
+for elongationHere = [min(roughResultsHere.SpringElongations), max(roughResultsHere.SpringElongations), evalin('base', 'looksElongation')*[-1 1]]
+	damperShapesHere = fcn_VD_plotDamperPoints(elongationHere, NominalHeight=evalin('base', 'springHeightAtRest'));
+	assert(damperShapesHere.IsWithinStroke);
 end
 assert(min(springResultsHere.SpringElongations) < -0.05 && max(springResultsHere.SpringElongations) > 0.05);   % visible, both ways
 assert(abs(springResultsHere.SpringRate - 306*(2*pi*1.5)^2) < 1E-8 && abs(springResultsHere.DamperRate - 2*0.45*306*2*pi*1.5) < 1E-8);   % D320
 % The body's box never touches the drawn tire: spring at rest minus its largest shortening is longer than the tire's radius
-assert(evalin('base', 'springHeightAtRest') + min(springResultsHere.SpringElongations) > evalin('base', 'tireRadius') + 0.05);
-% The numbers in panel 2's text are those of the frames its marks lead to
+assert(evalin('base', 'springHeightAtRest') + min(roughResultsHere.SpringElongations) > evalin('base', 'tireRadius') + 0.03);
+% The numbers in panel 3's text are those of the frames its marks lead to
 shownHere = springResultsHere.SpringElongations(evalin('base', 'frameIndices'));
 assert(min(shownHere) == evalin('base', 'shortestElongation') && max(shownHere) == evalin('base', 'longestElongation'));
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
