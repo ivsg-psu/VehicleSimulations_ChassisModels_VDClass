@@ -63,6 +63,8 @@
 %   %   demo's panel 5 (W183)
 %   % * New fcn_VD_plotVehicleStickFigureSide: the stick figure seen from
 %   %   the side, with a spring and a damper at each wheel (W184)
+%   % * New first demo, script_demo_VD_vehicleDrawings: the vehicle
+%   %   drawings side by side, and the lines that draw them (W185)
 %   % * New fcn_VD_plotDamperPoints: the damper (the "shock") drawn in two
 %   %   styles and three positions beside the spring (W181)
 %   % * dependencies.json lists only the libraries the code uses:

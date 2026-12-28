@@ -123,6 +123,7 @@
 %   % * TEST 20028: now the quarter-car demo (D320), with its lift-off
 %   %   moments and the damper's stroke (D321), and the flights of its
 %   %   extreme road (D323) and the springs of its whole car (W184)
+%   % * TEST 20029: the vehicle-drawings demo (W185)
 
 % TO-DO:
 %
@@ -210,7 +211,7 @@ end
 % The demos that exist are on the list and built
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
-		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve" "severalObjects" "quarterCar"]
+		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve" "severalObjects" "quarterCar" "vehicleDrawings"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -1007,6 +1008,31 @@ assert(evalin('base', 'springHeightAtRest') + travelLimitsHere(1) > evalin('base
 shownHere = springResultsHere.SpringElongations(evalin('base', 'frameIndices'));
 assert(min(shownHere) == evalin('base', 'shortestElongation') && max(shownHere) == evalin('base', 'longestElongation'));
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+
+%% TEST case: the vehicle-drawings demo runs, and the lines it gives a student draw what it shows
+figNum = 20029;
+titleString = sprintf('TEST case: the vehicle-drawings demo runs, and the lines it gives a student draw what it shows (W185)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% It is first in the menu, before any demo that uses these drawings
+assert(strcmp(names{1}, 'vehicleDrawings'));
+fcn_VD_demoRunExample('vehicleDrawings');
+fcn_INTERNAL_assertSolidLines('vehicleDrawings');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+% One drawing per vehicle model, and every body type the functions know
+topViewsHere = evalin('base', 'topViews');
+assert(numel(topViewsHere) == 5);
+bodyTypesHere = arrayfun(@(view) view.Details.BodyType, topViewsHere);
+assert(isequal(unique(bodyTypesHere), ["doubleTrack" "pointMass" "singleTrack"]));
+% The lines to copy, typed as they are, make two figures with a vehicle each
+evalin('base', strjoin(evalin('base', 'codeLines'), newline));
+assert(numel(findall(groot, 'Type', 'figure')) == 2);
+for figureHere = findall(groot, 'Type', 'figure')'
+	assert(~isempty(findobj(figureHere, 'Type', 'patch')));
+end
+evalin('base', 'clear myStates myLook');
 close all
 
 %% Fast Mode Tests

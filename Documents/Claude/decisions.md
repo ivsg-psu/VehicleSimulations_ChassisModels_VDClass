@@ -1652,3 +1652,8 @@ Affects: W182 (closed), W183, W155, W037.
 ## D324 · 2026-12-28 09:14 ET · Sean Brennan  ← T023b
 "Looks right, go on": the jump panel, and the shorter panels 3 and 4, are approved (commit c20801a). Claude goes on with the spring and damper in the stick figure's side view.
 Affects: W183 (closed), W184.
+
+## D325 · 2026-12-28 09:33 ET · Sean Brennan (an image of the vehicle drawings for class; no Q)
+"Can VDClass add an update to Demo 1 that shows, as the first panel, a side-by-side of all the stick-figure vehicle images? Sean is trying to get his students to use the helper functions here for vehicle plotting, and needs a single image that shows the different models next to each other. [...] If it makes sense to make a new demo (e.g. demo 0) that has this, outside of demo 1, that's fine too."
+Claude's choice: a new demo, first in the menu (`script_demo_VD_vehicleDrawings`), so every other demo's number goes up by one; the image also goes into the README.
+Affects: W185.

@@ -176,6 +176,8 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 % - In fcn_VD_demoRunExample
 %   % * wheelOnSpring became quarterCar (script_demo_VD_quarterCar, D320),
 %   %   with four more panels (D321, D323, W184)
+%   % * vehicleDrawings added, first in the menu (W185, D325); every later
+%   %   demo's number goes up by one
 
 % TO-DO:
 %
@@ -294,6 +296,14 @@ groupTitles = { ...
 	'backward', 'Working backward'};
 
 % ---- Models ----
+examples(end+1).Name = 'vehicleDrawings';
+examples(end).Group = "models";
+examples(end).Title = 'The vehicle drawings side by side, and the functions that draw them';
+examples(end).Description = ['One image with the stick-figure vehicles next to each other: the five models from above, the vehicle from the side, and the spring ' ...
+	'and damper, each with the function and option that draws it; then how to read a drawing, and five lines that draw your own (W185).'];
+examples(end).RunTime = 'about 25 s';
+examples(end).Script = 'script_demo_VD_vehicleDrawings';
+
 examples(end+1).Name = 'modelLadder';
 examples(end).Group = "models";
 examples(end).Title = 'Models from simple to detailed: the same steering into point mass, kinematic bicycle, st2dof';
