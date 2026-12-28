@@ -51,6 +51,28 @@
 %   % * script_demo_VD_lastMomentSwerve: the outlines and keep-out zones run
 %   %   across the whole front of the object, as in
 %   %   script_demo_VD_severalObjects
+%   % * New fcn_VD_plotSpringPoints: the points that draw a coil spring at a
+%   %   given elongation, for the suspension animations (W178)
+%   % * New demo, script_demo_VD_quarterCar: a quarter of the car's body on
+%   %   a spring and damper above a rigid tire, moved by the road; with it
+%   %   fcn_VD_suspensionQuarterCarRigidTire and
+%   %   fcn_VD_roadSurfaceRandomHeight (W180). On a rougher road it finds
+%   %   where the tire lifts off (W182)
+%   % * New fcn_VD_suspensionQuarterCarAirborne: the same quarter-car, with
+%   %   a tire that flies and lands, and limited travel; shown in the
+%   %   demo's panel 5 (W183)
+%   % * New fcn_VD_suspensionQuarterCarFlexibleTire: a quarter-car whose
+%   %   tire is a spring too, over potholes and edges; as options a round
+%   %   tire and a pivot arm; the demo's panels 6 to 8 (W186)
+%   % * New fcn_VD_plotVehicleStickFigureSide: the stick figure seen from
+%   %   the side, with a spring and a damper at each wheel (W184)
+%   % * New first demo, script_demo_VD_vehicleDrawings: the vehicle
+%   %   drawings side by side, and the lines that draw them (W185)
+%   % * New fcn_VD_plotDamperPoints: the damper (the "shock") drawn in two
+%   %   styles and three positions beside the spring (W181)
+%   % * dependencies.json lists only the libraries the code uses:
+%   %   GeometryClass, GetUserInputPath and PrepareSubmission are out,
+%   %   DebugTools is in (W179)
 %
 % TO-DO:
 %

@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q408 · S001 · W178 (W167 to W169 are free too) · D318 · T022 · B023 · L042 · R001**
+**ID ledger: next Q416 · S001 · W188 (W167 to W169 are free too) · D330 · T027 · B023 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -14,7 +14,7 @@
 ## Names
 - **The model ladder (rungs)**: VDClass's five vehicle models, simplest first: point mass, kinematic bicycle, st2dof, st5dof, dt7dof.
 - **st2dof, st5dof, dt7dof**: single-track (bicycle) models with 2 or 5 degrees of freedom; a double-track (four-wheel) model with 7.
-- **Stick figure**: the simple top-view drawing of a vehicle, suited to each model (`fcn_VD_plotVehicleStickFigure`, finished 2026-12-14).
+- **Stick figure**: the simple drawing of a vehicle, suited to each model: from above (`fcn_VD_plotVehicleStickFigure`, finished 2026-12-14) and from the side (`fcn_VD_plotVehicleStickFigureSide`, W184).
 - **C5 wheel order**: README guideline C5: per-wheel values listed FL RL RR FR (front left, rear left, rear right, front right).
 - **RK4**: the repo's plainly written Runge-Kutta solvers in MATLAB, beside the Simulink models.
 - **Brush, Magic Formula, Dugoff, LuGre**: tire models (force from slip); the Magic Formula is Pacejka's fitted curve, coded here in stages.
@@ -23,28 +23,44 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-24 01:53. No card is open. Next, on Sean's word: the suspension models (parked below, starting with W037). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-28 11:35. One card is open: the suspension animations. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
-**Agents working now:** none (2026-12-24 01:53). Last release: VDClass_2026_12_23b (main db30152, MRG022).
+**Agents working now:** none (2026-12-28 10:17). Last release: VDClass_2026_12_23b (main db30152, MRG022).
 
-*No card is open. The next one is made from "Parked / Someday" on Sean's word, starting with the suspension models.*
+### #1 A viewer sees a wheel's spring compress and stretch in a side, front or rear view
+*The quarter-car demo is finished: eight panels, from a drawn spring to a flexible tire on a pivot arm, and the first demo shows the vehicle drawings side by side, for Sean's students; all approved (D321 to D328). Not built yet: the views from the front and the rear, and the half-car.*
+- **Status:** Now
+- **Goal:** G1
+- **What:** drawing tools for the suspension: the spring (D318) and the damper (D321).
+- **Why:** the suspension models come next (parked below), and they are hard to follow without seeing the spring work.
+- **How:** a function gives the points only; the plotting tools choose place, color and line width. The spring must read inside one subplot of the 760 x 720 demo window.
+- **Then:** the half-car with its own demo and the pivot-arm study (W187); the front and rear views; the four-wheel suspension (W156).
+- **Next by:** Claude
+- **Next:** the half-car and its own demo (W187).
+- **Sean's part:** Light: a look at each demo
+- **Duration:** not estimated yet for the half-car
+- **Can start:** now
+- **As of:** 2026-12-28 11:35
+- **W-items:**
+  - W187 (not started): the half-car (front and rear axle, pitch) with its own demo, and the study of the pivot arm on it (D326). The code of the earlier whole-car panel is in git: `git show 7bea97b:DemoScripts/script_demo_VD_quarterCar.m`
 
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
 - none
 ### Tests to run
-- none (T021 approved, D315)
+- none
 ### Merges
-- none (MRG023 brought this list to main)
+- none (MRG024 brought this list to main)
 ### Waiting on other repos (nothing to do here)
-- The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004). Templates: function names that start with their topic (W060, REQ_VDClass_W060, sent 2026-12-24).
+- The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004).
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).
 
 ## Bugs (open)
 - none open. Closed since the last tidy: B002 to B022; their records are in git (see the top of this file) and, for B021 and B022, in the release notes.
 
 ## Item notes
+- **W179** (REQ_RepoCensus_W040, its file text replaced by REQ_RepoCensus_W042, 2026-12-24; receipt Taken 2026-12-27 21:37): the dependency list. Checked 2026-12-27: no `.m` file calls the three libraries that come off (only an old script in `ToAddFromOld` names two of them); the Simulink files were not searched here. Sean: yes (Q409 A, D319). The setup ran with the new list in a separate copy (`Project_VDClass\scratch\W179_install`), and 11 tests that use the libraries pass there. The file and the README are changed on `claude/2026-12-27-suspension-animation`. Resumes when: that branch is on main; then the receipt gets its `Done:` line.
 - **W153** (Sean, 2026-12-22, D272; parked; a list first) **Standard maneuvers from ISO, SAE, ASTM and others.** Today: five paths (lane change, corner, eased corner, work zone, winding road) and five steering cases (zero, constant, single sine, repeated sine, PRBS), none tied to a standard. First step: a list of the standard tests with their sources checked, which of them this library can run, and Sean's choice.
 
 ## Parked / Someday
@@ -118,6 +134,12 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- **W184, W185** (approved 2026-12-28 11:09, D328): the stick figure from the side (`fcn_VD_plotVehicleStickFigureSide`), and the first demo with the vehicle drawings side by side (`script_demo_VD_vehicleDrawings`), also in the README. T024 and T025 closed.
+- **W186** (approved 2026-12-28 10:23, D327): the quarter-car with a flexible tire, a round tire and a pivot arm (`fcn_VD_suspensionQuarterCarFlexibleTire`), and the demo's panels 6 to 8; the quarter-car demo is finished. T026 closed.
+- **W183** (approved 2026-12-28 09:14, D324; commit c20801a): the quarter-car that flies, with travel limits (`fcn_VD_suspensionQuarterCarAirborne`), in the demo's panel 5. T023 and T023b closed.
+- **W181, W182** (2026-12-28 08:40 and 08:48, D322, D323; commit cb15123): the drawn damper (`fcn_VD_plotDamperPoints`; defaults "patch" and "inside", Q413 A, Q414 A) and the quarter-car demo's lift-off panel.
+- **W178, W180** (approved 2026-12-28 08:03, D321; commit a1224cf): the drawn spring (`fcn_VD_plotSpringPoints`) and the quarter-car animation (`fcn_VD_suspensionQuarterCarRigidTire`, `fcn_VD_roadSurfaceRandomHeight`, `script_demo_VD_quarterCar`). T022 and T022b closed.
+- **W060** (2026-12-27 21:37): Templates' receipt says Done, in release Templates_2026_12_24b: a family of three or more related functions may start with the words they share. Nothing here needs renaming.
 - **Old card #1, W165** (2026-12-24 01:36, approved D315; MRG023): the first last-moment demo shows the outline across the whole front of the object, as the second does (Q388 A). The full suite passes on MATLAB R2025b Update 7. T021 closed.
 - **Clean-up of 2026-12-24** (D316, D317): G5 and G6 have finish lines; the two worktrees of 2026-12-17 are removed; Q358 is answered; W060 is sent to Templates.
 - **W162, W163** (2026-12-24 01:42): the withdrawn PlotRoad request is closed; PlotRoad's receipts say Declined (W162) and Done (W163), 2026-12-23 22:54.

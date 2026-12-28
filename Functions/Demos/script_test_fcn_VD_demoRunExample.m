@@ -113,6 +113,18 @@
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST 20026: the last-moment swerve demo (W159)
 %   % * TEST 20027: the several-objects demo (W159)
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * TEST 20028: the wheel-on-spring demo (W180)
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * TEST 20028: now the quarter-car demo (D320), with its lift-off
+%   %   moments and the damper's stroke (D321), and the flights of its
+%   %   extreme road (D323), and what panels 6 to 8 say about a flexible
+%   %   and round tire and a pivot arm (D326)
+%   % * TEST 20029: the vehicle-drawings demo (W185)
 
 % TO-DO:
 %
@@ -200,7 +212,7 @@ end
 % The demos that exist are on the list and built
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
-		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve" "severalObjects"]
+		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve" "severalObjects" "quarterCar" "vehicleDrawings"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -939,6 +951,96 @@ assert(all(severalSceneHere.ChangingGaps > 0.1));                               
 changingHere = [severalSceneHere.ChangingZones.LastStations];
 changingHere = changingHere(all(~isnan(changingHere), 2), :);
 assert(all(changingHere(:,2) < changingHere(:,1) + 0.51) && all(changingHere(:,2) > changingHere(:,3) - 0.51));   % between the two roads
+close all
+
+%% TEST case: the quarter-car demo runs; its spring moves enough to see, and the tire lifts off only on the rougher road
+figNum = 20028;
+titleString = sprintf('TEST case: the quarter-car demo runs; its spring moves enough to see, and the tire lifts off only on the rougher road (W180 to W182)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_VD_demoRunExample('quarterCar');
+fcn_INTERNAL_assertSolidLines('quarterCar');
+springResultsHere = evalin('base', 'results');
+assert(~any(springResultsHere.IsLiftOff));                                                    % panel 3: the tire stays down
+% Panel 4, the rougher road: the tire does lift off, a few times; each time
+% has a mark, and the frame it leads to shows it
+roughResultsHere = evalin('base', 'roughResults');
+liftOffFramesHere = evalin('base', 'liftOffFrames');
+roughIndicesHere = evalin('base', 'roughFrameIndices');
+samplesHere = evalin('base', 'roughSamplesPerFrame');
+assert(sum(diff([0; roughResultsHere.IsLiftOff]) == 1) == numel(liftOffFramesHere));
+assert(numel(liftOffFramesHere) >= 2 && numel(liftOffFramesHere) <= 9);
+for thisFrameHere = liftOffFramesHere
+	assert(any(roughResultsHere.IsLiftOff(max(1, roughIndicesHere(thisFrameHere) - samplesHere + 1):roughIndicesHere(thisFrameHere))));
+end
+% Panel 5, the extreme road: the tire is well above the road, and for long;
+% each flight has a mark, whose frame shows it in the air
+jumpResultsHere = evalin('base', 'jumpResults');
+flightLengthsHere = evalin('base', 'deltaT*(flightEnds - flightStarts + 1)');
+assert(max(jumpResultsHere.Clearances) > 0.5 && max(flightLengthsHere) > 0.5);
+assert(numel(evalin('base', 'flightFrames')) == numel(flightLengthsHere));
+assert(all(jumpResultsHere.IsAirborne(evalin('base', 'jumpFrameIndices(flightFrames)'))));
+% The travel limits: reached both ways in panel 5. Panels 3 and 4 use the
+% model without stops, so there the spring must stay inside them
+travelLimitsHere = evalin('base', 'travelLimits');
+assert(any(jumpResultsHere.StopSides == -1) && any(jumpResultsHere.StopSides == 1));
+for elongationsHere = {jumpResultsHere.SpringElongations, roughResultsHere.SpringElongations, springResultsHere.SpringElongations}
+	assert(min(elongationsHere{1}) > travelLimitsHere(1) - 1E-9 && max(elongationsHere{1}) < travelLimitsHere(2) + 1E-9);
+end
+% Panel 6: the tire is squeezed well past its compression at rest, and
+% leaves the road
+edgeRunHere = evalin('base', 'edgeRun');
+assert(max(edgeRunHere.Results.TireCompressions) > 3*edgeRunHere.Results.RestCompression && any(edgeRunHere.Results.IsAirborne));
+% Panel 7: "back, then forward", and the diameter matters less at speed
+rollRunsHere = evalin('base', 'rollRuns');
+assert(min(rollRunsHere(1).Results.TireForces(:,1)) < -1000 && max(rollRunsHere(1).Results.TireForces(:,1)) > 200);
+rollBodyGapsHere = evalin('base', 'rollBodyGaps');
+rollWheelGapsHere = evalin('base', 'rollWheelGaps');
+assert(rollBodyGapsHere(2) < 0.5*rollBodyGapsHere(1) && rollBodyGapsHere(2) < 6);              % mm
+assert(rollWheelGapsHere(2) < 0.5*rollWheelGapsHere(1));
+% Panel 8: the arm changes the up and down motion by less than 1 mm
+assert(evalin('base', 'armGap') < 1);
+for elongationsHere = {edgeRunHere.Results.SpringElongations, rollRunsHere(1).Results.SpringElongations, evalin('base', 'armRun.Results.SpringElongations')}
+	assert(min(elongationsHere{1}) > travelLimitsHere(1) && max(elongationsHere{1}) < travelLimitsHere(2));   % the stops are not reached
+end
+% The damper is drawn within its stroke in every panel, in both styles
+for elongationHere = [travelLimitsHere, evalin('base', 'looksElongation')*[-1 1]]
+	damperShapesHere = fcn_VD_plotDamperPoints(elongationHere, NominalHeight=evalin('base', 'springHeightAtRest'));
+	assert(damperShapesHere.IsWithinStroke);
+end
+assert(min(springResultsHere.SpringElongations) < -0.04 && max(springResultsHere.SpringElongations) > 0.04);   % visible, both ways
+assert(abs(springResultsHere.SpringRate - 306*(2*pi*1.5)^2) < 1E-8 && abs(springResultsHere.DamperRate - 2*0.45*306*2*pi*1.5) < 1E-8);   % D320
+% The body's box never touches the drawn tire: spring at rest minus its largest shortening is longer than the tire's radius
+assert(evalin('base', 'springHeightAtRest') + travelLimitsHere(1) > evalin('base', 'tireRadius') + 0.03);
+% The numbers in panel 3's text are those of the frames its marks lead to
+shownHere = springResultsHere.SpringElongations(evalin('base', 'frameIndices'));
+assert(min(shownHere) == evalin('base', 'shortestElongation') && max(shownHere) == evalin('base', 'longestElongation'));
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+
+%% TEST case: the vehicle-drawings demo runs, and the lines it gives a student draw what it shows
+figNum = 20029;
+titleString = sprintf('TEST case: the vehicle-drawings demo runs, and the lines it gives a student draw what it shows (W185)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% It is first in the menu, before any demo that uses these drawings
+assert(strcmp(names{1}, 'vehicleDrawings'));
+fcn_VD_demoRunExample('vehicleDrawings');
+fcn_INTERNAL_assertSolidLines('vehicleDrawings');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+% One drawing per vehicle model, and every body type the functions know
+topViewsHere = evalin('base', 'topViews');
+assert(numel(topViewsHere) == 5);
+bodyTypesHere = arrayfun(@(view) view.Details.BodyType, topViewsHere);
+assert(isequal(unique(bodyTypesHere), ["doubleTrack" "pointMass" "singleTrack"]));
+% The lines to copy, typed as they are, make two figures with a vehicle each
+evalin('base', strjoin(evalin('base', 'codeLines'), newline));
+assert(numel(findall(groot, 'Type', 'figure')) == 2);
+for figureHere = findall(groot, 'Type', 'figure')'
+	assert(~isempty(findobj(figureHere, 'Type', 'patch')));
+end
+evalin('base', 'clear myStates myLook');
 close all
 
 %% Fast Mode Tests

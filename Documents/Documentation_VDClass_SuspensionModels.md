@@ -4,7 +4,7 @@
 
 *Words: the **body** (sprung mass) is what the springs carry; a **wheel** here includes the hub and brake that move with it (unsprung mass). **Heave** is the body moving straight up and down. **Lift-off** is a tire leaving the road: it can push, never pull. **Wheel hop** is the wheel bouncing between road and spring, near 10 Hz on a car.*
 
-**Status:** PARKED PLAN, 2026-12-23 00:03, Claude. Nothing is built. Q358 is answered (15, D317); Q407 comes up before step 2; step 1 does not depend on it.
+**Status:** PARKED PLAN, 2026-12-23 00:03, Claude; updated 2026-12-28. Built so far: the simplest member of the family, a quarter-car on a rigid tire (`fcn_VD_suspensionQuarterCarRigidTire`, 2 states, D320), and the same with a tire that flies and limited travel (`fcn_VD_suspensionQuarterCarAirborne`, 4 states, D323), and step 1 itself in MATLAB (`fcn_VD_suspensionQuarterCarFlexibleTire`, 4 states with the tire's own spring, D326), with a round tire and a pivot arm as options. Still open in step 1: Simulink. Between steps 1 and 2 comes a half-car, front and rear axle, with a study of the pivot arm (W187). Q358 is answered (15, D317); Q407 comes up before step 2; step 1 does not depend on it.
 
 ## Review now
 1. **Q407, what the body's heave, roll and pitch follow from** (section 3). Sean answered the count (Q358): 15.
@@ -29,6 +29,7 @@ Heights are measured from rest. The "larger of 0" is lift-off: the tire's force 
 
 **Checks that do not depend on our own code**
 - At rest, the tire force is the weight, and nothing moves.
+- With a very stiff tire, the body moves as in the rigid-tire quarter-car (`fcn_VD_suspensionQuarterCarRigidTire`).
 - The two natural frequencies equal those of the equations' matrix; for a car, near 1 Hz (body) and 10 Hz (wheel hop).
 - The response to a sine road equals the closed-form solution, while the tire stays on the road.
 - In the air, the center of mass of body and wheel falls at exactly g, whatever the spring does between them.

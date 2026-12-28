@@ -1606,3 +1606,75 @@ Affects: the work queue, G5, G6, W176.
 - Q405 A: the new demo-window parts of Templates_2026_12_22 are taken later, as parked work (W177).
 - Q406 A: the naming request goes to Templates now (REQ_VDClass_W060).
 Affects: MRG023, W156, W177, W060.
+
+## D318 · 2026-12-27 21:33 ET · Sean Brennan (the suspension work starts with its animation; no Q)
+Sean: "we want a simple animation of a spring damper that can be "attached" behind a wheel, with the ultimate goal that we can put these animations within the side, front, or rear views of our "stick figure" vehicles (either single-track or 4-wheel)".
+- First a helper function "whose output is a set of points (2 columns)"; input the elongation relative to nominal, options for the nominal height, the coil width and the number of coils. Color and line width belong to the plotting tools that use it.
+- Then one tire as the mass, base-excited: the road's height acts only at the tire's center, with "relatively smooth but somewhat random vertical inputs".
+- "The damper can be added later (and we might neglect it entirely) after the spring animation is built out."
+Affects: W178, W180, W155.
+
+## D319 · 2026-12-27, answered between 21:38 and 22:06 ET · Sean Brennan  ← Q408 (A), Q409 (A), Q410 (A, in his words)
+- Q408 A: the drawn spring has 3 coils and is 15 cm wide by default (half its nominal height).
+- Q410: "the spring should be soft and matched to a 1.5 Hertz natural frequency with a damping ratio of about 0.45. And let's assume the unsprung mass, including all of the tire and hub assembly combined, is 20 kg."
+- Q409 A: dependencies.json lists only the libraries the code uses, after a test install.
+Affects: W178, W179, W180.
+
+## D320 · 2026-12-28 07:31 ET · Sean Brennan  ← T022 ("Needs changes"), Q411 (answered in his own words)
+"The animation is a good start. Now, let's switch up the mass formulation":
+- "let's have the model explicitly follow a 1/4-car model type: the mass is a "box" held above the tire by the spring (and damper, not shown), and the mass of the box is 1/4 that of the sprung mass of the car which (assuming the 2013 Prius) is about 1225kg (context attached), making the 1/4-car mass weight about 306 kg."
+- "Let's retune the spring and damper to again generate a 1.5Hz natural frequency, 0.45 damping ratio with this 306kg mass."
+- "The tire is now considered rigid, and receives the road vertical profile as before: only through a single point of contact directly under its rotation point."
+- "we will build soon a "family" of suspension models soon that check some of these assumptions - let's get the animation working first as this will be very useful to compare."
+Source of the 1225 kg: a search summary Sean attached, itself an estimate (sprung 1215 to 1240 kg of 1380 kg curb; unsprung 38 to 42 kg per front corner, 32 to 40 kg per rear one; more of the sprung mass on the front). Toyota publishes no split.
+Replaces the 20 kg mass of Q410 (D319). Claude's choice: the model, the demo and its explanation were renamed to say quarter-car (`fcn_VD_suspensionQuarterCarRigidTire`, `script_demo_VD_quarterCar`), since none had reached main.
+Affects: W178, W180, W155, W037.
+
+## D321 · 2026-12-28 08:03 ET · Sean Brennan  ← T022b, Q412 (answered in his own words)
+- "Looks right." The quarter-car animation of commit a1224cf is approved (closes T022b, W178, W180).
+- "Let's add panel 3 with more aggressive road profile; the goal is to ID situations where tire lifts off ground." It became panel 4, since the damper's looks come first. Claude's reading of "ID": the model finds the moments where the road would have to pull; it does not let the tire fly (W182).
+- "let's now explicitly show the damper (aka the "shock") alongside the spring", from a helper function, in two styles: "a patch style: rectangle moving within another rectangle with the wider rectangle at top", and "a line style: a piston (drawn as a T shape) whose bottom is anchored to the tire, sliding up and down inside a 3-sided box". This replaces "we might neglect it entirely" (D318).
+- "That shock's position should be another optional input and would consist of 3 locations": inside the spring, along its axis (default); right of the spring, the spring centered above the tire; spring and shock offset left and right, the pair centered above the tire.
+- "Can first part of demo be used to show, via very short animations, the 2 drawing options? ... It will also help Sean decide on which default to use, for best appearance." The defaults are Q413 (style) and Q414 (position).
+Affects: W181, W182, W155.
+
+## D322 · 2026-12-28 08:40 ET · Sean Brennan  ← Q413 (A), Q414 (A)
+"Sean likes the patch,inside as defaults. Very compact visually, and yet still clear enough. Plus, this is how most cars are built today anyway, so the realism is better also."
+Affects: W181 (closed).
+
+## D323 · 2026-12-28 08:48 ET · Sean Brennan  ← T023 (the lift-off panel)
+- Panel 4: "the airborne segments are too small to see in panel 4 - the instances are quite short in time, which is OK, as it shows the user that this is happening, even if not quite visible."
+- "Could we make panels 3 and 4 a bit shorter (the idea comes across very quickly), and add a panel 5 that has "extreme" airborne intervals, e.g. where the tire is visibly well above the road for a long period, that shows this more dramatically?"
+- "we need to limit the range of travel both up and down. Attached are context that give a deviation range roughly 0.11 meters in the positive and negative directions (0.22m total)". Source: a search summary Sean attached: a replacement rear shock for the 2010 to 2015 Prius (KYB 349035), 0.385 m compressed and 0.606 m extended; Toyota publishes no wheel travel.
+- Claude's choice: a second model (`fcn_VD_suspensionQuarterCarAirborne`) that flies, lands and has hard stops, beside the one that holds the tire down; panels 3 and 4 keep the first, where the spring stays inside the limits.
+Affects: W182 (closed), W183, W155, W037.
+
+## D324 · 2026-12-28 09:14 ET · Sean Brennan  ← T023b
+"Looks right, go on": the jump panel, and the shorter panels 3 and 4, are approved (commit c20801a). Claude goes on with the spring and damper in the stick figure's side view.
+Affects: W183 (closed), W184.
+
+## D325 · 2026-12-28 09:33 ET · Sean Brennan (an image of the vehicle drawings for class; no Q)
+"Can VDClass add an update to Demo 1 that shows, as the first panel, a side-by-side of all the stick-figure vehicle images? Sean is trying to get his students to use the helper functions here for vehicle plotting, and needs a single image that shows the different models next to each other. [...] If it makes sense to make a new demo (e.g. demo 0) that has this, outside of demo 1, that's fine too."
+Claude's choice: a new demo, first in the menu (`script_demo_VD_vehicleDrawings`), so every other demo's number goes up by one; the image also goes into the README.
+Affects: W185.
+
+## D326 · 2026-12-28 09:53 ET · Sean Brennan  ← T024 (the whole car in panel 6)
+- "panel 6 jumps ahead quite a bit and should not be in this demo. It's not a 1/4 car model being shown here [...] This is technically a half-car model, and those will be done (soon) and deserve their own demos, just not here."
+- In its place, three panels "still within the 1/4 model framework":
+  - "Include tire compressibility: Now, the suspension is 4th-order [...] Let's assume a value of 200 kN/m here (Prius tires are a bit "stiff"). For the damping, see attached context. Let's use a value of 0.04. For illustrating this behavior, let's introduce very sharp road features: square-edged potholes, triangular shapes, etc." The context is a search summary: vertical damping ratio 0.02 to 0.06.
+  - Tire diameter: "This rolling through effect is usually ignored - and we'll ignore it hereafter - but it would be good to show that it exists, and that the model behavior with and without it is more/less the same at high speeds (15 m/s or more)."
+  - "We'll include a pivot arm on the wheel's suspension, located in front of the wheel [...] The point of the pivot arm is to show that, including this arm does not significantly affect the vertical travel behavior". "Soon, after we finish the suspension work, we'll do a study that examines this suspension swing arm effect on vehicle behavior. That would be a good point to come back to the 1/2 car models".
+- Measured by Claude: the arm changes wheel and body by less than 1 mm. The diameter hardly matters to the body at 15 m/s (4 mm on the demo's road), but the wheel still differs by 14 mm; the panel says both.
+Affects: W184, W186, W155, W187.
+
+## D327 · 2026-12-28 10:23 ET · Sean Brennan  ← T026
+"For the last panel where the pivot arm is used, it's not clear that the pivot arm motion is being compared to the pure vertical motion. I think that's because a legend or annotation is missing on the bottom subplot. Otherwise, the animations look very good overall. And this edition, I think, would wrap up the edits on this demo." The legend is in; the quarter-car demo is approved with it.
+Affects: W186 (closed).
+
+## D328 · 2026-12-28 11:09 ET · Sean Brennan  ← T025
+"Yes, use it": the vehicle-drawings image, and with it the first demo and the stick figure from the side, are approved. Claude runs the full suite and then posts the merge request (MRG024), so that students get them.
+Affects: W184, W185 (closed), MRG024.
+
+## D329 · 2026-12-28 11:35 ET · Sean Brennan  ← Q415 (A)
+The shorter library list (W179) goes into the merge without a demo item: "A, but no need to do a demo of this. The student is waiting even now."
+Affects: W179, MRG024.

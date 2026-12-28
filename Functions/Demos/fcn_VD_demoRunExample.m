@@ -167,6 +167,17 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   % * lastMomentSwerve added (script_demo_VD_lastMomentSwerve, W159)
 %   % * its description and RunTime after Sean's look (D302)
 %   % * severalObjects added (script_demo_VD_severalObjects, W159, D307)
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * wheelOnSpring added (script_demo_VD_wheelOnSpring, W180)
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * wheelOnSpring became quarterCar (script_demo_VD_quarterCar, D320),
+%   %   with six more panels (D321, D323, D326)
+%   % * vehicleDrawings added, first in the menu (W185, D325); every later
+%   %   demo's number goes up by one
 
 % TO-DO:
 %
@@ -285,6 +296,14 @@ groupTitles = { ...
 	'backward', 'Working backward'};
 
 % ---- Models ----
+examples(end+1).Name = 'vehicleDrawings';
+examples(end).Group = "models";
+examples(end).Title = 'The vehicle drawings side by side, and the functions that draw them';
+examples(end).Description = ['One image with the stick-figure vehicles next to each other: the five models from above, the vehicle from the side, and the spring ' ...
+	'and damper, each with the function and option that draws it; then how to read a drawing, and five lines that draw your own (W185).'];
+examples(end).RunTime = 'about 25 s';
+examples(end).Script = 'script_demo_VD_vehicleDrawings';
+
 examples(end+1).Name = 'modelLadder';
 examples(end).Group = "models";
 examples(end).Title = 'Models from simple to detailed: the same steering into point mass, kinematic bicycle, st2dof';
@@ -361,6 +380,16 @@ examples(end).Description = ['Braking harder than a wet road allows, on dt7dof: 
 	'(BrakeSubsystem=); then the same braking while steering around a stopped car, without and with ABS (W138).'];
 examples(end).RunTime = 'about 35 s';
 examples(end).Script = 'script_demo_VD_ABS';
+
+examples(end+1).Name = 'quarterCar';
+examples(end).Group = "parts";
+examples(end).Title = 'A quarter-car on its spring and damper, moved up and down by the road';
+examples(end).Description = ['The first suspension animation: a quarter of the car''s body (306 kg) on a spring (1.5 Hz, damping ratio 0.45) ' ...
+	'above a rigid tire drives along a smooth random road, seen from the side; the spring shortens and lengthens. Before it, ' ...
+	'the ways to draw the damper; after it, a rougher road, and the moments where the tire lifts off; then an extreme one, ' ...
+	'where it flies; last, sharp edges in slow motion, with a tire that compresses, a round tire, and a pivot arm (W180 to W186).'];
+examples(end).RunTime = 'about 1 min 5 s';
+examples(end).Script = 'script_demo_VD_quarterCar';
 
 
 % ---- Maneuvers, scoring, plotting ----
