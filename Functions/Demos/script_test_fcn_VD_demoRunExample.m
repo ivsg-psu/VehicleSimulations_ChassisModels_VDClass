@@ -117,6 +117,10 @@
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST 20028: the wheel-on-spring demo (W180)
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * TEST 20028: now the quarter-car demo (D320)
 
 % TO-DO:
 %
@@ -204,7 +208,7 @@ end
 % The demos that exist are on the list and built
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
-		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve" "severalObjects" "wheelOnSpring"]
+		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve" "severalObjects" "quarterCar"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -945,17 +949,25 @@ changingHere = changingHere(all(~isnan(changingHere), 2), :);
 assert(all(changingHere(:,2) < changingHere(:,1) + 0.51) && all(changingHere(:,2) > changingHere(:,3) - 0.51));   % between the two roads
 close all
 
-%% TEST case: the wheel-on-spring demo runs; its spring moves enough to see, and the road never pulls
+%% TEST case: the quarter-car demo runs; its spring moves enough to see, and the tire has no reason to leave the road
 figNum = 20028;
-titleString = sprintf('TEST case: the wheel-on-spring demo runs; its spring moves enough to see, and the road never pulls (W180)');
+titleString = sprintf('TEST case: the quarter-car demo runs; its spring moves enough to see, and the tire has no reason to leave the road (W180)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-fcn_VD_demoRunExample('wheelOnSpring');
-fcn_INTERNAL_assertSolidLines('wheelOnSpring');
+fcn_VD_demoRunExample('quarterCar');
+fcn_INTERNAL_assertSolidLines('quarterCar');
 springResultsHere = evalin('base', 'results');
-assert(all(springResultsHere.RoadForces > 0));                                                % the model has no lift-off, so none may be needed
+% The model keeps the tire on the road, so the road must never have to pull:
+% its push is the suspension's force plus the tire's own weight and
+% acceleration, for a light (20 kg) and a heavy (42 kg) wheel (D320)
+tireAccelerationsHere = gradient(springResultsHere.RoadHeightRates, evalin('base', 'deltaT'));
+for tireMassHere = [20 42]
+	assert(all(springResultsHere.SuspensionForces + tireMassHere*(9.81 + tireAccelerationsHere) > 0));
+end
 assert(min(springResultsHere.SpringElongations) < -0.05 && max(springResultsHere.SpringElongations) > 0.05);   % visible, both ways
-assert(abs(springResultsHere.SpringRate - 20*(2*pi*1.5)^2) < 1E-9 && abs(springResultsHere.DamperRate - 2*0.45*20*2*pi*1.5) < 1E-9);   % Q410
+assert(abs(springResultsHere.SpringRate - 306*(2*pi*1.5)^2) < 1E-8 && abs(springResultsHere.DamperRate - 2*0.45*306*2*pi*1.5) < 1E-8);   % D320
+% The body's box never touches the drawn tire: spring at rest minus its largest shortening is longer than the tire's radius
+assert(evalin('base', 'springHeightAtRest') + min(springResultsHere.SpringElongations) > evalin('base', 'tireRadius') + 0.05);
 % The numbers in panel 2's text are those of the frames its marks lead to
 shownHere = springResultsHere.SpringElongations(evalin('base', 'frameIndices'));
 assert(min(shownHere) == evalin('base', 'shortestElongation') && max(shownHere) == evalin('base', 'longestElongation'));

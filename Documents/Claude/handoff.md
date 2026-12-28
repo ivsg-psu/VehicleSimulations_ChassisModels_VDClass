@@ -1,10 +1,10 @@
-# Handoff — 2026-12-27 22:20 ET
-Was doing: the first suspension animation (D318, D319), on `claude/2026-12-27-suspension-animation`: `fcn_VD_plotSpringPoints` (W178), the demo `script_demo_VD_wheelOnSpring` with `fcn_VD_suspensionOneWheel` and `fcn_VD_roadSurfaceRandomHeight` (W180), and the shorter library list (W179). Their tests, the demo's panel check and the menu test's cases for it pass; the full suite has not been run on this branch.
+# Handoff — 2026-12-28 07:42 ET
+Was doing: the first suspension animation (D318 to D320), on `claude/2026-12-27-suspension-animation`: `fcn_VD_plotSpringPoints` (W178), the demo `script_demo_VD_quarterCar` (a 306 kg box above a rigid tire) with `fcn_VD_suspensionQuarterCarRigidTire` and `fcn_VD_roadSurfaceRandomHeight` (W180), and the shorter library list (W179). Their tests, the demo's panel check and the menu test's cases for it pass; the full suite has not been run on this branch.
 Files touched: all committed on that branch.
 Running now: nothing.
-Next step: Sean's look (T022); then springs in a stick figure's side view. When this branch is on main, add `Done:` to the receipt `Requests\RepoCensus\RCPT_VDClass_for_RepoCensus_W040.md` (W179).
+Next step: Sean's look (T022b); then springs in a stick figure's side view. When this branch is on main, add `Done:` to the receipt `Requests\RepoCensus\RCPT_VDClass_for_RepoCensus_W040.md` (W179).
 Open questions: Q407 (parked with the suspension plan).
-Waiting on the user: T022.
+Waiting on the user: T022b.
 Waiting on other repos: W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus).
 Found this session: the kit's template check counts 876 failures in this repo, none in the three new functions and their tests; the new demo has four about the file names and version of this repo's demos. Drawing one frame of a two-plot panel takes about 80 ms, so an animation's frames need 0.1 s each to play at true speed.
 Commit message ready: none pending.

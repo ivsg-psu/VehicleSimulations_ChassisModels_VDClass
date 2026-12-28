@@ -171,6 +171,10 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_demoRunExample
 %   % * wheelOnSpring added (script_demo_VD_wheelOnSpring, W180)
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * wheelOnSpring became quarterCar (script_demo_VD_quarterCar, D320)
 
 % TO-DO:
 %
@@ -366,13 +370,13 @@ examples(end).Description = ['Braking harder than a wet road allows, on dt7dof: 
 examples(end).RunTime = 'about 35 s';
 examples(end).Script = 'script_demo_VD_ABS';
 
-examples(end+1).Name = 'wheelOnSpring';
+examples(end+1).Name = 'quarterCar';
 examples(end).Group = "parts";
-examples(end).Title = 'One wheel on a spring and damper, moved up and down by the road';
-examples(end).Description = ['The first suspension animation: a 20 kg wheel on a soft spring (1.5 Hz, damping ratio 0.45) drives along ' ...
-	'a smooth random road, seen from the side; the spring shortens and lengthens as the road moves its lower end (W180).'];
+examples(end).Title = 'A quarter-car on its spring and damper, moved up and down by the road';
+examples(end).Description = ['The first suspension animation: a quarter of the car''s body (306 kg) on a spring (1.5 Hz, damping ratio 0.45) ' ...
+	'above a rigid tire drives along a smooth random road, seen from the side; the spring shortens and lengthens (W180).'];
 examples(end).RunTime = 'about 20 s';
-examples(end).Script = 'script_demo_VD_wheelOnSpring';
+examples(end).Script = 'script_demo_VD_quarterCar';
 
 
 % ---- Maneuvers, scoring, plotting ----

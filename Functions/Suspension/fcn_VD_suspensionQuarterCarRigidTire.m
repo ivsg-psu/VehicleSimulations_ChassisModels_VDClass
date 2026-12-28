@@ -1,32 +1,35 @@
-function [wheelStates, results] = fcn_VD_suspensionOneWheel(roadMotion, times, options)
-%% fcn_VD_suspensionOneWheel
-% Simulates one wheel, a mass that can only move up and down, standing on a
-% spring and a damper whose lower ends follow the road (a "base-excited"
-% mass, spring and damper):
+function [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion, times, options)
+%% fcn_VD_suspensionQuarterCarRigidTire
+% Simulates a quarter of a car going up and down over a road: a quarter of
+% the car's body, held above one rigid tire by a spring and a damper:
 %
-%            [ wheel, mass m ]     height z, measured from rest
+%            [ body, mass m ]      height z, measured from rest
 %               |       |
 %             spring  damper       rates k and c
 %               |       |
+%              ( rigid tire )      height zr, the same as the road's
 %            ---- road ----        height zr, given over time
 %
 %      m*zDotDot = k*(zr - z) + c*(zrDot - zDot)
 %
 % Both heights are measured from where they are at rest on a flat road, so
 % the weight, and the spring's compression that carries it, cancel out. The
-% spring is set by how the wheel should behave: its natural frequency fn and
+% spring is set by how the body should behave: its natural frequency fn and
 % damping ratio zeta give
 %
 %      k = m*(2*pi*fn)^2      c = 2*zeta*m*(2*pi*fn)
 %
-% The road acts only at the point below the wheel's center: the wheel's
-% round shape is left out. The wheel never leaves the road here: the spring
-% would pull it back down. results.RoadForces says whether that happened
-% (a real road cannot pull, so a value below 0 means lift-off was missed).
+% So for a given fn and zeta the body's motion does not depend on its mass;
+% the spring, the damper and the forces grow in proportion to it.
+%
+% The tire does not deform and never leaves the road, so its center moves
+% exactly as the road does, and the tire's own mass does not enter the
+% equation. The road acts only at the point below the tire's center: the
+% tire's round shape is left out.
 %
 % FORMAT:
 %
-%      [wheelStates, results] = fcn_VD_suspensionOneWheel(roadMotion, times, ...
+%      [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion, times, ...
 %          (Mass=...), (NaturalFrequency=...), (DampingRatio=...), ...
 %          (InitialStates=...), (FigNum=...))
 %
@@ -35,7 +38,7 @@ function [wheelStates, results] = fcn_VD_suspensionOneWheel(roadMotion, times, o
 %      roadMotion: a function handle, called as
 %          [roadHeight, roadHeightRate] = roadMotion(t)
 %      with t a column of times in s; it gives columns of the road's height
-%      under the wheel, in m, and of that height's rate of change, in m/s.
+%      under the tire, in m, and of that height's rate of change, in m/s.
 %      A function rather than a list, since the Runge-Kutta solver also
 %      looks at the road between two times.
 %
@@ -43,18 +46,18 @@ function [wheelStates, results] = fcn_VD_suspensionOneWheel(roadMotion, times, o
 %
 %      (OPTIONAL INPUTS, Name=Value)
 %
-%      Mass: what moves: the tire, wheel and hub together, in kg. Default 20
-%      (Sean, Q410).
+%      Mass: the body's share on this tire, in kg. Default 306, a quarter
+%      of the 2013 Prius' sprung mass, about 1225 kg (an estimate; Sean,
+%      D320). A real front corner carries more than a rear one.
 %
-%      NaturalFrequency: in Hz. Default 1.5 (Sean, Q410). This is a soft
-%      spring, chosen so its motion can be seen; a tire alone is far
-%      stiffer.
+%      NaturalFrequency: of the body on its spring, in Hz. Default 1.5
+%      (Sean, D320).
 %
 %      DampingRatio: 0 is no damping, 1 is critical damping. Default 0.45
-%      (Sean, Q410).
+%      (Sean, D320).
 %
-%      InitialStates: [height; vertical speed] of the wheel at times(1), in m
-%      and m/s. Default: [], the wheel moves with the road at that moment.
+%      InitialStates: [height; vertical speed] of the body at times(1), in m
+%      and m/s. Default: [], the body moves with the road at that moment.
 %
 %      FigNum: [] (default) plots nothing. A number plots the heights and
 %      the spring's elongation in that figure. -1 is fast mode: input checks
@@ -62,16 +65,17 @@ function [wheelStates, results] = fcn_VD_suspensionOneWheel(roadMotion, times, o
 %
 % OUTPUTS:
 %
-%      wheelStates: N x 2, [height, vertical speed] of the wheel, in m and
+%      bodyStates: N x 2, [height, vertical speed] of the body, in m and
 %      m/s, one row per time.
 %
 %      results: a structure with fields
-%          RoadHeights       : N x 1, m
+%          RoadHeights       : N x 1, m; also the rigid tire's height
 %          RoadHeightRates   : N x 1, m/s
-%          SpringElongations : N x 1, m: wheel height minus road height;
+%          SpringElongations : N x 1, m: body height minus road height;
 %                              positive is longer than at rest
-%          RoadForces        : N x 1, N: the road's push on the wheel, up,
-%                              weight included
+%          SuspensionForces  : N x 1, N: the push of spring and damper up
+%                              on the body, and down on the tire; at rest it
+%                              is the body's weight
 %          SpringRate        : N/m
 %          DamperRate        : N*s/m
 %
@@ -84,9 +88,9 @@ function [wheelStates, results] = fcn_VD_suspensionOneWheel(roadMotion, times, o
 %      % A road that goes up and down 2 cm, once a second
 %      roadMotion = @(t) deal(0.02*sin(2*pi*t), 0.02*2*pi*cos(2*pi*t));
 %      times = (0:0.01:5)';
-%      [wheelStates, results] = fcn_VD_suspensionOneWheel(roadMotion, times, FigNum=1);
+%      [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion, times, FigNum=1);
 %
-%     See the script: script_test_fcn_VD_suspensionOneWheel
+%     See the script: script_test_fcn_VD_suspensionQuarterCarRigidTire
 %     for a full test suite.
 %
 % This function was written on 2026_12_27 by S. Brennan, drafted with Claude
@@ -99,11 +103,18 @@ function [wheelStates, results] = fcn_VD_suspensionOneWheel(roadMotion, times, o
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_suspensionOneWheel
 %   % * First write (W180, D318, Q410), for the one-wheel spring animation
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_suspensionQuarterCarRigidTire
+%   % * Renamed from fcn_VD_suspensionOneWheel: the mass is now a quarter of
+%   %   the car's body, above a rigid tire (D320)
+%   % * RoadForces became SuspensionForces: the tire's mass is not here, so
+%   %   the road's own push is not known
 
 % TO-DO:
 %
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu
-% - The body above the wheel, the tire's own spring and lift-off: W155,
+% - The tire's own mass and spring, and lift-off: W155,
 %   % Documents/Documentation_VDClass_SuspensionModels.md, section 2
 
 
@@ -112,7 +123,7 @@ function [wheelStates, results] = fcn_VD_suspensionOneWheel(roadMotion, times, o
 arguments
 	roadMotion
 	times
-	options.Mass = 20
+	options.Mass = 306
 	options.NaturalFrequency = 1.5
 	options.DampingRatio = 0.45
 	options.InitialStates = []
@@ -157,27 +168,27 @@ end
 if flag_check_inputs
 	isFiniteScalar = @(value) isnumeric(value) && isscalar(value) && isreal(value) && isfinite(value);
 	if ~isa(roadMotion, 'function_handle')
-		error('fcn_VD_suspensionOneWheel:roadMotion', ...
+		error('fcn_VD_suspensionQuarterCarRigidTire:roadMotion', ...
 			'roadMotion must be a function handle: [roadHeight, roadHeightRate] = roadMotion(t).');
 	end
 	if ~isnumeric(times) || ~iscolumn(times) || numel(times) < 2 || ~all(isfinite(times)) || any(diff(times) <= 0)
-		error('fcn_VD_suspensionOneWheel:times', 'times must be a column of two or more finite, strictly increasing times, in s.');
+		error('fcn_VD_suspensionQuarterCarRigidTire:times', 'times must be a column of two or more finite, strictly increasing times, in s.');
 	end
 	if ~isFiniteScalar(options.Mass) || options.Mass <= 0
-		error('fcn_VD_suspensionOneWheel:mass', 'Mass must be one number of kg, more than 0.');
+		error('fcn_VD_suspensionQuarterCarRigidTire:mass', 'Mass must be one number of kg, more than 0.');
 	end
 	if ~isFiniteScalar(options.NaturalFrequency) || options.NaturalFrequency <= 0
-		error('fcn_VD_suspensionOneWheel:naturalFrequency', 'NaturalFrequency must be one number of Hz, more than 0.');
+		error('fcn_VD_suspensionQuarterCarRigidTire:naturalFrequency', 'NaturalFrequency must be one number of Hz, more than 0.');
 	end
 	if ~isFiniteScalar(options.DampingRatio) || options.DampingRatio < 0
-		error('fcn_VD_suspensionOneWheel:dampingRatio', 'DampingRatio must be one number, 0 or more.');
+		error('fcn_VD_suspensionQuarterCarRigidTire:dampingRatio', 'DampingRatio must be one number, 0 or more.');
 	end
 	if ~isempty(options.InitialStates) && ~(isnumeric(options.InitialStates) && isequal(size(options.InitialStates), [2 1]) ...
 			&& all(isfinite(options.InitialStates)))
-		error('fcn_VD_suspensionOneWheel:initialStates', 'InitialStates must be a column [height; vertical speed], in m and m/s.');
+		error('fcn_VD_suspensionQuarterCarRigidTire:initialStates', 'InitialStates must be a column [height; vertical speed], in m and m/s.');
 	end
 	if ~isempty(figNum) && ~(isFiniteScalar(figNum) && figNum >= 1 && mod(figNum,1) == 0)
-		error('fcn_VD_suspensionOneWheel:figNum', 'FigNum must be empty, a whole number 1 or more, or -1 (fast mode).');
+		error('fcn_VD_suspensionQuarterCarRigidTire:figNum', 'FigNum must be empty, a whole number 1 or more, or -1 (fast mode).');
 	end
 end
 
@@ -203,19 +214,19 @@ damperRate = 2*options.DampingRatio*mass*naturalFrequency;  % N*s/m
 [roadHeights, roadHeightRates] = roadMotion(times);
 initialStates = options.InitialStates;
 if isempty(initialStates)
-	initialStates = [roadHeights(1); roadHeightRates(1)];   % the wheel moves with the road
+	initialStates = [roadHeights(1); roadHeightRates(1)];   % the body moves with the road
 end
 
 derivativeFunction = @(t, states, ~) fcn_INTERNAL_derivatives(t, states, roadMotion, springRate/mass, damperRate/mass);
-wheelStates = fcn_VD_simulateRungeKutta(derivativeFunction, initialStates, times, FigNum=-1);
+bodyStates = fcn_VD_simulateRungeKutta(derivativeFunction, initialStates, times, FigNum=-1);
 
 % What the spring and the damper did
-springElongations = wheelStates(:,1) - roadHeights;
-elongationRates = wheelStates(:,2) - roadHeightRates;
+springElongations = bodyStates(:,1) - roadHeights;
+elongationRates = bodyStates(:,2) - roadHeightRates;
 results.RoadHeights = roadHeights;
 results.RoadHeightRates = roadHeightRates;
 results.SpringElongations = springElongations;
-results.RoadForces = mass*gravity - springRate*springElongations - damperRate*elongationRates;
+results.SuspensionForces = mass*gravity - springRate*springElongations - damperRate*elongationRates;
 results.SpringRate = springRate;
 results.DamperRate = damperRate;
 
@@ -236,8 +247,8 @@ if flag_do_plots
 	heightAxes = subplot(2,1,1,'Parent',figHandle);
 	hold(heightAxes, 'on');
 	grid(heightAxes, 'on');
-	plot(heightAxes, times, 100*roadHeights, '-', 'LineWidth', 3, 'Color', [0.55 0.55 0.55], 'DisplayName', 'road');
-	plot(heightAxes, times, 100*wheelStates(:,1), '-', 'LineWidth', 2, 'Color', [0.85 0.33 0.10], 'DisplayName', 'wheel');
+	plot(heightAxes, times, 100*roadHeights, '-', 'LineWidth', 3, 'Color', [0.55 0.55 0.55], 'DisplayName', 'road and tire');
+	plot(heightAxes, times, 100*bodyStates(:,1), '-', 'LineWidth', 2, 'Color', [0.85 0.33 0.10], 'DisplayName', 'body');
 	ylabel(heightAxes, 'Height from rest [cm]');
 	legend(heightAxes, 'Location', 'best');
 	springAxes = subplot(2,1,2,'Parent',figHandle);
@@ -267,7 +278,7 @@ end % Ends main function
 
 %% fcn_INTERNAL_derivatives
 function dStatesDt = fcn_INTERNAL_derivatives(t, states, roadMotion, springOverMass, damperOverMass)
-% The wheel's speed and acceleration, from its height and speed and the
+% The body's speed and acceleration, from its height and speed and the
 % road's at that moment
 [roadHeight, roadHeightRate] = roadMotion(t);
 dStatesDt = [states(2); ...

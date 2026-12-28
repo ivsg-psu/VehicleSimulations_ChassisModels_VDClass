@@ -1,5 +1,5 @@
-% script_test_fcn_VD_suspensionOneWheel.m
-% tests fcn_VD_suspensionOneWheel.m
+% script_test_fcn_VD_suspensionQuarterCarRigidTire.m
+% tests fcn_VD_suspensionQuarterCarRigidTire.m
 %
 % IVSG template: test script v1.2 (2026-12-12)
 
@@ -8,6 +8,11 @@
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_suspensionOneWheel
 %   % * First write (W180)
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_suspensionQuarterCarRigidTire
+%   % * Renamed with its function; the mass is now a quarter of the body
+%   % * New TEST 20006: the motion does not depend on the mass (D320)
 
 % TO-DO:
 %
@@ -46,22 +51,22 @@ titleString = sprintf('DEMO case: a road that rises and falls 2 cm, once a secon
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figHandle = figure(figNum); clf(figHandle);
 
-% 1. The road's height under the wheel, and its rate of change, at time t
+% 1. The road's height under the tire, and its rate of change, at time t
 roadMotion = @(t) deal(0.02*sin(2*pi*t), 0.02*2*pi*cos(2*pi*t));
 
 % 2. The times to simulate, in s
 times = (0:0.01:5)';
 
-% The call, exactly as you would type it. The wheel is the default one:
-% 20 kg on a 1.5 Hz spring, damping ratio 0.45
-[wheelStates, results] = fcn_VD_suspensionOneWheel(roadMotion, times, FigNum=figNum);
+% The call, exactly as you would type it. The quarter-car is the default
+% one: a 306 kg body on a 1.5 Hz spring, damping ratio 0.45
+[bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion, times, FigNum=figNum);
 
 sgtitle(figHandle, titleString, 'Interpreter','none');
 
 % For automatic testing only: check the results
-assert(isequal(size(wheelStates), [numel(times) 2]));
+assert(isequal(size(bodyStates), [numel(times) 2]));
 assert(isstruct(results));
-assert(max(abs(results.SpringElongations - (wheelStates(:,1) - results.RoadHeights))) < 1E-12);
+assert(max(abs(results.SpringElongations - (bodyStates(:,1) - results.RoadHeights))) < 1E-12);
 assert(numel(findobj(figHandle,'Type','axes')) == 2);
 
 %% Check assertions for basic path operations and function testing
@@ -81,16 +86,16 @@ assert(numel(findobj(figHandle,'Type','axes')) == 2);
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST cases\n');
 
-%% TEST case: on a flat road nothing moves, and the road carries the weight
+%% TEST case: on a flat road nothing moves, and the spring carries the weight
 figNum = 20001;
-titleString = sprintf('TEST case: on a flat road nothing moves, and the road carries the weight');
+titleString = sprintf('TEST case: on a flat road nothing moves, and the spring carries the weight');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
 flatRoad = @(t) deal(zeros(size(t)), zeros(size(t)));
-[wheelStates, results] = fcn_VD_suspensionOneWheel(flatRoad, (0:0.01:1)');
-assert(all(wheelStates == 0, 'all'));
-assert(max(abs(results.RoadForces - 20*9.81)) < 1E-9);
+[bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(flatRoad, (0:0.01:1)');
+assert(all(bodyStates == 0, 'all'));
+assert(max(abs(results.SuspensionForces - 306*9.81)) < 1E-9);
 
 %% TEST case: pushed down and let go, it swings as the textbook says
 figNum = 20002;
@@ -103,9 +108,9 @@ naturalRate = 2*pi*1.5;
 dampingRatio = 0.45;
 dampedRate = naturalRate*sqrt(1 - dampingRatio^2);
 times = (0:0.005:3)';
-wheelStates = fcn_VD_suspensionOneWheel(flatRoad, times, InitialStates=[-0.05; 0]);
+bodyStates = fcn_VD_suspensionQuarterCarRigidTire(flatRoad, times, InitialStates=[-0.05; 0]);
 textbook = -0.05*exp(-dampingRatio*naturalRate*times).*(cos(dampedRate*times) + dampingRatio/sqrt(1 - dampingRatio^2)*sin(dampedRate*times));
-assert(max(abs(wheelStates(:,1) - textbook)) < 1E-8);
+assert(max(abs(bodyStates(:,1) - textbook)) < 1E-8);
 
 %% TEST case: on a sine road it follows the exact steady solution, slow, at resonance and fast
 figNum = 20003;
@@ -124,12 +129,12 @@ for ith_frequency = 1:3
 	steadyHeights = imag(0.02*response*exp(1i*roadRate*times));
 	steadySpeeds = imag(0.02*response*1i*roadRate*exp(1i*roadRate*times));
 	roadMotion = @(t) deal(0.02*sin(roadRate*t), 0.02*roadRate*cos(roadRate*t));
-	wheelStates = fcn_VD_suspensionOneWheel(roadMotion, times, InitialStates=[steadyHeights(1); steadySpeeds(1)]);
-	assert(max(abs(wheelStates(:,1) - steadyHeights)) < 1E-7);
-	assert(max(abs(wheelStates(:,2) - steadySpeeds)) < 1E-6);
+	bodyStates = fcn_VD_suspensionQuarterCarRigidTire(roadMotion, times, InitialStates=[steadyHeights(1); steadySpeeds(1)]);
+	assert(max(abs(bodyStates(:,1) - steadyHeights)) < 1E-7);
+	assert(max(abs(bodyStates(:,2) - steadySpeeds)) < 1E-6);
 	sizeRatios(ith_frequency) = abs(response);
 end
-% Slow waves: the wheel rides along. Near its own frequency it moves more
+% Slow waves: the body rides along. Near its own frequency it moves more
 % than the road. Fast ones: less
 assert(abs(sizeRatios(1) - 1) < 0.05 && sizeRatios(2) > 1.3 && sizeRatios(3) < 0.5);
 
@@ -140,24 +145,35 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
 roadMotion = @(t) deal(0.02*sin(9*t) + 0.01*sin(14*t), 0.18*cos(9*t) + 0.14*cos(14*t));
-coarseStates = fcn_VD_suspensionOneWheel(roadMotion, (0:0.01:4)');
-fineStates = fcn_VD_suspensionOneWheel(roadMotion, (0:0.005:4)');
+coarseStates = fcn_VD_suspensionQuarterCarRigidTire(roadMotion, (0:0.01:4)');
+fineStates = fcn_VD_suspensionQuarterCarRigidTire(roadMotion, (0:0.005:4)');
 assert(max(abs(coarseStates - fineStates(1:2:end,:)), [], 'all') < 1E-6);
 
-%% TEST case: the road's force is the mass times gravity plus its acceleration
+%% TEST case: the suspension's force is the mass times gravity plus its acceleration
 figNum = 20005;
-titleString = sprintf('TEST case: the road''s force is the mass times gravity plus its acceleration');
+titleString = sprintf('TEST case: the suspension''s force is the mass times gravity plus its acceleration');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
 times = (0:0.001:2)';
-[wheelStates, results] = fcn_VD_suspensionOneWheel(roadMotion, times, Mass=30, NaturalFrequency=2, DampingRatio=0.3);
-accelerations = (wheelStates(3:end,2) - wheelStates(1:end-2,2))/0.002;   % from the speeds, not from the forces
-assert(max(abs(results.RoadForces(2:end-1) - 30*(9.81 + accelerations))) < 0.05);
+[bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion, times, Mass=30, NaturalFrequency=2, DampingRatio=0.3);
+accelerations = (bodyStates(3:end,2) - bodyStates(1:end-2,2))/0.002;   % from the speeds, not from the forces
+assert(max(abs(results.SuspensionForces(2:end-1) - 30*(9.81 + accelerations))) < 0.05);
 assert(abs(results.SpringRate - 30*(4*pi)^2) < 1E-9 && abs(results.DamperRate - 2*0.3*30*4*pi) < 1E-9);
 
-%% TEST case: inputs that make no sense are refused, with a message saying why
+%% TEST case: with the same frequency and damping ratio, the mass changes the forces but not the motion
 figNum = 20006;
+titleString = sprintf('TEST case: with the same frequency and damping ratio, the mass changes the forces but not the motion');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+[lightStates, lightResults] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion, times, Mass=20);
+[heavyStates, heavyResults] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion, times, Mass=306);
+assert(max(abs(lightStates - heavyStates), [], 'all') < 1E-12);
+assert(max(abs(heavyResults.SuspensionForces/306 - lightResults.SuspensionForces/20)) < 1E-9);
+
+%% TEST case: inputs that make no sense are refused, with a message saying why
+figNum = 20007;
 titleString = sprintf('TEST case: inputs that make no sense are refused, with a message saying why');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
@@ -175,11 +191,11 @@ badCalls = { ...
 for ith_call = 1:size(badCalls, 1)
 	foundIdentifier = 'no error';
 	try
-		fcn_VD_suspensionOneWheel(badCalls{ith_call,1}{:});
+		fcn_VD_suspensionQuarterCarRigidTire(badCalls{ith_call,1}{:});
 	catch errorStruct
 		foundIdentifier = errorStruct.identifier;
 	end
-	assert(strcmp(foundIdentifier, ['fcn_VD_suspensionOneWheel:' badCalls{ith_call,2}]), ...
+	assert(strcmp(foundIdentifier, ['fcn_VD_suspensionQuarterCarRigidTire:' badCalls{ith_call,2}]), ...
 		'Bad call %d gave "%s", expected "%s"', ith_call, foundIdentifier, badCalls{ith_call,2});
 end
 
@@ -206,8 +222,8 @@ figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
 figure(figNum); close(figNum);
 
-fastStates = fcn_VD_suspensionOneWheel(roadMotion, goodTimes, FigNum=-1);
-assert(isequal(fastStates, fcn_VD_suspensionOneWheel(roadMotion, goodTimes)));
+fastStates = fcn_VD_suspensionQuarterCarRigidTire(roadMotion, goodTimes, FigNum=-1);
+assert(isequal(fastStates, fcn_VD_suspensionQuarterCarRigidTire(roadMotion, goodTimes)));
 
 % Make sure plot did NOT open up
 assert(isempty(findall(groot, 'Type', 'figure')));
@@ -233,7 +249,7 @@ assert(isempty(findall(groot, 'Type', 'figure')));
 if 1==0
 
 	%% Fails because the road is a list, not a function of time
-	fcn_VD_suspensionOneWheel([0 0.02 0], (0:0.1:0.2)');
+	fcn_VD_suspensionQuarterCarRigidTire([0 0.02 0], (0:0.1:0.2)');
 
 end
 

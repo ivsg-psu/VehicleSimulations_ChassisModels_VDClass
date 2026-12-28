@@ -1619,3 +1619,13 @@ Affects: W178, W180, W155.
 - Q410: "the spring should be soft and matched to a 1.5 Hertz natural frequency with a damping ratio of about 0.45. And let's assume the unsprung mass, including all of the tire and hub assembly combined, is 20 kg."
 - Q409 A: dependencies.json lists only the libraries the code uses, after a test install.
 Affects: W178, W179, W180.
+
+## D320 · 2026-12-28 07:31 ET · Sean Brennan  ← T022 ("Needs changes"), Q411 (answered in his own words)
+"The animation is a good start. Now, let's switch up the mass formulation":
+- "let's have the model explicitly follow a 1/4-car model type: the mass is a "box" held above the tire by the spring (and damper, not shown), and the mass of the box is 1/4 that of the sprung mass of the car which (assuming the 2013 Prius) is about 1225kg (context attached), making the 1/4-car mass weight about 306 kg."
+- "Let's retune the spring and damper to again generate a 1.5Hz natural frequency, 0.45 damping ratio with this 306kg mass."
+- "The tire is now considered rigid, and receives the road vertical profile as before: only through a single point of contact directly under its rotation point."
+- "we will build soon a "family" of suspension models soon that check some of these assumptions - let's get the animation working first as this will be very useful to compare."
+Source of the 1225 kg: a search summary Sean attached, itself an estimate (sprung 1215 to 1240 kg of 1380 kg curb; unsprung 38 to 42 kg per front corner, 32 to 40 kg per rear one; more of the sprung mass on the front). Toyota publishes no split.
+Replaces the 20 kg mass of Q410 (D319). Claude's choice: the model, the demo and its explanation were renamed to say quarter-car (`fcn_VD_suspensionQuarterCarRigidTire`, `script_demo_VD_quarterCar`), since none had reached main.
+Affects: W178, W180, W155, W037.
