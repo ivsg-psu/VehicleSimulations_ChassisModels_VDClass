@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q415 · S001 · W186 (W167 to W169 are free too) · D326 · T026 · B023 · L042 · R001**
+**ID ledger: next Q415 · S001 · W188 (W167 to W169 are free too) · D327 · T027 · B023 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -23,29 +23,31 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-28 09:42. One card is open: the suspension animations and the vehicle drawings. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-28 10:17. One card is open: the suspension animations and the vehicle drawings. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
-**Agents working now:** none (2026-12-28 09:42). Last release: VDClass_2026_12_23b (main db30152, MRG022).
+**Agents working now:** none (2026-12-28 10:17). Last release: VDClass_2026_12_23b (main db30152, MRG022).
 
 ### #1 A viewer sees a wheel's spring compress and stretch in a side, front or rear view
-*A menu demo shows a quarter-car with its spring and damper on three roads, up to one where the tire flies; Sean approved it (D321 to D324). New and not yet seen by Sean: the same spring and damper on a whole car, seen from the side; and a first demo with the vehicle drawings side by side, for his students. Not built yet: the views from the front and the rear.*
+*A menu demo shows a quarter-car with its spring and damper on three roads, up to one where the tire flies; Sean approved it (D321 to D324). New and not yet seen by Sean: three more quarter-car panels (a tire that compresses, a round tire, a pivot arm; D326). Waiting for his answer: a first demo with the vehicle drawings side by side, for his students. Not built yet: the views from the front and the rear, and the half-car.*
 - **Status:** Now
 - **Goal:** G1
 - **What:** drawing tools for the suspension: the spring (D318) and the damper (D321).
 - **Why:** the suspension models come next (parked below), and they are hard to follow without seeing the spring work.
 - **How:** a function gives the points only; the plotting tools choose place, color and line width. The spring must read inside one subplot of the 760 x 720 demo window.
-- **Then:** Claude draws the front and rear views the same way; then the suspension models themselves (W037, W155).
+- **Then:** the half-car with its own demo and the pivot-arm study (W187); the front and rear views; the four-wheel suspension (W156).
 - **Next by:** Sean
-- **Next:** look at the vehicle-drawings image (T025) and the whole car from the side (T024); then Claude draws the front and rear views.
+- **Next:** look at the quarter-car's panels 6 to 8 (T026) and the vehicle-drawings image (T025).
 - **Sean's part:** Light: one look at the animation
 - **Duration:** Claude about 15 min for the front and rear views (the side view took 12), Sean 5 min
 - **Can start:** now
-- **As of:** 2026-12-28 09:42
+- **As of:** 2026-12-28 10:17
 - **W-items:**
+  - T026 (Sean, light): the quarter-car's panels 6 to 8
+  - W186 (Sean, light): `fcn_VD_suspensionQuarterCarFlexibleTire` (tire stiffness, round tire, pivot arm) and the demo's panels 6 to 8 (D326); built and tested, closes with T026
   - T025 (Sean, light): the vehicle drawings side by side, one image for class
   - W185 (Sean, light): `script_demo_VD_vehicleDrawings`, first in the menu, and the same image in the README (D325); built and tested, closes with T025
-  - T024 (Sean, light): the whole car from the side, in panel 6
-  - W184 (Sean, light): `fcn_VD_plotVehicleStickFigureSide`, the stick figure from the side with a spring and damper at each wheel, for single and double track; built and tested, closes with T024
+  - W184 (Sean, light): `fcn_VD_plotVehicleStickFigureSide`, the stick figure from the side; built and tested. It is in the vehicle-drawings image now, so it closes with T025 (T024 is closed: the whole car does not belong in the quarter-car demo, D326)
+  - W187 (not started): the half-car (front and rear axle, pitch) with its own demo, and the study of the pivot arm on it (D326). The code of the earlier whole-car panel is in git: `git show 7bea97b:DemoScripts/script_demo_VD_quarterCar.m`
 
 ## Waiting on the user
 *Only what is still undecided or untested.*
@@ -53,7 +55,7 @@
 - none
 ### Tests to run
 - **T025**, the vehicle drawings (W185, D325): look at `Images/README_vehicleDrawings.png`, or run `script_demo_VD`, then `script_demo_VD_vehicleDrawings` (about 25 s). Judge: is it the single image wanted for class; is anything missing or too small; are panel 3's five lines the right start for a student.
-- **T024**, the whole car from the side (W184): run `script_demo_VD`, then `demoStartPanel = 6; script_demo_VD_quarterCar` (about 5 s; the whole demo about 40 s). Judge: does it read as a car; can the springs be seen to work at this size; does the pitching look believable. The four-wheel version is in the picture `Project_VDClass\scratch\W184\sideView_cases.png`.
+- **T026**, the quarter-car's panels 6 to 8 (W186, D326): run `script_demo_VD`, then `demoStartPanel = 6; script_demo_VD_quarterCar` (about 27 s; the whole demo about 1 min 5 s). Judge: is the tire's squeezing easy to see; is the round tire's push back and forward clear; is panel 7's message right (nearly the same for the body at 15 m/s, not for the wheel); does the pivot arm read as one.
 ### Merges
 - none (MRG023 brought this list to main)
 ### Waiting on other repos (nothing to do here)

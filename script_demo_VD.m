@@ -61,6 +61,9 @@
 %   % * New fcn_VD_suspensionQuarterCarAirborne: the same quarter-car, with
 %   %   a tire that flies and lands, and limited travel; shown in the
 %   %   demo's panel 5 (W183)
+%   % * New fcn_VD_suspensionQuarterCarFlexibleTire: a quarter-car whose
+%   %   tire is a spring too, over potholes and edges; as options a round
+%   %   tire and a pivot arm; the demo's panels 6 to 8 (W186)
 %   % * New fcn_VD_plotVehicleStickFigureSide: the stick figure seen from
 %   %   the side, with a spring and a damper at each wheel (W184)
 %   % * New first demo, script_demo_VD_vehicleDrawings: the vehicle

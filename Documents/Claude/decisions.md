@@ -1657,3 +1657,12 @@ Affects: W183 (closed), W184.
 "Can VDClass add an update to Demo 1 that shows, as the first panel, a side-by-side of all the stick-figure vehicle images? Sean is trying to get his students to use the helper functions here for vehicle plotting, and needs a single image that shows the different models next to each other. [...] If it makes sense to make a new demo (e.g. demo 0) that has this, outside of demo 1, that's fine too."
 Claude's choice: a new demo, first in the menu (`script_demo_VD_vehicleDrawings`), so every other demo's number goes up by one; the image also goes into the README.
 Affects: W185.
+
+## D326 · 2026-12-28 09:53 ET · Sean Brennan  ← T024 (the whole car in panel 6)
+- "panel 6 jumps ahead quite a bit and should not be in this demo. It's not a 1/4 car model being shown here [...] This is technically a half-car model, and those will be done (soon) and deserve their own demos, just not here."
+- In its place, three panels "still within the 1/4 model framework":
+  - "Include tire compressibility: Now, the suspension is 4th-order [...] Let's assume a value of 200 kN/m here (Prius tires are a bit "stiff"). For the damping, see attached context. Let's use a value of 0.04. For illustrating this behavior, let's introduce very sharp road features: square-edged potholes, triangular shapes, etc." The context is a search summary: vertical damping ratio 0.02 to 0.06.
+  - Tire diameter: "This rolling through effect is usually ignored - and we'll ignore it hereafter - but it would be good to show that it exists, and that the model behavior with and without it is more/less the same at high speeds (15 m/s or more)."
+  - "We'll include a pivot arm on the wheel's suspension, located in front of the wheel [...] The point of the pivot arm is to show that, including this arm does not significantly affect the vertical travel behavior". "Soon, after we finish the suspension work, we'll do a study that examines this suspension swing arm effect on vehicle behavior. That would be a good point to come back to the 1/2 car models".
+- Measured by Claude: the arm changes wheel and body by less than 1 mm. The diameter hardly matters to the body at 15 m/s (4 mm on the demo's road), but the wheel still differs by 14 mm; the panel says both.
+Affects: W184, W186, W155, W187.

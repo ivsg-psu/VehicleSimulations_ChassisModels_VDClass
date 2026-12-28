@@ -122,7 +122,8 @@
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST 20028: now the quarter-car demo (D320), with its lift-off
 %   %   moments and the damper's stroke (D321), and the flights of its
-%   %   extreme road (D323) and the springs of its whole car (W184)
+%   %   extreme road (D323), and what panels 6 to 8 say about a flexible
+%   %   and round tire and a pivot arm (D326)
 %   % * TEST 20029: the vehicle-drawings demo (W185)
 
 % TO-DO:
@@ -986,14 +987,21 @@ assert(any(jumpResultsHere.StopSides == -1) && any(jumpResultsHere.StopSides == 
 for elongationsHere = {jumpResultsHere.SpringElongations, roughResultsHere.SpringElongations, springResultsHere.SpringElongations}
 	assert(min(elongationsHere{1}) > travelLimitsHere(1) - 1E-9 && max(elongationsHere{1}) < travelLimitsHere(2) + 1E-9);
 end
-% Panel 6, the whole car: the springs as drawn are the springs as simulated
-% (within 5 mm: a pitched car's springs also lean a little)
-carElongationsHere = evalin('base', 'axleElongations');
-for sampleHere = 1:25:size(carElongationsHere, 1)
-	carStatesHere = struct('BodyHeight', evalin('base', sprintf('carHeights(%d)', sampleHere)), 'BodyPitch', evalin('base', sprintf('carPitches(%d)', sampleHere)), ...
-		'TireHeights', evalin('base', sprintf('axleTireHeights(%d,:)', sampleHere)));
-	[~, carPointsHere] = fcn_VD_plotVehicleStickFigureSide(evalin('base', 'carParameters'), carStatesHere, FigNum=-1);
-	assert(max(abs(carPointsHere.SpringElongations' - carElongationsHere(sampleHere,:))) < 0.005);
+% Panel 6: the tire is squeezed well past its compression at rest, and
+% leaves the road
+edgeRunHere = evalin('base', 'edgeRun');
+assert(max(edgeRunHere.Results.TireCompressions) > 3*edgeRunHere.Results.RestCompression && any(edgeRunHere.Results.IsAirborne));
+% Panel 7: "back, then forward", and the diameter matters less at speed
+rollRunsHere = evalin('base', 'rollRuns');
+assert(min(rollRunsHere(1).Results.TireForces(:,1)) < -1000 && max(rollRunsHere(1).Results.TireForces(:,1)) > 200);
+rollBodyGapsHere = evalin('base', 'rollBodyGaps');
+rollWheelGapsHere = evalin('base', 'rollWheelGaps');
+assert(rollBodyGapsHere(2) < 0.5*rollBodyGapsHere(1) && rollBodyGapsHere(2) < 6);              % mm
+assert(rollWheelGapsHere(2) < 0.5*rollWheelGapsHere(1));
+% Panel 8: the arm changes the up and down motion by less than 1 mm
+assert(evalin('base', 'armGap') < 1);
+for elongationsHere = {edgeRunHere.Results.SpringElongations, rollRunsHere(1).Results.SpringElongations, evalin('base', 'armRun.Results.SpringElongations')}
+	assert(min(elongationsHere{1}) > travelLimitsHere(1) && max(elongationsHere{1}) < travelLimitsHere(2));   % the stops are not reached
 end
 % The damper is drawn within its stroke in every panel, in both styles
 for elongationHere = [travelLimitsHere, evalin('base', 'looksElongation')*[-1 1]]

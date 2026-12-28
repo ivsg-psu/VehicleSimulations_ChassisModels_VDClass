@@ -119,8 +119,8 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarAirborne(roadMotion,
 % TO-DO:
 %
 % 2026_12_28 by Sean Brennan, sbrennan@psu.edu
-% - The tire's own spring, which gives the force of a landing: W155,
-%   % Documents/Documentation_VDClass_SuspensionModels.md, section 2
+% - (none: the tire's own spring, which gives the force of a landing, is in
+%   % fcn_VD_suspensionQuarterCarFlexibleTire)
 
 
 % Declare the inputs. This block only names the inputs and sets the

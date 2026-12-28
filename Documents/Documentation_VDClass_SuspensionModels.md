@@ -4,7 +4,7 @@
 
 *Words: the **body** (sprung mass) is what the springs carry; a **wheel** here includes the hub and brake that move with it (unsprung mass). **Heave** is the body moving straight up and down. **Lift-off** is a tire leaving the road: it can push, never pull. **Wheel hop** is the wheel bouncing between road and spring, near 10 Hz on a car.*
 
-**Status:** PARKED PLAN, 2026-12-23 00:03, Claude; updated 2026-12-28. Built so far: the simplest member of the family, a quarter-car on a rigid tire (`fcn_VD_suspensionQuarterCarRigidTire`, 2 states, D320), and the same with a tire that flies and limited travel (`fcn_VD_suspensionQuarterCarAirborne`, 4 states, D323), to compare step 1 with. What step 1 adds is the tire's own spring, and with it the force of a landing. Q358 is answered (15, D317); Q407 comes up before step 2; step 1 does not depend on it.
+**Status:** PARKED PLAN, 2026-12-23 00:03, Claude; updated 2026-12-28. Built so far: the simplest member of the family, a quarter-car on a rigid tire (`fcn_VD_suspensionQuarterCarRigidTire`, 2 states, D320), and the same with a tire that flies and limited travel (`fcn_VD_suspensionQuarterCarAirborne`, 4 states, D323), and step 1 itself in MATLAB (`fcn_VD_suspensionQuarterCarFlexibleTire`, 4 states with the tire's own spring, D326), with a round tire and a pivot arm as options. Still open in step 1: Simulink. Between steps 1 and 2 comes a half-car, front and rear axle, with a study of the pivot arm (W187). Q358 is answered (15, D317); Q407 comes up before step 2; step 1 does not depend on it.
 
 ## Review now
 1. **Q407, what the body's heave, roll and pitch follow from** (section 3). Sean answered the count (Q358): 15.

@@ -365,7 +365,7 @@ A chassis model (kinematic, st2dof, st5dof, dt7dof, ...) describes only the vehi
 | Driver controller: speed keeping | `Functions/ControllersDriver/` | Total wheel torque from the vehicle state and a target speed | none (open-loop torque) |
 | Subsystem controller | `Functions/ControllersSubsystem/` (ABS and the steering actuator) | What reaches the wheels from the driver's command: ABS, the steering actuator, and their coarse approximations | none |
 | Road surface | `Functions/RoadSurfaces/` (first part built: flat ground, friction boxes along the road; W048) | Friction coefficient at each wheel's position (X, Y) | uniform road (same friction everywhere) |
-| Suspension | `Functions/Suspension/` (started: a quarter-car on a rigid tire over a moving road, `fcn_VD_suspensionQuarterCarRigidTire`, and with a tire that can leave the road, `fcn_VD_suspensionQuarterCarAirborne`; no chassis model uses it yet, W155) | The body's motion up and down, and the suspension's force, from the road's height | none |
+| Suspension | `Functions/Suspension/` (started: a quarter-car on a rigid tire over a moving road, `fcn_VD_suspensionQuarterCarRigidTire`, with a tire that can leave the road, `fcn_VD_suspensionQuarterCarAirborne`, and with a tire that compresses, `fcn_VD_suspensionQuarterCarFlexibleTire`; no chassis model uses it yet, W155) | The body's motion up and down, and the suspension's force, from the road's height | none |
 | Body to global coordinates | `Functions/Body2GlobalCoordinates_MATLAB/` | Integrates body velocities into the pose `[X Y Phi]` | (one method) |
 
 Rules:

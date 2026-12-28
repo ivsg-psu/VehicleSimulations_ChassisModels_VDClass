@@ -8,14 +8,17 @@
 % length. Panel 4: a rougher road, and the moments where the road would have
 % to pull to keep the tire down: there a real tire lifts off. Panel 5: an
 % extreme road, and a model that lets the tire fly and limits the
-% suspension's travel. Panel 6: the same spring and damper at both axles of
-% a whole car, seen from the side.
+% suspension's travel. Panels 6 to 8 look at the tire, over sharp edges and
+% in slow motion: 6, a tire that can be compressed; 7, a round tire, which
+% meets an edge before its center does; 8, a wheel on a pivot arm, which
+% moves on an arc.
 %
 % It is the first of the suspension animations (D318, D320, D321, D323,
 % W180 to W183): the spring's points come from fcn_VD_plotSpringPoints, the
 % damper's from fcn_VD_plotDamperPoints, the motion from
 % fcn_VD_suspensionQuarterCarRigidTire and, in panel 5,
-% fcn_VD_suspensionQuarterCarAirborne, the road from
+% fcn_VD_suspensionQuarterCarAirborne, in panels 6 to 8
+% fcn_VD_suspensionQuarterCarFlexibleTire, the random roads from
 % fcn_VD_roadSurfaceRandomHeight. Explained panel by panel in
 % Documents/Documentation_VDClass_DemoExplanation_QuarterCar.md.
 %
@@ -51,7 +54,8 @@
 %   % * New panel 4: a rougher road, and where the tire lifts off (W182)
 %   % * Panels 3 and 4 are shorter; new panel 5: an extreme road, with the
 %   %   tire in the air and the travel limited (W183, D323)
-%   % * New panel 6: the whole car from the side (W184)
+%   % * New panels 6 to 8: a tire that compresses, a round tire, and a
+%   %   pivot arm (W186, D326)
 
 % TO-DO:
 %
@@ -72,8 +76,17 @@ jumpSpeed = 15;                      % m/s, panel 5
 jumpRMSHeight = 0.12;                % m, panel 5: bumps four times as high
 jumpWaveLengths = [8 20];            % m, panel 5
 travelLimits = [-0.11 0.11];         % m, panel 5: the spring's shortest and longest elongation (an estimate for the Prius, D323)
-carRMSHeight = 0.05;                 % m, panel 6: panel 3's bumps, higher, so the springs' motion shows on a whole car
-damperStyle = "patch";               % how panels 2 to 6 draw the damper: "patch" or "line"
+tireStiffness = 200000;              % N/m, panels 6 to 8 (D326)
+tireDampingRatio = 0.04;             % panels 6 to 8 (D326)
+edgeSpeed = 5;                       % m/s, panels 6 and 8
+edgeRoad = [0 0; 1.5 0; 1.51 -0.05; 2.0 -0.05; 2.01 0; ...   % m, [station height] of the road's corners: a square pothole,
+	4 0; 4.01 0.05; 4.3 0.05; 4.31 0; ...                    % a square bump,
+	6.5 0; 7 0.08; 7.5 0; 9 0];                              % and a triangle
+rollSpeeds = [3 15];                 % m/s, panel 7: slow and fast; the slow one is animated
+rollRoad = [0 0; 1.2 0; 1.21 0.05; 1.6 0.05; 1.61 0; 3 0; 3.5 0.08; 4 0; 5 0];   % m, panel 7: a square bump and a triangle
+armLength = 0.4;                     % m, panel 8: from the wheel's center forward to the pivot (an estimate)
+slowMotion = 5;                      % panels 6 to 8 play this many times slower than real
+damperStyle = "patch";               % how panels 2 to 8 draw the damper: "patch" or "line"
 damperPosition = "inside";           % and where: "inside", "right" or "split"
 tireRadius = 0.3;                    % m, drawing only
 springHeightAtRest = 0.45;           % m, drawing only: from the tire's center to the body, long enough to show above the tire
@@ -162,28 +175,31 @@ else
 		deltaT*(max(flightEnds - flightStarts) + 1), 100*max(jumpResults.Clearances));
 end
 
-% The whole car: a quarter-car at each axle, the rear one on the same road a
-% wheelbase later. Between them they carry the body: its height and pitch
-% follow from the two. (A simplification: on a real car, each axle also
-% feels the other one a little, through the body.)
-loadedVehicle = load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
-carParameters = loadedVehicle.vehicleParameters;
-wheelbase = carParameters.DistancesWheelbase;
-cgFromRear = carParameters.DistancesCGFromRearAxle;
-axlePlaces = [wheelbase - cgFromRear, -cgFromRear];         % m, front and rear, forward of the center of gravity
-[axleBodyHeights, axleTireHeights, axleElongations] = deal(zeros(numel(times), 2));
-for ith_axle = 1:2
-	axleRoadMotion = @(t) fcn_INTERNAL_roadMotion(t + axlePlaces(ith_axle)/speed, speed, carRMSHeight, roadWaveLengths, roadSeed);
-	[axleStates, axleResults] = fcn_VD_suspensionQuarterCarAirborne(axleRoadMotion, times, Mass=bodyMass, ...
-		NaturalFrequency=naturalFrequency, DampingRatio=dampingRatio, TireMass=tireMass, TravelLimits=travelLimits, FigNum=-1);
-	axleBodyHeights(:,ith_axle) = axleStates(:,1);
-	axleTireHeights(:,ith_axle) = axleResults.TireStates(:,1);
-	axleElongations(:,ith_axle) = axleResults.SpringElongations;
-end
-carPitches = -asin((axleBodyHeights(:,1) - axleBodyHeights(:,2))/wheelbase);            % rad, positive is nose down
-carHeights = axleBodyHeights*[cgFromRear; wheelbase - cgFromRear]/wheelbase;            % m, at the center of gravity
-[~, carNoseDownFrame] = max(carPitches(1:samplesPerFrame:end));
-[~, carNoseUpFrame] = min(carPitches(1:samplesPerFrame:end));
+% Panels 6 to 8: a tire that can be compressed, over sharp edges. One frame
+% shows 0.12 s of slow motion
+edgeStep = samplesPerFrame*deltaT/slowMotion/24;            % s, 24 samples per frame
+driveOver = @(road, driveSpeed, varargin) fcn_INTERNAL_driveOver(road, driveSpeed, edgeStep, {'Mass', bodyMass, ...
+	'NaturalFrequency', naturalFrequency, 'DampingRatio', dampingRatio, 'TireMass', tireMass, 'TireStiffness', tireStiffness, ...
+	'TireDampingRatio', tireDampingRatio, 'TireRadius', tireRadius, 'TravelLimits', travelLimits, 'FigNum', -1, varargin{:}});
+edgeRun = driveOver(edgeRoad, edgeSpeed);                                       % one contact point
+armRun = driveOver(edgeRoad, edgeSpeed, 'ArmLength', armLength);                % the same, on a pivot arm
+rollRuns = [driveOver(rollRoad, rollSpeeds(1), 'TireShape', "circle"), driveOver(rollRoad, rollSpeeds(2), 'TireShape', "circle")];
+pointRuns = [driveOver(rollRoad, rollSpeeds(1)), driveOver(rollRoad, rollSpeeds(2))];
+
+% How far apart the runs that are compared get, in mm
+largestGap = @(firstRun, secondRun, column) 1000*max(abs(firstRun.States(:,column) - secondRun.States(:,column)));
+rollBodyGaps = [largestGap(rollRuns(1), pointRuns(1), 1), largestGap(rollRuns(2), pointRuns(2), 1)];
+rollWheelGaps = [largestGap(rollRuns(1), pointRuns(1), 3), largestGap(rollRuns(2), pointRuns(2), 3)];
+armGap = max(largestGap(armRun, edgeRun, 1), largestGap(armRun, edgeRun, 3));
+
+% The moments worth jumping to: the tire squeezed the most and in the air,
+% pushed back and forward the hardest, and the arm at its lowest
+nearestFrame = @(run, sample) min(max(1, round((sample - 1)/24) + 1), numel(run.FrameIndices));
+[~, hardestSqueeze] = max(edgeRun.Results.TireCompressions(edgeRun.FrameIndices));
+firstInAir = find(edgeRun.Results.IsAirborne(edgeRun.FrameIndices), 1);
+[~, hardestBack] = min(rollRuns(1).Results.TireForces(rollRuns(1).FrameIndices,1));
+[~, hardestForward] = max(rollRuns(1).Results.TireForces(rollRuns(1).FrameIndices,1));
+[~, largestShift] = max(armRun.Results.WheelShifts);
 
 % The frames, and the two worth jumping to: the spring at its shortest and
 % at its longest
@@ -208,12 +224,6 @@ jumpSceneData = struct('CarLooks', carLooks, 'Times', jumpTimes, 'Speed', jumpSp
 	'FrameIndices', jumpFrameIndices, 'RoadStations', jumpRoadStations, 'RoadProfile', fcn_VD_roadSurfaceRandomHeight(jumpRoadStations, ...
 	RMSHeight=jumpRMSHeight, WaveLengths=jumpWaveLengths, Seed=roadSeed, FigNum=-1));
 
-carRoadStations = (-5:0.02:speed*endTime + 5)';
-carSceneData = struct('CarLooks', carLooks, 'Times', times, 'Speed', speed, 'CarParameters', carParameters, 'TireHeights', axleTireHeights, ...
-	'BodyHeights', carHeights, 'BodyPitches', carPitches, 'SpringElongations', axleElongations, 'FrameIndices', frameIndices, ...
-	'RoadStations', carRoadStations, 'RoadProfile', fcn_VD_roadSurfaceRandomHeight(carRoadStations, ...
-	RMSHeight=carRMSHeight, WaveLengths=roadWaveLengths, Seed=roadSeed, FigNum=-1));
-
 % Panel 1's motion: up and down twice in 4.5 s
 looksSecondsPerFrame = 0.15;
 looksElongations = looksElongation*sin(2*pi/2.25*(0:looksSecondsPerFrame:4.5));
@@ -237,11 +247,21 @@ panels = [ ...
 	fcn_INTERNAL_makePanel({sprintf(['5. An extreme road, at %g m/s and shown at half speed. Now the tire can fly, and stops limit the spring to ' ...
 	'%.0f cm shorter and %.0f cm longer than at rest. %s'], jumpSpeed, -100*travelLimits(1), 100*travelLimits(2), flightText)}, ...
 	numel(jumpFrameIndices), samplesPerFrame*deltaT, @(demoAxes, stepIndex) fcn_INTERNAL_drawJump(demoAxes, jumpSceneData, stepIndex), unique(flightFrames)); ...
-	fcn_INTERNAL_makePanel({sprintf(['6. The same spring and damper at both axles of a whole car, at %g m/s. The rear axle meets every bump %.2f s ' ...
-	'after the front one, so the car pitches, up to %.1f degrees nose down and %.1f nose up (the blue marks). A simplification: each axle moves ' ...
-	'on its own.'], speed, wheelbase/speed, max(carPitches(frameIndices))*180/pi, -min(carPitches(frameIndices))*180/pi)}, ...
-	numel(frameIndices), samplesPerFrame*deltaT, @(demoAxes, stepIndex) fcn_INTERNAL_drawWholeCar(demoAxes, carSceneData, stepIndex), ...
-	sort([carNoseDownFrame carNoseUpFrame]))];
+	fcn_INTERNAL_makePanel({sprintf(['6. Now the tire is a spring too: %g kN/m, with little damping. Sharp edges at %g m/s, %g times slower than real. ' ...
+	'It is squeezed %.1f cm at rest and up to %.1f cm here. The road still acts at one point, below the wheel''s center.'], tireStiffness/1000, edgeSpeed, slowMotion, ...
+	100*edgeRun.Results.RestCompression, 100*max(edgeRun.Results.TireCompressions))}, ...
+	numel(edgeRun.FrameIndices), samplesPerFrame*deltaT, @(demoAxes, stepIndex) fcn_INTERNAL_drawEdges(demoAxes, carLooks, edgeRun, stepIndex), ...
+	unique([firstInAir hardestSqueeze])); ...
+	fcn_INTERNAL_makePanel({sprintf(['7. A round tire meets an edge before its center does: the road pushes it back, then forward. Below, the body with ' ...
+	'and without this: at most %.0f mm apart at %g m/s, %.0f mm at %g m/s (the wheel: %.0f and %.0f mm). Later panels leave it out.'], ...
+	rollBodyGaps(1), rollSpeeds(1), rollBodyGaps(2), rollSpeeds(2), rollWheelGaps(1), rollWheelGaps(2))}, ...
+	numel(rollRuns(1).FrameIndices), samplesPerFrame*deltaT, @(demoAxes, stepIndex) fcn_INTERNAL_drawRolling(demoAxes, carLooks, rollRuns, pointRuns, stepIndex), ...
+	unique([hardestBack hardestForward])); ...
+	fcn_INTERNAL_makePanel({sprintf(['8. The wheel on an arm that turns about a pivot on the body, %g m in front of it, so it moves on an arc: up to ' ...
+	'%.1f mm forward. Its up and down motion, and the body''s, stay within %.1f mm of panel 6''s, straight up and down.'], armLength, ...
+	1000*max(armRun.Results.WheelShifts), ceil(10*armGap)/10)}, ...
+	numel(armRun.FrameIndices), samplesPerFrame*deltaT, @(demoAxes, stepIndex) fcn_INTERNAL_drawArm(demoAxes, carLooks, armRun, edgeRun, armLength, stepIndex), ...
+	nearestFrame(armRun, largestShift))];
 
 %% Play the panels
 fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_quarterCar', StartPanel=startPanel);
@@ -266,6 +286,18 @@ function [roadHeight, roadHeightRate] = fcn_INTERNAL_roadMotion(t, speed, rmsHei
 [roadHeight, roadSlope] = fcn_VD_roadSurfaceRandomHeight(speed*t, RMSHeight=rmsHeight, WaveLengths=waveLengths, Seed=seed, FigNum=-1);
 roadHeightRate = speed*roadSlope;
 end % Ends fcn_INTERNAL_roadMotion
+
+%% fcn_INTERNAL_driveOver
+function run = fcn_INTERNAL_driveOver(roadPath, speed, timeStep, modelOptions)
+% Drives the quarter-car with a flexible tire once over a road, end to end,
+% and keeps what the drawings need. A fast drive gets some time after the
+% last corner, for the body to answer
+run.Speed = speed;
+run.RoadPath = [roadPath; roadPath(end,1) + 100, roadPath(end,2)];
+run.Times = (0:timeStep:max(roadPath(end,1)/speed, 1.2))';
+[run.States, run.Results] = fcn_VD_suspensionQuarterCarFlexibleTire(run.RoadPath, speed, run.Times, modelOptions{:});
+run.FrameIndices = 1:24:numel(run.Times);
+end % Ends fcn_INTERNAL_driveOver
 
 %% fcn_INTERNAL_makePanel
 function panel = fcn_INTERNAL_makePanel(lines, numSteps, secondsPerStep, drawFunction, markSteps)
@@ -436,44 +468,154 @@ for ith_label = 1:3
 end
 end % Ends fcn_INTERNAL_drawJump
 
-%% fcn_INTERNAL_drawWholeCar
-function stepLines = fcn_INTERNAL_drawWholeCar(demoAxes, sceneData, stepIndex)
-% One frame of the whole car's drive: the side view, moving with the car,
-% and below it the change of length of the front and the rear spring
+%% fcn_INTERNAL_drawEdges
+function stepLines = fcn_INTERNAL_drawEdges(demoAxes, carLooks, run, stepIndex)
+% Panel 6, one frame: the tire squeezed between road and rim, and below it
+% the heights of road, wheel and body
 stepLines = {};
-colors = fcn_INTERNAL_colors;
 [sideAxes, timeAxes] = fcn_INTERNAL_makeAxes(demoAxes, [0.42 0], [0.62 0.29]);
-now = sceneData.FrameIndices(stepIndex);
-
-roadAcross = sceneData.RoadStations - sceneData.Speed*sceneData.Times(now);
-isSeen = roadAcross >= -3.3 & roadAcross <= 3.3;
-roadAcross = roadAcross(isSeen);
-roadUp = sceneData.RoadProfile(isSeen);
-patch(sideAxes, [roadAcross; roadAcross(end); roadAcross(1)], [roadUp; -1; -1], colors.Road, 'FaceAlpha', 0.35, 'EdgeColor', 'none');
-plot(sideAxes, roadAcross, roadUp, '-', 'LineWidth', 3, 'Color', colors.Road);
-carStates = struct('BodyHeight', sceneData.BodyHeights(now), 'BodyPitch', sceneData.BodyPitches(now), 'TireHeights', sceneData.TireHeights(now,:));
-carDetails = struct('BodyType', "singleTrack", 'AxesHandle', sideAxes, 'Color', colors.Body, 'SpringHeightAtRest', sceneData.CarLooks.SpringHeightAtRest, ...
-	'DamperStyle', sceneData.CarLooks.DamperStyle, 'DamperPosition', sceneData.CarLooks.DamperPosition);
-fcn_VD_plotVehicleStickFigureSide(sceneData.CarParameters, carStates, PlotDetails=carDetails);
-set(sideAxes, 'DataAspectRatio', [1 1 1], 'XLim', [-3.1 3.1], 'YLim', [-0.3 1.8]);
-xlabel(sideAxes, 'Distance from the car''s center of gravity [m]', 'Interpreter', 'none');
-ylabel(sideAxes, 'Height [m]', 'Interpreter', 'none');
-
-% The two springs' lengths up to this moment
-curves = 100*sceneData.SpringElongations;       % cm
-curveColors = [colors.Spring; colors.RearSpring];
-labelTexts = {'front spring length', 'rear spring length'};
-soFar = 1:now;
-for ith_axle = [2 1]
-	plot(timeAxes, sceneData.Times(soFar), curves(soFar,ith_axle), '-', 'LineWidth', 2.5, 'Color', curveColors(ith_axle,:));
-	plot(timeAxes, sceneData.Times(now), curves(now,ith_axle), 'o', 'MarkerSize', 7, 'MarkerFaceColor', curveColors(ith_axle,:), 'MarkerEdgeColor', 'k');
-	text(timeAxes, 0.02 + 0.3*(ith_axle - 1), 0.97, labelTexts{ith_axle}, 'Units', 'normalized', 'VerticalAlignment', 'top', ...
-		'Color', curveColors(ith_axle,:), 'FontWeight', 'bold');
+now = run.FrameIndices(stepIndex);
+colors = fcn_INTERNAL_colors;
+fcn_INTERNAL_drawFlexibleTireCar(sideAxes, carLooks, run, now, 0);
+if run.Results.IsAirborne(now)
+	text(sideAxes, 0.45, 0.2, 'TIRE IN THE AIR', 'Color', colors.LiftOff, 'FontWeight', 'bold', 'FontSize', 12);
+else
+	text(sideAxes, 0.55, 0.23, {'tire squeezed:', sprintf('%.1f cm', 100*run.Results.TireCompressions(now))}, 'Color', colors.Tire, 'FontWeight', 'bold', 'FontSize', 12);
 end
-set(timeAxes, 'XLim', sceneData.Times([1 end])', 'YLim', max(abs(curves), [], 'all')*[-1.1 1.6]);
+fcn_INTERNAL_drawHeights(timeAxes, run, now, colors);
+end % Ends fcn_INTERNAL_drawEdges
+
+%% fcn_INTERNAL_drawRolling
+function stepLines = fcn_INTERNAL_drawRolling(demoAxes, carLooks, rollRuns, pointRuns, stepIndex)
+% Panel 7, one frame of the slow drive: the round tire with the road's push
+% on it, and below it the body's height with and without the tire's
+% diameter, at both speeds
+stepLines = {};
+[sideAxes, slowAxes, fastAxes] = fcn_INTERNAL_makeAxes(demoAxes, [0.42 0 0], [0.62 0.29 0.29]);
+colors = fcn_INTERNAL_colors;
+run = rollRuns(1);
+now = run.FrameIndices(stepIndex);
+wheelCenter = fcn_INTERNAL_drawFlexibleTireCar(sideAxes, carLooks, run, now, 0);
+
+% The road's push, from where the tire touches: 1 m of arrow is 20 kN
+tireForce = run.Results.TireForces(now,:);
+if any(tireForce ~= 0)
+	contactPoint = wheelCenter + [run.Results.ContactOffsets(now), 0] ...
+		- [0, sqrt((carLooks.TireRadius - run.Results.TireCompressions(now))^2 - run.Results.ContactOffsets(now)^2)];
+	quiver(sideAxes, contactPoint(1), contactPoint(2), tireForce(1)/20000, tireForce(2)/20000, 'off', 'LineWidth', 3, 'Color', colors.Push, 'MaxHeadSize', 0.6);
+	plot(sideAxes, contactPoint(1), contactPoint(2), 'o', 'MarkerSize', 7, 'MarkerFaceColor', colors.Push, 'MarkerEdgeColor', 'k');
+end
+if tireForce(1) < -50
+	pushText = {'road pushes back:', sprintf('%.1f kN', -tireForce(1)/1000)};
+elseif tireForce(1) > 50
+	pushText = {'road pushes forward:', sprintf('%.1f kN', tireForce(1)/1000)};
+elseif tireForce(2) > 0
+	pushText = 'road pushes up only';
+else
+	pushText = 'in the air';
+end
+text(sideAxes, 0.55, 0.25, pushText, 'Color', colors.Push, 'FontWeight', 'bold', 'FontSize', 10);
+text(sideAxes, -1.4, 0.95, sprintf('%g m/s', run.Speed), 'FontWeight', 'bold', 'FontSize', 11);
+
+% The body at each speed: wide and pale with one contact point, thin with
+% the round tire
+comparisonAxes = [slowAxes fastAxes];
+plotBox = get(slowAxes, 'InnerPosition');
+highest = 100*max(abs([rollRuns(1).States(:,1); pointRuns(1).States(:,1)]));
+for ith_speed = 1:2
+	thisAxes = comparisonAxes(ith_speed);
+	set(thisAxes, 'InnerPosition', [plotBox(1) + (ith_speed - 1)*0.53*plotBox(3), plotBox(2), 0.47*plotBox(3), plotBox(4)]);
+	plot(thisAxes, pointRuns(ith_speed).Times, 100*pointRuns(ith_speed).States(:,1), '-', 'LineWidth', 4, 'Color', 1 - 0.4*(1 - colors.Body));
+	plot(thisAxes, rollRuns(ith_speed).Times, 100*rollRuns(ith_speed).States(:,1), '-', 'LineWidth', 1.5, 'Color', 0.7*colors.Body);
+	set(thisAxes, 'XLim', rollRuns(ith_speed).Times([1 end])', 'YLim', highest*[-0.9 1.9]);
+	xlabel(thisAxes, 'Time [s]', 'Interpreter', 'none');
+	text(thisAxes, 0.03, 0.96, {sprintf('body at %g m/s:', rollRuns(ith_speed).Speed)}, 'Units', 'normalized', 'VerticalAlignment', 'top', 'FontWeight', 'bold');
+	text(thisAxes, 0.50, 0.96, 'one point', 'Units', 'normalized', 'VerticalAlignment', 'top', 'FontWeight', 'bold', 'Color', 1 - 0.6*(1 - colors.Body));
+	text(thisAxes, 0.76, 0.96, 'round', 'Units', 'normalized', 'VerticalAlignment', 'top', 'FontWeight', 'bold', 'Color', 0.7*colors.Body);
+end
+plot(slowAxes, run.Times(now), 100*run.States(now,1), 'o', 'MarkerSize', 7, 'MarkerFaceColor', 0.7*colors.Body, 'MarkerEdgeColor', 'k');
+ylabel(slowAxes, 'Height [cm]', 'Interpreter', 'none');
+end % Ends fcn_INTERNAL_drawRolling
+
+%% fcn_INTERNAL_drawArm
+function stepLines = fcn_INTERNAL_drawArm(demoAxes, carLooks, armRun, straightRun, armLength, stepIndex)
+% Panel 8, one frame: the wheel on its arm, and below it the heights with
+% the arm (thin) over those without it (wide and pale)
+stepLines = {};
+[sideAxes, timeAxes] = fcn_INTERNAL_makeAxes(demoAxes, [0.42 0], [0.62 0.29]);
+colors = fcn_INTERNAL_colors;
+now = armRun.FrameIndices(stepIndex);
+
+% The arc the wheel's center can move on, seen from the body
+arcAngles = asin(linspace(-0.11, 0.11, 21)/armLength);
+pivotHeight = carLooks.TireRadius - armRun.Results.RestCompression + armRun.States(now,1);
+fcn_INTERNAL_drawFlexibleTireCar(sideAxes, carLooks, armRun, now, armLength);
+plot(sideAxes, armLength*(1 - cos(arcAngles)), pivotHeight + armLength*sin(arcAngles), '-', 'LineWidth', 1.5, 'Color', colors.Push);
+text(sideAxes, armLength + 0.08, pivotHeight, 'pivot, on the body', 'Color', 0.8*colors.Body, 'FontWeight', 'bold', 'FontSize', 10);
+text(sideAxes, -1.4, 0.45, {'wheel moved', sprintf('forward: %.1f mm', 1000*armRun.Results.WheelShifts(now))}, 'Color', colors.Push, 'FontWeight', 'bold', 'FontSize', 10);
+
+pale = @(color) 1 - 0.35*(1 - color);
+soFar = 1:now;
+plot(timeAxes, straightRun.Times(soFar), 100*straightRun.States(soFar,3), '-', 'LineWidth', 7, 'Color', pale(colors.Tire));
+plot(timeAxes, straightRun.Times(soFar), 100*straightRun.States(soFar,1), '-', 'LineWidth', 7, 'Color', pale(colors.Body));
+plot(timeAxes, armRun.Times(soFar), 100*armRun.States(soFar,3), '-', 'LineWidth', 1.5, 'Color', colors.Tire);
+plot(timeAxes, armRun.Times(soFar), 100*armRun.States(soFar,1), '-', 'LineWidth', 1.5, 'Color', colors.Body);
+allHeights = 100*armRun.States(:,[1 3]);
+set(timeAxes, 'XLim', armRun.Times([1 end])', 'YLim', max(abs(allHeights), [], 'all')*[-1.1 1.7]);
 xlabel(timeAxes, 'Time [s]', 'Interpreter', 'none');
-ylabel(timeAxes, 'Change from rest [cm]', 'Interpreter', 'none');
-end % Ends fcn_INTERNAL_drawWholeCar
+ylabel(timeAxes, 'Height [cm]', 'Interpreter', 'none');
+text(timeAxes, 0.02, 0.97, 'wheel height', 'Units', 'normalized', 'VerticalAlignment', 'top', 'Color', colors.Tire, 'FontWeight', 'bold');
+text(timeAxes, 0.22, 0.97, 'body height', 'Units', 'normalized', 'VerticalAlignment', 'top', 'Color', colors.Body, 'FontWeight', 'bold');
+text(timeAxes, 0.42, 0.97, '(thin: with the arm; wide and pale: straight up and down)', 'Units', 'normalized', 'VerticalAlignment', 'top');
+end % Ends fcn_INTERNAL_drawArm
+
+%% fcn_INTERNAL_drawFlexibleTireCar
+function wheelCenter = fcn_INTERNAL_drawFlexibleTireCar(sideAxes, carLooks, run, now, armLength)
+% The side view shared by panels 6 to 8: the road, and the quarter-car with
+% a tire that the road squeezes; with its arm if armLength is more than 0
+colors = fcn_INTERNAL_colors;
+bodyStation = run.Speed*run.Times(now);
+roadAcross = (-1.7:0.005:1.7)';
+roadUp = interp1([-1000; run.RoadPath(:,1)], [run.RoadPath(1,2); run.RoadPath(:,2)], bodyStation + roadAcross);
+patch(sideAxes, [roadAcross; roadAcross(end); roadAcross(1)], [roadUp; -0.4; -0.4], colors.Road, 'FaceAlpha', 0.35, 'EdgeColor', 'none');
+plot(sideAxes, roadAcross, roadUp, '-', 'LineWidth', 3, 'Color', colors.Road);
+
+wheelShift = run.Results.WheelShifts(now);
+wheelCenter = [wheelShift, carLooks.TireRadius - run.Results.RestCompression + run.States(now,3)];
+if armLength > 0
+	pivot = [armLength, wheelCenter(2) + run.States(now,1) - run.States(now,3)];
+	bodyBottom = pivot(2) + carLooks.SpringHeightAtRest;
+	plot(sideAxes, pivot([1 1]), [pivot(2) bodyBottom], '-', 'LineWidth', 5, 'Color', colors.Body);
+	plot(sideAxes, [wheelCenter(1) pivot(1)], [wheelCenter(2) pivot(2)], '-', 'LineWidth', 5, 'Color', colors.Tire);
+	plot(sideAxes, pivot(1), pivot(2), 'o', 'MarkerSize', 9, 'MarkerFaceColor', colors.Body, 'MarkerEdgeColor', 'k');
+end
+carLooks.RoadUnderTire = [roadAcross roadUp];
+carLooks.WheelShift = wheelShift;
+elongation = run.Results.SpringElongations(now);
+fcn_INTERNAL_drawCar(sideAxes, wheelShift, wheelCenter(2) - carLooks.TireRadius, elongation, carLooks, sprintf('1/4 body: %g kg', carLooks.BodyMass));
+text(sideAxes, 0.55, 0.62, sprintf('spring: %+.1f cm', 100*elongation), 'Color', colors.Spring, 'FontWeight', 'bold', 'FontSize', 12);
+set(sideAxes, 'DataAspectRatio', [1 1 1], 'XLim', [-1.5 1.5], 'YLim', [-0.2 1.15]);
+xlabel(sideAxes, 'Distance from the wheel''s place at rest [m]', 'Interpreter', 'none');
+ylabel(sideAxes, 'Height [m]', 'Interpreter', 'none');
+end % Ends fcn_INTERNAL_drawFlexibleTireCar
+
+%% fcn_INTERNAL_drawHeights
+function fcn_INTERNAL_drawHeights(timeAxes, run, now, colors)
+% The heights of road, wheel and body up to this moment
+curves = 100*[run.Results.RoadHeights, run.States(:,3), run.States(:,1)];     % cm
+curveColors = [colors.Road; colors.Tire; colors.Body];
+labelTexts = {'road height', 'wheel height', 'body height'};
+soFar = 1:now;
+for ith_curve = 1:3
+	plot(timeAxes, run.Times(soFar), curves(soFar,ith_curve), '-', 'LineWidth', 2.5, 'Color', curveColors(ith_curve,:));
+	plot(timeAxes, run.Times(now), curves(now,ith_curve), 'o', 'MarkerSize', 7, 'MarkerFaceColor', curveColors(ith_curve,:), 'MarkerEdgeColor', 'k');
+	text(timeAxes, 0.02 + 0.2*(ith_curve - 1), 0.97, labelTexts{ith_curve}, 'Units', 'normalized', 'VerticalAlignment', 'top', ...
+		'Color', curveColors(ith_curve,:)*(1 - 0.3*(ith_curve == 1)), 'FontWeight', 'bold');
+end
+set(timeAxes, 'XLim', run.Times([1 end])', 'YLim', max(abs(curves), [], 'all')*[-1.1 1.6]);
+xlabel(timeAxes, 'Time [s]', 'Interpreter', 'none');
+ylabel(timeAxes, 'Height from rest [cm]', 'Interpreter', 'none');
+end % Ends fcn_INTERNAL_drawHeights
 
 %% fcn_INTERNAL_drawLooks
 function stepLines = fcn_INTERNAL_drawLooks(demoAxes, carLooks, elongation)
@@ -506,7 +648,15 @@ end % Ends fcn_INTERNAL_drawLooks
 %% fcn_INTERNAL_drawCar
 function fcn_INTERNAL_drawCar(axesHandle, across, tireHeight, elongation, carLooks, bodyText)
 % One quarter-car whose tire's lowest point is at (across, tireHeight): damper, spring, the
-% rigid tire as an open ring in front of them, and the body on top
+% tire as an open ring in front of them, and the body on top. With the
+% field RoadUnderTire (panels 6 to 8), the tire is flexible: the road
+% flattens its ring, and a rim that keeps its shape is drawn inside. With
+% WheelShift, an arm has moved the wheel that far, but not the body
+isFlexible = isfield(carLooks, 'RoadUnderTire');
+bodyAcross = across;
+if isfield(carLooks, 'WheelShift')
+	bodyAcross = across - carLooks.WheelShift;
+end
 colors = fcn_INTERNAL_colors;
 radius = carLooks.TireRadius;
 restHeight = carLooks.SpringHeightAtRest;
@@ -530,15 +680,22 @@ else
 end
 plot(axesHandle, across + damperShapes.SpringOffset + springPoints(:,1), tireCenter + springPoints(:,2), '-', 'LineWidth', 3, 'Color', colors.Spring);
 
-circleAngles = linspace(0, 2*pi, 73);
-plot(axesHandle, across + radius*cos(circleAngles), tireCenter + radius*sin(circleAngles), '-', 'LineWidth', 4, 'Color', colors.Tire);
+circleAngles = linspace(0, 2*pi, 181);
+ringAcross = across + radius*cos(circleAngles);
+ringUp = tireCenter + radius*sin(circleAngles);
+if isFlexible
+	ringUp = max(ringUp, interp1(carLooks.RoadUnderTire(:,1), carLooks.RoadUnderTire(:,2), ringAcross));
+	plot(axesHandle, across + 0.62*radius*cos(circleAngles), tireCenter + 0.62*radius*sin(circleAngles), '-', 'LineWidth', 2, 'Color', colors.Rim);
+else
+	plot(axesHandle, across, tireHeight, 'o', 'MarkerSize', 7, 'MarkerFaceColor', colors.Road, 'MarkerEdgeColor', 'k');
+end
+plot(axesHandle, ringAcross, ringUp, '-', 'LineWidth', 4, 'Color', colors.Tire);
 plot(axesHandle, across, tireCenter, 'o', 'MarkerSize', 8, 'MarkerFaceColor', colors.Tire, 'MarkerEdgeColor', 'k');
-plot(axesHandle, across, tireHeight, 'o', 'MarkerSize', 7, 'MarkerFaceColor', colors.Road, 'MarkerEdgeColor', 'k');
 
 bodyBottom = tireCenter + restHeight + elongation;           % the spring's top end
 boxWidth = 0.9; boxHeight = 0.22;                            % m
-rectangle(axesHandle, 'Position', [across - boxWidth/2, bodyBottom, boxWidth, boxHeight], 'FaceColor', colors.Body, 'EdgeColor', 'k');
-text(axesHandle, across, bodyBottom + boxHeight/2, bodyText, 'Color', 'w', 'FontWeight', 'bold', 'HorizontalAlignment', 'center');
+rectangle(axesHandle, 'Position', [bodyAcross - boxWidth/2, bodyBottom, boxWidth, boxHeight], 'FaceColor', colors.Body, 'EdgeColor', 'k');
+text(axesHandle, bodyAcross, bodyBottom + boxHeight/2, bodyText, 'Color', 'w', 'FontWeight', 'bold', 'HorizontalAlignment', 'center');
 end % Ends fcn_INTERNAL_drawCar
 
 %% fcn_INTERNAL_colors
@@ -548,8 +705,8 @@ colors.Road = [0.55 0.55 0.55];
 colors.Tire = [0.2 0.2 0.2];
 colors.Body = [0.85 0.33 0.10];
 colors.Spring = [0 0.4470 0.7410];
-colors.RearSpring = [0.30 0.75 0.93];           % the curve only; both springs are drawn blue
-colors.DamperRod =[0.27 0.42 0.08];
+colors.Rim = [0.45 0.45 0.45];
+colors.DamperRod = [0.27 0.42 0.08];
 colors.DamperTube = [0.47 0.67 0.19];
 colors.Push = [0.49 0.18 0.56];
 colors.LiftOff = [0.86 0 0.1];
