@@ -1678,3 +1678,7 @@ Affects: W184, W185 (closed), MRG024.
 ## D329 · 2026-12-28 11:35 ET · Sean Brennan  ← Q415 (A)
 The shorter library list (W179) goes into the merge without a demo item: "A, but no need to do a demo of this. The student is waiting even now."
 Affects: W179, MRG024.
+
+## D330 · 2026-12-28 11:38 ET · Sean Brennan  (release VDClass_2026_12_28)
+"I've merged it" (checked: MRG024 is main 2f08d8d, the same files as the tested branch), then "Please prep the release notes". Claude prepares VDClass_2026_12_28 (MRG025: notes and records only).
+Affects: W179 (closed), W188.

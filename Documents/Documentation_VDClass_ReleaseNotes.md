@@ -6,6 +6,39 @@ The shorter notes written for users, from VDClass_2026_12_12 on, are on GitHub's
 
 Each dated entry is kept word for word from the history in `script_demo_VD.m`. Some functions have been renamed since: an entry uses the names of its own time. In older entries, "(new release)" under a date means that a release was made just after that entry.
 
+## VDClass_2026_12_28: the vehicle drawings side by side; quarter-car suspension models and their demo
+
+### 2026_12_24 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+
+- WHAT MAY BREAK:
+  * GeometryClass, GetUserInputPath and PrepareSubmission are no longer
+    installed with VDClass, which does not use them. Code of your own that
+    found them through VDClass must install them itself. DebugTools is now
+    on the list by name (W179)
+  * The demos' numbers in the menu go up: by one, and by two from "The
+    standard reference paths and steering test cases" on
+- New first demo, script_demo_VD_vehicleDrawings: the vehicle drawings side
+  by side, how to read them, and the lines that draw them (W185)
+- New fcn_VD_plotVehicleStickFigureSide: the stick figure seen from the
+  side, with a spring and a damper at each wheel (W184)
+- New fcn_VD_plotSpringPoints, the points that draw a coil spring at a
+  given elongation (W178), and fcn_VD_plotDamperPoints, the damper (the
+  "shock") drawn in two styles and three positions beside it (W181)
+- New demo, script_demo_VD_quarterCar: a quarter of the car's body on a
+  spring and damper above one tire, moved by the road, in eight panels
+  (W180, W182), with three models in Functions/Suspension:
+  * fcn_VD_suspensionQuarterCarRigidTire: the tire follows the road; finds
+    where it would lift off
+  * fcn_VD_suspensionQuarterCarAirborne: the tire flies and lands, and the
+    suspension's travel is limited (W183)
+  * fcn_VD_suspensionQuarterCarFlexibleTire: the tire is a spring too,
+    over potholes and edges; as options a round tire and a pivot arm
+    (W186)
+- New fcn_VD_roadSurfaceRandomHeight: a smooth random road (W180)
+- script_demo_VD_lastMomentSwerve: the outlines and keep-out zones run
+  across the whole front of the object, as in
+  script_demo_VD_severalObjects
+
 ## VDClass_2026_12_23b: the last moment to swerve, looked up instead of simulated; one solver for st5dof and dt7dof
 
 ### 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
