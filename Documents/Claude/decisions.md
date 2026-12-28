@@ -1666,3 +1666,7 @@ Affects: W185.
   - "We'll include a pivot arm on the wheel's suspension, located in front of the wheel [...] The point of the pivot arm is to show that, including this arm does not significantly affect the vertical travel behavior". "Soon, after we finish the suspension work, we'll do a study that examines this suspension swing arm effect on vehicle behavior. That would be a good point to come back to the 1/2 car models".
 - Measured by Claude: the arm changes wheel and body by less than 1 mm. The diameter hardly matters to the body at 15 m/s (4 mm on the demo's road), but the wheel still differs by 14 mm; the panel says both.
 Affects: W184, W186, W155, W187.
+
+## D327 · 2026-12-28 10:23 ET · Sean Brennan  ← T026
+"For the last panel where the pivot arm is used, it's not clear that the pivot arm motion is being compared to the pure vertical motion. I think that's because a legend or annotation is missing on the bottom subplot. Otherwise, the animations look very good overall. And this edition, I think, would wrap up the edits on this demo." The legend is in; the quarter-car demo is approved with it.
+Affects: W186 (closed).

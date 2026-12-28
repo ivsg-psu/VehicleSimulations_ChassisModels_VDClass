@@ -258,7 +258,7 @@ panels = [ ...
 	numel(rollRuns(1).FrameIndices), samplesPerFrame*deltaT, @(demoAxes, stepIndex) fcn_INTERNAL_drawRolling(demoAxes, carLooks, rollRuns, pointRuns, stepIndex), ...
 	unique([hardestBack hardestForward])); ...
 	fcn_INTERNAL_makePanel({sprintf(['8. The wheel on an arm that turns about a pivot on the body, %g m in front of it, so it moves on an arc: up to ' ...
-	'%.1f mm forward. Its up and down motion, and the body''s, stay within %.1f mm of panel 6''s, straight up and down.'], armLength, ...
+	'%.1f mm forward. Below, compared with panel 6''s wheel, which moves straight up and down: at most %.1f mm apart, wheel or body.'], armLength, ...
 	1000*max(armRun.Results.WheelShifts), ceil(10*armGap)/10)}, ...
 	numel(armRun.FrameIndices), samplesPerFrame*deltaT, @(demoAxes, stepIndex) fcn_INTERNAL_drawArm(demoAxes, carLooks, armRun, edgeRun, armLength, stepIndex), ...
 	nearestFrame(armRun, largestShift))];
@@ -561,12 +561,32 @@ plot(timeAxes, straightRun.Times(soFar), 100*straightRun.States(soFar,1), '-', '
 plot(timeAxes, armRun.Times(soFar), 100*armRun.States(soFar,3), '-', 'LineWidth', 1.5, 'Color', colors.Tire);
 plot(timeAxes, armRun.Times(soFar), 100*armRun.States(soFar,1), '-', 'LineWidth', 1.5, 'Color', colors.Body);
 allHeights = 100*armRun.States(:,[1 3]);
-set(timeAxes, 'XLim', armRun.Times([1 end])', 'YLim', max(abs(allHeights), [], 'all')*[-1.1 1.7]);
+heightLimits = max(abs(allHeights), [], 'all')*[-1.1 2.5];
+timeLimits = armRun.Times([1 end])';
+set(timeAxes, 'XLim', timeLimits, 'YLim', heightLimits);
 xlabel(timeAxes, 'Time [s]', 'Interpreter', 'none');
 ylabel(timeAxes, 'Height [cm]', 'Interpreter', 'none');
-text(timeAxes, 0.02, 0.97, 'wheel height', 'Units', 'normalized', 'VerticalAlignment', 'top', 'Color', colors.Tire, 'FontWeight', 'bold');
-text(timeAxes, 0.22, 0.97, 'body height', 'Units', 'normalized', 'VerticalAlignment', 'top', 'Color', colors.Body, 'FontWeight', 'bold');
-text(timeAxes, 0.42, 0.97, '(thin: with the arm; wide and pale: straight up and down)', 'Units', 'normalized', 'VerticalAlignment', 'top');
+
+% The legend: a sample of each line and its name, in two rows (wheel and
+% body) and two columns (without and with the arm)
+rowNames = {'wheel', 'body'};
+rowColors = [colors.Tire; colors.Body];
+columnNames = {'moving straight up and down (panel 6)', 'on the pivot arm'};
+columnStarts = [0.02 0.62];             % fractions of the plot's width
+rowPlaces = [0.91 0.77];                % fractions of its height
+for ith_row = 1:2
+	rowHeight = heightLimits(1) + rowPlaces(ith_row)*diff(heightLimits);
+	for ith_column = 1:2
+		sampleTimes = timeLimits(1) + (columnStarts(ith_column) + [0 0.05])*diff(timeLimits);
+		if ith_column == 1
+			plot(timeAxes, sampleTimes, rowHeight*[1 1], '-', 'LineWidth', 7, 'Color', pale(rowColors(ith_row,:)));
+		else
+			plot(timeAxes, sampleTimes, rowHeight*[1 1], '-', 'LineWidth', 1.5, 'Color', rowColors(ith_row,:));
+		end
+		text(timeAxes, sampleTimes(2) + 0.01*diff(timeLimits), rowHeight, [rowNames{ith_row} ', ' columnNames{ith_column}], ...
+			'Color', rowColors(ith_row,:), 'FontWeight', 'bold', 'FontSize', 9);
+	end
+end
 end % Ends fcn_INTERNAL_drawArm
 
 %% fcn_INTERNAL_drawFlexibleTireCar

@@ -2,10 +2,10 @@
 
 *`DemoScripts/script_demo_VD_quarterCar.m` (menu: "A quarter-car on its spring and damper, moved up and down by the road"); it shows `fcn_VD_suspensionQuarterCarRigidTire`, `fcn_VD_suspensionQuarterCarAirborne` and `fcn_VD_suspensionQuarterCarFlexibleTire`, and draws the spring with `fcn_VD_plotSpringPoints` and the damper with `fcn_VD_plotDamperPoints` (W178, W180 to W183, W186, D318, D320 to D326). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The suspension models this leads to are planned in `Documentation_VDClass_SuspensionModels.md`.*
 
-**Status:** 2026-12-28, Sean Brennan (drafted with Claude). Panels 1 to 5 are approved (D321 to D324). Panels 6 to 8 wait for Sean's look (T026).
+**Status:** 2026-12-28, Sean Brennan (drafted with Claude). Approved, all eight panels (D321 to D324, D327).
 
 ## Review now
-1. T026: do panels 6 to 8 show the tire's compression, the round tire's push and the pivot arm clearly? Is panel 7's message right: nearly the same for the body at 15 m/s, but not for the wheel (choice 13)?
+(nothing)
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:
@@ -117,6 +117,7 @@ fcn_VD_suspensionQuarterCarFlexibleTire(roadPath, 10, times, ArmLength=0.4, FigN
 The models: `script_test_fcn_VD_suspensionQuarterCarRigidTire` (against the textbook's free swing and steady sine response, and the wave height at which lift-off starts) and `script_test_fcn_VD_suspensionQuarterCarAirborne` (against the first model on a gentle road, the moment of lift-off, and a free fall at g) and `script_test_fcn_VD_suspensionQuarterCarFlexibleTire` (against the exact solution of the linear equations, the first model with a very stiff tire, a free fall at g, the round tire's geometry, and an endless arm). The road: `script_test_fcn_VD_roadSurfaceRandomHeight`. The spring's and the damper's points: `script_test_fcn_VD_plotSpringPoints`, `script_test_fcn_VD_plotDamperPoints`. The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20028. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
 
 ## Change log
+- 2026-12-28, Claude: panel 8's lower plot has a legend that names the two motions compared. T026: "the animations look very good overall", with this edit asked for as the last one (D327).
 - 2026-12-28, Claude: the whole car is out again (it "should not be in this demo": Sean, T024, D326); panels 6 to 8 now show a tire that compresses, a round tire and a pivot arm (W186).
 - 2026-12-28, Claude: panel 6 shows the springs and dampers on a whole car, from the side (W184). T023b: "Looks right, go on" (D324).
 - 2026-12-28, Claude: panels 3 and 4 are shorter (5 s of driving instead of 12), and panel 5 shows an extreme road with a tire that flies and limited travel (W183, D323). T023: the lift-offs of panel 4 are too short to see, "which is OK". Q413 and Q414 closed: "patch" and "inside" stay the defaults (D322).
