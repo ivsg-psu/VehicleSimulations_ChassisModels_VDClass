@@ -42,7 +42,7 @@
 - **Can start:** now
 - **As of:** 2026-12-28 11:44
 - **W-items:**
-  - W187 (not started): the half-car (front and rear axle, pitch) with its own demo, and the study of the pivot arm on it (D326). The code of the earlier whole-car panel is in git: the panel drawing it, from before the merge, is also in `Project_VDClass\scratch\W181\quarterCar_wholeCar.gif`
+  - W187 (not started): the half-car (front and rear axle, pitch) with its own demo, and the study of the pivot arm on it (D326). A start: the earlier whole-car panel (two quarter-cars that do not feel each other). Its code: `Project_VDClass\scratch\W187_wholeCarPanel_7bea97b.zip` (also commit 7bea97b in pull request 41 on GitHub; its branch is deleted). Its look: `Project_VDClass\scratch\W181\quarterCar_wholeCar.gif`. The Prius' pitch inertia is about 70% of what would make the two axles independent
 
 ### #2 This repo passes the IVSG template check, so it can be released again
 *VDClass_2026_12_28 went out as a one-time exception, because a student was waiting (Sean, D331). The check counted 879 failures: file names, the layout of functions and test scripts, and the form of the demos and their explanations.*
