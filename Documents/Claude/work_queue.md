@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q416 · S001 · W188 (W167 to W169 are free too) · D330 · T027 · B023 · L042 · R001**
+**ID ledger: next Q417 · S001 · W189 (W167 to W169 are free too) · D331 · T027 · B023 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -25,7 +25,7 @@
 ## Priorities
 *As of: 2026-12-28 11:35. One card is open: the suspension animations. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
-**Agents working now:** none (2026-12-28 10:17). Last release: VDClass_2026_12_23b (main db30152, MRG022).
+**Agents working now:** none (2026-12-28 11:39). Last release: VDClass_2026_12_28 (MRG024, MRG025).
 
 ### #1 A viewer sees a wheel's spring compress and stretch in a side, front or rear view
 *The quarter-car demo is finished: eight panels, from a drawn spring to a flexible tire on a pivot arm, and the first demo shows the vehicle drawings side by side, for Sean's students; all approved (D321 to D328). Not built yet: the views from the front and the rear, and the half-car.*
@@ -51,7 +51,7 @@
 ### Tests to run
 - none
 ### Merges
-- none (MRG024 brought this list to main)
+- none (MRG025 brought this list to main)
 ### Waiting on other repos (nothing to do here)
 - The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004).
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).
@@ -60,7 +60,6 @@
 - none open. Closed since the last tidy: B002 to B022; their records are in git (see the top of this file) and, for B021 and B022, in the release notes.
 
 ## Item notes
-- **W179** (REQ_RepoCensus_W040, its file text replaced by REQ_RepoCensus_W042, 2026-12-24; receipt Taken 2026-12-27 21:37): the dependency list. Checked 2026-12-27: no `.m` file calls the three libraries that come off (only an old script in `ToAddFromOld` names two of them); the Simulink files were not searched here. Sean: yes (Q409 A, D319). The setup ran with the new list in a separate copy (`Project_VDClass\scratch\W179_install`), and 11 tests that use the libraries pass there. The file and the README are changed on `claude/2026-12-27-suspension-animation`. Resumes when: that branch is on main; then the receipt gets its `Done:` line.
 - **W153** (Sean, 2026-12-22, D272; parked; a list first) **Standard maneuvers from ISO, SAE, ASTM and others.** Today: five paths (lane change, corner, eased corner, work zone, winding road) and five steering cases (zero, constant, single sine, repeated sine, PRBS), none tied to a standard. First step: a list of the standard tests with their sources checked, which of them this library can run, and Sean's choice.
 
 ## Parked / Someday
@@ -134,6 +133,8 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- **W188, the release VDClass_2026_12_28** (closed by the release; D330; MRG024 is main 2f08d8d, MRG025 holds the notes).
+- **W179** (2026-12-28 11:38, D319, D329; main 2f08d8d): `dependencies.json` lists only the libraries the code uses; RepoCensus' receipt (its W040 and W042) says Done.
 - **W184, W185** (approved 2026-12-28 11:09, D328): the stick figure from the side (`fcn_VD_plotVehicleStickFigureSide`), and the first demo with the vehicle drawings side by side (`script_demo_VD_vehicleDrawings`), also in the README. T024 and T025 closed.
 - **W186** (approved 2026-12-28 10:23, D327): the quarter-car with a flexible tire, a round tire and a pivot arm (`fcn_VD_suspensionQuarterCarFlexibleTire`), and the demo's panels 6 to 8; the quarter-car demo is finished. T026 closed.
 - **W183** (approved 2026-12-28 09:14, D324; commit c20801a): the quarter-car that flies, with travel limits (`fcn_VD_suspensionQuarterCarAirborne`), in the demo's panel 5. T023 and T023b closed.
