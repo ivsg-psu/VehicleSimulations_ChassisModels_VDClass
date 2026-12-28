@@ -1,12 +1,12 @@
-# Handoff — 2026-12-24 01:53 ET
-Was doing: W165 and the clean-up of the to-do list (D316, D317), on `claude/2026-12-23-first-demo-outline`: the outlines and zones of `script_demo_VD_lastMomentSwerve` run across the whole front of the object, and its results are computed again. VDClass_2026_12_23b is released (main db30152, D314).
-Files touched: all committed on that branch. Its menu test (case 20026) and panel check pass; the full suite passes on this branch, on the updated MATLAB (R2025b Update 7, 25.2.0.3360999; 2026-12-24 01:27).
+# Handoff — 2026-12-27 21:37 ET
+Was doing: W178, the drawn spring for the suspension animations (D318), on `claude/2026-12-27-suspension-animation`: `fcn_VD_plotSpringPoints` and its test are built, and the test passes.
+Files touched: all committed on that branch.
 Running now: nothing.
-Next step: Sean merges MRG023 (hold lifted, D317). No card is open. After it, on Sean's word: the suspension models, starting with W037 (high priority).
-Open questions: Q407 (parked with the suspension plan).
-Waiting on the user: MRG023.
-Waiting on other repos: W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus). W060 (Templates, sent 2026-12-24).
-Found this session: Demo 22's bend is 0.41 g, where a tree made for a car going straight is 0.87 m off; the st2dof tree uses only 0.42 g of the 0.75 available, which matters from stage 2 on.
+Next step: apply Q408 (default coils and width: the function, its header and its test), then W180, one wheel on a moving road with its spring drawn moving. Agree first what that spring stands for: a real tire's spring moves by less than 1 mm on a smooth road (estimate: 200 kN/m, 40 kg, 5 cm at 1 Hz), too little to see; a soft spring near 1.5 Hz moves by centimeters.
+Open questions: Q408, Q409; Q407 (parked with the suspension plan).
+Waiting on the user: Q408, Q409.
+Waiting on other repos: W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus).
+Found this session: the kit's template check counts 871 failures in this repo, none in the two new files.
 Commit message ready: none pending.
 Context not carried over: none.
 

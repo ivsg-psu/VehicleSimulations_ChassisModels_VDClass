@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q408 · S001 · W178 (W167 to W169 are free too) · D318 · T022 · B023 · L042 · R001**
+**ID ledger: next Q410 · S001 · W181 (W167 to W169 are free too) · D319 · T022 · B023 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -23,28 +23,46 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-24 01:53. No card is open. Next, on Sean's word: the suspension models (parked below, starting with W037). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-27 21:37. One card is open: the suspension animations. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
-**Agents working now:** none (2026-12-24 01:53). Last release: VDClass_2026_12_23b (main db30152, MRG022).
+**Agents working now:** none (2026-12-27 21:37). Last release: VDClass_2026_12_23b (main db30152, MRG022).
 
-*No card is open. The next one is made from "Parked / Someday" on Sean's word, starting with the suspension models.*
+### #1 A viewer sees a wheel's spring compress and stretch in a side, front or rear view
+*The function that gives the points of a drawn spring is built and tested. Next comes one wheel on a moving road, its spring moving with it; later the same drawing goes into the vehicle stick figures.*
+- **Status:** Now
+- **Goal:** G1
+- **What:** drawing tools for the suspension, spring first; the damper later, perhaps not at all (Sean, D318).
+- **Why:** the suspension models come next (parked below), and they are hard to follow without seeing the spring work.
+- **How:** a function gives the points only; the plotting tools choose place, color and line width. The spring must read inside one subplot of the 760 x 720 demo window.
+- **Then:** Claude puts springs into the side, front and rear views of the stick figures; then the suspension models themselves (W037, W155).
+- **Next by:** Sean
+- **Next:** pick the spring's look (Q408); then Claude animates one wheel (W180).
+- **Sean's part:** Light: one look now, one look at the animation
+- **Duration:** Claude 45 min (estimate), Sean 10 min
+- **Can start:** now
+- **As of:** 2026-12-27 21:37
+- **W-items:**
+  - W178 (Sean, light): `fcn_VD_plotSpringPoints` and its test are done; its default coils and width wait for Q408
+  - W180 (Claude, now): one wheel as the mass, on a smooth, somewhat random road height under its center, its spring drawn moving; next: agree with Sean what the spring stands for (a real tire's spring moves by less than 1 mm on a smooth road)
 
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- none
+- **Q408**, the drawn spring's default look, from the comparison sheet `Project_VDClass\scratch\springPoints_looks.png`: (A) 3 coils, 15 cm wide (recommended: its coils stay apart at 10 cm of compression); (B) 5 coils, 10 cm (as built); (C) 4 coils, 12 cm. (W178)
+- **Q409**, `dependencies.json` lists only the libraries the code uses, as RepoCensus asks: GeometryClass, GetUserInputPath and PrepareSubmission come off, DebugTools goes on, and the README follows. (A) yes, on this branch, after a test install (recommended); (B) leave the list as it is. (W179)
 ### Tests to run
 - none (T021 approved, D315)
 ### Merges
 - none (MRG023 brought this list to main)
 ### Waiting on other repos (nothing to do here)
-- The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004). Templates: function names that start with their topic (W060, REQ_VDClass_W060, sent 2026-12-24).
+- The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004).
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).
 
 ## Bugs (open)
 - none open. Closed since the last tidy: B002 to B022; their records are in git (see the top of this file) and, for B021 and B022, in the release notes.
 
 ## Item notes
+- **W179** (REQ_RepoCensus_W040, its file text replaced by REQ_RepoCensus_W042, 2026-12-24; receipt Taken 2026-12-27 21:37): the dependency list. Checked 2026-12-27: no `.m` file calls the three libraries that come off (only an old script in `ToAddFromOld` names two of them); the Simulink files were not searched here. Not tried: an install with the new list. Waits for Q409.
 - **W153** (Sean, 2026-12-22, D272; parked; a list first) **Standard maneuvers from ISO, SAE, ASTM and others.** Today: five paths (lane change, corner, eased corner, work zone, winding road) and five steering cases (zero, constant, single sine, repeated sine, PRBS), none tied to a standard. First step: a list of the standard tests with their sources checked, which of them this library can run, and Sean's choice.
 
 ## Parked / Someday
@@ -118,6 +136,7 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- **W060** (2026-12-27 21:37): Templates' receipt says Done, in release Templates_2026_12_24b: a family of three or more related functions may start with the words they share. Nothing here needs renaming.
 - **Old card #1, W165** (2026-12-24 01:36, approved D315; MRG023): the first last-moment demo shows the outline across the whole front of the object, as the second does (Q388 A). The full suite passes on MATLAB R2025b Update 7. T021 closed.
 - **Clean-up of 2026-12-24** (D316, D317): G5 and G6 have finish lines; the two worktrees of 2026-12-17 are removed; Q358 is answered; W060 is sent to Templates.
 - **W162, W163** (2026-12-24 01:42): the withdrawn PlotRoad request is closed; PlotRoad's receipts say Declined (W162) and Done (W163), 2026-12-23 22:54.

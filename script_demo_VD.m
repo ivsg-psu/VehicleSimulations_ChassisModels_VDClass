@@ -51,6 +51,8 @@
 %   % * script_demo_VD_lastMomentSwerve: the outlines and keep-out zones run
 %   %   across the whole front of the object, as in
 %   %   script_demo_VD_severalObjects
+%   % * New fcn_VD_plotSpringPoints: the points that draw a coil spring at a
+%   %   given elongation, for the suspension animations (W178)
 %
 % TO-DO:
 %

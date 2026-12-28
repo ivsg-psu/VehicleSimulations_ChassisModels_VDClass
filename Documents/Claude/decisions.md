@@ -1606,3 +1606,10 @@ Affects: the work queue, G5, G6, W176.
 - Q405 A: the new demo-window parts of Templates_2026_12_22 are taken later, as parked work (W177).
 - Q406 A: the naming request goes to Templates now (REQ_VDClass_W060).
 Affects: MRG023, W156, W177, W060.
+
+## D318 · 2026-12-27 21:33 ET · Sean Brennan (the suspension work starts with its animation; no Q)
+Sean: "we want a simple animation of a spring damper that can be "attached" behind a wheel, with the ultimate goal that we can put these animations within the side, front, or rear views of our "stick figure" vehicles (either single-track or 4-wheel)".
+- First a helper function "whose output is a set of points (2 columns)"; input the elongation relative to nominal, options for the nominal height, the coil width and the number of coils. Color and line width belong to the plotting tools that use it.
+- Then one tire as the mass, base-excited: the road's height acts only at the tire's center, with "relatively smooth but somewhat random vertical inputs".
+- "The damper can be added later (and we might neglect it entirely) after the spring animation is built out."
+Affects: W178, W180, W155.
