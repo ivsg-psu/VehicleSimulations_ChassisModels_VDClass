@@ -1682,3 +1682,7 @@ Affects: W179, MRG024.
 ## D330 · 2026-12-28 11:38 ET · Sean Brennan  (release VDClass_2026_12_28)
 "I've merged it" (checked: MRG024 is main 2f08d8d, the same files as the tested branch), then "Please prep the release notes". Claude prepares VDClass_2026_12_28 (MRG025: notes and records only).
 Affects: W179 (closed), W188.
+
+## D331 · 2026-12-28 11:42 ET · Sean Brennan  ← Q416 (A)
+"Yes, release now", then: "This is a one-time exception because a student is waiting." So VDClass_2026_12_28 is released although this repo is not on the current IVSG template (check of 11:39 AM: 879 failures, commit 89932c2, template v1.11). It covers this release only: no release is asked for again before the template check says PASS, or Sean gives a new yes for that release. Released 11:43 AM, main 4b4b859; checked: GitHub lists it as Latest.
+Affects: W188 (closed), W189.

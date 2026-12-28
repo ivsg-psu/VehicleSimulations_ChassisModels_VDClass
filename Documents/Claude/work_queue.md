@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q417 · S001 · W189 (W167 to W169 are free too) · D331 · T027 · B023 · L042 · R001**
+**ID ledger: next Q418 · S001 · W190 (W167 to W169 are free too) · D332 · T027 · B023 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -23,35 +23,52 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-28 11:35. One card is open: the suspension animations. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-28 11:44. Two cards are open: the suspension, and the IVSG template (needed before the next release). Their order is Sean's choice (Q417). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
-**Agents working now:** none (2026-12-28 11:39). Last release: VDClass_2026_12_28 (MRG024, MRG025).
+**Agents working now:** none (2026-12-28 11:44). Last release: VDClass_2026_12_28 (main 4b4b859; MRG024, MRG025).
 
-### #1 A viewer sees a wheel's spring compress and stretch in a side, front or rear view
-*The quarter-car demo is finished: eight panels, from a drawn spring to a flexible tire on a pivot arm, and the first demo shows the vehicle drawings side by side, for Sean's students; all approved (D321 to D328). Not built yet: the views from the front and the rear, and the half-car.*
+### #1 A viewer sees how a car's suspension moves, from one wheel to the whole car
+*The quarter-car demo is finished: eight panels, from a drawn spring to a flexible tire on a pivot arm, and the first demo shows the vehicle drawings side by side, for Sean's students; all approved and released. Not built yet: the half-car, and the views from the front and the rear.*
 - **Status:** Now
 - **Goal:** G1
-- **What:** drawing tools for the suspension: the spring (D318) and the damper (D321).
-- **Why:** the suspension models come next (parked below), and they are hard to follow without seeing the spring work.
-- **How:** a function gives the points only; the plotting tools choose place, color and line width. The spring must read inside one subplot of the 760 x 720 demo window.
-- **Then:** the half-car with its own demo and the pivot-arm study (W187); the front and rear views; the four-wheel suspension (W156).
+- **What:** suspension models of growing size, each with an animated demo: the quarter-car is done, the half-car (front and rear axle, with pitch) is next.
+- **Why:** the full vehicle models have no suspension yet, so their tire loads change at once instead of through springs; and students follow a model better when they see the spring work.
+- **How:** each model matches the smaller one in a case both can do. The half-car is drawn with the stick figure from the side, which has a spring and a damper at each wheel.
+- **Then:** the study of the pivot arm on the half-car, the front and rear views, and a suspension at every wheel of the four-wheel car (parked below, W156).
 - **Next by:** Claude
-- **Next:** the half-car and its own demo (W187).
-- **Sean's part:** Light: a look at each demo
-- **Duration:** not estimated yet for the half-car
+- **Next:** outline the half-car's demo, panel by panel, and agree it with Sean before building (W187).
+- **Sean's part:** Light: agree the outline, then a look at the demo
+- **Duration:** Claude about 1 h (a guess from the quarter-car's panels), Sean 15 min
 - **Can start:** now
-- **As of:** 2026-12-28 11:35
+- **As of:** 2026-12-28 11:44
 - **W-items:**
-  - W187 (not started): the half-car (front and rear axle, pitch) with its own demo, and the study of the pivot arm on it (D326). The code of the earlier whole-car panel is in git: `git show 7bea97b:DemoScripts/script_demo_VD_quarterCar.m`
+  - W187 (not started): the half-car (front and rear axle, pitch) with its own demo, and the study of the pivot arm on it (D326). The code of the earlier whole-car panel is in git: the panel drawing it, from before the merge, is also in `Project_VDClass\scratch\W181\quarterCar_wholeCar.gif`
+
+### #2 This repo passes the IVSG template check, so it can be released again
+*VDClass_2026_12_28 went out as a one-time exception, because a student was waiting (Sean, D331). The check counted 879 failures: file names, the layout of functions and test scripts, and the form of the demos and their explanations.*
+- **Status:** Now
+- **Goal:** G4
+- **What:** bring the code, tests, demos and menu to the form of the current IVSG template, until the kit's check says PASS.
+- **Why:** no VDClass release is asked for before that (D331), and other repos and students expect one layout.
+- **How:** first a list of the failures by kind, and what each fix changes for people who use the code (new names break old calls); Sean decides on those; then one kind at a time, with the full test suite after each.
+- **Then:** the next release.
+- **Next by:** Claude
+- **Next:** make that list (skill `repo-migration`), read only.
+- **Sean's part:** Light: decide which names may change
+- **Duration:** not estimated yet; the list will show it
+- **Can start:** now
+- **As of:** 2026-12-28 11:44
+- **W-items:**
+  - W189 (Claude, now): the template check says PASS. By kind on 2026-12-28 (template v1.11): 82 names (MUST 1), 266 test scripts (MUST 2), 416 function layout (MUST 3), 4 others (MUST 4 and 6), 111 release form of the demos
 
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- none
+- **Q417**, which comes first? (A) The half-car and its demo (card #1, W187): the suspension work goes on while it is fresh, and the next release waits. (B) The IVSG template (card #2, W189): this repo can be released again sooner, and the half-car waits.
 ### Tests to run
 - none
 ### Merges
-- none (MRG025 brought this list to main)
+- none (the branch `claude/2026-12-28-after-release` holds records only)
 ### Waiting on other repos (nothing to do here)
 - The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004).
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).
@@ -133,7 +150,7 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
-- **W188, the release VDClass_2026_12_28** (closed by the release; D330; MRG024 is main 2f08d8d, MRG025 holds the notes).
+- **W188, the release VDClass_2026_12_28** (released 2026-12-28 11:43; D330, D331; main 4b4b859; GitHub lists it as Latest).
 - **W179** (2026-12-28 11:38, D319, D329; main 2f08d8d): `dependencies.json` lists only the libraries the code uses; RepoCensus' receipt (its W040 and W042) says Done.
 - **W184, W185** (approved 2026-12-28 11:09, D328): the stick figure from the side (`fcn_VD_plotVehicleStickFigureSide`), and the first demo with the vehicle drawings side by side (`script_demo_VD_vehicleDrawings`), also in the README. T024 and T025 closed.
 - **W186** (approved 2026-12-28 10:23, D327): the quarter-car with a flexible tire, a round tire and a pivot arm (`fcn_VD_suspensionQuarterCarFlexibleTire`), and the demo's panels 6 to 8; the quarter-car demo is finished. T026 closed.
