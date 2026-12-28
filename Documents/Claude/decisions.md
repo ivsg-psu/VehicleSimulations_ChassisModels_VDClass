@@ -1670,3 +1670,11 @@ Affects: W184, W186, W155, W187.
 ## D327 · 2026-12-28 10:23 ET · Sean Brennan  ← T026
 "For the last panel where the pivot arm is used, it's not clear that the pivot arm motion is being compared to the pure vertical motion. I think that's because a legend or annotation is missing on the bottom subplot. Otherwise, the animations look very good overall. And this edition, I think, would wrap up the edits on this demo." The legend is in; the quarter-car demo is approved with it.
 Affects: W186 (closed).
+
+## D328 · 2026-12-28 11:09 ET · Sean Brennan  ← T025
+"Yes, use it": the vehicle-drawings image, and with it the first demo and the stick figure from the side, are approved. Claude runs the full suite and then posts the merge request (MRG024), so that students get them.
+Affects: W184, W185 (closed), MRG024.
+
+## D329 · 2026-12-28 11:35 ET · Sean Brennan  ← Q415 (A)
+The shorter library list (W179) goes into the merge without a demo item: "A, but no need to do a demo of this. The student is waiting even now."
+Affects: W179, MRG024.

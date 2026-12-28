@@ -2,10 +2,10 @@
 
 *`DemoScripts/script_demo_VD_vehicleDrawings.m` (menu: "The vehicle drawings side by side, and the functions that draw them"); it shows `fcn_VD_plotVehicleStickFigure`, `fcn_VD_plotVehicleStickFigureSide`, `fcn_VD_plotSpringPoints` and `fcn_VD_plotDamperPoints` (W185, D325). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. Every input of each function is in its header: type `help fcn_VD_plotVehicleStickFigure`.*
 
-**Status:** 2026-12-28, Sean Brennan (drafted with Claude); waiting for Sean's look (T025).
+**Status:** 2026-12-28, Sean Brennan (drafted with Claude). Approved (T025, D328).
 
 ## Review now
-1. T025: is panel 1 the single image wanted for class? Is anything missing from it, or too small?
+(nothing)
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:
@@ -56,4 +56,5 @@ fcn_VD_plotVehicleStickFigureSide(vehicleParameters, struct('BodyPitch',0.04), F
 The functions: `script_test_fcn_VD_plotVehicleStickFigure`, `script_test_fcn_VD_plotVehicleStickFigureSide`, `script_test_fcn_VD_plotSpringPoints`, `script_test_fcn_VD_plotDamperPoints`. The demo, and the five lines: `script_test_fcn_VD_demoRunExample`, TEST case 20029. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
 
 ## Change log
+- 2026-12-28, Claude: T025: "Yes, use it" (D328).
 - 2026-12-28, Claude: first write (W185).
