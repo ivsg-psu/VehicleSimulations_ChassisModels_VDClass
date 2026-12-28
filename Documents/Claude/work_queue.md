@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q415 · S001 · W184 (W167 to W169 are free too) · D324 · T024 · B023 · L042 · R001**
+**ID ledger: next Q415 · S001 · W185 (W167 to W169 are free too) · D325 · T025 · B023 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -14,7 +14,7 @@
 ## Names
 - **The model ladder (rungs)**: VDClass's five vehicle models, simplest first: point mass, kinematic bicycle, st2dof, st5dof, dt7dof.
 - **st2dof, st5dof, dt7dof**: single-track (bicycle) models with 2 or 5 degrees of freedom; a double-track (four-wheel) model with 7.
-- **Stick figure**: the simple top-view drawing of a vehicle, suited to each model (`fcn_VD_plotVehicleStickFigure`, finished 2026-12-14).
+- **Stick figure**: the simple drawing of a vehicle, suited to each model: from above (`fcn_VD_plotVehicleStickFigure`, finished 2026-12-14) and from the side (`fcn_VD_plotVehicleStickFigureSide`, W184).
 - **C5 wheel order**: README guideline C5: per-wheel values listed FL RL RR FR (front left, rear left, rear right, front right).
 - **RK4**: the repo's plainly written Runge-Kutta solvers in MATLAB, beside the Simulink models.
 - **Brush, Magic Formula, Dugoff, LuGre**: tire models (force from slip); the Magic Formula is Pacejka's fitted curve, coded here in stages.
@@ -23,34 +23,34 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-28 09:05. One card is open: the suspension animations. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-28 09:26. One card is open: the suspension animations. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
-**Agents working now:** none (2026-12-28 09:05). Last release: VDClass_2026_12_23b (main db30152, MRG022).
+**Agents working now:** none (2026-12-28 09:26). Last release: VDClass_2026_12_23b (main db30152, MRG022).
 
 ### #1 A viewer sees a wheel's spring compress and stretch in a side, front or rear view
-*The drawn spring is built, and a menu demo shows a quarter-car (a 306 kg box above a rigid tire) driving along a random road with its spring moving; Sean approved it (D321), chose the damper's look (D322) and saw the rougher road where the tire lifts off (D323). New and not yet seen by Sean: an extreme road where the tire flies, with the travel limited to 11 cm each way. Later the same drawing goes into the vehicle stick figures.*
+*A menu demo shows a quarter-car with its spring and damper on three roads, up to one where the tire flies; Sean approved it (D321 to D324). New and not yet seen by Sean: the same spring and damper on a whole car, seen from the side. Not built yet: the views from the front and the rear.*
 - **Status:** Now
 - **Goal:** G1
 - **What:** drawing tools for the suspension: the spring (D318) and the damper (D321).
 - **Why:** the suspension models come next (parked below), and they are hard to follow without seeing the spring work.
 - **How:** a function gives the points only; the plotting tools choose place, color and line width. The spring must read inside one subplot of the 760 x 720 demo window.
-- **Then:** Claude puts springs into the side, front and rear views of the stick figures; then the suspension models themselves (W037, W155).
+- **Then:** Claude draws the front and rear views the same way; then the suspension models themselves (W037, W155).
 - **Next by:** Sean
-- **Next:** look at the jump (T023b); then Claude puts spring and damper into a stick figure's side view.
+- **Next:** look at the whole car from the side (T024); then Claude draws the front and rear views.
 - **Sean's part:** Light: one look at the animation
-- **Duration:** Claude 1 h for the stick figure's side view (estimate), Sean 5 min
+- **Duration:** Claude about 15 min for the front and rear views (the side view took 12), Sean 5 min
 - **Can start:** now
-- **As of:** 2026-12-28 09:05
+- **As of:** 2026-12-28 09:26
 - **W-items:**
-  - T023b (Sean, light): the jump in panel 5, and the shorter panels 3 and 4
-  - W183 (Sean, light): `fcn_VD_suspensionQuarterCarAirborne`, a tire that flies and lands and a spring with travel limits, shown in the demo's panel 5; built and tested, closes with T023b
+  - T024 (Sean, light): the whole car from the side, in panel 6
+  - W184 (Sean, light): `fcn_VD_plotVehicleStickFigureSide`, the stick figure from the side with a spring and damper at each wheel, for single and double track; built and tested, closes with T024
 
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
 - none
 ### Tests to run
-- **T023b**, the jump (W183, D323): run `script_demo_VD`, then `demoStartPanel = 5; script_demo_VD_quarterCar` (about 10 s; the whole demo about 35 s). Judge: is the jump dramatic and clear enough; does the landing look believable; are panels 3 and 4 short enough.
+- **T024**, the whole car from the side (W184): run `script_demo_VD`, then `demoStartPanel = 6; script_demo_VD_quarterCar` (about 5 s; the whole demo about 40 s). Judge: does it read as a car; can the springs be seen to work at this size; does the pitching look believable. The four-wheel version is in the picture `Project_VDClass\scratch\W184\sideView_cases.png`.
 ### Merges
 - none (MRG023 brought this list to main)
 ### Waiting on other repos (nothing to do here)
@@ -135,6 +135,7 @@
 - L003 (Claude, 2026-12-04 03:02) Claude put a CAUSE to Sean as fact ("the 30 deg/s rate limit caps the gains, so every type ends as P") from partial evidence (one diagnosis of the best-error setting per type, on the old corner and grids); Sean decided D038 on it; the counter-run (same search without the steering tests) gave the same answer, so the claim was wrong. Also: an edit error (decisions.md D037, "Found 2 matches") went unnoticed until after Sean's commit. Proposed rules: (1) a claimed cause that a decision will rest on comes with the run that tests it (remove the cause, see the effect go away), or is labeled a guess; (2) after a batch of edits, check every result for errors before reporting → layer: global (Honesty about state).
 
 ## Finished
+- **W183** (approved 2026-12-28 09:14, D324; commit c20801a): the quarter-car that flies, with travel limits (`fcn_VD_suspensionQuarterCarAirborne`), in the demo's panel 5. T023 and T023b closed.
 - **W181, W182** (2026-12-28 08:40 and 08:48, D322, D323; commit cb15123): the drawn damper (`fcn_VD_plotDamperPoints`; defaults "patch" and "inside", Q413 A, Q414 A) and the quarter-car demo's lift-off panel.
 - **W178, W180** (approved 2026-12-28 08:03, D321; commit a1224cf): the drawn spring (`fcn_VD_plotSpringPoints`) and the quarter-car animation (`fcn_VD_suspensionQuarterCarRigidTire`, `fcn_VD_roadSurfaceRandomHeight`, `script_demo_VD_quarterCar`). T022 and T022b closed.
 - **W060** (2026-12-27 21:37): Templates' receipt says Done, in release Templates_2026_12_24b: a family of three or more related functions may start with the words they share. Nothing here needs renaming.

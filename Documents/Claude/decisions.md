@@ -1648,3 +1648,7 @@ Affects: W181 (closed).
 - "we need to limit the range of travel both up and down. Attached are context that give a deviation range roughly 0.11 meters in the positive and negative directions (0.22m total)". Source: a search summary Sean attached: a replacement rear shock for the 2010 to 2015 Prius (KYB 349035), 0.385 m compressed and 0.606 m extended; Toyota publishes no wheel travel.
 - Claude's choice: a second model (`fcn_VD_suspensionQuarterCarAirborne`) that flies, lands and has hard stops, beside the one that holds the tire down; panels 3 and 4 keep the first, where the spring stays inside the limits.
 Affects: W182 (closed), W183, W155, W037.
+
+## D324 · 2026-12-28 09:14 ET · Sean Brennan  ← T023b
+"Looks right, go on": the jump panel, and the shorter panels 3 and 4, are approved (commit c20801a). Claude goes on with the spring and damper in the stick figure's side view.
+Affects: W183 (closed), W184.

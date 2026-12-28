@@ -60,7 +60,9 @@
 %   %   where the tire lifts off (W182)
 %   % * New fcn_VD_suspensionQuarterCarAirborne: the same quarter-car, with
 %   %   a tire that flies and lands, and limited travel; shown in the
-%   %   demo's last panel (W183)
+%   %   demo's panel 5 (W183)
+%   % * New fcn_VD_plotVehicleStickFigureSide: the stick figure seen from
+%   %   the side, with a spring and a damper at each wheel (W184)
 %   % * New fcn_VD_plotDamperPoints: the damper (the "shock") drawn in two
 %   %   styles and three positions beside the spring (W181)
 %   % * dependencies.json lists only the libraries the code uses:

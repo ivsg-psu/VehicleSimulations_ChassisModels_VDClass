@@ -1,10 +1,10 @@
-# Handoff — 2026-12-28 09:05 ET
-Was doing: the jump panel of the quarter-car demo with `fcn_VD_suspensionQuarterCarAirborne` (W183, D323), after the drawn damper (`fcn_VD_plotDamperPoints`, W181) and the lift-off panel (W182), both seen by Sean, on `claude/2026-12-27-suspension-animation`: `fcn_VD_plotSpringPoints` (W178), the demo `script_demo_VD_quarterCar` (a 306 kg box above a rigid tire) with `fcn_VD_suspensionQuarterCarRigidTire` and `fcn_VD_roadSurfaceRandomHeight` (W180), and the shorter library list (W179). Their tests, the demo's panel check and the menu test's cases for it pass; the full suite has not been run on this branch.
+# Handoff — 2026-12-28 09:26 ET
+Was doing: the stick figure from the side, `fcn_VD_plotVehicleStickFigureSide` (W184), shown in panel 6 of the quarter-car demo, after the jump panel with `fcn_VD_suspensionQuarterCarAirborne` (W183), the drawn damper (W181) and the lift-off panel (W182), all approved (D321 to D324), on `claude/2026-12-27-suspension-animation`: `fcn_VD_plotSpringPoints` (W178), the demo `script_demo_VD_quarterCar` (a 306 kg box above a rigid tire) with `fcn_VD_suspensionQuarterCarRigidTire` and `fcn_VD_roadSurfaceRandomHeight` (W180), and the shorter library list (W179). Their tests, the demo's panel check and the menu test's cases for it pass; the full suite has not been run on this branch.
 Files touched: all committed on that branch.
 Running now: nothing.
-Next step: Sean's look (T023b); then springs in a stick figure's side view. When this branch is on main, add `Done:` to the receipt `Requests\RepoCensus\RCPT_VDClass_for_RepoCensus_W040.md` (W179).
+Next step: Sean's look (T024); then the stick figure's front and rear views. When this branch is on main, add `Done:` to the receipt `Requests\RepoCensus\RCPT_VDClass_for_RepoCensus_W040.md` (W179).
 Open questions: Q407 (parked with the suspension plan).
-Waiting on the user: T023b.
+Waiting on the user: T024.
 Waiting on other repos: W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus).
 Found this session: the kit's template check counts 876 failures in this repo, none in the three new functions and their tests; the new demo has four about the file names and version of this repo's demos. Drawing one frame of a two-plot panel takes about 80 to 150 ms, depending on what else the computer does, mostly the panel player's own redrawing; the quarter-car demo gives each frame 0.12 s.
 Commit message ready: none pending.

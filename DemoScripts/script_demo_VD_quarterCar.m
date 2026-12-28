@@ -8,7 +8,8 @@
 % length. Panel 4: a rougher road, and the moments where the road would have
 % to pull to keep the tire down: there a real tire lifts off. Panel 5: an
 % extreme road, and a model that lets the tire fly and limits the
-% suspension's travel.
+% suspension's travel. Panel 6: the same spring and damper at both axles of
+% a whole car, seen from the side.
 %
 % It is the first of the suspension animations (D318, D320, D321, D323,
 % W180 to W183): the spring's points come from fcn_VD_plotSpringPoints, the
@@ -50,6 +51,7 @@
 %   % * New panel 4: a rougher road, and where the tire lifts off (W182)
 %   % * Panels 3 and 4 are shorter; new panel 5: an extreme road, with the
 %   %   tire in the air and the travel limited (W183, D323)
+%   % * New panel 6: the whole car from the side (W184)
 
 % TO-DO:
 %
@@ -70,7 +72,8 @@ jumpSpeed = 15;                      % m/s, panel 5
 jumpRMSHeight = 0.12;                % m, panel 5: bumps four times as high
 jumpWaveLengths = [8 20];            % m, panel 5
 travelLimits = [-0.11 0.11];         % m, panel 5: the spring's shortest and longest elongation (an estimate for the Prius, D323)
-damperStyle = "patch";               % how panels 2 to 5 draw the damper: "patch" or "line"
+carRMSHeight = 0.05;                 % m, panel 6: panel 3's bumps, higher, so the springs' motion shows on a whole car
+damperStyle = "patch";               % how panels 2 to 6 draw the damper: "patch" or "line"
 damperPosition = "inside";           % and where: "inside", "right" or "split"
 tireRadius = 0.3;                    % m, drawing only
 springHeightAtRest = 0.45;           % m, drawing only: from the tire's center to the body, long enough to show above the tire
@@ -159,6 +162,29 @@ else
 		deltaT*(max(flightEnds - flightStarts) + 1), 100*max(jumpResults.Clearances));
 end
 
+% The whole car: a quarter-car at each axle, the rear one on the same road a
+% wheelbase later. Between them they carry the body: its height and pitch
+% follow from the two. (A simplification: on a real car, each axle also
+% feels the other one a little, through the body.)
+loadedVehicle = load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
+carParameters = loadedVehicle.vehicleParameters;
+wheelbase = carParameters.DistancesWheelbase;
+cgFromRear = carParameters.DistancesCGFromRearAxle;
+axlePlaces = [wheelbase - cgFromRear, -cgFromRear];         % m, front and rear, forward of the center of gravity
+[axleBodyHeights, axleTireHeights, axleElongations] = deal(zeros(numel(times), 2));
+for ith_axle = 1:2
+	axleRoadMotion = @(t) fcn_INTERNAL_roadMotion(t + axlePlaces(ith_axle)/speed, speed, carRMSHeight, roadWaveLengths, roadSeed);
+	[axleStates, axleResults] = fcn_VD_suspensionQuarterCarAirborne(axleRoadMotion, times, Mass=bodyMass, ...
+		NaturalFrequency=naturalFrequency, DampingRatio=dampingRatio, TireMass=tireMass, TravelLimits=travelLimits, FigNum=-1);
+	axleBodyHeights(:,ith_axle) = axleStates(:,1);
+	axleTireHeights(:,ith_axle) = axleResults.TireStates(:,1);
+	axleElongations(:,ith_axle) = axleResults.SpringElongations;
+end
+carPitches = -asin((axleBodyHeights(:,1) - axleBodyHeights(:,2))/wheelbase);            % rad, positive is nose down
+carHeights = axleBodyHeights*[cgFromRear; wheelbase - cgFromRear]/wheelbase;            % m, at the center of gravity
+[~, carNoseDownFrame] = max(carPitches(1:samplesPerFrame:end));
+[~, carNoseUpFrame] = min(carPitches(1:samplesPerFrame:end));
+
 % The frames, and the two worth jumping to: the spring at its shortest and
 % at its longest
 frameIndices = 1:samplesPerFrame:numel(times);
@@ -182,6 +208,12 @@ jumpSceneData = struct('CarLooks', carLooks, 'Times', jumpTimes, 'Speed', jumpSp
 	'FrameIndices', jumpFrameIndices, 'RoadStations', jumpRoadStations, 'RoadProfile', fcn_VD_roadSurfaceRandomHeight(jumpRoadStations, ...
 	RMSHeight=jumpRMSHeight, WaveLengths=jumpWaveLengths, Seed=roadSeed, FigNum=-1));
 
+carRoadStations = (-5:0.02:speed*endTime + 5)';
+carSceneData = struct('CarLooks', carLooks, 'Times', times, 'Speed', speed, 'CarParameters', carParameters, 'TireHeights', axleTireHeights, ...
+	'BodyHeights', carHeights, 'BodyPitches', carPitches, 'SpringElongations', axleElongations, 'FrameIndices', frameIndices, ...
+	'RoadStations', carRoadStations, 'RoadProfile', fcn_VD_roadSurfaceRandomHeight(carRoadStations, ...
+	RMSHeight=carRMSHeight, WaveLengths=roadWaveLengths, Seed=roadSeed, FigNum=-1));
+
 % Panel 1's motion: up and down twice in 4.5 s
 looksSecondsPerFrame = 0.15;
 looksElongations = looksElongation*sin(2*pi/2.25*(0:looksSecondsPerFrame:4.5));
@@ -204,7 +236,12 @@ panels = [ ...
 	numel(roughFrameIndices), samplesPerFrame*deltaT, drawStage("rough", roughSceneData), unique(liftOffFrames)); ...
 	fcn_INTERNAL_makePanel({sprintf(['5. An extreme road, at %g m/s and shown at half speed. Now the tire can fly, and stops limit the spring to ' ...
 	'%.0f cm shorter and %.0f cm longer than at rest. %s'], jumpSpeed, -100*travelLimits(1), 100*travelLimits(2), flightText)}, ...
-	numel(jumpFrameIndices), samplesPerFrame*deltaT, @(demoAxes, stepIndex) fcn_INTERNAL_drawJump(demoAxes, jumpSceneData, stepIndex), unique(flightFrames))];
+	numel(jumpFrameIndices), samplesPerFrame*deltaT, @(demoAxes, stepIndex) fcn_INTERNAL_drawJump(demoAxes, jumpSceneData, stepIndex), unique(flightFrames)); ...
+	fcn_INTERNAL_makePanel({sprintf(['6. The same spring and damper at both axles of a whole car, at %g m/s. The rear axle meets every bump %.2f s ' ...
+	'after the front one, so the car pitches, up to %.1f degrees nose down and %.1f nose up (the blue marks). A simplification: each axle moves ' ...
+	'on its own.'], speed, wheelbase/speed, max(carPitches(frameIndices))*180/pi, -min(carPitches(frameIndices))*180/pi)}, ...
+	numel(frameIndices), samplesPerFrame*deltaT, @(demoAxes, stepIndex) fcn_INTERNAL_drawWholeCar(demoAxes, carSceneData, stepIndex), ...
+	sort([carNoseDownFrame carNoseUpFrame]))];
 
 %% Play the panels
 fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_quarterCar', StartPanel=startPanel);
@@ -399,6 +436,45 @@ for ith_label = 1:3
 end
 end % Ends fcn_INTERNAL_drawJump
 
+%% fcn_INTERNAL_drawWholeCar
+function stepLines = fcn_INTERNAL_drawWholeCar(demoAxes, sceneData, stepIndex)
+% One frame of the whole car's drive: the side view, moving with the car,
+% and below it the change of length of the front and the rear spring
+stepLines = {};
+colors = fcn_INTERNAL_colors;
+[sideAxes, timeAxes] = fcn_INTERNAL_makeAxes(demoAxes, [0.42 0], [0.62 0.29]);
+now = sceneData.FrameIndices(stepIndex);
+
+roadAcross = sceneData.RoadStations - sceneData.Speed*sceneData.Times(now);
+isSeen = roadAcross >= -3.3 & roadAcross <= 3.3;
+roadAcross = roadAcross(isSeen);
+roadUp = sceneData.RoadProfile(isSeen);
+patch(sideAxes, [roadAcross; roadAcross(end); roadAcross(1)], [roadUp; -1; -1], colors.Road, 'FaceAlpha', 0.35, 'EdgeColor', 'none');
+plot(sideAxes, roadAcross, roadUp, '-', 'LineWidth', 3, 'Color', colors.Road);
+carStates = struct('BodyHeight', sceneData.BodyHeights(now), 'BodyPitch', sceneData.BodyPitches(now), 'TireHeights', sceneData.TireHeights(now,:));
+carDetails = struct('BodyType', "singleTrack", 'AxesHandle', sideAxes, 'Color', colors.Body, 'SpringHeightAtRest', sceneData.CarLooks.SpringHeightAtRest, ...
+	'DamperStyle', sceneData.CarLooks.DamperStyle, 'DamperPosition', sceneData.CarLooks.DamperPosition);
+fcn_VD_plotVehicleStickFigureSide(sceneData.CarParameters, carStates, PlotDetails=carDetails);
+set(sideAxes, 'DataAspectRatio', [1 1 1], 'XLim', [-3.1 3.1], 'YLim', [-0.3 1.8]);
+xlabel(sideAxes, 'Distance from the car''s center of gravity [m]', 'Interpreter', 'none');
+ylabel(sideAxes, 'Height [m]', 'Interpreter', 'none');
+
+% The two springs' lengths up to this moment
+curves = 100*sceneData.SpringElongations;       % cm
+curveColors = [colors.Spring; colors.RearSpring];
+labelTexts = {'front spring length', 'rear spring length'};
+soFar = 1:now;
+for ith_axle = [2 1]
+	plot(timeAxes, sceneData.Times(soFar), curves(soFar,ith_axle), '-', 'LineWidth', 2.5, 'Color', curveColors(ith_axle,:));
+	plot(timeAxes, sceneData.Times(now), curves(now,ith_axle), 'o', 'MarkerSize', 7, 'MarkerFaceColor', curveColors(ith_axle,:), 'MarkerEdgeColor', 'k');
+	text(timeAxes, 0.02 + 0.3*(ith_axle - 1), 0.97, labelTexts{ith_axle}, 'Units', 'normalized', 'VerticalAlignment', 'top', ...
+		'Color', curveColors(ith_axle,:), 'FontWeight', 'bold');
+end
+set(timeAxes, 'XLim', sceneData.Times([1 end])', 'YLim', max(abs(curves), [], 'all')*[-1.1 1.6]);
+xlabel(timeAxes, 'Time [s]', 'Interpreter', 'none');
+ylabel(timeAxes, 'Change from rest [cm]', 'Interpreter', 'none');
+end % Ends fcn_INTERNAL_drawWholeCar
+
 %% fcn_INTERNAL_drawLooks
 function stepLines = fcn_INTERNAL_drawLooks(demoAxes, carLooks, elongation)
 % The two styles (rows) and three positions (columns) of the damper, all
@@ -472,7 +548,8 @@ colors.Road = [0.55 0.55 0.55];
 colors.Tire = [0.2 0.2 0.2];
 colors.Body = [0.85 0.33 0.10];
 colors.Spring = [0 0.4470 0.7410];
-colors.DamperRod = [0.27 0.42 0.08];
+colors.RearSpring = [0.30 0.75 0.93];           % the curve only; both springs are drawn blue
+colors.DamperRod =[0.27 0.42 0.08];
 colors.DamperTube = [0.47 0.67 0.19];
 colors.Push = [0.49 0.18 0.56];
 colors.LiftOff = [0.86 0 0.1];

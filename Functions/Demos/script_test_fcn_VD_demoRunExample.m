@@ -122,7 +122,7 @@
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST 20028: now the quarter-car demo (D320), with its lift-off
 %   %   moments and the damper's stroke (D321), and the flights of its
-%   %   extreme road (D323)
+%   %   extreme road (D323) and the springs of its whole car (W184)
 
 % TO-DO:
 %
@@ -984,6 +984,15 @@ travelLimitsHere = evalin('base', 'travelLimits');
 assert(any(jumpResultsHere.StopSides == -1) && any(jumpResultsHere.StopSides == 1));
 for elongationsHere = {jumpResultsHere.SpringElongations, roughResultsHere.SpringElongations, springResultsHere.SpringElongations}
 	assert(min(elongationsHere{1}) > travelLimitsHere(1) - 1E-9 && max(elongationsHere{1}) < travelLimitsHere(2) + 1E-9);
+end
+% Panel 6, the whole car: the springs as drawn are the springs as simulated
+% (within 5 mm: a pitched car's springs also lean a little)
+carElongationsHere = evalin('base', 'axleElongations');
+for sampleHere = 1:25:size(carElongationsHere, 1)
+	carStatesHere = struct('BodyHeight', evalin('base', sprintf('carHeights(%d)', sampleHere)), 'BodyPitch', evalin('base', sprintf('carPitches(%d)', sampleHere)), ...
+		'TireHeights', evalin('base', sprintf('axleTireHeights(%d,:)', sampleHere)));
+	[~, carPointsHere] = fcn_VD_plotVehicleStickFigureSide(evalin('base', 'carParameters'), carStatesHere, FigNum=-1);
+	assert(max(abs(carPointsHere.SpringElongations' - carElongationsHere(sampleHere,:))) < 0.005);
 end
 % The damper is drawn within its stroke in every panel, in both styles
 for elongationHere = [travelLimitsHere, evalin('base', 'looksElongation')*[-1 1]]
