@@ -6,12 +6,15 @@
 % the side; the tire is rigid and follows the road, the spring shortens and
 % lengthens, and the plot below draws the heights and the spring's change of
 % length. Panel 4: a rougher road, and the moments where the road would have
-% to pull to keep the tire down: there a real tire lifts off.
+% to pull to keep the tire down: there a real tire lifts off. Panel 5: an
+% extreme road, and a model that lets the tire fly and limits the
+% suspension's travel.
 %
-% It is the first of the suspension animations (D318, D320, D321, W180): the
-% spring's points come from fcn_VD_plotSpringPoints, the damper's from
-% fcn_VD_plotDamperPoints, the motion from
-% fcn_VD_suspensionQuarterCarRigidTire, the road from
+% It is the first of the suspension animations (D318, D320, D321, D323,
+% W180 to W183): the spring's points come from fcn_VD_plotSpringPoints, the
+% damper's from fcn_VD_plotDamperPoints, the motion from
+% fcn_VD_suspensionQuarterCarRigidTire and, in panel 5,
+% fcn_VD_suspensionQuarterCarAirborne, the road from
 % fcn_VD_roadSurfaceRandomHeight. Explained panel by panel in
 % Documents/Documentation_VDClass_DemoExplanation_QuarterCar.md.
 %
@@ -45,6 +48,8 @@
 %   %   quarter of the car's body, held above a rigid tire (D320)
 %   % * The damper is drawn; new panel 1 compares its looks (W181, D321)
 %   % * New panel 4: a rougher road, and where the tire lifts off (W182)
+%   % * Panels 3 and 4 are shorter; new panel 5: an extreme road, with the
+%   %   tire in the air and the travel limited (W183, D323)
 
 % TO-DO:
 %
@@ -61,14 +66,19 @@ roadRMSHeight = 0.03;                % m, the road's roughness
 roadWaveLengths = [4 20];            % m, its shortest and longest waves
 roadSeed = 1;                        % which random road; on this one the tire has no reason to leave the road
 roughWaveLengths = [2 10];           % m, panel 4: the same bumps, half as long; here the tire lifts off
-damperStyle = "patch";               % how panels 2 to 4 draw the damper: "patch" or "line"
+jumpSpeed = 15;                      % m/s, panel 5
+jumpRMSHeight = 0.12;                % m, panel 5: bumps four times as high
+jumpWaveLengths = [8 20];            % m, panel 5
+travelLimits = [-0.11 0.11];         % m, panel 5: the spring's shortest and longest elongation (an estimate for the Prius, D323)
+damperStyle = "patch";               % how panels 2 to 5 draw the damper: "patch" or "line"
 damperPosition = "inside";           % and where: "inside", "right" or "split"
 tireRadius = 0.3;                    % m, drawing only
 springHeightAtRest = 0.45;           % m, drawing only: from the tire's center to the body, long enough to show above the tire
 deltaT = 0.01;                       % s
-endTime = 12;                        % s
+endTime = 5;                         % s, panels 3 and 4
+jumpEndTime = 4.5;                   % s, panel 5
 samplesPerFrame = 12;                % one frame every 12 samples: 0.12 s of the run, a little longer than a frame takes to draw
-roughSamplesPerFrame = 6;           % panel 4 plays at half speed, since a lift-off lasts less than 0.1 s
+roughSamplesPerFrame = 6;           % panels 4 and 5 play at half speed, since the tire is off the road only briefly
 looksElongation = 0.1;               % m, panel 1: how far the body goes up and down
 secondsPerStill = 5;                 % how long the still panel shows while playing
 
@@ -122,8 +132,31 @@ end
 if isempty(liftOffStarts)
 	liftOffText = 'On this road it never happens.';
 else
-	liftOffText = sprintf('It happens %d times in %g s (the blue marks), first at %.1f s; from then on the motion is only an approximation.', ...
-		numel(liftOffStarts), endTime, times(liftOffStarts(1)));
+	liftOffText = sprintf('It happens %d times in %g s (the blue marks), each time for %.2f s or less.', ...
+		numel(liftOffStarts), endTime, deltaT*(max(liftOffEnds - liftOffStarts) + 1));
+end
+
+% The extreme road, with the model that lets the tire fly and stops the
+% spring at its travel limits
+jumpRoadMotion = @(t) fcn_INTERNAL_roadMotion(t, jumpSpeed, jumpRMSHeight, jumpWaveLengths, roadSeed);
+jumpTimes = (0:deltaT:jumpEndTime)';
+[jumpBodyStates, jumpResults] = fcn_VD_suspensionQuarterCarAirborne(jumpRoadMotion, jumpTimes, Mass=bodyMass, ...
+	NaturalFrequency=naturalFrequency, DampingRatio=dampingRatio, TireMass=tireMass, TravelLimits=travelLimits, FigNum=-1);
+
+% Its flights, and the frame nearest the highest point of each
+jumpFrameIndices = 1:roughSamplesPerFrame:numel(jumpTimes);
+flightStarts = find(diff([0; jumpResults.IsAirborne]) == 1);
+flightEnds = find(diff([jumpResults.IsAirborne; 0]) == -1);
+flightFrames = zeros(1, numel(flightStarts));
+for ith_flight = 1:numel(flightStarts)
+	[~, highestPoint] = max(jumpResults.Clearances(flightStarts(ith_flight):flightEnds(ith_flight)));
+	[~, flightFrames(ith_flight)] = min(abs(jumpFrameIndices - (flightStarts(ith_flight) + highestPoint - 1)));
+end
+if isempty(flightStarts)
+	flightText = 'On this road it stays down.';
+else
+	flightText = sprintf('It flies %d times (the blue marks), for up to %.1f s and up to %.0f cm above the road.', numel(flightStarts), ...
+		deltaT*(max(flightEnds - flightStarts) + 1), 100*max(jumpResults.Clearances));
 end
 
 % The frames, and the two worth jumping to: the spring at its shortest and
@@ -144,6 +177,10 @@ sceneData = struct('CarLooks', carLooks, 'Times', times, 'Speed', speed, 'BodyHe
 	'FrameIndices', frameIndices, 'RoadStations', roadStations, 'RoadProfile', makeRoadProfile(roadWaveLengths));
 roughSceneData = struct('CarLooks', carLooks, 'Times', times, 'Speed', speed, 'BodyHeights', roughBodyStates(:,1), 'Results', roughResults, ...
 	'FrameIndices', roughFrameIndices, 'RoadStations', roadStations, 'RoadProfile', makeRoadProfile(roughWaveLengths));
+jumpRoadStations = (-4:0.02:jumpSpeed*jumpEndTime + 4)';
+jumpSceneData = struct('CarLooks', carLooks, 'Times', jumpTimes, 'Speed', jumpSpeed, 'Results', jumpResults, ...
+	'FrameIndices', jumpFrameIndices, 'RoadStations', jumpRoadStations, 'RoadProfile', fcn_VD_roadSurfaceRandomHeight(jumpRoadStations, ...
+	RMSHeight=jumpRMSHeight, WaveLengths=jumpWaveLengths, Seed=roadSeed, FigNum=-1));
 
 % Panel 1's motion: up and down twice in 4.5 s
 looksSecondsPerFrame = 0.15;
@@ -163,8 +200,11 @@ panels = [ ...
 	speed, -100*shortestElongation, 100*longestElongation)}, ...
 	numel(frameIndices), samplesPerFrame*deltaT, drawStage("smooth", sceneData), sort([shortestFrame longestFrame])); ...
 	fcn_INTERNAL_makePanel({sprintf(['4. Bumps as high, but half as long, at half speed. A road can push but not pull: where its push falls ' ...
-	'below 0, a real tire lifts off. This model holds it down. %s'], liftOffText)}, ...
-	numel(roughFrameIndices), samplesPerFrame*deltaT, drawStage("rough", roughSceneData), unique(liftOffFrames))];
+	'below 0, a real tire lifts off. %s This model still holds the tire down; the next one lets it fly.'], liftOffText)}, ...
+	numel(roughFrameIndices), samplesPerFrame*deltaT, drawStage("rough", roughSceneData), unique(liftOffFrames)); ...
+	fcn_INTERNAL_makePanel({sprintf(['5. An extreme road, at %g m/s and shown at half speed. Now the tire can fly, and stops limit the spring to ' ...
+	'%.0f cm shorter and %.0f cm longer than at rest. %s'], jumpSpeed, -100*travelLimits(1), 100*travelLimits(2), flightText)}, ...
+	numel(jumpFrameIndices), samplesPerFrame*deltaT, @(demoAxes, stepIndex) fcn_INTERNAL_drawJump(demoAxes, jumpSceneData, stepIndex), unique(flightFrames))];
 
 %% Play the panels
 fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_quarterCar', StartPanel=startPanel);
@@ -297,6 +337,68 @@ text(timeAxes, 0.02, 0.97, 'the road''s push on the tire', 'Units', 'normalized'
 text(timeAxes, 0.42, 0.97, 'below 0: the tire lifts off', 'Units', 'normalized', 'VerticalAlignment', 'top', 'Color', colors.LiftOff, 'FontWeight', 'bold');
 end % Ends fcn_INTERNAL_drawRoadPush
 
+%% fcn_INTERNAL_drawJump
+function stepLines = fcn_INTERNAL_drawJump(demoAxes, sceneData, stepIndex)
+% One frame of the drive on the extreme road: the side view, zoomed out so
+% the highest jump fits, and below it the heights of road and tire
+stepLines = {};
+colors = fcn_INTERNAL_colors;
+[sideAxes, timeAxes] = fcn_INTERNAL_makeAxes(demoAxes, [0.35 0], [0.69 0.22]);
+results = sceneData.Results;
+carLooks = sceneData.CarLooks;
+now = sceneData.FrameIndices(stepIndex);
+roadHeight = results.RoadHeights(now);
+tireHeight = results.TireStates(now,1);
+elongation = results.SpringElongations(now);
+
+% The view, the same in every step: from below the road to above the body
+lowestView = min(results.RoadHeights) - 0.12;
+highestView = max(results.TireStates(:,1) + results.SpringElongations) + carLooks.TireRadius + carLooks.SpringHeightAtRest + 0.3;
+halfWidth = 1.2*(highestView - lowestView);
+
+% The side view: the road, the car, and the air between them
+roadAcross = sceneData.RoadStations - sceneData.Speed*sceneData.Times(now);
+isSeen = roadAcross >= -halfWidth & roadAcross <= halfWidth;
+roadAcross = roadAcross(isSeen);
+roadUp = sceneData.RoadProfile(isSeen);
+patch(sideAxes, [roadAcross; roadAcross(end); roadAcross(1)], [roadUp; lowestView; lowestView], colors.Road, ...
+	'FaceAlpha', 0.35, 'EdgeColor', 'none');
+plot(sideAxes, roadAcross, roadUp, '-', 'LineWidth', 3, 'Color', colors.Road);
+fcn_INTERNAL_drawCar(sideAxes, 0, tireHeight, elongation, carLooks, sprintf('%g kg', carLooks.BodyMass));
+if results.IsAirborne(now)
+	plot(sideAxes, [0 0], [roadHeight tireHeight], '-', 'LineWidth', 3, 'Color', colors.LiftOff);
+	plot(sideAxes, 0, roadHeight, 'o', 'MarkerSize', 7, 'MarkerFaceColor', colors.Road, 'MarkerEdgeColor', 'k');
+	text(sideAxes, 0.6, tireHeight + 0.25, sprintf('IN THE AIR: %.0f cm', 100*results.Clearances(now)), 'Color', colors.LiftOff, 'FontWeight', 'bold', 'FontSize', 12);
+end
+springText = sprintf('spring: %+.1f cm', 100*elongation);
+if results.StopSides(now) ~= 0
+	springText = [springText ', on its stop'];
+end
+text(sideAxes, 0.6, tireHeight + 0.6, springText, 'Color', colors.Spring, 'FontWeight', 'bold', 'FontSize', 12);
+set(sideAxes, 'DataAspectRatio', [1 1 1], 'XLim', halfWidth*[-1 1], 'YLim', [lowestView highestView]);
+xlabel(sideAxes, 'Distance from the tire''s center [m]', 'Interpreter', 'none');
+ylabel(sideAxes, 'Height [m]', 'Interpreter', 'none');
+
+% The heights up to this moment; the tire's is red while it is in the air
+soFar = 1:now;
+airborneHeights = 100*results.TireStates(:,1);
+airborneHeights(~results.IsAirborne) = NaN;
+plot(timeAxes, sceneData.Times(soFar), 100*results.RoadHeights(soFar), '-', 'LineWidth', 5, 'Color', colors.Road);
+plot(timeAxes, sceneData.Times(soFar), 100*results.TireStates(soFar,1), '-', 'LineWidth', 2, 'Color', colors.Tire);
+plot(timeAxes, sceneData.Times(soFar), airborneHeights(soFar), '-', 'LineWidth', 3, 'Color', colors.LiftOff);
+allHeights = 100*[results.RoadHeights; results.TireStates(:,1)];
+heightRange = max(allHeights) - min(allHeights);
+set(timeAxes, 'XLim', sceneData.Times([1 end])', 'YLim', [min(allHeights) - 0.1*heightRange, max(allHeights) + 0.6*heightRange], 'YTick', -200:50:200);
+xlabel(timeAxes, 'Time [s]', 'Interpreter', 'none');
+ylabel(timeAxes, 'Height [cm]', 'Interpreter', 'none');
+labelTexts = {'road height', 'tire height', 'tire in the air'};
+labelColors = [0.7*colors.Road; colors.Tire; colors.LiftOff];
+for ith_label = 1:3
+	text(timeAxes, 0.02 + 0.2*(ith_label - 1), 0.97, labelTexts{ith_label}, 'Units', 'normalized', 'VerticalAlignment', 'top', ...
+		'Color', labelColors(ith_label,:), 'FontWeight', 'bold');
+end
+end % Ends fcn_INTERNAL_drawJump
+
 %% fcn_INTERNAL_drawLooks
 function stepLines = fcn_INTERNAL_drawLooks(demoAxes, carLooks, elongation)
 % The two styles (rows) and three positions (columns) of the damper, all
@@ -326,13 +428,13 @@ set(looksAxes, 'DataAspectRatio', [1 1 1], 'XLim', [-2.3 2], 'YLim', [-0.1 2.8],
 end % Ends fcn_INTERNAL_drawLooks
 
 %% fcn_INTERNAL_drawCar
-function fcn_INTERNAL_drawCar(axesHandle, across, roadHeight, elongation, carLooks, bodyText)
-% One quarter-car standing at (across, roadHeight): damper, spring, the
+function fcn_INTERNAL_drawCar(axesHandle, across, tireHeight, elongation, carLooks, bodyText)
+% One quarter-car whose tire's lowest point is at (across, tireHeight): damper, spring, the
 % rigid tire as an open ring in front of them, and the body on top
 colors = fcn_INTERNAL_colors;
 radius = carLooks.TireRadius;
 restHeight = carLooks.SpringHeightAtRest;
-tireCenter = roadHeight + radius;
+tireCenter = tireHeight + radius;
 damperShapes = fcn_VD_plotDamperPoints(elongation, DrawStyle=carLooks.DamperStyle, Position=carLooks.DamperPosition, ...
 	NominalHeight=restHeight, FigNum=-1);
 springPoints = fcn_VD_plotSpringPoints(elongation, NominalHeight=restHeight, FigNum=-1);
@@ -355,7 +457,7 @@ plot(axesHandle, across + damperShapes.SpringOffset + springPoints(:,1), tireCen
 circleAngles = linspace(0, 2*pi, 73);
 plot(axesHandle, across + radius*cos(circleAngles), tireCenter + radius*sin(circleAngles), '-', 'LineWidth', 4, 'Color', colors.Tire);
 plot(axesHandle, across, tireCenter, 'o', 'MarkerSize', 8, 'MarkerFaceColor', colors.Tire, 'MarkerEdgeColor', 'k');
-plot(axesHandle, across, roadHeight, 'o', 'MarkerSize', 7, 'MarkerFaceColor', colors.Road, 'MarkerEdgeColor', 'k');
+plot(axesHandle, across, tireHeight, 'o', 'MarkerSize', 7, 'MarkerFaceColor', colors.Road, 'MarkerEdgeColor', 'k');
 
 bodyBottom = tireCenter + restHeight + elongation;           % the spring's top end
 boxWidth = 0.9; boxHeight = 0.22;                            % m

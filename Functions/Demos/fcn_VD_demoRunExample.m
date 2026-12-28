@@ -175,7 +175,7 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 % 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_demoRunExample
 %   % * wheelOnSpring became quarterCar (script_demo_VD_quarterCar, D320),
-%   %   with two more panels (D321)
+%   %   with three more panels (D321, D323)
 
 % TO-DO:
 %
@@ -376,8 +376,9 @@ examples(end).Group = "parts";
 examples(end).Title = 'A quarter-car on its spring and damper, moved up and down by the road';
 examples(end).Description = ['The first suspension animation: a quarter of the car''s body (306 kg) on a spring (1.5 Hz, damping ratio 0.45) ' ...
 	'above a rigid tire drives along a smooth random road, seen from the side; the spring shortens and lengthens. Before it, ' ...
-	'the ways to draw the damper; after it, a rougher road, and the moments where the tire lifts off (W180 to W182).'];
-examples(end).RunTime = 'about 50 s';
+	'the ways to draw the damper; after it, a rougher road, and the moments where the tire lifts off; then an extreme one, ' ...
+	'where it flies (W180 to W183).'];
+examples(end).RunTime = 'about 35 s';
 examples(end).Script = 'script_demo_VD_quarterCar';
 
 

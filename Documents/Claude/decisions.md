@@ -1637,3 +1637,14 @@ Affects: W178, W180, W155, W037.
 - "That shock's position should be another optional input and would consist of 3 locations": inside the spring, along its axis (default); right of the spring, the spring centered above the tire; spring and shock offset left and right, the pair centered above the tire.
 - "Can first part of demo be used to show, via very short animations, the 2 drawing options? ... It will also help Sean decide on which default to use, for best appearance." The defaults are Q413 (style) and Q414 (position).
 Affects: W181, W182, W155.
+
+## D322 · 2026-12-28 08:40 ET · Sean Brennan  ← Q413 (A), Q414 (A)
+"Sean likes the patch,inside as defaults. Very compact visually, and yet still clear enough. Plus, this is how most cars are built today anyway, so the realism is better also."
+Affects: W181 (closed).
+
+## D323 · 2026-12-28 08:48 ET · Sean Brennan  ← T023 (the lift-off panel)
+- Panel 4: "the airborne segments are too small to see in panel 4 - the instances are quite short in time, which is OK, as it shows the user that this is happening, even if not quite visible."
+- "Could we make panels 3 and 4 a bit shorter (the idea comes across very quickly), and add a panel 5 that has "extreme" airborne intervals, e.g. where the tire is visibly well above the road for a long period, that shows this more dramatically?"
+- "we need to limit the range of travel both up and down. Attached are context that give a deviation range roughly 0.11 meters in the positive and negative directions (0.22m total)". Source: a search summary Sean attached: a replacement rear shock for the 2010 to 2015 Prius (KYB 349035), 0.385 m compressed and 0.606 m extended; Toyota publishes no wheel travel.
+- Claude's choice: a second model (`fcn_VD_suspensionQuarterCarAirborne`) that flies, lands and has hard stops, beside the one that holds the tire down; panels 3 and 4 keep the first, where the spring stays inside the limits.
+Affects: W182 (closed), W183, W155, W037.

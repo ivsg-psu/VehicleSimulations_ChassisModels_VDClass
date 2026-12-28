@@ -133,7 +133,8 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion
 % TO-DO:
 %
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu
-% - The tire's own spring, and a tire that flies after lift-off: W155,
+% - The tire's own spring (a tire that flies after lift-off is in
+%   % fcn_VD_suspensionQuarterCarAirborne): W155,
 %   % Documents/Documentation_VDClass_SuspensionModels.md, section 2
 
 

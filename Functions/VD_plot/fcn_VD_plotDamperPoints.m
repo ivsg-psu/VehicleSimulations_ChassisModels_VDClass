@@ -45,7 +45,9 @@ function damperShapes = fcn_VD_plotDamperPoints(damperElongation, options)
 %
 %      DrawStyle: "patch" (default) or "line", see above.
 %
-%      Position: "inside" (default), "right" or "split", see above.
+%      Position: "inside" (default), "right" or "split", see above. The
+%      two defaults are Sean's choice (Q413, Q414): compact, still clear,
+%      and how most cars are built.
 %
 %      NominalHeight: the height from end to end at zero elongation, in m.
 %      Default 0.3, as in fcn_VD_plotSpringPoints; use the spring's value.
