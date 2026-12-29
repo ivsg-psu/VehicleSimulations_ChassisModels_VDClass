@@ -11,14 +11,16 @@
 % suspension's travel. Panels 6 to 8 look at the tire, over sharp edges and
 % in slow motion: 6, a tire that can be compressed; 7, a round tire, which
 % meets an edge before its center does; 8, a wheel on a pivot arm, which
-% moves on an arc.
+% moves on an arc. Panel 9: a pothole at 20 m/s, with four ways to let the tire
+% meet the road, among them one contact point on a smoothed road.
 %
 % It is the first of the suspension animations (D318, D320, D321, D323,
 % W180 to W183): the spring's points come from fcn_VD_plotSpringPoints, the
 % damper's from fcn_VD_plotDamperPoints, the motion from
 % fcn_VD_suspensionQuarterCarRigidTire and, in panel 5,
-% fcn_VD_suspensionQuarterCarAirborne, in panels 6 to 8
-% fcn_VD_suspensionQuarterCarFlexibleTire, the random roads from
+% fcn_VD_suspensionQuarterCarAirborne, in panels 6 to 9
+% fcn_VD_suspensionQuarterCarFlexibleTire, the smoothed road from
+% fcn_VD_roadSurfaceTireEnvelope, the random roads from
 % fcn_VD_roadSurfaceRandomHeight. Explained panel by panel in
 % Documents/Documentation_VDClass_DemoExplanation_QuarterCar.md.
 %
@@ -64,6 +66,8 @@
 %   %   use are slower. The panels look the same (W190)
 %   % * These runs keep their 0.25 ms step, now that the model's own default is
 %   %   1 ms (Q422)
+%   % * New panel 9: a pothole at 20 m/s, and one contact point on a road that
+%   %   the tire's circle has smoothed, beside the other models (Q421)
 
 % TO-DO:
 %
@@ -93,6 +97,10 @@ edgeRoad = [0 0; 1.5 0; 1.51 -0.05; 2.0 -0.05; 2.01 0; ...   % m, [station heigh
 rollSpeeds = [3 15];                 % m/s, panel 7: slow and fast; the slow one is animated
 rollRoad = [0 0; 1.2 0; 1.21 0.05; 1.6 0.05; 1.61 0; 3 0; 3.5 0.08; 4 0; 5 0];   % m, panel 7: a square bump and a triangle
 armLength = 0.4;                     % m, panel 8: from the wheel's center forward to the pivot (an estimate)
+holeSpeed = 20;                      % m/s, panel 9
+holeRoad = [0 0; 4 0; 4.01 -0.05; 4.5 -0.05; 4.51 0; 9 0];   % m, panel 9: a square pothole, 0.5 m long and 5 cm deep
+holeView = [3 6.4];                  % m, panel 9: from where to where the animation shows the drive
+holeSlowMotion = 40;                 % panel 9 plays this many times slower than real
 slowMotion = 5;                      % panels 6 to 8 play this many times slower than real
 damperStyle = "patch";               % how panels 2 to 8 draw the damper: "patch" or "line"
 damperPosition = "inside";           % and where: "inside", "right" or "split"
@@ -192,7 +200,7 @@ edgeStep = samplesPerFrame*deltaT/slowMotion/24;            % s, 24 samples per 
 % this script; the menu's test does that
 runsFile = fullfile('Data', 'demoData_quarterCar.mat');
 resultSettings = struct('edgeRoad', edgeRoad, 'edgeSpeed', edgeSpeed, 'rollRoad', rollRoad, 'rollSpeeds', rollSpeeds, ...
-	'armLength', armLength, 'edgeStep', edgeStep, 'carOptions', struct('Mass', bodyMass, 'NaturalFrequency', naturalFrequency, ...
+	'holeRoad', holeRoad, 'holeSpeed', holeSpeed, 'holeStep', 1E-4, 'rigidStep', deltaT, 'armLength', armLength, 'edgeStep', edgeStep, 'carOptions', struct('Mass', bodyMass, 'NaturalFrequency', naturalFrequency, ...
 	'DampingRatio', dampingRatio, 'TireMass', tireMass, 'TireStiffness', tireStiffness, 'TireDampingRatio', tireDampingRatio, ...
 	'TireRadius', tireRadius, 'TravelLimits', travelLimits, 'InternalStep', 2.5E-4));   % s, short, for one contact point on square edges
 flagRecompute = exist('demoRecompute','var') && isequal(demoRecompute, true);
@@ -203,6 +211,19 @@ edgeRun = storedResults.EdgeRun;          % one contact point
 armRun = storedResults.ArmRun;            % the same, on a pivot arm
 rollRuns = storedResults.RollRuns;        % a round tire, slow and fast
 pointRuns = storedResults.PointRuns;      % the same with one contact point
+holeRuns = storedResults.HoleRuns;        % panel 9: a structure with the fields Point, Smoothed, Round and Rigid
+
+% Panel 9: which samples it shows, the hardest push in each model, and how far
+% the bodies are from the round tire's
+holeStations = holeSpeed*holeRuns.Round.Times;
+holeSamplesPerFrame = round(samplesPerFrame*deltaT/holeSlowMotion/(holeRuns.Round.Times(2) - holeRuns.Round.Times(1)));
+holeFrames = find(holeStations >= holeView(1), 1):holeSamplesPerFrame:find(holeStations <= holeView(2), 1, 'last');
+hardestPush = @(run) max(run.Results.TireForces(:,2))/1000;                              % kN
+holePushes = [hardestPush(holeRuns.Round), hardestPush(holeRuns.Smoothed), hardestPush(holeRuns.Point)];
+holeBodyGap = @(run) 1000*max(abs(run.States(:,1) - interp1(holeRuns.Round.Times, holeRuns.Round.States(:,1), run.Times)));   % mm
+holeBodyGaps = [holeBodyGap(holeRuns.Smoothed), holeBodyGap(holeRuns.Point), holeBodyGap(holeRuns.Rigid)];
+[~, hardestSmoothedPush] = max(holeRuns.Smoothed.Results.TireForces(holeFrames,2));
+[~, deepestInHole] = min(holeRuns.Smoothed.States(holeFrames,3));
 
 % How far apart the runs that are compared get, in mm
 largestGap = @(firstRun, secondRun, column) 1000*max(abs(firstRun.States(:,column) - secondRun.States(:,column)));
@@ -271,7 +292,7 @@ panels = [ ...
 	numel(edgeRun.FrameIndices), samplesPerFrame*deltaT, @(demoAxes, stepIndex) fcn_INTERNAL_drawEdges(demoAxes, carLooks, edgeRun, stepIndex), ...
 	unique([firstInAir hardestSqueeze])); ...
 	fcn_INTERNAL_makePanel({sprintf(['7. A round tire meets an edge before its center does: the road pushes it back, then forward. Below, the body with ' ...
-	'and without this: at most %.0f mm apart at %g m/s, %.0f mm at %g m/s (the wheel: %.0f and %.0f mm). Later panels leave it out.'], ...
+	'and without this: at most %.0f mm apart at %g m/s, %.0f mm at %g m/s (the wheel: %.0f and %.0f mm). Panel 8 leaves it out.'], ...
 	rollBodyGaps(1), rollSpeeds(1), rollBodyGaps(2), rollSpeeds(2), rollWheelGaps(1), rollWheelGaps(2))}, ...
 	numel(rollRuns(1).FrameIndices), samplesPerFrame*deltaT, @(demoAxes, stepIndex) fcn_INTERNAL_drawRolling(demoAxes, carLooks, rollRuns, pointRuns, stepIndex), ...
 	unique([hardestBack hardestForward])); ...
@@ -279,7 +300,12 @@ panels = [ ...
 	'%.1f mm forward. Below, compared with panel 6''s wheel, which moves straight up and down: at most %.1f mm apart, wheel or body.'], armLength, ...
 	1000*max(armRun.Results.WheelShifts), ceil(10*armGap)/10)}, ...
 	numel(armRun.FrameIndices), samplesPerFrame*deltaT, @(demoAxes, stepIndex) fcn_INTERNAL_drawArm(demoAxes, carLooks, armRun, edgeRun, armLength, stepIndex), ...
-	nearestFrame(armRun, largestShift))];
+	nearestFrame(armRun, largestShift)); ...
+	fcn_INTERNAL_makePanel({sprintf(['9. A pothole at %g m/s, %g times slower than real. One contact point hits its far edge with %.1f kN, a round tire with ' ...
+	'%.1f kN; one point on a road smoothed by the tire''s circle (purple), %.1f kN. These bodies stay within %.0f mm.'], ...
+	holeSpeed, holeSlowMotion, holePushes(3), holePushes(1), holePushes(2), ceil(max(holeBodyGaps(1:2))))}, ...
+	numel(holeFrames), samplesPerFrame*deltaT, @(demoAxes, stepIndex) fcn_INTERNAL_drawPothole(demoAxes, carLooks, holeRuns, holeFrames, holeView, stepIndex), ...
+	unique([deepestInHole hardestSmoothedPush]))];
 
 %% Play the panels
 fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_quarterCar', StartPanel=startPanel);
@@ -307,7 +333,7 @@ end % Ends fcn_INTERNAL_roadMotion
 
 %% fcn_INTERNAL_computeResults
 function storedResults = fcn_INTERNAL_computeResults(settings)
-% The runs of panels 6 to 8, from the settings alone
+% The runs of panels 6 to 9, from the settings alone
 driveOver = @(road, driveSpeed, varargin) fcn_INTERNAL_driveOver(road, driveSpeed, settings.edgeStep, ...
 	[namedargs2cell(settings.carOptions), {'FigNum', -1}, varargin]);
 storedResults.EdgeRun = driveOver(settings.edgeRoad, settings.edgeSpeed);
@@ -315,16 +341,45 @@ storedResults.ArmRun = driveOver(settings.edgeRoad, settings.edgeSpeed, 'ArmLeng
 storedResults.RollRuns = [driveOver(settings.rollRoad, settings.rollSpeeds(1), 'TireShape', "circle"), ...
 	driveOver(settings.rollRoad, settings.rollSpeeds(2), 'TireShape', "circle")];
 storedResults.PointRuns = [driveOver(settings.rollRoad, settings.rollSpeeds(1)), driveOver(settings.rollRoad, settings.rollSpeeds(2))];
+
+% Panel 9: the pothole with one contact point on the road as it is and on the
+% smoothed road, and with a round tire. The tire is on a 1 cm long edge for only
+% 0.5 ms, so the samples are close together (holeStep, 0.1 ms) until the hole is
+% well behind; then every 2 ms is enough
+holeEndTime = (settings.holeRoad(end-1,1) + 2)/settings.holeSpeed;
+holeTimes = [0:settings.holeStep:holeEndTime, holeEndTime+0.002:0.002:1.2]';
+driveHole = @(tireShape) fcn_INTERNAL_driveOver(settings.holeRoad, settings.holeSpeed, holeTimes, ...
+	[namedargs2cell(settings.carOptions), {'FigNum', -1, 'TireShape', tireShape}]);
+holeRuns.Point = driveHole("point");
+holeRuns.Smoothed = driveHole("envelope");
+holeRuns.Round = driveHole("circle");
+% The road as a grid with two equal lines across, for the smoothed road that
+% is drawn, and for the rigid tire's road motion
+roadPath = holeRuns.Point.RoadPath;
+roadGrid = struct('Type', 'stGrid', 'Stations', roadPath(:,1)', 'Transverse', [-1 1], 'Heights', repmat(roadPath(:,2)', 2, 1));
+smoothedGrid = fcn_VD_roadSurfaceTireEnvelope(roadGrid, settings.carOptions.TireRadius, FigNum=-1);
+holeRuns.Smoothed.SmoothedPath = [smoothedGrid.Stations' smoothedGrid.Heights(1,:)'];
+% The rigid tire of panels 2 to 4: results only every rigidStep, since the
+% model takes short steps between them by itself
+roadMotion = @(t) fcn_VD_suspensionRoadMotion(roadGrid, [settings.holeSpeed*t, zeros(size(t))], [settings.holeSpeed 0], FigNum=-1);
+holeRuns.Rigid.Times = (0:settings.rigidStep:holeRuns.Round.Times(end))';
+holeRuns.Rigid.States = fcn_VD_suspensionQuarterCarRigidTire(roadMotion, holeRuns.Rigid.Times, Mass=settings.carOptions.Mass, ...
+	NaturalFrequency=settings.carOptions.NaturalFrequency, DampingRatio=settings.carOptions.DampingRatio, ...
+	TireMass=settings.carOptions.TireMass, FigNum=-1);
+storedResults.HoleRuns = holeRuns;
 end % Ends fcn_INTERNAL_computeResults
 
 %% fcn_INTERNAL_driveOver
 function run = fcn_INTERNAL_driveOver(roadPath, speed, timeStep, modelOptions)
 % Drives the quarter-car with a flexible tire once over a road, end to end,
 % and keeps what the drawings need. A fast drive gets some time after the
-% last corner, for the body to answer
+% last corner, for the body to answer. timeStep may also be the list of times
 run.Speed = speed;
 run.RoadPath = [roadPath; roadPath(end,1) + 100, roadPath(end,2)];
-run.Times = (0:timeStep:max(roadPath(end,1)/speed, 1.2))';
+run.Times = timeStep;
+if isscalar(timeStep)
+	run.Times = (0:timeStep:max(roadPath(end,1)/speed, 1.2))';
+end
 [run.States, run.Results] = fcn_VD_suspensionQuarterCarFlexibleTire(run.RoadPath, speed, run.Times, modelOptions{:});
 run.FrameIndices = 1:24:numel(run.Times);
 end % Ends fcn_INTERNAL_driveOver
@@ -619,6 +674,84 @@ for ith_row = 1:2
 end
 end % Ends fcn_INTERNAL_drawArm
 
+%% fcn_INTERNAL_drawPothole
+function stepLines = fcn_INTERNAL_drawPothole(demoAxes, carLooks, holeRuns, holeFrames, holeView, stepIndex)
+% Panel 9, one frame: the car with one contact point on the smoothed road,
+% which is drawn over the real one. Below left: the tire's push in three
+% models, up to this moment; below right: the body in four models, all of it
+stepLines = {};
+[sideAxes, pushAxes, bodyAxes] = fcn_INTERNAL_makeAxes(demoAxes, [0.49 0 0], [0.55 0.37 0.37]);
+colors = fcn_INTERNAL_colors;
+run = holeRuns.Smoothed;
+now = holeFrames(stepIndex);
+bodyStation = run.Speed*run.Times(now);
+
+% The side view, with the smoothed road and the point where it acts
+fcn_INTERNAL_drawFlexibleTireCar(sideAxes, carLooks, run, now, 0);
+smoothedPath = run.SmoothedPath;
+isSeen = smoothedPath(:,1) > bodyStation - 1.5 & smoothedPath(:,1) < bodyStation + 1.5;
+plot(sideAxes, smoothedPath(isSeen,1) - bodyStation, smoothedPath(isSeen,2), '-', 'LineWidth', 2.5, 'Color', colors.Push);
+plot(sideAxes, 0, interp1(smoothedPath(:,1), smoothedPath(:,2), bodyStation), 'o', 'MarkerSize', 8, 'MarkerFaceColor', colors.Push, 'MarkerEdgeColor', 'k');
+text(sideAxes, 0.55, 0.25, {'smoothed road,', 'acts at the dot'}, 'Color', colors.Push, 'FontWeight', 'bold', 'FontSize', 10);
+text(sideAxes, -1.4, 0.95, sprintf('%g m/s', run.Speed), 'FontWeight', 'bold', 'FontSize', 11);
+set(sideAxes, 'YLim', [-0.12 1.08]);                           % a little less than in the other panels, so the car is as large
+
+% The two plots share the panel's width
+plotBox = get(pushAxes, 'InnerPosition');
+set(pushAxes, 'InnerPosition', [plotBox(1), plotBox(2), 0.46*plotBox(3), plotBox(4)]);
+set(bodyAxes, 'InnerPosition', [plotBox(1) + 0.56*plotBox(3), plotBox(2), 0.44*plotBox(3), plotBox(4)]);
+
+% The push: the round tire wide and pale, the smoothed road thin on top of it
+pale = @(color) 1 - 0.4*(1 - color);
+soFar = 1:now;
+stations = run.Speed*run.Times;
+pushUp = @(thisRun) thisRun.Results.TireForces(:,2)/1000;      % kN
+pushes = [pushUp(holeRuns.Point), pushUp(holeRuns.Round), pushUp(holeRuns.Smoothed)];
+pushColors = [colors.AsItIs; pale(colors.Push); colors.Push];
+pushWidths = [2 6 2];
+for ith_model = 1:3
+	plot(pushAxes, stations(soFar), pushes(soFar,ith_model), '-', 'LineWidth', pushWidths(ith_model), 'Color', pushColors(ith_model,:));
+end
+plot(pushAxes, stations(now), pushes(now,3), 'o', 'MarkerSize', 7, 'MarkerFaceColor', colors.Push, 'MarkerEdgeColor', 'k');
+set(pushAxes, 'XLim', holeView, 'YLim', [0 1.65*max(pushes, [], 'all')]);
+xlabel(pushAxes, 'Distance driven [m]', 'Interpreter', 'none');
+ylabel(pushAxes, 'Tire force, up [kN]', 'Interpreter', 'none');
+fcn_INTERNAL_labelLines(pushAxes, {'one point, road as it is', 'round tire', 'one point, smoothed road'}, pushColors, pushWidths, 1);
+
+% The body, in the same looks; the rigid tire is the model of panels 2 to 4
+bodyRuns = {holeRuns.Rigid, holeRuns.Point, holeRuns.Round, holeRuns.Smoothed};
+bodyColors = [colors.Tire; colors.AsItIs; pale(colors.Body); 0.7*colors.Body];
+bodyWidths = [2 2 6 2];
+bodyHeights = [];
+for ith_model = 1:4
+	plot(bodyAxes, bodyRuns{ith_model}.Times, 1000*bodyRuns{ith_model}.States(:,1), '-', 'LineWidth', bodyWidths(ith_model), 'Color', bodyColors(ith_model,:));
+	bodyHeights = [bodyHeights; 1000*bodyRuns{ith_model}.States(:,1)]; %#ok<AGROW>
+end
+plot(bodyAxes, run.Times(now), 1000*run.States(now,1), 'o', 'MarkerSize', 7, 'MarkerFaceColor', 0.7*colors.Body, 'MarkerEdgeColor', 'k');
+heightRange = max(bodyHeights) - min(bodyHeights);
+set(bodyAxes, 'XLim', [0 0.9], 'YLim', [min(bodyHeights) - 0.1*heightRange, max(bodyHeights) + 0.75*heightRange]);
+xlabel(bodyAxes, 'Time [s]', 'Interpreter', 'none');
+ylabel(bodyAxes, 'Body height [mm]', 'Interpreter', 'none');
+fcn_INTERNAL_labelLines(bodyAxes, {'rigid tire', 'one point, as it is', 'round tire', 'smoothed road'}, bodyColors, bodyWidths, 2);
+end % Ends fcn_INTERNAL_drawPothole
+
+%% fcn_INTERNAL_labelLines
+function fcn_INTERNAL_labelLines(plotAxes, names, lineColors, lineWidths, numColumns)
+% A legend at the top of a plot whose limits are set: a sample of each line
+% and its name, filled column by column
+timeLimits = get(plotAxes, 'XLim');
+heightLimits = get(plotAxes, 'YLim');
+numRows = ceil(numel(names)/numColumns);
+for ith_name = 1:numel(names)
+	columnStart = floor((ith_name - 1)/numRows)/numColumns + 0.02;
+	rowPlace = 0.93 - 0.125*mod(ith_name - 1, numRows);
+	rowHeight = heightLimits(1) + rowPlace*diff(heightLimits);
+	sampleTimes = timeLimits(1) + (columnStart + [0 0.07])*diff(timeLimits);
+	plot(plotAxes, sampleTimes, rowHeight*[1 1], '-', 'LineWidth', lineWidths(ith_name), 'Color', lineColors(ith_name,:));
+	text(plotAxes, sampleTimes(2) + 0.015*diff(timeLimits), rowHeight, names{ith_name}, 'FontWeight', 'bold', 'FontSize', 9, 'Color', 0.75*lineColors(ith_name,:));
+end
+end % Ends fcn_INTERNAL_labelLines
+
 %% fcn_INTERNAL_drawFlexibleTireCar
 function wheelCenter = fcn_INTERNAL_drawFlexibleTireCar(sideAxes, carLooks, run, now, armLength)
 % The side view shared by panels 6 to 8: the road, and the quarter-car with
@@ -760,6 +893,7 @@ colors.DamperRod = [0.27 0.42 0.08];
 colors.DamperTube = [0.47 0.67 0.19];
 colors.Push = [0.49 0.18 0.56];
 colors.LiftOff = [0.86 0 0.1];
+colors.AsItIs = [0.10 0.65 0.65];      % panel 9: one contact point on the road as it is
 end % Ends fcn_INTERNAL_colors
 
 %% fcn_INTERNAL_makeAxes

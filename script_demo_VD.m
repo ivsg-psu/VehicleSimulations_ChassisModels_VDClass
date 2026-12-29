@@ -73,6 +73,7 @@
 %   % With a rigid tire, results no longer depend on how far apart the times
 %   % are, and sharp edges are no longer missed, so answers there change
 % - New fcn_VD_roadSurfaceGridHeights: only the height and slopes, fast
+% - script_demo_VD_quarterCar: new panel 9, a pothole at 20 m/s
 % - fcn_VD_suspensionQuarterCarFlexibleTire also drives on a road with a
 %   % grid of heights, and has a new TireShape, "envelope": one contact point
 %   % on a road that the tire's circle has rolled over

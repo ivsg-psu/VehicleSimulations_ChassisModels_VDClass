@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q423 · S001 · W191 (W167 to W169 are free too) · D339 · T029 · B023 · L042 · R001**
+**ID ledger: next Q423 · S001 · W191 (W167 to W169 are free too) · D340 · T030 · B023 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -36,13 +36,13 @@
 - **How:** each model matches the smaller one in a case both can do. The half-car is drawn with the stick figure from the side, which has a spring and a damper at each wheel.
 - **Then:** the study of the pivot arm on the half-car, the front and rear views, and a suspension at every wheel of the four-wheel car (parked below, W156).
 - **Next by:** Claude
-- **Next:** where the demos show the smoothed road (Q421); then outline the half-car's model and demo, panel by panel, and agree it with Sean before building (W187).
+- **Next:** Sean's look at panel 9 (T029); then outline the half-car's model and demo, panel by panel, and agree it with Sean before building (W187).
 - **Sean's part:** Light: agree the outline, then a look at the demo
 - **Duration:** Claude about 1 h (a guess from the quarter-car's panels), Sean 15 min
 - **Can start:** now
-- **As of:** 2026-12-29 17:34
+- **As of:** 2026-12-29 17:53
 - **W-items:**
-  - W190 (built 2026-12-29 15:07, faster and with a 1 ms step in both quarter-cars since 17:34; D332 to D338; left: a demo item for the smoothed road (Q421); `fcn_VD_suspensionQuarterCarAirborne` still reads the road's speed, in steps of 0.1 ms, so check it on a square edge or give it the same cure (L035); and the full test suite before a merge; the road grid, the test roads and their menu demo are approved (T027, T028)): the quarter-car's parts as shared functions for any number of wheels: suspension force, tire vertical force, tire-road contact, wheel motion; the road's height as a station-transverse grid (STH) in `fcn_VD_roadSurface`, beside its friction grid. The released quarter-car calls keep working and give the same answers
+  - W190 (built 2026-12-29 15:07, faster and with a 1 ms step in both quarter-cars since 17:34; D332 to D338; left: Sean's look at the smoothed road's demo panel (T029); `fcn_VD_suspensionQuarterCarAirborne` still reads the road's speed, in steps of 0.1 ms, so check it on a square edge or give it the same cure (L035); and the full test suite before a merge; the road grid, the test roads and their menu demo are approved (T027, T028)): the quarter-car's parts as shared functions for any number of wheels: suspension force, tire vertical force, tire-road contact, wheel motion; the road's height as a station-transverse grid (STH) in `fcn_VD_roadSurface`, beside its friction grid. The released quarter-car calls keep working and give the same answers
   - W187 (not started; after W190): the half-car (front and rear axle, pitch) with its own demo, and the study of the pivot arm on it (D326). A start: the earlier whole-car panel (two quarter-cars that do not feel each other). Its code: `Project_VDClass\scratch\W187_wholeCarPanel_7bea97b.zip` (also commit 7bea97b in pull request 41 on GitHub; its branch is deleted). Its look: `Project_VDClass\scratch\W181\quarterCar_wholeCar.gif`. The Prius' pitch inertia is about 70% of what would make the two axles independent
 
 ### #2 This repo passes the IVSG template check, so it can be released again
@@ -65,11 +65,11 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- **Q421**, where do the demos show the smoothed road, so that it can be merged (card #1, W190)? (A) In a new last panel of the quarter-car demo: a pothole at 20 m/s, with the tire's force on the road as it is, on the smoothed road, and with a round tire. (B) In the half-car's demo, once that is built; the branch then waits for it.
-### Tests to run
 - none
+### Tests to run
+- **T029** (2026-12-29 17:53; card #1, W190): is panel 9 of the quarter-car demo clear? A pothole at 20 m/s on the smoothed road. After `script_demo_VD`, type `demoStartPanel = 9; script_demo_VD_quarterCar`. Look at the pace, the two plots below and their labels, and the text. Approve, or say what to change
 ### Merges
-- none (the branch `claude/2026-12-28-after-release` holds W190; not ready to merge: the smoothed road needs its demo item, Q421, and the full suite has not run)
+- none (the branch `claude/2026-12-28-after-release` holds W190; not ready to merge: panel 9 needs Sean's look, T029, and the full suite has not run)
 ### Waiting on other repos (nothing to do here)
 - The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004).
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).

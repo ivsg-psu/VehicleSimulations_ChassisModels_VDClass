@@ -129,6 +129,7 @@
 % 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST 20030: the road-surfaces demo (W190)
+%   % * TEST 20028: also the quarter-car demo's new panel 9 (W190, Q421)
 %   % * TEST 20028: the quarter-car demo's stored runs are computed again
 
 % TO-DO:
@@ -1008,6 +1009,19 @@ assert(evalin('base', 'armGap') < 1);
 for elongationsHere = {edgeRunHere.Results.SpringElongations, rollRunsHere(1).Results.SpringElongations, evalin('base', 'armRun.Results.SpringElongations')}
 	assert(min(elongationsHere{1}) > travelLimitsHere(1) && max(elongationsHere{1}) < travelLimitsHere(2));   % the stops are not reached
 end
+% Panel 9: one point on the smoothed road pushes as the round tire does, on the
+% road as it is far harder; the bodies agree, and the rigid tire's, with results
+% only every 10 ms, is the same as with results every 0.5 ms
+holePushesHere = evalin('base', 'holePushes');                                                 % kN: round, smoothed, as it is
+assert(abs(holePushesHere(2)/holePushesHere(1) - 1) < 0.03 && holePushesHere(3) > 2.5*holePushesHere(1));
+holeBodyGapsHere = evalin('base', 'holeBodyGaps');                                             % mm: smoothed, as it is, rigid
+assert(holeBodyGapsHere(1) < 0.2 && holeBodyGapsHere(2) < 3);
+holeRunsHere = evalin('base', 'holeRuns');
+holePathHere = holeRunsHere.Point.RoadPath;
+holeGridHere = struct('Type', 'stGrid', 'Stations', holePathHere(:,1)', 'Transverse', [-1 1], 'Heights', repmat(holePathHere(:,2)', 2, 1));
+fineRigidStatesHere = fcn_VD_suspensionQuarterCarRigidTire(@(t) fcn_VD_suspensionRoadMotion(holeGridHere, [20*t, zeros(size(t))], [20 0], FigNum=-1), ...
+	(0:0.0005:1)', FigNum=-1);
+assert(max(abs(fineRigidStatesHere(1:20:end,1) - holeRunsHere.Rigid.States(1:101,1))) < 2E-4);
 % The damper is drawn within its stroke in every panel, in both styles
 for elongationHere = [travelLimitsHere, evalin('base', 'looksElongation')*[-1 1]]
 	damperShapesHere = fcn_VD_plotDamperPoints(elongationHere, NominalHeight=evalin('base', 'springHeightAtRest'));

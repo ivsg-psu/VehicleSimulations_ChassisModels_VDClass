@@ -183,6 +183,7 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 % - In fcn_VD_demoRunExample
 %   % * roadSurfaces added, first of the road group, now called "Road shape
 %   %   and friction" (W190, T027)
+%   % * quarterCar has one more panel, a pothole at speed (W190, Q421)
 
 % TO-DO:
 %
@@ -392,8 +393,8 @@ examples(end).Title = 'A quarter-car on its spring and damper, moved up and down
 examples(end).Description = ['The first suspension animation: a quarter of the car''s body (306 kg) on a spring (1.5 Hz, damping ratio 0.45) ' ...
 	'above a rigid tire drives along a smooth random road, seen from the side; the spring shortens and lengthens. Before it, ' ...
 	'the ways to draw the damper; after it, a rougher road, and the moments where the tire lifts off; then an extreme one, ' ...
-	'where it flies; last, sharp edges in slow motion, with a tire that compresses, a round tire, and a pivot arm (W180 to W186).'];
-examples(end).RunTime = 'about 1 min 5 s';
+	'where it flies; last, sharp edges in slow motion, with a tire that compresses, a round tire, a pivot arm, and a pothole at 20 m/s on a road smoothed for the tire (W180 to W190).'];
+examples(end).RunTime = 'about 1 min 12 s';
 examples(end).Script = 'script_demo_VD_quarterCar';
 
 

@@ -2,10 +2,10 @@
 
 *`DemoScripts/script_demo_VD_quarterCar.m` (menu: "A quarter-car on its spring and damper, moved up and down by the road"); it shows `fcn_VD_suspensionQuarterCarRigidTire`, `fcn_VD_suspensionQuarterCarAirborne` and `fcn_VD_suspensionQuarterCarFlexibleTire`, and draws the spring with `fcn_VD_plotSpringPoints` and the damper with `fcn_VD_plotDamperPoints` (W178, W180 to W183, W186, D318, D320 to D326). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The suspension models this leads to are planned in `Documentation_VDClass_SuspensionModels.md`.*
 
-**Status:** 2026-12-28, Sean Brennan (drafted with Claude). Approved, all eight panels (D321 to D324, D327).
+**Status:** 2026-12-29, Sean Brennan (drafted with Claude). Panels 1 to 8 are approved (D321 to D324, D327); panel 9 is new and waits for Sean's look (T029).
 
 ## Review now
-(nothing)
+- T029: panel 9, type `demoStartPanel = 9; script_demo_VD_quarterCar`.
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:
@@ -22,14 +22,15 @@ The buttons along the bottom (or the arrow keys) step back and forward, pause, a
 
 | Panel | What it shows | What to notice |
 |---|---|---|
-| 1 of 8, a short animation | The ways to draw the damper (the "shock") with the spring: two styles (rows) in three positions (columns), all moving together by 10 cm up and down | The damper's lower part stands on the tire and its upper part hangs from the body; neither changes its length, one slides in the other |
-| 2 of 8 | The parts at rest: a box, a quarter of the car's body, on a spring and a damper from the tire's center; the rigid tire; and the point where the road acts | The rest of the demo uses one style and one position, set at the top of the script |
-| 3 of 8 | The quarter-car drives along a random road at 10 m/s for 5 s. Above: the side view, moving with the tire. Below: the changes of road height (the tire's too), body height and spring length, all in cm | The spring gets about 6 cm shorter and 4 cm longer; the two blue marks on the progress bar jump to those moments. On long waves the body rides along with the road and the spring hardly changes; on shorter ones the body overshoots the road |
-| 4 of 8, at half speed | The same drive over bumps as high, but half as long. Below: the road's push on the tire, red where it is below 0 | Three times in 5 s the road would have to pull to keep the tire down: there a real tire lifts off. Each time lasts less than 0.1 s, too short to see as a gap, but the red marks show it. The spring is then longer than at rest: the body is being thrown up and pulls the tire with it |
-| 5 of 8, at half speed | An extreme road: bumps four times as high, at 15 m/s, with a model that lets the tire fly and limits the spring's travel. Below: the heights of road and tire, red while the tire is in the air | The tire flies four times. The first flight lasts 0.7 s and reaches 82 cm above the road, because the road also falls away under it. In the air the spring stretches to its longest, 11 cm: nothing holds the tire up any more |
-| 6 of 8, 5 times slower than real | A tire that can be compressed, at 5 m/s over a square pothole, a square bump and a triangle, 5 to 8 cm high. The road flattens the tire; the rim inside keeps its shape. Below: the heights of road, wheel and body | At rest the tire is squeezed 1.6 cm, at the hardest hit 6.7 cm. The wheel cannot follow a square edge, and the body hardly notices it. The road still acts at one point: at the pothole's edge the tire is "in the air" although the drawing still touches it |
-| 7 of 8, 5 times slower than real | A round tire at 3 m/s, with the road's push on it as an arrow. Below: the body's height with one contact point (wide and pale) and with the round tire (thin), at 3 and at 15 m/s | The tire meets an edge before its center does, and the road pushes it back; as it rolls off, forward, but less, since the wheel is then leaving the road. The body is at most 14 mm apart at 3 m/s and 4 mm at 15 m/s; the wheel 45 mm and 14 mm |
-| 8 of 8, 5 times slower than real | Panel 6's road again, with the wheel on an arm that turns about a pivot on the body, 0.4 m in front of it. Below: wheel and body with the arm (thin) and without it (wide and pale) | The wheel moves on an arc, up to 3.3 mm forward; its up and down motion, and the body's, stay within 0.5 mm of those without the arm |
+| 1 of 9, a short animation | The ways to draw the damper (the "shock") with the spring: two styles (rows) in three positions (columns), all moving together by 10 cm up and down | The damper's lower part stands on the tire and its upper part hangs from the body; neither changes its length, one slides in the other |
+| 2 of 9 | The parts at rest: a box, a quarter of the car's body, on a spring and a damper from the tire's center; the rigid tire; and the point where the road acts | The rest of the demo uses one style and one position, set at the top of the script |
+| 3 of 9 | The quarter-car drives along a random road at 10 m/s for 5 s. Above: the side view, moving with the tire. Below: the changes of road height (the tire's too), body height and spring length, all in cm | The spring gets about 6 cm shorter and 4 cm longer; the two blue marks on the progress bar jump to those moments. On long waves the body rides along with the road and the spring hardly changes; on shorter ones the body overshoots the road |
+| 4 of 9, at half speed | The same drive over bumps as high, but half as long. Below: the road's push on the tire, red where it is below 0 | Three times in 5 s the road would have to pull to keep the tire down: there a real tire lifts off. Each time lasts less than 0.1 s, too short to see as a gap, but the red marks show it. The spring is then longer than at rest: the body is being thrown up and pulls the tire with it |
+| 5 of 9, at half speed | An extreme road: bumps four times as high, at 15 m/s, with a model that lets the tire fly and limits the spring's travel. Below: the heights of road and tire, red while the tire is in the air | The tire flies four times. The first flight lasts 0.7 s and reaches 82 cm above the road, because the road also falls away under it. In the air the spring stretches to its longest, 11 cm: nothing holds the tire up any more |
+| 6 of 9, 5 times slower than real | A tire that can be compressed, at 5 m/s over a square pothole, a square bump and a triangle, 5 to 8 cm high. The road flattens the tire; the rim inside keeps its shape. Below: the heights of road, wheel and body | At rest the tire is squeezed 1.6 cm, at the hardest hit 6.7 cm. The wheel cannot follow a square edge, and the body hardly notices it. The road still acts at one point: at the pothole's edge the tire is "in the air" although the drawing still touches it |
+| 7 of 9, 5 times slower than real | A round tire at 3 m/s, with the road's push on it as an arrow. Below: the body's height with one contact point (wide and pale) and with the round tire (thin), at 3 and at 15 m/s | The tire meets an edge before its center does, and the road pushes it back; as it rolls off, forward, but less, since the wheel is then leaving the road. The body is at most 14 mm apart at 3 m/s and 4 mm at 15 m/s; the wheel 45 mm and 14 mm |
+| 8 of 9, 5 times slower than real | Panel 6's road again, with the wheel on an arm that turns about a pivot on the body, 0.4 m in front of it. Below: wheel and body with the arm (thin) and without it (wide and pale) | The wheel moves on an arc, up to 3.3 mm forward; its up and down motion, and the body's, stay within 0.5 mm of those without the arm |
+| 9 of 9, 40 times slower than real | A square pothole, 0.5 m long and 5 cm deep, at 20 m/s. The purple line is the same road after a circle as big as the tire has rolled over it once; the car drawn has one contact point on that line. Below left: the tire's push in three models. Below right: the body in the same three, and with panel 2's rigid tire | One point on the road as it is hits the far edge with 21.7 kN, for half a millisecond; the round tire with 6.5 kN. One point on the smoothed road gives 6.5 kN too, and its curve lies on the round tire's. The body differs by at most 2 mm between these three; with a rigid tire it moves three times as far |
 
 ![Panel 1: six small quarter-cars, all with the spring stretched. Top row: the damper as a dark green rod in a light green tube, inside the spring, to its right, and with the pair centered. Bottom row: the same with a T-shaped piston in an open box, drawn as lines.](../Images/DemoExplanation_QuarterCar_damperLooks.png)
 
@@ -44,6 +45,8 @@ The buttons along the bottom (or the arrow keys) step back and forward, pause, a
 ![Panel 7 as the round tire meets the square bump: a purple arrow from the bump's corner to the wheel's center, pointing up and back, with the words "road pushes back: 3.1 kN". Below, the body's height at 3 and 15 m/s, with one contact point and with the round tire: close together, closer at 15 m/s.](../Images/DemoExplanation_QuarterCar_roundTire.png)
 
 ![Panel 8: a dark arm joins the wheel's center to an orange pivot in front of it, which hangs from the body. Below, thin curves with the arm lie on the wide pale ones without it.](../Images/DemoExplanation_QuarterCar_pivotArm.png)
+
+![Panel 9 after the pothole. Below left, the tire's push: one point on the road as it is has a spike to 21.7 kN at the far edge; the round tire and one point on the smoothed road rise together to 6.5 kN. Below right, the body: close together in three models, lower with a rigid tire.](../Images/DemoExplanation_QuarterCar_smoothedRoad.png)
 
 ## The idea
 Both ends of the spring move: the lower one with the tire, which is rigid and so moves exactly as the road does (`zr`), the upper one with the body (`z`). Both heights are measured from rest, so the weight cancels out:
@@ -60,7 +63,7 @@ A road can push, but it cannot pull. Where this comes out below 0, a real tire l
 
 **Travel limits** (panel 5): when the spring is 11 cm shorter or longer than at rest, the suspension is on its stop, and body and tire move as one until something parts them.
 
-**A tire that is a spring** (panels 6 to 8). The wheel now moves by itself, so there are two masses, each with a height and a speed: the suspension is 4th order.
+**A tire that is a spring** (panels 6 to 9). The wheel now moves by itself, so there are two masses, each with a height and a speed: the suspension is 4th order.
 
     body mass  x body acceleration  = - spring and damper (body - wheel)
     wheel mass x wheel acceleration = + the same + tire force - weight of both
@@ -84,6 +87,7 @@ roadPath = [0 0; 2 0; 2.01 -0.05; 2.50 -0.05; 2.51 0; 10 0];
 times = (0:0.001:1)';
 fcn_VD_suspensionQuarterCarFlexibleTire(roadPath, 10, times, FigNum=2);
 fcn_VD_suspensionQuarterCarFlexibleTire(roadPath, 10, times, TireShape="circle", FigNum=3);   % a round tire
+fcn_VD_suspensionQuarterCarFlexibleTire(roadPath, 10, times, TireShape="envelope", FigNum=5); % one point on the smoothed road
 fcn_VD_suspensionQuarterCarFlexibleTire(roadPath, 10, times, ArmLength=0.4, FigNum=4);        % on a pivot arm
 ```
 
@@ -104,6 +108,9 @@ fcn_VD_suspensionQuarterCarFlexibleTire(roadPath, 10, times, ArmLength=0.4, FigN
 14. **How is the round tire modeled?** It touches the road at the one point nearest to its center, and its force points from there to the center. A real tire touches along a patch and wraps around an edge, which softens the hit further. The road is a chain of straight lines, so that point is found exactly.
 15. **Why is the arm's effect so small?** Over 11 cm of travel, a 0.4 m arm moves the wheel only 1.5 cm forward, and up and down it goes as before. The arm matters when the tire is pushed along the road, by braking, driving or an edge: that push then also turns the arm. That is a study of its own, with the half-car (W187).
 16. **Where is the whole car?** An earlier panel 6 showed one. That is a half-car model, and gets its own demo (Sean, D326; W187).
+17. **Why does one point give such a spike in panel 9?** It must climb 5 cm within the 1 cm long edge, in 0.5 ms, so the road rises at 100 m/s and the tire's damper alone pushes with 16 kN. The spike's height comes from how long the edge is drawn, not from the car.
+18. **Why smooth the road instead of using the round tire?** The circle rolls over the road once, before the drive (`fcn_VD_roadSurfaceTireEnvelope`), instead of searching the road at every step, and gives nearly the same force (Sean, D337). It leaves out the push backward and forward that panel 7 shows. Neither has been compared with a measured tire.
+19. **Why is the rigid tire's body so different in panel 9?** The rigid tire goes down into the hole and up again with the road, at once, and the damper passes that on. Its results are asked for only every 10 ms, and the edges take 0.5 ms; the model takes shorter steps by itself, so it does not miss them (D338).
 
 **Left out on purpose:** braking and driving forces, and everything that needs more than one wheel.
 
@@ -117,6 +124,7 @@ fcn_VD_suspensionQuarterCarFlexibleTire(roadPath, 10, times, ArmLength=0.4, FigN
 The models: `script_test_fcn_VD_suspensionQuarterCarRigidTire` (against the textbook's free swing and steady sine response, and the wave height at which lift-off starts) and `script_test_fcn_VD_suspensionQuarterCarAirborne` (against the first model on a gentle road, the moment of lift-off, and a free fall at g) and `script_test_fcn_VD_suspensionQuarterCarFlexibleTire` (against the exact solution of the linear equations, the first model with a very stiff tire, a free fall at g, the round tire's geometry, and an endless arm). The road: `script_test_fcn_VD_roadSurfaceRandomHeight`. The spring's and the damper's points: `script_test_fcn_VD_plotSpringPoints`, `script_test_fcn_VD_plotDamperPoints`. The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20028. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
 
 ## Change log
+- 2026-12-29, Claude: new panel 9, the smoothed road (Q421: "Yes, new panel"; W190).
 - 2026-12-28, Claude: panel 8's lower plot has a legend that names the two motions compared. T026: "the animations look very good overall", with this edit asked for as the last one (D327).
 - 2026-12-28, Claude: the whole car is out again (it "should not be in this demo": Sean, T024, D326); panels 6 to 8 now show a tire that compresses, a round tire and a pivot arm (W186).
 - 2026-12-28, Claude: panel 6 shows the springs and dampers on a whole car, from the side (W184). T023b: "Looks right, go on" (D324).
