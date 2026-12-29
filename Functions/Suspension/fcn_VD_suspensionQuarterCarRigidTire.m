@@ -40,7 +40,7 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion
 %
 %      [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion, times, ...
 %          (Mass=...), (NaturalFrequency=...), (DampingRatio=...), ...
-%          (TireMass=...), (InitialStates=...), (FigNum=...))
+%          (TireMass=...), (InitialStates=...), (InternalStep=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -54,7 +54,8 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion
 %      acceleration. For a road given as a structure (fcn_VD_roadSurface),
 %      driven at some speed, see the second example.
 %
-%      times: N x 1, the times to simulate, in s, strictly increasing.
+%      times: N x 1, the times to give results at, in s, strictly
+%      increasing. The steps between them may be long: see InternalStep.
 %
 %      (OPTIONAL INPUTS, Name=Value)
 %
@@ -73,6 +74,9 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion
 %
 %      InitialStates: [height; vertical speed] of the body at times(1), in m
 %      and m/s. Default: [], the body moves with the road at that moment.
+%
+%      InternalStep: the longest time step taken inside, s. Default 1E-3, the
+%      same as in fcn_VD_suspensionQuarterCarFlexibleTire.
 %
 %      FigNum: [] (default) plots nothing. A number plots the heights and
 %      the spring's elongation in that figure. -1 is fast mode: input checks
@@ -143,6 +147,10 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion
 % - In fcn_VD_suspensionQuarterCarRigidTire
 %   % * The forces and the derivatives come from functions shared with the
 %   %   other suspension models (W190, D336); same inputs, same answers
+%   % * New option InternalStep, 1 ms, so the answer no longer depends on how
+%   %   far apart times are; and the solver uses only the road's height, so
+%   %   a step can no longer jump over a sharp edge (Q422). Answers change a
+%   %   little where times were far apart
 
 % TO-DO:
 %
@@ -162,6 +170,7 @@ arguments
 	options.DampingRatio = 0.45
 	options.TireMass = 20
 	options.InitialStates = []
+	options.InternalStep = 1E-3
 	options.FigNum = []
 end
 
@@ -225,6 +234,9 @@ if flag_check_inputs
 			&& all(isfinite(options.InitialStates)))
 		error('fcn_VD_suspensionQuarterCarRigidTire:initialStates', 'InitialStates must be a column [height; vertical speed], in m and m/s.');
 	end
+	if ~isFiniteScalar(options.InternalStep) || options.InternalStep <= 0
+		error('fcn_VD_suspensionQuarterCarRigidTire:internalStep', 'InternalStep must be one number of s, more than 0.');
+	end
 	if ~isempty(figNum) && ~(isFiniteScalar(figNum) && figNum >= 1 && mod(figNum,1) == 0)
 		error('fcn_VD_suspensionQuarterCarRigidTire:figNum', 'FigNum must be empty, a whole number 1 or more, or -1 (fast mode).');
 	end
@@ -252,8 +264,25 @@ if isempty(initialStates)
 	initialStates = [roadHeights(1); roadHeightRates(1)];   % the body moves with the road
 end
 
-derivativeFunction = @(t, states, ~) fcn_INTERNAL_derivatives(t, states, roadMotion, corner);
-bodyStates = fcn_VD_simulateRungeKutta(derivativeFunction, initialStates, times, FigNum=-1);
+% The small steps: each interval of times is cut into equal steps no longer
+% than InternalStep
+stepsPerInterval = ceil(diff(times)/options.InternalStep - 1E-9);
+sampleIndices = [1; 1 + cumsum(stepsPerInterval)];
+smallTimes = interp1(sampleIndices, times, (1:sampleIndices(end))');
+
+% At a sharp edge the road's speed up or down is huge for a moment, and a step
+% that jumps over that moment would miss the damper's push. So the solver does
+% not use the road's speed. The damper adds (c/m)*zrDot to the body's
+% acceleration, and over time that adds up to exactly (c/m)*zr. The solver
+% therefore follows
+%      w = zDot - (c/m)*zr     in place of zDot
+% which needs the road's height only, and that never jumps far
+damperShare = corner.DamperRates/corner.BodyMasses;           % c/m, 1/s
+solverStates = [initialStates(1); initialStates(2) - damperShare*roadHeights(1)];
+derivativeFunction = @(t, states, ~) fcn_INTERNAL_derivatives(t, states, roadMotion, damperShare, corner);
+stateHistory = fcn_VD_simulateRungeKutta(derivativeFunction, solverStates, smallTimes, FigNum=-1);
+bodyStates = stateHistory(sampleIndices, :);
+bodyStates(:,2) = bodyStates(:,2) + damperShare*roadHeights;   % back to zDot
 
 % What the spring and the damper did
 springElongations = bodyStates(:,1) - roadHeights;
@@ -321,9 +350,11 @@ end % Ends main function
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% fcn_INTERNAL_derivatives
-function dStatesDt = fcn_INTERNAL_derivatives(t, states, roadMotion, corner)
-% The road under the tire at that moment, and from it the quarter-car's
-% derivatives, in the form with 2 states
-[roadHeight, roadHeightRate] = roadMotion(t);
-dStatesDt = fcn_VD_suspensionQuarterCarDerivatives(states, roadHeight, roadHeightRate, corner, FigNum=-1);
+function dStatesDt = fcn_INTERNAL_derivatives(t, solverStates, roadMotion, damperShare, corner)
+% The rates of [z w], with w = zDot - (c/m)*zr (see the main code). They are
+% the quarter-car's own derivatives, in the form with 2 states, for a road
+% that stands still at this height: what its speed adds is already in w
+[roadHeight, ~] = roadMotion(t);
+bodyRate = solverStates(2) + damperShare*roadHeight;
+dStatesDt = fcn_VD_suspensionQuarterCarDerivatives([solverStates(1); bodyRate], roadHeight, 0, corner, FigNum=-1);
 end % Ends fcn_INTERNAL_derivatives

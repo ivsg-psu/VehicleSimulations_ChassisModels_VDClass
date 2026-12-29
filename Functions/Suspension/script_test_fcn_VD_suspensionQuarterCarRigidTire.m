@@ -14,6 +14,10 @@
 %   % * Renamed with its function; the mass is now a quarter of the body
 %   % * New TEST 20006: the motion does not depend on the mass (D320)
 %   % * New TEST 20008: the road's push and lift-off, by hand (W182)
+%
+% 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_suspensionQuarterCarRigidTire
+%   % * New TEST 20009: a sharp edge is never missed (W190, Q422)
 
 % TO-DO:
 %
@@ -190,6 +194,7 @@ badCalls = { ...
 	{flatRoad, goodTimes, 'DampingRatio', -0.1}, 'dampingRatio'; ...
 	{flatRoad, goodTimes, 'TireMass', -1}, 'tireMass'; ...
 	{flatRoad, goodTimes, 'InitialStates', [0 0]}, 'initialStates'; ...
+	{flatRoad, goodTimes, 'InternalStep', 0}, 'internalStep'; ...
 	{flatRoad, goodTimes, 'FigNum', 0.5}, 'figNum'};
 for ith_call = 1:size(badCalls, 1)
 	foundIdentifier = 'no error';
@@ -225,6 +230,26 @@ for amplitudeRatio = [0.99 1.01]
 	assert(max(abs(results.RoadForces - textbookForces)) < 0.01);        % N, of about 3200 N
 	assert(any(results.IsLiftOff) == (amplitudeRatio > 1));
 	assert(isequal(results.IsLiftOff, results.RoadForces < 0));
+end
+
+%% TEST case: no step jumps over a sharp edge, however far apart the times are (Q422)
+figNum = 20009;
+titleString = sprintf('TEST case: no step jumps over a sharp edge, however far apart the times are (Q422)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% A step 5 cm up, 1 cm long, at 40 m/s: it lasts 0.25 ms. The textbook's
+% answer to a step at once, from rest, is z = H*(1 - exp(-zeta*wn*t)*(cos(wd*t)
+% - zeta/sqrt(1-zeta^2)*sin(wd*t)))
+stepTime = 0.1003;                                            % s, not on any time step
+edgeMotion = @(t) deal(0.05*min(1, max(0, (t - stepTime)/0.00025)), 0.05/0.00025*(t > stepTime & t < stepTime + 0.00025));
+for timeStep = [0.1 0.01 0.001]
+	times = (0:timeStep:1)';
+	bodyStates = fcn_VD_suspensionQuarterCarRigidTire(edgeMotion, times);
+	sinceStep = max(0, times - stepTime - 0.000125);
+	textbook = 0.05*(1 - exp(-dampingRatio*naturalRate*sinceStep).*(cos(dampedRate*sinceStep) - dampingRatio/sqrt(1 - dampingRatio^2)*sin(dampedRate*sinceStep)));
+	textbook(times < stepTime) = 0;
+	assert(max(abs(bodyStates(:,1) - textbook)) < 2E-4);        % m, on a 5 cm step
 end
 
 %% Fast Mode Tests

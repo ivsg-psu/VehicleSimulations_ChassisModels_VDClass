@@ -62,6 +62,8 @@
 %   % * The runs of panels 6 to 8 are kept in Data/demoData_quarterCar.mat, so
 %   %   the demo opens at once (L041): the shared suspension functions they now
 %   %   use are slower. The panels look the same (W190)
+%   % * These runs keep their 0.25 ms step, now that the model's own default is
+%   %   1 ms (Q422)
 
 % TO-DO:
 %
@@ -192,7 +194,7 @@ runsFile = fullfile('Data', 'demoData_quarterCar.mat');
 resultSettings = struct('edgeRoad', edgeRoad, 'edgeSpeed', edgeSpeed, 'rollRoad', rollRoad, 'rollSpeeds', rollSpeeds, ...
 	'armLength', armLength, 'edgeStep', edgeStep, 'carOptions', struct('Mass', bodyMass, 'NaturalFrequency', naturalFrequency, ...
 	'DampingRatio', dampingRatio, 'TireMass', tireMass, 'TireStiffness', tireStiffness, 'TireDampingRatio', tireDampingRatio, ...
-	'TireRadius', tireRadius, 'TravelLimits', travelLimits));
+	'TireRadius', tireRadius, 'TravelLimits', travelLimits, 'InternalStep', 2.5E-4));   % s, short, for one contact point on square edges
 flagRecompute = exist('demoRecompute','var') && isequal(demoRecompute, true);
 clear demoRecompute
 storedResults = fcn_VD_demoStoredResults(runsFile, resultSettings, @fcn_INTERNAL_computeResults, ...

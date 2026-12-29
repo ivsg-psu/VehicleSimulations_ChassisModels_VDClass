@@ -8,6 +8,11 @@
 % 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_suspensionQuarterCarFlexibleTire
 %   % * First write (W186)
+%
+% 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_suspensionQuarterCarFlexibleTire
+%   % * New TEST 20010 to 20012: a road structure, a rolled-over road, and the
+%   %   1 ms step (W190, Q422)
 
 % TO-DO:
 %
@@ -254,7 +259,7 @@ figure(figNum); close(figNum);
 
 for tireShape = ["point" "circle"]
 	coarseStates = simulate(potholeRoad, 5, times, TireShape=tireShape, ArmLength=0.4);
-	fineStates = simulate(potholeRoad, 5, times, TireShape=tireShape, ArmLength=0.4, InternalStep=1.25E-4);
+	fineStates = simulate(potholeRoad, 5, times, TireShape=tireShape, ArmLength=0.4, InternalStep=5E-4);
 	assert(max(abs(coarseStates(:,[1 3]) - fineStates(:,[1 3])), [], 'all') < 2E-4);   % m, edges and landings included
 end
 
@@ -321,6 +326,25 @@ for ith_shape = 1:2
 end
 fprintf(1,'   tire force against the round tire, RMS: %.0f%% with one point, %.0f%% on the rolled road\n', 100*forceErrors);
 assert(forceErrors(1) > 0.4 && forceErrors(2) < 0.15);
+
+%% TEST case: a 1 ms step is short enough at 20 and 40 m/s, also when the suspension hits its stops (Q422)
+figNum = 20012;
+titleString = sprintf('TEST case: a 1 ms step is short enough at 20 and 40 m/s, also when the suspension hits its stops (Q422)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+deepHole = [0 0; 1 0; 1.01 -0.15; 4 -0.15; 4.01 0; 100 0];
+times = (0:0.001:0.6)';
+for tireShape = ["envelope" "circle"]
+	for speed = [20 40]
+		[oneMsStates, oneMsResults] = simulate(deepHole, speed, times, TireShape=tireShape, TravelLimits=[-0.05 0.05]);
+		[fineStates, fineResults] = simulate(deepHole, speed, times, TireShape=tireShape, TravelLimits=[-0.05 0.05], InternalStep=1E-4);
+		assert(max(abs(fineResults.SpringElongations)) > 0.05);      % the stops are reached
+		assert(max(abs(oneMsStates(:,1) - fineStates(:,1))) < 2E-4);  % m, the body
+		forceGap = oneMsResults.TireForces(:,2) - fineResults.TireForces(:,2);
+		assert(sqrt(mean(forceGap.^2)) < 0.01*326*9.81);             % 1% of the force at rest
+	end
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

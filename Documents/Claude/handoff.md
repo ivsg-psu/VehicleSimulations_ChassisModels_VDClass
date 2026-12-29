@@ -1,5 +1,5 @@
-# Handoff — 2026-12-29 15:10 ET
-Was doing: W190 (card #1). Built: the road's height grid, eight test roads, their menu demo (approved, D335), and the suspension's forces as shared functions for any number of wheels, which the quarter-cars now use with the same answers (D336, D337). Overview: `Documents/Documentation_VDClass_SuspensionModels.md` section 1.1.
+# Handoff — 2026-12-29 17:34 ET
+Was doing: W190 (card #1). Built: the road's height grid, eight test roads, their menu demo (approved, D335), and the suspension's forces as shared functions for any number of wheels, which the quarter-cars now use (D336 to D338). Overview: `Documents/Documentation_VDClass_SuspensionModels.md` section 1.1.
 Files touched: committed and pushed on `claude/2026-12-28-after-release`. Not ready to merge: the smoothed road (`fcn_VD_roadSurfaceTireEnvelope`, TireShape "envelope") has no demo item yet (Q421), and the full suite has not run since the release.
 Running now: nothing.
 Next step: Q421, then outline the half-car's model and demo panel by panel and agree it with Sean before building (W187).
@@ -7,7 +7,7 @@ Open questions: Q421; Q407 (needed before the four-wheel suspension; Claude reco
 Waiting on the user: Q421; a review of `delete_ready.txt` (7 entries, all Claude's own copies).
 Waiting on other repos: W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus).
 Releases: none is asked for before the kit's template check says PASS, or Sean gives a new yes for that release (D331). The check's list is too long for one tool output, so its verdict on the new files is not known; they were written to the same layout as the newest functions.
-Found this session: the quarter-car with one contact point is 10 to 20 times slower through the shared functions (about 0.5 s per simulated second), so its demo now loads stored runs (`Data/demoData_quarterCar.mat`). A demo is for one model (D326). Checks of W190: `claudeRun_W190_sharedTests1..3.m`, `claudeRun_W190_quarterBaseline.m` (old against new answers), `claudeRun_W190_tolerance.m`, `claudeRun_W190_menuTestQuarter.m`.
+Found this session: both quarter-cars take 1 ms steps inside (D338) and need about 0.08 s (one contact point) or 0.03 s (rigid tire) per simulated second. The step is set by the road's edges, not the car's frequencies. The quarter-car demo loads stored runs (`Data/demoData_quarterCar.mat`), made with 0.25 ms so its approved numbers stay. Checks: `claudeRun_W190_faster.m`, `claudeRun_W190_oneMs1..3.m`, `claudeRun_W190_demoNumbers.m`. A demo is for one model (D326). Checks of W190: `claudeRun_W190_sharedTests1..3.m`, `claudeRun_W190_quarterBaseline.m` (old against new answers), `claudeRun_W190_tolerance.m`, `claudeRun_W190_menuTestQuarter.m`.
 Commit message ready: none pending.
 Context not carried over: none.
 

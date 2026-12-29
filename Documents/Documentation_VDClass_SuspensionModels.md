@@ -55,7 +55,19 @@ The peak force in this pothole is 6.5 kN with the round tire and with the smooth
 What is left out: the circle is rigid, it rolls along the road only (not across), a smoothed road belongs to one tire radius, and the push backward and forward that a round tire feels at an edge is missing. None of these forces has been compared with a measured tire.
 
 **Checked:** the quarter-cars give the same answers as before the split, to rounding (largest difference of any state 2E-14, over 13 runs: potholes, a ramp into the air, a pivot arm, a round tire, rough road). Four wheels in one call equal four calls, exactly.
-**Speed:** each shared function takes 3 to 6 microseconds, for one wheel or four. The quarter-car takes about 0.5 s per simulated second, 10 to 20 times longer than when everything was in one file.
+
+**Time step** (Q422, D338): both quarter-cars take steps of at most 1 ms inside, whatever times are asked for (`InternalStep`). What sets the step is how short the road's edges are, more than the car's frequencies (1.5 Hz body, 16 Hz wheel). Largest errors at 5 to 40 m/s, against steps of 0.05 ms (2 states) and 0.1 ms (4 states), over a 5 cm pothole, a 15 cm hole that reaches the stops, and rough ground:
+
+| Model | Body | Tire force, RMS, share of the force at rest |
+|---|---|---|
+| Rigid tire, 2 states | 0.11 mm | |
+| Flexible tire, smoothed road | 0.05 mm | 0.2% |
+| Round tire, also on a pivot arm | 0.03 mm | 0.07% |
+| Flexible tire, one point on square edges | 0.7 mm | 2.5% (0.6% with 0.25 ms) |
+
+With the rigid tire, the road's speed goes straight into the damper, and a step that jumped over an edge used to miss that push: a 5 cm pothole at 20 m/s was 3 mm off with 1 ms steps and 178 mm with 10 ms. The solver now follows `w = zDot - (c/m)*zr` in place of the body's speed, which needs only the road's height.
+
+**Speed:** one simulated second takes about 0.08 s (it was 0.41 s) with one contact point and 0.03 s with a rigid tire. The road lookup reads the grid of heights directly (`fcn_VD_roadSurfaceGridHeights`), and takes no longer on a road with 100,000 lines than on one with 10. Smoothing 100 m of rough ground takes 0.9 s, since a quarter-car now smooths only the line it drives on; a half-car or four-wheel car should smooth its road once, before its runs.
 
 ## 2. Step 1: one wheel on a moving road (W155)
 **States (4):** height and vertical speed of the body, height and vertical speed of the wheel. **Input:** the road's height under the tire, over time.

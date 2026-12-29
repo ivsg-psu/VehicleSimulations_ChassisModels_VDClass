@@ -1715,3 +1715,8 @@ Affects: W190, W187.
 ## D337 · 2026-12-29, same time as D336 · Sean Brennan  ← Q420 (A)
 "(A) Smoothed road": one contact point per tire, on a road that a tire-sized circle has rolled over once, when the road is made.
 Affects: W190.
+
+## D338 · 2026-12-29 17:12 ET · Sean Brennan  ← Q422 (A, with a change)
+"Yes, let's try to speed it up. And a possible suggestion is to use a 1 millisecond [time step] because that might allow consistency between both the two dof and four dof models."
+So: the quarter-cars are made faster, and both take steps of 1 ms inside. Tested first (`claudeRun_W190_oneMs1..3.m`): 1 ms is enough for both, once the 2-state car's solver uses the road's height instead of its speed. Exception kept by Claude: the quarter-car demo's runs stay at 0.25 ms, since they compare one contact point on square edges, and its approved panels then show the same numbers.
+Affects: W190, W187.

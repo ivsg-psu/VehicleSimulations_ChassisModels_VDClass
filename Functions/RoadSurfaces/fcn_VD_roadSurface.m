@@ -126,6 +126,7 @@ function [surfaceHeights, surfaceNormals, frictionCoefficients, surfaceSlopes] =
 %
 %      fcn_Path_convertXY2St (PathClass), for all that is given in
 %      station-transverse coordinates
+%      fcn_VD_roadSurfaceGridHeights (the height and slopes in a grid)
 %      fcn_VD_roadFrictionCoefficient (the default friction, dry pavement)
 %      fcn_VD_roadFrictionColormap (the plot's colors)
 %
@@ -174,6 +175,8 @@ function [surfaceHeights, surfaceNormals, frictionCoefficients, surfaceSlopes] =
 % - In fcn_VD_roadSurface
 %   % * New option FindFriction: false skips the friction, for a suspension,
 %   %   which needs heights and slopes only (W190)
+%   % * The lookup in the height grid is now fcn_VD_roadSurfaceGridHeights,
+%   %   which the suspension calls directly; same answers (Q422)
 
 % TO-DO:
 %
@@ -249,7 +252,7 @@ end
 
 % The ground's height and slopes
 if flagHeightGrid && Npoints > 0
-	[surfaceHeights, surfaceSlopes, flagOffGrid] = fcn_INTERNAL_heightInGrid(roadSurface, stPoints);
+	[surfaceHeights, surfaceSlopes, flagOffGrid] = fcn_VD_roadSurfaceGridHeights(roadSurface, stPoints, FigNum=-1);   % the grid is checked above
 	if ~flag_max_speed && any(flagOffGrid)
 		warning('fcn_VD_roadSurface:offHeightGrid', '%d of %d points are off the height grid; each gets the nearest edge height.', sum(flagOffGrid), Npoints);
 	end
@@ -490,42 +493,6 @@ if isfield(roadSurface,'Friction') && ~isempty(roadSurface.Friction)
 	end
 end
 end % Ends fcn_INTERNAL_checkInputs
-
-%% fcn_INTERNAL_heightInGrid
-function [heights, slopes, flagOffGrid] = fcn_INTERNAL_heightInGrid(roadSurface, stPoints)
-% The height at each point, and its slopes along the road and to the left,
-% all from the four corners of the grid cell the point is in
-stationLines = roadSurface.Stations(:);
-transverseLines = roadSurface.Transverse(:);
-% A point off the grid is moved to the edge; past it the height no longer changes
-stations = min(max(stPoints(:,1), stationLines(1)), stationLines(end));
-transverse = min(max(stPoints(:,2), transverseLines(1)), transverseLines(end));
-flagOffStations = stations ~= stPoints(:,1);
-flagOffTransverse = transverse ~= stPoints(:,2);
-flagOffGrid = flagOffStations | flagOffTransverse;
-
-% The cell, and how far across it the point is (0 to 1). A point on a line
-% belongs to the cell after it
-stationCell = discretize(stations, stationLines);
-transverseCell = discretize(transverse, transverseLines);
-cellLength = stationLines(stationCell + 1) - stationLines(stationCell);
-cellWidth = transverseLines(transverseCell + 1) - transverseLines(transverseCell);
-along = (stations - stationLines(stationCell))./cellLength;
-across = (transverse - transverseLines(transverseCell))./cellWidth;
-
-numTransverse = numel(transverseLines);
-cornerIndex = transverseCell + (stationCell - 1)*numTransverse;
-rightNear = reshape(roadSurface.Heights(cornerIndex), [], 1);                      % right: the smaller t
-rightFar  = reshape(roadSurface.Heights(cornerIndex + numTransverse), [], 1);      % far: the larger station
-leftNear  = reshape(roadSurface.Heights(cornerIndex + 1), [], 1);
-leftFar   = reshape(roadSurface.Heights(cornerIndex + numTransverse + 1), [], 1);
-
-heights = (1-along).*(1-across).*rightNear + along.*(1-across).*rightFar + (1-along).*across.*leftNear + along.*across.*leftFar;
-slopes = [((1-across).*(rightFar - rightNear) + across.*(leftFar - leftNear))./cellLength, ...
-	((1-along).*(leftNear - rightNear) + along.*(leftFar - rightFar))./cellWidth];
-slopes(flagOffStations,1) = 0;
-slopes(flagOffTransverse,2) = 0;
-end % Ends fcn_INTERNAL_heightInGrid
 
 %% fcn_INTERNAL_pathDirections
 function pathDirections = fcn_INTERNAL_pathDirections(referencePath, stations)

@@ -67,8 +67,12 @@
 %   % (fcn_VD_fillSuspensionCorners, fcn_VD_suspensionForces, ...TireForces,
 %   % ...WheelAccelerations, ...RoadMotion), and
 %   % fcn_VD_suspensionQuarterCarDerivatives, which shows how a model is
-%   % built from them. The quarter-cars use them, with the same answers, but
-%   % take 10 to 20 times longer
+%   % built from them. The quarter-cars use them, and take about 2 times
+%   % longer than in the last release
+% - Both quarter-cars now take steps of 1 ms inside (option InternalStep).
+%   % With a rigid tire, results no longer depend on how far apart the times
+%   % are, and sharp edges are no longer missed, so answers there change
+% - New fcn_VD_roadSurfaceGridHeights: only the height and slopes, fast
 % - fcn_VD_suspensionQuarterCarFlexibleTire also drives on a road with a
 %   % grid of heights, and has a new TireShape, "envelope": one contact point
 %   % on a road that the tire's circle has rolled over

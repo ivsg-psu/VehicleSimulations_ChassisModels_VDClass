@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q422 · S001 · W191 (W167 to W169 are free too) · D338 · T029 · B023 · L042 · R001**
+**ID ledger: next Q423 · S001 · W191 (W167 to W169 are free too) · D339 · T029 · B023 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -40,9 +40,9 @@
 - **Sean's part:** Light: agree the outline, then a look at the demo
 - **Duration:** Claude about 1 h (a guess from the quarter-car's panels), Sean 15 min
 - **Can start:** now
-- **As of:** 2026-12-29 15:07
+- **As of:** 2026-12-29 17:34
 - **W-items:**
-  - W190 (built 2026-12-29 15:07; D332 to D337; left: a demo item for the smoothed road (Q421), and the full test suite before a merge; the road grid, the test roads and their menu demo are approved (T027, T028)): the quarter-car's parts as shared functions for any number of wheels: suspension force, tire vertical force, tire-road contact, wheel motion; the road's height as a station-transverse grid (STH) in `fcn_VD_roadSurface`, beside its friction grid. The released quarter-car calls keep working and give the same answers
+  - W190 (built 2026-12-29 15:07, faster and with a 1 ms step in both quarter-cars since 17:34; D332 to D338; left: a demo item for the smoothed road (Q421); `fcn_VD_suspensionQuarterCarAirborne` still reads the road's speed, in steps of 0.1 ms, so check it on a square edge or give it the same cure (L035); and the full test suite before a merge; the road grid, the test roads and their menu demo are approved (T027, T028)): the quarter-car's parts as shared functions for any number of wheels: suspension force, tire vertical force, tire-road contact, wheel motion; the road's height as a station-transverse grid (STH) in `fcn_VD_roadSurface`, beside its friction grid. The released quarter-car calls keep working and give the same answers
   - W187 (not started; after W190): the half-car (front and rear axle, pitch) with its own demo, and the study of the pivot arm on it (D326). A start: the earlier whole-car panel (two quarter-cars that do not feel each other). Its code: `Project_VDClass\scratch\W187_wholeCarPanel_7bea97b.zip` (also commit 7bea97b in pull request 41 on GitHub; its branch is deleted). Its look: `Project_VDClass\scratch\W181\quarterCar_wholeCar.gif`. The Prius' pitch inertia is about 70% of what would make the two axles independent
 
 ### #2 This repo passes the IVSG template check, so it can be released again

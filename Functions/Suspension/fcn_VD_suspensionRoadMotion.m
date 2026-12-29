@@ -43,6 +43,7 @@ function [roadHeights, roadHeightRates, roadSlopes] = fcn_VD_suspensionRoadMotio
 % DEPENDENCIES:
 %
 %      fcn_VD_roadSurface
+%      fcn_VD_roadSurfaceGridHeights
 %
 % EXAMPLES:
 %
@@ -63,6 +64,7 @@ function [roadHeights, roadHeightRates, roadSlopes] = fcn_VD_suspensionRoadMotio
 % 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_suspensionRoadMotion
 %   % * First write (W190, D332, D336)
+%   % * Faster in fast mode: it reads a grid of heights directly (Q422)
 
 % TO-DO:
 %
@@ -75,7 +77,7 @@ arguments
 	roadSurface
 	tirePositions
 	tireVelocities
-	options.InputCoordinates = "ST"
+	options.InputCoordinates = 'ST'
 	options.FigNum = []
 end
 
@@ -137,7 +139,12 @@ end
 roadFigNum = [];
 if flag_max_speed, roadFigNum = -1; end
 
-if strcmpi(options.InputCoordinates, "ST")
+inputIsST = strcmpi(options.InputCoordinates, 'ST');
+if inputIsST && flag_max_speed && strcmpi(roadSurface.Type, 'stGrid')
+	% The quick way, for a simulation: straight to the grid of heights
+	[roadHeights, roadSlopes] = fcn_VD_roadSurfaceGridHeights(roadSurface, tirePositions, FigNum=-1);
+	slopesHere = roadSlopes;
+elseif inputIsST
 	[roadHeights, ~, ~, roadSlopes] = fcn_VD_roadSurface(roadSurface, tirePositions, InputCoordinates="ST", FindFriction=false, FigNum=roadFigNum);
 	slopesHere = roadSlopes;
 else
