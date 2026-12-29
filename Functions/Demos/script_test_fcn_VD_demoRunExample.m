@@ -125,6 +125,10 @@
 %   %   extreme road (D323), and what panels 6 to 8 say about a flexible
 %   %   and round tire and a pivot arm (D326)
 %   % * TEST 20029: the vehicle-drawings demo (W185)
+%
+% 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * TEST 20030: the road-surfaces demo (W190)
 
 % TO-DO:
 %
@@ -212,7 +216,7 @@ end
 % The demos that exist are on the list and built
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
-		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve" "severalObjects" "quarterCar" "vehicleDrawings"]
+		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve" "severalObjects" "quarterCar" "vehicleDrawings" "roadSurfaces"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -1041,6 +1045,29 @@ for figureHere = findall(groot, 'Type', 'figure')'
 	assert(~isempty(findobj(figureHere, 'Type', 'patch')));
 end
 evalin('base', 'clear myStates myLook');
+close all
+
+%% TEST case: the road-surfaces demo shows every road with shape, and its lines to copy work
+figNum = 20030;
+titleString = sprintf('TEST case: the road-surfaces demo shows every road with shape, and its lines to copy work (W190)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_VD_demoRunExample('roadSurfaces');
+fcn_INTERNAL_assertSolidLines('roadSurfaces');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+% Every standard road with shape has a panel
+scenesHere = evalin('base', 'scenes');
+shownNames = arrayfun(@(scene) string(scene.Road.Name), scenesHere);
+for roadName = string(fcn_VD_fillStandardRoadSurface('list'))
+	isShaped = strcmp(fcn_VD_fillStandardRoadSurface(roadName).Type, 'stGrid');
+	assert(~isShaped || any(shownNames == roadName), 'The road %s has no panel', roadName);
+end
+% The lines to copy, typed as they are: two figures, and the ground under a wheel in the pothole
+evalin('base', strjoin(evalin('base', 'codeLines'), newline));
+assert(numel(findall(groot, 'Type', 'figure')) == 2);
+assert(abs(evalin('base', 'height') + 0.10) < 1E-9);
+evalin('base', 'clear road myRoad height normal friction');
 close all
 
 %% Fast Mode Tests

@@ -178,6 +178,11 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   %   with six more panels (D321, D323, D326)
 %   % * vehicleDrawings added, first in the menu (W185, D325); every later
 %   %   demo's number goes up by one
+%
+% 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * roadSurfaces added, first of the road group, now called "Road shape
+%   %   and friction" (W190, T027)
 
 % TO-DO:
 %
@@ -292,7 +297,7 @@ groupTitles = { ...
 	'parts', 'Vehicle and its parts'; ...
 	'maneuvers', 'Maneuvers, scoring, plotting'; ...
 	'drivers', 'Drivers'; ...
-	'roadFriction', 'Road friction'; ...
+	'roadFriction', 'Road shape and friction'; ...
 	'backward', 'Working backward'};
 
 % ---- Models ----
@@ -485,7 +490,16 @@ examples(end).RunTime = 'about 1 min 25 s';
 examples(end).Script = 'script_demo_VD_osmRouteDrive';
 
 
-% ---- Road friction ----
+% ---- Road shape and friction ----
+examples(end+1).Name = 'roadSurfaces';
+examples(end).Group = "roadFriction";
+examples(end).Title = 'Roads with shape: grades, bumps, potholes and rough ground, as a grid of heights';
+examples(end).Description = ['Eight ready-made test roads for the suspension models, each in four views: in 3D, its height from above, the height along ' ...
+	'the wheel tracks, and its friction. How few grid lines a road needs, height and friction on separate grids, and the lines that make ' ...
+	'your own road. The cars do not feel the heights yet: that comes with their suspension (W190).'];
+examples(end).RunTime = 'about 1 min 20 s';
+examples(end).Script = 'script_demo_VD_roadSurfaces';
+
 examples(end+1).Name = 'lowFrictionPatch';
 examples(end).Group = "roadFriction";
 examples(end).Title = 'Driving over low-friction patches';

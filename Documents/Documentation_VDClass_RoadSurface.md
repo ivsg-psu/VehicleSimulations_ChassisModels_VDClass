@@ -2,11 +2,11 @@
 
 *Words: the **road surface** is the ground the tires stand on. A **lookup** takes a tire's map position and returns the ground under it: its **height** (z), its **surface normal** (the unit vector pointing straight out of the ground), and its **friction coefficient** (μ). A **surface type** is one way of describing the ground (flat, a plane, a bump, a grid of measured heights, ...).*
 
-**Status:** DESIGN; the friction part (flat ground, `constant` and `stRegions` friction, the standard roads of section 4.1, the friction colors of section 4.2) BUILT 2026-12-05 14:08 under W048 (D067–D070); not yet reviewed by Sean. The height grid, slopes, normals, eight test roads and the visualizer (sections 4 to 4.3) BUILT 2026-12-28 under W190 (Q419 A, D333), waiting for Sean's look. Drafted by Claude 2026-12-03 12:10 for W030 (VDC-W071, request `from_VDCore_2026-12-03_b.md` §2; Sean's ASIDE 2026-12-03 10:32; D026).
+**Status:** DESIGN; the friction part (flat ground, `constant` and `stRegions` friction, the standard roads of section 4.1, the friction colors of section 4.2) BUILT 2026-12-05 14:08 under W048 (D067–D070); not yet reviewed by Sean. The height grid, slopes, normals, eight test roads and the visualizer (sections 4 to 4.3) BUILT 2026-12-28 under W190 (Q419 A, D333), approved (T027, D334). Drafted by Claude 2026-12-03 12:10 for W030 (VDC-W071, request `from_VDCore_2026-12-03_b.md` §2; Sean's ASIDE 2026-12-03 10:32; D026).
 
 ## Review now
 
-- **(Claude to user)** T027, the look of the visualizer and the choice of test roads (sections 4.1 and 4.3).
+- **(Claude to user)** T028, the menu demo of the test roads (`Documentation_VDClass_DemoExplanation_RoadSurfaces.md`).
 - The rules for the height grid, as Sean chose them (Q419 A, D333):
 
   | Question | Rule | Why |
@@ -175,6 +175,7 @@ Key: see `Documentation_VDClass_template.md`.
 
 ## Change log
 
+- 2026-12-29, Claude: the menu demo `script_demo_VD_roadSurfaces`. T027 (the visualizer and the eight roads): "Yes, use them" (D334).
 - 2026-12-28 23:36, Claude: the height grid (`stGrid` ground), slopes, normals, `InputCoordinates`, eight roads with shape and `fcn_VD_plotRoadSurface` BUILT (W190).
   - Q419 (Claude to user, 2026-12-28): the rules for a height grid, all four as in "Review now"? **Answer: A, "all four"** (Sean, 2026-12-28 23:24; D333).
 - 2026-12-05 14:08, Claude: friction part BUILT (W048). Default frictions now come from `fcn_VD_roadFrictionCoefficient` (dry 0.75, ice 0.075; D052) instead of 0.9 and 0.1 (section 4, 4.1). New section 4.2, friction colors (Sean's ASIDE 14:03). Tests: `script_test_fcn_VD_roadSurface`, `script_test_fcn_VD_fillStandardRoadSurface`, `script_test_fcn_VD_roadFrictionColormap` pass hidden; full suite 114 pass / 13 fail, the same 13 as before W048.

@@ -83,6 +83,20 @@ for ith_view = [1 2 4]
 end
 assert(contains(axesHandles(1).Title.String, '3 times'));
 
+%% TEST case: drawing in given axes makes no figure
+figNum = 20004;
+titleString = sprintf('TEST case: drawing in given axes makes no figure');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+figHandle = figure(figNum); clf(figHandle);
+givenAxes = [subplot(2,2,1,'Parent',figHandle) subplot(2,2,2,'Parent',figHandle) subplot(2,2,3,'Parent',figHandle) subplot(2,2,4,'Parent',figHandle)];
+numFigures = numel(findall(groot, 'Type', 'figure'));
+axesHandles = fcn_VD_plotRoadSurface(fcn_VD_fillStandardRoadSurface('step'), StationRange=[85 95], AxesHandles=givenAxes);
+assert(isequal(axesHandles, givenAxes) && numel(findall(groot, 'Type', 'figure')) == numFigures);
+for ith_view = 1:4
+	assert(~isempty(givenAxes(ith_view).Children));
+end
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %  ______        _     __  __           _        _______        _

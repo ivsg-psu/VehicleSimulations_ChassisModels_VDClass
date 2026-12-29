@@ -48,7 +48,21 @@
 % - VDClass_2026_12_28: the vehicle drawings side by side, now also from
 %   % the side; quarter-car suspension models and their demo
 %
-% (no release in progress)
+% 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - WHAT MAY BREAK:
+%   % * fcn_VD_roadSurface('list') has one more row, the ground type stGrid
+%   % * The demos' numbers in the menu go up by one from "Driving over
+%   %   low-friction patches" on
+% - Roads with shape (W190): fcn_VD_roadSurface reads a grid of heights
+%   % along and across the road, unevenly spaced if wanted, and gives
+%   % height, slopes and the surface normal; positions may be given as
+%   % station and transverse (InputCoordinates="ST"). The vehicle models
+%   % still use only a road's friction
+% - fcn_VD_fillStandardRoadSurface: eight roads with shape, from a gentle
+%   % grade and bank to potholes and rough ground
+% - New fcn_VD_plotRoadSurface: a road in four views
+% - New demo, script_demo_VD_roadSurfaces: these roads, and how to make
+%   % your own
 %
 % TO-DO:
 %

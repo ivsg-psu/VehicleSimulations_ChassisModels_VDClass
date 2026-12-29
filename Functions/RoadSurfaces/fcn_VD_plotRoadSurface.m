@@ -18,7 +18,7 @@ function [axesHandles, trackProfiles] = fcn_VD_plotRoadSurface(roadSurface, opti
 %
 %      [axesHandles, trackProfiles] = fcn_VD_plotRoadSurface(roadSurface, ...
 %          (StationRange=...), (TransverseRange=...), (TrackPositions=...), ...
-%          (HeightStretch=...), (FigNum=...))
+%          (HeightStretch=...), (AxesHandles=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -38,6 +38,11 @@ function [axesHandles, trackProfiles] = fcn_VD_plotRoadSurface(roadSurface, opti
 %
 %      HeightStretch: how many times too tall the 3D view is. Default []:
 %      1, 2, 5 or 10, whichever shows the heights well.
+%
+%      AxesHandles: 1 x 4, empty axes to draw the four views in, in the
+%      order above, instead of a figure of their own (for a demo's panel).
+%      Default []. Leave room on the right of the second and the fourth for
+%      their color bars, and below the third for its legend.
 %
 %      FigNum: the figure to draw in. Default []: a new figure. -1 draws
 %      nothing and only gives trackProfiles.
@@ -87,6 +92,7 @@ arguments
 	options.TransverseRange = []
 	options.TrackPositions = [0.8 -0.8]
 	options.HeightStretch = []
+	options.AxesHandles = []
 	options.FigNum = []
 end
 
@@ -136,6 +142,9 @@ if flag_check_inputs
 	end
 	if ~isempty(options.HeightStretch) && ~(isnumeric(options.HeightStretch) && isscalar(options.HeightStretch) && isfinite(options.HeightStretch) && options.HeightStretch > 0)
 		error('fcn_VD_plotRoadSurface:heightStretch', 'HeightStretch must be [] or one number, more than 0.');
+	end
+	if ~isempty(options.AxesHandles) && ~(numel(options.AxesHandles) == 4 && all(isgraphics(options.AxesHandles, 'axes')))
+		error('fcn_VD_plotRoadSurface:axesHandles', 'AxesHandles must be [] or four axes.');
 	end
 	if ~isempty(figNum) && ~(isnumeric(figNum) && isscalar(figNum) && figNum >= 1 && mod(figNum,1) == 0)
 		error('fcn_VD_plotRoadSurface:figNum', 'FigNum must be empty, a whole number 1 or more, or -1 (no drawing).');
@@ -233,21 +242,26 @@ if flag_do_plots
 		end
 	end
 
-	if isempty(figNum)
-		figHandle = figure;
+	if ~isempty(options.AxesHandles)
+		axesHandles = reshape(options.AxesHandles, 1, 4);
 	else
-		figHandle = figure(figNum);
-	end
-	clf(figHandle);
-	tiles = tiledlayout(figHandle, 2, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
-	if isfield(roadSurface, 'Name')
-		title(tiles, sprintf('Road "%s"', roadSurface.Name), 'Interpreter', 'none');
+		if isempty(figNum)
+			figHandle = figure;
+		else
+			figHandle = figure(figNum);
+		end
+		clf(figHandle);
+		tiles = tiledlayout(figHandle, 2, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
+		if isfield(roadSurface, 'Name')
+			title(tiles, sprintf('Road "%s"', roadSurface.Name), 'Interpreter', 'none');
+		end
+		axesHandles = [nexttile(tiles, 1) nexttile(tiles, 2) nexttile(tiles, 3) nexttile(tiles, 4)];
 	end
 	trackColors = lines(numel(trackPositions));
 	trackNames = compose("transverse %+.1f m", trackPositions);
 
 	% 1. In 3D. The tracks are drawn just above the ground
-	surfaceAxes = nexttile(tiles, 1);
+	surfaceAxes = axesHandles(1);
 	hold(surfaceAxes, 'on');
 	surf(surfaceAxes, drawStations, drawTransverse, heights, 'EdgeColor', 'none', 'FaceColor', [0.75 0.75 0.75], ...
 		'FaceLighting', 'gouraud', 'AmbientStrength', 0.35, 'DiffuseStrength', 0.8, 'SpecularStrength', 0);
@@ -263,16 +277,26 @@ if flag_do_plots
 	ylim(surfaceAxes, transverseRange);
 	if heightRange > 0
 		zlim(surfaceAxes, [lowestHeight, highestHeight + 0.02*roadWidth/heightStretch]);
+		% Low shapes have no room for two labels: the other views give their heights
 		zticks(surfaceAxes, [lowestHeight highestHeight]);
 		zticklabels(surfaceAxes, compose("%.3g", 100*[lowestHeight highestHeight] + 0));   % (+ 0: no "-0")
+		if heightRange*heightStretch < 0.12*roadWidth
+			zticks(surfaceAxes, []);
+		end
 	end
 	xlabel(surfaceAxes, 'Station [m]');
 	ylabel(surfaceAxes, 'Transv. [m]');
-	zlabel(surfaceAxes, '[cm]');
-	title(surfaceAxes, sprintf('Heights drawn %g times too tall', heightStretch));
+	if ~isempty(zticks(surfaceAxes))
+		zlabel(surfaceAxes, '[cm]');
+	end
+	if heightStretch == 1
+		title(surfaceAxes, 'Heights drawn to scale');
+	else
+		title(surfaceAxes, sprintf('Heights drawn %g times too tall', heightStretch));
+	end
 
 	% 2. The heights from above
-	heightAxes = nexttile(tiles, 2);
+	heightAxes = axesHandles(2);
 	fcn_INTERNAL_drawFromAbove(heightAxes, drawStations, drawTransverse, 100*heights, trackPositions, trackColors);
 	colormap(heightAxes, parula);
 	if heightRange == 0
@@ -283,7 +307,7 @@ if flag_do_plots
 	title(heightAxes, 'Height from above');
 
 	% 3. The height along each track
-	trackAxes = nexttile(tiles, 3);
+	trackAxes = axesHandles(3);
 	hold(trackAxes, 'on');
 	grid(trackAxes, 'on');
 	for ith_track = 1:numel(trackPositions)
@@ -302,15 +326,13 @@ if flag_do_plots
 	legend(trackAxes, 'Location', 'southoutside', 'Orientation', 'horizontal');
 
 	% 4. The friction from above
-	frictionAxes = nexttile(tiles, 4);
+	frictionAxes = axesHandles(4);
 	fcn_INTERNAL_drawFromAbove(frictionAxes, drawStations, drawTransverse, frictions, trackPositions, trackColors);
 	colormap(frictionAxes, fcn_VD_roadFrictionColormap(FigNum=-1));
 	clim(frictionAxes, [0 1]);
 	colorbarHandle = colorbar(frictionAxes);
 	colorbarHandle.Label.String = 'friction coefficient';
 	title(frictionAxes, 'Friction from above');
-
-	axesHandles = [surfaceAxes heightAxes trackAxes frictionAxes];
 end
 
 if flag_do_debug

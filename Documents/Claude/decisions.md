@@ -1698,3 +1698,7 @@ Affects: W190 (new), W187 (waits for it), W189, W030 (road heights).
 "A: all four": the road's heights are a rectangular grid in station-transverse coordinates whose lines may be unevenly spaced; height and friction each have their own grid; slopes are calculated from the heights; one function, `fcn_VD_roadSurface`, holds both layers. Before answering, Sean asked whether gentle grades and banks are captured by the ends of the slope alone; a test says yes (`claudeRun_W190_slopes.m`). The reasons: `Documentation_VDClass_RoadSurface.md`, "Review now".
 Also from 22:48: "come up with a clear visualizer so that we can generate road surfaces that represent a range of situations and that can serve as test cases for this study."
 Affects: W190, W030 (its heights and normals are built with it).
+
+## D334 · 2026-12-29 00:07 ET · Sean Brennan  ← T027
+"Yes, use them": the eight test roads and the four views of `fcn_VD_plotRoadSurface` are approved. Claude builds their menu demo (T028), which the merge needs (D269).
+Affects: W190.
