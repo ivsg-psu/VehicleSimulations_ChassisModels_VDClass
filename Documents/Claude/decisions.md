@@ -1686,3 +1686,15 @@ Affects: W179 (closed), W188.
 ## D331 · 2026-12-28 11:42 ET · Sean Brennan  ← Q416 (A)
 "Yes, release now", then: "This is a one-time exception because a student is waiting." So VDClass_2026_12_28 is released although this repo is not on the current IVSG template (check of 11:39 AM: 879 failures, commit 89932c2, template v1.11). It covers this release only: no release is asked for again before the template check says PASS, or Sean gives a new yes for that release. Released 11:43 AM, main 4b4b859; checked: GitHub lists it as Latest.
 Affects: W188 (closed), W189.
+
+## D332 · 2026-12-28 22:36 ET · Sean Brennan  ← Q417 (A, in his words)
+- 21:49: "Our next goal is to build out the suspension models more formally." So the suspension comes before the IVSG template.
+- 22:36: "Our first goal is to improve the functionalization and usage generalization for the quarter car model. In particular, we're going to be needing the derivative calculation for the 2DOF and 4DOF forms so that, when we add suspension models to either the half-car form or the four-wheel form, we can reuse the same functions."
+- "we need to generalize and externalize the fcn_INTERNAL_tireForce. [...] what we would typically want is the road profile to be a separate item, queried from an STH grid where the height term is stored based on the station-transverse coordinate of each tire. [...] the only real change to the model is to redefine the road's STH mesh that defines the road surface."
+- "The goal is to get these done now, while the model is very simple and only affects one suspension, not 2 or 4 (or more, if we start doing multi-axle vehicles)."
+Affects: W190 (new), W187 (waits for it), W189, W030 (road heights).
+
+## D333 · 2026-12-28 23:24 ET · Sean Brennan  ← Q419 (A)
+"A: all four": the road's heights are a rectangular grid in station-transverse coordinates whose lines may be unevenly spaced; height and friction each have their own grid; slopes are calculated from the heights; one function, `fcn_VD_roadSurface`, holds both layers. Before answering, Sean asked whether gentle grades and banks are captured by the ends of the slope alone; a test says yes (`claudeRun_W190_slopes.m`). The reasons: `Documentation_VDClass_RoadSurface.md`, "Review now".
+Also from 22:48: "come up with a clear visualizer so that we can generate road surfaces that represent a range of situations and that can serve as test cases for this study."
+Affects: W190, W030 (its heights and normals are built with it).

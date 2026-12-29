@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q418 · S001 · W190 (W167 to W169 are free too) · D332 · T027 · B023 · L042 · R001**
+**ID ledger: next Q421 · S001 · W191 (W167 to W169 are free too) · D334 · T028 · B023 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -23,7 +23,7 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-28 11:44. Two cards are open: the suspension, and the IVSG template (needed before the next release). Their order is Sean's choice (Q417). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2026-12-28 11:44. Two cards are open: the suspension, and the IVSG template (needed before the next release). The suspension comes first (Q417 A, D332). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
 **Agents working now:** none (2026-12-28 11:44). Last release: VDClass_2026_12_28 (main 4b4b859; MRG024, MRG025).
 
@@ -36,13 +36,14 @@
 - **How:** each model matches the smaller one in a case both can do. The half-car is drawn with the stick figure from the side, which has a spring and a damper at each wheel.
 - **Then:** the study of the pivot arm on the half-car, the front and rear views, and a suspension at every wheel of the four-wheel car (parked below, W156).
 - **Next by:** Claude
-- **Next:** outline the half-car's demo, panel by panel, and agree it with Sean before building (W187).
+- **Next:** Sean's look at the test roads and the visualizer (T027), and their menu demo; then split the quarter-car into shared functions once Q418 is answered (W190); then outline the half-car's demo, panel by panel, and agree it with Sean before building (W187).
 - **Sean's part:** Light: agree the outline, then a look at the demo
 - **Duration:** Claude about 1 h (a guess from the quarter-car's panels), Sean 15 min
 - **Can start:** now
 - **As of:** 2026-12-28 11:44
 - **W-items:**
-  - W187 (not started): the half-car (front and rear axle, pitch) with its own demo, and the study of the pivot arm on it (D326). A start: the earlier whole-car panel (two quarter-cars that do not feel each other). Its code: `Project_VDClass\scratch\W187_wholeCarPanel_7bea97b.zip` (also commit 7bea97b in pull request 41 on GitHub; its branch is deleted). Its look: `Project_VDClass\scratch\W181\quarterCar_wholeCar.gif`. The Prius' pitch inertia is about 70% of what would make the two axles independent
+  - W190 (in work; Q418, Q420; D332, D333; the height grid, the test roads and the visualizer are built 2026-12-28 23:36, not yet in a menu demo): the quarter-car's parts as shared functions for any number of wheels: suspension force, tire vertical force, tire-road contact, wheel motion; the road's height as a station-transverse grid (STH) in `fcn_VD_roadSurface`, beside its friction grid. The released quarter-car calls keep working and give the same answers
+  - W187 (not started; after W190): the half-car (front and rear axle, pitch) with its own demo, and the study of the pivot arm on it (D326). A start: the earlier whole-car panel (two quarter-cars that do not feel each other). Its code: `Project_VDClass\scratch\W187_wholeCarPanel_7bea97b.zip` (also commit 7bea97b in pull request 41 on GitHub; its branch is deleted). Its look: `Project_VDClass\scratch\W181\quarterCar_wholeCar.gif`. The Prius' pitch inertia is about 70% of what would make the two axles independent
 
 ### #2 This repo passes the IVSG template check, so it can be released again
 *VDClass_2026_12_28 went out as a one-time exception, because a student was waiting (Sean, D331). The check counted 879 failures: file names, the layout of functions and test scripts, and the form of the demos and their explanations.*
@@ -64,11 +65,12 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- **Q417**, which comes first? (A) The half-car and its demo (card #1, W187): the suspension work goes on while it is fresh, and the next release waits. (B) The IVSG template (card #2, W189): this repo can be released again sooner, and the half-car waits.
+- **Q418**, how is the quarter-car split into shared functions (card #1, W190)? (A) By force: suspension, tire and road contact are shared, for any number of wheels; each model (quarter, half, four-wheel) writes its own body equation. (B) By model: the whole quarter-car derivative is the shared function, called once per wheel.
+- **Q420**, needed before the shared tire contact is written: how does a tire touch sharp edges? (A) One point, on a road that a tire-sized circle has rolled over once, when the road is made. (B) One point on the road as it is. (C) The round tire at every step. Measured 2026-12-28 at 20 m/s on square 5 cm edges: normal force off by 68 to 98% RMS with B, 4 to 11% with A; body at most 6 mm (B) and 0.6 mm (A) (`claudeRun_W190_roundVsPoint.m`).
 ### Tests to run
-- none
+- **T027**, the road visualizer and the test roads: `Project_VDClass\scratch\W190_roadsAll.png` (all eight), or `fcn_VD_fillStandardRoadSurface('pothole', FigNum=1)`. Are the four views clear, and is a road missing?
 ### Merges
-- none (the branch `claude/2026-12-28-after-release` holds records only)
+- none (the branch `claude/2026-12-28-after-release` holds W190's road work; not ready to merge: waiting for the demo)
 ### Waiting on other repos (nothing to do here)
 - The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004).
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).
