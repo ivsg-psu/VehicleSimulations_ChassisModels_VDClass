@@ -286,6 +286,42 @@ for ith_call = 1:size(badCalls, 1)
 		'Bad call %d gave "%s", expected "%s"', ith_call, foundIdentifier, badCalls{ith_call,2});
 end
 
+%% TEST case: a road structure drives as the same corners in a list, and where the tire drives across it matters
+figNum = 20010;
+titleString = sprintf('TEST case: a road structure drives as the same corners in a list, and where the tire drives across it matters');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% The pothole on the right half only
+rightPothole = struct('Type','stGrid', 'Stations', potholeRoad(:,1)', 'Transverse', [-2 -0.01 0.01 2], ...
+	'Heights', [potholeRoad(:,2)'; potholeRoad(:,2)'; zeros(2,6)]);
+times = (0:0.001:0.8)';
+for tireShape = ["point" "envelope" "circle"]
+	listStates = simulate(potholeRoad, 5, times, TireShape=tireShape);
+	rightStates = simulate(rightPothole, 5, times, TireShape=tireShape, TransversePosition=-1);
+	leftStates = simulate(rightPothole, 5, times, TireShape=tireShape, TransversePosition=1);
+	% The two rolled roads may differ by the tolerance of their grid lines, 0.1 mm
+	assert(max(abs(rightStates(:,[1 3]) - listStates(:,[1 3])), [], 'all') < 1E-9 + 2E-4*(tireShape == "envelope"));
+	assert(max(abs(leftStates), [], 'all') < 1E-9);
+end
+
+%% TEST case: on a rolled-over road one contact point comes close to the round tire's force (D337)
+figNum = 20011;
+titleString = sprintf('TEST case: on a rolled-over road one contact point comes close to the round tire''s force (D337)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+times = (0:0.0002:0.8)';
+[~, roundResults] = simulate(curbRoad, 20, times, TireShape="circle", InternalStep=1E-4);
+forceErrors = zeros(1,2);
+bothShapes = ["point" "envelope"];
+for ith_shape = 1:2
+	[~, results] = simulate(curbRoad, 20, times, TireShape=bothShapes(ith_shape), InternalStep=1E-4);
+	forceErrors(ith_shape) = sqrt(mean((results.TireForces(:,2) - roundResults.TireForces(:,2)).^2))/std(roundResults.TireForces(:,2));
+end
+fprintf(1,'   tire force against the round tire, RMS: %.0f%% with one point, %.0f%% on the rolled road\n', 100*forceErrors);
+assert(forceErrors(1) > 0.4 && forceErrors(2) < 0.15);
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %

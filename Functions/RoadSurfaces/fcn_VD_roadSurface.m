@@ -76,7 +76,7 @@ function [surfaceHeights, surfaceNormals, frictionCoefficients, surfaceSlopes] =
 % FORMAT:
 %
 %      [surfaceHeights, surfaceNormals, frictionCoefficients, surfaceSlopes] = ...
-%          fcn_VD_roadSurface(roadSurface, tirePositions, (InputCoordinates=...), (FigNum=...))
+%          fcn_VD_roadSurface(roadSurface, tirePositions, (InputCoordinates=...), (FindFriction=...), (FigNum=...))
 %
 %      allTypes = fcn_VD_roadSurface('list')
 %
@@ -96,6 +96,10 @@ function [surfaceHeights, surfaceNormals, frictionCoefficients, surfaceSlopes] =
 %      InputCoordinates: "XY" (default), or "ST" when tirePositions are
 %      already station and transverse position along the road. "ST" skips the
 %      conversion, which takes longer than the lookup itself.
+%
+%      FindFriction: true (default), or false when only heights and slopes
+%      are needed: faster, and frictionCoefficients is then [] (unless the
+%      points are plotted).
 %
 %      FigNum: a figure number to plot the road's friction boxes and the
 %      points, colored by mu. If -1, skips input checks and plotting (fast
@@ -165,6 +169,11 @@ function [surfaceHeights, surfaceNormals, frictionCoefficients, surfaceSlopes] =
 %   %   coordinates, with its slopes and normals (W190, Q419 A). It takes the
 %   %   place of the design note's plane, step, bump, sine and grid types
 %   % * New output surfaceSlopes; new option InputCoordinates
+%
+% 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_roadSurface
+%   % * New option FindFriction: false skips the friction, for a suspension,
+%   %   which needs heights and slopes only (W190)
 
 % TO-DO:
 %
@@ -174,22 +183,13 @@ arguments
 	roadSurface
 	tirePositions = []
 	options.InputCoordinates = "XY"
+	options.FindFriction = true
 	options.FigNum = []
 end
 
-%% The list of types (EDIT HERE: the one list, D015)
-typeList = struct( ...
-	'Layer',       {'ground', 'ground', 'friction', 'friction', 'friction'}, ...
-	'Name',        {'flat', 'stGrid', 'constant', 'stRegions', 'stGrid'}, ...
-	'Description', {'flat ground at roadSurface.Height (default 0)', ...
-	'a grid roadSurface.Heights (T x S) at roadSurface.Transverse (1 x T) and roadSurface.Stations (1 x S) along roadSurface.ReferencePath; off the grid, the nearest edge height', ...
-	'the same mu everywhere: Friction.Value (default: dry pavement)', ...
-	'boxes [sStart sEnd tLow tHigh mu] along roadSurface.ReferencePath; lowest mu wins; Friction.DefaultValue elsewhere (default: dry pavement)', ...
-	'a grid Friction.Mu (T x S) at Friction.Transverse (1 x T) and Friction.Stations (1 x S) along roadSurface.ReferencePath; off the grid, the nearest edge value'});
-
 if ischar(roadSurface) || isstring(roadSurface)
 	if strcmpi(roadSurface, 'list')
-		surfaceHeights = typeList;
+		surfaceHeights = fcn_INTERNAL_typeList;
 		surfaceNormals = [];
 		frictionCoefficients = [];
 		surfaceSlopes = [];
@@ -221,7 +221,7 @@ if flag_do_debug
 end
 
 if flag_check_inputs
-	fcn_INTERNAL_checkInputs(roadSurface, tirePositions, typeList, options.InputCoordinates);
+	fcn_INTERNAL_checkInputs(roadSurface, tirePositions, fcn_INTERNAL_typeList, options.InputCoordinates);
 end
 
 flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
@@ -273,8 +273,15 @@ else
 	surfaceNormals = repmat([0 0 1], Npoints, 1);
 end
 
-% The friction
-switch lower(frictionLayer.Type)
+% The friction, unless the caller needs only heights and slopes
+frictionToFind = lower(frictionLayer.Type);
+if ~options.FindFriction && ~flag_do_plots
+	frictionToFind = 'none';
+end
+switch frictionToFind
+	case 'none'
+		frictionCoefficients = [];
+
 	case 'constant'
 		frictionValue = fcn_INTERNAL_fieldOrDefault(frictionLayer, 'Value', []);
 		if isempty(frictionValue), frictionValue = fcn_VD_roadFrictionCoefficient('dry'); end
@@ -388,6 +395,19 @@ end % Ends main function
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_typeList
+function typeList = fcn_INTERNAL_typeList
+% The list of types (EDIT HERE: the one list, D015)
+typeList = struct( ...
+	'Layer',       {'ground', 'ground', 'friction', 'friction', 'friction'}, ...
+	'Name',        {'flat', 'stGrid', 'constant', 'stRegions', 'stGrid'}, ...
+	'Description', {'flat ground at roadSurface.Height (default 0)', ...
+	'a grid roadSurface.Heights (T x S) at roadSurface.Transverse (1 x T) and roadSurface.Stations (1 x S) along roadSurface.ReferencePath; off the grid, the nearest edge height', ...
+	'the same mu everywhere: Friction.Value (default: dry pavement)', ...
+	'boxes [sStart sEnd tLow tHigh mu] along roadSurface.ReferencePath; lowest mu wins; Friction.DefaultValue elsewhere (default: dry pavement)', ...
+	'a grid Friction.Mu (T x S) at Friction.Transverse (1 x T) and Friction.Stations (1 x S) along roadSurface.ReferencePath; off the grid, the nearest edge value'});
+end % Ends fcn_INTERNAL_typeList
 
 %% fcn_INTERNAL_checkInputs
 function fcn_INTERNAL_checkInputs(roadSurface, tirePositions, typeList, inputCoordinates)

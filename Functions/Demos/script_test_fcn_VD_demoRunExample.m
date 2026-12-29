@@ -129,6 +129,7 @@
 % 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST 20030: the road-surfaces demo (W190)
+%   % * TEST 20028: the quarter-car demo's stored runs are computed again
 
 % TO-DO:
 %
@@ -962,7 +963,7 @@ figNum = 20028;
 titleString = sprintf('TEST case: the quarter-car demo runs; its spring moves enough to see, and the tire lifts off only on the rougher road (W180 to W182)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-fcn_VD_demoRunExample('quarterCar');
+fcn_INTERNAL_runComputedAgain('quarterCar');
 fcn_INTERNAL_assertSolidLines('quarterCar');
 springResultsHere = evalin('base', 'results');
 assert(~any(springResultsHere.IsLiftOff));                                                    % panel 3: the tire stays down

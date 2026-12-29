@@ -6,7 +6,7 @@
 
 ## Review now
 
-- **(Claude to user)** T028, the menu demo of the test roads (`Documentation_VDClass_DemoExplanation_RoadSurfaces.md`).
+- Nothing is waiting for Sean here. The menu demo of the test roads is approved (T028, D335).
 - The rules for the height grid, as Sean chose them (Q419 A, D333):
 
   | Question | Rule | Why |
@@ -125,6 +125,10 @@ Lower μ is always lighter. `fcn_VD_roadSurface`'s plot uses it, with a colorbar
 
 Four views of one stretch of road: the surface in 3D, its heights drawn 1, 2, 5 or 10 times too tall (the title says which); the heights from above; the height along each wheel track; and the friction from above in the colors of section 4.2. All values come from `fcn_VD_roadSurface`, so the picture shows what a tire gets. Everything is drawn over station and transverse position, so a curved road is drawn straight. `fcn_VD_fillStandardRoadSurface(name, FigNum=1)` draws a road with shape this way, over the stretch where the shape is.
 
+### 4.4 A road smoothed by the tire's circle (`fcn_VD_roadSurfaceTireEnvelope`)
+
+A suspension with one contact point per tire feels sharp edges too hard. This function rolls a circle of the tire's radius along each transverse line once, and gives the road its lowest point follows, as a new height grid with lines only where they are needed (heights within 0.1 mm). The circle meets a 5 cm edge 17 cm ahead (radius 0.3 m). Large rough grounds grow: `offRoad` goes from 3,668 station lines to 23,441 and takes 6 s to make, once. What it does to the tire's force: `Documentation_VDClass_SuspensionModels.md` section 1.1 (Q420 A, D337).
+
 ## 5. Lookup methods compared (request §2, step 2)
 
 | Method | Good | Not so good | First use |
@@ -175,6 +179,7 @@ Key: see `Documentation_VDClass_template.md`.
 
 ## Change log
 
+- 2026-12-29 15:07, Claude: `fcn_VD_roadSurfaceTireEnvelope` (section 4.4), and the option `FindFriction=false` of `fcn_VD_roadSurface`, for callers that need only heights and slopes. T028 (the menu demo): "Approve the demo" (D335).
 - 2026-12-29, Claude: the menu demo `script_demo_VD_roadSurfaces`. T027 (the visualizer and the eight roads): "Yes, use them" (D334).
 - 2026-12-28 23:36, Claude: the height grid (`stGrid` ground), slopes, normals, `InputCoordinates`, eight roads with shape and `fcn_VD_plotRoadSurface` BUILT (W190).
   - Q419 (Claude to user, 2026-12-28): the rules for a height grid, all four as in "Review now"? **Answer: A, "all four"** (Sean, 2026-12-28 23:24; D333).

@@ -63,6 +63,16 @@
 % - New fcn_VD_plotRoadSurface: a road in four views
 % - New demo, script_demo_VD_roadSurfaces: these roads, and how to make
 %   % your own
+% - Suspension forces as shared functions, for any number of wheels
+%   % (fcn_VD_fillSuspensionCorners, fcn_VD_suspensionForces, ...TireForces,
+%   % ...WheelAccelerations, ...RoadMotion), and
+%   % fcn_VD_suspensionQuarterCarDerivatives, which shows how a model is
+%   % built from them. The quarter-cars use them, with the same answers, but
+%   % take 10 to 20 times longer
+% - fcn_VD_suspensionQuarterCarFlexibleTire also drives on a road with a
+%   % grid of heights, and has a new TireShape, "envelope": one contact point
+%   % on a road that the tire's circle has rolled over
+%   % (fcn_VD_roadSurfaceTireEnvelope)
 %
 % TO-DO:
 %

@@ -1702,3 +1702,16 @@ Affects: W190, W030 (its heights and normals are built with it).
 ## D334 · 2026-12-29 00:07 ET · Sean Brennan  ← T027
 "Yes, use them": the eight test roads and the four views of `fcn_VD_plotRoadSurface` are approved. Claude builds their menu demo (T028), which the merge needs (D269).
 Affects: W190.
+
+## D335 · 2026-12-29 14:10 ET · Sean Brennan  ← T028
+"Approve the demo": the menu demo "Roads with shape" (`script_demo_VD_roadSurfaces`) is approved, so the road height grid, the test roads and the visualizer have their demo item (D269).
+Affects: W190.
+
+## D336 · 2026-12-29, shortly after 14:11 ET · Sean Brennan  ← Q418 (A, with an addition)
+"A, but this leads to a question: can the quarter-car model also be parameterized to use the shared "forces" function also? This would allow the user to see more clearly, in a very simple case, how the "body equation" is very simple for the point-mass case that represents the quarter-car model."
+So: suspension force, tire force, road contact and wheel motion are shared functions for any number of wheels; each model writes its own body equation; and the quarter-car calls the same functions, with its body equation in plain sight.
+Affects: W190, W187.
+
+## D337 · 2026-12-29, same time as D336 · Sean Brennan  ← Q420 (A)
+"(A) Smoothed road": one contact point per tire, on a road that a tire-sized circle has rolled over once, when the road is made.
+Affects: W190.

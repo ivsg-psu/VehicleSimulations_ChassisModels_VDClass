@@ -4,7 +4,7 @@
 
 *Words: the **body** (sprung mass) is what the springs carry; a **wheel** here includes the hub and brake that move with it (unsprung mass). **Heave** is the body moving straight up and down. **Lift-off** is a tire leaving the road: it can push, never pull. **Wheel hop** is the wheel bouncing between road and spring, near 10 Hz on a car.*
 
-**Status:** PARKED PLAN, 2026-12-23 00:03, Claude; updated 2026-12-28. Built so far: the simplest member of the family, a quarter-car on a rigid tire (`fcn_VD_suspensionQuarterCarRigidTire`, 2 states, D320), and the same with a tire that flies and limited travel (`fcn_VD_suspensionQuarterCarAirborne`, 4 states, D323), and step 1 itself in MATLAB (`fcn_VD_suspensionQuarterCarFlexibleTire`, 4 states with the tire's own spring, D326), with a round tire and a pivot arm as options. Still open in step 1: Simulink. Between steps 1 and 2 comes a half-car, front and rear axle, with a study of the pivot arm (W187). Q358 is answered (15, D317); Q407 comes up before step 2; step 1 does not depend on it.
+**Status:** IN WORK (D332); plan of 2026-12-23, updated 2026-12-29: the forces are now shared functions for any number of wheels, and the quarter-car uses them (section 1.1). Built so far: the simplest member of the family, a quarter-car on a rigid tire (`fcn_VD_suspensionQuarterCarRigidTire`, 2 states, D320), and the same with a tire that flies and limited travel (`fcn_VD_suspensionQuarterCarAirborne`, 4 states, D323), and step 1 itself in MATLAB (`fcn_VD_suspensionQuarterCarFlexibleTire`, 4 states with the tire's own spring, D326), with a round tire and a pivot arm as options. Still open in step 1: Simulink. Between steps 1 and 2 comes a half-car, front and rear axle, with a study of the pivot arm (W187). Q358 is answered (15, D317); Q407 comes up before step 2; step 1 does not depend on it.
 
 ## Review now
 1. **Q407, what the body's heave, roll and pitch follow from** (section 3). Sean answered the count (Q358): 15.
@@ -17,6 +17,45 @@ Today dt7dof moves load between its tires at once, from the last step's accelera
 - `fcn_VD_roadSurface` gives the height and the slope of the ground under each tire.
 - The vehicle file has fields for the roll and pitch inertias (`Ixx`, `Iyy`).
 - Missing from the vehicle file: wheel mass, spring and damper rates, anti-roll bars, the tire's vertical stiffness, suspension travel. Each needs a value with a source, or a mark as estimated.
+
+### 1.1 The functions every model shares (W190, D336)
+A model of a car on springs has two kinds of parts. The **forces** are the same for a quarter-car, a half-car and a four-wheel car; there are just more of them. The **body equation**, what those forces push on, is each model's own.
+
+| Shared part, for any number of wheels at once | Function |
+|---|---|
+| The springs, dampers, wheels and tires, one row per wheel | `fcn_VD_fillSuspensionCorners` |
+| The road's height under each tire, and how fast it changes as the tire drives on | `fcn_VD_suspensionRoadMotion` |
+| Spring, damper and rubber stops | `fcn_VD_suspensionForces` |
+| The road's push on the tire, never a pull | `fcn_VD_suspensionTireForces` |
+| Each wheel's acceleration | `fcn_VD_suspensionWheelAccelerations` |
+
+| Model | Its body equation |
+|---|---|
+| Quarter-car | `bodyAcceleration = suspensionForce/bodyMass - g` |
+| Half-car (next) | the same with two forces, and one for pitch |
+| Four wheels | the same with four forces, one for pitch and one for roll |
+
+The quarter-car is the simplest place to see this: `fcn_VD_suspensionQuarterCarDerivatives` calls the shared functions and adds that one line, for a rigid tire (2 states) or one that can be compressed (4 states). DEMO case 10001 in its test drives a whole quarter-car over a speed bump in a few lines.
+
+**The road is a separate item**, a structure with a grid of heights along and across the road (`Documentation_VDClass_RoadSurface.md`). Driving over other ground changes only that structure.
+
+**One contact point on a smoothed road** (Q420 A, D337). A single point below the wheel feels a square edge at full height, and gives a far too large force. `fcn_VD_roadSurfaceTireEnvelope` rolls a circle of the tire's size over the road once, before the drive; one point on that road comes close to a round tire:
+
+![A 5 cm deep pothole at 20 m/s. Above: the road, and the road smoothed by the tire's circle. Below: the normal force of a round tire, of one point on the road as it is, and of one point on the smoothed road](../Images/SuspensionModels_tireOnPothole.png)
+
+The peak force in this pothole is 6.5 kN with the round tire and with the smoothed road, and 21.7 kN with one point on the road as it is. Differences from the round tire at 20 m/s (RMS, as a share of the force's own variation):
+
+| Road | One point, road as it is | One point, smoothed road | Body, largest difference, smoothed |
+|---|---|---|---|
+| Step up, 5 cm | 72% | 12% | 0.4 mm |
+| Pothole, 0.5 m long, 5 cm deep | 98% | 4% | 0.04 mm |
+| Bump, 0.3 m long, 5 cm high | 68% | 10% | 0.5 mm |
+| Rough road, 1 cm RMS, waves of 0.5 to 20 m | 2% | 2% | 0.01 mm |
+
+What is left out: the circle is rigid, it rolls along the road only (not across), a smoothed road belongs to one tire radius, and the push backward and forward that a round tire feels at an edge is missing. None of these forces has been compared with a measured tire.
+
+**Checked:** the quarter-cars give the same answers as before the split, to rounding (largest difference of any state 2E-14, over 13 runs: potholes, a ramp into the air, a pivot arm, a round tire, rough road). Four wheels in one call equal four calls, exactly.
+**Speed:** each shared function takes 3 to 6 microseconds, for one wheel or four. The quarter-car takes about 0.5 s per simulated second, 10 to 20 times longer than when everything was in one file.
 
 ## 2. Step 1: one wheel on a moving road (W155)
 **States (4):** height and vertical speed of the body, height and vertical speed of the wheel. **Input:** the road's height under the tire, over time.
@@ -56,6 +95,8 @@ Counted strictly, a height and its speed are one degree of freedom and two state
 - (A) They follow at once from the four spring forces and the car's acceleration, by equilibrium. 15 states, as Sean counts; the body then has no bounce or roll motion of its own (near 1 Hz on a car).
 - (B) The body moves by its own mass and inertias: 6 more states, 21 in all.
 
+Claude, 2026-12-28: (A) works with springs alone. With dampers the forces also depend on how fast the body moves, so heave, roll and pitch each need a state again: 18, not 15; and (A) fails the check below that each corner behaves like step 1, whose body bounces near 1.4 Hz. Claude recommends (B). This comes from the equations, not from a run.
+
 **How it joins what exists:** the tire, the road, the steering actuator, tire relaxation and anti-lock brakes are reused as they are. Only the tires' vertical loads change: they come from the springs and the road instead of the load-transfer formula.
 
 **Checks**
@@ -80,4 +121,5 @@ Step 1, its demo, Sean's review, merge; then step 2 the same way; then step 3. E
 - **Q407:** heave, roll and pitch (A) by equilibrium, 15 states, or (B) with the body's own motion, 21 states (section 3).
 
 ## Change log
+- 2026-12-29 15:07, Claude: section 1.1, the shared functions, built (W190; Q418 A, D336) and the smoothed road (Q420 A, D337).
 - 2026-12-23 00:03, Claude: first write (D278).

@@ -51,7 +51,8 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion
 %      A function rather than a list, since the Runge-Kutta solver also
 %      looks at the road between two times. It is also asked for the road
 %      0.1 ms before times(1) and after times(end), for the road's
-%      acceleration.
+%      acceleration. For a road given as a structure (fcn_VD_roadSurface),
+%      driven at some speed, see the second example.
 %
 %      times: N x 1, the times to simulate, in s, strictly increasing.
 %
@@ -100,6 +101,9 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion
 % DEPENDENCIES:
 %
 %      fcn_VD_simulateRungeKutta
+%      fcn_VD_fillSuspensionCorners
+%      fcn_VD_suspensionForces
+%      fcn_VD_suspensionQuarterCarDerivatives
 %
 % EXAMPLES:
 %
@@ -107,6 +111,11 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion
 %      roadMotion = @(t) deal(0.02*sin(2*pi*t), 0.02*2*pi*cos(2*pi*t));
 %      times = (0:0.01:5)';
 %      [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion, times, FigNum=1);
+%
+%      % A speed bump from the standard roads, at 5 m/s
+%      road = fcn_VD_fillStandardRoadSurface('speedBump');
+%      roadMotion = @(t) fcn_VD_suspensionRoadMotion(road, [5*t, -0.9*ones(size(t))], [5 0], FigNum=-1);
+%      bodyStates = fcn_VD_suspensionQuarterCarRigidTire(roadMotion, (0:0.001:8)', FigNum=2);
 %
 %     See the script: script_test_fcn_VD_suspensionQuarterCarRigidTire
 %     for a full test suite.
@@ -129,6 +138,11 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion
 %   % * New output SuspensionForces; RoadForces now includes the tire's mass,
 %   %   the new input TireMass
 %   % * New output IsLiftOff: where the road would have to pull (W182, D321)
+%
+% 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_suspensionQuarterCarRigidTire
+%   % * The forces and the derivatives come from functions shared with the
+%   %   other suspension models (W190, D336); same inputs, same answers
 
 % TO-DO:
 %
@@ -229,11 +243,8 @@ flag_do_plots = ~flag_max_speed && ~isempty(figNum);
 %  |_|  |_|\__,_|_|_| |_|
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-gravity = 9.81;                                             % m/s^2
-mass = options.Mass;
-naturalFrequency = 2*pi*options.NaturalFrequency;           % rad/s
-springRate = mass*naturalFrequency^2;                       % N/m
-damperRate = 2*options.DampingRatio*mass*naturalFrequency;  % N*s/m
+corner = fcn_VD_fillSuspensionCorners(options.Mass, NaturalFrequencies=options.NaturalFrequency, ...
+	DampingRatios=options.DampingRatio, WheelMasses=options.TireMass, TravelLimits=[-Inf Inf], FigNum=-1);
 
 [roadHeights, roadHeightRates] = roadMotion(times);
 initialStates = options.InitialStates;
@@ -241,7 +252,7 @@ if isempty(initialStates)
 	initialStates = [roadHeights(1); roadHeightRates(1)];   % the body moves with the road
 end
 
-derivativeFunction = @(t, states, ~) fcn_INTERNAL_derivatives(t, states, roadMotion, springRate/mass, damperRate/mass);
+derivativeFunction = @(t, states, ~) fcn_INTERNAL_derivatives(t, states, roadMotion, corner);
 bodyStates = fcn_VD_simulateRungeKutta(derivativeFunction, initialStates, times, FigNum=-1);
 
 % What the spring and the damper did
@@ -250,7 +261,7 @@ elongationRates = bodyStates(:,2) - roadHeightRates;
 results.RoadHeights = roadHeights;
 results.RoadHeightRates = roadHeightRates;
 results.SpringElongations = springElongations;
-results.SuspensionForces = mass*gravity - springRate*springElongations - damperRate*elongationRates;
+results.SuspensionForces = fcn_VD_suspensionForces(springElongations, elongationRates, corner, FigNum=-1);
 
 % The road's push on the tire. The road's acceleration comes from its rate
 % just before and just after each time, so any roadMotion will do
@@ -258,10 +269,10 @@ smallStep = 1E-4;   % s
 [~, ratesAfter] = roadMotion(times + smallStep);
 [~, ratesBefore] = roadMotion(times - smallStep);
 roadAccelerations = (ratesAfter - ratesBefore)/(2*smallStep);
-results.RoadForces = results.SuspensionForces + options.TireMass*(gravity + roadAccelerations);
+results.RoadForces = results.SuspensionForces + options.TireMass*(corner.Gravity + roadAccelerations);
 results.IsLiftOff = results.RoadForces < 0;
-results.SpringRate = springRate;
-results.DamperRate = damperRate;
+results.SpringRate = corner.SpringRates;
+results.DamperRate = corner.DamperRates;
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -310,10 +321,9 @@ end % Ends main function
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% fcn_INTERNAL_derivatives
-function dStatesDt = fcn_INTERNAL_derivatives(t, states, roadMotion, springOverMass, damperOverMass)
-% The body's speed and acceleration, from its height and speed and the
-% road's at that moment
+function dStatesDt = fcn_INTERNAL_derivatives(t, states, roadMotion, corner)
+% The road under the tire at that moment, and from it the quarter-car's
+% derivatives, in the form with 2 states
 [roadHeight, roadHeightRate] = roadMotion(t);
-dStatesDt = [states(2); ...
-	springOverMass*(roadHeight - states(1)) + damperOverMass*(roadHeightRate - states(2))];
+dStatesDt = fcn_VD_suspensionQuarterCarDerivatives(states, roadHeight, roadHeightRate, corner, FigNum=-1);
 end % Ends fcn_INTERNAL_derivatives

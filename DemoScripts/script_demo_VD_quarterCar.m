@@ -56,6 +56,12 @@
 %   %   tire in the air and the travel limited (W183, D323)
 %   % * New panels 6 to 8: a tire that compresses, a round tire, and a
 %   %   pivot arm (W186, D326)
+%
+% 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_quarterCar
+%   % * The runs of panels 6 to 8 are kept in Data/demoData_quarterCar.mat, so
+%   %   the demo opens at once (L041): the shared suspension functions they now
+%   %   use are slower. The panels look the same (W190)
 
 % TO-DO:
 %
@@ -178,13 +184,23 @@ end
 % Panels 6 to 8: a tire that can be compressed, over sharp edges. One frame
 % shows 0.12 s of slow motion
 edgeStep = samplesPerFrame*deltaT/slowMotion/24;            % s, 24 samples per frame
-driveOver = @(road, driveSpeed, varargin) fcn_INTERNAL_driveOver(road, driveSpeed, edgeStep, {'Mass', bodyMass, ...
-	'NaturalFrequency', naturalFrequency, 'DampingRatio', dampingRatio, 'TireMass', tireMass, 'TireStiffness', tireStiffness, ...
-	'TireDampingRatio', tireDampingRatio, 'TireRadius', tireRadius, 'TravelLimits', travelLimits, 'FigNum', -1, varargin{:}});
-edgeRun = driveOver(edgeRoad, edgeSpeed);                                       % one contact point
-armRun = driveOver(edgeRoad, edgeSpeed, 'ArmLength', armLength);                % the same, on a pivot arm
-rollRuns = [driveOver(rollRoad, rollSpeeds(1), 'TireShape', "circle"), driveOver(rollRoad, rollSpeeds(2), 'TireShape', "circle")];
-pointRuns = [driveOver(rollRoad, rollSpeeds(1)), driveOver(rollRoad, rollSpeeds(2))];
+% These runs take a few seconds, so they are done once and kept in
+% Data/demoData_quarterCar.mat (fcn_VD_demoStoredResults). They are done again
+% when a setting changes, or after typing demoRecompute = true before running
+% this script; the menu's test does that
+runsFile = fullfile('Data', 'demoData_quarterCar.mat');
+resultSettings = struct('edgeRoad', edgeRoad, 'edgeSpeed', edgeSpeed, 'rollRoad', rollRoad, 'rollSpeeds', rollSpeeds, ...
+	'armLength', armLength, 'edgeStep', edgeStep, 'carOptions', struct('Mass', bodyMass, 'NaturalFrequency', naturalFrequency, ...
+	'DampingRatio', dampingRatio, 'TireMass', tireMass, 'TireStiffness', tireStiffness, 'TireDampingRatio', tireDampingRatio, ...
+	'TireRadius', tireRadius, 'TravelLimits', travelLimits));
+flagRecompute = exist('demoRecompute','var') && isequal(demoRecompute, true);
+clear demoRecompute
+storedResults = fcn_VD_demoStoredResults(runsFile, resultSettings, @fcn_INTERNAL_computeResults, ...
+	Recompute=flagRecompute, ComputeTime="about 5 s");
+edgeRun = storedResults.EdgeRun;          % one contact point
+armRun = storedResults.ArmRun;            % the same, on a pivot arm
+rollRuns = storedResults.RollRuns;        % a round tire, slow and fast
+pointRuns = storedResults.PointRuns;      % the same with one contact point
 
 % How far apart the runs that are compared get, in mm
 largestGap = @(firstRun, secondRun, column) 1000*max(abs(firstRun.States(:,column) - secondRun.States(:,column)));
@@ -286,6 +302,18 @@ function [roadHeight, roadHeightRate] = fcn_INTERNAL_roadMotion(t, speed, rmsHei
 [roadHeight, roadSlope] = fcn_VD_roadSurfaceRandomHeight(speed*t, RMSHeight=rmsHeight, WaveLengths=waveLengths, Seed=seed, FigNum=-1);
 roadHeightRate = speed*roadSlope;
 end % Ends fcn_INTERNAL_roadMotion
+
+%% fcn_INTERNAL_computeResults
+function storedResults = fcn_INTERNAL_computeResults(settings)
+% The runs of panels 6 to 8, from the settings alone
+driveOver = @(road, driveSpeed, varargin) fcn_INTERNAL_driveOver(road, driveSpeed, settings.edgeStep, ...
+	[namedargs2cell(settings.carOptions), {'FigNum', -1}, varargin]);
+storedResults.EdgeRun = driveOver(settings.edgeRoad, settings.edgeSpeed);
+storedResults.ArmRun = driveOver(settings.edgeRoad, settings.edgeSpeed, 'ArmLength', settings.armLength);
+storedResults.RollRuns = [driveOver(settings.rollRoad, settings.rollSpeeds(1), 'TireShape', "circle"), ...
+	driveOver(settings.rollRoad, settings.rollSpeeds(2), 'TireShape', "circle")];
+storedResults.PointRuns = [driveOver(settings.rollRoad, settings.rollSpeeds(1)), driveOver(settings.rollRoad, settings.rollSpeeds(2))];
+end % Ends fcn_INTERNAL_computeResults
 
 %% fcn_INTERNAL_driveOver
 function run = fcn_INTERNAL_driveOver(roadPath, speed, timeStep, modelOptions)

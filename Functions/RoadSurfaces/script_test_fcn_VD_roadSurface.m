@@ -359,6 +359,9 @@ roadSurface = struct('Type','stGrid', 'ReferencePath', [0 0; 100 0], 'Stations',
 [surfaceHeights, ~, frictionCoefficients] = fcn_VD_roadSurface(roadSurface, [25 -5; 75 2.5]);
 assert(max(abs(surfaceHeights - [0.5; 0.5])) < 1E-14);
 assert(max(abs(frictionCoefficients - [0.2; 0.65])) < 1E-14);
+% Without friction, the ground is the same and the friction is empty
+[heightsOnly, ~, noFriction] = fcn_VD_roadSurface(roadSurface, [25 -5; 75 2.5], FindFriction=false);
+assert(isequal(heightsOnly, surfaceHeights) && isempty(noFriction));
 
 %% TEST case: one point, four, many and none
 figNum = 20019;
