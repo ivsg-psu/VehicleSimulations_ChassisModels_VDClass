@@ -1757,3 +1757,17 @@ Affects: W187, W191.
 - Q427: "(A) Yes, off by default": the half-car that rolls gets an anti-roll bar as an option, one number, 0 unless given.
 - Q428: "(A) Yes, build them": its demo has the six panels outlined: the model from the rear, a bump under the right wheel, bumps on both, alternating and one side, three roll inertias, the anti-roll bar, the main points.
 Affects: W191, W156.
+
+## D345 · 2026-12-29 23:27 ET · Sean Brennan  ← T031
+"Approve the demo": the demo of the half-car that rolls (commit 00c354a) is approved, so that model, its anti-roll bar and the vehicle drawn from the rear have their demo item (D269).
+Affects: W191, W156.
+
+## D346 · 2026-12-30, by 09:44 ET · Sean Brennan  ← Q429 (B); Q407 is still open ("See comments in chat interface")
+"B, with following:
+1. Model with its motions
+2. Bump at lower speeds on right side, showing suspension deflection on front, then rear, and associated body motion
+3. Road patterns that isolate body motion in particular ways (pure heave, pure roll, pure pitch, etc.)
+4. Rough ground from road grid, showing all tires activating together and causing body motion.
+5. Steering inputs on flat road causing roll motion (have "camera" follow front view of car, so that steering of wheels is clearly visible). Steering inputs should be constant right for a segment, then constant left, then sine wave that excites roll dynamics at increasing amplitude - test is to see if we can get wheel lift due to steering reversal."
+What follows, as Claude reads it: panel 5 needs steering and the tires' side forces, so the four-wheel suspension is joined to dt7dof's steering and tires now, not in a later part. This changes D341 for cornering; braking and accelerating still wait.
+Affects: W156, W191.

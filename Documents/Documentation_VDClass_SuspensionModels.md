@@ -8,7 +8,7 @@
 
 ## Review now
 1. **Q407, what the body's heave, roll and pitch follow from** (section 3). Sean answered the count (Q358): 15.
-2. **The demo of the half-car that rolls** (T031), `Documentation_VDClass_DemoExplanation_HalfCarRoll.md`.
+2. The four-wheel car's demo has Sean's five panels (section 3.1, D346).
 3. The demos each step will show (sections 2 to 4), since nothing merges before Sean has approved them (D269).
 
 ## 1. Why, and what is asked
@@ -171,8 +171,44 @@ Counted strictly, a height and its speed are one degree of freedom and two state
 - (A) They follow at once from the four spring forces and the car's acceleration, by equilibrium. 15 states, as Sean counts; the body then has no bounce or roll motion of its own (near 1 Hz on a car).
 - (B) The body moves by its own mass and inertias: 6 more states, 21 in all.
 
-Claude, 2026-12-28: (A) works with springs alone. With dampers the forces also depend on how fast the body moves, so heave, roll and pitch each need a state again: 18, not 15; and (A) fails the check below that each corner behaves like step 1, whose body bounces near 1.4 Hz. Claude recommends (B). This comes from the equations, not from a run.
+Claude, 2026-12-28: (A) works with springs alone. With dampers the forces also depend on how fast the body moves, so heave, roll and pitch each need a state again: 18, not 15.
 
+**Tested 2026-12-29** (scratch, `claudeRun_W156_probe.m`): a four-wheel car with springs and dampers over an 8 cm bump at 10 m/s, the front wheels first, then the rear ones
+
+| | (A) equilibrium | (B) own mass |
+|---|---|---|
+| How much the springs change length | 0.0 cm | 5.6 cm |
+| Largest heave of the body | 8.5 cm | 2.5 cm |
+| Largest acceleration of the body, up or down | 372 m/s² | 11 m/s² |
+| Largest force on a front tire | 16.2 kN | 10.8 kN |
+
+With (A) the suspension does nothing on such a road. A body in equilibrium is always carried by the same forces, so its springs never change length, and it copies the wheels. All models built so far (quarter-cars and both half-cars) use (B). In degrees of freedom, (B) joined to dt7dof has 14: 3 in the plane, 4 wheel spins, heave, roll, pitch and 4 wheels up and down. Claude recommends (B).
+
+### 3.1 The four-wheel car at steady speed: an outline, not built
+Sean (Q429 B, D346): the demo also steers, so steering and the tires' side forces come in now; braking and accelerating wait (D341). The part that moves up and down is described here, how it joins dt7dof in section 3.2. With (B) of Q407 it has 7 degrees of freedom (heave, roll, pitch, 4 wheels), 14 states.
+
+**Reused as they are:** all shared functions of section 1.1, for four wheels, in the order FL, RL, RR, FR (README C5); the anti-roll bar, one per axle; the road as a separate grid of heights (`fcn_VD_roadSurface`), with a line for each wheel. New are the body equation, three lines instead of two, and a function to drive it.
+
+**Values, 2013 Prius:** body 1224 kg; pitch inertia 1508 and roll inertia 310 kg m², the vehicle file's 1700 and 350 times the body's share of the mass: estimates, as for the half-cars.
+
+**Tried in scratch:**
+- Four wheels have four ways to move: all alike (only heave), left against right (only roll), front against rear (only pitch), and **diagonals against each other: the body stays still and only the springs work**. That last one, called warp, no smaller model has.
+- Four corners cannot all be separate, whatever the inertias. With roll inertia mass x (half track)² and pitch inertia mass x a x b, a push at the front left still moves the other three corners, one of them the other way. The rule of the half-cars holds for front against rear and for left against right, not for one corner alone.
+
+**Demo**, Sean's panels (D346), in real time
+1. The model with its motions.
+2. A bump under the right wheels at lower speeds: the suspension's deflection in front, then in the rear, and the body's motion with it.
+3. Road patterns that isolate one motion of the body: pure heave, pure roll, pure pitch, and warp, where only the springs move.
+4. Rough ground from the road grid: all four tires at once, and the body's motion.
+5. Steering on a flat road, seen from the front so the wheels' steering shows: constant to the right, constant to the left, then a sine of growing amplitude that excites roll. The question: does a wheel lift when the steering reverses?
+
+**A first estimate for panel 5:** in a steady turn the inner wheels lift at a sideways acceleration of g x half track / height of the center of mass, about 9.81 x 0.76 / 0.54 = 13.8 m/s², or 1.4 g. Tires on dry asphalt give about 1 g or less, so a steady turn does not lift a wheel of this car; only the roll swinging past its steady angle could. If none lifts, a higher center of mass (a loaded roof, an SUV) would show it.
+
+**How side forces roll the body:** without suspension arms, all of it goes through the springs (roll center on the ground, the 0% of section 4). Real arms carry part of it directly, so this car rolls more than a real one. To be said in the demo.
+
+**Checks:** left and right alike, it is the half-car that pitches; front and rear alike, the half-car that rolls; the four ways against the exact steady solution; mirrored left to right, the mirrored motion; on level ground nothing moves.
+
+### 3.2 Then joined to dt7dof
 **How it joins what exists:** the tire, the road, the steering actuator, tire relaxation and anti-lock brakes are reused as they are. Only the tires' vertical loads change: they come from the springs and the road instead of the load-transfer formula.
 
 **Checks**
@@ -197,6 +233,8 @@ Step 1, its demo, Sean's review, merge; then step 2 the same way; then step 3. E
 - **Q407:** heave, roll and pitch (A) by equilibrium, 15 states, or (B) with the body's own motion, 21 states (section 3).
 
 ## Change log
+- 2026-12-30 09:46, Claude: section 3.1, Q429 answered: B, Sean's five panels, with steering (D346).
+- 2026-12-29 23:27, Claude: section 3, a test of Q407; section 3.1, the outline of the four-wheel car at steady speed (W156).
 - 2026-12-29, Claude: section 2.2, the half-car that rolls, outlined and then built (W191). Q427, an anti-roll bar: A, an option that is off by default. Q428, its demo: A, the six panels outlined. The outline's numbers for the bar came from a first try on the unsmoothed road (1.6, 1.9 and 2.2 degrees; 0, 9 and 16 mm).
 - 2026-12-29, Claude: section 2.1, the half-car that pitches, outlined and then built (W187). Q423, its inputs: B, the road only. Q424, its demo: no braking, four waves, and a panel on the pitch inertia (D341).
 - 2026-12-29 15:07, Claude: section 1.1, the shared functions, built (W190; Q418 A, D336) and the smoothed road (Q420 A, D337).
