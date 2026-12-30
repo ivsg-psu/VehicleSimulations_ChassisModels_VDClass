@@ -131,26 +131,61 @@ The arms' forces are not wanted, so they are taken out: add each wheel's equatio
 
 | Motion | Equation | From |
 |---|---|---|
-| Along | `m ax + m h_c θ̈ = Σ X_i` | 2.4 + 2.6 |
-| Across | `m ay - m h_c φ̈ = Σ Y_i` | 2.4 + 2.5 |
+| Along | `m (U̇ - r V) + m h_c θ̈ = Σ X_i` | 2.4 + 2.6 |
+| Across | `m (V̇ + r U) - m h_c φ̈ = Σ Y_i` | 2.4 + 2.5 |
 | Yaw | `I_zz ṙ = Σ (x_i Y_i - y_i X_i)` | 2.7 |
 | Heave | `m_b z̈ = Σ S_i - m_b g` | 2.5 |
-| Roll | `J_x φ̈ = m h_c ay + m g h_c φ + Σ y_i S_i` | 2.4 + 2.5 |
-| Pitch | `J_y θ̈ = - m h_c ax + m g h_c θ - Σ x_i S_i` | 2.4 + 2.6 |
+| Roll | `J_x φ̈ = m h_c (V̇ + r U) + m g h_c φ + Σ y_i S_i` | 2.4 + 2.5 |
+| Pitch | `J_y θ̈ = - m h_c (U̇ - r V) + m g h_c θ - Σ x_i S_i` | 2.4 + 2.6 |
 | Wheel i, up and down (4) | `m_t z̈_t,i = N_i - S_i - m_t g` | 2.2 |
 | Wheel i, spin (4) | `I_w ω̇_i = T_i - R F_x,i` | 2.3 |
 
 with the inertias about an axis on the ground, `J_x = I_xx + m_b h_b² + 4 m_t R²`, and `J_y` the same with `I_yy`. **14 equations, one per degree of freedom.** Seven of them (heave, roll, pitch, four wheels up and down) hold a position too, so they count twice: order 21. The place on the map adds three first-order ones, `Ẋ = U cos Φ - V sin Φ`, `Ẏ = U sin Φ + V cos Φ`, `Φ̇ = r`: 24.
 
+### 3.1 The car's frame turns: the terms `- r V` and `+ r U`
+`U` and `V` are measured along the car, and the car's axes turn with the yaw rate `r`. Newton's law holds in a frame that does not turn, so the accelerations are not `U̇` and `V̇` alone:
+
+    ax = U̇ - r V          ay = V̇ + r U
+
+These are the same terms as in the other models. Without roll and pitch, the first two rows become
+
+    U̇ = Σ X_i / m + r V          V̇ = Σ Y_i / m - r U
+
+The second is st2dof's equation (`fcn_VD_st2dofDerivatives`: forces over mass, less `U*r`), and both are dt7dof's (`fcn_VD_wheelsStateEquation`). The terms stand in the **roll and pitch** rows too: in a steady turn `V̇ = 0`, and it is `m h_c r U` that leans the car. The first version of this section had only `ax` and `ay`, defined in section 2.4, so the terms could not be seen here (Sean, 2026-12-30 10:52).
+
+**As the solver solves them:** the unknown rates on the left, everything known on the right.
+
+    [  m       -m h_c ] [ V̇ ]   [ Σ Y_i - m r U                                ]
+    [ -m h_c    J_x   ] [ φ̈ ] = [ m h_c r U + m g h_c φ + Σ y_i S_i            ]
+
+    [  m        m h_c ] [ U̇ ]   [ Σ X_i + m r V                                ]
+    [  m h_c    J_y   ] [ θ̈ ] = [ m h_c r V + m g h_c θ - Σ x_i S_i            ]
+
+**Checked** (scratch, `claudeRun_W156_frame.m`) against accelerations from the car's energies, written in the fixed map frame, with yaw: `U` = 20 m/s, `V` = -0.5 m/s, `r` = 0.4 rad/s, no tire forces. Largest difference of any acceleration (m/s², rad/s²):
+
+| Size of the roll, pitch and up-and-down motion | Section 3 | The same without the turning terms |
+|---|---|---|
+| Large (roll 6 degrees, 0.5 rad/s) | 0.28 | 8.2 |
+| A tenth of that | 0.021 | 8.0 |
+| A hundredth | 0.0021 | 8.0 |
+
+**What is still left out:** the center of mass moves sideways as the body rolls, and that motion is turned by the yaw too. It adds small products to the accelerations of the mass at the height `h_c`:
+
+    along    + h_c (2 r φ̇ + ṙ φ - r² θ)
+    across   + h_c (2 r θ̇ + ṙ θ + r² φ)
+
+With the large motion above, the largest is `2 h_c r φ̇` = 0.2 m/s², along the car. They shrink with the motion, as the table shows. They are easy to add if a test needs them.
+
+### 3.2 Notes
 **How to read them**
 - **Springs, dampers, tires and wheels** are the shared functions, for four wheels at once. **Along, across, yaw and spin** are dt7dof's, plus one term where a rolling or pitching body moves its mass. **Heave, roll and pitch** are new.
 - **`m g h_c φ`** is 13% of the springs' and tires' stiffness against roll, so it matters for a wheel lift. The half-cars left it out.
 - **Across and roll are solved together**, two equations with two unknowns, since each holds the other's acceleration. The same for along and pitch.
 - **Loads:** in a steady turn the tires' loads are dt7dof's load-transfer formula, plus the lean.
 
-**Checked before building** (scratch, `claudeRun_W156_equations.m`): along, across, heave, roll, pitch and the wheels up and down, against a second derivation from the car's energies, with exact sines and cosines. The difference shrinks 60 to 500 times each time the motion shrinks 10 times, as it should when only small-angle terms are left out. Not in that check: yaw, spin, dampers and tire forces.
+**Checked before building** (scratch, `claudeRun_W156_equations.m`): along, across, heave, roll, pitch and the wheels up and down, against a second derivation from the car's energies, with exact sines and cosines. The difference shrinks 60 to 500 times each time the motion shrinks 10 times, as it should when only small-angle terms are left out. Not in that check: yaw (section 3.1 has it), spin, dampers and tire forces.
 
-**Left out:** products of two rates (such as roll rate x yaw rate), the wheels' spin as gyroscopes and the torque's reaction on the body, tire forces from camber, and the wheels' inertia against steering. The body's center of mass is taken to be right below or above the whole car's, although four equal wheels would shift it by a few cm.
+**Left out:** products of two rates (such as roll rate x yaw rate; section 3.1 has their sizes), the wheels' spin as gyroscopes and the torque's reaction on the body, tire forces from camber, and the wheels' inertia against steering. The body's center of mass is taken to be right below or above the whole car's, although four equal wheels would shift it by a few cm.
 
 ## 4. Values, 2013 Prius
 
@@ -194,6 +229,8 @@ Sean's panels (Q429 B, D346), in real time:
 **Ideas for later demos** (from the first plan): the same lane change in dt7dof and in this model, with the four loads; braking, where the nose dips; one wheel over a bump in a turn; the low-friction demo's roads driven again (W124).
 
 **Tests to build**
+- The derivatives against the energies in the fixed map frame, with yaw (section 3.1; the scratch check becomes a test).
+- With the springs' motion held at 0, `V̇` and `ṙ` equal those of dt7dof, and with a linear tire those of st2dof.
 - On level ground, straight ahead, nothing moves.
 - Without steering and side forces, and without the lean term: left and right alike it is the half-car that pitches; front and rear alike, the half-car that rolls.
 - With very stiff springs it gives dt7dof's path and speeds.
@@ -208,6 +245,7 @@ Sean's panels (Q429 B, D346), in real time:
 (none)
 
 ## Change log
+- 2026-12-30 10:52, Claude: section 3.1 is new and section 3 has the turning frame's terms, `- r V` and `+ r U`, written out. Sean: "These do not match the body-fixed equation form in the st2dof, for example, which account for the non-Newtonian frame." They were hidden in `ax` and `ay`.
 - 2026-12-30 10:50, Claude: Q432, the model's name: A, `dt14dof` (D349). The other choice was a name by order, `dt21order`.
 - 2026-12-30 10:42, Claude: Sean's notes of 10:32: "the damping of the tire (to the ground) is missing", the view with the wheels attached "is confusing because the wheel mass is not associated with the body mass", and "the free body diagram of the tire's rotation is also missing". All right; section 2 has a diagram and its equations per mass now, and section 3 says how they combine. Section 1.1, order and degrees of freedom, is new. Q430: A, 39 kg (D348).
 - 2026-12-30, Claude: first write, from Sean's list of states and his request for free body diagrams (D347; closes Q407: B). The outline came from `Documentation_VDClass_SuspensionModels.md`, section 3.1. The first estimate of the wheel lift there, 1.4 g, left out the lean; with it, 1.2 g.

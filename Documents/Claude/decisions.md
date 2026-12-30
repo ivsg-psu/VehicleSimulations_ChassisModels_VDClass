@@ -1789,3 +1789,7 @@ Affects: W156, W193 (new), W187, W191, W190.
 ## D349 · 2026-12-30 10:50 ET · Sean Brennan  ← Q432 (A)
 "A: dt14dof": the four-wheel car on its suspension is `dt14dof`. Names keep counting degrees of freedom, and every text that names a model also gives its order (here 21, or 24 with the place on the map).
 Affects: W156.
+
+## D350 · 2026-12-30 10:52 ET · Sean Brennan (a correction; no Q)
+On section 3 of the dt14dof page: "These do not match the body-fixed equation form in the st2dof, for example, which account for the non-Newtonian frame. Sean isn't seeing the non-Newtonian corrections in section 3." The terms `- r V` and `+ r U` are now written out there, in all four rows that need them, and checked against a derivation in the fixed map frame (section 3.1).
+Affects: W156.
