@@ -81,6 +81,13 @@
 %   % script_demo_VD_halfCarPitch
 % - fcn_VD_demoPanels: a panel may move what it drew instead of drawing it anew
 %   % (field InPlace), so its animation keeps real time; new option FigureSize
+% - New half-car seen from the rear, fcn_VD_suspensionHalfCarRoll (W191): it
+%   % moves up and down and rolls, on a road that may differ from left to
+%   % right, with or without an anti-roll bar (fcn_VD_suspensionAntiRollForces);
+%   % and its demo, script_demo_VD_halfCarRoll. Both half-cars drive with
+%   % fcn_VD_suspensionHalfCarSimulate
+% - New fcn_VD_plotVehicleStickFigureRear: the vehicle from the rear or the
+%   % front
 % - fcn_VD_suspensionQuarterCarFlexibleTire also drives on a road with a
 %   % grid of heights, and has a new TireShape, "envelope": one contact point
 %   % on a road that the tire's circle has rolled over

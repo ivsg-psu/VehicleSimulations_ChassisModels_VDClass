@@ -8,6 +8,7 @@
 % 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_suspensionRoadAlongLine
 %   % * First write (W190)
+%   % * Several lines at once (W191)
 
 % TO-DO:
 %
@@ -110,15 +111,45 @@ assert(isequal(lineRoad.Transverse, [-1 1]) && isequal(lineRoad.Stations, roadPa
 flatRoad = fcn_VD_suspensionRoadAlongLine(struct('Type','flat','Height',0.4), 2);
 assert(all(flatRoad.Heights == 0.4, 'all'));
 
-%% TEST case: inputs that make no sense are refused, with a message saying why
+%% TEST case: several lines at once are the same as one at a time, also smoothed
 figNum = 20003;
+titleString = sprintf('TEST case: several lines at once are the same as one at a time, also smoothed');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+wheelLines = [-1.58 -3.10];                                   % left and right wheel
+stations = linspace(0, 40, 2000)';
+% Smoothing leaves out grid lines where that changes a height by less than 0.1 mm
+% (fcn_VD_roadSurfaceTireEnvelope), so there the two may differ by twice that
+allowedGaps = [1E-12 2E-4];                                   % m, as it is and smoothed
+tireRadii = {[], 0.3};
+for ith_radius = 1:2
+	tireRadius = tireRadii(ith_radius);
+	[bothLines, bothPaths] = fcn_VD_suspensionRoadAlongLine(roughRoad, wheelLines, TireRadius=tireRadius{1});
+	for ith_line = 1:2
+		[oneLine, onePath] = fcn_VD_suspensionRoadAlongLine(roughRoad, wheelLines(ith_line), TireRadius=tireRadius{1});
+		positions = [stations, wheelLines(ith_line)*ones(2000,1)];
+		assert(max(abs(fcn_VD_suspensionRoadMotion(bothLines, positions, [10 0]) - fcn_VD_suspensionRoadMotion(oneLine, positions, [10 0]))) < allowedGaps(ith_radius));
+		assert(isequal(bothPaths(:,[1 1 + ith_line]), onePath));
+	end
+end
+% A list with a height for each line, or the same height on both
+[bothLines, bothPaths] = fcn_VD_suspensionRoadAlongLine([0 0 0; 3 0.01 0.05; 5 0 0], [0.76 -0.76]);
+assert(isequal(bothLines.Transverse, [-0.76 0.76]) && isequal(bothLines.Heights(:,3), [0.05; 0.01]));
+assert(isequal(bothPaths(3,:), [3 0.01 0.05]));
+bothLines = fcn_VD_suspensionRoadAlongLine([0 0; 3 0.05; 5 0], [0.76 -0.76]);
+assert(isequal(bothLines.Heights(1,:), bothLines.Heights(2,:)));
+
+%% TEST case: inputs that make no sense are refused, with a message saying why
+figNum = 20004;
 titleString = sprintf('TEST case: inputs that make no sense are refused, with a message saying why');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
 badCalls = { ...
 	{[0 0; 0 1], 0}, 'road'; ...
-	{[0 0; 1 0], [0 1]}, 'transversePosition'; ...
+	{[0 0 0; 1 0 0], 0}, 'road'; ...
+	{[0 0; 1 0], [1 1]}, 'transversePosition'; ...
 	{[0 0; 1 0], 0, 'TireRadius', -1}, 'tireRadius'};
 for ith_call = 1:size(badCalls, 1)
 	foundIdentifier = 'no error';

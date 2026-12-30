@@ -1,7 +1,8 @@
 function [lineRoad, roadPath] = fcn_VD_suspensionRoadAlongLine(road, transversePosition, options)
 %% fcn_VD_suspensionRoadAlongLine
 % The road along one line of travel, for a model whose tires all drive on that
-% line: a quarter-car, or the front and rear wheel of one side of a car.
+% line: a quarter-car, or the front and rear wheel of one side of a car. Or along
+% several lines, one per wheel, for a car that is seen from the rear.
 %
 % It takes that line out of a road with many lines across, so that smoothing
 % the road for a tire (TireRadius) takes a fraction of the time. A list of the
@@ -16,10 +17,12 @@ function [lineRoad, roadPath] = fcn_VD_suspensionRoadAlongLine(road, transverseP
 %
 %      road: N x 2, [station height] in m: the road's corners, joined by
 %      straight lines, stations strictly increasing. Or a road structure, as
-%      fcn_VD_roadSurface reads it.
+%      fcn_VD_roadSurface reads it. For M lines, the list may be N x (1 + M),
+%      with a height for each line.
 %
 %      transversePosition: where the tires drive across the road, m to the
-%      left of its reference centerline. It matters only for a road structure.
+%      left of its reference centerline: one number, or 1 x M, one per line. For
+%      a list, the numbers only say which line is where.
 %
 %      (OPTIONAL INPUTS, Name=Value)
 %
@@ -32,12 +35,13 @@ function [lineRoad, roadPath] = fcn_VD_suspensionRoadAlongLine(road, transverseP
 %
 % OUTPUTS:
 %
-%      lineRoad: a road structure of Type 'stGrid' with two transverse lines,
-%      1 m to each side of transversePosition, with the same heights: for
-%      fcn_VD_suspensionRoadMotion.
+%      lineRoad: a road structure of Type 'stGrid', for
+%      fcn_VD_suspensionRoadMotion. For one line, with two transverse lines, 1 m
+%      to each side of transversePosition, with the same heights; for several,
+%      with those lines.
 %
-%      roadPath: M x 2, [station height] in m: the road along the line, not
-%      smoothed.
+%      roadPath: K x 2, [station height] in m: the road along the line, not
+%      smoothed. For M lines K x (1 + M), in the order of transversePosition.
 %
 % DEPENDENCIES:
 %
@@ -49,6 +53,9 @@ function [lineRoad, roadPath] = fcn_VD_suspensionRoadAlongLine(road, transverseP
 %      % The line of the right wheels through the pothole road, smoothed for a tire
 %      road = fcn_VD_fillStandardRoadSurface('pothole');
 %      lineRoad = fcn_VD_suspensionRoadAlongLine(road, -6.3, TireRadius=0.3);
+%
+%      % A left and a right wheel; only the right one meets a bump
+%      lineRoad = fcn_VD_suspensionRoadAlongLine([0 0 0; 3 0 0; 3.5 0 0.05; 4 0 0], [0.76 -0.76]);
 %
 %     See the script: script_test_fcn_VD_suspensionRoadAlongLine
 %     for a full test suite.
@@ -64,6 +71,7 @@ function [lineRoad, roadPath] = fcn_VD_suspensionRoadAlongLine(road, transverseP
 % - In fcn_VD_suspensionRoadAlongLine
 %   % * First write (W187), from fcn_VD_suspensionQuarterCarFlexibleTire, so
 %   %   that the half-car can use it too
+%   % * Several lines at once, for a left and a right wheel (W191)
 
 % TO-DO:
 %
@@ -117,11 +125,11 @@ end
 if flag_check_inputs
 	if isstruct(road)
 		fcn_VD_roadSurface(road, [0 0], InputCoordinates="ST", FigNum=[]);          % the road checks itself
-	elseif ~isnumeric(road) || size(road,1) < 2 || size(road,2) ~= 2 || ~all(isfinite(road(:))) || any(diff(road(:,1)) <= 0)
-		error('fcn_VD_suspensionRoadAlongLine:road', 'road must be N x 2, [station height] in m, with two or more rows and strictly increasing stations; or a road structure (see fcn_VD_roadSurface).');
+	elseif ~isnumeric(road) || size(road,1) < 2 || ~any(size(road,2) == [2, 1 + numel(transversePosition)]) || ~all(isfinite(road(:))) || any(diff(road(:,1)) <= 0)
+		error('fcn_VD_suspensionRoadAlongLine:road', 'road must be N x 2, [station height] in m (or N x (1 + M), with a height for each of M lines), with two or more rows and strictly increasing stations; or a road structure (see fcn_VD_roadSurface).');
 	end
-	if ~isnumeric(transversePosition) || ~isscalar(transversePosition) || ~isfinite(transversePosition)
-		error('fcn_VD_suspensionRoadAlongLine:transversePosition', 'transversePosition must be one finite number of meters.');
+	if ~isnumeric(transversePosition) || ~isrow(transversePosition) || ~all(isfinite(transversePosition)) || numel(unique(transversePosition)) < numel(transversePosition)
+		error('fcn_VD_suspensionRoadAlongLine:transversePosition', 'transversePosition must be one finite number of meters, or a row of them, all different.');
 	end
 	if ~isempty(options.TireRadius) && (~isnumeric(options.TireRadius) || ~isscalar(options.TireRadius) || ~isfinite(options.TireRadius) || options.TireRadius <= 0)
 		error('fcn_VD_suspensionRoadAlongLine:tireRadius', 'TireRadius must be empty, or one number of meters, more than 0.');
@@ -139,20 +147,33 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 levelLength = 1000;                                          % m, before the first corner and after the last
+numLines = numel(transversePosition);
 if isstruct(road)
 	stations = 0;                                            % flat ground has no stations of its own
 	if isfield(road, 'Stations')
 		stations = road.Stations(:);
 	end
 	stations = [stations(1) - levelLength; stations; stations(end) + levelLength];
-	heights = fcn_VD_roadSurface(road, [stations, transversePosition*ones(numel(stations),1)], InputCoordinates="ST", FindFriction=false, FigNum=-1);
-	roadPath = [stations heights];
+	roadPath = [stations zeros(numel(stations), numLines)];
+	for ith_line = 1:numLines
+		roadPath(:,1 + ith_line) = fcn_VD_roadSurface(road, [stations, transversePosition(ith_line)*ones(numel(stations),1)], ...
+			InputCoordinates="ST", FindFriction=false, FigNum=-1);
+	end
 else
-	roadPath = [road(1,1) - levelLength, road(1,2); road; road(end,1) + levelLength, road(end,2)];
+	if size(road,2) == 2
+		road = road(:, [1 2*ones(1,numLines)]);              % the same height on every line
+	end
+	roadPath = [road(1,1) - levelLength, road(1,2:end); road; road(end,1) + levelLength, road(end,2:end)];
 end
 
-lineRoad = struct('Type', 'stGrid', 'Stations', roadPath(:,1)', 'Transverse', transversePosition + [-1 1], ...
-	'Heights', repmat(roadPath(:,2)', 2, 1));
+if numLines == 1
+	gridLines = transversePosition + [-1 1];
+	gridHeights = repmat(roadPath(:,2)', 2, 1);
+else
+	[gridLines, lineOrder] = sort(transversePosition);       % a grid's lines go from right to left
+	gridHeights = roadPath(:, 1 + lineOrder)';
+end
+lineRoad = struct('Type', 'stGrid', 'Stations', roadPath(:,1)', 'Transverse', gridLines, 'Heights', gridHeights);
 if ~isempty(options.TireRadius)
 	lineRoad = fcn_VD_roadSurfaceTireEnvelope(lineRoad, options.TireRadius, FigNum=-1);
 end

@@ -186,6 +186,7 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   % * quarterCar has one more panel, a pothole at speed (W190, Q421)
 %   % * halfCarPitch added after it (W187); every later demo's number goes up
 %   %   by one. Its title says 4 degrees of freedom (Sean, T030)
+%   % * halfCarRoll added after that (W191); later numbers go up by one again
 
 % TO-DO:
 %
@@ -407,6 +408,15 @@ examples(end).Description = ['One side of a car at steady speed, seen from the s
 	'heave or only pitch; and how the pitch inertia decides whether the rear feels what happens in front. All in real time (W187).'];
 examples(end).RunTime = 'about 1 min 35 s';
 examples(end).Script = 'script_demo_VD_halfCarPitch';
+
+examples(end+1).Name = 'halfCarRoll';
+examples(end).Group = "parts";
+examples(end).Title = 'A half-car with 4 degrees of freedom: heave, roll, two wheels';
+examples(end).Description = ['A car driving straight ahead, seen from the rear: half the body on a left and a right wheel. Its four motions: ' ...
+	'the body up and down and leaning, and each wheel; a bump under one side, with the force on each tire; waves that make the car only heave or ' ...
+	'only roll; how the roll inertia decides whether the left feels the right; and what an anti-roll bar does. All in real time (W191).'];
+examples(end).RunTime = 'about 1 min 20 s';
+examples(end).Script = 'script_demo_VD_halfCarRoll';
 
 
 % ---- Maneuvers, scoring, plotting ----

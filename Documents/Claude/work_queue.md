@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q427 · S001 · W193 (W167 to W169 are free too) · D343 · T031 · B023 · L042 · R001**
+**ID ledger: next Q429 · S001 · W193 (W167 to W169 are free too) · D345 · T032 · B023 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -36,15 +36,15 @@
 - **How:** each model matches the smaller one in a case both can do. The half-car is drawn with the stick figure from the side, which has a spring and a damper at each wheel.
 - **Then:** the study of the pivot arm on the half-car, the front and rear views, and a suspension at every wheel of the four-wheel car (parked below, W156).
 - **Next by:** Claude
-- **Next:** Sean's second look at the half-car's demo (T030b); then outline the half-car that rolls (W191).
+- **Next:** Sean's look at the demo of the half-car that rolls (T031); then Q407 and an outline of the four-wheel car at steady speed (W156).
 - **Sean's part:** Light: agree the outline, then a look at the demo
 - **Duration:** Claude about 1 h (a guess from the quarter-car's panels), Sean 15 min
 - **Can start:** now
-- **As of:** 2026-12-29 22:21
+- **As of:** 2026-12-29 23:07
 - **W-items:**
   - W190 (built 2026-12-29 15:07, faster and with a 1 ms step in both quarter-cars since 17:34; D332 to D340; all its demo items are approved (T027 to T029), and the full test suite passed on it (2026-12-29 19:56: 220 tests and 29 demo cases). `fcn_VD_suspensionQuarterCarAirborne` was checked on square edges (L035, `claudeRun_W190_airborneEdge.m`): no step helps, since its tire takes the road's speed at once and is thrown 1.9 m up by a 5 cm hole at 20 m/s; its help now says so; on smoothed roads it is within 2 mm): the quarter-car's parts as shared functions for any number of wheels: suspension force, tire vertical force, tire-road contact, wheel motion; the road's height as a station-transverse grid (STH) in `fcn_VD_roadSurface`, beside its friction grid. The released quarter-car calls keep working and give the same answers
-  - W187 (built 2026-12-29 20:07, D341; demo reworked from Sean's notes 22:21, D342; left: T030b): the half-car that pitches, front and rear axle, at steady speed, with its own demo. The study of the pivot arm on it (D326), with braking and accelerating, waits until the four-wheel car works at steady speed (D341). The earlier whole-car panel, no longer needed: `Project_VDClass\scratch\W187_wholeCarPanel_7bea97b.zip`
-  - W191 (next, D341): the half-car that rolls, left and right wheel, at steady speed, with its own demo. Its equations are ready (`fcn_VD_suspensionHalfCarDerivatives`, arms of half the track); it needs a simulation function, the body's roll inertia, an anti-roll bar or not (ask Sean), and the stick figure from the front or the rear (D318)
+  - W187 (built 2026-12-29 20:07, D341; demo reworked from Sean's notes, D342, and approved 22:27, D343): the half-car that pitches, front and rear axle, at steady speed, with its own demo. The study of the pivot arm on it (D326), with braking and accelerating, waits until the four-wheel car works at steady speed (D341). The earlier whole-car panel, no longer needed: `Project_VDClass\scratch\W187_wholeCarPanel_7bea97b.zip`
+  - W191 (built 2026-12-29 23:07, D344; left: T031): the half-car that rolls, left and right wheel, straight ahead at steady speed, with an optional anti-roll bar (`fcn_VD_suspensionHalfCarRoll`), its own demo, and the stick figure from the rear or the front (D318, `fcn_VD_plotVehicleStickFigureRear`). Cornering waits, like braking, until the four-wheel car works at steady speed (D341)
   - W192 (later, D342; needs Sean): a panel in the half-car's demo with the measured pitch inertias of production cars, which lie close to mass x a x b (Sean). The data and a plot are in another repo: Sean names it, and says yes, before anything is asked of it (L040). With the data, also check the half-car's default pitch inertia, an estimate of 0.70 x mass x a x b, which looks low beside that
 
 ### #2 This repo passes the IVSG template check, so it can be released again
@@ -69,9 +69,9 @@
 ### Questions
 - none
 ### Tests to run
-- **T030b** (2026-12-29 22:21; card #1, W187; D342): does the reworked half-car demo show what Sean asked for? After `script_demo_VD`, type `script_demo_VD_halfCarPitch`. Look at the pace (real time now), whether the overlaid cars of panel 5 are clear, and the wording of the summary in panel 7. Approve, or say what to change
+- **T031** (2026-12-29 23:07; card #1, W191): is the demo of the half-car that rolls right as it plays? After `script_demo_VD`, type `script_demo_VD_halfCarRoll`. Look at the car as drawn from the rear, the pace, and whether panels 4 and 5 make their points about the roll inertia and the anti-roll bar. Approve, or say what to change
 ### Merges
-- none (the branch `claude/2026-12-28-after-release` holds W190, approved and tested, and W187, which needs Sean's look first, T030b)
+- none (the branch `claude/2026-12-28-after-release` holds W190, approved and tested, W187, approved, D343, and W191, which needs Sean's look first, T031)
 ### Waiting on other repos (nothing to do here)
 - The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004).
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).

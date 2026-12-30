@@ -1748,3 +1748,12 @@ Q425: "(A) Waves per wheelbase": panel 4 keeps 1, 1.5, 2 and 2.5 waves between t
 - Colors (22:12): "Green usually implies good [...] mass times A times B should be green. [...] The other colors can be variants on red, such as purple and bright red."
 Claude's choices on the way: panel 4's car has its center of mass midway between the wheels, since the Prius' own keeps 0.8 cm of heave at half waves; panel 3 has no drawn cars any more, to give the three plots room.
 Affects: W187, W191, W192 (new).
+
+## D343 · 2026-12-29 22:27 ET · Sean Brennan  ← T030b
+"Approve the demo": the reworked half-car demo (commit 45d2b1f) is approved, so the half-car that pitches, and the demo player's real-time panels, have their demo item (D269).
+Affects: W187, W191.
+
+## D344 · 2026-12-29, between 22:29 and 22:38 ET · Sean Brennan  ← Q427 (A), Q428 (A)
+- Q427: "(A) Yes, off by default": the half-car that rolls gets an anti-roll bar as an option, one number, 0 unless given.
+- Q428: "(A) Yes, build them": its demo has the six panels outlined: the model from the rear, a bump under the right wheel, bumps on both, alternating and one side, three roll inertias, the anti-roll bar, the main points.
+Affects: W191, W156.

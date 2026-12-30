@@ -11,7 +11,7 @@ function [dStatesDt, forces] = fcn_VD_suspensionHalfCarDerivatives(states, roadH
 %                (    )         (    )      each wheel: height zt, mass mt
 %            ----------- road -----------
 %
-% Seen from the front, the same equations hold for the left and the right
+% Seen from the rear, the same equations hold for the left and the right
 % wheel, and the turn is roll. Only the arms differ: how much higher the body
 % gets above each wheel, per radian of turn.
 %
@@ -28,6 +28,9 @@ function [dStatesDt, forces] = fcn_VD_suspensionHalfCarDerivatives(states, roadH
 %
 %      bodyAcceleration    = sum(suspensionForces)/m - g
 %      angularAcceleration = sum(arms.*suspensionForces)/I
+%
+% A car that rolls may have an anti-roll bar, a spring between its two wheels; its
+% forces add to the suspension's.
 %
 % Angles are taken as small: at 5 degrees, the heights are 0.1% off.
 %
@@ -56,6 +59,8 @@ function [dStatesDt, forces] = fcn_VD_suspensionHalfCarDerivatives(states, roadH
 %          Mass    : of the body, kg: the sum of corners.BodyMasses
 %          Inertia : about its center of mass, for this turn, kg*m^2
 %          Arms    : 2 x 1, m, see above
+%          AntiRollStiffness : optional, N/m: a bar between the two wheels
+%                    (fcn_VD_suspensionAntiRollForces). Default 0, no bar
 %
 %      (OPTIONAL INPUTS, Name=Value)
 %
@@ -67,12 +72,15 @@ function [dStatesDt, forces] = fcn_VD_suspensionHalfCarDerivatives(states, roadH
 %      dStatesDt: 8 x 1, each state's rate of change.
 %
 %      forces: a structure with fields, 2 x 1 in N
-%          SuspensionForces : up on the body, down on the wheels
+%          SuspensionForces : of spring and damper, up on the body, down on
+%                             the wheels
+%          AntiRollForces   : of the bar, the same way
 %          TireForces       : up on the wheels
 %
 % DEPENDENCIES:
 %
 %      fcn_VD_suspensionForces
+%      fcn_VD_suspensionAntiRollForces
 %      fcn_VD_suspensionTireForces
 %      fcn_VD_suspensionWheelAccelerations
 %
@@ -96,6 +104,7 @@ function [dStatesDt, forces] = fcn_VD_suspensionHalfCarDerivatives(states, roadH
 % 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_suspensionHalfCarDerivatives
 %   % * First write (W187)
+%   % * An anti-roll bar, for the car that rolls (W191, Q427)
 
 % TO-DO:
 %
@@ -163,6 +172,9 @@ if flag_check_inputs
 	if ~isstruct(body) || ~isscalar(body) || ~all(isfield(body, {'Mass','Inertia','Arms'})) || ~isPositive(body.Mass) || ~isPositive(body.Inertia) || ~isFinitePair(body.Arms)
 		error('fcn_VD_suspensionHalfCarDerivatives:body', 'body must be a structure with Mass and Inertia, each more than 0, and Arms, 2 x 1 in m.');
 	end
+	if isfield(body, 'AntiRollStiffness') && ~isPositive(body.AntiRollStiffness) && ~isequal(body.AntiRollStiffness, 0)
+		error('fcn_VD_suspensionHalfCarDerivatives:antiRollStiffness', 'body.AntiRollStiffness must be one number of N/m, 0 (no bar) or more.');
+	end
 	% What the springs carry at rest must be the body's weight, with its center
 	% of mass between the wheels where the arms say
 	if abs(sum(corners.BodyMasses) - body.Mass) > 1E-6*body.Mass || abs(sum(body.Arms.*corners.BodyMasses)) > 1E-6*body.Mass*max(abs(body.Arms))
@@ -192,16 +204,21 @@ bodyRates = bodyRate + body.Arms*angleRate;
 % The shared part: the forces, one row per wheel
 suspensionForces = fcn_VD_suspensionForces(bodyHeights - wheelHeights, bodyRates - wheelRates, corners, FigNum=-1);
 tireForces = fcn_VD_suspensionTireForces(roadHeights - wheelHeights, roadHeightRates - wheelRates, corners, FigNum=-1);
-wheelAccelerations = fcn_VD_suspensionWheelAccelerations(suspensionForces, tireForces, corners, FigNum=-1);
+antiRollForces = zeros(2,1);
+if isfield(body, 'AntiRollStiffness') && body.AntiRollStiffness > 0
+	antiRollForces = fcn_VD_suspensionAntiRollForces(bodyHeights - wheelHeights, body.AntiRollStiffness, FigNum=-1);
+end
+bodyForces = suspensionForces + antiRollForces;                % up on the body, down on the wheels
+wheelAccelerations = fcn_VD_suspensionWheelAccelerations(bodyForces, tireForces, corners, FigNum=-1);
 
 % This model's own part: the body equation, of one stiff body on two springs
-bodyAcceleration = sum(suspensionForces)/body.Mass - corners.Gravity;
-angularAcceleration = sum(body.Arms.*suspensionForces)/body.Inertia;
+bodyAcceleration = sum(bodyForces)/body.Mass - corners.Gravity;
+angularAcceleration = sum(body.Arms.*bodyForces)/body.Inertia;
 
 dStatesDt = [bodyRate; bodyAcceleration; angleRate; angularAcceleration; ...
 	wheelRates(1); wheelAccelerations(1); wheelRates(2); wheelAccelerations(2)];
 if nargout > 1
-	forces = struct('SuspensionForces', suspensionForces, 'TireForces', tireForces);
+	forces = struct('SuspensionForces', suspensionForces, 'AntiRollForces', antiRollForces, 'TireForces', tireForces);
 end
 
 %% Plot the results (for debugging)?

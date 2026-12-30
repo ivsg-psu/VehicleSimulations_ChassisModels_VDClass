@@ -8,6 +8,7 @@
 % 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_suspensionHalfCarDerivatives
 %   % * First write (W190)
+%   % * An anti-roll bar (W191)
 
 % TO-DO:
 %
@@ -136,9 +137,9 @@ end
 assert(max(abs(rearAccelerations - 0.01*k(1)/m*(1 - 1./inertiaRatios))) < 1E-10);
 assert(rearAccelerations(1) < 0 && abs(rearAccelerations(2)) < 1E-10 && rearAccelerations(3) > 0);
 
-%% TEST case: seen from the front, the same function rolls
+%% TEST case: seen from the rear, the same function rolls
 figNum = 20004;
-titleString = sprintf('TEST case: seen from the front, the same function rolls');
+titleString = sprintf('TEST case: seen from the rear, the same function rolls');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
@@ -149,6 +150,14 @@ rollBody = struct('Mass', 700, 'Inertia', 250, 'Arms', [track/2; -track/2]);
 rollCorners = fcn_VD_fillSuspensionCorners([350; 350]);
 rates = fcn_VD_suspensionHalfCarDerivatives([0; 0; 0; 0; 0.01; 0; 0; 0], [0.01; 0], [0; 0], rollCorners, rollBody);
 assert(rates(2) > 0 && abs(rates(4) - track/2*rollCorners.SpringRates(1)*0.01/250) < 1E-10);
+% An anti-roll bar: the left suspension is 1 cm shorter, so the bar pushes the
+% body up there with 1 cm times its stiffness, and down at the right
+barStiffness = 12000;
+barBody = setfield(rollBody, 'AntiRollStiffness', barStiffness); %#ok<SFLD>
+[barRates, barForces] = fcn_VD_suspensionHalfCarDerivatives([0; 0; 0; 0; 0.01; 0; 0; 0], [0.01; 0], [0; 0], rollCorners, barBody);
+assert(max(abs(barForces.AntiRollForces - 120*[1; -1])) < 1E-10);
+assert(abs(barRates(2) - rates(2)) < 1E-10 && abs(barRates(4) - rates(4) - 2*track/2*120/250) < 1E-10);
+assert(max(abs(barRates([6 8]) - rates([6 8]) - 120/20*[-1; 1])) < 1E-10);
 
 %% TEST case: in the air, the car's center of mass falls at exactly g and its turning does not change
 figNum = 20005;
@@ -175,6 +184,7 @@ badCalls = { ...
 	{x, 0, roadRates, corners, body}, 'road'; ...
 	{x, road, roadRates, fcn_VD_fillSuspensionCorners(300), body}, 'corners'; ...
 	{x, road, roadRates, corners, struct('Mass', m)}, 'body'; ...
+	{x, road, roadRates, corners, struct('Mass', m, 'Inertia', I, 'Arms', [-a; b], 'AntiRollStiffness', -1)}, 'antiRollStiffness'; ...
 	{x, road, roadRates, corners, struct('Mass', m, 'Inertia', I, 'Arms', [-b; a])}, 'balance'};
 for ith_call = 1:size(badCalls, 1)
 	foundIdentifier = 'no error';

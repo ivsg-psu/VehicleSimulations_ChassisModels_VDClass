@@ -2,10 +2,7 @@
 
 *`DemoScripts/script_demo_VD_halfCarPitch.m` (menu: "A half-car with 4 degrees of freedom: heave, pitch, two wheels"); it shows `fcn_VD_suspensionHalfCarPitch`, beside `fcn_VD_suspensionQuarterCarFlexibleTire` in panel 6, and draws the car with `fcn_VD_plotVehicleStickFigureSide` (W187, D341). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The model and what follows it: `Documentation_VDClass_SuspensionModels.md`, section 2.1.*
 
-**Status:** 2026-12-29, Sean Brennan (drafted with Claude). Reworked after Sean's first look (T030, D342); waits for the second (T030b).
-
-## Review now
-- T030b: play it, `script_demo_VD_halfCarPitch`.
+**Status:** 2026-12-29, Sean Brennan (drafted with Claude). Approved (T030b, D343).
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:
@@ -85,5 +82,6 @@ A changed setting makes the demo compute its runs again, about 10 s, and rewrite
 The model: `script_test_fcn_VD_suspensionHalfCarPitch` (each end against the quarter-car at inertia mass x a x b, waves against the exact steady solution, the step size on the rubber stops) and `script_test_fcn_VD_suspensionHalfCarDerivatives` (against the equations by hand, and in the air). The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20031. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
 
 ## Change log
+- 2026-12-29 22:27, Sean: approved (T030b, D343).
 - 2026-12-29, Claude: reworked from Sean's notes (T030, D342): the model is named, real time, panel 3 with forces over distance, panel 4 in rows, panel 5 with three inertias laid over each other, panel 6 with mass x a x b, new panel 7.
 - 2026-12-29, Claude: first write (W187; Q423, Q424, D341).

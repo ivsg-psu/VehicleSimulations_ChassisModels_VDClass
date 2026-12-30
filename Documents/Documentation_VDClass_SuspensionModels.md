@@ -4,11 +4,11 @@
 
 *Words: the **body** (sprung mass) is what the springs carry; a **wheel** here includes the hub and brake that move with it (unsprung mass). **Heave** is the body moving straight up and down. **Lift-off** is a tire leaving the road: it can push, never pull. **Wheel hop** is the wheel bouncing between road and spring, near 10 Hz on a car.*
 
-**Status:** IN WORK (D332); plan of 2026-12-23, updated 2026-12-29: the forces are now shared functions for any number of wheels, and the quarter-car uses them (section 1.1). Built so far: the simplest member of the family, a quarter-car on a rigid tire (`fcn_VD_suspensionQuarterCarRigidTire`, 2 states, D320), and the same with a tire that flies and limited travel (`fcn_VD_suspensionQuarterCarAirborne`, 4 states, D323), and step 1 itself in MATLAB (`fcn_VD_suspensionQuarterCarFlexibleTire`, 4 states with the tire's own spring, D326), with a round tire and a pivot arm as options. Still open in step 1: Simulink. Between steps 1 and 2 come two half-cars at steady speed: front and rear axle, which pitches (built, section 2.1, W187), then left and right wheel, which rolls (W191). Braking, accelerating and the pivot arm wait until the four-wheel car works at steady speed (D341). Q358 is answered (15, D317); Q407 comes up before step 2; step 1 does not depend on it.
+**Status:** IN WORK (D332); plan of 2026-12-23, updated 2026-12-29: the forces are now shared functions for any number of wheels, and the quarter-car uses them (section 1.1). Built so far: the simplest member of the family, a quarter-car on a rigid tire (`fcn_VD_suspensionQuarterCarRigidTire`, 2 states, D320), and the same with a tire that flies and limited travel (`fcn_VD_suspensionQuarterCarAirborne`, 4 states, D323), and step 1 itself in MATLAB (`fcn_VD_suspensionQuarterCarFlexibleTire`, 4 states with the tire's own spring, D326), with a round tire and a pivot arm as options. Still open in step 1: Simulink. Between steps 1 and 2 come two half-cars at steady speed: front and rear axle, which pitches (built, section 2.1, W187), and left and right wheel, which rolls (built, section 2.2, W191). Braking, accelerating and the pivot arm wait until the four-wheel car works at steady speed (D341). Q358 is answered (15, D317); Q407 comes up before step 2; step 1 does not depend on it.
 
 ## Review now
 1. **Q407, what the body's heave, roll and pitch follow from** (section 3). Sean answered the count (Q358): 15.
-2. **The half-car's demo** (T030), and Q425, the four waves of its panel 4 (`Documentation_VDClass_DemoExplanation_HalfCarPitch.md`, design question 4).
+2. **The demo of the half-car that rolls** (T031), `Documentation_VDClass_DemoExplanation_HalfCarRoll.md`.
 3. The demos each step will show (sections 2 to 4), since nothing merges before Sean has approved them (D269).
 
 ## 1. Why, and what is asked
@@ -27,13 +27,14 @@ A model of a car on springs has two kinds of parts. The **forces** are the same 
 | The springs, dampers, wheels and tires, one row per wheel | `fcn_VD_fillSuspensionCorners` |
 | The road's height under each tire, and how fast it changes as the tire drives on | `fcn_VD_suspensionRoadMotion` |
 | Spring, damper and rubber stops | `fcn_VD_suspensionForces` |
+| A bar between left and right wheel | `fcn_VD_suspensionAntiRollForces` |
 | The road's push on the tire, never a pull | `fcn_VD_suspensionTireForces` |
 | Each wheel's acceleration | `fcn_VD_suspensionWheelAccelerations` |
 
 | Model | Its body equation |
 |---|---|
 | Quarter-car | `bodyAcceleration = suspensionForce/bodyMass - g` |
-| Half-car (`fcn_VD_suspensionHalfCarDerivatives`) | the same with two forces, and one for pitch (or for roll, seen from the front) |
+| Half-car (`fcn_VD_suspensionHalfCarDerivatives`) | the same with two forces, and one for pitch (or for roll, seen from the rear) |
 | Four wheels | the same with four forces, one for pitch and one for roll |
 
 The quarter-car is the simplest place to see this: `fcn_VD_suspensionQuarterCarDerivatives` calls the shared functions and adds that one line, for a rigid tire (2 states) or one that can be compressed (4 states). DEMO case 10001 in its test drives a whole quarter-car over a speed bump in a few lines.
@@ -128,7 +129,32 @@ with a and b the distances from the center of mass to the front and rear axle. T
 
 **Demo:** `script_demo_VD_halfCarPitch`, seven panels, explained in `Documentation_VDClass_DemoExplanation_HalfCarPitch.md`.
 
-**What comes next, in Sean's order (D341):** the roll half-car (W191), the four-wheel car at steady speed (section 3), and only then braking, accelerating and the pivot arms (D326, section 4). Simulink follows MATLAB (L032).
+**What comes next, in Sean's order (D341):** the roll half-car (built, section 2.2), the four-wheel car at steady speed (section 3), and only then braking, accelerating and the pivot arms (D326, section 4). Simulink follows MATLAB (L032).
+
+### 2.2 The half-car that rolls (W191), built
+`fcn_VD_suspensionHalfCarRoll`. Seen from the rear: half of the body's mass on a left and a right wheel. The body moves up and down (heave) and leans (roll). 4 degrees of freedom, 8 states, as in section 2.1, and the same equations (`fcn_VD_suspensionHalfCarDerivatives`): only the arms differ, half the track to each side, and roll is positive right side down. Both half-cars are driven by one function, `fcn_VD_suspensionHalfCarSimulate`; the pitching one gives the same answers as before, to the last bit.
+
+**Inputs:** a road whose height differs from left to right (the grid of `fcn_VD_roadSurface`, one line per wheel), and a constant speed, straight ahead. Cornering is left out for the reason braking is (D341): how much of the tires' side force rolls the body depends on the suspension's arms (the roll center).
+
+**Values, 2013 Prius, from the vehicle file:** half the track is 0.76 m. The whole car's roll inertia is given as 350 kg m², so about 155 for half the body by its share of the mass. That is 0.44 x mass x (half track)², an estimate of the same kind as the pitch inertia.
+
+**An anti-roll bar** (Q427 A: an option, off by default) is a spring between the two sides: it pushes only when one suspension is shorter than the other. It makes roll stiffer and leaves heave alone. The right wheel over the 8 cm bump at 10 m/s, inertia mass x (half track)²:
+
+| Anti-roll bar | Largest roll | The left side of the body moves |
+|---|---|---|
+| none | 1.7 degrees | 0 mm |
+| half as stiff as a spring | 2.1 degrees | up to 10 mm |
+| as stiff as a spring | 2.4 degrees | up to 18 mm |
+
+On a one-sided bump the bar makes things worse: it carries the bump to the other side. What it is for, less roll in a corner, this model cannot show.
+
+**Checked**
+- With inertia mass x (half track)² and no bar, each side moves as a quarter-car, within 1E-9 m on the road as it is. On a smoothed road within 0.2 mm, since smoothing two lines at once leaves out other grid lines than one at a time.
+- The same bump on both sides gives no roll, with or without a bar; opposite waves give no heave; left and right swapped give the mirrored motion.
+- On waves, with a bar, the steady motion equals the solution of the linear equations written out by hand, within 2E-5 (m, rad).
+- On the rubber stops at 20 m/s, 1 ms steps give the same as 0.2 ms, within 0.2 mm and 5E-4 rad.
+
+**Demo:** `script_demo_VD_halfCarRoll`, six panels (Q428 A), explained in `Documentation_VDClass_DemoExplanation_HalfCarRoll.md`.
 
 ## 3. Step 2: a suspension at every wheel (W156)
 **The count: 15 (Sean, 2026-12-24, D317).** In Sean's words: "Heave / roll / pitch are all captured by suspension behavior and so shouldn't be counted. Each suspension component added to a tire adds 2 DOF per tire (a tire's vertical position and velocity)". As states, the numbers the solver carries besides the car's place on the map:
@@ -171,6 +197,7 @@ Step 1, its demo, Sean's review, merge; then step 2 the same way; then step 3. E
 - **Q407:** heave, roll and pitch (A) by equilibrium, 15 states, or (B) with the body's own motion, 21 states (section 3).
 
 ## Change log
+- 2026-12-29, Claude: section 2.2, the half-car that rolls, outlined and then built (W191). Q427, an anti-roll bar: A, an option that is off by default. Q428, its demo: A, the six panels outlined. The outline's numbers for the bar came from a first try on the unsmoothed road (1.6, 1.9 and 2.2 degrees; 0, 9 and 16 mm).
 - 2026-12-29, Claude: section 2.1, the half-car that pitches, outlined and then built (W187). Q423, its inputs: B, the road only. Q424, its demo: no braking, four waves, and a panel on the pitch inertia (D341).
 - 2026-12-29 15:07, Claude: section 1.1, the shared functions, built (W190; Q418 A, D336) and the smoothed road (Q420 A, D337).
 - 2026-12-23 00:03, Claude: first write (D278).

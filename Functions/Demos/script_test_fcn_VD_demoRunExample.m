@@ -1115,6 +1115,37 @@ assert(firstMoves(1) < -0.005 && firstMoves(3) > 0.005);
 % Panel 6: with that inertia, the car is two separate quarter-cars
 assert(evalin('base', 'quarterGap') < 0.01);                                                      % mm
 
+%% TEST case: the half-car that rolls runs, and shows what its texts say
+figNum = 20032;
+titleString = sprintf('TEST case: the half-car that rolls runs, and shows what its texts say (W191)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_runComputedAgain('halfCarRoll');
+fcn_INTERNAL_assertSolidLines('halfCarRoll');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+% Panel 2: at rest each tire carries half the weight; the right one is pushed
+% harder on the bump, and then is in the air
+assert(abs(evalin('base', 'restForce') - (612/2 + 20)*9.81/1000) < 0.01);                         % kN
+assert(evalin('base', 'largestForce') > 2*evalin('base', 'restForce'));
+assert(evalin('base', 'any(bumpRun.TireForces(:,2) == 0) && all(bumpRun.TireForces(:,1) > 0)'));
+% Panel 3: alike on both sides only heave, alternating only roll, one side half
+% of each. Heave in cm, roll in deg
+heaves = evalin('base', '100*waveAmplitudes(:,1)');
+rolls = evalin('base', '180/pi*waveAmplitudes(:,2)');
+assert(heaves(1) > 3 && heaves(2) < 0.1 && rolls(1) < 0.01 && rolls(2) > 2);
+assert(abs(heaves(3)/heaves(1) - 0.5) < 0.02 && abs(rolls(3)/rolls(2) - 0.5) < 0.02);
+% Panel 4: with inertia mass*(half track)^2 the left side stands still. With half
+% of that it first goes down, with twice that up
+leftMoves = evalin('base', 'leftMoves');                                                          % mm
+assert(leftMoves(2) < 1E-3 && all(leftMoves([1 3]) > 5));
+firstMoves = evalin('base', 'arrayfun(@(run) interp1(run.PastBump, run.BodyHeights(:,1), 0.7), inertiaRuns)');   % m
+assert(firstMoves(1) < -0.003 && firstMoves(3) > 0.003);
+% Panel 5: without a bar it is the same car; a stiffer bar moves the left side
+% more, and rolls the car more
+assert(evalin('base', 'max(abs(barRuns(1).States - inertiaRuns(2).States), [], ''all'')') < 1E-12);
+assert(all(diff(evalin('base', 'leftMovesWithBar')) > 5) && all(diff(evalin('base', 'rollsWithBar')) > 0.1));
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %  ______        _     __  __           _        _______        _

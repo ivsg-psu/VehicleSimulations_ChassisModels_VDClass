@@ -97,13 +97,9 @@ function [states, results] = fcn_VD_suspensionHalfCarPitch(road, speed, times, o
 %
 % DEPENDENCIES:
 %
-%      fcn_VD_simulateRungeKutta
 %      fcn_VD_fillSuspensionCorners
-%      fcn_VD_suspensionHalfCarDerivatives
+%      fcn_VD_suspensionHalfCarSimulate
 %      fcn_VD_suspensionRoadAlongLine
-%      fcn_VD_suspensionRoadMotion
-%      fcn_VD_suspensionForces
-%      fcn_VD_suspensionTireForces
 %
 % EXAMPLES:
 %
@@ -125,6 +121,8 @@ function [states, results] = fcn_VD_suspensionHalfCarPitch(road, speed, times, o
 % 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_suspensionHalfCarPitch
 %   % * First write (W187, D341)
+%   % * The simulation itself moved to fcn_VD_suspensionHalfCarSimulate, which
+%   %   the car that rolls uses too (W191); same answers
 
 % TO-DO:
 %
@@ -226,43 +224,11 @@ feltRoad = trueRoad;
 if strcmp(options.TireShape, "envelope")
 	feltRoad = fcn_VD_suspensionRoadAlongLine(road, options.TransversePosition, TireRadius=options.TireRadius, FigNum=-1);
 end
-% Where both wheels are at time t: front, then rear
-wheelPositions = @(t) [speed*t, options.TransversePosition; speed*t - wheelbase, options.TransversePosition];
+% Where the wheels are at time 0: front, then rear
+wheelOffsets = [0 options.TransversePosition; -wheelbase options.TransversePosition];
 
-% The small steps: each interval of times is cut into equal steps no longer
-% than InternalStep
-stepsPerInterval = ceil(diff(times)/options.InternalStep - 1E-9);
-sampleIndices = [1; 1 + cumsum(stepsPerInterval)];
-smallTimes = interp1(sampleIndices, times, (1:sampleIndices(end))');
-
-% At the start everything rides on the road: the wheels move as the road does,
-% and the body with them, its springs as long as at rest
-[startHeights, startRates] = fcn_VD_suspensionRoadMotion(trueRoad, wheelPositions(times(1)), [speed 0], FigNum=-1);
-heightAndAngle = [ones(2,1) body.Arms]\[startHeights startRates];
-startStates = [heightAndAngle(1,:)'; heightAndAngle(2,:)'; startHeights(1); startRates(1); startHeights(2); startRates(2)];
-
-derivatives = @(t, theseStates, ~) fcn_INTERNAL_derivatives(theseStates, wheelPositions(t), speed, feltRoad, corners, body);
-stateHistory = fcn_VD_simulateRungeKutta(derivatives, startStates, smallTimes, FigNum=-1);
-states = stateHistory(sampleIndices, :);
-
-% The results, wheel by wheel, from the states at the times asked for
-results = struct('Corners', corners, 'Body', body);
-for ith_wheel = 1:2
-	corner = structfun(@(value) value(min(ith_wheel, end),:), corners, 'UniformOutput', false);
-	stations = speed*times - (ith_wheel - 1)*wheelbase;
-	positions = [stations, options.TransversePosition*ones(size(stations))];
-	wheelHeights = states(:, 3 + 2*ith_wheel);
-	wheelRates = states(:, 4 + 2*ith_wheel);
-	bodyHeights = states(:,1) + body.Arms(ith_wheel)*states(:,3);
-	bodyRates = states(:,2) + body.Arms(ith_wheel)*states(:,4);
-	[feltHeights, feltRates] = fcn_VD_suspensionRoadMotion(feltRoad, positions, [speed 0], FigNum=-1);
-	results.RoadHeights(:,ith_wheel) = fcn_VD_suspensionRoadMotion(trueRoad, positions, [speed 0], FigNum=-1);
-	results.BodyHeights(:,ith_wheel) = bodyHeights;
-	results.SpringElongations(:,ith_wheel) = bodyHeights - wheelHeights;
-	results.SuspensionForces(:,ith_wheel) = fcn_VD_suspensionForces(bodyHeights - wheelHeights, bodyRates - wheelRates, corner, FigNum=-1);
-	[results.TireForces(:,ith_wheel), ~, results.IsAirborne(:,ith_wheel)] = ...
-		fcn_VD_suspensionTireForces(feltHeights - wheelHeights, feltRates - wheelRates, corner, FigNum=-1);
-end
+[states, results] = fcn_VD_suspensionHalfCarSimulate(trueRoad, feltRoad, wheelOffsets, speed, times, corners, body, ...
+	InternalStep=options.InternalStep, FigNum=-1);
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -342,10 +308,3 @@ if ~isempty(options.FigNum) && ~(isPositive(options.FigNum) && mod(options.FigNu
 	stopWith('figNum', 'FigNum must be empty, a whole number 1 or more, or -1 (fast mode).');
 end
 end % Ends fcn_INTERNAL_checkInputs
-
-%% fcn_INTERNAL_derivatives
-function dStatesDt = fcn_INTERNAL_derivatives(states, wheelPositions, speed, feltRoad, corners, body)
-% The road under both tires now, and from it the half-car's derivatives
-[roadHeights, roadHeightRates] = fcn_VD_suspensionRoadMotion(feltRoad, wheelPositions, [speed 0], FigNum=-1);
-dStatesDt = fcn_VD_suspensionHalfCarDerivatives(states, roadHeights, roadHeightRates, corners, body, FigNum=-1);
-end % Ends fcn_INTERNAL_derivatives
