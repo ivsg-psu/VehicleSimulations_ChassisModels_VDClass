@@ -1,13 +1,13 @@
-# Design: the four-wheel car on its suspension, and its demo
+# Design: dt14dof, the four-wheel car on its suspension, and its demo
 
 *One rigid body on four springs, dampers, wheels and tires, that drives, steers, heaves, rolls and pitches (W156). This page holds the model's states, free body diagrams, equations and demo. The shared suspension functions and the smaller models are in `Documentation_VDClass_SuspensionModels.md`; the road is in `Documentation_VDClass_RoadSurface.md`.*
 
 *Words: a **state** is one number the solver carries. The **order** of a model is how many states it has. A **degree of freedom** is one independent way to move. Section 1.1 says how the two differ. The **wheel** here is everything that moves with it: tire, rim, hub, brake.*
 
-**Status:** DESIGN, 2026-12-30, Sean Brennan (drafted with Claude). Not built yet.
+**Status:** DESIGN, ready to build, 2026-12-30, Sean Brennan (drafted with Claude). Not built yet.
 
 ## Review now
-1. **Section 1.1**, order against degrees of freedom, with **Q432** under "Open questions".
+1. **Section 1.1**, order against degrees of freedom.
 2. **Section 2**, redrawn after Sean's notes (2026-12-30 10:32): every mass stands alone, the tire's damper is there, and the wheel's rotation has its own diagram. Each diagram has its equations below it.
 
 ## 1. The states
@@ -54,7 +54,7 @@ Sean (2026-12-30): degrees of freedom "correspond to the dimension of the state 
 | dt7dof | 7 | 7 | 10 |
 | **This car** | **14** | **21** | **24** |
 
-The names st2dof, st5dof and dt7dof fit both readings, as long as the place on the map is left out (README C4). Counted as the solver's vector they would be 5, 8 and 10. So a name for this model has to pick a reading: Q432.
+The names st2dof, st5dof and dt7dof fit both readings, as long as the place on the map is left out (README C4). Counted as the solver's vector they would be 5, 8 and 10. This model's name counts degrees of freedom, as theirs do: **dt14dof** (Sean, Q432 A, D349). Every text that names a model gives its order too: "dt14dof, order 21 (24 with the place on the map)".
 
 ## 2. Free body diagrams and equations
 Axes: x forward, y to the left, z up. Signs: roll `φ` positive right side down, pitch `θ` positive nose down, yaw positive to the left (README C1, C2). Each arrow is drawn in its positive direction, unless the figure names a turn or braking. All heights are measured from rest. A dot is a rate: `ė = de/dt`.
@@ -205,10 +205,9 @@ Sean's panels (Q429 B, D346), in real time:
 (none yet)
 
 ## Open questions
-**Q432.** What is this model called, and how are models described? (after Q431, which Sean answered with a question about the words; section 1.1)
-- (A) `dt14dof`: names keep counting degrees of freedom, as st2dof, st5dof and dt7dof do; every text that names a model also gives its order, here "14 degrees of freedom, order 21 (24 with the place on the map)". *Recommended*
-- (B) A name by order, `dt21order`: exact for students of differential equations, but the older names then follow another rule, or need new names too.
+(none)
 
 ## Change log
+- 2026-12-30 10:50, Claude: Q432, the model's name: A, `dt14dof` (D349). The other choice was a name by order, `dt21order`.
 - 2026-12-30 10:42, Claude: Sean's notes of 10:32: "the damping of the tire (to the ground) is missing", the view with the wheels attached "is confusing because the wheel mass is not associated with the body mass", and "the free body diagram of the tire's rotation is also missing". All right; section 2 has a diagram and its equations per mass now, and section 3 says how they combine. Section 1.1, order and degrees of freedom, is new. Q430: A, 39 kg (D348).
 - 2026-12-30, Claude: first write, from Sean's list of states and his request for free body diagrams (D347; closes Q407: B). The outline came from `Documentation_VDClass_SuspensionModels.md`, section 3.1. The first estimate of the wheel lift there, 1.4 g, left out the lean; with it, 1.2 g.

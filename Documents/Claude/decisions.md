@@ -1785,3 +1785,7 @@ Affects: W156.
 - On the free body diagrams: the tire's damping "is missing. It's small, but it is still there (not zero)"; the diagram with the wheels attached is "confusing because the wheel mass is not associated with the body mass"; "The free body diagram of the tire's rotation is also missing." Redrawn.
 - "perhaps we should restart after we clarify the documentation on states versus degrees of freedom, and once we have the free body diagrams and equations of motion clearly documented."
 Affects: W156, W193 (new), W187, W191, W190.
+
+## D349 · 2026-12-30 10:50 ET · Sean Brennan  ← Q432 (A)
+"A: dt14dof": the four-wheel car on its suspension is `dt14dof`. Names keep counting degrees of freedom, and every text that names a model also gives its order (here 21, or 24 with the place on the map).
+Affects: W156.
