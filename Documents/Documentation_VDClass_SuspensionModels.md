@@ -4,12 +4,10 @@
 
 *Words: the **body** (sprung mass) is what the springs carry; a **wheel** here includes the hub and brake that move with it (unsprung mass). **Heave** is the body moving straight up and down. **Lift-off** is a tire leaving the road: it can push, never pull. **Wheel hop** is the wheel bouncing between road and spring, near 10 Hz on a car.*
 
-**Status:** IN WORK (D332); plan of 2026-12-23, updated 2026-12-29: the forces are now shared functions for any number of wheels, and the quarter-car uses them (section 1.1). Built so far: the simplest member of the family, a quarter-car on a rigid tire (`fcn_VD_suspensionQuarterCarRigidTire`, 2 states, D320), and the same with a tire that flies and limited travel (`fcn_VD_suspensionQuarterCarAirborne`, 4 states, D323), and step 1 itself in MATLAB (`fcn_VD_suspensionQuarterCarFlexibleTire`, 4 states with the tire's own spring, D326), with a round tire and a pivot arm as options. Still open in step 1: Simulink. Between steps 1 and 2 come two half-cars at steady speed: front and rear axle, which pitches (built, section 2.1, W187), and left and right wheel, which rolls (built, section 2.2, W191). Braking, accelerating and the pivot arm wait until the four-wheel car works at steady speed (D341). Q358 is answered (15, D317); Q407 comes up before step 2; step 1 does not depend on it.
+**Status:** IN WORK (D332); plan of 2026-12-23, updated 2026-12-29: the forces are now shared functions for any number of wheels, and the quarter-car uses them (section 1.1). Built so far: the simplest member of the family, a quarter-car on a rigid tire (`fcn_VD_suspensionQuarterCarRigidTire`, 2 states, D320), and the same with a tire that flies and limited travel (`fcn_VD_suspensionQuarterCarAirborne`, 4 states, D323), and step 1 itself in MATLAB (`fcn_VD_suspensionQuarterCarFlexibleTire`, 4 states with the tire's own spring, D326), with a round tire and a pivot arm as options. Still open in step 1: Simulink. Between steps 1 and 2 come two half-cars at steady speed: front and rear axle, which pitches (built, section 2.1, W187), and left and right wheel, which rolls (built, section 2.2, W191). Braking, accelerating and the pivot arm wait until the four-wheel car works at steady speed (D341). Step 2 is designed (24 states, D347).
 
 ## Review now
-1. **Q407, what the body's heave, roll and pitch follow from** (section 3). Sean answered the count (Q358): 15.
-2. The four-wheel car's demo has Sean's five panels (section 3.1, D346).
-3. The demos each step will show (sections 2 to 4), since nothing merges before Sean has approved them (D269).
+1. The four-wheel car has its own page: `Documentation_VDClass_FourWheelSuspension.md`.
 
 ## 1. Why, and what is asked
 Sean, 2026-12-23: "a range of suspension models (2DOF base-excited suspension example, e.g. one wheel, that includes lift-off testing; and a suspension at each wheel - this adds 8 states, 2 for each tire, and thus produces a 15DOF model)", then "a combined suspension with kinematics so that anti-dive, anti-pitch, and anti-squat behavior can be included within the 15dof model". The standard maneuvers (W153) follow, once there are "dynamic load transfer effects and terrain-aware response".
@@ -167,7 +165,7 @@ On a one-sided bump the bar makes things worse: it carries the bump to the other
 
 Counted strictly, a height and its speed are one degree of freedom and two states, so these 15 are states.
 
-**Q407, asked before step 2 is built:** the springs and dampers need the body's height at each corner, so the model needs a rule for heave, roll and pitch.
+**Q407 (answered: B, Sean, D347):** the springs and dampers need the body's height at each corner, so the model needs a rule for heave, roll and pitch.
 - (A) They follow at once from the four spring forces and the car's acceleration, by equilibrium. 15 states, as Sean counts; the body then has no bounce or roll motion of its own (near 1 Hz on a car).
 - (B) The body moves by its own mass and inertias: 6 more states, 21 in all.
 
@@ -184,40 +182,8 @@ Claude, 2026-12-28: (A) works with springs alone. With dampers the forces also d
 
 With (A) the suspension does nothing on such a road. A body in equilibrium is always carried by the same forces, so its springs never change length, and it copies the wheels. All models built so far (quarter-cars and both half-cars) use (B). In degrees of freedom, (B) joined to dt7dof has 14: 3 in the plane, 4 wheel spins, heave, roll, pitch and 4 wheels up and down. Claude recommends (B).
 
-### 3.1 The four-wheel car at steady speed: an outline, not built
-Sean (Q429 B, D346): the demo also steers, so steering and the tires' side forces come in now; braking and accelerating wait (D341). The part that moves up and down is described here, how it joins dt7dof in section 3.2. With (B) of Q407 it has 7 degrees of freedom (heave, roll, pitch, 4 wheels), 14 states.
-
-**Reused as they are:** all shared functions of section 1.1, for four wheels, in the order FL, RL, RR, FR (README C5); the anti-roll bar, one per axle; the road as a separate grid of heights (`fcn_VD_roadSurface`), with a line for each wheel. New are the body equation, three lines instead of two, and a function to drive it.
-
-**Values, 2013 Prius:** body 1224 kg; pitch inertia 1508 and roll inertia 310 kg m², the vehicle file's 1700 and 350 times the body's share of the mass: estimates, as for the half-cars.
-
-**Tried in scratch:**
-- Four wheels have four ways to move: all alike (only heave), left against right (only roll), front against rear (only pitch), and **diagonals against each other: the body stays still and only the springs work**. That last one, called warp, no smaller model has.
-- Four corners cannot all be separate, whatever the inertias. With roll inertia mass x (half track)² and pitch inertia mass x a x b, a push at the front left still moves the other three corners, one of them the other way. The rule of the half-cars holds for front against rear and for left against right, not for one corner alone.
-
-**Demo**, Sean's panels (D346), in real time
-1. The model with its motions.
-2. A bump under the right wheels at lower speeds: the suspension's deflection in front, then in the rear, and the body's motion with it.
-3. Road patterns that isolate one motion of the body: pure heave, pure roll, pure pitch, and warp, where only the springs move.
-4. Rough ground from the road grid: all four tires at once, and the body's motion.
-5. Steering on a flat road, seen from the front so the wheels' steering shows: constant to the right, constant to the left, then a sine of growing amplitude that excites roll. The question: does a wheel lift when the steering reverses?
-
-**A first estimate for panel 5:** in a steady turn the inner wheels lift at a sideways acceleration of g x half track / height of the center of mass, about 9.81 x 0.76 / 0.54 = 13.8 m/s², or 1.4 g. Tires on dry asphalt give about 1 g or less, so a steady turn does not lift a wheel of this car; only the roll swinging past its steady angle could. If none lifts, a higher center of mass (a loaded roof, an SUV) would show it.
-
-**How side forces roll the body:** without suspension arms, all of it goes through the springs (roll center on the ground, the 0% of section 4). Real arms carry part of it directly, so this car rolls more than a real one. To be said in the demo.
-
-**Checks:** left and right alike, it is the half-car that pitches; front and rear alike, the half-car that rolls; the four ways against the exact steady solution; mirrored left to right, the mirrored motion; on level ground nothing moves.
-
-### 3.2 Then joined to dt7dof
-**How it joins what exists:** the tire, the road, the steering actuator, tire relaxation and anti-lock brakes are reused as they are. Only the tires' vertical loads change: they come from the springs and the road instead of the load-transfer formula.
-
-**Checks**
-- With very stiff springs it gives dt7dof's motion.
-- In a steady turn or steady braking, the loads equal the load-transfer formula.
-- All four wheels on the same road, no steering: each corner behaves like step 1.
-- Hard cornering: the inner tire's load reaches zero and stays there.
-
-**Demo (proposed):** the same lane change in dt7dof and in the new model, with the four tire loads; braking (the nose dips); one wheel over a bump in a turn; the low-friction demo's roads driven again (W124).
+### 3.1 The design
+States (24 in all, with the car's place on the map), free body diagrams, equations, values and demo: `Documentation_VDClass_FourWheelSuspension.md`.
 
 ## 4. Step 3: kinematics (W157)
 The suspension's arms pass part of a tire's braking, driving and cornering force straight into the body, around the springs. One number per axle and direction says how much: 0% leaves all of it to the springs, 100% anti-dive keeps the nose level.
@@ -230,9 +196,10 @@ The suspension's arms pass part of a tire's braking, driving and cornering force
 Step 1, its demo, Sean's review, merge; then step 2 the same way; then step 3. Each step is its own branch. MATLAB first in each, Simulink after it matches the checks (L032).
 
 ## Open questions
-- **Q407:** heave, roll and pitch (A) by equilibrium, 15 states, or (B) with the body's own motion, 21 states (section 3).
+(none here)
 
 ## Change log
+- 2026-12-30 10:09, Claude: Q407 answered (B, D347); sections 3.1 and 3.2, the four-wheel car, moved to `Documentation_VDClass_FourWheelSuspension.md`.
 - 2026-12-30 09:46, Claude: section 3.1, Q429 answered: B, Sean's five panels, with steering (D346).
 - 2026-12-29 23:27, Claude: section 3, a test of Q407; section 3.1, the outline of the four-wheel car at steady speed (W156).
 - 2026-12-29, Claude: section 2.2, the half-car that rolls, outlined and then built (W191). Q427, an anti-roll bar: A, an option that is off by default. Q428, its demo: A, the six panels outlined. The outline's numbers for the bar came from a first try on the unsmoothed road (1.6, 1.9 and 2.2 degrees; 0, 9 and 16 mm).

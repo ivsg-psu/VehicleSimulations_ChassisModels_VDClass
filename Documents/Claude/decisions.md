@@ -1771,3 +1771,10 @@ Affects: W191, W156.
 5. Steering inputs on flat road causing roll motion (have "camera" follow front view of car, so that steering of wheels is clearly visible). Steering inputs should be constant right for a segment, then constant left, then sine wave that excites roll dynamics at increasing amplitude - test is to see if we can get wheel lift due to steering reversal."
 What follows, as Claude reads it: panel 5 needs steering and the tires' side forces, so the four-wheel suspension is joined to dt7dof's steering and tires now, not in a later part. This changes D341 for cornering; braking and accelerating still wait.
 Affects: W156, W191.
+
+## D347 · 2026-12-30 10:04 ET · Sean Brennan  ← Q407 (answered in his own words: B)
+Sean's list of states for the four-wheel car: lateral, longitudinal and yaw velocity; 4 wheel speeds; tires 1 and 2 "compression velocity", tires 3 and 4 "suspension velocity"; 4 "tire mass position"; roll, pitch and z of the body, each with its velocity; "suspension velocities and positions at top of suspension are derivable from body states"; and from integration lateral and longitudinal position and yaw angle.
+- "So Sean counts 24 states or degrees of freedom, 12 of these are from the rigid mass motion of the body [...], 4 are from tire velocities, and 8 are from the 4 suspensions' tire z displacements and velocities. Sean may have made a mistake, so please comment on this Claude. As well, free body diagrams of each suspension, and of the body, might help disambiguate."
+- "These details would be good to have in a markdown documentation page about this model / demo. Let's record details there, which is better than in the chat."
+Claude: 24 is right (states; 14 degrees of freedom); items 8 to 11 are all the wheels' own vertical velocity. The page: `Documents/Documentation_VDClass_FourWheelSuspension.md`. This replaces the count of 15 (D317).
+Affects: W156.
