@@ -1724,3 +1724,14 @@ Affects: W190, W187.
 ## D339 · 2026-12-29 17:41 ET · Sean Brennan  ← Q421
 "Yes, new panel": the smoothed road is shown in a new last panel of the quarter-car demo (panel 9), a pothole at 20 m/s with the tire contacts compared. Its approval is T029.
 Affects: W190.
+
+## D340 · 2026-12-29 18:17 ET · Sean Brennan  ← T029
+"Approve panel 9": the quarter-car demo's panel 9 is approved, so the smoothed road and the quarter-cars' 1 ms step have their demo item (D269).
+Affects: W190.
+
+## D341 · 2026-12-29, between 19:44 and 19:51 ET · Sean Brennan  ← Q423 (B), Q424 (B)
+- Q423: "B, because the half car model is wrong in acceleration and braking without including the pivot arm effects, and that work needs to wait until after the suspension behavior is working at steady speeds for both 1/2 car models (pitch and roll) and for the 4-wheel suspension model (the 15 dof model)".
+- Q424: "No braking. For 4: Please include waves that are L, 1.5L, 2L, and 2.5L to show the in-sync and out-of-sync behaviors clearly and to show they repeat. Please add 5: show that if pitch inertia equals m*a*b where m is mass, a is distance from C.G. to front axle and b is distance from C.G. to rear axle, that this isolates the front response from the rear response - this can be shown by comparing to a pitch inertia of 2*m*a*b as that should show that front wheel suspension motion causes a rear axle vertical reaction while front is reacting."
+- So the order is: pitch half-car, roll half-car (W191, new), four-wheel car at steady speed, then braking, accelerating and the pivot arms.
+- Claude's reading of the waves, to be confirmed (Q425): 1, 1.5, 2 and 2.5 waves in one wheelbase. Wave lengths of 1.5 L and 2.5 L are neither in step nor out of step, and wave lengths above 2 L never repeat.
+Affects: W187, W191, W156, W157.

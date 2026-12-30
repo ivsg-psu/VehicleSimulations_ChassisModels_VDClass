@@ -130,6 +130,7 @@
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST 20030: the road-surfaces demo (W190)
 %   % * TEST 20028: also the quarter-car demo's new panel 9 (W190, Q421)
+%   % * TEST 20031: the half-car demo (W187)
 %   % * TEST 20028: the quarter-car demo's stored runs are computed again
 
 % TO-DO:
@@ -1084,6 +1085,30 @@ assert(numel(findall(groot, 'Type', 'figure')) == 2);
 assert(abs(evalin('base', 'height') + 0.10) < 1E-9);
 evalin('base', 'clear road myRoad height normal friction');
 close all
+
+%% TEST case: the half-car demo runs, and shows what its texts say
+figNum = 20031;
+titleString = sprintf('TEST case: the half-car demo runs, and shows what its texts say (W187)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_runComputedAgain('halfCarPitch');
+fcn_INTERNAL_assertSolidLines('halfCarPitch');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+% Panel 3: the largest pitch gets smaller with speed
+assert(all(diff(evalin('base', 'largestPitches')) < 0));
+% Panel 4: whole waves between the wheels heave the car, half ones pitch it,
+% and it repeats. With exact waves it repeats exactly; the tire's circle
+% smooths short waves a little more
+amplitudesHere = evalin('base', 'vertcat(waveRuns.Amplitudes)');
+assert(max(abs(amplitudesHere(3:4,:)./amplitudesHere(1:2,:) - 1), [], 'all') < 0.05);
+assert(amplitudesHere(1,1) > 3*amplitudesHere(2,1) && amplitudesHere(2,2) > 10*amplitudesHere(1,2));
+% Panel 5: before its own wheel is at the bump, the rear stands still with
+% inertia mass*a*b, and moves the same way as the front with twice that
+assert(evalin('base', 'rearMoveSeparate') < 1E-3 && evalin('base', 'rearMoveCoupled') > 10);       % mm
+assert(evalin('base', 'max(coupledRun.BodyHeights(rearBeforeBump,2))') > 0.01);                    % m, up
+% Panel 6: this car's ends do feel each other
+assert(all(evalin('base', 'quarterGaps') > 5));                                                % mm
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -4,11 +4,12 @@
 
 *Words: the **body** (sprung mass) is what the springs carry; a **wheel** here includes the hub and brake that move with it (unsprung mass). **Heave** is the body moving straight up and down. **Lift-off** is a tire leaving the road: it can push, never pull. **Wheel hop** is the wheel bouncing between road and spring, near 10 Hz on a car.*
 
-**Status:** IN WORK (D332); plan of 2026-12-23, updated 2026-12-29: the forces are now shared functions for any number of wheels, and the quarter-car uses them (section 1.1). Built so far: the simplest member of the family, a quarter-car on a rigid tire (`fcn_VD_suspensionQuarterCarRigidTire`, 2 states, D320), and the same with a tire that flies and limited travel (`fcn_VD_suspensionQuarterCarAirborne`, 4 states, D323), and step 1 itself in MATLAB (`fcn_VD_suspensionQuarterCarFlexibleTire`, 4 states with the tire's own spring, D326), with a round tire and a pivot arm as options. Still open in step 1: Simulink. Between steps 1 and 2 comes a half-car, front and rear axle, with a study of the pivot arm (W187). Q358 is answered (15, D317); Q407 comes up before step 2; step 1 does not depend on it.
+**Status:** IN WORK (D332); plan of 2026-12-23, updated 2026-12-29: the forces are now shared functions for any number of wheels, and the quarter-car uses them (section 1.1). Built so far: the simplest member of the family, a quarter-car on a rigid tire (`fcn_VD_suspensionQuarterCarRigidTire`, 2 states, D320), and the same with a tire that flies and limited travel (`fcn_VD_suspensionQuarterCarAirborne`, 4 states, D323), and step 1 itself in MATLAB (`fcn_VD_suspensionQuarterCarFlexibleTire`, 4 states with the tire's own spring, D326), with a round tire and a pivot arm as options. Still open in step 1: Simulink. Between steps 1 and 2 come two half-cars at steady speed: front and rear axle, which pitches (built, section 2.1, W187), then left and right wheel, which rolls (W191). Braking, accelerating and the pivot arm wait until the four-wheel car works at steady speed (D341). Q358 is answered (15, D317); Q407 comes up before step 2; step 1 does not depend on it.
 
 ## Review now
 1. **Q407, what the body's heave, roll and pitch follow from** (section 3). Sean answered the count (Q358): 15.
-2. The demos each step will show (sections 2 to 4), since nothing merges before Sean has approved them (D269).
+2. **The half-car's demo** (T030), and Q425, the four waves of its panel 4 (`Documentation_VDClass_DemoExplanation_HalfCarPitch.md`, design question 4).
+3. The demos each step will show (sections 2 to 4), since nothing merges before Sean has approved them (D269).
 
 ## 1. Why, and what is asked
 Sean, 2026-12-23: "a range of suspension models (2DOF base-excited suspension example, e.g. one wheel, that includes lift-off testing; and a suspension at each wheel - this adds 8 states, 2 for each tire, and thus produces a 15DOF model)", then "a combined suspension with kinematics so that anti-dive, anti-pitch, and anti-squat behavior can be included within the 15dof model". The standard maneuvers (W153) follow, once there are "dynamic load transfer effects and terrain-aware response".
@@ -32,7 +33,7 @@ A model of a car on springs has two kinds of parts. The **forces** are the same 
 | Model | Its body equation |
 |---|---|
 | Quarter-car | `bodyAcceleration = suspensionForce/bodyMass - g` |
-| Half-car (next) | the same with two forces, and one for pitch |
+| Half-car (`fcn_VD_suspensionHalfCarDerivatives`) | the same with two forces, and one for pitch (or for roll, seen from the front) |
 | Four wheels | the same with four forces, one for pitch and one for roll |
 
 The quarter-car is the simplest place to see this: `fcn_VD_suspensionQuarterCarDerivatives` calls the shared functions and adds that one line, for a rigid tire (2 states) or one that can be compressed (4 states). DEMO case 10001 in its test drives a whole quarter-car over a speed bump in a few lines.
@@ -92,6 +93,43 @@ Heights are measured from rest. The "larger of 0" is lift-off: the tire's force 
 2. Road waves from slow to fast: where the body follows, where it floats, where the wheel hops.
 3. Lift-off: the same bump taken faster until the tire leaves the road; tire force against time, resting at zero while it flies.
 
+### 2.1 Between steps 1 and 2: the half-car that pitches (W187), built
+`fcn_VD_suspensionHalfCarPitch`, with its equations in `fcn_VD_suspensionHalfCarDerivatives`, which serve the roll half-car too (only the arms differ). One side of the car, seen from the side: half of the body on its front and rear wheel. The body moves up and down (heave) and turns nose up or down (pitch).
+
+**States (8):** the body's height and speed, its pitch and pitch rate, and a height and a speed for each wheel. Pitch is positive nose down (README C2).
+
+**What is new is only the body equation.** The springs, tires, wheels and road come from section 1.1, with two rows, front and rear:
+
+    height of the body above the front wheel = z - a x pitch;   above the rear wheel = z + b x pitch
+    half the body's mass    x its acceleration       = front force + rear force - weight
+    half the pitch inertia  x its pitch acceleration = - a x front force + b x rear force
+
+with a and b the distances from the center of mass to the front and rear axle. The rear wheel meets the same road one wheelbase later.
+
+**Inputs:** the road and a constant speed. Braking and accelerating are left out: without the pivot arm effects a half-car is wrong in them (Sean, Q423 B, D341).
+
+**Values, 2013 Prius:** wheelbase 2.7 m, a = 1.07 m, b = 1.63 m, from the vehicle file. The pitch inertia is 750 kg m² for half the body: half of the whole car's 1700, times the body's share of the mass (an estimate; the body's own is not published). Front and rear springs both keep 1.5 Hz.
+
+**When the ends do not feel each other** (Sean, Q424): with inertia `mass x a x b`, a push at the front does not move the rear at all. This car has 70% of that. More makes the rear follow the front, less makes it go the other way.
+
+| What | Result |
+|---|---|
+| Natural frequencies (scratch prototype, a = 1.10 m) | heave 1.5 Hz, pitch 1.8 Hz, wheels 16 Hz |
+| 8 cm speed bump at 5, 10 and 20 m/s | largest pitch 1.7, 1.6 and 1.1 degrees |
+| This car against two separate quarter-cars, that bump at 10 m/s | up to 9 mm apart in front, 12 mm in the rear |
+| One simulated second | 0.11 s |
+
+**Checked**
+- With inertia `mass x a x b`, each end moves as a quarter-car: within 1E-9 m in front and 6E-7 m in the rear.
+- On a level road nothing moves, and the two tire forces add up to the weight.
+- Waves with 1, 1.5, 2 and 2.5 of them between the wheels: the steady motion equals the closed-form answer of the linear equations, within 2E-5 (m, rad).
+- In the air, the center of mass falls at exactly g and the angular momentum does not change.
+- On the rubber stops at 20 m/s, 1 ms steps give the same as 0.2 ms, within 0.2 mm.
+
+**Demo:** `script_demo_VD_halfCarPitch`, six panels, explained in `Documentation_VDClass_DemoExplanation_HalfCarPitch.md`.
+
+**What comes next, in Sean's order (D341):** the roll half-car (W191), the four-wheel car at steady speed (section 3), and only then braking, accelerating and the pivot arms (D326, section 4). Simulink follows MATLAB (L032).
+
 ## 3. Step 2: a suspension at every wheel (W156)
 **The count: 15 (Sean, 2026-12-24, D317).** In Sean's words: "Heave / roll / pitch are all captured by suspension behavior and so shouldn't be counted. Each suspension component added to a tire adds 2 DOF per tire (a tire's vertical position and velocity)". As states, the numbers the solver carries besides the car's place on the map:
 
@@ -133,5 +171,6 @@ Step 1, its demo, Sean's review, merge; then step 2 the same way; then step 3. E
 - **Q407:** heave, roll and pitch (A) by equilibrium, 15 states, or (B) with the body's own motion, 21 states (section 3).
 
 ## Change log
+- 2026-12-29, Claude: section 2.1, the half-car that pitches, outlined and then built (W187). Q423, its inputs: B, the road only. Q424, its demo: no braking, four waves, and a panel on the pitch inertia (D341).
 - 2026-12-29 15:07, Claude: section 1.1, the shared functions, built (W190; Q418 A, D336) and the smoothed road (Q420 A, D337).
 - 2026-12-23 00:03, Claude: first write (D278).

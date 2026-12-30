@@ -51,8 +51,9 @@
 % 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - WHAT MAY BREAK:
 %   % * fcn_VD_roadSurface('list') has one more row, the ground type stGrid
-%   % * The demos' numbers in the menu go up by one from "Driving over
-%   %   low-friction patches" on
+%   % * The demos' numbers in the menu go up by one from "The standard
+%   %   reference paths" on, and by two from "Driving over low-friction
+%   %   patches" on
 % - Roads with shape (W190): fcn_VD_roadSurface reads a grid of heights
 %   % along and across the road, unevenly spaced if wanted, and gives
 %   % height, slopes and the surface normal; positions may be given as
@@ -74,6 +75,10 @@
 %   % are, and sharp edges are no longer missed, so answers there change
 % - New fcn_VD_roadSurfaceGridHeights: only the height and slopes, fast
 % - script_demo_VD_quarterCar: new panel 9, a pothole at 20 m/s
+% - New half-car, fcn_VD_suspensionHalfCarPitch (W187): half the body on a
+%   % front and a rear wheel, moving up and down and pitching, at steady
+%   % speed; its equations, fcn_VD_suspensionHalfCarDerivatives; and its demo,
+%   % script_demo_VD_halfCarPitch
 % - fcn_VD_suspensionQuarterCarFlexibleTire also drives on a road with a
 %   % grid of heights, and has a new TireShape, "envelope": one contact point
 %   % on a road that the tire's circle has rolled over

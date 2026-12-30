@@ -184,6 +184,8 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   % * roadSurfaces added, first of the road group, now called "Road shape
 %   %   and friction" (W190, T027)
 %   % * quarterCar has one more panel, a pothole at speed (W190, Q421)
+%   % * halfCarPitch added after it (W187); every later demo's number goes up
+%   %   by one
 
 % TO-DO:
 %
@@ -396,6 +398,15 @@ examples(end).Description = ['The first suspension animation: a quarter of the c
 	'where it flies; last, sharp edges in slow motion, with a tire that compresses, a round tire, a pivot arm, and a pothole at 20 m/s on a road smoothed for the tire (W180 to W190).'];
 examples(end).RunTime = 'about 1 min 12 s';
 examples(end).Script = 'script_demo_VD_quarterCar';
+
+examples(end+1).Name = 'halfCarPitch';
+examples(end).Group = "parts";
+examples(end).Title = 'A half-car: front and rear wheel, heave and pitch';
+examples(end).Description = ['One side of a car at steady speed, seen from the side: half the body on its front and rear wheel. Its two ' ...
+	'motions, up and down and nose up or down; a speed bump, at three speeds; waves that lift both wheels together or one at a time; ' ...
+	'and how the pitch inertia decides whether the rear feels what happens in front (W187).'];
+examples(end).RunTime = 'about 50 s';
+examples(end).Script = 'script_demo_VD_halfCarPitch';
 
 
 % ---- Maneuvers, scoring, plotting ----

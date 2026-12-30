@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q423 · S001 · W191 (W167 to W169 are free too) · D340 · T030 · B023 · L042 · R001**
+**ID ledger: next Q426 · S001 · W192 (W167 to W169 are free too) · D342 · T031 · B023 · L042 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -28,7 +28,7 @@
 **Agents working now:** none (2026-12-28 11:44). Last release: VDClass_2026_12_28 (main 4b4b859; MRG024, MRG025).
 
 ### #1 A viewer sees how a car's suspension moves, from one wheel to the whole car
-*The quarter-car demo is finished: eight panels, from a drawn spring to a flexible tire on a pivot arm, and the first demo shows the vehicle drawings side by side, for Sean's students; all approved and released. Not built yet: the half-car, and the views from the front and the rear.*
+*The quarter-car demo is finished: nine panels, from a drawn spring to a pothole at 20 m/s, and the first demo shows the vehicle drawings side by side, for Sean's students; all approved, and all but the ninth panel released. Not built yet: the half-car, and the views from the front and the rear.*
 - **Status:** Now
 - **Goal:** G1
 - **What:** suspension models of growing size, each with an animated demo: the quarter-car is done, the half-car (front and rear axle, with pitch) is next.
@@ -36,14 +36,15 @@
 - **How:** each model matches the smaller one in a case both can do. The half-car is drawn with the stick figure from the side, which has a spring and a damper at each wheel.
 - **Then:** the study of the pivot arm on the half-car, the front and rear views, and a suspension at every wheel of the four-wheel car (parked below, W156).
 - **Next by:** Claude
-- **Next:** Sean's look at panel 9 (T029); then outline the half-car's model and demo, panel by panel, and agree it with Sean before building (W187).
+- **Next:** Sean's look at the half-car's demo (T030, Q425); then outline the half-car that rolls (W191).
 - **Sean's part:** Light: agree the outline, then a look at the demo
 - **Duration:** Claude about 1 h (a guess from the quarter-car's panels), Sean 15 min
 - **Can start:** now
-- **As of:** 2026-12-29 17:53
+- **As of:** 2026-12-29 20:07
 - **W-items:**
-  - W190 (built 2026-12-29 15:07, faster and with a 1 ms step in both quarter-cars since 17:34; D332 to D338; left: Sean's look at the smoothed road's demo panel (T029); `fcn_VD_suspensionQuarterCarAirborne` still reads the road's speed, in steps of 0.1 ms, so check it on a square edge or give it the same cure (L035); and the full test suite before a merge; the road grid, the test roads and their menu demo are approved (T027, T028)): the quarter-car's parts as shared functions for any number of wheels: suspension force, tire vertical force, tire-road contact, wheel motion; the road's height as a station-transverse grid (STH) in `fcn_VD_roadSurface`, beside its friction grid. The released quarter-car calls keep working and give the same answers
-  - W187 (not started; after W190): the half-car (front and rear axle, pitch) with its own demo, and the study of the pivot arm on it (D326). A start: the earlier whole-car panel (two quarter-cars that do not feel each other). Its code: `Project_VDClass\scratch\W187_wholeCarPanel_7bea97b.zip` (also commit 7bea97b in pull request 41 on GitHub; its branch is deleted). Its look: `Project_VDClass\scratch\W181\quarterCar_wholeCar.gif`. The Prius' pitch inertia is about 70% of what would make the two axles independent
+  - W190 (built 2026-12-29 15:07, faster and with a 1 ms step in both quarter-cars since 17:34; D332 to D340; all its demo items are approved (T027 to T029), and the full test suite passed on it (2026-12-29 19:56: 220 tests and 29 demo cases). `fcn_VD_suspensionQuarterCarAirborne` was checked on square edges (L035, `claudeRun_W190_airborneEdge.m`): no step helps, since its tire takes the road's speed at once and is thrown 1.9 m up by a 5 cm hole at 20 m/s; its help now says so; on smoothed roads it is within 2 mm): the quarter-car's parts as shared functions for any number of wheels: suspension force, tire vertical force, tire-road contact, wheel motion; the road's height as a station-transverse grid (STH) in `fcn_VD_roadSurface`, beside its friction grid. The released quarter-car calls keep working and give the same answers
+  - W187 (built 2026-12-29 20:07, D341; left: T030, Q425): the half-car that pitches, front and rear axle, at steady speed, with its own demo. The study of the pivot arm on it (D326), with braking and accelerating, waits until the four-wheel car works at steady speed (D341). The earlier whole-car panel, no longer needed: `Project_VDClass\scratch\W187_wholeCarPanel_7bea97b.zip`
+  - W191 (next, D341): the half-car that rolls, left and right wheel, at steady speed, with its own demo. Its equations are ready (`fcn_VD_suspensionHalfCarDerivatives`, arms of half the track); it needs a simulation function, the body's roll inertia, an anti-roll bar or not (ask Sean), and the stick figure from the front or the rear (D318)
 
 ### #2 This repo passes the IVSG template check, so it can be released again
 *VDClass_2026_12_28 went out as a one-time exception, because a student was waiting (Sean, D331). The check counted 879 failures: file names, the layout of functions and test scripts, and the form of the demos and their explanations.*
@@ -65,11 +66,11 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- none
+- **Q425**, are the four waves in panel 4 of the half-car's demo the ones Sean meant (card #1, W187)? (A) Yes: 1, 1.5, 2 and 2.5 waves between the wheels, which are in step, out, in and out. (B) No: wave lengths of 1, 1.5, 2 and 2.5 wheelbases, of which only 1 is in step and only 2 is out of step, and which do not repeat.
 ### Tests to run
-- **T029** (2026-12-29 17:53; card #1, W190): is panel 9 of the quarter-car demo clear? A pothole at 20 m/s on the smoothed road. After `script_demo_VD`, type `demoStartPanel = 9; script_demo_VD_quarterCar`. Look at the pace, the two plots below and their labels, and the text. Approve, or say what to change
+- **T030** (2026-12-29 20:07; card #1, W187): is the half-car's demo right as it plays? After `script_demo_VD`, type `script_demo_VD_halfCarPitch`. Look at the pace of panel 4 (slow on purpose), the size of its four cars, and whether panel 5 makes the point about the pitch inertia. Approve, or say what to change
 ### Merges
-- none (the branch `claude/2026-12-28-after-release` holds W190; not ready to merge: panel 9 needs Sean's look, T029, and the full suite has not run)
+- none (the branch `claude/2026-12-28-after-release` holds W190, approved and tested, and W187, which needs Sean's look first, T030)
 ### Waiting on other repos (nothing to do here)
 - The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004).
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).

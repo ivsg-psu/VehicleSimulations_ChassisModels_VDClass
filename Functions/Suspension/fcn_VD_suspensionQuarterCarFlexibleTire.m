@@ -130,7 +130,7 @@ function [states, results] = fcn_VD_suspensionQuarterCarFlexibleTire(roadPath, s
 %      fcn_VD_suspensionTireForces
 %      fcn_VD_suspensionWheelAccelerations
 %      fcn_VD_suspensionRoadMotion
-%      fcn_VD_roadSurfaceTireEnvelope
+%      fcn_VD_suspensionRoadAlongLine
 %      fcn_VD_roadSurface
 %
 % EXAMPLES:
@@ -172,6 +172,8 @@ function [states, results] = fcn_VD_suspensionQuarterCarFlexibleTire(roadPath, s
 %   % * Faster (Q422): InternalStep is 1 ms (was 0.25 ms), and only the line
 %   %   the tire drives on is taken from the road, so only that line is rolled
 %   %   over. Answers change a little, most with one point on square edges
+%   % * The road along that line comes from fcn_VD_suspensionRoadAlongLine,
+%   %   shared with the half-car; same answers (W187)
 
 % TO-DO:
 %
@@ -263,21 +265,12 @@ car.ArmLength = options.ArmLength;
 car.IsArm = isfinite(options.ArmLength);
 car.IsCircle = strcmp(options.TireShape, "circle");
 
-% The road, apart from the car: a structure with a grid of heights. This tire
-% drives along one line, so of a road structure only that line is taken; a road
-% with 100 lines across would take 100 times longer to roll the tire over
-if isstruct(roadPath)
-	car.RoadPath = fcn_INTERNAL_roadPath(roadPath, options.TransversePosition);
-else
-	% Level pieces before the first corner and after the last
-	car.RoadPath = [roadPath(1,1) - 1000, roadPath(1,2); roadPath; roadPath(end,1) + 1000, roadPath(end,2)];
-end
-% Two transverse lines with the same heights
-trueRoad = struct('Type', 'stGrid', 'Stations', car.RoadPath(:,1)', ...
-	'Transverse', options.TransversePosition + [-1 1], 'Heights', repmat(car.RoadPath(:,2)', 2, 1));
+% The road, apart from the car: a structure with a grid of heights, only along
+% the line this tire drives on
+[trueRoad, car.RoadPath] = fcn_VD_suspensionRoadAlongLine(roadPath, options.TransversePosition, FigNum=-1);
 car.Road = trueRoad;                                         % the road the tire feels
 if strcmp(options.TireShape, "envelope")
-	car.Road = fcn_VD_roadSurfaceTireEnvelope(trueRoad, options.TireRadius, FigNum=-1);
+	car.Road = fcn_VD_suspensionRoadAlongLine(roadPath, options.TransversePosition, TireRadius=options.TireRadius, FigNum=-1);
 end
 
 % The small steps: each interval of times is cut into equal steps no longer
@@ -523,16 +516,3 @@ else
 end
 tireForce = push*pushDirection;
 end % Ends fcn_INTERNAL_tirePush
-
-%% fcn_INTERNAL_roadPath
-function roadPath = fcn_INTERNAL_roadPath(roadSurface, transversePosition)
-% The road's corners along one line of travel, [station height]; level far
-% past both ends
-stations = 0;
-if isfield(roadSurface, 'Stations')
-	stations = roadSurface.Stations(:);
-end
-stations = [stations(1) - 1000; stations; stations(end) + 1000];
-heights = fcn_VD_roadSurface(roadSurface, [stations, transversePosition*ones(numel(stations),1)], InputCoordinates="ST", FigNum=-1);
-roadPath = [stations heights];
-end % Ends fcn_INTERNAL_roadPath

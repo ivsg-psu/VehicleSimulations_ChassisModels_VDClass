@@ -35,6 +35,11 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarAirborne(roadMotion,
 % follow. This function therefore takes very small steps (InternalStep):
 % first the speeds, then what road and stops allow, then the heights.
 %
+% NOT FOR SQUARE EDGES: a tire that takes the road's vertical speed at once
+% is thrown far too high by one. At 20 m/s, a 5 cm deep square pothole throws
+% this body up 1.9 m. Use fcn_VD_suspensionQuarterCarFlexibleTire there, or
+% smooth the road first (fcn_VD_roadSurfaceTireEnvelope).
+%
 % FORMAT:
 %
 %      [bodyStates, results] = fcn_VD_suspensionQuarterCarAirborne(roadMotion, times, ...
@@ -115,6 +120,10 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarAirborne(roadMotion,
 % 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_suspensionQuarterCarAirborne
 %   % * First write (W183, D323): a tire that flies, and limited travel
+%
+% 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_suspensionQuarterCarAirborne
+%   % * The help warns against square edges (W190); the code is unchanged
 
 % TO-DO:
 %
