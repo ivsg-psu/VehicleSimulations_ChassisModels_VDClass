@@ -8,6 +8,10 @@
 % 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_suspensionWheelAccelerations
 %   % * First write (W190)
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_suspensionWheelAccelerations
+%   % * The wheel's default mass is 39 kg, not 20 (Sean, Q430)
 
 % TO-DO:
 %
@@ -45,7 +49,7 @@ titleString = sprintf('DEMO case: a wheel over a hole, still pushed down by its 
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); close(figNum);
 
-% 1. One corner that carries 306 kg on a 20 kg wheel
+% 1. One corner that carries 306 kg on a 39 kg wheel
 corner = fcn_VD_fillSuspensionCorners(306);
 
 % The call, exactly as you would type it: the spring pushes with 3000 N, and
@@ -55,7 +59,7 @@ wheelAcceleration = fcn_VD_suspensionWheelAccelerations(3000, 0, corner);
 fprintf(1,'The wheel speeds up downward at %.0f m/s^2.\n', -wheelAcceleration);
 
 % For automatic testing only: check the results
-assert(abs(wheelAcceleration + 3000/20 + 9.81) < 1E-9);
+assert(abs(wheelAcceleration + 3000/39 + 9.81) < 1E-9);
 
 %% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

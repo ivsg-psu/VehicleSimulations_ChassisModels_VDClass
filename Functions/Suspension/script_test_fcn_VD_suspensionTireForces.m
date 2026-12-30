@@ -8,6 +8,10 @@
 % 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_suspensionTireForces
 %   % * First write (W190)
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_suspensionTireForces
+%   % * The wheel's default mass is 39 kg, not 20 (Sean, Q430)
 
 % TO-DO:
 %
@@ -45,7 +49,7 @@ titleString = sprintf('DEMO case: a tire in the air, just touching, at rest and 
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figHandle = figure(figNum); clf(figHandle);
 
-% 1. The tire of one corner that carries 306 kg of body and its own 20 kg
+% 1. The tire of one corner that carries 306 kg of body and its own 39 kg
 corner = fcn_VD_fillSuspensionCorners(306);
 
 % 2. The road's height minus the wheel's, from rest, in m, and its rate
@@ -58,7 +62,7 @@ roadAboveWheelRates = [0; 0; 0; 0];
 title(findobj(figHandle,'Type','axes'), titleString, 'Interpreter','none');
 
 % For automatic testing only: check the results
-assert(max(abs(tireForces - [0; 0; 326*9.81; 326*9.81 + 4000])) < 1E-6);
+assert(max(abs(tireForces - [0; 0; 345*9.81; 345*9.81 + 4000])) < 1E-6);
 assert(compressions(1) == 0 && isAirborne(1) && ~isAirborne(3));
 
 %% Check assertions for basic path operations and function testing
@@ -92,7 +96,7 @@ assert(force == 0 && abs(compression - 0.001) < 1E-12 && ~isAirborne);
 % In the air, however fast the road comes nearer
 assert(fcn_VD_suspensionTireForces(-0.1, 50, corner) == 0);
 % The damper adds while it is squeezed further
-assert(abs(fcn_VD_suspensionTireForces(0, 0.5, corner) - (326*9.81 + 0.5*160)) < 1E-6);
+assert(abs(fcn_VD_suspensionTireForces(0, 0.5, corner) - (345*9.81 + 0.5*2*0.04*sqrt(200000*39))) < 1E-6);
 
 %% TEST case: four wheels in one call give the same as four calls
 figNum = 20002;

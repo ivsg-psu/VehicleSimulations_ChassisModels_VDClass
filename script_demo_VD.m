@@ -88,6 +88,9 @@
 %   % fcn_VD_suspensionHalfCarSimulate
 % - New fcn_VD_plotVehicleStickFigureRear: the vehicle from the rear or the
 %   % front
+% - The wheel's default mass in all suspension models is 39 kg, not 20 (W193): the
+%   % whole car then weighs its 1380 kg, and the wheel hops at 12 Hz, not 17.
+%   % Answers of the released quarter-cars change where a tire can leave the road
 % - fcn_VD_suspensionQuarterCarFlexibleTire also drives on a road with a
 %   % grid of heights, and has a new TireShape, "envelope": one contact point
 %   % on a road that the tire's circle has rolled over

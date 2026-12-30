@@ -8,6 +8,10 @@
 % 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_fillSuspensionCorners
 %   % * First write (W190)
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_fillSuspensionCorners
+%   % * The wheel's default mass is 39 kg, not 20 (Sean, Q430)
 
 % TO-DO:
 %
@@ -82,11 +86,15 @@ figure(figNum); close(figNum);
 
 corner = fcn_VD_fillSuspensionCorners(306);
 assert(abs(corner.SpringRates - 306*(3*pi)^2) < 1E-9 && abs(corner.DamperRates - 2*0.45*306*3*pi) < 1E-9);
-assert(corner.WheelMasses == 20 && corner.TireStiffnesses == 200000 && corner.TireRadii == 0.3);
-assert(abs(corner.TireDamperRates - 160) < 1E-9);                                  % D326
+assert(corner.WheelMasses == 39 && corner.TireStiffnesses == 200000 && corner.TireRadii == 0.3);
+assert(abs(corner.TireDamperRates - 2*0.04*sqrt(200000*39)) < 1E-9);               % D326
+% The wheel hops as fast as those of passenger cars do, 10 to 16 Hz (Q430)
+wheelHopFrequency = sqrt((corner.SpringRates + corner.TireStiffnesses)/corner.WheelMasses)/(2*pi);
+fprintf(1,'   wheel hop: %.1f Hz\n', wheelHopFrequency);
+assert(wheelHopFrequency > 10 && wheelHopFrequency < 16);
 assert(isequal(corner.TravelLimits, [-0.11 0.11]));
-assert(abs(corner.SuspensionRestForces - 306*9.81) < 1E-9 && abs(corner.TireRestForces - 326*9.81) < 1E-9);
-assert(abs(corner.TireRestCompressions - 326*9.81/200000) < 1E-15);
+assert(abs(corner.SuspensionRestForces - 306*9.81) < 1E-9 && abs(corner.TireRestForces - 345*9.81) < 1E-9);
+assert(abs(corner.TireRestCompressions - 345*9.81/200000) < 1E-15);
 
 %% TEST case: given rates are used as they are, and every field has one row per wheel
 figNum = 20002;

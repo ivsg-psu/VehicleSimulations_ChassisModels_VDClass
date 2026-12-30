@@ -9,6 +9,10 @@
 % - In script_test_fcn_VD_suspensionHalfCarDerivatives
 %   % * First write (W190)
 %   % * An anti-roll bar (W191)
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_suspensionHalfCarDerivatives
+%   % * The wheel's default mass is 39 kg, not 20 (Sean, Q430)
 
 % TO-DO:
 %
@@ -157,7 +161,7 @@ barBody = setfield(rollBody, 'AntiRollStiffness', barStiffness); %#ok<SFLD>
 [barRates, barForces] = fcn_VD_suspensionHalfCarDerivatives([0; 0; 0; 0; 0.01; 0; 0; 0], [0.01; 0], [0; 0], rollCorners, barBody);
 assert(max(abs(barForces.AntiRollForces - 120*[1; -1])) < 1E-10);
 assert(abs(barRates(2) - rates(2)) < 1E-10 && abs(barRates(4) - rates(4) - 2*track/2*120/250) < 1E-10);
-assert(max(abs(barRates([6 8]) - rates([6 8]) - 120/20*[-1; 1])) < 1E-10);
+assert(max(abs(barRates([6 8]) - rates([6 8]) - 120/39*[-1; 1])) < 1E-10);
 
 %% TEST case: in the air, the car's center of mass falls at exactly g and its turning does not change
 figNum = 20005;

@@ -61,7 +61,7 @@ function [states, results] = fcn_VD_suspensionHalfCarPitch(road, speed, times, o
 %      quarter-car. Each spring carries its own share of the body.
 %
 %      TireMass, TireStiffness, TireDampingRatio, TireRadius, TravelLimits: as in
-%      fcn_VD_suspensionQuarterCarFlexibleTire: 20 kg, 200000 N/m, 0.04, 0.3 m
+%      fcn_VD_suspensionQuarterCarFlexibleTire: 39 kg, 200000 N/m, 0.04, 0.3 m
 %      and [-0.11 0.11] m.
 %
 %      TireShape: "envelope" (default): one contact point on the road after a
@@ -123,6 +123,10 @@ function [states, results] = fcn_VD_suspensionHalfCarPitch(road, speed, times, o
 %   % * First write (W187, D341)
 %   % * The simulation itself moved to fcn_VD_suspensionHalfCarSimulate, which
 %   %   the car that rolls uses too (W191); same answers
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_suspensionHalfCarPitch
+%   % * The wheel's default mass is 39 kg, not 20 (Sean, Q430)
 
 % TO-DO:
 %
@@ -144,7 +148,7 @@ arguments
 	options.PitchInertia = 750
 	options.NaturalFrequencies = 1.5
 	options.DampingRatios = 0.45
-	options.TireMass = 20
+	options.TireMass = 39
 	options.TireStiffness = 200000
 	options.TireDampingRatio = 0.04
 	options.TireRadius = 0.3

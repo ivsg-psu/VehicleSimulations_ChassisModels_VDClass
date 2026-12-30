@@ -18,6 +18,10 @@
 % 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_suspensionQuarterCarRigidTire
 %   % * New TEST 20009: a sharp edge is never missed (W190, Q422)
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_suspensionQuarterCarRigidTire
+%   % * The wheel's default mass is 39 kg, not 20 (Sean, Q430)
 
 % TO-DO:
 %
@@ -101,7 +105,7 @@ flatRoad = @(t) deal(zeros(size(t)), zeros(size(t)));
 [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(flatRoad, (0:0.01:1)');
 assert(all(bodyStates == 0, 'all'));
 assert(max(abs(results.SuspensionForces - 306*9.81)) < 1E-9);
-assert(max(abs(results.RoadForces - (306 + 20)*9.81)) < 1E-9 && ~any(results.IsLiftOff));
+assert(max(abs(results.RoadForces - (306 + 39)*9.81)) < 1E-9 && ~any(results.IsLiftOff));
 
 %% TEST case: pushed down and let go, it swings as the textbook says
 figNum = 20002;
@@ -217,7 +221,7 @@ figure(figNum); close(figNum);
 % imaginary parts of -w^2*A*H*exp(i*w*t) and -w^2*A*exp(i*w*t). The push is
 % the weight plus mass times acceleration of both, so it first reaches 0 at
 % A = weight/(w^2*|M*H + m|)
-bodyMass = 306; tireMass = 20; roadRate = 2*pi*2.5;
+bodyMass = 306; tireMass = 39; roadRate = 2*pi*2.5;
 response = (naturalRate^2 + 2i*dampingRatio*naturalRate*roadRate)/(naturalRate^2 - roadRate^2 + 2i*dampingRatio*naturalRate*roadRate);
 liftOffAmplitude = (bodyMass + tireMass)*9.81/(roadRate^2*abs(bodyMass*response + tireMass));
 times = (0:0.001:2)';

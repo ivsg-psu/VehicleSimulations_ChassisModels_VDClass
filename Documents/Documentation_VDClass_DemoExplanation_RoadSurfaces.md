@@ -28,7 +28,7 @@ Every panel but the last has the same four views: the road in 3D, its height fro
 | 4 of 10 | `step` | The hardest single hit: 5 cm up within 1 cm of road |
 | 5 of 10 | `speedBump` | Left and right wheels rise together, so blue and orange lie on top of each other |
 | 6 of 10 | `alternatingBumps` | Left and right take turns: the car rolls, and its front and rear twist against each other |
-| 7 of 10 | `washboard` | Small waves, close together. At 13.6 m/s they shake a tire at 17 Hz, the quarter-car's wheel hop |
+| 7 of 10 | `washboard` | Small waves, close together. At 9.7 m/s they shake a tire at 12 Hz, the quarter-car's wheel hop |
 | 8 of 10 | `offRoad` | Every wheel meets its own heights |
 | 9 of 10 | `offRoad` with ice | Height and friction are separate layers, and neither needs the other's grid |
 | 10 of 10 | your own | The lines to type, and the ramp that the last two of them make |

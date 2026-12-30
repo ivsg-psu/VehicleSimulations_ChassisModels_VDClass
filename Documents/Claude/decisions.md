@@ -1778,3 +1778,10 @@ Sean's list of states for the four-wheel car: lateral, longitudinal and yaw velo
 - "These details would be good to have in a markdown documentation page about this model / demo. Let's record details there, which is better than in the chat."
 Claude: 24 is right (states; 14 degrees of freedom); items 8 to 11 are all the wheels' own vertical velocity. The page: `Documents/Documentation_VDClass_FourWheelSuspension.md`. This replaces the count of 15 (D317).
 Affects: W156.
+
+## D348 · 2026-12-30, 10:22 and 10:32 ET · Sean Brennan  ← Q430 (A), Q431 (a question about the words)
+- Q430: "A, and we should update the quarter and half-car simulations to match. As well, hop frequency of revised model more closely matches expectations". His source is a search summary: 10 to 16 Hz for a passenger car's wheel, most 11 to 14; unsprung mass 30 to 45 kg per corner. With 39 kg this model's wheels hop at 12 Hz (W193).
+- Q431: "Sean's usage is as follows: the degrees of freedom correspond to the dimension of the state space, which in turn is equal to the size of the vector that is used in the Runga Kutta solver. [...] Sean has to teach students about differential equations, so prefers the state-space definition, and perhaps "order" is better to use than "degrees of freedom" to clarify? Can Claude weigh in on the convention used by Claude?" Claude's answer: `Documents/Documentation_VDClass_FourWheelSuspension.md`, section 1.1; the name is asked again as Q432.
+- On the free body diagrams: the tire's damping "is missing. It's small, but it is still there (not zero)"; the diagram with the wheels attached is "confusing because the wheel mass is not associated with the body mass"; "The free body diagram of the tire's rotation is also missing." Redrawn.
+- "perhaps we should restart after we clarify the documentation on states versus degrees of freedom, and once we have the free body diagrams and equations of motion clearly documented."
+Affects: W156, W193 (new), W187, W191, W190.

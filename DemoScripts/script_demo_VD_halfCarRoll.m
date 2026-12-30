@@ -35,6 +35,10 @@
 % 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_demo_VD_halfCarRoll
 %   % * First write (W191, Q427, Q428)
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_halfCarRoll
+%   % * Wheels of 39 kg, not 20 (Sean, Q430)
 
 % TO-DO:
 %
@@ -43,6 +47,7 @@
 
 %% Settings for this demo (EDIT HERE)
 bodyMass = 612;                      % kg: half of the 2013 Prius' body, an estimate (as in script_demo_VD_halfCarPitch)
+wheelMass = 39;                      % kg, each: tire, wheel and hub (Q430)
 trackWidth = 1.52;                   % m, between the wheels (the Prius' vehicle file)
 rollInertia = 155;                   % kg*m^2, of half the body, panels 2 and 3: an estimate, 0.44 times mass*(half track)^2
 inertiaFactors = [0.5 1 2];          % panel 4: roll inertias, as multiples of mass*(half track)^2. The middle one is panel 5's car
@@ -92,7 +97,7 @@ bumpAcross = linspace(0, 1, 41)';
 bumpHeights = bumpHeight/2*(1 - cos(2*pi*bumpAcross));
 bumpRoad = [0 0 0; bumpStation + bumpLength*bumpAcross, 0*bumpHeights, bumpHeights; bumpStation + 200 0 0];   % [station left right]
 runsFile = fullfile('Data', 'demoData_halfCarRoll.mat');
-resultSettings = struct('carOptions', struct('Mass', bodyMass, 'TrackWidth', trackWidth), 'rollInertia', rollInertia, ...
+resultSettings = struct('carOptions', struct('Mass', bodyMass, 'TireMass', wheelMass, 'TrackWidth', trackWidth), 'rollInertia', rollInertia, ...
 	'inertiaFactors', inertiaFactors, 'barFactors', barFactors, 'bumpRoad', bumpRoad, 'bumpStation', bumpStation, 'speed', speed, ...
 	'waveAmplitude', waveAmplitude, 'waveFrequency', waveFrequency, 'numWavesShown', numWavesShown);
 flagRecompute = exist('demoRecompute','var') && isequal(demoRecompute, true);

@@ -1095,11 +1095,13 @@ fcn_INTERNAL_runComputedAgain('halfCarPitch');
 fcn_INTERNAL_assertSolidLines('halfCarPitch');
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
-% Panel 3: faster, the body moves less and the front tire is pushed harder;
-% standing still it carries its share of the weight
-assert(all(diff(evalin('base', 'largestPitches')) < 0) && all(diff(evalin('base', 'largestHeaves')) < 0));
+% Panel 3: faster, the body heaves less and the front tire is pushed harder; pitch
+% is largest at the middle speed. Standing still, the tire carries its share of
+% the weight
+pitchesHere = evalin('base', 'largestPitches');
+assert(all(diff(evalin('base', 'largestHeaves')) < 0) && pitchesHere(2) > pitchesHere(1) && pitchesHere(3) < pitchesHere(1));
 assert(all(diff(evalin('base', 'largestForces')) > 0));
-weightInFront = (612*1.63/2.7 + 20)*9.81/1000;                                                   % kN: body and wheel
+weightInFront = (612*1.63/2.7 + 39)*9.81/1000;                                                   % kN: body and wheel
 assert(abs(evalin('base', 'restForce') - weightInFront) < 0.01);
 % Panel 4: whole waves between the wheels only heave the car, half ones only
 % pitch it, and it repeats. The tire's circle smooths short waves a little more
@@ -1126,7 +1128,7 @@ assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 % Panel 2: at rest each tire carries half the weight; the right one is pushed
 % harder on the bump, and then is in the air
-assert(abs(evalin('base', 'restForce') - (612/2 + 20)*9.81/1000) < 0.01);                         % kN
+assert(abs(evalin('base', 'restForce') - (612/2 + 39)*9.81/1000) < 0.01);                         % kN
 assert(evalin('base', 'largestForce') > 2*evalin('base', 'restForce'));
 assert(evalin('base', 'any(bumpRun.TireForces(:,2) == 0) && all(bumpRun.TireForces(:,1) > 0)'));
 % Panel 3: alike on both sides only heave, alternating only roll, one side half

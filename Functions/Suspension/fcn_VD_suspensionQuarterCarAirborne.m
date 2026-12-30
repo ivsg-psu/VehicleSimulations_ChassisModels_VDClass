@@ -67,7 +67,7 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarAirborne(roadMotion,
 %      DampingRatio: 0 is no damping, 1 is critical damping. Default 0.45.
 %
 %      TireMass: tire, wheel and hub together, in kg, more than 0. Default
-%      20 (Sean, Q410).
+%      39 (Sean, Q430).
 %
 %      TravelLimits: [shortest longest] elongation of the spring from rest,
 %      in m. Default [-0.11 0.11], about half each of the 0.22 m stroke of
@@ -124,6 +124,10 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarAirborne(roadMotion,
 % 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_suspensionQuarterCarAirborne
 %   % * The help warns against square edges (W190); the code is unchanged
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_suspensionQuarterCarAirborne
+%   % * The wheel's default mass is 39 kg, not 20 (Sean, Q430)
 
 % TO-DO:
 %
@@ -140,7 +144,7 @@ arguments
 	options.Mass = 306
 	options.NaturalFrequency = 1.5
 	options.DampingRatio = 0.45
-	options.TireMass = 20
+	options.TireMass = 39
 	options.TravelLimits = [-0.11 0.11]
 	options.InternalStep = 1E-4
 	options.FigNum = []

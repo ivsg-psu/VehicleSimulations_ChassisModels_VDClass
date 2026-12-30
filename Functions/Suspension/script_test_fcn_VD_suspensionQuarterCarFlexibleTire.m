@@ -13,6 +13,10 @@
 % - In script_test_fcn_VD_suspensionQuarterCarFlexibleTire
 %   % * New TEST 20010 to 20012: a road structure, a rolled-over road, and the
 %   %   1 ms step (W190, Q422)
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_suspensionQuarterCarFlexibleTire
+%   % * The wheel's default mass is 39 kg, not 20 (Sean, Q430)
 
 % TO-DO:
 %
@@ -122,11 +126,11 @@ for tireShape = ["point" "circle"]
 	for armLength = [Inf 0.4]
 		[states, results] = simulate(levelRoad, 10, (0:0.01:0.5)', TireShape=tireShape, ArmLength=armLength);
 		assert(max(abs(states), [], 'all') < 1E-10);
-		assert(max(abs(results.TireForces - [0 326*9.81]), [], 'all') < 1E-4);
-		assert(max(abs(results.TireCompressions - 326*9.81/200000)) < 1E-9);
+		assert(max(abs(results.TireForces - [0 345*9.81]), [], 'all') < 1E-4);
+		assert(max(abs(results.TireCompressions - 345*9.81/200000)) < 1E-9);
 	end
 end
-assert(abs(results.TireDamperRate - 2*0.04*sqrt(200000*20)) < 1E-9);      % 160 N*s/m (D326)
+assert(abs(results.TireDamperRate - 2*0.04*sqrt(200000*39)) < 1E-9);      % 223 N*s/m (D326, Q430)
 
 %% TEST case: after a small step it swings as the exact solution of the linear equations
 figNum = 20002;
@@ -140,7 +144,7 @@ stepHeight = 0.002;
 times = (0:0.002:1.5)';
 [states, results] = simulate([0 0; 1 0; 1.01 stepHeight; 100 stepHeight], 10, times);
 assert(~any(results.IsAirborne));
-k = results.SpringRate; c = results.DamperRate; kt = 200000; ct = results.TireDamperRate; m = 306; mt = 20;
+k = results.SpringRate; c = results.DamperRate; kt = 200000; ct = results.TireDamperRate; m = 306; mt = 39;
 systemMatrix = [0 1 0 0; -k/m -c/m k/m c/m; 0 0 0 1; k/mt c/mt -(k + kt)/mt -(c + ct)/mt];
 firstAfter = find(times > 0.102, 1);                          % the step is behind it
 restStates = [stepHeight; 0; stepHeight; 0];
@@ -148,9 +152,9 @@ for ith_time = firstAfter:50:numel(times)
 	exactStates = restStates + expm(systemMatrix*(times(ith_time) - times(firstAfter)))*(states(firstAfter,:)' - restStates);
 	assert(max(abs(states(ith_time,:)' - exactStates)) < 1E-7);
 end
-% The two motions: the body near 1.5 Hz, the wheel hopping near 17 Hz
+% The two motions: the body near 1.5 Hz, the wheel hopping near 12 Hz (Q430)
 frequencies = sort(abs(eig(systemMatrix)))/(2*pi);
-assert(frequencies(1) > 1.2 && frequencies(1) < 1.6 && frequencies(4) > 14 && frequencies(4) < 19);
+assert(frequencies(1) > 1.2 && frequencies(1) < 1.6 && frequencies(4) > 10 && frequencies(4) < 14);
 
 %% TEST case: with a very stiff tire the body moves as in fcn_VD_suspensionQuarterCarRigidTire
 figNum = 20003;
@@ -178,7 +182,7 @@ times = (0:0.001:0.8)';
 flight = find(results.IsAirborne & times > 0.4);
 flight = flight(1:find([diff(flight); 2] > 1, 1));            % the first flight, unbroken
 assert(numel(flight) > 200);                                  % more than 0.2 s
-centerRates = (306*states(flight,2) + 20*states(flight,4))/326;
+centerRates = (306*states(flight,2) + 39*states(flight,4))/345;
 assert(max(abs(centerRates - centerRates(1) + 9.81*(times(flight) - times(flight(1))))) < 1E-6);
 assert(max(abs(results.TireForces(flight,:)), [], 'all') == 0);
 % The travel stops at the rubber, which gives only a little
@@ -342,7 +346,7 @@ for tireShape = ["envelope" "circle"]
 		assert(max(abs(fineResults.SpringElongations)) > 0.05);      % the stops are reached
 		assert(max(abs(oneMsStates(:,1) - fineStates(:,1))) < 2E-4);  % m, the body
 		forceGap = oneMsResults.TireForces(:,2) - fineResults.TireForces(:,2);
-		assert(sqrt(mean(forceGap.^2)) < 0.01*326*9.81);             % 1% of the force at rest
+		assert(sqrt(mean(forceGap.^2)) < 0.01*345*9.81);             % 1% of the force at rest
 	end
 end
 

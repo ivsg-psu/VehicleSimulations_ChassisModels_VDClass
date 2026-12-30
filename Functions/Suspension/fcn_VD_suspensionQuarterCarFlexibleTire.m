@@ -80,7 +80,7 @@ function [states, results] = fcn_VD_suspensionQuarterCarFlexibleTire(roadPath, s
 %      0.45 (Sean, D320). They set k and c as in
 %      fcn_VD_suspensionQuarterCarRigidTire.
 %
-%      TireMass: tire, wheel and hub together, kg. Default 20 (Sean, Q410).
+%      TireMass: tire, wheel and hub together, kg. Default 39 (Sean, Q430).
 %
 %      TireStiffness: kt, N/m. Default 200000 (Sean, D326; passenger tires
 %      are about 150000 to 300000).
@@ -174,6 +174,10 @@ function [states, results] = fcn_VD_suspensionQuarterCarFlexibleTire(roadPath, s
 %   %   over. Answers change a little, most with one point on square edges
 %   % * The road along that line comes from fcn_VD_suspensionRoadAlongLine,
 %   %   shared with the half-car; same answers (W187)
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_suspensionQuarterCarFlexibleTire
+%   % * The wheel's default mass is 39 kg, not 20 (Sean, Q430)
 
 % TO-DO:
 %
@@ -193,7 +197,7 @@ arguments
 	options.Mass = 306
 	options.NaturalFrequency = 1.5
 	options.DampingRatio = 0.45
-	options.TireMass = 20
+	options.TireMass = 39
 	options.TireStiffness = 200000
 	options.TireDampingRatio = 0.04
 	options.TireRadius = 0.3

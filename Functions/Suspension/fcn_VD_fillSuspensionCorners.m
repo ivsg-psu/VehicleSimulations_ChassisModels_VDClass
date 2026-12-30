@@ -34,8 +34,9 @@ function corners = fcn_VD_fillSuspensionCorners(bodyMasses, options)
 %      SpringRates, DamperRates: N/m and N*s/m. Default [], from the two
 %      above. If given, they are used instead.
 %
-%      WheelMasses: tire, wheel and hub together, kg. Default 20 (Sean,
-%      Q410).
+%      WheelMasses: tire, wheel and hub together, kg. Default 39 (Sean,
+%      Q430): with the 1224 kg body the whole car then weighs its 1380 kg,
+%      and the wheel hops at about 12 Hz.
 %
 %      TireStiffnesses: N/m, default 200000 (Sean, D326).
 %
@@ -95,6 +96,10 @@ function corners = fcn_VD_fillSuspensionCorners(bodyMasses, options)
 % - In fcn_VD_fillSuspensionCorners
 %   % * First write (W190, D336), from the values inside
 %   %   fcn_VD_suspensionQuarterCarFlexibleTire
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_fillSuspensionCorners
+%   % * The wheel's default mass is 39 kg, not 20 (Sean, Q430)
 
 % TO-DO:
 %
@@ -110,7 +115,7 @@ arguments
 	options.DampingRatios = 0.45
 	options.SpringRates = []
 	options.DamperRates = []
-	options.WheelMasses = 20
+	options.WheelMasses = 39
 	options.TireStiffnesses = 200000
 	options.TireDampingRatios = 0.04
 	options.TireRadii = 0.3

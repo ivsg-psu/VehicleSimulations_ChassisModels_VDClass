@@ -8,6 +8,10 @@
 % 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_suspensionHalfCarRoll
 %   % * First write (W191)
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_suspensionHalfCarRoll
+%   % * The wheel's default mass is 39 kg, not 20 (Sean, Q430)
 
 % TO-DO:
 %
@@ -90,7 +94,7 @@ figure(figNum); close(figNum);
 
 [states, results] = simulate([0 0; 100 0], 20, (0:0.01:0.5)', AntiRollStiffness=10000);
 assert(max(abs(states), [], 'all') < 1E-10);
-assert(max(abs(results.TireForces - (612/2 + 20)*9.81), [], 'all') < 1E-6);
+assert(max(abs(results.TireForces - (612/2 + 39)*9.81), [], 'all') < 1E-6);
 assert(max(abs(results.AntiRollForces), [], 'all') < 1E-6);
 
 %% TEST case: with inertia m*(track/2)^2 and no bar, each side moves exactly as a quarter-car
@@ -152,7 +156,7 @@ figure(figNum); close(figNum);
 % As in the test of fcn_VD_suspensionHalfCarPitch. Here the matrices are written
 % out by hand: x = [z zDot roll rollDot zl zlDot zr zrDot], with stiffness k,
 % damping c, bar kb, half track h
-m = 612; I = 155; h = 0.76; mt = 20; kb = 9000;
+m = 612; I = 155; h = 0.76; mt = 39; kb = 9000;
 [~, results] = simulate(rightBump, 10, (0:0.01:0.1)', AntiRollStiffness=kb);
 k = results.Corners.SpringRates(1); c = results.Corners.DamperRates(1);
 kt = results.Corners.TireStiffnesses(1); ct = results.Corners.TireDamperRates(1);

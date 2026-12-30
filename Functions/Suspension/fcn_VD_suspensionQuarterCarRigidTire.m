@@ -69,8 +69,8 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion
 %      DampingRatio: 0 is no damping, 1 is critical damping. Default 0.45
 %      (Sean, D320).
 %
-%      TireMass: tire, wheel and hub together, in kg. Default 20 (Sean,
-%      Q410). It changes only the road's push, not the motion.
+%      TireMass: tire, wheel and hub together, in kg. Default 39 (Sean,
+%      Q430). It changes only the road's push, not the motion.
 %
 %      InitialStates: [height; vertical speed] of the body at times(1), in m
 %      and m/s. Default: [], the body moves with the road at that moment.
@@ -151,6 +151,10 @@ function [bodyStates, results] = fcn_VD_suspensionQuarterCarRigidTire(roadMotion
 %   %   far apart times are; and the solver uses only the road's height, so
 %   %   a step can no longer jump over a sharp edge (Q422). Answers change a
 %   %   little where times were far apart
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_suspensionQuarterCarRigidTire
+%   % * The wheel's default mass is 39 kg, not 20 (Sean, Q430)
 
 % TO-DO:
 %
@@ -168,7 +172,7 @@ arguments
 	options.Mass = 306
 	options.NaturalFrequency = 1.5
 	options.DampingRatio = 0.45
-	options.TireMass = 20
+	options.TireMass = 39
 	options.InitialStates = []
 	options.InternalStep = 1E-3
 	options.FigNum = []

@@ -2,14 +2,13 @@
 
 *One rigid body on four springs, dampers, wheels and tires, that drives, steers, heaves, rolls and pitches (W156). This page holds the model's states, free body diagrams, equations and demo. The shared suspension functions and the smaller models are in `Documentation_VDClass_SuspensionModels.md`; the road is in `Documentation_VDClass_RoadSurface.md`.*
 
-*Words: a **state** is one number the solver carries. A **degree of freedom** is one independent way to move; it usually has two states, a position and a speed. The **wheel** here is everything that moves with it: tire, rim, hub, brake.*
+*Words: a **state** is one number the solver carries. The **order** of a model is how many states it has. A **degree of freedom** is one independent way to move. Section 1.1 says how the two differ. The **wheel** here is everything that moves with it: tire, rim, hub, brake.*
 
 **Status:** DESIGN, 2026-12-30, Sean Brennan (drafted with Claude). Not built yet.
 
 ## Review now
-1. **Section 1**, Sean's list of states, with Claude's comments. The total, 24, is right.
-2. **Section 2**, the free body diagrams.
-3. **Q430** (the wheels' mass) and **Q431** (the model's name), under "Open questions".
+1. **Section 1.1**, order against degrees of freedom, with **Q432** under "Open questions".
+2. **Section 2**, redrawn after Sean's notes (2026-12-30 10:32): every mass stands alone, the tire's damper is there, and the wheel's rotation has its own diagram. Each diagram has its equations below it.
 
 ## 1. The states
 Sean's list (2026-12-30 10:04, D347): 21 states, and 3 more from integrating the car's place on the map. **The count of 24 is right**, and it settles Q407: the body moves by its own mass and inertias (B).
@@ -26,8 +25,8 @@ Sean's list (2026-12-30 10:04, D347): 21 states, and 3 more from integrating the
 Sean's grouping holds too: 12 for the rigid body, 4 for the spins, 8 for the four wheels up and down.
 
 **Claude's comments on the list**
-1. **24 states, but 14 degrees of freedom.** The body has 6, the spins 4, the wheels up and down 4. Each has a position and a speed, which would make 28. The 4 spin angles are left out, since no force depends on them: 24.
-2. **Items 8 to 11 mix two different speeds.** The list says "tire compression velocity" for tires 1 and 2, and "suspension velocity" for tires 3 and 4. Neither is the state. The state is the same for all four: the wheel's own vertical velocity, the rate of items 12 to 15. The other two follow from it (figure below):
+1. **24 is the model's order**, and the length of the vector the Runge-Kutta solver steps. In mechanics it has 14 degrees of freedom; section 1.1 has both counts.
+2. **Items 8 to 11 mix two different speeds.** The list says "tire compression velocity" for tires 1 and 2, and "suspension velocity" for tires 3 and 4. Neither is the state. The state is the same for all four: the wheel's own vertical velocity, the rate of items 12 to 15. The other two follow from it (figure in section 2.1):
    - tire compression velocity = rate of the road's height - the wheel's velocity
    - suspension velocity = the body's velocity above the wheel - the wheel's velocity
 3. **Sean's note is right:** position and velocity at the top of each suspension follow from the body's states, with no states of their own: `z + y·φ - x·θ`.
@@ -35,61 +34,123 @@ Sean's grouping holds too: 12 for the rigid body, 4 for the spins, 8 for the fou
 5. **Steady speed.** `U` stays a state. The driver holds it with a small torque on the driven wheels, since steering slows the car. That torque is an input, not a state.
 6. **Not counted, because they are options:** the steering actuator's own state, and the 4 lagged tire forces of a tire with a relaxation length.
 
-![One corner: the road's height is given, the wheel's height and its rate are the two states, and the body's height above the wheel follows from heave, roll and pitch. The spring's length change and the tire's compression are differences between them.](../Images/FourWheelSuspension_corner.png)
+**The sequence in the code** (README C4 and C5): `[X Y Phi | U V r | omegaFL omegaRL omegaRR omegaFR | z zDot roll rollRate pitch pitchRate | zFL zFLDot zRL zRLDot zRR zRRDot zFR zFRDot]`. Sean's tire 1 is the front left, 2 the rear left, 3 the rear right, 4 the front right.
 
-**The order in the code** (README C4 and C5): `[X Y Phi | U V r | omegaFL omegaRL omegaRR omegaFR | z zDot roll rollRate pitch pitchRate | zFL zFLDot zRL zRLDot zRR zRRDot zFR zFRDot]`. Sean's tire 1 is the front left, 2 the rear left, 3 the rear right, 4 the front right.
+### 1.1 Order and degrees of freedom
+Sean (2026-12-30): degrees of freedom "correspond to the dimension of the state space, which in turn is equal to the size of the vector that is used in the Runga Kutta solver"; "perhaps 'order' is better to use than 'degrees of freedom' to clarify?" **Claude: yes. "Order" is the exact word for that number, and it is the one to use with students of differential equations.**
 
-## 2. Free body diagrams
-Axes: x forward, y to the left, z up. Signs: roll positive right side down, pitch positive nose down, yaw positive to the left (README C1, C2). Each arrow is drawn in its positive direction, unless the figure names a turn or braking.
+- **Order** = number of states = number of first-order differential equations = length of the solver's vector.
+- **Degrees of freedom**, in mechanics = number of independent ways to move = number of independent velocities. A spring does not change this number. A mass on a spring has 1 degree of freedom, and its equation, `m x'' + c x' + k x = 0`, is 2nd order.
 
-### 2.1 One wheel
-![One wheel from the rear and from its right side. The road pushes up with N and sideways with F_y, and forward with F_x. The suspension pushes down with S, the arms hold the wheel with R and M, and gravity pulls.](../Images/FourWheelSuspension_wheelForces.png)
+**Where the two seemed to be the same.** A spring makes a force depend on a position. Without one, the position has no say in the motion: a sliding mass with friction, `m v' = -c v`, is 1st order, and its position is only an integral on the side. dt7dof has no springs, so its 7 degrees of freedom and its 7 speeds are the same number, once its place on the map is left out. With springs, each position is a state of its own, and the two counts part. That is Sean's point about springs: they raise the order, not the degrees of freedom.
 
-| Force on the wheel | From | How it is found |
-|---|---|---|
-| `N` | the road, up | the tire's own spring and damper; never below 0 |
-| `Fx`, `Fy` | the road, along and across the wheel | the brush tire, as in dt7dof, with this `N` |
-| `S` | spring, damper, rubber stops and anti-roll bar, down | the change in the suspension's length, and its rate |
-| `Rx`, `Ry`, `M` | the suspension's arms | they carry the wheel along with the body; they drop out of the equations |
-| `T` | drive and brake torque | an input |
+| Model | Degrees of freedom | Order, without the place on the map | With `X`, `Y`, `Phi`: the solver's vector |
+|---|---|---|---|
+| Quarter-car, rigid tire | 1 | 2 | (no map) |
+| Quarter-car, flexible tire | 2 | 4 | (no map) |
+| Half-car, pitch or roll | 4 | 8 | (no map) |
+| st2dof | 2 | 2 | 5 |
+| st5dof | 5 | 5 | 8 |
+| dt7dof | 7 | 7 | 10 |
+| **This car** | **14** | **21** | **24** |
 
-### 2.2 The body
-![The body from the rear in a left turn: spring forces up at both sides, its weight at the center of mass, and the arms' side force at the height of the ground, which rolls the right side down.](../Images/FourWheelSuspension_bodyRear.png)
+The names st2dof, st5dof and dt7dof fit both readings, as long as the place on the map is left out (README C4). Counted as the solver's vector they would be 5, 8 and 10. So a name for this model has to pick a reading: Q432.
 
-![The body from its right side: the front and rear springs push up at the distances a and b from the center of mass, and braking pulls back at the height of the ground, which pushes the nose down.](../Images/FourWheelSuspension_bodySide.png)
+## 2. Free body diagrams and equations
+Axes: x forward, y to the left, z up. Signs: roll `φ` positive right side down, pitch `θ` positive nose down, yaw positive to the left (README C1, C2). Each arrow is drawn in its positive direction, unless the figure names a turn or braking. All heights are measured from rest. A dot is a rate: `ė = de/dt`.
+
+**Which masses there are:** the body, and four wheels. The wheels' mass is not part of the body's. The equations of each stand alone first; section 3 puts them together.
+
+### 2.1 What is connected to what
+![One corner, not a free body diagram. From the road up: the tire's spring and damper side by side, the wheel, the suspension's spring and damper side by side, the body. The road's height is given, the wheel's height and its rate are two states, the body's height above the wheel follows from heave, roll and pitch.](../Images/FourWheelSuspension_corner.png)
+
+    height of the body above wheel i     z_b,i = z + y_i φ - x_i θ
+    length change of the suspension      e_i   = z_b,i - z_t,i
+    compression of the tire, from rest   q_i   = z_r,i - z_t,i
+
+### 2.2 One wheel, up and down
+![Three pieces cut apart: the body at corner i, the wheel, and the road. The suspension's spring and damper push the body up and the wheel down with the same forces. The tire's spring and damper push the wheel up and the road down. The wheel's weight pulls it down.](../Images/FourWheelSuspension_wheelUpDown.png)
+
+    suspension   S_i = S_0,i - k_i e_i - c_i ė_i   + rubber stops + anti-roll bar
+    tire         N_i = N_0,i + k_t q_i + c_t q̇_i,  or 0 where that is negative: the tire is in the air
+    wheel        m_t z̈_t,i = N_i - S_i - m_t g
+
+`S_0,i` and `N_0,i` are the forces at rest: the body's share of weight, and that plus the wheel's. **The tire's damper is small but not zero:** `c_t` is 223 N s/m, a damping ratio of 0.04, beside about 3100 N s/m in a front suspension damper. The code has had it since the first flexible tire (D326); only the first drawing left it out.
+
+### 2.3 One wheel, its rotation
+![One wheel from its right side. The torque T turns it forward. The road pushes forward at the ground, a radius R below the center, which turns it backward. The hub's forces, the weight and the road's upward push pass through the center.](../Images/FourWheelSuspension_wheelSpin.png)
+
+    spin   I_w ω̇_i = T_i - R F_x,i
+
+`T_i` is drive (+) or brake (-) torque, an input. `F_x,i` comes from the brush tire: it depends on how much faster or slower the tire turns than it rolls, and on `N_i`. Rolling resistance would move `N_i` a little ahead of the center; it is an option in dt7dof, off here.
+
+### 2.4 One wheel, along the ground
+![One wheel from the rear and from above. The road pushes it sideways with F_y and along with F_x, both turned by the steering angle. The suspension's arms hold it back with A_y, A_x and a moment M.](../Images/FourWheelSuspension_wheelSideways.png)
+
+The tire's forces, turned from the wheel's direction to the car's by the steering angle `δ_i`:
+
+    X_i = F_x,i cos δ_i - F_y,i sin δ_i
+    Y_i = F_x,i sin δ_i + F_y,i cos δ_i
+
+The arms (`A`) make the wheel move along the ground with the body, and lean with it:
+
+    along    m_t (ax + R θ̈) = X_i - A_x,i
+    across   m_t (ay - R φ̈) = Y_i - A_y,i
+    moment   M_i = m_t R (ay - R φ̈) + m_t g R φ          (roll; the same with ax and θ for pitch)
+
+`ax = U̇ - r V` and `ay = V̇ + r U` are the accelerations of the point on the ground below the car. The wheel's center is `R` above it.
+
+### 2.5 The body, from the rear
+![The body alone, from the rear in a left turn: the spring and damper forces up at both sides, its weight at its center of mass, the arms' side force at the height of the ground, and the arms' moment. The last two roll the right side down.](../Images/FourWheelSuspension_bodyRear.png)
+
+    across   m_b (ay - h_b φ̈) = Σ A_y,i
+    heave    m_b z̈ = Σ S_i - m_b g
+    roll     I_xx φ̈ = Σ y_i S_i + h_b Σ A_y,i + Σ M_i + m_b g h_b φ
+
+The last term is the lean: a leaning body's center of mass moves sideways by `h_b φ` over the wheels that carry it, which leans it further.
 
 **Where the arms push is the model's main assumption.** Real arms push the body somewhere between the ground and its center of mass (the roll center). This model has no arms, so the push acts at the height of the ground, and all of the rolling moment goes through the springs. The car therefore rolls more than a real one. The arms come in step 3 (W157).
 
-### 2.3 The whole car from above
-![The whole car from above: the tires' forces along and across each wheel, the front wheels steered, and the velocities U, V and the yaw rate r.](../Images/FourWheelSuspension_carFromAbove.png)
+### 2.6 The body, from its side
+![The body alone, from its right side: the front and rear spring and damper forces push up at the distances a and b from the center of mass, its weight, and in braking the arms pull back at the height of the ground, which pushes the nose down.](../Images/FourWheelSuspension_bodySide.png)
 
-This part is dt7dof as it is.
+    along    m_b (ax + h_b θ̈) = Σ A_x,i
+    pitch    I_yy θ̈ = - Σ x_i S_i - h_b Σ A_x,i - Σ M_i + m_b g h_b θ
 
-## 3. Equations
-`m` is the whole car's mass and `h_c` the height of its center of mass; `m_b`, `h_b` the body's, `m_t` one wheel's. `x_i`, `y_i` say where wheel i is. `Fx_i`, `Fy_i` are here already turned from the wheel's direction to the car's. `ax = dU/dt - r V` and `ay = dV/dt + r U` are the accelerations of the point on the ground below the car.
+(here `M_i` is the arms' moment in pitch)
 
-| Motion | Equation |
-|---|---|
-| Along | `m ax + m h_c d²θ/dt² = Σ Fx_i` |
-| Across | `m ay - m h_c d²φ/dt² = Σ Fy_i` |
-| Yaw | `Izz dr/dt = Σ (x_i Fy_i - y_i Fx_i)` |
-| Heave | `m_b d²z/dt² = Σ S_i - m_b g` |
-| Roll | `Jx d²φ/dt² = m h_c ay + m g h_c φ + Σ y_i S_i` |
-| Pitch | `Jy d²θ/dt² = - m h_c ax + m g h_c θ - Σ x_i S_i` |
-| Wheel i, up and down | `m_t d²z_i/dt² = N_i - S_i - m_t g` |
-| Wheel i, spin | `Iw dω_i/dt = T_i - R Fx_i` |
+### 2.7 The body, from above
+![The body alone, from above, without its wheels: the arms push it along and across at the four corners. The velocities U and V and the yaw rate r are marked at the center of mass.](../Images/FourWheelSuspension_bodyFromAbove.png)
 
-with the inertias about an axis on the ground, `Jx = Ixx,b + m_b h_b² + 4 m_t R²`, and `Jy` the same with `Iyy,b`.
+    yaw   I_zz ṙ = Σ (x_i Y_i - y_i X_i)
+
+`I_zz` is the whole car's, wheels included, so the tires' forces stand here, not the arms'.
+
+## 3. The equations the solver uses
+The arms' forces are not wanted, so they are taken out: add each wheel's equation along the ground to the body's, and the `A` and `M` cancel. What is left has the whole car's mass `m = m_b + 4 m_t` and the height `h_c` of its center of mass, `m h_c = m_b h_b + 4 m_t R`.
+
+| Motion | Equation | From |
+|---|---|---|
+| Along | `m ax + m h_c θ̈ = Σ X_i` | 2.4 + 2.6 |
+| Across | `m ay - m h_c φ̈ = Σ Y_i` | 2.4 + 2.5 |
+| Yaw | `I_zz ṙ = Σ (x_i Y_i - y_i X_i)` | 2.7 |
+| Heave | `m_b z̈ = Σ S_i - m_b g` | 2.5 |
+| Roll | `J_x φ̈ = m h_c ay + m g h_c φ + Σ y_i S_i` | 2.4 + 2.5 |
+| Pitch | `J_y θ̈ = - m h_c ax + m g h_c θ - Σ x_i S_i` | 2.4 + 2.6 |
+| Wheel i, up and down (4) | `m_t z̈_t,i = N_i - S_i - m_t g` | 2.2 |
+| Wheel i, spin (4) | `I_w ω̇_i = T_i - R F_x,i` | 2.3 |
+
+with the inertias about an axis on the ground, `J_x = I_xx + m_b h_b² + 4 m_t R²`, and `J_y` the same with `I_yy`. **14 equations, one per degree of freedom.** Seven of them (heave, roll, pitch, four wheels up and down) hold a position too, so they count twice: order 21. The place on the map adds three first-order ones, `Ẋ = U cos Φ - V sin Φ`, `Ẏ = U sin Φ + V cos Φ`, `Φ̇ = r`: 24.
 
 **How to read them**
-- **Springs, dampers, tires and wheels** are the shared functions, for four wheels at once. **Along, across, yaw and spin** are dt7dof's, plus one term each where a rolling or pitching body moves its mass. **Heave, roll and pitch** are new.
-- **`m g h_c φ`: a leaning car leans further**, because its weight moves to the outside. The half-cars left this out. It is 13% of the springs' and tires' stiffness against roll, so it matters for a wheel lift.
+- **Springs, dampers, tires and wheels** are the shared functions, for four wheels at once. **Along, across, yaw and spin** are dt7dof's, plus one term where a rolling or pitching body moves its mass. **Heave, roll and pitch** are new.
+- **`m g h_c φ`** is 13% of the springs' and tires' stiffness against roll, so it matters for a wheel lift. The half-cars left it out.
 - **Across and roll are solved together**, two equations with two unknowns, since each holds the other's acceleration. The same for along and pitch.
-- **Loads:** in a steady turn the tires' loads add up to dt7dof's load-transfer formula, plus that lean.
+- **Loads:** in a steady turn the tires' loads are dt7dof's load-transfer formula, plus the lean.
 
-**Checked before building** (scratch, `claudeRun_W156_equations.m`): the equations up and down, across and along against a second derivation from the car's energies, with exact sines and cosines. The difference shrinks 60 to 500 times each time the motion shrinks 10 times, as it should when only small-angle terms are left out. Not in that check: yaw, spin, dampers and tire forces.
+**Checked before building** (scratch, `claudeRun_W156_equations.m`): along, across, heave, roll, pitch and the wheels up and down, against a second derivation from the car's energies, with exact sines and cosines. The difference shrinks 60 to 500 times each time the motion shrinks 10 times, as it should when only small-angle terms are left out. Not in that check: yaw, spin, dampers and tire forces.
 
-**Left out:** products of two rates (such as roll rate x yaw rate), the wheels' spin as gyroscopes and its reaction on pitch, tire forces from camber, and the wheels' steering inertia.
+**Left out:** products of two rates (such as roll rate x yaw rate), the wheels' spin as gyroscopes and the torque's reaction on the body, tire forces from camber, and the wheels' inertia against steering. The body's center of mass is taken to be right below or above the whole car's, although four equal wheels would shift it by a few cm.
 
 ## 4. Values, 2013 Prius
 
@@ -102,7 +163,8 @@ with the inertias about an axis on the ground, `Jx = Ixx,b + m_b h_b² + 4 m_t R
 | Yaw inertia | 1800 kg m² | vehicle file |
 | Springs and dampers | 1.5 Hz, damping ratio 0.45 | Sean (D319) |
 | Tire, up and down | 200 kN/m, damping ratio 0.04 | Sean (D326) |
-| Wheel mass | **20 kg or 39 kg** | Q430 |
+| Wheel mass, each | 39 kg; the wheel hops at 12 Hz | Sean (Q430 A, D348); the quarter-car and half-cars use it too |
+| Tire damping, from the ratio | 223 N s/m | follows from the rows above |
 
 ## 5. What the small tests showed
 - **Q407, the body in equilibrium or with its own mass:** in equilibrium the springs never change length on a bump under both sides, and the suspension does nothing. The table is in `Documentation_VDClass_SuspensionModels.md`, section 3.
@@ -143,13 +205,10 @@ Sean's panels (Q429 B, D346), in real time:
 (none yet)
 
 ## Open questions
-**Q430.** What does one wheel weigh, everything that moves with it included? The body's 1224 kg and four wheels of 20 kg add up to 1304 kg, 76 kg less than the vehicle file's 1380.
-- (A) 39 kg: the car then weighs 1380 kg, and it fits the 38 to 42 kg (front) and 32 to 40 kg (rear) in the summary Sean attached for D320. The front wheels hop at 12 Hz instead of 17. The approved quarter-car and half-cars keep 20 kg. *Recommended*
-- (B) 20 kg, as in the smaller models, with the 76 kg added to the body.
-
-**Q431.** What is the model called? By README C4 a name counts degrees of freedom without the place on the map.
-- (A) `dt14dof`, double track, 14 degrees of freedom: dt7dof's 7, plus heave, roll, pitch and 4 wheels up and down. *Recommended*
-- (B) Another name, which Sean gives; the earlier notes say "the 15 dof model".
+**Q432.** What is this model called, and how are models described? (after Q431, which Sean answered with a question about the words; section 1.1)
+- (A) `dt14dof`: names keep counting degrees of freedom, as st2dof, st5dof and dt7dof do; every text that names a model also gives its order, here "14 degrees of freedom, order 21 (24 with the place on the map)". *Recommended*
+- (B) A name by order, `dt21order`: exact for students of differential equations, but the older names then follow another rule, or need new names too.
 
 ## Change log
+- 2026-12-30 10:42, Claude: Sean's notes of 10:32: "the damping of the tire (to the ground) is missing", the view with the wheels attached "is confusing because the wheel mass is not associated with the body mass", and "the free body diagram of the tire's rotation is also missing". All right; section 2 has a diagram and its equations per mass now, and section 3 says how they combine. Section 1.1, order and degrees of freedom, is new. Q430: A, 39 kg (D348).
 - 2026-12-30, Claude: first write, from Sean's list of states and his request for free body diagrams (D347; closes Q407: B). The outline came from `Documentation_VDClass_SuspensionModels.md`, section 3.1. The first estimate of the wheel lift there, 1.4 g, left out the lean; with it, 1.2 g.

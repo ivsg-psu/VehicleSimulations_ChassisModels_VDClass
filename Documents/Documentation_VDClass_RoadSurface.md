@@ -98,7 +98,7 @@ Roads with shape (W190), all with `HighFriction`; give `roadSurface.Friction` an
 | `speedBump` | one cosine bump, 8 cm high, 1 m long, across the road | heave and pitch |
 | `pothole` | 5 cm deep, 0.5 m long, 0.7 m wide, square edges, under the right wheels | one side only: roll |
 | `alternatingBumps` | bumps 6 cm high, left and right in turn, every 4 m, for 20 m | roll and twist of the car |
-| `washboard` | waves of 0.8 m, 2 cm up and down, for 20 m | wheel hop: at 13.6 m/s it shakes the tire at 17 Hz |
+| `washboard` | waves of 0.8 m, 2 cm up and down, for 20 m | wheel hop: at 9.7 m/s it shakes the tire at 12 Hz |
 | `crownAndDitch` | 2% down to both sides, a ditch 0.4 m deep beside the shoulder | leaving the road |
 | `offRoad` | random ground, 5 cm RMS, waves of 1.5 to 10 m in all directions | each wheel by itself; not fitted to measured ground |
 

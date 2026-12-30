@@ -68,6 +68,10 @@
 %   %   1 ms (Q422)
 %   % * New panel 9: a pothole at 20 m/s, and one contact point on a road that
 %   %   the tire's circle has smoothed, beside the other models (Q421)
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_quarterCar
+%   % * The wheel's default mass is 39 kg, not 20 (Sean, Q430)
 
 % TO-DO:
 %
@@ -76,7 +80,7 @@
 
 %% Settings for this demo (EDIT HERE)
 bodyMass = 306;                      % kg: a quarter of the 2013 Prius' sprung mass, about 1225 kg (an estimate, D320)
-tireMass = 20;                       % kg: tire, wheel and hub; it matters only for the road's push
+tireMass = 39;                       % kg: tire, wheel and hub (Q430); panels 3 to 5: only for the road's push and in the air
 naturalFrequency = 1.5;             % Hz, of the body on its spring
 dampingRatio = 0.45;                 % 1 is critical damping
 speed = 10;                          % m/s: with these waves, the road shakes the tire at 0.5 to 2.5 Hz

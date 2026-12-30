@@ -8,6 +8,10 @@
 % 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_suspensionHalfCarPitch
 %   % * First write (W190)
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_suspensionHalfCarPitch
+%   % * The wheel's default mass is 39 kg, not 20 (Sean, Q430)
 
 % TO-DO:
 %
@@ -91,8 +95,8 @@ figure(figNum); close(figNum);
 
 [states, results] = simulate([0 0; 100 0], 20, (0:0.01:0.5)');
 assert(max(abs(states), [], 'all') < 1E-10);
-assert(max(abs(sum(results.TireForces, 2) - (612 + 40)*9.81)) < 1E-6);
-assert(max(abs(results.TireForces(:,1) - (612*1.63/2.7 + 20)*9.81)) < 1E-6);
+assert(max(abs(sum(results.TireForces, 2) - (612 + 78)*9.81)) < 1E-6);
+assert(max(abs(results.TireForces(:,1) - (612*1.63/2.7 + 39)*9.81)) < 1E-6);
 
 %% TEST case: with inertia m*a*b, each end moves exactly as a quarter-car, the rear one a wheelbase later
 figNum = 20002;

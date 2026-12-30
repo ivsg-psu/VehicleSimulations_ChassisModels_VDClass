@@ -43,20 +43,20 @@ The quarter-car is the simplest place to see this: `fcn_VD_suspensionQuarterCarD
 
 ![A 5 cm deep pothole at 20 m/s. Above: the road, and the road smoothed by the tire's circle. Below: the normal force of a round tire, of one point on the road as it is, and of one point on the smoothed road](../Images/SuspensionModels_tireOnPothole.png)
 
-The peak force in this pothole is 6.5 kN with the round tire and with the smoothed road, and 21.7 kN with one point on the road as it is. Differences from the round tire at 20 m/s (RMS, as a share of the force's own variation):
+The peak force in this pothole is 6.2 kN with the round tire and with the smoothed road, and 27.3 kN with one point on the road as it is. Differences from the round tire at 20 m/s (RMS, as a share of the force's own variation):
 
 | Road | One point, road as it is | One point, smoothed road | Body, largest difference, smoothed |
 |---|---|---|---|
-| Step up, 5 cm | 72% | 12% | 0.4 mm |
-| Pothole, 0.5 m long, 5 cm deep | 98% | 4% | 0.04 mm |
-| Bump, 0.3 m long, 5 cm high | 68% | 10% | 0.5 mm |
-| Rough road, 1 cm RMS, waves of 0.5 to 20 m | 2% | 2% | 0.01 mm |
+| Step up, 5 cm | 71% | 12% | 0.4 mm |
+| Pothole, 0.5 m long, 5 cm deep | 100% | 3% | 0.04 mm |
+| Bump, 0.3 m long, 5 cm high | 70% | 10% | 0.8 mm |
+| Rough road, 1 cm RMS, waves of 0.5 to 20 m | 2% | 2% | 0.02 mm |
 
 What is left out: the circle is rigid, it rolls along the road only (not across), a smoothed road belongs to one tire radius, and the push backward and forward that a round tire feels at an edge is missing. None of these forces has been compared with a measured tire.
 
 **Checked:** the quarter-cars give the same answers as before the split, to rounding (largest difference of any state 2E-14, over 13 runs: potholes, a ramp into the air, a pivot arm, a round tire, rough road). Four wheels in one call equal four calls, exactly.
 
-**Time step** (Q422, D338): both quarter-cars take steps of at most 1 ms inside, whatever times are asked for (`InternalStep`). What sets the step is how short the road's edges are, more than the car's frequencies (1.5 Hz body, 16 Hz wheel). Largest errors at 5 to 40 m/s, against steps of 0.05 ms (2 states) and 0.1 ms (4 states), over a 5 cm pothole, a 15 cm hole that reaches the stops, and rough ground:
+**Time step** (Q422, D338): both quarter-cars take steps of at most 1 ms inside, whatever times are asked for (`InternalStep`). What sets the step is how short the road's edges are, more than the car's frequencies (1.5 Hz body, 12 Hz wheel). Measured with the 20 kg wheel used until 2026-12-30; the 39 kg one is slower, and the step test still passes with it. Largest errors at 5 to 40 m/s, against steps of 0.05 ms (2 states) and 0.1 ms (4 states), over a 5 cm pothole, a 15 cm hole that reaches the stops, and rough ground:
 
 | Model | Body | Tire force, RMS, share of the force at rest |
 |---|---|---|
@@ -113,9 +113,9 @@ with a and b the distances from the center of mass to the front and rear axle. T
 
 | What | Result |
 |---|---|
-| Natural frequencies (scratch prototype, a = 1.10 m) | heave 1.5 Hz, pitch 1.8 Hz, wheels 16 Hz |
-| 8 cm speed bump at 5, 10 and 20 m/s | largest pitch 1.7, 1.6 and 1.1 degrees; largest force on the front tire 7.6, 10.6 and 14.1 kN (3.8 at rest) |
-| This car against two separate quarter-cars, that bump at 10 m/s | up to 9 mm apart in front, 12 mm in the rear |
+| Natural frequencies (scratch prototype, a = 1.10 m) | heave 1.5 Hz, pitch 1.8 Hz; wheels 12 Hz, with 39 kg |
+| 8 cm speed bump at 5, 10 and 20 m/s | largest heave 4.3, 3.0 and 2.8 cm; largest pitch 1.7, 2.0 and 1.4 degrees; largest force on the front tire 8.4, 11.9 and 15.5 kN (4.0 at rest) |
+| This car against two separate quarter-cars, that bump at 10 m/s | up to 11 mm apart in front, 15 mm in the rear |
 | One simulated second | 0.11 s |
 
 **Checked**
@@ -140,9 +140,9 @@ with a and b the distances from the center of mass to the front and rear axle. T
 
 | Anti-roll bar | Largest roll | The left side of the body moves |
 |---|---|---|
-| none | 1.7 degrees | 0 mm |
-| half as stiff as a spring | 2.1 degrees | up to 10 mm |
-| as stiff as a spring | 2.4 degrees | up to 18 mm |
+| none | 2.0 degrees | 0 mm |
+| half as stiff as a spring | 2.4 degrees | up to 11 mm |
+| as stiff as a spring | 2.7 degrees | up to 20 mm |
 
 On a one-sided bump the bar makes things worse: it carries the bump to the other side. What it is for, less roll in a corner, this model cannot show.
 
@@ -199,6 +199,7 @@ Step 1, its demo, Sean's review, merge; then step 2 the same way; then step 3. E
 (none here)
 
 ## Change log
+- 2026-12-30, Claude: the wheel weighs 39 kg, not 20, in all models (Q430 A, D348, W193); the numbers of sections 1.1, 2.1 and 2.2 are measured again.
 - 2026-12-30 10:09, Claude: Q407 answered (B, D347); sections 3.1 and 3.2, the four-wheel car, moved to `Documentation_VDClass_FourWheelSuspension.md`.
 - 2026-12-30 09:46, Claude: section 3.1, Q429 answered: B, Sean's five panels, with steering (D346).
 - 2026-12-29 23:27, Claude: section 3, a test of Q407; section 3.1, the outline of the four-wheel car at steady speed (W156).

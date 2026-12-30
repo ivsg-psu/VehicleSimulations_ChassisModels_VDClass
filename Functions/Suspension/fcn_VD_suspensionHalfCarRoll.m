@@ -66,7 +66,7 @@ function [states, results] = fcn_VD_suspensionHalfCarRoll(road, speed, times, op
 %      quarter-car.
 %
 %      TireMass, TireStiffness, TireDampingRatio, TireRadius, TravelLimits: as in
-%      fcn_VD_suspensionQuarterCarFlexibleTire: 20 kg, 200000 N/m, 0.04, 0.3 m
+%      fcn_VD_suspensionQuarterCarFlexibleTire: 39 kg, 200000 N/m, 0.04, 0.3 m
 %      and [-0.11 0.11] m.
 %
 %      TireShape: "envelope" (default): one contact point on the road after a
@@ -127,6 +127,10 @@ function [states, results] = fcn_VD_suspensionHalfCarRoll(road, speed, times, op
 % 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_suspensionHalfCarRoll
 %   % * First write (W191, Q427, Q428)
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_suspensionHalfCarRoll
+%   % * The wheel's default mass is 39 kg, not 20 (Sean, Q430)
 
 % TO-DO:
 %
@@ -148,7 +152,7 @@ arguments
 	options.AntiRollStiffness = 0
 	options.NaturalFrequencies = 1.5
 	options.DampingRatios = 0.45
-	options.TireMass = 20
+	options.TireMass = 39
 	options.TireStiffness = 200000
 	options.TireDampingRatio = 0.04
 	options.TireRadius = 0.3
