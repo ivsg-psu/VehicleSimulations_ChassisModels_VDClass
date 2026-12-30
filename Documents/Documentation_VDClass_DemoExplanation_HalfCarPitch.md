@@ -82,6 +82,7 @@ A changed setting makes the demo compute its runs again, about 10 s, and rewrite
 The model: `script_test_fcn_VD_suspensionHalfCarPitch` (each end against the quarter-car at inertia mass x a x b, waves against the exact steady solution, the step size on the rubber stops) and `script_test_fcn_VD_suspensionHalfCarDerivatives` (against the equations by hand, and in the air). The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20031. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
 
 ## Change log
+- 2026-12-30 16:33, Claude: panel 7 no longer speaks of damage, or of designing each suspension as a quarter-car, which no panel shows (Q435 A, L042). Waits for Sean's look (T032).
 - 2026-12-30, Claude: wheels of 39 kg, not 20 (Q430 A, D348, W193). Panel 3 and the summary no longer say that a faster hit makes the car pitch less: with the heavier wheel, pitch is largest near 10 m/s. Waits for Sean's look (T032).
 - 2026-12-29 22:27, Sean: approved (T030b, D343).
 - 2026-12-29, Claude: reworked from Sean's notes (T030, D342): the model is named, real time, panel 3 with forces over distance, panel 4 in rows, panel 5 with three inertias laid over each other, panel 6 with mass x a x b, new panel 7.

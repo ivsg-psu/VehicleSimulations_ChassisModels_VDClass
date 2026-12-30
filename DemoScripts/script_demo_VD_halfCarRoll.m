@@ -39,6 +39,7 @@
 % 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_demo_VD_halfCarRoll
 %   % * Wheels of 39 kg, not 20 (Sean, Q430)
+%   % * Panel 6 states only what the panels show (Q435, L042)
 
 % TO-DO:
 %
@@ -449,8 +450,7 @@ points = { ...
 	'Roll inertia mass x (half track)^2 separates left and right', ...
 	{sprintf('A bump at the right then moves the left side %.0f mm; with half or twice that inertia, up to %.0f and %.0f mm.', leftMoves([2 1 3]))}, colors.Inertias(2,:); ...
 	'An anti-roll bar joins left and right again', ...
-	{sprintf('With a bar as stiff as a spring, the same bump moves the left side up to %.0f mm.', leftMovesWithBar(3)), ...
-	'Its benefit, less roll in a corner, needs a model that corners.'}, colors.Bars(3,:)};
+	{sprintf('With a bar as stiff as a spring, the same bump moves the left side up to %.0f mm.', leftMovesWithBar(3))}, colors.Bars(3,:)};
 for ith_point = 1:size(points,1)
 	rowMiddle = 4.5 - ith_point;
 	rectangle(textAxes, 'Position', [-0.06, rowMiddle - 0.42, 1.12, 0.84], 'Curvature', 0.1, 'FaceColor', [0.96 0.96 0.96], 'EdgeColor', 'none', 'Clipping', 'off');

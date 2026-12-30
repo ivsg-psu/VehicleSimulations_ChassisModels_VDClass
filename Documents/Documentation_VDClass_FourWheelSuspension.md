@@ -54,7 +54,7 @@ Sean (2026-12-30): degrees of freedom "correspond to the dimension of the state 
 | dt7dof | 7 | 7 | 10 |
 | **This car** | **14** | **21** | **24** |
 
-The names st2dof, st5dof and dt7dof fit both readings, as long as the place on the map is left out (README C4). Counted as the solver's vector they would be 5, 8 and 10. This model's name counts degrees of freedom, as theirs do: **dt14dof** (Sean, Q432 A, D349). Every text that names a model gives its order too: "dt14dof, order 21 (24 with the place on the map)".
+The names st2dof, st5dof and dt7dof fit both readings, as long as the place on the map is left out (README C4). Counted as the solver's vector they would be 5, 8 and 10. This model's name counts degrees of freedom, as theirs do: **dt14dof** (Sean, Q432 A, D349). Every text that names a model gives its order too: "dt14dof, order 21 (24 if its body-fixed velocities are also integrated to global position and heading)" (reworded by Sean, D351).
 
 ## 2. Free body diagrams and equations
 Axes: x forward, y to the left, z up. Signs: roll `φ` positive right side down, pitch `θ` positive nose down, yaw positive to the left (README C1, C2). Each arrow is drawn in its positive direction, unless the figure names a turn or braking. All heights are measured from rest. A dot is a rate: `ė = de/dt`.
@@ -109,7 +109,7 @@ The arms (`A`) make the wheel move along the ground with the body, and lean with
 
 The last term is the lean: a leaning body's center of mass moves sideways by `h_b φ` over the wheels that carry it, which leans it further.
 
-**Where the arms push is the model's main assumption.** Real arms push the body somewhere between the ground and its center of mass (the roll center). This model has no arms, so the push acts at the height of the ground, and all of the rolling moment goes through the springs. The car therefore rolls more than a real one. The arms come in step 3 (W157).
+**Where the arms push is the model's main assumption.** Real arms push the body somewhere between the ground and its center of mass (the roll center). This model has no arms, so the push acts at the height of the ground, and all of the rolling moment goes through the springs, as if the roll axis lay on the ground. Whether a given real car leans less or more depends on its own roll axis: less if it is higher than this one, more if it is lower, as with a poor suspension setup (Sean, D351). The arms come in step 4 of the plan (W157).
 
 ### 2.6 The body, from its side
 ![The body alone, from its right side: the front and rear spring and damper forces push up at the distances a and b from the center of mass, its weight, and in braking the arms pull back at the height of the ground, which pushes the nose down.](../Images/FourWheelSuspension_bodySide.png)
@@ -241,9 +241,9 @@ Sean's panels (Q429 B, D346), in real time:
 
 ## Plan
 1. The model in MATLAB: its derivatives, then a function to drive it, each with its test. **Done 2026-12-30.**
-2. The demo (built 2026-12-30), Sean's look (T033).
+2. The demo (built 2026-12-30; changed after Sean's first look, T033), Sean's second look (T033b).
 3. The same in Simulink (L032).
-4. Braking and accelerating (D341), then the suspension's arms (W157).
+4. The suspension's arms (W157), and braking and accelerating with them (D341). The model can brake and accelerate now; it is studied together with the arms, which add an effect of their own (D351).
 
 **Reused as they are:** the tire and the road. Only the tires' loads change: they come from the springs and the road instead of the load-transfer formula. The steering actuator, tire relaxation, controllers and anti-lock brakes of `fcn_VD_brushVehicleRK4` are not joined to `fcn_VD_dt14dofRK4` yet.
 
@@ -252,7 +252,7 @@ Sean's panels (Q429 B, D346), in real time:
 **The tests that were planned are built;** section 3.3 lists what they found.
 
 ## Tests for the user
-- **T033, the demo.** After `script_demo_VD`, type `script_demo_VD_dt14dofSuspension`. Is each panel clear, and does its motion look right? Panel 5 above all: can the steering be seen from the front? Panel 6 was not in Sean's list: keep it?
+- **T033b, the demo's changed panels.** After `script_demo_VD`, type `demoStartPanel = 5; script_demo_VD_dt14dofSuspension`. Panels 5 and 6: is the steering easy to see at first look, from the front and from above, or is 6 times too much? Panel 7: are the four conclusions right?
 
 ## Open questions
 (none)

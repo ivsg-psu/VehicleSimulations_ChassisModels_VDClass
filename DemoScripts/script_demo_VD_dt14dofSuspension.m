@@ -1,6 +1,7 @@
 %% script_demo_VD_dt14dofSuspension
 % Demo: the four-wheel car on its suspension, dt14dof: 14 degrees of freedom,
-% order 21 (24 with the place on the map). Panel 1: its motions. Panel 2: a bump
+% order 21, or 24 if its body-fixed velocities are also integrated to its global
+% position and heading. Panel 1: its motions. Panel 2: a bump
 % under the right side, first in front, then in the rear. Panel 3: roads that
 % heave, roll or pitch the body, or only work the springs (warp). Panel 4: rough
 % ground. Panel 5: steering to the right, to the left, then side to side: does a
@@ -35,6 +36,9 @@
 % 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_demo_VD_dt14dofSuspension
 %   % * First write (W156, Q429)
+%   % * Panels 5 and 6: steering is drawn 6 times larger, now also from the front,
+%   %   where a steered wheel shows its rim. Panel 7 states only what the panels
+%   %   show (T033, D351)
 
 % TO-DO:
 %
@@ -58,8 +62,8 @@ steerLargest = 8;                    % deg, how far the steering from side to si
 steerFrequency = 0.5;                % Hz, of that steering
 tallHeight = 1.10;                   % m, panel 6: height of the center of mass, twice the Prius' 0.54. At 1.0 the lift is too small to see
 friction = 0.75;                     % dry asphalt (fcn_VD_roadFrictionCoefficient)
-motionDrawGain = 2;                  % panels 1 to 4: heights and angles are drawn this many times larger, the road too. Panels 5 and 6: true size
-steerDrawGain = 3;                   % the steering angle from above is drawn this many times larger
+motionDrawGain = 2;                  % panels 1 to 4: heights and angles are drawn this many times larger, the road too. Panels 5 and 6: true size, but for the steering
+steerDrawGain = 6;                   % panels 5 and 6: steering angles are drawn this many times larger, from the front and from above
 secondsPerFrame = 0.04;              % s, all animations: also the time that passes in the run, so they play in real time
 secondsPerStill = 16;                % s, how long the still panel 7 shows while playing
 
@@ -172,8 +176,8 @@ panels = [ ...
 	fcn_INTERNAL_makePanel({sprintf('6. The same steering, and beside it the same car with its center of mass at %.2f m instead of %.2f m, to see what a lift looks like. %s', ...
 	tallHeight, prius.DistancesCGAboveGround, tallText)}, ...
 	numel(steerFrames), secondsPerFrame, @(demoAxes, stepIndex) fcn_INTERNAL_drawTall(demoAxes, {trueScene, tallScene}, steerRuns, steerFrames, stepIndex)); ...
-	fcn_INTERNAL_makePanel({'7. What this car shows.'}, ...
-	1, secondsPerStill, @(demoAxes, stepIndex) fcn_INTERNAL_drawSummary(demoAxes, waveSizes, smallestLoads, largestRolls, tallText))];
+	fcn_INTERNAL_makePanel({'7. What the panels showed.'}, ...
+	1, secondsPerStill, @(demoAxes, stepIndex) fcn_INTERNAL_drawSummary(demoAxes, resultSettings, waveSizes, smallestLoads, largestRolls, liftHeight))];
 
 %% Play the panels
 fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_dt14dofSuspension', StartPanel=startPanel, FigureSize=[900 860]);
@@ -522,8 +526,9 @@ if isempty(held)
 	held.Front = fcn_INTERNAL_drawEndView(frontAxes, scene, "front");
 	held.Above = fcn_INTERNAL_drawAboveView(aboveAxes, scene, -pi/2);
 	set([frontAxes aboveAxes], 'XTick', [], 'YTick', []);
-	title(frontAxes, 'from the front: its left is at the right', 'FontSize', 10);
-	title(aboveAxes, sprintf('from above, front at the bottom; steering drawn x%g', scene.SteerGain), 'FontSize', 10);
+	gainText = sprintf('steering angle drawn x%g', scene.SteerGain);
+	title(frontAxes, {'from the front: its left is at the right', gainText}, 'FontSize', 10);
+	title(aboveAxes, {'from above, front at the bottom', gainText}, 'FontSize', 10);
 	plotSets = {angleAxes, 180/pi*[run.Steering run.States(:,13)], [colors.Steering; colors.Roll], {'steering, to the left [deg]', 'roll, right side down [deg]'}; ...
 		loadAxes, run.TireForces/1000, colors.Tires, {'load on the tires [kN]:  front left', 'rear left', 'rear right', 'front right'}};
 	for ith_plot = 1:2
@@ -561,7 +566,8 @@ if isempty(held)
 		run = runs(ith_car);
 		held.Fronts(ith_car) = fcn_INTERNAL_drawEndView(allAxes{ith_car}, scenes{ith_car}, "front");
 		set(allAxes{ith_car}, 'XTick', [], 'YTick', []);
-		title(allAxes{ith_car}, sprintf('center of mass at %.2f m', scenes{ith_car}.Vehicle.DistancesCGAboveGround), 'FontSize', 11);
+		title(allAxes{ith_car}, {sprintf('center of mass at %.2f m', scenes{ith_car}.Vehicle.DistancesCGAboveGround), ...
+			sprintf('steering angle drawn x%g', scenes{ith_car}.SteerGain)}, 'FontSize', 10);
 		held.AirTexts(ith_car) = text(allAxes{ith_car}, 0.5, 0.97, 'a wheel is IN THE AIR', 'Units', 'normalized', 'HorizontalAlignment', 'center', 'VerticalAlignment', 'top', ...
 			'FontSize', 13, 'FontWeight', 'bold', 'Color', colors.Air, 'Visible', 'off');
 		loadAxes = allAxes{2 + ith_car};
@@ -592,23 +598,33 @@ set(held.SteerDot, 'XData', runs(1).Times(now(1)), 'YData', 180/pi*runs(1).Steer
 end % Ends fcn_INTERNAL_drawTall
 
 %% fcn_INTERNAL_drawSummary
-function stepLines = fcn_INTERNAL_drawSummary(demoAxes, waveSizes, smallestLoads, largestRolls, tallText)
-% Panel 7: the main points, each with the numbers that show it
+function stepLines = fcn_INTERNAL_drawSummary(demoAxes, settings, waveSizes, smallestLoads, largestRolls, liftHeight)
+% Panel 7: the main points, each with the numbers that show it. Only what the
+% panels before it show belongs here (L042)
 stepLines = {};
+heightNow = settings.vehicleParameters.DistancesCGAboveGround;
+if smallestLoads(2) <= 0
+	tallTitle = 'With its center of mass raised, wheels of this model can lift';
+	tallLine = sprintf('With the same steering, the inner wheels then lift by up to %.0f cm as the steering reverses.', liftHeight);
+else
+	tallTitle = 'With its center of mass raised, its wheels still stay on the ground';
+	tallLine = sprintf('With the same steering, the lightest tire then keeps %.1f kN.', smallestLoads(2));
+end
 colors = fcn_INTERNAL_colors;
 textAxes = fcn_INTERNAL_makeAxes(demoAxes, -0.12, 1.12);
 set(textAxes, 'Visible', 'off', 'XLim', [0 1], 'YLim', [0 4]);
 points = { ...
 	'14 degrees of freedom: dt7dof''s 7, the body''s 3, the wheels'' 4', ...
-	{'Its order is 21, 24 with the place on the map: heights and angles count twice, since springs make their', 'positions matter. Each tire''s load comes from its spring and the road, at every instant.'}, colors.FrontRight; ...
+	{'It is a 21st-order model: 7 speeds as in dt7dof, and a position and a speed for each of the 7 new motions.', ...
+	'24th order, if the body-fixed velocities are also integrated to global coordinates: X, Y and heading.'}, colors.FrontRight; ...
 	'Four wheels move a car in four ways', ...
 	{sprintf('Heave %.1f cm, roll %.1f cm and pitch %.1f cm at the corners, each alone on its own road. Warp moves', waveSizes(1,1), waveSizes(2,2), waveSizes(3,3)), ...
 	sprintf('the springs by %.1f cm and the body not at all.', waveSizes(4,4))}, colors.Heave; ...
-	'Steering leans the car, but does not lift a wheel of this one', ...
-	{sprintf('It leans up to %.1f degrees, and its lightest tire keeps %.1f kN.', largestRolls(1), smallestLoads(1)), ...
-	['With a very high center of mass: ' lower(tallText(1)) tallText(2:end)]}, colors.Roll; ...
-	'What is missing: the suspension''s arms', ...
-	{'Here the arms push the body at the height of the ground, so the springs take all of the rolling moment.', 'A real car leans less. Braking and accelerating wait for the arms too.'}, colors.Road};
+	'Steering leans the car, and all of its wheels stay on the ground', ...
+	{sprintf('At %g m/s, with steering of up to %g degrees from side to side, it leans up to %.1f degrees,', settings.steerSpeed, settings.steerLargest, largestRolls(1)), ...
+	sprintf('and its lightest tire keeps %.1f kN.', smallestLoads(1))}, colors.Roll; ...
+	tallTitle, ...
+	{sprintf('Here it was raised artificially, from %.2f m to %.2f m.', heightNow, settings.tallHeight), tallLine}, colors.Air};
 for ith_point = 1:size(points,1)
 	rowMiddle = 4.5 - ith_point;
 	rectangle(textAxes, 'Position', [-0.06, rowMiddle - 0.42, 1.12, 0.84], 'Curvature', 0.1, 'FaceColor', [0.96 0.96 0.96], 'EdgeColor', 'none', 'Clipping', 'off');
@@ -677,6 +693,9 @@ view.RoadLine = plot(endAxes, 0, 0, '-', 'LineWidth', 2.5, 'Color', colors.Road)
 view.Stick = fcn_VD_plotVehicleStickFigureRear(scene.Vehicle, struct(), ...
 	PlotDetails=struct('AxesHandle', endAxes, 'ViewFrom', viewFrom, 'MotionDrawGain', scene.Gain, 'Color', colors.Heave));
 view.TireColor = get(view.Stick.Tires(1), 'FaceColor');
+for ith_side = 2:-1:1
+	view.Rims(ith_side) = patch(endAxes, 0, 0, [0.80 0.80 0.80], 'EdgeColor', 'none', 'Visible', 'off');   % seen only on a steered wheel
+end
 view.Center = plot(endAxes, 0, 0, 'o', 'MarkerSize', 6, 'MarkerFaceColor', 'w', 'MarkerEdgeColor', 'k', 'LineWidth', 1.5);
 set(endAxes, 'DataAspectRatio', [1 1 1], 'XLim', [-1.2 1.2], 'YLim', [-0.3 1.8]);
 fcn_INTERNAL_moveEndView(view, scene, zeros(1,4), zeros(1,24), 0, false(1,4));
@@ -685,9 +704,13 @@ end % Ends fcn_INTERNAL_drawEndView
 %% fcn_INTERNAL_moveEndView
 function fcn_INTERNAL_moveEndView(view, scene, roadHeights, states, steering, isInAir)
 % Puts the car, and the road under the two wheels of this view, where the states
-% say. From the front, a steered wheel shows some of its side, so it is drawn
-% wider. A tire in the air is red
+% say. From the front, a steered wheel shows some of its side: it is drawn wider,
+% with its round rim seen at an angle, on the side that faces the reader. A tire
+% in the air is red
 colors = fcn_INTERNAL_colors;
+steerDrawn = scene.SteerGain*steering;
+rimRadius = 0.19;                                             % m
+around = linspace(0, 2*pi, 41)';
 isFront = view.ViewFrom == "front";
 if isFront
 	wheels = [1 4];                                           % FL, FR
@@ -712,8 +735,12 @@ for ith_side = 1:2
 		points = get(tire, 'XData');
 		width = max(points) - min(points);
 		middle = (max(points) + min(points))/2;
-		shownWidth = width*cos(steering) + 0.6*abs(sin(steering));
+		shownWidth = width*cos(steerDrawn) + 0.6*abs(sin(steerDrawn));
 		set(tire, 'XData', middle + (points - middle)*shownWidth/width);
+		% Steered to the car's left, which is the picture's right, the wheel shows
+		% the reader its right side, at the left in the picture
+		rimMiddle = [middle - sign(steerDrawn)*width/2*cos(steerDrawn), mean(get(tire, 'YData'))];
+		set(view.Rims(ith_side), 'XData', rimMiddle(1) + rimRadius*sin(steerDrawn)*cos(around), 'YData', rimMiddle(2) + rimRadius*sin(around), 'Visible', 'on');
 	end
 	if isInAir(wheels(ith_side))
 		set(tire, 'FaceColor', colors.Air);

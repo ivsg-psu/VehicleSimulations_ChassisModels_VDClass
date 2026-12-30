@@ -33,9 +33,10 @@ function [dStatesDt, forces] = fcn_VD_dt14dofDerivatives(states, inputs, roadHei
 % Jx and Jy are the inertias of body and wheels about an axis on the ground.
 %
 % WHAT IS LEFT OUT: the suspension's arms (they push at the height of the ground,
-% so all of the rolling moment goes through the springs, and this car rolls more
-% than a real one), products of two rates, camber, and drag and rolling
-% resistance, even when the vehicle structure has values for them.
+% as if the roll axis lay there, so all of the rolling moment goes through the
+% springs; a car with a higher roll axis rolls less, one with a lower axis more),
+% products of two rates, camber, and drag and rolling resistance, even when the
+% vehicle structure has values for them.
 %
 % FORMAT:
 %
@@ -114,6 +115,7 @@ function [dStatesDt, forces] = fcn_VD_dt14dofDerivatives(states, inputs, roadHei
 % 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_dt14dofDerivatives
 %   % * First write (W156, D347 to D350)
+%   % * Header only: what the height of the roll axis changes (D351)
 
 % TO-DO:
 %

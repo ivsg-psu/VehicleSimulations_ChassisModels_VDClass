@@ -9,9 +9,10 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt14dofRK4(initialSt
 % that each tire's load comes from its spring and the road, at every instant,
 % instead of from a load-transfer formula.
 %
-% MEANT FOR STEADY SPEED: without the suspension's arms, a car on springs is
-% wrong in braking and accelerating (D341). SpeedToHold adds the small torque on
-% the front wheels that keeps the speed while the car steers.
+% STUDIED SO FAR AT STEADY SPEED: the model can also brake and accelerate, but
+% the suspension's arms add an effect of their own there, which is studied later
+% (D341, D351, W157). SpeedToHold adds the small torque on the front wheels that
+% keeps the speed while the car steers.
 %
 % FORMAT:
 %
@@ -119,6 +120,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt14dofRK4(initialSt
 % 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_dt14dofRK4
 %   % * First write (W156, D347 to D350)
+%   % * Header only: the model can also brake and accelerate (D351)
 
 % TO-DO:
 %

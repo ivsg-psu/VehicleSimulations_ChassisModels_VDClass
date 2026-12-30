@@ -1793,3 +1793,14 @@ Affects: W156.
 ## D350 · 2026-12-30 10:52 ET · Sean Brennan (a correction; no Q)
 On section 3 of the dt14dof page: "These do not match the body-fixed equation form in the st2dof, for example, which account for the non-Newtonian frame. Sean isn't seeing the non-Newtonian corrections in section 3." The terms `- r V` and `+ r U` are now written out there, in all four rows that need them, and checked against a derivation in the fixed map frame (section 3.1).
 Affects: W156.
+
+## D351 · 2026-12-30 14:57 ET · Sean Brennan  ← T033 ("Needs changes"; answers Q433, Q434)
+- Panel 5: "the steering is hard to see. Perhaps we should exaggerate the steering a bit to make the angle more obvious in both the front view and top view? (maybe 2 times?) Sean had to watch several times to notice the angles." Done: 6 times in both views (it was 3 from above and true size from the front), also in panel 6; from the front a steered wheel now shows its rim.
+- Panel 7, item 1: "24 with place on the map" is "not very clear. Please be more explicit, such as '24th order if including integration of from body-fixed velocities to global position coordinates.'" Item 4: "if CG is artificially raised, wheel lift can occur in this model."
+- "Conclusions should not talk about 'what is missing' [...] demos - especially conclusions - should emphasize what they actually show, and avoid discussion of items that are not shown." (L042)
+- Two of Claude's statements were wrong or unsupported: "a real car leans less" ("may not be true, for example if roll axis is lower than this one due to poor suspension setup") and "braking and accelerating wait for the arms too" ("this model can brake and accelerate, but we just didn't examine this here because arms add a different output effect that is studied later"). Corrected in the demo, its explanation, the model's page and the headers of two functions.
+Affects: W156, L042.
+
+## D352 · 2026-12-30 16:32 ET · Sean Brennan  ← Q435 (A)
+"A: Take out all three": the last panels of the two half-car demos lose the sentences about things their panels do not show (damage; each suspension designed as a quarter-car; what an anti-roll bar is for in a corner). Sean sees both panels again before a merge (T032, T034).
+Affects: W187, W191, L042.
