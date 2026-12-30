@@ -52,8 +52,8 @@
 % - WHAT MAY BREAK:
 %   % * fcn_VD_roadSurface('list') has one more row, the ground type stGrid
 %   % * The demos' numbers in the menu go up by one from "The standard
-%   %   reference paths" on, and by two from "Driving over low-friction
-%   %   patches" on
+%   %   reference paths" on, and by more after the new suspension demos and
+%   %   from "Driving over low-friction patches" on
 % - Roads with shape (W190): fcn_VD_roadSurface reads a grid of heights
 %   % along and across the road, unevenly spaced if wanted, and gives
 %   % height, slopes and the surface normal; positions may be given as
@@ -86,6 +86,13 @@
 %   % right, with or without an anti-roll bar (fcn_VD_suspensionAntiRollForces);
 %   % and its demo, script_demo_VD_halfCarRoll. Both half-cars drive with
 %   % fcn_VD_suspensionHalfCarSimulate
+% - New model dt14dof, the four-wheel car on its suspension (W156): dt7dof with
+%   % a body that heaves, rolls and pitches on four springs, and wheels that
+%   % move up and down; 14 degrees of freedom, order 21 (24 with the place on the
+%   % map). fcn_VD_dt14dofParameters, fcn_VD_dt14dofDerivatives and
+%   % fcn_VD_dt14dofRK4 in Functions/dt14dof_MATLAB, for steady speed, with
+%   % steering, on any road; and its demo, script_demo_VD_dt14dofSuspension. Its
+%   % states are in README C4's order, the place on the map first
 % - New fcn_VD_plotVehicleStickFigureRear: the vehicle from the rear or the
 %   % front
 % - The wheel's default mass in all suspension models is 39 kg, not 20 (W193): the

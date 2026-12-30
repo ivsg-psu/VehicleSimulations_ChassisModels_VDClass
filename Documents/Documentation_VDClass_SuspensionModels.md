@@ -4,7 +4,7 @@
 
 *Words: the **body** (sprung mass) is what the springs carry; a **wheel** here includes the hub and brake that move with it (unsprung mass). **Heave** is the body moving straight up and down. **Lift-off** is a tire leaving the road: it can push, never pull. **Wheel hop** is the wheel bouncing between road and spring, near 10 Hz on a car.*
 
-**Status:** IN WORK (D332); plan of 2026-12-23, updated 2026-12-29: the forces are now shared functions for any number of wheels, and the quarter-car uses them (section 1.1). Built so far: the simplest member of the family, a quarter-car on a rigid tire (`fcn_VD_suspensionQuarterCarRigidTire`, 2 states, D320), and the same with a tire that flies and limited travel (`fcn_VD_suspensionQuarterCarAirborne`, 4 states, D323), and step 1 itself in MATLAB (`fcn_VD_suspensionQuarterCarFlexibleTire`, 4 states with the tire's own spring, D326), with a round tire and a pivot arm as options. Still open in step 1: Simulink. Between steps 1 and 2 come two half-cars at steady speed: front and rear axle, which pitches (built, section 2.1, W187), and left and right wheel, which rolls (built, section 2.2, W191). Braking, accelerating and the pivot arm wait until the four-wheel car works at steady speed (D341). Step 2 is designed (24 states, D347).
+**Status:** IN WORK (D332); plan of 2026-12-23, updated 2026-12-29: the forces are now shared functions for any number of wheels, and the quarter-car uses them (section 1.1). Built so far: the simplest member of the family, a quarter-car on a rigid tire (`fcn_VD_suspensionQuarterCarRigidTire`, 2 states, D320), and the same with a tire that flies and limited travel (`fcn_VD_suspensionQuarterCarAirborne`, 4 states, D323), and step 1 itself in MATLAB (`fcn_VD_suspensionQuarterCarFlexibleTire`, 4 states with the tire's own spring, D326), with a round tire and a pivot arm as options. Still open in step 1: Simulink. Between steps 1 and 2 come two half-cars at steady speed: front and rear axle, which pitches (built, section 2.1, W187), and left and right wheel, which rolls (built, section 2.2, W191). Braking, accelerating and the pivot arm wait until the four-wheel car works at steady speed (D341). Step 2, the four-wheel car dt14dof, is built in MATLAB (24 states, D347).
 
 ## Review now
 1. The four-wheel car has its own page: `Documentation_VDClass_FourWheelSuspension.md`.
@@ -33,7 +33,7 @@ A model of a car on springs has two kinds of parts. The **forces** are the same 
 |---|---|
 | Quarter-car | `bodyAcceleration = suspensionForce/bodyMass - g` |
 | Half-car (`fcn_VD_suspensionHalfCarDerivatives`) | the same with two forces, and one for pitch (or for roll, seen from the rear) |
-| Four wheels | the same with four forces, one for pitch and one for roll |
+| Four wheels (`fcn_VD_dt14dofDerivatives`) | the same with four forces, one for pitch and one for roll, joined to dt7dof's motion along the ground |
 
 The quarter-car is the simplest place to see this: `fcn_VD_suspensionQuarterCarDerivatives` calls the shared functions and adds that one line, for a rigid tire (2 states) or one that can be compressed (4 states). DEMO case 10001 in its test drives a whole quarter-car over a speed bump in a few lines.
 

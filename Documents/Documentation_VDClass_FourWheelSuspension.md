@@ -4,11 +4,11 @@
 
 *Words: a **state** is one number the solver carries. The **order** of a model is how many states it has. A **degree of freedom** is one independent way to move. Section 1.1 says how the two differ. The **wheel** here is everything that moves with it: tire, rim, hub, brake.*
 
-**Status:** DESIGN, ready to build, 2026-12-30, Sean Brennan (drafted with Claude). Not built yet.
+**Status:** BUILT in MATLAB, 2026-12-30, Sean Brennan (drafted with Claude): `fcn_VD_dt14dofParameters`, `fcn_VD_dt14dofDerivatives` and `fcn_VD_dt14dofRK4` in `Functions/dt14dof_MATLAB/`, and the demo `script_demo_VD_dt14dofSuspension`. Not built: Simulink. The demo waits for Sean's look.
 
 ## Review now
-1. **Section 1.1**, order against degrees of freedom.
-2. **Section 2**, redrawn after Sean's notes (2026-12-30 10:32): every mass stands alone, the tire's damper is there, and the wheel's rotation has its own diagram. Each diagram has its equations below it.
+1. **The demo** (T033, below), explained in `Documentation_VDClass_DemoExplanation_dt14dofSuspension.md`.
+2. **Section 3.3**, what the finished model was checked against.
 
 ## 1. The states
 Sean's list (2026-12-30 10:04, D347): 21 states, and 3 more from integrating the car's place on the map. **The count of 24 is right**, and it settles Q407: the body moves by its own mass and inertias (B).
@@ -187,6 +187,25 @@ With the large motion above, the largest is `2 h_c r φ̇` = 0.2 m/s², along th
 
 **Left out:** products of two rates (such as roll rate x yaw rate; section 3.1 has their sizes), the wheels' spin as gyroscopes and the torque's reaction on the body, tire forces from camber, and the wheels' inertia against steering. The body's center of mass is taken to be right below or above the whole car's, although four equal wheels would shift it by a few cm.
 
+### 3.3 The finished code against other answers
+All of these are kept tests: `script_test_fcn_VD_dt14dofDerivatives` (D) and `script_test_fcn_VD_dt14dofRK4` (R).
+
+| Checked against | Found |
+|---|---|
+| The car's energies in the fixed map frame, with yaw (D) | the body: section 3.1's table again, 0.28, 0.021 and 0.0021. The wheels up and down: 2.3, 0.022 and 0.0002 m/s², since a body that leans 6 degrees comes 3 mm lower, which the small-angle equations leave out |
+| dt7dof, suspension at rest, with steering, torques and slip (D) | equal within 1E-9 |
+| st2dof at small slips, each wheel rolling at its own speed (D) | within 1% |
+| Both half-cars, with an anti-roll bar (D) | equal within 1E-9 |
+| A mirrored car, road and steering (D, R) | the mirrored motion |
+| dt7dof, with very stiff springs and tires, 79 m with a turn of 0.04 rad (R) | paths within 8 cm, yaw rates within 1% |
+| The load-transfer formula plus the lean, in a steady turn of 3.5 m/s² (R) | 3016.1 N m both |
+| Heave, roll, pitch and warp on waves, two equations each by hand (R) | within 0.3% of the wave's height |
+| Steps of 0.25 ms instead of 1 ms, over a bump in a turn (R) | 0.05 mm |
+
+**Not compared with any measured car.** One simulated second takes about 0.5 s.
+
+**Two differences from dt7dof to know:** the place on the map comes first in the states (README C4), last in dt7dof; and drag and rolling resistance are left out.
+
 ## 4. Values, 2013 Prius
 
 | Value | Number | Source |
@@ -216,35 +235,30 @@ Sean's panels (Q429 B, D346), in real time:
 
 **What to expect in panel 5, by hand:** the inner wheels lift at a steady sideways acceleration of 1.4 g for a car that does not lean, and 1.2 g with this car's lean. Tires on dry asphalt give about 1 g or less (general knowledge, not looked up). So a steady turn should not lift a wheel; roll that swings past its steady angle might. If none lifts, a car with a higher center of mass can show it.
 
+**What came out:** no wheel lifts. In the last swings, 8 degrees each way at 20 m/s and friction 0.75, the car leans 5.6 degrees and its lightest tire keeps 1.2 kN. With the center of mass at 0.95 m the first tire just reaches 0; at 1.10 m the inner wheels rise 8 cm (panel 6, added for this).
+
 **Pure motions are only pure on a car with its center of mass midway between the axles**, as in the half-car's demo; panel 3 then uses such a car. And with tires that hold the road sideways, a rolling body also pushes them sideways, which the half-car that rolls does not have.
 
 ## Plan
-1. The model in MATLAB: its derivatives, then a function to drive it, each with its test.
-2. The demo, Sean's look.
+1. The model in MATLAB: its derivatives, then a function to drive it, each with its test. **Done 2026-12-30.**
+2. The demo (built 2026-12-30), Sean's look (T033).
 3. The same in Simulink (L032).
 4. Braking and accelerating (D341), then the suspension's arms (W157).
 
-**Reused as they are:** the tire, the road, the steering actuator, tire relaxation and the anti-lock brakes. Only the tires' loads change: they come from the springs and the road instead of the load-transfer formula.
+**Reused as they are:** the tire and the road. Only the tires' loads change: they come from the springs and the road instead of the load-transfer formula. The steering actuator, tire relaxation, controllers and anti-lock brakes of `fcn_VD_brushVehicleRK4` are not joined to `fcn_VD_dt14dofRK4` yet.
 
 **Ideas for later demos** (from the first plan): the same lane change in dt7dof and in this model, with the four loads; braking, where the nose dips; one wheel over a bump in a turn; the low-friction demo's roads driven again (W124).
 
-**Tests to build**
-- The derivatives against the energies in the fixed map frame, with yaw (section 3.1; the scratch check becomes a test).
-- With the springs' motion held at 0, `V̇` and `ṙ` equal those of dt7dof, and with a linear tire those of st2dof.
-- On level ground, straight ahead, nothing moves.
-- Without steering and side forces, and without the lean term: left and right alike it is the half-car that pitches; front and rear alike, the half-car that rolls.
-- With very stiff springs it gives dt7dof's path and speeds.
-- In a steady turn, the loads are the load-transfer formula plus the lean.
-- The four ways to move, against the exact steady solution; mirrored steering and road give the mirrored motion.
-- The inner tire's load reaches 0 and stays there.
+**The tests that were planned are built;** section 3.3 lists what they found.
 
 ## Tests for the user
-(none yet)
+- **T033, the demo.** After `script_demo_VD`, type `script_demo_VD_dt14dofSuspension`. Is each panel clear, and does its motion look right? Panel 5 above all: can the steering be seen from the front? Panel 6 was not in Sean's list: keep it?
 
 ## Open questions
 (none)
 
 ## Change log
+- 2026-12-30 11:23, Claude: built, with its tests and demo (W156). Section 3.3 is new; the list of planned tests is out, since they exist.
 - 2026-12-30 10:52, Claude: section 3.1 is new and section 3 has the turning frame's terms, `- r V` and `+ r U`, written out. Sean: "These do not match the body-fixed equation form in the st2dof, for example, which account for the non-Newtonian frame." They were hidden in `ax` and `ay`.
 - 2026-12-30 10:50, Claude: Q432, the model's name: A, `dt14dof` (D349). The other choice was a name by order, `dt21order`.
 - 2026-12-30 10:42, Claude: Sean's notes of 10:32: "the damping of the tire (to the ground) is missing", the view with the wheels attached "is confusing because the wheel mass is not associated with the body mass", and "the free body diagram of the tire's rotation is also missing". All right; section 2 has a diagram and its equations per mass now, and section 3 says how they combine. Section 1.1, order and degrees of freedom, is new. Q430: A, 39 kg (D348).

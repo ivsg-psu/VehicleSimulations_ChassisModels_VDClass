@@ -187,6 +187,10 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   % * halfCarPitch added after it (W187); every later demo's number goes up
 %   %   by one. Its title says 4 degrees of freedom (Sean, T030)
 %   % * halfCarRoll added after that (W191); later numbers go up by one again
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * dt14dofSuspension added after that (W156); later numbers go up by one
 
 % TO-DO:
 %
@@ -417,6 +421,15 @@ examples(end).Description = ['A car driving straight ahead, seen from the rear: 
 	'only roll; how the roll inertia decides whether the left feels the right; and what an anti-roll bar does. All in real time (W191).'];
 examples(end).RunTime = 'about 1 min 20 s';
 examples(end).Script = 'script_demo_VD_halfCarRoll';
+
+examples(end+1).Name = 'dt14dofSuspension';
+examples(end).Group = "parts";
+examples(end).Title = 'A four-wheel car on its suspension, with 14 degrees of freedom';
+examples(end).Description = ['The whole car: dt7dof with a body that heaves, rolls and pitches on four springs, and wheels that move up and down. ' ...
+	'Its motions; a bump under one side, first in front, then in the rear; roads that only heave, only roll, only pitch it, or only work the springs; rough ground; ' ...
+	'and steering from side to side: does a wheel lift? Then the same with a very high center of mass. All in real time (W156).'];
+examples(end).RunTime = 'about 1 min 50 s';
+examples(end).Script = 'script_demo_VD_dt14dofSuspension';
 
 
 % ---- Maneuvers, scoring, plotting ----
