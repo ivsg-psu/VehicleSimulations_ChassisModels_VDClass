@@ -185,7 +185,7 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   %   and friction" (W190, T027)
 %   % * quarterCar has one more panel, a pothole at speed (W190, Q421)
 %   % * halfCarPitch added after it (W187); every later demo's number goes up
-%   %   by one
+%   %   by one. Its title says 4 degrees of freedom (Sean, T030)
 
 % TO-DO:
 %
@@ -401,11 +401,11 @@ examples(end).Script = 'script_demo_VD_quarterCar';
 
 examples(end+1).Name = 'halfCarPitch';
 examples(end).Group = "parts";
-examples(end).Title = 'A half-car: front and rear wheel, heave and pitch';
-examples(end).Description = ['One side of a car at steady speed, seen from the side: half the body on its front and rear wheel. Its two ' ...
-	'motions, up and down and nose up or down; a speed bump, at three speeds; waves that lift both wheels together or one at a time; ' ...
-	'and how the pitch inertia decides whether the rear feels what happens in front (W187).'];
-examples(end).RunTime = 'about 50 s';
+examples(end).Title = 'A half-car with 4 degrees of freedom: heave, pitch, two wheels';
+examples(end).Description = ['One side of a car at steady speed, seen from the side: half the body on its front and rear wheel. Its four motions: ' ...
+	'the body up and down and nose up or down, and each wheel; a speed bump at three speeds, with the force on the tire; waves that make the car only ' ...
+	'heave or only pitch; and how the pitch inertia decides whether the rear feels what happens in front. All in real time (W187).'];
+examples(end).RunTime = 'about 1 min 35 s';
 examples(end).Script = 'script_demo_VD_halfCarPitch';
 
 

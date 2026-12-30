@@ -79,6 +79,8 @@
 %   % front and a rear wheel, moving up and down and pitching, at steady
 %   % speed; its equations, fcn_VD_suspensionHalfCarDerivatives; and its demo,
 %   % script_demo_VD_halfCarPitch
+% - fcn_VD_demoPanels: a panel may move what it drew instead of drawing it anew
+%   % (field InPlace), so its animation keeps real time; new option FigureSize
 % - fcn_VD_suspensionQuarterCarFlexibleTire also drives on a road with a
 %   % grid of heights, and has a new TireShape, "envelope": one contact point
 %   % on a road that the tire's circle has rolled over

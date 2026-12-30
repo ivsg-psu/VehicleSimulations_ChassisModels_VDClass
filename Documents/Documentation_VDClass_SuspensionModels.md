@@ -115,7 +115,7 @@ with a and b the distances from the center of mass to the front and rear axle. T
 | What | Result |
 |---|---|
 | Natural frequencies (scratch prototype, a = 1.10 m) | heave 1.5 Hz, pitch 1.8 Hz, wheels 16 Hz |
-| 8 cm speed bump at 5, 10 and 20 m/s | largest pitch 1.7, 1.6 and 1.1 degrees |
+| 8 cm speed bump at 5, 10 and 20 m/s | largest pitch 1.7, 1.6 and 1.1 degrees; largest force on the front tire 7.6, 10.6 and 14.1 kN (3.8 at rest) |
 | This car against two separate quarter-cars, that bump at 10 m/s | up to 9 mm apart in front, 12 mm in the rear |
 | One simulated second | 0.11 s |
 
@@ -126,7 +126,7 @@ with a and b the distances from the center of mass to the front and rear axle. T
 - In the air, the center of mass falls at exactly g and the angular momentum does not change.
 - On the rubber stops at 20 m/s, 1 ms steps give the same as 0.2 ms, within 0.2 mm.
 
-**Demo:** `script_demo_VD_halfCarPitch`, six panels, explained in `Documentation_VDClass_DemoExplanation_HalfCarPitch.md`.
+**Demo:** `script_demo_VD_halfCarPitch`, seven panels, explained in `Documentation_VDClass_DemoExplanation_HalfCarPitch.md`.
 
 **What comes next, in Sean's order (D341):** the roll half-car (W191), the four-wheel car at steady speed (section 3), and only then braking, accelerating and the pivot arms (D326, section 4). Simulink follows MATLAB (L032).
 

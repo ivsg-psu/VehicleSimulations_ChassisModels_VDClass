@@ -43,7 +43,7 @@ function demoFigure = fcn_VD_demoPanels(panels, options)
 %       demoFigure = fcn_VD_demoPanels(panels, ...
 %           (Goal=goal), (FigureTag=figureTag), (StartPanel=startPanel), ...
 %           (AutoPlay=autoPlay), (PlaySpeed=playSpeed), (WaitAtEnd=waitAtEnd), ...
-%           (FigNum=figNum))
+%           (FigureSize=figureSize), (FigNum=figNum))
 %
 %      Optional inputs are given as Name=Value pairs after the required
 %      input, in any order. Any option not given takes its default.
@@ -93,6 +93,19 @@ function demoFigure = fcn_VD_demoPanels(panels, options)
 %                    (measured, hidden), so an animation's frames are
 %                    best drawn without one (label things in the plot,
 %                    and give the legend in a still panel before it).
+%         InPlace  - (optional field) true for an animation that must keep
+%                    real time. Within such a panel nothing is deleted from
+%                    one step to the next: DrawFcn draws everything at the
+%                    first step it is asked for, keeps the handles with
+%                       setappdata(axesHandle, 'demoPanels_held', handles)
+%                    and after that only moves them;
+%                       getappdata(axesHandle, 'demoPanels_held')
+%                    is [] whenever it must draw anew. Seconds is then one
+%                    number. While playing, steps are skipped when the
+%                    computer cannot draw them all, so the motion never
+%                    falls behind the clock, and the step count and progress
+%                    bar are refreshed 4 times per second. [] or a missing
+%                    field for false.
 %
 %     (OPTIONAL INPUTS, given as Name=Value pairs)
 %
@@ -123,6 +136,9 @@ function demoFigure = fcn_VD_demoPanels(panels, options)
 %      figure (the reader can still step back and forward meanwhile);
 %      false to return once playing stops. In a hidden run it never waits.
 %      Default is true.
+%
+%      FigureSize: [width height] in pixels of a new figure. Default is
+%      [760 720]. A screen that is smaller gets a smaller figure.
 %
 %      FigNum: a figure number to use instead of the figure found by
 %      FigureTag. Default is [] (use FigureTag). If set to -1, skips any
@@ -233,6 +249,13 @@ function demoFigure = fcn_VD_demoPanels(panels, options)
 % - closes the demo menu's "starting" window (Tag 'demoMenu_loading')
 %   % when the demo's figure opens (VDClass W128, MF7 and MF11; to be
 %   % reported to Templates, W112)
+%
+% 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added the panel field InPlace, for animations that keep real time: the
+%   % step's objects are moved, not drawn anew, and steps are skipped when
+%   % drawing falls behind (VDClass W187; Sean, T030: "they still do not come
+%   % close to realtime"; to be reported to Templates)
+% - Added the FigureSize option, for panels with many plots (W187)
 
 % TO-DO:
 %
@@ -254,6 +277,7 @@ arguments
     options.AutoPlay = true                       % Start playing
     options.PlaySpeed = 1                         % How much faster than Seconds to play
     options.WaitAtEnd = true                      % Wait for the reader to close the figure
+    options.FigureSize = [760 720]                % Size of a new figure, pixels
     options.FigNum = []                           % Figure to use; [] by tag, -1 for fast mode
 end
 
@@ -323,6 +347,9 @@ if 0==flag_max_speed
             if ~isa(thisPanel.DrawFcn,'function_handle')
                 error('VD:demoPanels:badPanels','panels(%.0f).DrawFcn must be a function handle.', ith_panel);
             end
+            if fcn_INTERNAL_isInPlace(thisPanel) && ~isscalar(thisPanel.Seconds)
+                error('VD:demoPanels:badPanels','panels(%.0f).Seconds must be one number, since the panel is InPlace.', ith_panel);
+            end
             if isfield(thisPanel,'Marks') && ~isempty(thisPanel.Marks)
                 if ~isnumeric(thisPanel.Marks) || any(thisPanel.Marks<1) || any(thisPanel.Marks>thisPanel.Nsteps) || any(thisPanel.Marks~=round(thisPanel.Marks))
                     error('VD:demoPanels:badPanels','panels(%.0f).Marks must be step numbers from 1 to %.0f (its Nsteps).', ith_panel, thisPanel.Nsteps);
@@ -339,6 +366,9 @@ if 0==flag_max_speed
         end
         if ~isnumeric(options.PlaySpeed) || ~isscalar(options.PlaySpeed) || options.PlaySpeed<=0
             error('VD:demoPanels:badOption','The PlaySpeed option must be one number above 0.');
+        end
+        if ~isnumeric(options.FigureSize) || numel(options.FigureSize)~=2 || any(options.FigureSize<200)
+            error('VD:demoPanels:badOption','The FigureSize option must be [width height] in pixels, 200 or more each.');
         end
         if ~isscalar(options.AutoPlay) || ~isscalar(options.WaitAtEnd)
             error('VD:demoPanels:badOption','The AutoPlay and WaitAtEnd options must each be true or false.');
@@ -367,7 +397,12 @@ else
         % A new figure is made taller than MATLAB's default, so the plot
         % keeps its room above the control strip
         defaultPosition = get(groot, 'DefaultFigurePosition');
-        figureSize = [760 720];
+        figureSize = options.FigureSize(:)';
+        if ~isequal(figureSize, [760 720])
+            % Room for the title bar and the taskbar
+            screenSize = get(groot, 'ScreenSize');
+            figureSize = min(figureSize, max(screenSize(3:4) - [40 120], [760 720]));
+        end
         figureBottom = max(defaultPosition(2) + defaultPosition(4) - figureSize(2), 40);
         demoFigure = figure('Tag', options.FigureTag, 'Position', [defaultPosition(1) figureBottom figureSize]);
     else
@@ -423,6 +458,7 @@ fcn_INTERNAL_render(demoFigure);
 
 % Play, and wait: the loop ends when the figure is closed, or when
 % playing stops and there is no reason to wait
+playClock = []; % for InPlace panels: when their playing started, and at which step
 while ishghandle(demoFigure)
     state = getappdata(demoFigure, 'demoPanelsState');
     if state.IsPlaying
@@ -436,6 +472,16 @@ while ishghandle(demoFigure)
         if isfield(state, 'RenderedAt') && ~isempty(state.RenderedAt)
             secondsLeft = secondsLeft - toc(state.RenderedAt);
         end
+        isInPlace = fcn_INTERNAL_isInPlace(state.Panels(state.Panel));
+        if isInPlace
+            % The clock starts anew in every panel, and after every button
+            clockKey = [state.Panel state.ChangeCount state.PlaySpeed];
+            if isempty(playClock) || ~isequal(playClock.Key, clockKey)
+                playClock = struct('Key', clockKey, 'Start', tic, 'Step', state.Step);
+            end
+            stepsPerSecond = state.PlaySpeed/max(state.Panels(state.Panel).Seconds, 1E-6);
+            secondsLeft = (state.Step + 1 - playClock.Step)/stepsPerSecond - toc(playClock.Start);
+        end
         pause(max(secondsLeft, 0));
         if ~ishghandle(demoFigure)
             break
@@ -443,6 +489,11 @@ while ishghandle(demoFigure)
         state = getappdata(demoFigure, 'demoPanelsState');
         if state.IsPlaying && state.ChangeCount==countBefore
             [nextPanel, nextStep, flagPastEnd] = fcn_INTERNAL_stepForward(state.Panels, state.Panel, state.Step);
+            if isInPlace && nextPanel==state.Panel && ~flagPastEnd
+                % Behind the clock: skip to the step that is due now
+                stepDue = playClock.Step + floor(toc(playClock.Start)*stepsPerSecond);
+                nextStep = min(max(nextStep, stepDue), state.Panels(state.Panel).Nsteps);
+            end
             if flagPastEnd
                 state.IsPlaying = false;
                 setappdata(demoFigure, 'demoPanelsState', state);
@@ -635,6 +686,8 @@ if ~isempty(state) && axesBottom < axesTop - 0.05
         'InnerPosition', [0.10 axesBottom 0.80 axesTop-axesBottom]);
     fcn_INTERNAL_placeLegend(demoFigure);
     fcn_INTERNAL_drawProgress(demoFigure); % its marker box is sized in pixels
+    state.DrawnPanel = 0; % an InPlace panel must be laid out anew in the new size
+    setappdata(demoFigure, 'demoPanelsState', state);
 end
 end % Ends fcn_INTERNAL_layout
 
@@ -914,6 +967,12 @@ else
 end
 end % Ends fcn_INTERNAL_nextSpeed
 
+%% fcn_INTERNAL_isInPlace
+function isInPlace = fcn_INTERNAL_isInPlace(thisPanel)
+% True for a panel whose steps move what is drawn, instead of drawing anew
+isInPlace = isfield(thisPanel, 'InPlace') && isequal(thisPanel.InPlace, true);
+end % Ends fcn_INTERNAL_isInPlace
+
 %% fcn_INTERNAL_secondsOf
 function seconds = fcn_INTERNAL_secondsOf(thisPanel, thisStep)
 % How long a step is shown while playing
@@ -933,15 +992,30 @@ state = getappdata(demoFigure, 'demoPanelsState');
 state.RenderedAt = tic; % the playing loop counts the drawing time toward the step's time
 setappdata(demoFigure, 'demoPanelsState', state);
 demoAxes = state.Axes;
-% Tiles an earlier step made go, and the main axes come back
-delete(findall(demoFigure, 'Type', 'axes', 'Tag', 'demoPanels_tile'));
-set(demoAxes, 'Visible', 'on');
-delete(allchild(demoAxes));
-legend(demoAxes, 'off');
-colorbar(demoAxes, 'off');
-hold(demoAxes, 'on');
 thisPanel = state.Panels(state.Panel);
-stepLines = thisPanel.DrawFcn(demoAxes, state.Step);
+isMovedOnly = fcn_INTERNAL_isInPlace(thisPanel) && isfield(state, 'DrawnPanel') && state.DrawnPanel==state.Panel;
+if isMovedOnly
+    % An InPlace panel that is already there: its DrawFcn moves what it drew
+    stepLines = thisPanel.DrawFcn(demoAxes, state.Step);
+    isStatusDue = ~state.IsPlaying || state.Step==thisPanel.Nsteps || toc(state.StatusAt) > 0.25;
+    if ~isStatusDue
+        drawnow;
+        return
+    end
+else
+    setappdata(demoAxes, 'demoPanels_held', []);
+    % Tiles an earlier step made go, and the main axes come back
+    delete(findall(demoFigure, 'Type', 'axes', 'Tag', 'demoPanels_tile'));
+    set(demoAxes, 'Visible', 'on');
+    delete(allchild(demoAxes));
+    legend(demoAxes, 'off');
+    colorbar(demoAxes, 'off');
+    hold(demoAxes, 'on');
+    stepLines = thisPanel.DrawFcn(demoAxes, state.Step);
+end
+state.DrawnPanel = state.Panel;
+state.StatusAt = tic;
+setappdata(demoFigure, 'demoPanelsState', state);
 countText = sprintf('Panel %.0f of %.0f, step %.0f of %.0f', state.Panel, numel(state.Panels), state.Step, thisPanel.Nsteps);
 if isempty(state.Goal)
     goalLine = countText;

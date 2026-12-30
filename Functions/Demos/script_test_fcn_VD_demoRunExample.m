@@ -1095,20 +1095,25 @@ fcn_INTERNAL_runComputedAgain('halfCarPitch');
 fcn_INTERNAL_assertSolidLines('halfCarPitch');
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
-% Panel 3: the largest pitch gets smaller with speed
-assert(all(diff(evalin('base', 'largestPitches')) < 0));
-% Panel 4: whole waves between the wheels heave the car, half ones pitch it,
-% and it repeats. With exact waves it repeats exactly; the tire's circle
-% smooths short waves a little more
-amplitudesHere = evalin('base', 'vertcat(waveRuns.Amplitudes)');
-assert(max(abs(amplitudesHere(3:4,:)./amplitudesHere(1:2,:) - 1), [], 'all') < 0.05);
-assert(amplitudesHere(1,1) > 3*amplitudesHere(2,1) && amplitudesHere(2,2) > 10*amplitudesHere(1,2));
+% Panel 3: faster, the body moves less and the front tire is pushed harder;
+% standing still it carries its share of the weight
+assert(all(diff(evalin('base', 'largestPitches')) < 0) && all(diff(evalin('base', 'largestHeaves')) < 0));
+assert(all(diff(evalin('base', 'largestForces')) > 0));
+weightInFront = (612*1.63/2.7 + 20)*9.81/1000;                                                   % kN: body and wheel
+assert(abs(evalin('base', 'restForce') - weightInFront) < 0.01);
+% Panel 4: whole waves between the wheels only heave the car, half ones only
+% pitch it, and it repeats. The tire's circle smooths short waves a little more
+heaves = evalin('base', '100*waveAmplitudes(:,1)');                                               % cm
+pitches = evalin('base', '180/pi*waveAmplitudes(:,2)');                                           % deg
+assert(all(heaves([1 3]) > 3) && all(heaves([2 4]) < 0.1) && all(pitches([2 4]) > 1.3) && all(pitches([1 3]) < 0.01));
 % Panel 5: before its own wheel is at the bump, the rear stands still with
-% inertia mass*a*b, and moves the same way as the front with twice that
-assert(evalin('base', 'rearMoveSeparate') < 1E-3 && evalin('base', 'rearMoveCoupled') > 10);       % mm
-assert(evalin('base', 'max(coupledRun.BodyHeights(rearBeforeBump,2))') > 0.01);                    % m, up
-% Panel 6: this car's ends do feel each other
-assert(all(evalin('base', 'quarterGaps') > 5));                                                % mm
+% inertia mass*a*b. With half of that it first goes down, with twice that up
+rearMoves = evalin('base', 'rearMoves');                                                          % mm, inertia 0.5, 1 and 2 times mass*a*b
+assert(rearMoves(2) < 1E-3 && all(rearMoves([1 3]) > 10));
+firstMoves = evalin('base', 'arrayfun(@(run) interp1(run.PastBump, run.BodyHeights(:,2), 0.7), inertiaRuns)');   % m
+assert(firstMoves(1) < -0.005 && firstMoves(3) > 0.005);
+% Panel 6: with that inertia, the car is two separate quarter-cars
+assert(evalin('base', 'quarterGap') < 0.01);                                                      % mm
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

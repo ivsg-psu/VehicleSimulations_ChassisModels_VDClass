@@ -1735,3 +1735,16 @@ Affects: W190.
 - So the order is: pitch half-car, roll half-car (W191, new), four-wheel car at steady speed, then braking, accelerating and the pivot arms.
 - Claude's reading of the waves, to be confirmed (Q425): 1, 1.5, 2 and 2.5 waves in one wheelbase. Wave lengths of 1.5 L and 2.5 L are neither in step nor out of step, and wave lengths above 2 L never repeat.
 Affects: W187, W191, W156, W157.
+
+## D342 · 2026-12-29 21:14, 21:53 and 22:12 ET · Sean Brennan  ← T030 (needs changes), Q425 (A), Q426 (by notes in the chat)
+Q425: "(A) Waves per wheelbase": panel 4 keeps 1, 1.5, 2 and 2.5 waves between the wheels. The half-car's demo is not approved yet; Sean's notes on it, in short quotes:
+- Which model: "Unclear even in Panel 1 whether the 2DOF or 4DOF model is being used. This should be stated very clearly."
+- Pace: "The simulations are way too slow. Even speeding the animations up by 4x, they still do not come close to realtime". Things to highlight get their own short interval, with "zoom or an attention box around the area that should be the focus".
+- Panel 3: "have a 3rd subplot showing the forces. Sean suspects that the forces will increase, with increasing speed"; "instead of plotting by time, please plot by station".
+- Panel 4: four rows, the animation at left, pitch and heave in one plot at right; "The plots should be static except with the current points"; "at least 5 'waves'", "preferably in real time".
+- Panel 5: "compare mass*a*b with 2*mass*a*b and 0.5*mass*a*b all on the same plot"; "Is it possible to overlay all 3?"
+- Panel 6: "should only be mass*a*b versus purely separate quarter-car models. They will be almost the same, and that's the point." Measured pitch inertias of production vehicles, which another repo collects, show "a very clear and rather tight normal distribution about m*a*b"; "We may end up adding that detail, later" (W192).
+- New panel 7 with the main points.
+- Colors (22:12): "Green usually implies good [...] mass times A times B should be green. [...] The other colors can be variants on red, such as purple and bright red."
+Claude's choices on the way: panel 4's car has its center of mass midway between the wheels, since the Prius' own keeps 0.8 cm of heave at half waves; panel 3 has no drawn cars any more, to give the three plots room.
+Affects: W187, W191, W192 (new).
