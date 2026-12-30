@@ -16,6 +16,10 @@
 % 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_getStateNames
 %   % * dt7dof's wheel speeds in README C5's order (W018)
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_getStateNames
+%   % * dt14dof (W156)
 
 % TO-DO:
 %
@@ -56,6 +60,8 @@ expected = struct( ...
 	'st2dof',             ["V" "r" "X" "Y" "Phi"], ...
 	'st5dof',             ["U" "V" "r" "omegaFront" "omegaRear" "X" "Y" "Phi"], ...
 	'dt7dof',             ["U" "V" "r" "omegaFL" "omegaRL" "omegaRR" "omegaFR" "X" "Y" "Phi"], ... % README C5's order FL RL RR FR (W018)
+	'dt14dof',            ["X" "Y" "Phi" "U" "V" "r" "omegaFL" "omegaRL" "omegaRR" "omegaFR" "z" "zDot" "roll" "rollRate" "pitch" "pitchRate" ...
+		"zFL" "zFLDot" "zRL" "zRLDot" "zRR" "zRRDot" "zFR" "zFRDot"], ... % README C4 (W156)
 	'kinematicPointMass', ["X" "Y" "Phi"], ...
 	'kinematicBicycle',   ["X" "Y" "Phi"], ...
 	'body2Global',        ["X" "Y" "Phi"], ...
@@ -109,7 +115,7 @@ c6Names = string(regexp(c6Line, '`([A-Za-z0-9]+)`', 'tokens'));
 % Names allowed although not in C6 (none now; VDCore Q091 added omegaMotor)
 notYetInC6 = strings(0,1);
 
-modelNames = ["st2dof" "st5dof" "dt7dof" "kinematicPointMass" "kinematicBicycle" "body2Global" "firstOrderEngine"];
+modelNames = ["st2dof" "st5dof" "dt7dof" "dt14dof" "kinematicPointMass" "kinematicBicycle" "body2Global" "firstOrderEngine"];
 for ith_model = 1:length(modelNames)
 	stateNames = fcn_VD_getStateNames(modelNames(ith_model));
 	for ith_state = 1:length(stateNames)

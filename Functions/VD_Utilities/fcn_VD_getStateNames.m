@@ -14,7 +14,7 @@ function [stateNames, stateUnits, stateDescriptions] = fcn_VD_getStateNames(mode
 % INPUTS:
 %
 %      modelName: text, one of the models in the EDIT HERE block (case
-%      does not matter): "st2dof", "st5dof", "dt7dof",
+%      does not matter): "st2dof", "st5dof", "dt7dof", "dt14dof",
 %      "kinematicPointMass", "kinematicBicycle", "body2Global",
 %      "firstOrderEngine".
 %
@@ -58,14 +58,18 @@ function [stateNames, stateUnits, stateDescriptions] = fcn_VD_getStateNames(mode
 % - In fcn_VD_getStateNames
 %   % * dt7dof's wheel speeds in README C5's order omegaFL omegaRL
 %   %   omegaRR omegaFR (W018, D223)
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_getStateNames
+%   % * New model dt14dof, the four-wheel car on its suspension (W156)
 
 % TO-DO:
 %
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu
 % - (done 2026-12-19, W018) dt7dof's wheels reordered to README C5's
 %   FL RL RR FR; the dt7dof row below follows.
-% - The README state order [X Y Phi U V r ...] (VDCore W057) is not used
-%   by any model yet; when a model moves to it, change its row here and
+% - The README state order [X Y Phi U V r ...] (VDCore W057) is used only
+%   by dt14dof; when another model moves to it, change its row here and
 %   its code together.
 
 arguments
@@ -128,6 +132,26 @@ models.dt7dof = [ ...
 	 'omegaRR', 'rad/s', 'rear right wheel (3) angular velocity'
 	 'omegaFR', 'rad/s', 'front right wheel (4) angular velocity'}
 	pose];
+% dt14dof is the first model in README C4's order, the place on the map first
+% (W156, D347)
+models.dt14dof = [ ...
+	pose
+	bodyVelocities
+	models.dt7dof(4:7,:)
+	{'z',         'm',     'height of the body''s center of mass, from rest'
+	 'zDot',      'm/s',   'its rate'
+	 'roll',      'rad',   'roll angle of the body, positive right side down'
+	 'rollRate',  'rad/s', 'its rate'
+	 'pitch',     'rad',   'pitch angle of the body, positive nose down'
+	 'pitchRate', 'rad/s', 'its rate'
+	 'zFL',       'm',     'height of the front left wheel (1), from rest'
+	 'zFLDot',    'm/s',   'its rate'
+	 'zRL',       'm',     'height of the rear left wheel (2), from rest'
+	 'zRLDot',    'm/s',   'its rate'
+	 'zRR',       'm',     'height of the rear right wheel (3), from rest'
+	 'zRRDot',    'm/s',   'its rate'
+	 'zFR',       'm',     'height of the front right wheel (4), from rest'
+	 'zFRDot',    'm/s',   'its rate'}];
 models.kinematicPointMass = pose;
 models.kinematicBicycle = pose;
 models.body2Global = pose;
