@@ -13,6 +13,9 @@
 %
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - TEST 20010: the menu widens to show its longest title whole (W128, MF1)
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - TEST 20011 and 20012: a long list scrolls (W195)
 
 % TO-DO:
 %
@@ -314,6 +317,82 @@ assert(textExtent(3) <= textPixels(3) || menuPixels(3) >= screenSize(3) - 41, ..
 assert(menuPixels(3) > 620, 'the menu did not widen for the long title');
 delete(menuFigure);
 
+%% TEST case: A long list scrolls, by bar, wheel and keys
+figNum = 20011;
+titleString = sprintf('TEST case: A long list scrolls, by bar, wheel and keys');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+[testDemoList, testDemoFiles, testFolder, memoryFile] = fcn_INTERNAL_testSetup(); %#ok<ASGLU> for automatic testing only (the same line in every section)
+longDemoList = repmat(testDemoList, 20, 1); % 40 demos
+menuResult = fcn_VD_demoMenu(longDemoList, MenuTitle='Test demos', WaitForChoice=false, MaxRowsShown=8, FigNum=figNum);
+menuFigure = menuResult.MenuFigure;
+slider = findobj(menuFigure,'Tag','demoMenu_slider');
+wheelFcn = get(menuFigure, 'WindowScrollWheelFcn');
+keyFcn = get(menuFigure, 'WindowKeyPressFcn');
+% The window has the height of 8 rows, not of 40, and fits the screen
+menuPixels = getpixelposition(menuFigure);
+screenSize = get(groot, 'ScreenSize');
+assert(menuPixels(4) < 500 && menuPixels(4) < screenSize(4));
+% At the start, rows 1 to 8 are whole in the window; the others are not in it
+assert(isequal(fcn_INTERNAL_rowsInView(menuFigure), 1:8));
+% The wheel moves it by 2 rows per notch, and never past the ends
+wheelFcn(menuFigure, struct('VerticalScrollCount', 1));
+assert(isequal(fcn_INTERNAL_rowsInView(menuFigure), 3:10));
+wheelFcn(menuFigure, struct('VerticalScrollCount', -5));
+assert(isequal(fcn_INTERNAL_rowsInView(menuFigure), 1:8));
+% The keys
+keyFcn(menuFigure, struct('Key','downarrow','Character',''));
+assert(isequal(fcn_INTERNAL_rowsInView(menuFigure), 2:9));
+keyFcn(menuFigure, struct('Key','uparrow','Character',''));
+assert(isequal(fcn_INTERNAL_rowsInView(menuFigure), 1:8));
+keyFcn(menuFigure, struct('Key','pagedown','Character',''));
+assert(isequal(fcn_INTERNAL_rowsInView(menuFigure), 11:18));
+keyFcn(menuFigure, struct('Key','pageup','Character',''));
+assert(isequal(fcn_INTERNAL_rowsInView(menuFigure), 1:8));
+keyFcn(menuFigure, struct('Key','end','Character',''));
+assert(isequal(fcn_INTERNAL_rowsInView(menuFigure), 33:40));
+assert(abs(get(slider,'Value')) < 0.5); % the bar follows
+% A row that was scrolled to is chosen by a click
+fcn_INTERNAL_press(menuFigure, 'demoMenu_demo40');
+assert(strcmp(getappdata(menuFigure,'demoMenuState').Choice, '40'));
+% The bar: its top is the list's start
+set(slider, 'Value', get(slider,'Max'));
+sliderFcn = get(slider, 'Callback');
+sliderFcn(slider, []);
+assert(isequal(fcn_INTERNAL_rowsInView(menuFigure), 1:8));
+% The bar does not cover the rows
+sliderPixels = getpixelposition(slider, true);
+rowPixels = getpixelposition(findobj(menuFigure,'Tag','demoMenu_row1'), true);
+assert(rowPixels(1) + rowPixels(3) <= sliderPixels(1) + 1);
+% Make sure plot opened up
+assert(isequal(get(menuFigure,'Number'),figNum));
+delete(menuFigure);
+% A list that fits has no bar, and the wheel does not move it
+menuResult = fcn_VD_demoMenu(testDemoList, WaitForChoice=false, FigNum=figNum);
+assert(isempty(findobj(menuResult.MenuFigure,'Tag','demoMenu_slider')));
+wheelFcn = get(menuResult.MenuFigure, 'WindowScrollWheelFcn');
+wheelFcn(menuResult.MenuFigure, struct('VerticalScrollCount', 3));
+assert(isequal(fcn_INTERNAL_rowsInView(menuResult.MenuFigure), 1:2));
+delete(menuResult.MenuFigure);
+
+%% TEST case: A long list opens at the next demo, and counts those shown
+figNum = 20012;
+titleString = sprintf('TEST case: A long list opens at the next demo, and counts those shown');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+[testDemoList, testDemoFiles, testFolder, memoryFile] = fcn_INTERNAL_testSetup(); %#ok<ASGLU> for automatic testing only (the same line in every section)
+% 40 demos with names of their own; the memory file says the first 25 are shown
+longDemoList = repmat(testDemoList, 20, 1);
+longDemoList(:,1) = arrayfun(@(n) sprintf('script_demo_none%.0f', n), (1:40)', 'UniformOutput', false);
+shownScripts = longDemoList(1:25,1);
+save(memoryFile, 'shownScripts');
+menuResult = fcn_VD_demoMenu(longDemoList, MemoryFile=memoryFile, WaitForChoice=false, MaxRowsShown=8, FigNum=figNum);
+menuFigure = menuResult.MenuFigure;
+rowsInView = fcn_INTERNAL_rowsInView(menuFigure);
+assert(all(ismember(25:27, rowsInView)), 'demo 26 is next, but rows %s are in view', mat2str(rowsInView));
+assert(strcmp(get(findobj(menuFigure,'Tag','demoMenu_status'),'String'), 'Status: 25 of 40 demos shown; next is demo 26.'));
+assert(isequal(get(menuFigure,'Number'),figNum));
+delete(menuFigure);
+delete(memoryFile); % for automatic testing only: made by this section
+
 %% TEST case: Wrong inputs and choices are errors
 figNum = 20009;
 titleString = sprintf('TEST case: Wrong inputs and choices are errors');
@@ -324,6 +403,7 @@ badCases = {
     {{'only one column'}},                         'VD:demoMenu:badList';
     {testDemoList(:,1:2)},                         'VD:demoMenu:badList';
     {testDemoList, 'Responses', 3},                'VD:demoMenu:badOption';
+    {testDemoList, 'MaxRowsShown', 0},             'VD:demoMenu:badOption';
     {testDemoList, 'Responses', 'x'},              'VD:demoMenu:badChoice';
     {testDemoList, 'Responses', '3'},              'VD:demoMenu:badChoice'};
 for ith_case = 1:size(badCases,1)
@@ -466,6 +546,19 @@ evalin('base', 'clear demoTestRecord');
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_rowsInView
+function rowsInView = fcn_INTERNAL_rowsInView(menuFigure)
+% The numbers of the demos whose rows are whole inside the viewport
+viewPixels = getpixelposition(findobj(menuFigure,'Tag','demoMenu_viewport'), true);
+numDemos = size(getappdata(menuFigure,'demoMenuState').DemoList, 1);
+isInView = false(1, numDemos);
+for ith_demo = 1:numDemos
+    rowPixels = getpixelposition(findobj(menuFigure,'Tag',sprintf('demoMenu_row%.0f', ith_demo)), true);
+    isInView(ith_demo) = rowPixels(2) >= viewPixels(2) - 1 && rowPixels(2) + rowPixels(4) <= viewPixels(2) + viewPixels(4) + 1;
+end
+rowsInView = find(isInView);
+end % Ends fcn_INTERNAL_rowsInView
 
 %% fcn_INTERNAL_press
 function fcn_INTERNAL_press(menuFigure, controlTag)

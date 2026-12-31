@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q440 · S001 · W198 (W167 to W169 are free too) · D360 · T038 · B023 · L044 · R001**
+**ID ledger: next Q443 · S001 · W198 (W167 to W169 are free too) · D361 · T041 · B023 · L044 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -36,16 +36,17 @@
 - **How:** each model matches the smaller one in a case both can do. The half-car is drawn with the stick figure from the side, which has a spring and a damper at each wheel.
 - **Then:** braking and accelerating with the suspension's swing arms: anti-dive, anti-squat, anti-pitch (D341, W157); after that the roll axis and its demo (W197, D359).
 - **Next by:** Sean
-- **Next:** Sean's look at the anti-roll bar demo (T036) and at the roll demo without its bar panel (T037); then a merge can be asked for.
-- **Sean's part:** Light: a look at two demos
-- **Duration:** Sean 10 min
+- **Next:** one review sequence (D360), `Documents/Documentation_VDClass_Review_SuspensionDemos.md`: the scrolling menu (T038), Demos 14 and 12 (T036, T037), and two mock-ups (T039, T040), with Q440 to Q442.
+- **Sean's part:** Light: a look at the menu, two demos and two mock-ups
+- **Duration:** Sean 20 min
 - **Can start:** now
-- **As of:** 2026-12-31 07:46
+- **As of:** 2026-12-31 11:22
 - **W-items:**
   - W196 (built 2026-12-31 08:36, D357, D358; left: T036, T037): `script_demo_VD_antiRollBar`, a demo of the anti-roll bar with dt14dof, with and without it; panel 5 of the roll demo moves there. First numbers (`claudeRun_W196_probe.m`, bars as stiff as an axle's spring, 20 m/s): in a steady 0.32 g turn the lean falls from 2.8 to 1.1 degrees; a bar only in front lowers the yaw rate (8.98 to 8.81 deg/s), one only at the rear raises it (9.32); over a bump at one side the car rolls more, 1.6 degrees instead of 1.3
-  - W195 (D356, D358; next): the demo menu (`fcn_VD_demoMenu`) as a list that scrolls. With 33 demos its window is 1320 pixels high (34 per demo), more than a 1080-pixel screen. Built here first; once Sean approves it, a request with the working code goes to Templates, which owns the menu (Q439 A)
+  - W195 (D356, D358; built 2026-12-31 11:20, left: T038): the demo menu (`fcn_VD_demoMenu`) as a list that scrolls, at most 20 demos at once (`MaxRowsShown`). With 32 demos its window was 1286 pixels high; now 878. Once Sean approves it, a request with the working code goes to Templates, which owns the menu (Q439 A)
+  - W157 (D359, D360; mocked up, left: T039, Q440, Q441, then the build): the suspension's arms in dt14dof, anti-dive, anti-squat and anti-pitch, and their demo. Trial model and pictures: `claudeRun_W157_mockRuns.m`, `claudeRun_W157_mockDraw('arms')` in scratch
   - W194 (D356; not urgent, Claude alone): a demo of a washboard road with dt14dof, last in "Road shape and friction": faster means less heave, higher forces, and less grip to turn. Sean's guess, to be tested: a turn on it needs more steering at very high speed, since the tires are in the air more of the time
-  - W197 (later, D359; after W157): the roll axis in dt14dof, one roll center height per axle (0 is today's model), and a demo of its own. Outline and open points: `Documents/Documentation_VDClass_SuspensionModels.md` section 4.1
+  - W197 (D359, D360; mocked up, left: T040, then the build, after W157): the roll axis in dt14dof, one roll center height per axle (0 is today's model), and a demo of its own. Outline and open points: `Documents/Documentation_VDClass_SuspensionModels.md` section 4.1
   - W192 (later, D342; needs Sean): a panel in the half-car's demo with the measured pitch inertias of production cars, which lie close to mass x a x b (Sean). The data and a plot are in another repo: Sean names it, and says yes, before anything is asked of it (L040). With the data, also check the half-car's default pitch inertia, an estimate of 0.70 x mass x a x b, which looks low beside that
 
 ### #2 This repo passes the IVSG template check, so it can be released again
@@ -68,8 +69,14 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- none
+*Options and reasons: "Open questions" in `Documents/Documentation_VDClass_Review_SuspensionDemos.md`.*
+- **Q440** (2026-12-31 11:22; W157): may panel 4 of the arms demo show the same car with rear drive, since the Prius' front drive cannot show anti-squat? (A) Yes, both side by side (recommended); (B) front drive only
+- **Q441** (2026-12-31 11:22; W157): how are the arms given to the model? (A) As each axle's pivot place, percentages computed (recommended); (B) as percentages
+- **Q442** (2026-12-31 11:22; W195): typing 14 in the menu starts Demo 1, at the first digit. (A) Type the number, then Enter (recommended); (B) leave it, click instead
 ### Tests to run
+- **T038** (2026-12-31 11:22; card #1, W195): the scrolling menu, `script_demo_VD`: is 20 rows the right size, and does scrolling feel right?
+- **T039** (2026-12-31 11:22; card #1, W157): mock-up of the arms demo, section 2 of the review page: are these the right six panels, and is panel 1 clear?
+- **T040** (2026-12-31 11:22; card #1, W197): mock-up of the roll axis demo, section 3 of the review page: are these the right five panels, and is the roll center clear in panel 1?
 - **T036** (2026-12-31 08:36; card #1, W196): the anti-roll bar demo, `script_demo_VD_antiRollBar`, about 2 min. Panel 1: is it clear what the bar is? Panel 4: is it clear why the paths differ? Approve, or say what to change
 - **T037** (2026-12-31 08:36; card #1, W191, W196): the roll demo without its bar panel: `demoStartPanel = 4; script_demo_VD_halfCarRoll`. Panel 5 now has three main points. Approve, or say what to change
 ### Merges

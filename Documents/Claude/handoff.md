@@ -1,12 +1,13 @@
-# Handoff — 2026-12-31 08:41 ET
-Latest: every demo on the branch is approved: the four-wheel car in Simulink (T035, D354), the pitch demo with 39 kg wheels (T032, D356), the roll demo (T034, D357). Three more sentences about things not shown are out of the demos (D355). The full suite passed on this code (2026-12-31 07:42: 232 other tests, 32 demo cases).
+# Handoff — 2026-12-31 11:22 ET
+Newest (D360): one review sequence for Sean, `Documents/Documentation_VDClass_Review_SuspensionDemos.md`. The menu scrolls (W195, built: `fcn_VD_demoMenu`, its 16 test cases pass). Two demos are mock-ups only, not built: the suspension's arms (W157) and the roll axis (W197). Their numbers come from a trial copy of dt14dof in scratch (`claudeRun_W157_mockRuns.m`, pictures `claudeRun_W157_mockDraw('arms'|'axis')`); the library's model is unchanged.
+Before that: every demo on the branch is approved: the four-wheel car in Simulink (T035, D354), the pitch demo with 39 kg wheels (T032, D356), the roll demo (T034, D357). Three more sentences about things not shown are out of the demos (D355). The full suite passed on this code (2026-12-31 07:42: 232 other tests, 32 demo cases).
 Was doing: W196 (card #1), built 08:36: `script_demo_VD_antiRollBar`, six panels (D357, D358), after `dt14dofSuspension` in the menu; the bar panel is out of `script_demo_VD_halfCarRoll`. Both wait for Sean's look (T036, T037). Passed since the full suite: the menu test's list and both demos' cases (20032, 20034), and both hidden panel checks; no library function changed. In scratch: `claudeRun_W196_menuTest(caseTitle, partName)`, `claudeRun_W196_pics`, `claudeRun_W196_slip.m` (why the paths of panel 4 differ).
 Files touched: committed and pushed on `claude/2026-12-28-after-release`.
 Running now: nothing.
-Next step: W195, the scrolling menu (here first; the request to Templates only after Sean approves it, Q439 A). After T036 and T037: the full suite, then see whether a merge is asked for (skill `merge-and-release`). Then W194 (washboard demo), W189 (template failures).
-Open questions: none.
+Next step: Sean's answers to the review sequence. Then: the menu's request to Templates once T038 is approved (Q439 A); the arms in dt14dof as options off by default, MATLAB then Simulink, then their demo (W157), then the roll axis (W197). After T036 to T038: the full suite, then see whether a merge is asked for (skill `merge-and-release`). Alone, any time: W194 (washboard demo), W189 (template failures).
+Open questions: Q440, Q441, Q442.
 Not used any more: `Images/DemoExplanation_HalfCarRoll_bar.png`; it stays until Sean agrees to remove it.
-Waiting on the user: T036, T037; a review of `delete_ready.txt` (7 entries, all Claude's own copies).
+Waiting on the user: T036 to T040; a review of `delete_ready.txt` (7 entries, all Claude's own copies).
 Waiting on other repos: W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus).
 Requests: `REQ_RepoCensus_W042.md` is listed as new at start-up; it was not opened this session and has no receipt.
 Releases: none is asked for before the kit's template check says PASS, or Sean gives a new yes for that release (D331). The check's list is too long for one tool output, so its verdict on the new files is not known; they were written to the same layout as the newest functions.

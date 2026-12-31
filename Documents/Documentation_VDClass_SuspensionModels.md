@@ -190,19 +190,18 @@ The suspension's arms pass part of a tire's braking, driving and cornering force
 
 **Checks:** at 100% the body does not pitch under steady braking; the total load moved between the axles is the same at every percentage, because only its path changes; at 0% it is step 2 exactly.
 
-**Demo (proposed):** the same stop at 0, 50 and 100% anti-dive; the same for squat when accelerating.
+**Demo (mock-up, waits for Sean's review):** six panels in `Documentation_VDClass_Review_SuspensionDemos.md`, section 2: the same stop at 0, 50 and 100%; one axle at a time; accelerating with front and with rear drive; what the arms do not change.
 
 **Order (Sean, D359):** first the swing arms in the pitch direction (anti-dive, anti-squat, anti-pitch; W157), then the roll axis (4.1).
 
 ### 4.1 The roll axis (W197), after W157
 The same idea sideways. One number per axle, the height of its roll center: where the arms pass the tires' side force into the body. The roll axis joins the front and the rear center. A height of 0 at both is today's model.
 
-**Demo of its own (outline, Claude, 2026-12-31),** beside the anti-roll bar's: both lean the car less in a turn, and either one at the rear axle only should make the car turn tighter. Over a bump at one side, driving straight, a bar rolls the car more, while a roll center should do almost nothing, since there is little side force.
+**Demo of its own, mocked up** beside the anti-roll bar's, together with the demo of section 4: `Documentation_VDClass_Review_SuspensionDemos.md`, with the trial model's equations in its section 4. Raising the axis from the ground to 10 and 20 cm lowers the lean at 0.32 g from 2.8 to 2.3 and 1.9 degrees. Raised only at the rear, the car turns tighter.
 
 **Open points**
-- By hand, not run: raising the axis from the ground to 10 cm would lower the lean at 0.32 g from 2.8 to about 2.3 degrees.
 - A fixed height is a simplification: a real roll center moves as the car leans. One real arm layout, worked out from its geometry, would show how far a fixed height can be trusted.
-- Without the arms' lift on the body in a turn ("jacking"), the model shows no cost of a high roll center, and the demo could teach that higher is always better.
+- The cost of a high roll center shows over a bump at one side: the wheel also moves sideways as it goes up, and the tires push up to 1.6 kN sideways instead of 0.6. The model needs that sideways motion, or the demo could teach that higher is always better. (The first outline expected almost no effect there; the trial showed otherwise.) The arms' lift on the body in a turn ("jacking") is small here, under 0.1 cm.
 - The Prius' own heights are not known; they need a source, or a mark as estimated.
 
 ## 5. Order and size
@@ -212,6 +211,7 @@ Step 1, its demo, Sean's review, merge; then step 2 the same way; then step 3. E
 (none here)
 
 ## Change log
+- 2026-12-31 11:20, Claude: sections 4 and 4.1, both demos mocked up with a trial model (D360); the outline's "almost nothing" over a bump corrected.
 - 2026-12-31 09:42, Claude: section 4.1, the roll axis, outlined; it comes after the swing arms in pitch (W197, D359).
 - 2026-12-31 08:36, Claude: section 2.2, the anti-roll bar has its own demo, on the four-wheel car (W196).
 - 2026-12-30, Claude: the wheel weighs 39 kg, not 20, in all models (Q430 A, D348, W193); the numbers of sections 1.1, 2.1 and 2.2 are measured again.

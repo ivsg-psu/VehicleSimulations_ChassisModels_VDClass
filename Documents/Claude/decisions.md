@@ -1837,3 +1837,7 @@ Affects: W195, W196.
 ## D359 · 2026-12-31 09:42 ET · Sean Brennan
 "Let's add the roll axis demo as a W item that would be done after we finish the swing arm work in the pitch direction to allow for anti-squat, anti-dive, and anti-pitch behavior." Said after Claude's 9:38 AM thoughts: a demo of its own, not a panel of the anti-roll bar demo.
 Affects: W157 (first), W197 (after it).
+
+## D360 · 2026-12-31 11:09 ET · Sean Brennan
+"If Claude is okay with it, let's try to push all the demo item fixes into one review sequence. If yes, please go ahead and fix the demo scrolling issue now. And if Claude is comfortable with it, go ahead and mock up the anti-pitch, anti-dive, anti-squat demo, and then roll axis demo. Sean can review the mock ups before build." Claude: yes to both. The review page is `Documents/Documentation_VDClass_Review_SuspensionDemos.md`; neither demo is built before Sean's review.
+Affects: W195, W196, W157, W197.
