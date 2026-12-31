@@ -190,7 +190,7 @@ The suspension's arms pass part of a tire's braking, driving and cornering force
 
 **Checks:** at 100% the body does not pitch under steady braking; the total load moved between the axles is the same at every percentage, because only its path changes; at 0% it is step 2 exactly.
 
-**Demo (mock-up, waits for Sean's review):** six panels in `Documentation_VDClass_Review_SuspensionDemos.md`, section 2: the same stop at 0, 50 and 100%; one axle at a time; accelerating with front and with rear drive; what the arms do not change.
+**Demo (mock-up, waits for Sean's review):** 14 panels in `Documentation_VDClass_Review_SuspensionDemos.md`, section 2, with the design lines of each case in its section 4: braking (front axle, rear axle, both, the brake split), accelerating (solid axle or half-shafts; front, four-wheel and rear drive; anti-squat against anti-pitch), one pivot for both jobs, and what a short arm does to the wheel's hop (D361, D362).
 
 **Order (Sean, D359):** first the swing arms in the pitch direction (anti-dive, anti-squat, anti-pitch; W157), then the roll axis (4.1).
 
@@ -211,6 +211,7 @@ Step 1, its demo, Sean's review, merge; then step 2 the same way; then step 3. E
 (none here)
 
 ## Change log
+- 2026-12-31 11:46, Claude: section 4, the arms demo's second mock-up, after Sean's comments and his lessons 34 to 36 (D361, D362).
 - 2026-12-31 11:20, Claude: sections 4 and 4.1, both demos mocked up with a trial model (D360); the outline's "almost nothing" over a bump corrected.
 - 2026-12-31 09:42, Claude: section 4.1, the roll axis, outlined; it comes after the swing arms in pitch (W197, D359).
 - 2026-12-31 08:36, Claude: section 2.2, the anti-roll bar has its own demo, on the four-wheel car (W196).

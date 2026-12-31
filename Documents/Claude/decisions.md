@@ -1841,3 +1841,16 @@ Affects: W157 (first), W197 (after it).
 ## D360 · 2026-12-31 11:09 ET · Sean Brennan
 "If Claude is okay with it, let's try to push all the demo item fixes into one review sequence. If yes, please go ahead and fix the demo scrolling issue now. And if Claude is comfortable with it, go ahead and mock up the anti-pitch, anti-dive, anti-squat demo, and then roll axis demo. Sean can review the mock ups before build." Claude: yes to both. The review page is `Documents/Documentation_VDClass_Review_SuspensionDemos.md`; neither demo is built before Sean's review.
 Affects: W195, W196, W157, W197.
+
+## D361 · 2026-12-31 11:34 ET · Sean Brennan  ← T039, Q440 (A)
+On the arms mock-up: "keeping the anti-dive behavior that we're trying to illustrate as the green example and the 50% and 0% cases as other colors, perhaps orange and red respectively. Green generally indicates a good result. Red indicates bad". Also:
+- Each panel's text starts with its topic ("1. Anti-dive: ...").
+- The design lines are shown, "even perhaps as additional steps". Braking 2/3 front, 1/3 rear: "pretty typical for this type of design work". Four-wheel drive 50% front, 50% rear.
+- Later panels: independent against solid axle, and the anti-squat lines of front, four-wheel and rear drive (this answers Q440 with yes). Many panels are expected: "moving from simple analysis to more complex analysis as the panels progress".
+- 11:35: rear braking was already in the anti-pitch panel, which Sean had not seen when asking for it.
+Affects: W157; the topic first also W197.
+
+## D362 · 2026-12-31 11:40 ET · Sean Brennan  ← Q443 (A)
+- Claude may list the lesson folder names in VDCore's `Documents` folder and read the lecture slides on anti-dive and anti-squat, read only. Read: lessons 34, 35, 36.
+- 11:42, the short arm: "perhaps can be saved at the very end and initial analysis might indicate that short arms are better, but one thing that comes out from the Dynamics is that it significantly changes the Hop frequency and that might be very undesirable. It's an interesting case that Sean really hasn't been able to show in the lectures, but that can be pointed out perhaps in the simulation if that result falls out of the work here." It falls out for a solid axle that winds up its drive shaft, hardly for half-shafts (one-wheel model, assumed shaft stiffness).
+Affects: W157.
