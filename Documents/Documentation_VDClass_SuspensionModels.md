@@ -192,6 +192,19 @@ The suspension's arms pass part of a tire's braking, driving and cornering force
 
 **Demo (proposed):** the same stop at 0, 50 and 100% anti-dive; the same for squat when accelerating.
 
+**Order (Sean, D359):** first the swing arms in the pitch direction (anti-dive, anti-squat, anti-pitch; W157), then the roll axis (4.1).
+
+### 4.1 The roll axis (W197), after W157
+The same idea sideways. One number per axle, the height of its roll center: where the arms pass the tires' side force into the body. The roll axis joins the front and the rear center. A height of 0 at both is today's model.
+
+**Demo of its own (outline, Claude, 2026-12-31),** beside the anti-roll bar's: both lean the car less in a turn, and either one at the rear axle only should make the car turn tighter. Over a bump at one side, driving straight, a bar rolls the car more, while a roll center should do almost nothing, since there is little side force.
+
+**Open points**
+- By hand, not run: raising the axis from the ground to 10 cm would lower the lean at 0.32 g from 2.8 to about 2.3 degrees.
+- A fixed height is a simplification: a real roll center moves as the car leans. One real arm layout, worked out from its geometry, would show how far a fixed height can be trusted.
+- Without the arms' lift on the body in a turn ("jacking"), the model shows no cost of a high roll center, and the demo could teach that higher is always better.
+- The Prius' own heights are not known; they need a source, or a mark as estimated.
+
 ## 5. Order and size
 Step 1, its demo, Sean's review, merge; then step 2 the same way; then step 3. Each step is its own branch. MATLAB first in each, Simulink after it matches the checks (L032).
 
@@ -199,6 +212,7 @@ Step 1, its demo, Sean's review, merge; then step 2 the same way; then step 3. E
 (none here)
 
 ## Change log
+- 2026-12-31 09:42, Claude: section 4.1, the roll axis, outlined; it comes after the swing arms in pitch (W197, D359).
 - 2026-12-31 08:36, Claude: section 2.2, the anti-roll bar has its own demo, on the four-wheel car (W196).
 - 2026-12-30, Claude: the wheel weighs 39 kg, not 20, in all models (Q430 A, D348, W193); the numbers of sections 1.1, 2.1 and 2.2 are measured again.
 - 2026-12-30 10:09, Claude: Q407 answered (B, D347); sections 3.1 and 3.2, the four-wheel car, moved to `Documentation_VDClass_FourWheelSuspension.md`.

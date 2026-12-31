@@ -1833,3 +1833,7 @@ Affects: W191, W196.
 - The anti-roll bar demo has six panels: what the bar is; a steady turn with no, half and full bar; steering from side to side; a bar only in front against only at the rear; the bump under one side; the main points.
 - The scrolling menu: Claude builds it here first; once Sean approves it, the request goes to Templates with working code (this is the yes that L040 asks for).
 Affects: W195, W196.
+
+## D359 · 2026-12-31 09:42 ET · Sean Brennan
+"Let's add the roll axis demo as a W item that would be done after we finish the swing arm work in the pitch direction to allow for anti-squat, anti-dive, and anti-pitch behavior." Said after Claude's 9:38 AM thoughts: a demo of its own, not a panel of the anti-roll bar demo.
+Affects: W157 (first), W197 (after it).
