@@ -4,8 +4,8 @@
 % four motions. Panel 2: a bump under the right wheel only. Panel 3: bumps on
 % both sides at once, on alternating sides, and on one side. Panel 4: how the
 % roll inertia decides whether the left side feels what happens at the right.
-% Panel 5: what an anti-roll bar does to a bump on one side. Panel 6: the main
-% points. All animations play in real time.
+% Panel 5: the main points. All animations play in real time. What an anti-roll
+% bar does is shown by script_demo_VD_antiRollBar.
 %
 % It follows script_demo_VD_halfCarPitch, the same car seen from its side
 % (W191, Q428): the motion comes from fcn_VD_suspensionHalfCarRoll, the drawing
@@ -44,6 +44,8 @@
 % 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_demo_VD_halfCarRoll
 %   % * Panel 5 states only what it shows (Q436, L042)
+%   % * The anti-roll bar's panel moved to script_demo_VD_antiRollBar, on the
+%   %   four-wheel car (D357, W196); the main points are panel 5 now
 
 % TO-DO:
 %
@@ -55,9 +57,8 @@ bodyMass = 612;                      % kg: half of the 2013 Prius' body, an esti
 wheelMass = 39;                      % kg, each: tire, wheel and hub (Q430)
 trackWidth = 1.52;                   % m, between the wheels (the Prius' vehicle file)
 rollInertia = 155;                   % kg*m^2, of half the body, panels 2 and 3: an estimate, 0.44 times mass*(half track)^2
-inertiaFactors = [0.5 1 2];          % panel 4: roll inertias, as multiples of mass*(half track)^2. The middle one is panel 5's car
-barFactors = [0 0.5 1];              % panel 5: stiffness of the anti-roll bar, as multiples of one spring's
-bumpHeight = 0.08;                   % m, panels 2, 4 and 5: a bump under the right wheel
+inertiaFactors = [0.5 1 2];          % panel 4: roll inertias, as multiples of mass*(half track)^2
+bumpHeight = 0.08;                   % m, panels 2 and 4: a bump under the right wheel
 bumpLength = 1;                      % m
 bumpStation = 10;                    % m, where it begins
 speed = 10;                          % m/s, all panels
@@ -65,9 +66,9 @@ waveAmplitude = 0.02;                % m, panel 3: from the middle to the top of
 waveFrequency = 1.6;                 % Hz, panel 3: how often a wave passes under each wheel
 numWavesShown = 8;                   % panel 3: how many waves the plots show
 motionDrawGain = 2;                  % heights and angles are drawn this many times larger, the road too
-overlayDrawGain = 3;                 % the same for panels 4 and 5, where three cars lie on top of each other
+overlayDrawGain = 3;                 % the same for panel 4, where three cars lie on top of each other
 secondsPerFrame = 0.04;              % s, all animations: also the time that passes in the run, so they play in real time
-secondsPerStill = 14;                % s, how long the still panel 6 shows while playing
+secondsPerStill = 14;                % s, how long the still panel 5 shows while playing
 
 %% Check that this repo is set up
 % Demo scripts use the repo's functions, so the path must be set first.
@@ -103,7 +104,7 @@ bumpHeights = bumpHeight/2*(1 - cos(2*pi*bumpAcross));
 bumpRoad = [0 0 0; bumpStation + bumpLength*bumpAcross, 0*bumpHeights, bumpHeights; bumpStation + 200 0 0];   % [station left right]
 runsFile = fullfile('Data', 'demoData_halfCarRoll.mat');
 resultSettings = struct('carOptions', struct('Mass', bodyMass, 'TireMass', wheelMass, 'TrackWidth', trackWidth), 'rollInertia', rollInertia, ...
-	'inertiaFactors', inertiaFactors, 'barFactors', barFactors, 'bumpRoad', bumpRoad, 'bumpStation', bumpStation, 'speed', speed, ...
+	'inertiaFactors', inertiaFactors, 'bumpRoad', bumpRoad, 'bumpStation', bumpStation, 'speed', speed, ...
 	'waveAmplitude', waveAmplitude, 'waveFrequency', waveFrequency, 'numWavesShown', numWavesShown);
 flagRecompute = exist('demoRecompute','var') && isequal(demoRecompute, true);
 clear demoRecompute
@@ -112,7 +113,6 @@ storedResults = fcn_VD_demoStoredResults(runsFile, resultSettings, @fcn_INTERNAL
 bumpRun = storedResults.BumpRun;               % panel 2: this car, the bump under the right wheel
 waveRuns = storedResults.WaveRuns;             % panel 3: both sides alike, alternating, right side only
 inertiaRuns = storedResults.InertiaRuns;       % panel 4, one run per inertia
-barRuns = storedResults.BarRuns;               % panel 5, one run per bar
 
 % The numbers the texts give
 separateInertia = bodyMass*(trackWidth/2)^2;
@@ -121,8 +121,6 @@ restForce = bumpRun.TireForces(1,2)/1000;                                       
 largestRoll = 180/pi*max(abs(bumpRun.States(:,3)));                                  % deg
 waveAmplitudes = vertcat(waveRuns.Amplitudes);                                       % [heave in m, roll in rad]
 leftMoves = arrayfun(@(run) 1000*max(abs(run.BodyHeights(:,1))), inertiaRuns);       % mm
-leftMovesWithBar = arrayfun(@(run) 1000*max(abs(run.BodyHeights(:,1))), barRuns);    % mm
-rollsWithBar = arrayfun(@(run) 180/pi*max(abs(run.States(:,3))), barRuns);           % deg
 
 % Which samples the animations show: from half a second before the bump on.
 % Each drive is repeated, since in real time it is over quickly
@@ -141,8 +139,6 @@ overlayData = sceneData;
 overlayData.Gain = overlayDrawGain;
 colors = fcn_INTERNAL_colors;
 inertiaNames = arrayfun(@(factor) sprintf('%g x mass x (half track)^2', factor), inertiaFactors, 'UniformOutput', false);
-barNames = arrayfun(@(factor) sprintf('bar %g x as stiff as a spring', factor), barFactors, 'UniformOutput', false);
-barNames{barFactors == 0} = 'no bar';
 
 % Panel 1's motions, a second each: heave, roll, left wheel, right wheel
 secondsOfMotion = (secondsPerFrame:secondsPerFrame:1)';
@@ -167,12 +163,8 @@ panels = [ ...
 	'(%.0f mm). With half of that, or twice, it moves up to %.0f and %.0f mm, at first in opposite directions.'], leftMoves([2 1 3]))}, ...
 	numel(bumpFrames), secondsPerFrame, @(demoAxes, stepIndex) fcn_INTERNAL_drawThree(demoAxes, overlayData, inertiaRuns, bumpFrames, stepIndex, ...
 	colors.Inertias, [2.5 6 2.5], [2 1 3], [{'roll inertia:'} inertiaNames])); ...
-	fcn_INTERNAL_makePanel({sprintf(['5. An anti-roll bar, a spring between the two sides, on the green car of panel 4. It carries the bump to the other side: the left now moves up to %.0f and %.0f mm, ' ...
-	'and the car rolls %.1f and %.1f degrees instead of %.1f.'], leftMovesWithBar(2:3), rollsWithBar([2 3 1]))}, ...
-	numel(bumpFrames), secondsPerFrame, @(demoAxes, stepIndex) fcn_INTERNAL_drawThree(demoAxes, overlayData, barRuns, bumpFrames, stepIndex, ...
-	colors.Bars, [6 2.5 2.5], [1 2 3], [{'anti-roll bar:'} barNames])); ...
-	fcn_INTERNAL_makePanel({'6. What this half-car shows.'}, ...
-	1, secondsPerStill, @(demoAxes, stepIndex) fcn_INTERNAL_drawSummary(demoAxes, waveAmplitudes, leftMoves, leftMovesWithBar))];
+	fcn_INTERNAL_makePanel({'5. What this half-car shows.'}, ...
+	1, secondsPerStill, @(demoAxes, stepIndex) fcn_INTERNAL_drawSummary(demoAxes, waveAmplitudes, leftMoves))];
 
 %% Play the panels
 fcn_VD_demoPanels(panels, Goal=goalText, FigureTag='script_demo_VD_halfCarRoll', StartPanel=startPanel, FigureSize=[900 860]);
@@ -198,14 +190,10 @@ separateInertia = car.Mass*(car.TrackWidth/2)^2;
 times = (0:0.002:settings.bumpStation/settings.speed + 2)';
 driveOver = @(varargin) fcn_INTERNAL_drive(settings.bumpRoad, settings.speed, times, settings.bumpStation, [namedargs2cell(car), varargin]);
 
-% Panel 2: this car. Panel 4: the inertias. Panel 5: the bars, on the car whose
-% sides do not feel each other without one
-[storedResults.BumpRun, springRate] = driveOver('RollInertia', settings.rollInertia);
+% Panel 2: this car. Panel 4: the inertias
+storedResults.BumpRun = driveOver('RollInertia', settings.rollInertia);
 for ith_run = numel(settings.inertiaFactors):-1:1
 	storedResults.InertiaRuns(ith_run) = driveOver('RollInertia', settings.inertiaFactors(ith_run)*separateInertia);
-end
-for ith_run = numel(settings.barFactors):-1:1
-	storedResults.BarRuns(ith_run) = driveOver('RollInertia', separateInertia, 'AntiRollStiffness', settings.barFactors(ith_run)*springRate);
 end
 
 % Panel 3: waves on both sides alike, alternating, and on the right side only.
@@ -226,7 +214,7 @@ end
 end % Ends fcn_INTERNAL_computeResults
 
 %% fcn_INTERNAL_drive
-function [run, springRate] = fcn_INTERNAL_drive(road, speed, times, bumpStation, carOptions)
+function run = fcn_INTERNAL_drive(road, speed, times, bumpStation, carOptions)
 % One drive of the half-car; keeps what the drawings need. PastBump: how far the
 % wheels are past the start of the bump, m
 run.Times = times;
@@ -235,7 +223,6 @@ run.RoadHeights = results.RoadHeights;
 run.BodyHeights = results.BodyHeights;
 run.TireForces = results.TireForces;
 run.PastBump = speed*times - bumpStation;
-springRate = results.Corners.SpringRates(1);
 end % Ends fcn_INTERNAL_drive
 
 %% fcn_INTERNAL_makePanel
@@ -382,7 +369,7 @@ end % Ends fcn_INTERNAL_drawWaves
 
 %% fcn_INTERNAL_drawThree
 function stepLines = fcn_INTERNAL_drawThree(demoAxes, sceneData, runs, frames, stepIndex, runColors, lineWidths, drawOrder, names)
-% Panels 4 and 5, one frame: three cars on top of each other, that differ in one
+% Panel 4, one frame: three cars on top of each other, that differ in one
 % thing, and below them the height of the body above each wheel. drawOrder: the
 % car with the wide line comes first; its road, wheels and springs are shown
 stepLines = {};
@@ -439,12 +426,12 @@ end
 end % Ends fcn_INTERNAL_drawThree
 
 %% fcn_INTERNAL_drawSummary
-function stepLines = fcn_INTERNAL_drawSummary(demoAxes, waveAmplitudes, leftMoves, leftMovesWithBar)
-% Panel 6: the main points, each with the numbers that show it
+function stepLines = fcn_INTERNAL_drawSummary(demoAxes, waveAmplitudes, leftMoves)
+% Panel 5: the main points, each with the numbers that show it
 stepLines = {};
 colors = fcn_INTERNAL_colors;
 textAxes = fcn_INTERNAL_makeAxes(demoAxes, -0.12, 1.12);
-set(textAxes, 'Visible', 'off', 'XLim', [0 1], 'YLim', [0 4]);
+set(textAxes, 'Visible', 'off', 'XLim', [0 1], 'YLim', [-1 3]);
 points = { ...
 	'Seen from the rear, a half-car captures heave and roll', ...
 	{'4 degrees of freedom: heave, roll and two wheels. The same equations as for pitch, with half the track', 'in place of the distances to the axles.'}, colors.Body; ...
@@ -452,11 +439,9 @@ points = { ...
 	{sprintf('Alike: %.1f cm of heave, no roll. Alternating: %.1f degrees of roll, no heave.', 100*waveAmplitudes(1,1), 180/pi*waveAmplitudes(2,2)), ...
 	'A bump on one side does both.'}, colors.Roll; ...
 	'Roll inertia mass x (half track)^2 separates left and right', ...
-	{sprintf('A bump at the right then moves the left side %.0f mm; with half or twice that inertia, up to %.0f and %.0f mm.', leftMoves([2 1 3]))}, colors.Inertias(2,:); ...
-	'An anti-roll bar joins left and right again', ...
-	{sprintf('With a bar as stiff as a spring, the same bump moves the left side up to %.0f mm.', leftMovesWithBar(3))}, colors.Bars(3,:)};
+	{sprintf('A bump at the right then moves the left side %.0f mm; with half or twice that inertia, up to %.0f and %.0f mm.', leftMoves([2 1 3]))}, colors.Inertias(2,:)};
 for ith_point = 1:size(points,1)
-	rowMiddle = 4.5 - ith_point;
+	rowMiddle = 3.5 - ith_point;
 	rectangle(textAxes, 'Position', [-0.06, rowMiddle - 0.42, 1.12, 0.84], 'Curvature', 0.1, 'FaceColor', [0.96 0.96 0.96], 'EdgeColor', 'none', 'Clipping', 'off');
 	rectangle(textAxes, 'Position', [-0.06, rowMiddle - 0.42, 0.085, 0.84], 'Curvature', 0.1, 'FaceColor', points{ith_point,3}, 'EdgeColor', 'none', 'Clipping', 'off');
 	text(textAxes, -0.018, rowMiddle, sprintf('%d', ith_point), 'FontSize', 22, 'FontWeight', 'bold', 'Color', 'w', 'HorizontalAlignment', 'center');
@@ -529,7 +514,6 @@ colors.Roll = [0.10 0.35 0.75];
 colors.Wheels = [0.2 0.2 0.2];                               % also the right tire's force
 colors.LeftTire = [0.10 0.60 0.60];
 colors.Inertias = [0.62 0.12 0.72; 0.20 0.68 0.30; 0.93 0.10 0.10];  % 0.5, 1 and 2 times mass*(half track)^2
-colors.Bars = [0.20 0.68 0.30; 0.95 0.45 0.65; 0.60 0.00 0.15];      % none (the same car as the green one above), then stiffer
 colors.Attention = [1.00 0.96 0.55];                         % look here
 end % Ends fcn_INTERNAL_colors
 

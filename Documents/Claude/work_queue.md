@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q440 · S001 · W197 (W167 to W169 are free too) · D358 · T036 · B023 · L044 · R001**
+**ID ledger: next Q440 · S001 · W197 (W167 to W169 are free too) · D359 · T038 · B023 · L044 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -36,14 +36,14 @@
 - **How:** each model matches the smaller one in a case both can do. The half-car is drawn with the stick figure from the side, which has a spring and a damper at each wheel.
 - **Then:** braking and accelerating with the suspension's arms (D341, W157).
 - **Next by:** Sean
-- **Next:** Sean's word on the panels of the anti-roll bar demo (Q438); then Claude builds it (W196) and takes panel 5 out of the roll demo. The merge waits for it, since it changes an approved demo.
-- **Sean's part:** Light: one question, then a look at one demo
+- **Next:** Sean's look at the anti-roll bar demo (T036) and at the roll demo without its bar panel (T037); then a merge can be asked for.
+- **Sean's part:** Light: a look at two demos
 - **Duration:** Sean 10 min
 - **Can start:** now
 - **As of:** 2026-12-31 07:46
 - **W-items:**
-  - W196 (now, D357; the panels wait for Q438): a demo of the anti-roll bar with dt14dof, with and without it; panel 5 of the roll demo moves there. First numbers (`claudeRun_W196_probe.m`, bars as stiff as an axle's spring, 20 m/s): in a steady 0.32 g turn the lean falls from 2.8 to 1.1 degrees; a bar only in front lowers the yaw rate (8.98 to 8.81 deg/s), one only at the rear raises it (9.32); over a bump at one side the car rolls more, 1.6 degrees instead of 1.3
-  - W195 (D356; not urgent; Q439): the demo menu (`fcn_VD_demoMenu`) as a list that scrolls, since the number of demos grows. Templates owns that menu
+  - W196 (built 2026-12-31 08:36, D357, D358; left: T036, T037): `script_demo_VD_antiRollBar`, a demo of the anti-roll bar with dt14dof, with and without it; panel 5 of the roll demo moves there. First numbers (`claudeRun_W196_probe.m`, bars as stiff as an axle's spring, 20 m/s): in a steady 0.32 g turn the lean falls from 2.8 to 1.1 degrees; a bar only in front lowers the yaw rate (8.98 to 8.81 deg/s), one only at the rear raises it (9.32); over a bump at one side the car rolls more, 1.6 degrees instead of 1.3
+  - W195 (D356, D358; next): the demo menu (`fcn_VD_demoMenu`) as a list that scrolls. With 33 demos its window is 1320 pixels high (34 per demo), more than a 1080-pixel screen. Built here first; once Sean approves it, a request with the working code goes to Templates, which owns the menu (Q439 A)
   - W194 (D356; not urgent, Claude alone): a demo of a washboard road with dt14dof, last in "Road shape and friction": faster means less heave, higher forces, and less grip to turn. Sean's guess, to be tested: a turn on it needs more steering at very high speed, since the tires are in the air more of the time
   - W192 (later, D342; needs Sean): a panel in the half-car's demo with the measured pitch inertias of production cars, which lie close to mass x a x b (Sean). The data and a plot are in another repo: Sean names it, and says yes, before anything is asked of it (L040). With the data, also check the half-car's default pitch inertia, an estimate of 0.70 x mass x a x b, which looks low beside that
 
@@ -67,10 +67,10 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- **Q438** (2026-12-31 07:46; card #1, W196): the panels of the anti-roll bar demo. A: six panels: (1) the bar and what it does, (2) a steady turn with no bar, half and full, (3) steering from side to side, (4) a bar only in front against one only at the rear, (5) the bump at one side, from the roll demo, (6) the main points. B: the same without panel 4. C: panel 5 stays with the half-car as it is, moved over
-- **Q439** (2026-12-31 07:46; card #1, W195): the scrolling menu, and Templates, which owns the menu. A: Claude builds it here, Sean sees it, then it goes to Templates as a request with the working code. B: the request goes to Templates now. C: only here
-### Tests to run
 - none
+### Tests to run
+- **T036** (2026-12-31 08:36; card #1, W196): the anti-roll bar demo, `script_demo_VD_antiRollBar`, about 2 min. Panel 1: is it clear what the bar is? Panel 4: is it clear why the paths differ? Approve, or say what to change
+- **T037** (2026-12-31 08:36; card #1, W191, W196): the roll demo without its bar panel: `demoStartPanel = 4; script_demo_VD_halfCarRoll`. Panel 5 now has three main points. Approve, or say what to change
 ### Merges
 - none asked for. The branch `claude/2026-12-28-after-release` holds W187, W190, W191, W193 and W156, all approved, and the full suite passed on them (2026-12-31 07:42). The merge waits for W196, which changes the approved roll demo (L028)
 ### Waiting on other repos (nothing to do here)

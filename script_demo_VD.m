@@ -93,6 +93,8 @@
 %   % fcn_VD_dt14dofRK4 in Functions/dt14dof_MATLAB, for steady speed, with
 %   % steering, on any road; and its demo, script_demo_VD_dt14dofSuspension. Its
 %   % states are in README C4's order, the place on the map first
+% - New demo, script_demo_VD_antiRollBar (W196): what anti-roll bars do to that
+%   % car in turns, at one axle only, and over a bump at one side
 % - New fcn_VD_plotVehicleStickFigureRear: the vehicle from the rear or the
 %   % front
 % - The wheel's default mass in all suspension models is 39 kg, not 20 (W193): the

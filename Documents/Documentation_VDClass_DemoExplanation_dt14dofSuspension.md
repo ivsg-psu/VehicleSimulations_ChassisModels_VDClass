@@ -54,7 +54,7 @@ steering = [0 0 0; 1 0 0; 1.2 2*pi/180 0; 5 2*pi/180 0];                        
 6. **Why from the front in panel 5?** So the wheels' steering shows (Sean). A steered wheel is drawn wider, as its side comes into view, with its rim on the side that faces the reader: that side tells right from left. The car's left is then at the right of the picture. At true size 2 degrees cannot be seen, and with 3 times the angle from above Sean "had to watch several times to notice the angles"; now both views draw 6 times the angle (T033). Panel 6 does the same.
 7. **Which colors?** Heave, roll and pitch as in the half-car demos. Left tires are teal, right ones gray, the front ones darker.
 
-**Left out on purpose:** the suspension's arms, anti-roll bars (the model has them, off by default), braking, and dt7dof beside it.
+**Left out on purpose:** the suspension's arms, anti-roll bars (the model has them, off by default; `script_demo_VD_antiRollBar` shows them), braking, and dt7dof beside it.
 
 ## Try this
 - Set `friction = 0.9;`: the last swings lean the cars more.

@@ -225,7 +225,7 @@ end
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
 		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve" "severalObjects" "quarterCar" "vehicleDrawings" "roadSurfaces" ...
-		"halfCarPitch" "halfCarRoll" "dt14dofSuspension"]
+		"halfCarPitch" "halfCarRoll" "dt14dofSuspension" "antiRollBar"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -1150,10 +1150,6 @@ leftMoves = evalin('base', 'leftMoves');                                        
 assert(leftMoves(2) < 1E-3 && all(leftMoves([1 3]) > 5));
 firstMoves = evalin('base', 'arrayfun(@(run) interp1(run.PastBump, run.BodyHeights(:,1), 0.7), inertiaRuns)');   % m
 assert(firstMoves(1) < -0.003 && firstMoves(3) > 0.003);
-% Panel 5: without a bar it is the same car; a stiffer bar moves the left side
-% more, and rolls the car more
-assert(evalin('base', 'max(abs(barRuns(1).States - inertiaRuns(2).States), [], ''all'')') < 1E-12);
-assert(all(diff(evalin('base', 'leftMovesWithBar')) > 5) && all(diff(evalin('base', 'rollsWithBar')) > 0.1));
 
 %% TEST case: the four-wheel car on its suspension runs, and shows what its texts say
 figNum = 20033;
@@ -1184,6 +1180,31 @@ assert(rolls(1) < -0.03 && abs(sum(rolls)) < 0.02*rolls(2));
 loadsHere = evalin('base', 'smallestLoads');                                                      % kN
 assert(loadsHere(1) > 1 && loadsHere(2) == 0 && evalin('base', 'liftHeight') > 3);
 assert(evalin('base', 'steerRuns(2).Times(end)') == 18 && evalin('base', 'largestRolls(2)') < 20);   % the tall car does not roll over
+
+%% TEST case: the anti-roll bar demo runs, and shows what its texts say
+figNum = 20034;
+titleString = sprintf('TEST case: the anti-roll bar demo runs, and shows what its texts say (W196)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_runComputedAgain('antiRollBar');
+fcn_INTERNAL_assertSolidLines('antiRollBar');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+% Panel 2: stiffer bars lean the car less; all three turn alike, all the time
+assert(all(diff(evalin('base', 'turnRolls')) < -0.3));                                            % deg
+assert(evalin('base', 'max(abs(turnRuns(1).Acceleration(:,2) - turnRuns(3).Acceleration(:,2)))/9.81') < 0.02);   % g
+assert(max(abs(diff(evalin('base', 'turnSideways')))) < 0.005);                                   % g
+% Panel 3: less lean; the lightest tire hardly notices
+assert(all(diff(evalin('base', 'swingRolls')) < -0.5));
+assert(max(abs(diff(evalin('base', 'smallestLoads')))) < 0.15 && min(evalin('base', 'smallestLoads')) > 1);     % kN
+% Panel 4: a bar moves more load at its own axle and less at the other; in front
+% the car then turns less, at the rear more
+movedLoads = evalin('base', ['cell2mat(arrayfun(@(run) [run.TireForces(end,4) - run.TireForces(end,1), ' ...
+	'run.TireForces(end,3) - run.TireForces(end,2)]/2000, axleRuns(:), ''UniformOutput'', false))']);         % kN, [front rear], one row per car
+assert(all(diff(movedLoads([3 1 2],1)) > 0.1) && all(diff(movedLoads([2 1 3],2)) > 0.1));
+assert(all(diff(evalin('base', 'axleYawRates([2 1 3])')) > 0.3));                                 % deg/s
+% Panel 5: stiffer bars roll the car more over a bump at one side
+assert(all(diff(evalin('base', 'bumpRolls')) > 0.05));                                            % deg
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

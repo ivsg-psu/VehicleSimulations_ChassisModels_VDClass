@@ -192,6 +192,11 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 % - In fcn_VD_demoRunExample
 %   % * dt14dofSuspension added after that (W156); later numbers go up by one
 %   % * rk4VsSimulink also runs dt14dof (W156)
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * antiRollBar added after dt14dofSuspension (W196); later numbers go up by
+%   %   one. halfCarRoll has one panel less, which moved there
 
 % TO-DO:
 %
@@ -419,8 +424,8 @@ examples(end).Group = "parts";
 examples(end).Title = 'A half-car with 4 degrees of freedom: heave, roll, two wheels';
 examples(end).Description = ['A car driving straight ahead, seen from the rear: half the body on a left and a right wheel. Its four motions: ' ...
 	'the body up and down and leaning, and each wheel; a bump under one side, with the force on each tire; waves that make the car only heave or ' ...
-	'only roll; how the roll inertia decides whether the left feels the right; and what an anti-roll bar does. All in real time (W191).'];
-examples(end).RunTime = 'about 1 min 20 s';
+	'only roll; and how the roll inertia decides whether the left feels the right. All in real time (W191).'];
+examples(end).RunTime = 'about 1 min 5 s';
 examples(end).Script = 'script_demo_VD_halfCarRoll';
 
 examples(end+1).Name = 'dt14dofSuspension';
@@ -431,6 +436,15 @@ examples(end).Description = ['The whole car: dt7dof with a body that heaves, rol
 	'and steering from side to side: does a wheel lift? Then the same with a very high center of mass. All in real time (W156).'];
 examples(end).RunTime = 'about 1 min 50 s';
 examples(end).Script = 'script_demo_VD_dt14dofSuspension';
+
+examples(end+1).Name = 'antiRollBar';
+examples(end).Group = "parts";
+examples(end).Title = 'What anti-roll bars do, in turns and over a bump';
+examples(end).Description = ['The four-wheel car on its suspension, without and with anti-roll bars. What the bar is and when it pushes; how much less the car leans ' ...
+	'in a steady turn and when steered from side to side; a bar only in front, or only at the rear, which changes how the car turns; and a bump under one side, ' ...
+	'where bars roll the car more. All in real time (W196).'];
+examples(end).RunTime = 'about 1 min 30 s';
+examples(end).Script = 'script_demo_VD_antiRollBar';
 
 
 % ---- Maneuvers, scoring, plotting ----

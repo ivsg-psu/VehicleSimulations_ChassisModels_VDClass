@@ -144,7 +144,7 @@ with a and b the distances from the center of mass to the front and rear axle. T
 | half as stiff as a spring | 2.4 degrees | up to 11 mm |
 | as stiff as a spring | 2.7 degrees | up to 20 mm |
 
-On a one-sided bump the bar makes things worse: it carries the bump to the other side. What it is for, less roll in a corner, this model cannot show.
+On a one-sided bump the bar makes things worse: it carries the bump to the other side. What it does in a turn needs a car that turns: the four-wheel car, in `script_demo_VD_antiRollBar` (`Documentation_VDClass_DemoExplanation_AntiRollBar.md`).
 
 **Checked**
 - With inertia mass x (half track)² and no bar, each side moves as a quarter-car, within 1E-9 m on the road as it is. On a smoothed road within 0.2 mm, since smoothing two lines at once leaves out other grid lines than one at a time.
@@ -152,7 +152,7 @@ On a one-sided bump the bar makes things worse: it carries the bump to the other
 - On waves, with a bar, the steady motion equals the solution of the linear equations written out by hand, within 2E-5 (m, rad).
 - On the rubber stops at 20 m/s, 1 ms steps give the same as 0.2 ms, within 0.2 mm and 5E-4 rad.
 
-**Demo:** `script_demo_VD_halfCarRoll`, six panels (Q428 A), explained in `Documentation_VDClass_DemoExplanation_HalfCarRoll.md`.
+**Demo:** `script_demo_VD_halfCarRoll`, five panels (Q428 A; the sixth, on the anti-roll bar, moved to its own demo, W196), explained in `Documentation_VDClass_DemoExplanation_HalfCarRoll.md`.
 
 ## 3. Step 2: a suspension at every wheel (W156)
 **The count: 15 (Sean, 2026-12-24, D317).** In Sean's words: "Heave / roll / pitch are all captured by suspension behavior and so shouldn't be counted. Each suspension component added to a tire adds 2 DOF per tire (a tire's vertical position and velocity)". As states, the numbers the solver carries besides the car's place on the map:
@@ -199,6 +199,7 @@ Step 1, its demo, Sean's review, merge; then step 2 the same way; then step 3. E
 (none here)
 
 ## Change log
+- 2026-12-31 08:36, Claude: section 2.2, the anti-roll bar has its own demo, on the four-wheel car (W196).
 - 2026-12-30, Claude: the wheel weighs 39 kg, not 20, in all models (Q430 A, D348, W193); the numbers of sections 1.1, 2.1 and 2.2 are measured again.
 - 2026-12-30 10:09, Claude: Q407 answered (B, D347); sections 3.1 and 3.2, the four-wheel car, moved to `Documentation_VDClass_FourWheelSuspension.md`.
 - 2026-12-30 09:46, Claude: section 3.1, Q429 answered: B, Sean's five panels, with steering (D346).

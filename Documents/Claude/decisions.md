@@ -1828,3 +1828,8 @@ Affects: W193, W194, W195.
 - "A": the roll demo is approved.
 - An anti-roll bar demo (W196): "Now that we have the 14dof model, this would be a good time to make that roll-bar specific demo. We can then move this material in Panel 5 of the halfCarRoll into that new demo, for consistency. That way, the halfCarRoll demo contains the same model components throughout, without one panel effectively adding something suddenly."
 Affects: W191, W196.
+
+## D358 · 2026-12-31 about 08:20 ET · Sean Brennan  ← Q438 (A), Q439 (A)
+- The anti-roll bar demo has six panels: what the bar is; a steady turn with no, half and full bar; steering from side to side; a bar only in front against only at the rear; the bump under one side; the main points.
+- The scrolling menu: Claude builds it here first; once Sean approves it, the request goes to Templates with working code (this is the yes that L040 asks for).
+Affects: W195, W196.

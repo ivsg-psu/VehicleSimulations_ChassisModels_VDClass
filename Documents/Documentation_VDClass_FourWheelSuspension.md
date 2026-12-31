@@ -255,7 +255,8 @@ Sean's panels (Q429 B, D346), in real time:
 1. The model in MATLAB: its derivatives, then a function to drive it, each with its test. **Done 2026-12-30.**
 2. The demo. **Approved 2026-12-30 (T033b, D353).**
 3. The same in Simulink (L032). **Built 2026-12-30, approved 2026-12-31 (T035, D354).**
-4. The suspension's arms (W157), and braking and accelerating with them (D341). The model can brake and accelerate now; it is studied together with the arms, which add an effect of their own (D351).
+4. A demo of the anti-roll bars, `script_demo_VD_antiRollBar` (W196, D357), explained in `Documentation_VDClass_DemoExplanation_AntiRollBar.md`. **Built 2026-12-31;** Sean's look (T036).
+5. The suspension's arms (W157), and braking and accelerating with them (D341). The model can brake and accelerate now; it is studied together with the arms, which add an effect of their own (D351).
 
 **Reused as they are:** the tire and the road. Only the tires' loads change: they come from the springs and the road instead of the load-transfer formula. The steering actuator, tire relaxation, controllers and anti-lock brakes of `fcn_VD_brushVehicleRK4` are not joined to `fcn_VD_dt14dofRK4` yet.
 
@@ -270,6 +271,7 @@ Sean's panels (Q429 B, D346), in real time:
 (none)
 
 ## Change log
+- 2026-12-31 08:36, Claude: the plan has the demo of the anti-roll bars (W196).
 - 2026-12-31 07:46, Claude: Sean approved the model in Simulink (T035, D354).
 - 2026-12-30 22:36, Claude: the demo is approved (T033b, D353). Section 3.4 is new: the model in Simulink (L032).
 - 2026-12-30 11:23, Claude: built, with its tests and demo (W156). Section 3.3 is new; the list of planned tests is out, since they exist.
