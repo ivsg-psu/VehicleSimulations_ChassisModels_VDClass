@@ -6,13 +6,13 @@
 % tolerance (fcn_VD_getTestTolerances('MATLABvsSimulink')):
 %
 %   1. The goal and the maneuver: a sine steer
-%   2. to 6. One panel per model, simplest first: point mass, kinematic
-%      bicycle, st2dof, st5dof, dt7dof. For st2dof, a coarser time step is
-%      shown too, for scale: which matters more, the tool or the step?
-%   7. With a steering actuator, in both tools
-%   8. Other inputs, time steps and limits, in both tools: what changes the
+%   2. to 7. One panel per model, simplest first: point mass, kinematic
+%      bicycle, st2dof, st5dof, dt7dof, dt14dof. For st2dof, a coarser time
+%      step is shown too, for scale: which matters more, the tool or the step?
+%   8. With a steering actuator, in both tools
+%   9. Other inputs, time steps and limits, in both tools: what changes the
 %      answer, and what does not
-%   9. Summary: the largest difference per model, on a log scale
+%  10. Summary: the largest difference per model, on a log scale
 %
 % st5dof and dt7dof are compared with drag and rolling resistance off and
 % the wheel torque given per axle or wheel, as their Simulink models take
@@ -27,7 +27,7 @@
 %       script_demo_VD_rk4VsSimulink
 % To open it at a chosen panel (as its explanation file may ask), set
 % demoStartPanel first:
-%       demoStartPanel = 7; script_demo_VD_rk4VsSimulink
+%       demoStartPanel = 8; script_demo_VD_rk4VsSimulink
 %
 % It shows its work as panels in one figure, played by fcn_VD_demoPanels:
 % the text at the top narrates each panel, and the buttons along the
@@ -99,6 +99,10 @@
 % - Opens at once: the runs are kept in Data/demoData_rk4VsSimulink.mat
 %   (Sean, 5:27 AM; L041)
 
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - New panel after dt7dof: dt14dof, the four-wheel car on its suspension,
+%   steering over a bump (W156); later panels' numbers go up by one
+
 % TO-DO:
 %
 % 2026_12_06 by Sean Brennan, sbrennan@psu.edu
@@ -111,6 +115,7 @@ steeringAmplitudeDegrees = 3;        % road-wheel angle
 coarseDeltaT = 0.1;                  % s, the coarser step, for comparison (st2dof)
 timeStepsToCompare = [0.005 0.01 0.02]; % s, dt7dof with inputs from a table; finest first
 lowerSteeringLimit = 0.025;          % rad, for the path-following driver (it needs about 0.038)
+bumpHeight = 0.05;                   % m, under the right wheels of dt14dof
 secondsPerStep = 4;                  % how long each panel shows while playing
 
 %% Check that this repo is set up
@@ -152,13 +157,13 @@ steeringInputsVsTime = testCase.SteeringInputsVsTime;
 % type demoRecompute = true before running this script; the menu's test does
 runsFile = fullfile('Data', 'demoData_rk4VsSimulink.mat');
 resultSettings = struct('steeringAmplitudeDegrees', steeringAmplitudeDegrees, 'coarseDeltaT', coarseDeltaT, ...
-	'timeStepsToCompare', timeStepsToCompare, 'lowerSteeringLimit', lowerSteeringLimit, 'speed', speed, 'deltaT', deltaT, ...
+	'timeStepsToCompare', timeStepsToCompare, 'lowerSteeringLimit', lowerSteeringLimit, 'bumpHeight', bumpHeight, 'speed', speed, 'deltaT', deltaT, ...
 	'timeInterval', timeInterval, 'steeringInputsVsTime', steeringInputsVsTime, 'vehicleParameters', vehicleParameters, ...
 	'testCarSt5dof', fcn_VD_fillTestCar2021("st5dof"), 'testCarDt7dof', fcn_VD_fillTestCar2021("dt7dof"));
 flagRecompute = exist('demoRecompute','var') && isequal(demoRecompute, true);
 clear demoRecompute
 storedRuns = fcn_VD_demoStoredResults(runsFile, resultSettings, @fcn_INTERNAL_computeResults, Recompute=flagRecompute);
-comparisons = storedRuns.comparisons;                   % the five models
+comparisons = storedRuns.comparisons;                   % the six models
 timeCoarse = storedRuns.timeCoarse;                     % st2dof with the coarse step
 differenceCoarse = storedRuns.differenceCoarse;
 maxDifferenceCoarse = storedRuns.maxDifferenceCoarse;
@@ -171,9 +176,9 @@ limitRun = storedRuns.limitRun;                         % a lower steering limit
 drawPanel = @(panelKind, modelIndex) @(demoAxes, stepIndex) fcn_INTERNAL_draw(demoAxes, comparisons, panelKind, modelIndex, stepIndex, ...
 	tolerance, timeCoarse, differenceCoarse, coarseDeltaT, steeringInputsVsTime, actuatorComparisons, followingComparisons, tableRuns, limitRun);
 panels = fcn_INTERNAL_makePanel({['Goal: does it matter whether a model runs in MATLAB (RK4, plain code) or in Simulink? ' ...
-	'Each of the five models, the same maneuver and step in both tools.']; ...
+	'Each of the six models, the same maneuver and step in both tools.']; ...
 	sprintf(['The maneuver for the first three: a %g%s sine steer at %g m/s (below). st5dof and dt7dof: the settings ' ...
-	'their Simulink models were built with, drag and rolling resistance off.'], steeringAmplitudeDegrees, char(176), speed)}, ...
+	'their Simulink models were built with, drag and rolling resistance off. dt14dof: this sine steer over a bump.'], steeringAmplitudeDegrees, char(176), speed)}, ...
 	1, secondsPerStep, drawPanel("maneuver", 0));
 for ith_model = 1:numel(comparisons)
 	thisLine = sprintf(['%d. %s (%s): MATLAB (thick) and Simulink (thin, red) lie on top of each other; the largest ' ...
@@ -198,7 +203,7 @@ panels(end+1) = fcn_INTERNAL_makePanel({['What changes the answer? Three tries w
 	3, secondsPerStep, drawPanel("settings", 0));
 allPass = all([comparisons.MaxDifference] < tolerance) && all([actuatorComparisons.MaxDifference followingComparisons.MaxDifference tableRuns.MaxDifference limitRun.MaxDifference] < tolerance);
 if allPass
-	verdictText = sprintf('All five agree within the tolerance %.0g, and so do the runs with an actuator, other inputs, time steps and limits: the two tools do the same calculation.', tolerance);
+	verdictText = sprintf('All six agree within the tolerance %.0g, and so do the runs with an actuator, other inputs, time steps and limits: the two tools do the same calculation.', tolerance);
 else
 	verdictText = sprintf('Not all agree within %.0g: see the red bars.', tolerance);
 end
@@ -279,6 +284,19 @@ maxDifferenceCoarse = max(differenceCoarse(~isnan(differenceCoarse)));
 [st5Comparison, dt7Comparison] = fcn_INTERNAL_brushModels();
 comparisons(end+1) = st5Comparison;
 comparisons(end+1) = dt7Comparison;
+
+% 6. dt14dof: the sine steer of the first three, on the same car, while the right
+% wheels drive over a bump, 0.5 m long, as the steering starts. Both
+% tools take the same call and the same small steps of 1 ms
+bumpStation = 30;                                           % m
+bumpRoad = struct('Type', 'stGrid', 'ReferencePath', [0 0; 1000 0], 'Stations', [0 bumpStation+[0 0.25 0.5] 1000], ...
+	'Transverse', [-50 -0.1 0.1 50], 'Heights', [1; 1; 0; 0]*[0 0 settings.bumpHeight 0 0]);
+dt14Call = {[0 0 0 speed 0 0], deltaT, timeInterval, [steeringInputsVsTime(:,1:2) zeros(size(steeringInputsVsTime,1),1)], vehicleParameters, ...
+	'SpeedToHold', speed, 'RoadSurface', bumpRoad, 'FigNum', -1};
+[statesMATLAB, timeMATLAB] = fcn_VD_dt14dofRK4(dt14Call{:});
+[statesSimulink, timeSimulink] = fcn_VD_dt14dofSimulink(dt14Call{:});
+comparisons(end+1) = fcn_INTERNAL_compare('dt14dof', 'dt14dof', timeMATLAB, statesMATLAB, timeSimulink, statesSimulink, ...
+	[1 2], sprintf('a %g%s sine steer, %g m/s, a %g cm bump under the right wheels', steeringAmplitudeDegrees, char(176), speed, 100*settings.bumpHeight));
 
 % The three models whose Simulink version takes a steering actuator, with
 % one: the same actuator function, called once per time step in both tools
@@ -551,7 +569,8 @@ function stepLines = fcn_INTERNAL_draw(demoAxes, comparisons, panelKind, modelIn
 %   "summary":  each model's largest difference, as bars on a log scale
 stepLines = {};
 [topAxes, bottomAxes] = fcn_INTERNAL_makeTiles(demoAxes, 0.5);
-modelColors = [0.45 0.45 0.45; 0.85 0.33 0.10; 0 0.45 0.74; 0.80 0.60 0.05; 0.10 0.10 0.10];
+modelColors = [0.45 0.45 0.45; 0.85 0.33 0.10; 0 0.45 0.74; 0.80 0.60 0.05; 0.10 0.10 0.10; 0.49 0.18 0.56];
+dt7Color = modelColors(5,:);
 switch panelKind
 	case "maneuver"
 		plot(topAxes, steeringInputsVsTime(:,1), steeringInputsVsTime(:,2), 'k-', 'LineWidth', 2);
@@ -592,7 +611,7 @@ switch panelKind
 		else
 			shownRuns = followingComparisons;
 			compared = followingComparisons;
-			differenceColors = [0.55 0.35 0.75; modelColors(end,:)];
+			differenceColors = [0.55 0.35 0.75; dt7Color];
 			stepLines = {sprintf(['A driver now steers dt7dof along a path at 25 m/s. With the actuator the wheels turn ' ...
 				'a little later and a little more, and the drive still settles. MATLAB and Simulink agree both times. Largest difference of any state: %.1g.'], max([compared.MaxDifference]))};
 		end
@@ -601,7 +620,7 @@ switch panelKind
 		else
 			plot(topAxes, shownRuns(1).Time, shownRuns(1).SteeringMATLAB, '-', 'Color', differenceColors(1,:), 'LineWidth', 5, 'DisplayName', 'without actuator, MATLAB');
 		end
-		plot(topAxes, shownRuns(end).Time, shownRuns(end).SteeringMATLAB, '-', 'Color', modelColors(end,:), 'LineWidth', 5, 'DisplayName', 'after the actuator, MATLAB');
+		plot(topAxes, shownRuns(end).Time, shownRuns(end).SteeringMATLAB, '-', 'Color', dt7Color, 'LineWidth', 5, 'DisplayName', 'after the actuator, MATLAB');
 		plot(topAxes, shownRuns(end).Time, shownRuns(end).SteeringSimulink, '-', 'Color', [0.85 0.10 0.10], 'LineWidth', 1.5, 'DisplayName', 'Simulink');
 		if stepIndex == 2
 			plot(topAxes, shownRuns(1).Time, shownRuns(1).SteeringSimulink, '-', 'Color', [0.85 0.10 0.10], 'LineWidth', 1.5, 'HandleVisibility', 'off');
@@ -628,17 +647,17 @@ switch panelKind
 		legend(bottomAxes, 'Location', 'north', 'FontSize', 8, 'NumColumns', 2);
 	case "settings"
 		simulinkRed = [0.85 0.10 0.10];
-		stepColors = [0.30 0.75 0.93; modelColors(end,:); 0.35 0.65 0.25];   % finest, usual, coarse (green, as in the st2dof panel)
+		stepColors = [0.30 0.75 0.93; dt7Color; 0.35 0.65 0.25];   % finest, usual, coarse (green, as in the st2dof panel)
 		stepWidths = [8 4 4];
 		if stepIndex == 1
 			usual = tableRuns(2);
-			plot(topAxes, usual.Time, usual.Steering, '-', 'Color', modelColors(end,:), 'LineWidth', 5, 'DisplayName', 'the table, as MATLAB uses it');
+			plot(topAxes, usual.Time, usual.Steering, '-', 'Color', dt7Color, 'LineWidth', 5, 'DisplayName', 'the table, as MATLAB uses it');
 			plot(topAxes, usual.Time, usual.SteeringSimulink, '-', 'Color', simulinkRed, 'LineWidth', 1.5, 'DisplayName', 'as Simulink uses it');
 			ylim(topAxes, [-0.04 0.05]); xlim(topAxes, usual.Time([1 end]));
 			ylabel(topAxes, 'Road-wheel angle [rad]');
 			legend(topAxes, 'Location', 'northeast', 'FontSize', 8);
 			fcn_VD_plotAddDegreeAxis(topAxes, FigNum=-1);
-			plot(bottomAxes, usual.Time, usual.Y, '-', 'Color', modelColors(end,:), 'LineWidth', 5, 'DisplayName', 'dt7dof, MATLAB');
+			plot(bottomAxes, usual.Time, usual.Y, '-', 'Color', dt7Color, 'LineWidth', 5, 'DisplayName', 'dt7dof, MATLAB');
 			plot(bottomAxes, usual.Time, usual.YSimulink, '-', 'Color', simulinkRed, 'LineWidth', 1.5, 'DisplayName', 'dt7dof, Simulink');
 			xlim(bottomAxes, usual.Time([1 end]));
 			xlabel(bottomAxes, 'Time [s]'); ylabel(bottomAxes, 'Sideways position Y [m]');

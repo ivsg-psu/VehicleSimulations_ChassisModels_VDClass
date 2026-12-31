@@ -2,7 +2,7 @@
 
 *`DemoScripts/script_demo_VD_dt14dofSuspension.m` (menu: "A four-wheel car on its suspension, with 14 degrees of freedom"); it shows `fcn_VD_dt14dofRK4` and draws the car with `fcn_VD_plotVehicleStickFigureSide`, `...Rear` and `fcn_VD_plotVehicleStickFigure` (W156). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The model, with its free body diagrams and equations: `Documentation_VDClass_FourWheelSuspension.md`. The same car seen from one side at a time: `Documentation_VDClass_DemoExplanation_HalfCarPitch.md` and `Documentation_VDClass_DemoExplanation_HalfCarRoll.md`.*
 
-**Status:** 2026-12-30, Sean Brennan (drafted with Claude). Changed after Sean's first look (T033, D351); waits for the second (T033b).
+**Status:** 2026-12-30, Sean Brennan (drafted with Claude). Changed after Sean's first look (T033, D351); approved on the second (T033b, D353).
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:

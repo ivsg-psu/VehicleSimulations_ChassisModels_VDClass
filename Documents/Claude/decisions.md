@@ -1804,3 +1804,7 @@ Affects: W156, L042.
 ## D352 · 2026-12-30 16:32 ET · Sean Brennan  ← Q435 (A)
 "A: Take out all three": the last panels of the two half-car demos lose the sentences about things their panels do not show (damage; each suspension designed as a quarter-car; what an anti-roll bar is for in a corner). Sean sees both panels again before a merge (T032, T034).
 Affects: W187, W191, L042.
+
+## D353 · 2026-12-30 22:15 ET · Sean Brennan  ← T033b
+"Approve the demo": the four-wheel car's demo, `script_demo_VD_dt14dofSuspension`, with the changes of D351, is approved. It covers dt14dof in MATLAB. Claude goes on with the same model in Simulink (L032), which gets a demo item of its own (T035).
+Affects: W156.

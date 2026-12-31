@@ -121,7 +121,6 @@ function [dStatesDt, forces] = fcn_VD_dt14dofDerivatives(states, inputs, roadHei
 %
 % 2026_12_30 by Sean Brennan, sbrennan@psu.edu
 % - The suspension's arms (W157), then braking and accelerating (D341)
-% - The same in Simulink (L032)
 
 
 % Declare the inputs. This block only names the inputs and sets the

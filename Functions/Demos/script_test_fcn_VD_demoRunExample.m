@@ -136,6 +136,7 @@
 % 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST 20033: the four-wheel car on its suspension (W156)
+%   % * TEST 20010: dt14dof is the sixth model (W156)
 
 % TO-DO:
 %
@@ -372,9 +373,10 @@ evalin('base', 'demoPauseSeconds = 0;');
 fcn_INTERNAL_runComputedAgain('rk4VsSimulink');
 fcn_INTERNAL_assertSolidLines('rk4VsSimulink');
 evalin('base', 'clear demoPauseSeconds');
-% All five models (W069): every pair agrees within the tolerance
+% All six models (W069, W156): every pair agrees within the tolerance
 demoComparisons = evalin('base', 'comparisons');
-assert(numel(demoComparisons) == 5);
+assert(numel(demoComparisons) == 6);
+assert(max(abs(demoComparisons(6).MATLAB(:,13))) > 0.01);     % dt14dof leans, so its suspension is in use
 assert(all([demoComparisons.MaxDifference] < fcn_VD_getTestTolerances('MATLABvsSimulink')));
 assert(evalin('base', 'maxDifferenceCoarse') > 1E-3);        % the coarse step really differs
 % With a steering actuator, three models, and it does change the steering (W150)

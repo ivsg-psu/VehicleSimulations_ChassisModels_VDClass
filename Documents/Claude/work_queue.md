@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q437 · S001 · W194 (W167 to W169 are free too) · D353 · T035 · B023 · L043 · R001**
+**ID ledger: next Q438 · S001 · W194 (W167 to W169 are free too) · D354 · T036 · B023 · L043 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -31,21 +31,21 @@
 *The quarter-car demo is finished: nine panels, from a drawn spring to a pothole at 20 m/s, and the first demo shows the vehicle drawings side by side, for Sean's students; all approved, and all but the ninth panel released. Not built yet: the half-car, and the views from the front and the rear.*
 - **Status:** Now
 - **Goal:** G1
-- **What:** suspension models of growing size, each with an animated demo: the quarter-car and both half-cars are done, the four-wheel car is built in MATLAB and waits for Sean's look.
+- **What:** suspension models of growing size, each with an animated demo: the quarter-car and both half-cars are done, so is the four-wheel car in MATLAB, its demo approved (D353); it now runs in Simulink too, which waits for Sean's look.
 - **Why:** the full vehicle models have no suspension yet, so their tire loads change at once instead of through springs; and students follow a model better when they see the spring work.
 - **How:** each model matches the smaller one in a case both can do. The half-car is drawn with the stick figure from the side, which has a spring and a damper at each wheel.
-- **Then:** the four-wheel car in Simulink, then braking and accelerating with the suspension's arms (D341, W157).
+- **Then:** braking and accelerating with the suspension's arms (D341, W157).
 - **Next by:** Sean
-- **Next:** Sean's second look at the four-wheel car's demo (T033b), at the pitch demo's changed panels (T032) and at the roll demo's last panel (T034); then Claude builds the four-wheel car in Simulink (W156, L032).
-- **Sean's part:** Light: a look at two demos
-- **Duration:** Sean 15 min; the Simulink model is not estimated yet
+- **Next:** Sean's look at the four-wheel car in MATLAB and Simulink (T035), at the pitch demo's changed panels (T032) and at the roll demo's last panel (T034); then a merge can be asked for.
+- **Sean's part:** Light: a look at three demos
+- **Duration:** Sean 10 min
 - **Can start:** now
-- **As of:** 2026-12-30 16:35
+- **As of:** 2026-12-30 22:36
 - **W-items:**
   - W190 (built 2026-12-29 15:07, faster and with a 1 ms step in both quarter-cars since 17:34; D332 to D340; all its demo items are approved (T027 to T029), and the full test suite passed on it (2026-12-29 19:56: 220 tests and 29 demo cases). `fcn_VD_suspensionQuarterCarAirborne` was checked on square edges (L035, `claudeRun_W190_airborneEdge.m`): no step helps, since its tire takes the road's speed at once and is thrown 1.9 m up by a 5 cm hole at 20 m/s; its help now says so; on smoothed roads it is within 2 mm): the quarter-car's parts as shared functions for any number of wheels: suspension force, tire vertical force, tire-road contact, wheel motion; the road's height as a station-transverse grid (STH) in `fcn_VD_roadSurface`, beside its friction grid. The released quarter-car calls keep working and give the same answers
   - W187 (built 2026-12-29 20:07, D341; demo reworked from Sean's notes, D342, and approved 22:27, D343): the half-car that pitches, front and rear axle, at steady speed, with its own demo. The study of the pivot arm on it (D326), with braking and accelerating, waits until the four-wheel car works at steady speed (D341). The earlier whole-car panel, no longer needed: `Project_VDClass\scratch\W187_wholeCarPanel_7bea97b.zip`
   - W191 (built 2026-12-29 23:07, D344; demo approved 23:27, D345): the half-car that rolls, left and right wheel, straight ahead at steady speed, with an optional anti-roll bar (`fcn_VD_suspensionHalfCarRoll`), its own demo, and the stick figure from the rear or the front (D318, `fcn_VD_plotVehicleStickFigureRear`). Cornering waits, like braking, until the four-wheel car works at steady speed (D341)
-  - W156 (built in MATLAB 2026-12-30 11:23, D346 to D350, `Functions/dt14dof_MATLAB/`, with its demo `script_demo_VD_dt14dofSuspension`; changed from Sean's first look, D351; left: the second look, T033b, then Simulink, L032): the four-wheel car on its suspension, dt14dof, at steady speed, with steering. Page: `Documents/Documentation_VDClass_FourWheelSuspension.md`, checks in its section 3.3
+  - W156 (built in MATLAB 2026-12-30 11:23, D346 to D350, `Functions/dt14dof_MATLAB/`, with its demo `script_demo_VD_dt14dofSuspension`; changed from Sean's first look, D351, approved on the second, T033b, D353; built in Simulink 22:36, `Functions/dt14dof_Simulink/`, equal to MATLAB within 2E-13 in every state; left: T035): the four-wheel car on its suspension, dt14dof, at steady speed, with steering. Page: `Documents/Documentation_VDClass_FourWheelSuspension.md`, checks in its section 3.3
   - W193 (done 2026-12-30 10:42, D348; the full suite passed on it 11:11: 227 tests and 31 demo cases; left: T032): wheels of 39 kg, not 20, in all suspension models and demos. One statement changed: in the pitch demo a faster hit no longer pitches the car less, since pitch is now largest near 10 m/s
   - W192 (later, D342; needs Sean): a panel in the half-car's demo with the measured pitch inertias of production cars, which lie close to mass x a x b (Sean). The data and a plot are in another repo: Sean names it, and says yes, before anything is asked of it (L040). With the data, also check the half-car's default pitch inertia, an estimate of 0.70 x mass x a x b, which looks low beside that
 
@@ -70,12 +70,13 @@
 *Only what is still undecided or untested.*
 ### Questions
 - **Q436** (2026-12-30 16:35; card #1; found while doing Q435): two more sentences of that kind stand in earlier panels of the half-car demos. Roll demo, panel 5: "What it is for, less roll in a corner, this model cannot show". Pitch demo, panel 6: "So each suspension can be designed on its own". A: take both out. B: leave them
+- **Q437** (2026-12-30 22:36; card #1; L042; found while adding a model to it): the last panel of the MATLAB and Simulink demo ends with "RK4 in MATLAB is plain code that can be read, changed and run for many vehicles at once", which no panel of that demo shows. A: take the sentence out. B: leave it, as approved
 ### Tests to run
-- **T033b** (2026-12-30 15:05; card #1, W156; after Sean's notes on T033, D351): the changed panels of the four-wheel car's demo. After `script_demo_VD`, type `demoStartPanel = 5; script_demo_VD_dt14dofSuspension`. Panels 5 and 6: is the steering easy to see at first look, from the front and from above, or is 6 times too much? Panel 7: are the four conclusions right? Approve, or say what to change
+- **T035** (2026-12-30 22:36; card #1, W156): the four-wheel car in MATLAB and in Simulink. After `script_demo_VD`, type `demoStartPanel = 7; script_demo_VD_rk4VsSimulink`. Panel 7: is it clear that both tools drive the same path? Panel 10, the summary: does the sixth bar fit? Approve, or say what to change
 - **T032** (2026-12-30 10:42; card #1, W193): are panels 3 and 7 of the pitch demo right with the 39 kg wheels? After `script_demo_VD`, type `demoStartPanel = 3; script_demo_VD_halfCarPitch`. Panel 3 now says that heave gets smaller with speed while pitch is largest near 10 m/s; the summary says "lifts the body less", and since 16:33 no longer speaks of damage or of designing with a quarter-car (Q435, D352). Approve, or say what to change
 - **T034** (2026-12-30 16:35; card #1, W191; Q435, D352): the last panel of the roll demo without its sentence about corners. After `script_demo_VD`, type `demoStartPanel = 6; script_demo_VD_halfCarRoll`. Approve, or say what to change
 ### Merges
-- none (the branch `claude/2026-12-28-after-release` holds W190, approved and tested, W187, approved, D343, W191, approved, D345, and W193 and W156, which need Sean's look first, T032 and T033b; the roll demo's last panel too, T034)
+- none (the branch `claude/2026-12-28-after-release` holds W190, approved and tested, W187, approved, D343, W191, approved, D345, W156 in MATLAB, approved, D353, and W193 and W156 in Simulink, which need Sean's look first, T032 and T035; the roll demo's last panel too, T034)
 ### Waiting on other repos (nothing to do here)
 - The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004).
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).

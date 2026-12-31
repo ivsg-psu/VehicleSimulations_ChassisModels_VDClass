@@ -1,8 +1,8 @@
 # Demo: every model run by RK4 in MATLAB and by Simulink
 
-*`DemoScripts/script_demo_VD_rk4VsSimulink.m` (menu: "Every model run by RK4 in MATLAB and by Simulink, and their difference"); it shows each model's RK4 solver beside its Simulink twin: `fcn_VD_kinematicPointMassRK4` / `...Simulink`, `fcn_VD_kinematicBicycleRK4` / `...Simulink`, `fcn_VD_st2dofRK4` / `fcn_VD_st2dofSimulink`, and for st5dof and dt7dof their derivative functions and public solvers against `fcn_VD_st5dofSimulink` / `fcn_VD_dt7dofSimulink`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical comparison is `Documents/Documentation_VDClass_RK4vsSimulink.md` (W066); the solver is `fcn_VD_simulateRungeKutta` (D039, D040). Needs Simulink.*
+*`DemoScripts/script_demo_VD_rk4VsSimulink.m` (menu: "Every model run by RK4 in MATLAB and by Simulink, and their difference"); it shows each model's RK4 solver beside its Simulink twin: `fcn_VD_kinematicPointMassRK4` / `...Simulink`, `fcn_VD_kinematicBicycleRK4` / `...Simulink`, `fcn_VD_st2dofRK4` / `fcn_VD_st2dofSimulink`, and for st5dof and dt7dof their derivative functions and public solvers against `fcn_VD_st5dofSimulink` / `fcn_VD_dt7dofSimulink`; and `fcn_VD_dt14dofRK4` / `fcn_VD_dt14dofSimulink`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical comparison is `Documents/Documentation_VDClass_RK4vsSimulink.md` (W066); the solver is `fcn_VD_simulateRungeKutta` (D039, D040). Needs Simulink.*
 
-**Status:** 2026-12-22, Sean Brennan (drafted with Claude, W069). All five models since 2026-12-17; new panel 7, the steering actuator (W150, D272): approved by Sean (Q352 A, D274). Panel 7, step 2 is new on 2026-12-23 (W146, Q366 A); it changed with the car's new tires the same night (W154), and Sean approved it again (Q369, D286). Panel 8 is new on 2026-12-23 (W135, W160), approved by Sean (Q373, D292).
+**Status:** 2026-12-22, Sean Brennan (drafted with Claude, W069). All five models since 2026-12-17; new panel 7, the steering actuator (W150, D272): approved by Sean (Q352 A, D274). Panel 7, step 2 is new on 2026-12-23 (W146, Q366 A); it changed with the car's new tires the same night (W154), and Sean approved it again (Q369, D286). Panel 8 is new on 2026-12-23 (W135, W160), approved by Sean (Q373, D292). dt14dof, the sixth model, is new on 2026-12-30 (W156): panel 7, and a bar in the summary; it waits for Sean's look (T035). Later panels' numbers went up by one; earlier notes use the old numbers.
 
 ## Review now
 - **(Claude to user)** For st5dof and dt7dof, the line that matches Simulink to round-off steps the models' own equations with the steering taken at each Runge-Kutta stage, as Simulink does; the public solvers hold each input for a step and differ by about 3 cm (green). The demo says so in its narration. Is that the story to tell students here?
@@ -14,7 +14,7 @@ script_demo_VD_rk4VsSimulink
 ```
 To open it at a panel, for example the summary:
 ```matlab
-demoStartPanel = 8; script_demo_VD_rk4VsSimulink
+demoStartPanel = 10; script_demo_VD_rk4VsSimulink
 ```
 The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
 
@@ -23,18 +23,19 @@ Each model panel has the two paths on top (the Y axis is stretched) and, below o
 
 | Panel | What it shows | What to notice |
 |---|---|---|
-| 1 of 9 | The goal and the maneuver: the steering against time | The first three models get a 3° sine steer at 20 m/s on the Prius; st5dof and dt7dof get the settings their Simulink models were built with (a 1600 kg car, 2° at 25 m/s), drag and rolling resistance off. |
-| 2 of 9 | 1. The point mass | Given the yaw rate the bicycle's steering makes; the two tools agree to round-off. |
-| 3 of 9 | 2. The kinematic bicycle | The same. |
-| 4 of 9 | 3. st2dof, with a coarse 0.1 s step (green) | The tools agree near 1E-15; the coarse step changes Y by about 0.2 m. |
-| 5 of 9 | 4. st5dof | Agree near 1E-14; the public solver, holding the steering for each step, differs by about 0.02 (green). |
-| 6 of 9 | 5. dt7dof | The same. |
-| 7 of 9 | With a steering actuator (3 Hz, critically damped): st2dof with a driver, st5dof and dt7dof, each through the option `SteeringSubsystem` in both tools | The steering reached is the same in both; the largest difference of any state is 3E-13 (st2dof: exactly 0). Both tools call the same actuator function, so this checks its wiring and timing, not its equation, which has its own test. |
-| 7 of 9, step 2 | A driver steers dt7dof along a path at 25 m/s, without the actuator (purple) and with it (black) | With the actuator the wheels turn a little later and a little more, and the drive still settles. MATLAB and Simulink agree both times (2E-12). The driver's gain was chosen with an actuator in the loop; how that is done is shown by `script_demo_VD_steeringControllerWithDynamics`. |
-| 8 of 9, step 1 | Any inputs: a steering that is not a sine, given as one table (option `InputsVsTime`) to both tools | The same steering and the same path; the largest difference of any state is 2E-13. |
-| 8 of 9, step 2 | The same drive with time steps of 0.005, 0.01 and 0.02 s | The time step matters, the tool does not: 0.01 s moves the car by 0.012 m, 0.02 s by 1.1 m, because the wheels' spin is too fast for it (halving the step inside the MATLAB solver, `Substeps=2`, brings it down to 0.037 m). Changing the tool moves it by 2E-14 m. |
-| 8 of 9, step 3 | The path-following driver with the steering limit at 30° and at 0.025 rad (setting `MaxSteeringAngle`) | The driver needs 0.038 rad; held to 0.025, the car runs 2.3 m past the path. Both tools stop at the same angle. |
-| 9 of 9 | Summary: each model's largest difference, as bars on a log scale | All five far below the tolerance. |
+| 1 of 10 | The goal and the maneuver: the steering against time | The first three models get a 3° sine steer at 20 m/s on the Prius; st5dof and dt7dof get the settings their Simulink models were built with (a 1600 kg car, 2° at 25 m/s), drag and rolling resistance off. |
+| 2 of 10 | 1. The point mass | Given the yaw rate the bicycle's steering makes; the two tools agree to round-off. |
+| 3 of 10 | 2. The kinematic bicycle | The same. |
+| 4 of 10 | 3. st2dof, with a coarse 0.1 s step (green) | The tools agree near 1E-15; the coarse step changes Y by about 0.2 m. |
+| 5 of 10 | 4. st5dof | Agree near 1E-14; the public solver, holding the steering for each step, differs by about 0.02 (green). |
+| 6 of 10 | 5. dt7dof | The same. |
+| 7 of 10 | 6. dt14dof, the car on its suspension: the first three models' 3° sine steer at 20 m/s, over a 5 cm bump under the right wheels (setting `bumpHeight`) | The path is the same in both tools; the largest difference of any of its 24 states is 2E-14. |
+| 8 of 10 | With a steering actuator (3 Hz, critically damped): st2dof with a driver, st5dof and dt7dof, each through the option `SteeringSubsystem` in both tools | The steering reached is the same in both; the largest difference of any state is 3E-13 (st2dof: exactly 0). Both tools call the same actuator function, so this checks its wiring and timing, not its equation, which has its own test. |
+| 8 of 10, step 2 | A driver steers dt7dof along a path at 25 m/s, without the actuator (purple) and with it (black) | With the actuator the wheels turn a little later and a little more, and the drive still settles. MATLAB and Simulink agree both times (2E-12). The driver's gain was chosen with an actuator in the loop; how that is done is shown by `script_demo_VD_steeringControllerWithDynamics`. |
+| 9 of 10, step 1 | Any inputs: a steering that is not a sine, given as one table (option `InputsVsTime`) to both tools | The same steering and the same path; the largest difference of any state is 2E-13. |
+| 9 of 10, step 2 | The same drive with time steps of 0.005, 0.01 and 0.02 s | The time step matters, the tool does not: 0.01 s moves the car by 0.012 m, 0.02 s by 1.1 m, because the wheels' spin is too fast for it (halving the step inside the MATLAB solver, `Substeps=2`, brings it down to 0.037 m). Changing the tool moves it by 2E-14 m. |
+| 9 of 10, step 3 | The path-following driver with the steering limit at 30° and at 0.025 rad (setting `MaxSteeringAngle`) | The driver needs 0.038 rad; held to 0.025, the car runs 2.3 m past the path. Both tools stop at the same angle. |
+| 10 of 10 | Summary: each model's largest difference, as bars on a log scale | All six far below the tolerance. |
 
 ## The idea
 A model solved with the same fixed step and the same inputs gives the same answer in either tool; what changes the answer is the step size, and how an input that changes within a step is sampled. One pair, as a student would type it:
@@ -47,7 +48,7 @@ testCase = fcn_VD_fillStandardTestCase('singleSine', AmplitudeDegrees=3, FigNum=
 ```
 
 ## The last panel
-![The RK4-vs-Simulink demo's last panel: the largest difference between MATLAB and Simulink for each of the five models, as bars on a log scale, all near 1E-14, far below the 1E-6 tolerance line](../Images/DemoExplanation_RK4vsSimulink_lastPanel.png)
+![The RK4-vs-Simulink demo's last panel: the largest difference between MATLAB and Simulink for each of the six models, as bars on a log scale, all near 1E-14, far below the 1E-6 tolerance line](../Images/DemoExplanation_RK4vsSimulink_lastPanel.png)
 
 **What to take away:** a difference of 1E-14 means the two are the same calculation. RK4 in MATLAB is plain code that can be read, changed, and run for many vehicles at once (`fcn_VD_simulateRungeKutta`).
 
@@ -66,7 +67,7 @@ testCase = fcn_VD_fillStandardTestCase('singleSine', AmplitudeDegrees=3, FigNum=
 - Set `steeringAmplitudeDegrees = 6;`: the tools still agree to round-off.
 
 ## Where it is tested
-The pairs: `script_compare_st5dofOpenLoop_MATvsSIM`, `script_compare_dt7dofOpenLoop_MATvsSIM`, `script_compare_brushModelSolvers_MATvsSIM`, and each function's own test script. The demo itself: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
+The pairs: `script_compare_st5dofOpenLoop_MATvsSIM`, `script_compare_dt7dofOpenLoop_MATvsSIM`, `script_compare_brushModelSolvers_MATvsSIM`, `script_compare_dt14dof_MATvsSIM`, and each function's own test script. The demo itself: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
 
 ## Plan
 1. ~~The demo (st2dof).~~ Done.
@@ -95,4 +96,5 @@ The pairs: `script_compare_st5dofOpenLoop_MATvsSIM`, `script_compare_dt7dofOpenL
 - 2026-12-23, Claude (L041): the demo opens at once, from runs kept in `Data/demoData_rk4VsSimulink.mat`; `demoRecompute = true` before it runs every model again.
 - 2026-12-23, Claude (W135, W160, D287): new panel 8, what changes the answer: other inputs, time steps and a steering limit; the summary is panel 9.
 - 2026-12-23, Claude (W154, D285): the car has normal tires (`fcn_VD_fillTestCar2021`), so panels 5 to 7 are redrawn.
+- 2026-12-30, Claude (W156): new panel 7, dt14dof; the actuator, the other settings and the summary are panels 8 to 10 now.
 - 2026-12-23, Claude (W146, Q364 A): panel 7 has a second step, a driver following a path, actuator off and on.

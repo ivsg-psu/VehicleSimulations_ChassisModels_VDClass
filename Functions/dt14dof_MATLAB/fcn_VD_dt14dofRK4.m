@@ -5,6 +5,8 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt14dofRK4(initialSt
 % that drives and steers over a road with bumps. Its equations are in
 % fcn_VD_dt14dofDerivatives.
 %
+% Its twin in Simulink, called the same way, is fcn_VD_dt14dofSimulink.
+%
 % It is called as fcn_VD_dt7dofRK4 is. What is new is the road's height, and
 % that each tire's load comes from its spring and the road, at every instant,
 % instead of from a load-transfer formula.
@@ -127,7 +129,6 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt14dofRK4(initialSt
 % 2026_12_30 by Sean Brennan, sbrennan@psu.edu
 % - The steering actuator, tire relaxation, controllers and anti-lock brakes of
 %   % fcn_VD_brushVehicleRK4
-% - The same in Simulink (L032)
 
 
 % Declare the inputs. This block only names the inputs and sets the

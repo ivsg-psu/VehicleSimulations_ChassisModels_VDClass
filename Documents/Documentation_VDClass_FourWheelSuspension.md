@@ -4,11 +4,10 @@
 
 *Words: a **state** is one number the solver carries. The **order** of a model is how many states it has. A **degree of freedom** is one independent way to move. Section 1.1 says how the two differ. The **wheel** here is everything that moves with it: tire, rim, hub, brake.*
 
-**Status:** BUILT in MATLAB, 2026-12-30, Sean Brennan (drafted with Claude): `fcn_VD_dt14dofParameters`, `fcn_VD_dt14dofDerivatives` and `fcn_VD_dt14dofRK4` in `Functions/dt14dof_MATLAB/`, and the demo `script_demo_VD_dt14dofSuspension`. Not built: Simulink. The demo waits for Sean's look.
+**Status:** BUILT in MATLAB, 2026-12-30, Sean Brennan (drafted with Claude): `fcn_VD_dt14dofParameters`, `fcn_VD_dt14dofDerivatives` and `fcn_VD_dt14dofRK4` in `Functions/dt14dof_MATLAB/`, and the demo `script_demo_VD_dt14dofSuspension`, approved by Sean (T033b, D353). BUILT in Simulink the same day: `fcn_VD_dt14dofSimulink` and `mdl_VD_dt14dofModel` in `Functions/dt14dof_Simulink/`; its demo panel waits for Sean's look (T035).
 
 ## Review now
-1. **The demo** (T033, below), explained in `Documentation_VDClass_DemoExplanation_dt14dofSuspension.md`.
-2. **Section 3.3**, what the finished model was checked against.
+1. **The model in Simulink** (T035, below; section 3.4).
 
 ## 1. The states
 Sean's list (2026-12-30 10:04, D347): 21 states, and 3 more from integrating the car's place on the map. **The count of 24 is right**, and it settles Q407: the body moves by its own mass and inertias (B).
@@ -206,6 +205,19 @@ All of these are kept tests: `script_test_fcn_VD_dt14dofDerivatives` (D) and `sc
 
 **Two differences from dt7dof to know:** the place on the map comes first in the states (README C4), last in dt7dof; and drag and rolling resistance are left out.
 
+### 3.4 The same model in Simulink
+`fcn_VD_dt14dofSimulink` takes the same call as `fcn_VD_dt14dofRK4` and gives the same results, so changing one name changes the tool. It runs `mdl_VD_dt14dofModel`, which has one sheet per motion of section 3. This is the sheet that solves across and roll together:
+
+![One sheet of the Simulink model. The forces' sum less m r U makes the force row. r U plus g times roll, times m hc, plus the springs' moment makes the moment row. Both rows are solved together for the rate of V and the roll acceleration.](../Images/FourWheelSuspension_simulinkAcrossAndRoll.png)
+
+**Compared** (`script_compare_dt14dof_MATvsSIM`): eight drives that together use the springs, rubber stops, anti-roll bars, lifted wheels, a bump, a road that goes north, a patch of low friction, locked wheels and an early stop. The largest difference of any state is 2E-13, of any load or force 1E-10 N; the tolerance is 1E-6.
+
+**What this comparison cannot find,** since both versions share it:
+- the equations of section 3 themselves: both follow them, so an error in the derivation would be in both (section 3.3 checks those);
+- the starting states, the car's parameters, and the road's heights and friction, which Simulink gets from the same MATLAB functions (README B4).
+
+**One difference:** Simulink's step is fixed for the whole run, while `fcn_VD_dt14dofRK4` shortens its steps for a slow car. The Simulink function warns when the car became too slow for its step, and says which `InternalStep` to use.
+
 ## 4. Values, 2013 Prius
 
 | Value | Number | Source |
@@ -241,8 +253,8 @@ Sean's panels (Q429 B, D346), in real time:
 
 ## Plan
 1. The model in MATLAB: its derivatives, then a function to drive it, each with its test. **Done 2026-12-30.**
-2. The demo (built 2026-12-30; changed after Sean's first look, T033), Sean's second look (T033b).
-3. The same in Simulink (L032).
+2. The demo. **Approved 2026-12-30 (T033b, D353).**
+3. The same in Simulink (L032). **Built 2026-12-30;** Sean's look at its panel (T035).
 4. The suspension's arms (W157), and braking and accelerating with them (D341). The model can brake and accelerate now; it is studied together with the arms, which add an effect of their own (D351).
 
 **Reused as they are:** the tire and the road. Only the tires' loads change: they come from the springs and the road instead of the load-transfer formula. The steering actuator, tire relaxation, controllers and anti-lock brakes of `fcn_VD_brushVehicleRK4` are not joined to `fcn_VD_dt14dofRK4` yet.
@@ -252,12 +264,13 @@ Sean's panels (Q429 B, D346), in real time:
 **The tests that were planned are built;** section 3.3 lists what they found.
 
 ## Tests for the user
-- **T033b, the demo's changed panels.** After `script_demo_VD`, type `demoStartPanel = 5; script_demo_VD_dt14dofSuspension`. Panels 5 and 6: is the steering easy to see at first look, from the front and from above, or is 6 times too much? Panel 7: are the four conclusions right?
+- **T035, this model in MATLAB and in Simulink.** After `script_demo_VD`, type `demoStartPanel = 7; script_demo_VD_rk4VsSimulink`. Panel 7: is it clear that both tools drive the same path? Panel 10: does the sixth bar fit?
 
 ## Open questions
 (none)
 
 ## Change log
+- 2026-12-30 22:36, Claude: the demo is approved (T033b, D353). Section 3.4 is new: the model in Simulink (L032).
 - 2026-12-30 11:23, Claude: built, with its tests and demo (W156). Section 3.3 is new; the list of planned tests is out, since they exist.
 - 2026-12-30 10:52, Claude: section 3.1 is new and section 3 has the turning frame's terms, `- r V` and `+ r U`, written out. Sean: "These do not match the body-fixed equation form in the st2dof, for example, which account for the non-Newtonian frame." They were hidden in `ax` and `ay`.
 - 2026-12-30 10:50, Claude: Q432, the model's name: A, `dt14dof` (D349). The other choice was a name by order, `dt21order`.

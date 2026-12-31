@@ -191,6 +191,7 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 % 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_demoRunExample
 %   % * dt14dofSuspension added after that (W156); later numbers go up by one
+%   % * rk4VsSimulink also runs dt14dof (W156)
 
 % TO-DO:
 %
@@ -340,9 +341,9 @@ examples(end).Script = 'script_demo_VD_modelLadderAnimated';
 examples(end+1).Name = 'rk4VsSimulink';
 examples(end).Group = "models";
 examples(end).Title = 'Every model run by RK4 in MATLAB and by Simulink, and their difference';
-examples(end).Description = ['All five models, each on one simple maneuver, run by RK4 in MATLAB and by Simulink: ' ...
+examples(end).Description = ['All six models, each on one simple maneuver, run by RK4 in MATLAB and by Simulink: ' ...
 	'they agree to round-off, while a coarser time step, or holding an input for each step, changes the answer ' ...
-	'far more; then runs with a steering actuator, other inputs, time steps and limits (W069, W150, W135). Needs Simulink.'];
+	'far more; then runs with a steering actuator, other inputs, time steps and limits (W069, W150, W135, W156). Needs Simulink.'];
 examples(end).RunTime = 'about 50 s';
 examples(end).Script = 'script_demo_VD_rk4VsSimulink';
 
