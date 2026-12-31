@@ -4,10 +4,10 @@
 
 *Words: a **state** is one number the solver carries. The **order** of a model is how many states it has. A **degree of freedom** is one independent way to move. Section 1.1 says how the two differ. The **wheel** here is everything that moves with it: tire, rim, hub, brake.*
 
-**Status:** BUILT in MATLAB, 2026-12-30, Sean Brennan (drafted with Claude): `fcn_VD_dt14dofParameters`, `fcn_VD_dt14dofDerivatives` and `fcn_VD_dt14dofRK4` in `Functions/dt14dof_MATLAB/`, and the demo `script_demo_VD_dt14dofSuspension`, approved by Sean (T033b, D353). BUILT in Simulink the same day: `fcn_VD_dt14dofSimulink` and `mdl_VD_dt14dofModel` in `Functions/dt14dof_Simulink/`; its demo panel waits for Sean's look (T035).
+**Status:** BUILT in MATLAB, 2026-12-30, Sean Brennan (drafted with Claude): `fcn_VD_dt14dofParameters`, `fcn_VD_dt14dofDerivatives` and `fcn_VD_dt14dofRK4` in `Functions/dt14dof_MATLAB/`, and the demo `script_demo_VD_dt14dofSuspension`, approved by Sean (T033b, D353). BUILT in Simulink the same day: `fcn_VD_dt14dofSimulink` and `mdl_VD_dt14dofModel` in `Functions/dt14dof_Simulink/`; its demo panel approved by Sean (T035, D354).
 
 ## Review now
-1. **The model in Simulink** (T035, below; section 3.4).
+(nothing waits for Sean here)
 
 ## 1. The states
 Sean's list (2026-12-30 10:04, D347): 21 states, and 3 more from integrating the car's place on the map. **The count of 24 is right**, and it settles Q407: the body moves by its own mass and inertias (B).
@@ -254,7 +254,7 @@ Sean's panels (Q429 B, D346), in real time:
 ## Plan
 1. The model in MATLAB: its derivatives, then a function to drive it, each with its test. **Done 2026-12-30.**
 2. The demo. **Approved 2026-12-30 (T033b, D353).**
-3. The same in Simulink (L032). **Built 2026-12-30;** Sean's look at its panel (T035).
+3. The same in Simulink (L032). **Built 2026-12-30, approved 2026-12-31 (T035, D354).**
 4. The suspension's arms (W157), and braking and accelerating with them (D341). The model can brake and accelerate now; it is studied together with the arms, which add an effect of their own (D351).
 
 **Reused as they are:** the tire and the road. Only the tires' loads change: they come from the springs and the road instead of the load-transfer formula. The steering actuator, tire relaxation, controllers and anti-lock brakes of `fcn_VD_brushVehicleRK4` are not joined to `fcn_VD_dt14dofRK4` yet.
@@ -264,12 +264,13 @@ Sean's panels (Q429 B, D346), in real time:
 **The tests that were planned are built;** section 3.3 lists what they found.
 
 ## Tests for the user
-- **T035, this model in MATLAB and in Simulink.** After `script_demo_VD`, type `demoStartPanel = 7; script_demo_VD_rk4VsSimulink`. Panel 7: is it clear that both tools drive the same path? Panel 10: does the sixth bar fit?
+(none)
 
 ## Open questions
 (none)
 
 ## Change log
+- 2026-12-31 07:46, Claude: Sean approved the model in Simulink (T035, D354).
 - 2026-12-30 22:36, Claude: the demo is approved (T033b, D353). Section 3.4 is new: the model in Simulink (L032).
 - 2026-12-30 11:23, Claude: built, with its tests and demo (W156). Section 3.3 is new; the list of planned tests is out, since they exist.
 - 2026-12-30 10:52, Claude: section 3.1 is new and section 3 has the turning frame's terms, `- r V` and `+ r U`, written out. Sean: "These do not match the body-fixed equation form in the st2dof, for example, which account for the non-Newtonian frame." They were hidden in `ax` and `ay`.

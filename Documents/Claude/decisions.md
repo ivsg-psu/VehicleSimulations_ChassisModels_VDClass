@@ -1808,3 +1808,23 @@ Affects: W187, W191, L042.
 ## D353 · 2026-12-30 22:15 ET · Sean Brennan  ← T033b
 "Approve the demo": the four-wheel car's demo, `script_demo_VD_dt14dofSuspension`, with the changes of D351, is approved. It covers dt14dof in MATLAB. Claude goes on with the same model in Simulink (L032), which gets a demo item of its own (T035).
 Affects: W156.
+
+## D354 · 2026-12-31 07:24 ET · Sean Brennan  ← T035
+"Approve the demo": the four-wheel car in MATLAB and in Simulink, panels 7 and 10 of `script_demo_VD_rk4VsSimulink`, is approved. It covers dt14dof in Simulink; W156 has no demo item left.
+Affects: W156.
+
+## D355 · 2026-12-31 about 07:25 ET · Sean Brennan  ← Q436 (A), Q437 (A)
+"Take both out" and "Take it out": three more sentences about things their panels do not show are gone: roll demo, panel 5; pitch demo, panel 6; MATLAB and Simulink demo, last panel.
+Affects: L042.
+
+## D356 · 2026-12-31 about 07:44 ET · Sean Brennan  ← T032
+- "A": the pitch demo with the 39 kg wheels is approved.
+- A later demo with dt14dof (W194): "striking a series of bumps - washboards, for example - at increasingly higher speeds results in less heave, higher instantaneous forces, and yet less maneuverability. Sean's guess is that more steering would be required for a turning maneuver atop washboarding at very high speeds because of the greatly increased amount of time that the tire is airborne. We could add this as an item to appear at the end of the 'Road shape and friction' list [...] This is not urgent, and something that can be done easily unattended, so let's wait to do this additional demo."
+- The menu (W195): "for the demo list, we may want to have a scrollable panel due to the growing number of demos. We might also add this suggestion to Template."
+- Demo numbers (L043): "when asking Sean to check demos, it would help to also list the demo number on the main demo list since Sean usually has this demo menu open."
+Affects: W193, W194, W195.
+
+## D357 · 2026-12-31 about 07:44 ET · Sean Brennan  ← T034
+- "A": the roll demo is approved.
+- An anti-roll bar demo (W196): "Now that we have the 14dof model, this would be a good time to make that roll-bar specific demo. We can then move this material in Panel 5 of the halfCarRoll into that new demo, for consistency. That way, the halfCarRoll demo contains the same model components throughout, without one panel effectively adding something suddenly."
+Affects: W191, W196.

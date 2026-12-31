@@ -2,7 +2,7 @@
 
 *`DemoScripts/script_demo_VD_halfCarRoll.m` (menu: "A half-car with 4 degrees of freedom: heave, roll, two wheels"); it shows `fcn_VD_suspensionHalfCarRoll` and draws the car with `fcn_VD_plotVehicleStickFigureRear` (W191). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The model: `Documentation_VDClass_SuspensionModels.md`, section 2.2. The same car from its side: `Documentation_VDClass_DemoExplanation_HalfCarPitch.md`.*
 
-**Status:** 2026-12-29, Sean Brennan (drafted with Claude). Approved (T031, D345), then one sentence taken out of panel 6 (T034).
+**Status:** 2026-12-29, Sean Brennan (drafted with Claude). Approved (T031, D345), then a sentence taken out of panel 6 and of panel 5, and approved again on 2026-12-31 (T034, D357). Panel 5 is to move to a demo of its own (W196).
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:
@@ -72,6 +72,7 @@ A changed setting makes the demo compute its runs again, about 10 s, and rewrite
 The model: `script_test_fcn_VD_suspensionHalfCarRoll` (each side against the quarter-car, waves against the exact steady solution with a bar, left and right swapped, the step size on the rubber stops). The drawing: `script_test_fcn_VD_plotVehicleStickFigureRear`. The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20032. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
 
 ## Change log
+- 2026-12-31 07:46, Claude: panel 5 no longer speaks of corners either (Q436 A, L042). Sean approved the demo (T034, D357), and asked that the anti-roll bar move to its own demo with dt14dof, so that this one keeps the same parts throughout (W196).
 - 2026-12-30 16:33, Claude: panel 6 no longer says what an anti-roll bar is for in a corner, which no panel shows (Q435 A, L042). Waits for Sean's look (T034).
 - 2026-12-30, Claude: wheels of 39 kg, not 20 (Q430 A, D348, W193): new numbers, the same statements.
 - 2026-12-29 23:27, Sean: approved (T031, D345).

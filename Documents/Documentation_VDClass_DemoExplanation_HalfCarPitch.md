@@ -2,7 +2,7 @@
 
 *`DemoScripts/script_demo_VD_halfCarPitch.m` (menu: "A half-car with 4 degrees of freedom: heave, pitch, two wheels"); it shows `fcn_VD_suspensionHalfCarPitch`, beside `fcn_VD_suspensionQuarterCarFlexibleTire` in panel 6, and draws the car with `fcn_VD_plotVehicleStickFigureSide` (W187, D341). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The model and what follows it: `Documentation_VDClass_SuspensionModels.md`, section 2.1.*
 
-**Status:** 2026-12-30, Sean Brennan (drafted with Claude). Approved (T030b, D343), then changed for 39 kg wheels; panels 3 and 7 say something new (T032).
+**Status:** 2026-12-30, Sean Brennan (drafted with Claude). Approved (T030b, D343), then changed for 39 kg wheels, and approved again on 2026-12-31 (T032, D356).
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:
@@ -82,6 +82,7 @@ A changed setting makes the demo compute its runs again, about 10 s, and rewrite
 The model: `script_test_fcn_VD_suspensionHalfCarPitch` (each end against the quarter-car at inertia mass x a x b, waves against the exact steady solution, the step size on the rubber stops) and `script_test_fcn_VD_suspensionHalfCarDerivatives` (against the equations by hand, and in the air). The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20031. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
 
 ## Change log
+- 2026-12-31 07:46, Claude: panel 6 no longer says that each suspension can be designed on its own, which it does not show (Q436 A, L042). Sean approved the demo with the 39 kg wheels (T032, D356).
 - 2026-12-30 16:33, Claude: panel 7 no longer speaks of damage, or of designing each suspension as a quarter-car, which no panel shows (Q435 A, L042). Waits for Sean's look (T032).
 - 2026-12-30, Claude: wheels of 39 kg, not 20 (Q430 A, D348, W193). Panel 3 and the summary no longer say that a faster hit makes the car pitch less: with the heavier wheel, pitch is largest near 10 m/s. Waits for Sean's look (T032).
 - 2026-12-29 22:27, Sean: approved (T030b, D343).

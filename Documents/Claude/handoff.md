@@ -1,11 +1,11 @@
-# Handoff — 2026-12-30 22:42 ET
-Latest: Sean approved the four-wheel demo (T033b, D353), and dt14dof now runs in Simulink too: `fcn_VD_dt14dofSimulink` (called as `fcn_VD_dt14dofRK4`), `mdl_VD_dt14dofModel` and its road block `sfcn_VD_dt14dofRoad`, in `Functions/dt14dof_Simulink/`. In eight drives every state equals MATLAB's within 2E-13 (`script_compare_dt14dof_MATvsSIM`). It is the new panel 7 of `script_demo_VD_rk4VsSimulink`; waits for Sean's look (T035).
-Was doing: W156 (card #1): the four-wheel car on its suspension, `dt14dof`, is built in MATLAB with its tests and its demo. Three functions in `Functions/dt14dof_MATLAB/`: `fcn_VD_dt14dofParameters` (the car), `fcn_VD_dt14dofDerivatives` (24 states, section 3.1 of `Documents/Documentation_VDClass_FourWheelSuspension.md`), `fcn_VD_dt14dofRK4` (called like `fcn_VD_dt7dofRK4`, but the place on the map comes FIRST in the states). Demo: `script_demo_VD_dt14dofSuspension`, seven panels: Sean's five, a car with a very high center of mass (Claude's addition), a summary. Sean's question "does a wheel lift?": no; the lightest tire keeps 1.2 kN.
-Files touched: committed and pushed on `claude/2026-12-28-after-release`. The full suite passed on W193 (2026-12-30 11:11: 227 other tests, 31 demo cases). On W156: all 230 function tests passed (11:33), and for the new demo the menu test's list, text and own cases (20033) and the hidden panel check; the menu cases of the other 31 demos have not run since it was added. After the Simulink work (22:42): the tests of the four dt14dof functions and of the model, the comparison script, the stale-copy test, the menu test's list and case 20010, and the hidden panel check of the changed demo passed; the full suite has not run since. Not ready to merge: T032, T034, T035.
+# Handoff — 2026-12-31 07:46 ET
+Latest: every demo on the branch is approved: the four-wheel car in Simulink (T035, D354), the pitch demo with 39 kg wheels (T032, D356), the roll demo (T034, D357). Three more sentences about things not shown are out of the demos (D355). The full suite passed on this code (2026-12-31 07:42: 232 other tests, 32 demo cases).
+Was doing: W196 (card #1), a demo of the anti-roll bar with dt14dof, Sean's wish of today (D357); its panels wait for Q438. Panel 5 of `script_demo_VD_halfCarRoll` moves into it. First numbers: `claudeRun_W196_probe.m`.
+Files touched: committed and pushed on `claude/2026-12-28-after-release`.
 Running now: nothing.
-Next step: Sean's answers to T032, T034, T035, Q436 and Q437. Once all three demos are approved: the full suite, then a merge request. Without Sean: W189 (the list of template failures by kind, read only).
-Open questions: Q436 (two more such sentences, in earlier panels of the half-car demos), Q437 (one in the last panel of the MATLAB and Simulink demo).
-Waiting on the user: T032, T034, T035, Q436, Q437; a review of `delete_ready.txt` (7 entries, all Claude's own copies).
+Next step: Sean's answer to Q438, then build the demo, its explanation, its menu entry (after dt14dofSuspension) and its test case; take panel 5 out of the roll demo. The merge is asked for after Sean approves it. Then W195 (scrolling menu), W194 (washboard demo), W189 (template failures).
+Open questions: Q438 (panels of the anti-roll bar demo), Q439 (scrolling menu, and Templates).
+Waiting on the user: Q438, Q439; a review of `delete_ready.txt` (7 entries, all Claude's own copies).
 Waiting on other repos: W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus).
 Requests: `REQ_RepoCensus_W042.md` is listed as new at start-up; it was not opened this session and has no receipt.
 Releases: none is asked for before the kit's template check says PASS, or Sean gives a new yes for that release (D331). The check's list is too long for one tool output, so its verdict on the new files is not known; they were written to the same layout as the newest functions.
@@ -29,7 +29,7 @@ Context not carried over: none.
 - The quarter-car demo (`claudeRun_W180_panels.m`; its menu cases `claudeRun_W180_menuTest.m`; pictures and GIFs of panels 6 to 8 `claudeRun_W186_gifs.m`). The shared suspension functions: `claudeRun_W190_sharedTests1..3.m`, `claudeRun_W190_quarterBaseline.m`. The half-cars: `claudeRun_W191_menuTest.m`, `claudeRun_W191_panelCheck.m`, `claudeRun_W191_pics.m`. A clean install in an empty folder: `claudeRun_W188_install.m`, then `claudeRun_W188_tests.m`.
 - Every place that runs a Simulink model calls `fcn_VD_reloadIfStale`; its test finds any that forgets (B019).
 - The kit's hook may rename a new commit-message file to `COMMITTED_...` before `git commit` runs; commit with the new name then.
-- Edit scripts for records: stop when the result holds a dollar sign and a digit (L039). The kit's guard refuses a script typed into a shell command: use Edit, or a `claudeRun_` file.
+- Edit scripts for records: stop when the result holds a dollar sign and a digit (L039). A MATLAB script that rewrites a file drops icons such as the one on the marker line of `CLAUDE.md` (2026-12-31): change `CLAUDE.md` only with Edit, and read `git diff` before the commit. The kit's guard refuses a script typed into a shell command: use Edit, or a `claudeRun_` file.
 - Models that read the base workspace run from a script's top level, not inside a function. Python is not installed here.
 
 ## Worth knowing

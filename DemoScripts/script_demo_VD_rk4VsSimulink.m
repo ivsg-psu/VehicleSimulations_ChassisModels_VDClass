@@ -103,6 +103,9 @@
 % - New panel after dt7dof: dt14dof, the four-wheel car on its suspension,
 %   steering over a bump (W156); later panels' numbers go up by one
 
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The summary states only what the panels show (Q437, L042)
+
 % TO-DO:
 %
 % 2026_12_06 by Sean Brennan, sbrennan@psu.edu
@@ -207,8 +210,7 @@ if allPass
 else
 	verdictText = sprintf('Not all agree within %.0g: see the red bars.', tolerance);
 end
-panels(end+1) = fcn_INTERNAL_makePanel({['Summary: ' verdictText ' The tool does not matter here; the time step does, and so does how an input is sampled within a step. ' ...
-	'RK4 in MATLAB is plain code that can be read, changed and run for many vehicles at once (fcn_VD_simulateRungeKutta).']}, ...
+panels(end+1) = fcn_INTERNAL_makePanel({['Summary: ' verdictText ' The tool does not matter here; the time step does, and so does how an input is sampled within a step.']}, ...
 	1, secondsPerStep, drawPanel("summary", 0));
 
 %% Play the panels
