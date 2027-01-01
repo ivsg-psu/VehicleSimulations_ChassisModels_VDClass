@@ -141,6 +141,7 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST 20035: the swing-arm demo (W157)
+%   % * TEST 20010: swing arms in both tools (W157, Q447)
 
 % TO-DO:
 %
@@ -383,6 +384,11 @@ assert(numel(demoComparisons) == 6);
 assert(max(abs(demoComparisons(6).MATLAB(:,13))) > 0.01);     % dt14dof leans, so its suspension is in use
 assert(all([demoComparisons.MaxDifference] < fcn_VD_getTestTolerances('MATLABvsSimulink')));
 assert(evalin('base', 'maxDifferenceCoarse') > 1E-3);        % the coarse step really differs
+% dt14dof braking, without and with swing arms: the arms take most of the pitch,
+% in both tools (W157, Q447)
+armRunsHere = evalin('base', 'armComparisons');
+assert(all([armRunsHere.MaxDifference] < fcn_VD_getTestTolerances('MATLABvsSimulink')));
+assert(armRunsHere(1).PitchSimulink(end) > 1.2 && armRunsHere(2).PitchSimulink(end) < 0.2);            % deg
 % With a steering actuator, three models, and it does change the steering (W150)
 actuatorRuns = evalin('base', 'actuatorComparisons');
 assert(numel(actuatorRuns) == 3);

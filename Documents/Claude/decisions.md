@@ -1883,3 +1883,7 @@ Affects: W157, T039d.
 "Approve the demo" (clicked, 01:26): the swing-arm pitch demo, `script_demo_VD_swingArmPitch`, with each sequence played once (L044).
 On the other suspension demos (01:12): "please fix 12 and 14 now. For demos 11 and 13, Sean sees the repeats (5x). These can be reduced to 3x - some repetition here is fine. On Demo 11, Panel 3, please reduce the wait on this - it seems like forever." Done in commit `ead95c3`.
 Affects: W157 (next: the arms in Simulink, then W197), L044.
+
+## D368 · 2027-01-01 01:54 ET · Sean Brennan  ← Q447
+How the demos show the swing arms in Simulink: "Add one panel" (A, clicked): in the MATLAB and Simulink demo, `script_demo_VD_rk4VsSimulink`, the car braking without and with arms.
+Affects: W157, T041.

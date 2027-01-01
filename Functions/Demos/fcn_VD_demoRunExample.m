@@ -201,6 +201,7 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_demoRunExample
 %   % * swingArmPitch added after antiRollBar (W157); later numbers go up by one
+%   % * rk4VsSimulink also runs dt14dof with swing arms (W157, Q447)
 
 % TO-DO:
 %
@@ -352,8 +353,8 @@ examples(end).Group = "models";
 examples(end).Title = 'Every model run by RK4 in MATLAB and by Simulink, and their difference';
 examples(end).Description = ['All six models, each on one simple maneuver, run by RK4 in MATLAB and by Simulink: ' ...
 	'they agree to round-off, while a coarser time step, or holding an input for each step, changes the answer ' ...
-	'far more; then runs with a steering actuator, other inputs, time steps and limits (W069, W150, W135, W156). Needs Simulink.'];
-examples(end).RunTime = 'about 50 s';
+	'far more; then runs with swing arms, a steering actuator, other inputs, time steps and limits (W069, W150, W135, W156, W157). Needs Simulink.'];
+examples(end).RunTime = 'about 1 min';
 examples(end).Script = 'script_demo_VD_rk4VsSimulink';
 
 
