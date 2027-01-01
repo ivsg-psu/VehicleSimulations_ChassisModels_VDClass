@@ -1944,3 +1944,8 @@ Affects: W200.
 "To keep the idea of one fact, one place, let's move the list for consistency with template. Otherwise, this is the only repo not following the template demo format."
 The one list of demos is `demoList` in `script_demo_VD.m`; `fcn_VD_demoRunExample` reads it there. Supersedes D377; no request goes to the kit.
 Affects: W189.
+
+## D382 · 2027-01-01 14:43 ET · Sean Brennan
+"Can Claude set up a test simulation that follows the paper so that we can evaluate whether to follow the paper, rather than the blending, in handling low speed dynamics? Let's wait before adding this to a demo until we test and prove it out." Time steps: "generally the simulation samples each period of the natural frequency at least 10 times."
+Until Sean has chosen (Q456), the blending option (D379) is not built.
+Affects: W200, W202.

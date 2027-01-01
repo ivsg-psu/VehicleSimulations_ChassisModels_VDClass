@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q456 · S001 · W202 (W167 to W169 are free too) · D382 · T043 · B023 · L045 · R001**
+**ID ledger: next Q457 · S001 · W203 (W167 to W169 are free too) · D383 · T043 · B023 · L045 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -48,6 +48,7 @@
   - W198 (D365; after W157 and W197): a menu demo of the parking functions in `Functions/Parking/` (path into a parking spot), in the steering controller series. Another repo needs them. First: read what they do and list what a demo can show; note that W039 planned to move them to a maneuver repo
   - W201 (**done** 2027-01-01 12:04; Sean, 12:02 PM: "please message template about this"): request to Templates, the demo menu as wide as its longest title (`REQ_VDClass_W201`, with W195). Resumes when: a Templates release has both
   - W200 (D378 to D380; Claude, then Sean): speed control down to zero speed, and its demo. Next: the mock-up of its six panels for Sean; then the solver's option, off by default. Measured (scratch `claudeRun_W200_lowSpeed.m`): the solver ends a run below 0.5 m/s (`StopSpeed`), because the tires' fastest rate grows as 1/speed (573 per s at 20 m/s, 5729 at 2). A trial blend, 1 to 2 m/s, drives from rest to 8.8 m/s and back to rest with 10 deg of steering; below 2 m/s the yaw rates differ by less than 2%. Not tried: ice, a hill start, hard braking in the change-over, reverse
+  - W202 (D382; Sean, Q456): test of Bernard and Clover's tires (SAE 950311), slip as a state, against the blending of W200. Done in scratch: matches the library above 5 m/s, stops and holds on slopes, peels out, slides on ice; one step of 2 ms at any speed. The paper as printed fails on a sideways slide and on ice; two changes fix both. Next: Sean's choice, then an option of the solver with its tests
   - W194 (D356; not urgent, Claude alone): a demo of a washboard road with dt14dof, last in "Road shape and friction": faster means less heave, higher forces, and less grip to turn. Sean's guess, to be tested: a turn on it needs more steering at very high speed, since the tires are in the air more of the time
   - W197 (**done** 2027-01-01 03:13, D370 to D372): the roll axis in dt14dof, in MATLAB and Simulink (`RollCenterHeights`), its demo `script_demo_VD_rollAxis`, and a step in the MATLAB and Simulink demo, all approved
   - W192 (later, D342; needs Sean): a panel in the half-car's demo with the measured pitch inertias of production cars, which lie close to mass x a x b (Sean). The data and a plot are in another repo: Sean names it, and says yes, before anything is asked of it (L040). With the data, also check the half-car's default pitch inertia, an estimate of 0.70 x mass x a x b, which looks low beside that
@@ -73,7 +74,7 @@
 *Only what is still undecided or untested.*
 ### Questions
 *Options and reasons: Q445 under "Open questions" in `Documents/Documentation_VD_DemoExplanation_rollAxis.md`; Q442 in `Documents/Documentation_VDClass_Review_SuspensionDemos.md`.*
-- **Q455** (2027-01-01 12:38; W200): the speed control demo: think first, no building. Open: two models blended, or one tire model that also works at rest? Peeling out and ice in this demo, or on their own? Discussion in `Documents/Documentation_VDClass_Review_SpeedControlDemo.md`
+- **Q456** (2027-01-01 14:53; W202, W200; replaces Q455): very low speed for st5dof and dt7dof: (A) slip as a state, Claude's adapted version (recommended); (B) slip as a state, as the paper prints it; (C) the blending; (D) more tests first. Results in `Documents/Documentation_VDClass_Review_LowSpeedTires.md`. The speed control demo waits for this
 - **Q445** (2026-12-31 11:46; W197): may Claude read the lecture slides of VDCore's lesson 37 (roll centers and bump steer), read only, to check the roll axis mock-up? (A) Yes (recommended); (B) no
 - **Q442** (2026-12-31 11:22; W195): typing 14 in the menu starts Demo 1, at the first digit. (A) Type the number, then Enter (recommended); (B) leave it, click instead
 ### Tests to run

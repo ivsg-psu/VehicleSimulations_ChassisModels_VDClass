@@ -83,8 +83,11 @@ Numbers marked (hand) are estimates on paper, not runs.
 5. **Panel 5.** The default tuning is slow, not PI control: time constant 2 s, so errors fade with about 4 s; with 0.5 s, about 1 s. The launch is limited by torque (at least 7 s to 25 m/s with 1500 N-m). The overshoot comes from the jump in the target; a target that rises as the car can follow removes most of it. The model has no engine delay, so it accepts tunings a real car would not.
 6. **Claude leans** to (c) for the models with wheel spin, and to blending for st2dof, where panels 2 and 3 stay true. It would be wrong if (c) does not match today's dt7dof above 5 m/s, or does not hold a car still on a hill.
 
+**Tested since:** slip as a state, after the paper, against the blending: `Documentation_VDClass_Review_LowSpeedTires.md`, Q456.
+
 ## Change log
 
+- 2027-01-01 14:53, Claude: pointer to the test of the paper (W202)
 - 2027-01-01 12:45 PM, Claude: Sean's feedback and the think session added
 
 - 2027-01-01, Claude: first mock-up (scratch `claudeRun_W200_mock.m`)
