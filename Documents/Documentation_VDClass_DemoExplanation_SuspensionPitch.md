@@ -2,7 +2,7 @@
 
 *`DemoScripts/script_demo_VD_swingArmPitch.m` (menu: "How the pivot of a suspension's swing arm affects pitch"); it shows `fcn_VD_dt14dofRK4` with the options `ArmPivots` and `AxleKinds` of `fcn_VD_dt14dofParameters`, and draws the car with `fcn_VD_plotVehicleStickFigureSide` (W157). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The model: `Documentation_VDClass_FourWheelSuspension.md`, section 3.5. The roll axis has its own page: `Documentation_VDClass_DemoExplanation_SuspensionRollAxis.md`.*
 
-**Status:** 2027-01-01, Sean Brennan (drafted with Claude). Built as the fourth version, after three rounds of mock-ups (D360 to D366); waits for Sean's look (T039d).
+**Status:** 2027-01-01, Sean Brennan (drafted with Claude). Built as the fourth version, after three rounds of mock-ups (D360 to D366); its timing changed after Sean's first look (L044); waits for the next one (T039e).
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:
@@ -13,7 +13,7 @@ To open it at a panel, give its name, or its number (11 opens 11a):
 ```matlab
 demoStartPanel = '11a'; script_demo_VD_swingArmPitch
 ```
-All animations play in real time, but for 16b, which plays ten times slower. The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
+All animations play once, in real time, but for 16b, which plays five times slower. A still panel stays 3 seconds. To read a panel in detail, pause (space bar). The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
 
 ## Words and colors
 - **Dive, lift, squat:** the front of the body drops in braking (dive); the rear drops in acceleration (squat); an end of the body rises (lift).
@@ -159,9 +159,10 @@ A changed setting makes the demo compute its runs again, about half a minute, an
 The arms' forces, against the work they do in a small turn about their pivot: `script_test_fcn_VD_dt14dofDerivatives`, TEST case 20009. A whole braking, against the weight transfer by hand: `script_test_fcn_VD_dt14dofRK4`, TEST case 20011. The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20035.
 
 ## Tests for the user
-- **T039d, the built demo**, about 6 minutes, or panel by panel with the down arrow: `script_demo_VD_swingArmPitch`. Panels 11a to 11c: is it clear now that they are two cars? Panels 15 and 16b move for the first time: do the motions help, and are they slow enough to follow?
+- **T039e, the built demo**, about 1 min 40 s without pauses: `script_demo_VD_swingArmPitch`. Is the timing right now? Panels 11a to 11c: is it clear now that they are two cars? Panels 15 and 16b move for the first time: do the motions help, and are they slow enough to follow?
 
 ## Change log
+- 2027-01-01 00:58, Claude: every sequence plays once and a still panel stays 3 seconds, instead of five times and 20 seconds (L044, T039d; Sean stopped at panel 3: "The panels are taking way too long to review due to inappropriate pause lengths").
 - 2027-01-01, Claude: built (W157, D366), the fourth version. Panel 11 has three steps, and blue now always means anti-pitch with one driven axle. Panels 15 and 16b move. The table of Sean's comments on the second version, and what was done with each, is in this page as of commit `14f8116`. Q441: A.
 - 2026-12-31 22:23, Claude: third version, 18 panels, after Sean's comments (D364). The hop panel's model was corrected: the second version's left out the change of the tire's force when the shaft winds up, and the wheel's own spin, and showed a solid axle hopping faster with a short arm. Q444 (one demo or two): one. Q446 (may Claude write to this page): A.
 - 2026-12-31 21:05, Claude: this page, split from `Documentation_VDClass_Review_SuspensionDemos.md` at Sean's request (D363).

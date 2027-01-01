@@ -7,7 +7,7 @@
 % anti-squat or anti-pitch). Panel 15: one pivot for both. Panel 16: a short arm
 % and wheel hop. Panel 17: all design lines. Panel 18: the main points. Panels
 % 6, 7, 11, 15 and 16 have steps, such as 11a. All animations play in real time,
-% but for 16b, which plays ten times slower.
+% but for 16b, which plays five times slower. Each plays once; Pause gives time to read.
 %
 % The motion comes from fcn_VD_dt14dofRK4, with the arms that the option
 % ArmPivots of fcn_VD_dt14dofParameters gives (W157, D364); panel 16 has its own
@@ -55,9 +55,10 @@ pivotDistance = 1.4;                 % m ahead of the rear axle, panels 12, 15a 
 hopArmLengths = [0.8 0.3 0.1];       % m, panel 16b
 motionDrawGain = 4;                  % the body's and the wheels' motion is drawn this many times larger
 hopDrawGain = 20;                    % the same in panel 16b
-hopSlowMotion = 10;                  % panel 16b plays this many times slower
+hopSlowMotion = 5;                   % panel 16b plays this many times slower
 secondsPerFrame = 0.04;              % s, all animations: also the time that passes in the run, so they play in real time
-secondsPerStill = 20;                % s, how long a still panel shows while playing
+secondsPerStill = 3;                 % s, how long a still panel shows while playing; to read on, pause (L044)
+secondsAtEnd = 1;                    % s, how long an animation stands still at its end before the next panel
 
 %% Check that this repo is set up
 % Demo scripts use the repo's functions, so the path must be set first.
@@ -96,7 +97,7 @@ hop = storedResults.Hop;                       % panel 16
 car = storedResults.Geometry;                  % lengths in m, and the ratios of the design lines
 
 % What the drawings need
-scene = struct('Vehicle', prius, 'Gain', motionDrawGain, 'Car', car, 'SecondsPerFrame', secondsPerFrame);
+scene = struct('Vehicle', prius, 'Gain', motionDrawGain, 'Car', car, 'SecondsPerFrame', secondsPerFrame, 'SecondsAtEnd', secondsAtEnd);
 
 %% The panels: one per step of the story
 panels = [ ...
@@ -701,22 +702,27 @@ if isempty(getappdata(demoAxes, 'demoPanels_held'))
 end
 end % Ends fcn_INTERNAL_drawStill
 
+%% fcn_INTERNAL_holdLast
+function frames = fcn_INTERNAL_holdLast(frames, scene)
+% The animation's end stands still for a moment, before the next panel comes
+frames = [frames; repmat(frames(end,:), round(scene.SecondsAtEnd/scene.SecondsPerFrame), 1)];
+end % Ends fcn_INTERNAL_holdLast
+
 %% fcn_INTERNAL_movingPanel
 function panel = fcn_INTERNAL_movingPanel(name, lines, scene, run, drawFunction)
-% A panel that plays a drive in real time, five times over
-samples = repmat(1:round(scene.SecondsPerFrame/(run.Times(2) - run.Times(1))):numel(run.Times), 1, 5);
+% A panel that plays a drive once, in real time
+samples = fcn_INTERNAL_holdLast((1:round(scene.SecondsPerFrame/(run.Times(2) - run.Times(1))):numel(run.Times))', scene);
 panel = fcn_INTERNAL_makePanel(name, lines, numel(samples), scene.SecondsPerFrame, @(demoAxes, stepIndex) drawFunction(demoAxes, samples(stepIndex)));
 end % Ends fcn_INTERNAL_movingPanel
 
 %% fcn_INTERNAL_carPanel
 function panel = fcn_INTERNAL_carPanel(name, lines, scene, spec)
 % A panel with cars on top of each other, their design lines, and plots below.
-% With two phases it plays one drive, then the other, three times over
-oneDrive = 1:round(scene.SecondsPerFrame/(spec.Runs(1).Times(2) - spec.Runs(1).Times(1))):numel(spec.Runs(1).Times);
-if size(spec.Runs,1) == 1
-	frames = repmat([ones(numel(oneDrive),1), oneDrive'], 5, 1);
-else
-	frames = repmat([ones(numel(oneDrive),1), oneDrive'; 2*ones(numel(oneDrive),1), oneDrive'], 3, 1);
+% It plays once; with two phases, one drive and then the other
+oneDrive = (1:round(scene.SecondsPerFrame/(spec.Runs(1).Times(2) - spec.Runs(1).Times(1))):numel(spec.Runs(1).Times))';
+frames = zeros(0, 2);                                       % [phase sample]
+for ith_phase = 1:size(spec.Runs,1)
+	frames = [frames; fcn_INTERNAL_holdLast([ith_phase*ones(numel(oneDrive),1), oneDrive], scene)]; %#ok<AGROW>
 end
 panel = fcn_INTERNAL_makePanel(name, lines, size(frames,1), scene.SecondsPerFrame, ...
 	@(demoAxes, stepIndex) fcn_INTERNAL_drawCarPanel(demoAxes, scene, spec, frames(stepIndex,1), frames(stepIndex,2)));
