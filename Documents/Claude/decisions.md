@@ -1854,3 +1854,7 @@ Affects: W157; the topic first also W197.
 - Claude may list the lesson folder names in VDCore's `Documents` folder and read the lecture slides on anti-dive and anti-squat, read only. Read: lessons 34, 35, 36.
 - 11:42, the short arm: "perhaps can be saved at the very end and initial analysis might indicate that short arms are better, but one thing that comes out from the Dynamics is that it significantly changes the Hop frequency and that might be very undesirable. It's an interesting case that Sean really hasn't been able to show in the lectures, but that can be pointed out perhaps in the simulation if that result falls out of the work here." It falls out for a solid axle that winds up its drive shaft, hardly for half-shafts (one-wheel model, assumed shaft stiffness).
 Affects: W157.
+
+## D363 · 2026-12-31 21:04 ET · Sean Brennan  ← T039b
+"please separate the suspension demos related to pitch from those related to roll into two different documentation md files. It's difficult to review both from within the same file. Further, there should be one documentation md file for each demo, so two are needed anyway." Claude: the pages take the names of demo explanations (D114) from the start, `Documentation_VDClass_DemoExplanation_SuspensionPitch.md` and `..._SuspensionRollAxis.md`, so a mock-up's page becomes its demo's explanation.
+Affects: W157, W197; the review page of D360.

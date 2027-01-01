@@ -190,14 +190,14 @@ The suspension's arms pass part of a tire's braking, driving and cornering force
 
 **Checks:** at 100% the body does not pitch under steady braking; the total load moved between the axles is the same at every percentage, because only its path changes; at 0% it is step 2 exactly.
 
-**Demo (mock-up, waits for Sean's review):** 14 panels in `Documentation_VDClass_Review_SuspensionDemos.md`, section 2, with the design lines of each case in its section 4: braking (front axle, rear axle, both, the brake split), accelerating (solid axle or half-shafts; front, four-wheel and rear drive; anti-squat against anti-pitch), one pivot for both jobs, and what a short arm does to the wheel's hop (D361, D362).
+**Demo (mock-up, waits for Sean's review):** 14 panels in `Documentation_VDClass_DemoExplanation_SuspensionPitch.md`, with the design lines of each case in its section 2: braking (front axle, rear axle, both, the brake split), accelerating (solid axle or half-shafts; front, four-wheel and rear drive; anti-squat against anti-pitch), one pivot for both jobs, and what a short arm does to the wheel's hop (D361, D362).
 
 **Order (Sean, D359):** first the swing arms in the pitch direction (anti-dive, anti-squat, anti-pitch; W157), then the roll axis (4.1).
 
 ### 4.1 The roll axis (W197), after W157
 The same idea sideways. One number per axle, the height of its roll center: where the arms pass the tires' side force into the body. The roll axis joins the front and the rear center. A height of 0 at both is today's model.
 
-**Demo of its own, mocked up** beside the anti-roll bar's, together with the demo of section 4: `Documentation_VDClass_Review_SuspensionDemos.md`, with the trial model's equations in its section 4. Raising the axis from the ground to 10 and 20 cm lowers the lean at 0.32 g from 2.8 to 2.3 and 1.9 degrees. Raised only at the rear, the car turns tighter.
+**Demo of its own, mocked up** beside the anti-roll bar's: `Documentation_VDClass_DemoExplanation_SuspensionRollAxis.md`, with the trial model's equations in its section 2. Raising the axis from the ground to 10 and 20 cm lowers the lean at 0.32 g from 2.8 to 2.3 and 1.9 degrees. Raised only at the rear, the car turns tighter.
 
 **Open points**
 - A fixed height is a simplification: a real roll center moves as the car leans. One real arm layout, worked out from its geometry, would show how far a fixed height can be trusted.
