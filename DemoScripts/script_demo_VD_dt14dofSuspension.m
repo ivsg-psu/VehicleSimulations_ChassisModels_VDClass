@@ -39,6 +39,10 @@
 %   % * Panels 5 and 6: steering is drawn 6 times larger, now also from the front,
 %   %   where a steered wheel shows its rim. Panel 7 states only what the panels
 %   %   show (T033, D351)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_dt14dofSuspension
+%   % * The bump plays three times, not four; the still panel stays 3 s, not 16 (L044)
 
 % TO-DO:
 %
@@ -65,7 +69,7 @@ friction = 0.75;                     % dry asphalt (fcn_VD_roadFrictionCoefficie
 motionDrawGain = 2;                  % panels 1 to 4: heights and angles are drawn this many times larger, the road too. Panels 5 and 6: true size, but for the steering
 steerDrawGain = 6;                   % panels 5 and 6: steering angles are drawn this many times larger, from the front and from above
 secondsPerFrame = 0.04;              % s, all animations: also the time that passes in the run, so they play in real time
-secondsPerStill = 16;                % s, how long the still panel 7 shows while playing
+secondsPerStill = 3;                 % s, how long the still panel 7 shows while playing; to read on, pause (L044)
 
 %% Check that this repo is set up
 % Demo scripts use the repo's functions, so the path must be set first.
@@ -128,7 +132,7 @@ flagTallLifts = any(steerRuns(2).TireForces(:) <= 0);
 % Which samples the animations show, in real time
 frameEvery = @(run, first, last) find(run.Times >= first, 1):round(secondsPerFrame/(run.Times(2) - run.Times(1))):find(run.Times <= last + 1E-9, 1, 'last');
 bumpArrival = (bumpStation - prius.DistancesWheelbase + prius.DistancesCGFromRearAxle)/bumpSpeed;                    % s, front wheels
-bumpFrames = repmat(frameEvery(bumpRun, bumpArrival - 0.4, bumpArrival + 2.4), 1, 4);
+bumpFrames = repmat(frameEvery(bumpRun, bumpArrival - 0.4, bumpArrival + 2.4), 1, 3);
 waveFrames = repmat(frameEvery(waveRuns(1), 0, Inf), 1, 3);
 roughFrames = frameEvery(roughRun, 0, Inf);
 steerFrames = frameEvery(steerRuns(1), 0, Inf);

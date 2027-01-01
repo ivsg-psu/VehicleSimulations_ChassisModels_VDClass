@@ -66,5 +66,6 @@ A changed setting makes the demo compute its runs again, about 1 min, and rewrit
 The model: `script_test_fcn_VD_dt14dofDerivatives` and `script_test_fcn_VD_dt14dofRK4`; the page of the model lists what they compare with. The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20033. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
 
 ## Change log
+- 2027-01-01 01:18, Claude: the bump plays three times instead of four, and the still panel stays 3 seconds instead of 16 (Sean, L044).
 - 2026-12-30 15:03, Claude: Sean's first look (T033, D351). Steering is drawn 6 times larger in panels 5 and 6, from the front too, with the rim. Panel 7 no longer speaks of what is missing; its last point is now the wheel lift with a raised center of mass. Two statements were wrong or unsupported and are out here too: that a real car leans less, and that braking and accelerating must wait for the arms.
 - 2026-12-30, Claude: first write (W156; Q429 B).

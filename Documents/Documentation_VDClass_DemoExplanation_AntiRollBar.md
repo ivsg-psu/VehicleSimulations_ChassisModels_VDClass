@@ -70,7 +70,8 @@ A changed setting makes the demo compute its runs again, about half a minute, an
 The bar's force: `script_test_fcn_VD_suspensionAntiRollForces`; in the four-wheel car: `script_test_fcn_VD_dt14dofDerivatives`. The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20034. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
 
 ## Tests for the user
-- **T036, the whole demo**, about 2 minutes: `script_demo_VD_antiRollBar`. Panel 1: is it clear what the bar is? Panel 4: is it clear why the paths differ?
+- **T036, the whole demo**, about 40 seconds: `script_demo_VD_antiRollBar`. Panel 1: is it clear what the bar is? Panel 4: is it clear why the paths differ?
 
 ## Change log
+- 2027-01-01 01:18, Claude: every sequence plays once, and the still panel stays 3 seconds instead of 16 (Sean, L044).
 - 2026-12-31 08:35, Claude: first write (W196, D357, Q438 A).

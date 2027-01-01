@@ -51,6 +51,10 @@
 % 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_demo_VD_halfCarPitch
 %   % * Panel 6 states only what it shows (Q436, L042)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_halfCarPitch
+%   % * Drives play three times, not five; still panels stay 3 s, not 14 (L044)
 
 % TO-DO:
 %
@@ -77,7 +81,7 @@ numWavesShown = 8;                   % panel 4: how many waves the plots show
 motionDrawGain = 2;                  % heights and angles are drawn this many times larger, the road too
 overlayDrawGain = 4;                 % the same for panel 5, where three cars lie on top of each other
 secondsPerFrame = 0.04;              % s, all animations: also the time that passes in the run, so they play in real time
-secondsPerStill = 14;                % s, how long the still panels 3 and 7 show while playing
+secondsPerStill = 3;                 % s, how long the still panels 3 and 7 show while playing; to read on, pause (L044)
 
 %% Check that this repo is set up
 % Demo scripts use the repo's functions, so the path must be set first.
@@ -137,13 +141,13 @@ quarterGap = 1000*max(abs(separateRun.BodyHeights - quarterRun.BodyHeights), [],
 waveAmplitudes = vertcat(waveRuns.Amplitudes);                                       % [heave in m, pitch in rad]
 
 % Which samples the animations show: from half a second before the bump on.
-% Each drive is repeated, since in real time it is over quickly
+% Each drive plays three times, since in real time it is over quickly (Sean, L044)
 framesFrom = @(run, secondsBefore, secondsAfter) fcn_INTERNAL_pickFrames(run, bumpStation, secondsBefore, secondsAfter, secondsPerFrame);
 bumpFrames = framesFrom(bumpRuns(2), 0.5, 1.9);
 inertiaFrames = framesFrom(inertiaRuns(1), 0.5, 2.1);
 waveFrames = 1:round(secondsPerFrame/(waveRuns(1).Times(2) - waveRuns(1).Times(1))):numel(waveRuns(1).Times);
-bumpFrames = repmat(bumpFrames, 1, 5);
-inertiaFrames = repmat(inertiaFrames, 1, 5);
+bumpFrames = repmat(bumpFrames, 1, 3);
+inertiaFrames = repmat(inertiaFrames, 1, 3);
 waveFrames = repmat(waveFrames, 1, 3);
 
 % What the drawings need. The Prius' outline, from its vehicle file

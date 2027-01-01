@@ -68,6 +68,7 @@ A changed setting makes the demo compute its runs again, about 10 s, and rewrite
 The model: `script_test_fcn_VD_suspensionHalfCarRoll` (each side against the quarter-car, waves against the exact steady solution with a bar, left and right swapped, the step size on the rubber stops). The drawing: `script_test_fcn_VD_plotVehicleStickFigureRear`. The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20032. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
 
 ## Change log
+- 2027-01-01 01:18, Claude: every sequence plays once, and the still panel stays 3 seconds instead of 14 (Sean, L044).
 - 2026-12-31 08:36, Claude: the panel about the anti-roll bar moved to its own demo (W196, D357); five panels are left. T037.
 - 2026-12-31 07:46, Claude: panel 5 no longer speaks of corners either (Q436 A, L042). Sean approved the demo (T034, D357), and asked that the anti-roll bar move to its own demo with dt14dof, so that this one keeps the same parts throughout (W196).
 - 2026-12-30 16:33, Claude: panel 6 no longer says what an anti-roll bar is for in a corner, which no panel shows (Q435 A, L042). Waits for Sean's look (T034).

@@ -35,6 +35,10 @@
 % - In script_demo_VD_antiRollBar
 %   % * First write (W196, D357, Q438). Its panel 5 was in
 %   %   script_demo_VD_halfCarRoll, on the half-car
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_antiRollBar
+%   % * Every sequence plays once; the still panel stays 3 s, not 16 (L044)
 
 % TO-DO:
 %
@@ -57,7 +61,8 @@ friction = 0.75;                     % dry asphalt (fcn_VD_roadFrictionCoefficie
 motionDrawGain = 2;                  % heights and angles are drawn this many times larger, the road too
 carDrawGain = 2;                     % panel 4: the cars on the map are drawn this many times larger
 secondsPerFrame = 0.04;              % s, all animations: also the time that passes in the run, so they play in real time
-secondsPerStill = 16;                % s, how long the still panel 6 shows while playing
+secondsPerStill = 3;                 % s, how long the still panel 6 shows while playing; to read on, pause (L044)
+secondsAtEnd = 1;                    % s, how long an animation stands still at its end before the next panel
 
 %% Check that this repo is set up
 % Demo scripts use the repo's functions, so the path must be set first.
@@ -111,13 +116,15 @@ smallestLoads = arrayfun(@(run) min(run.TireForces, [], 'all')/1000, swingRuns);
 axleYawRates = arrayfun(@(run) 180/pi*run.States(end,6), axleRuns);                   % deg/s, at the end
 bumpRolls = arrayfun(@(run) 180/pi*max(abs(run.States(:,13))), bumpRuns);             % deg
 
-% Which samples the animations show, in real time. The short drives are repeated
+% Which samples the animations show, in real time. Each drive plays once, then
+% stands still for a moment (L044)
+holdAtEnd = @(frames) [frames, repmat(frames(end), 1, round(secondsAtEnd/secondsPerFrame))];
 frameEvery = @(run, first, last) find(run.Times >= first, 1):round(secondsPerFrame/(run.Times(2) - run.Times(1))):find(run.Times <= last + 1E-9, 1, 'last');
-turnFrames = repmat(frameEvery(turnRuns(1), 0, Inf), 1, 2);
-swingFrames = repmat(frameEvery(swingRuns(1), 0, Inf), 1, 2);
-axleFrames = repmat(frameEvery(axleRuns(1), 0, Inf), 1, 2);
+turnFrames = holdAtEnd(frameEvery(turnRuns(1), 0, Inf));
+swingFrames = holdAtEnd(frameEvery(swingRuns(1), 0, Inf));
+axleFrames = holdAtEnd(frameEvery(axleRuns(1), 0, Inf));
 bumpArrival = (bumpStation - prius.DistancesWheelbase + prius.DistancesCGFromRearAxle)/bumpSpeed;                    % s, front wheels
-bumpFrames = repmat(frameEvery(bumpRuns(1), bumpArrival - 0.4, bumpArrival + 2), 1, 5);
+bumpFrames = holdAtEnd(frameEvery(bumpRuns(1), bumpArrival - 0.4, bumpArrival + 2));
 
 % What the drawings need
 colors = fcn_INTERNAL_colors;
@@ -133,7 +140,7 @@ secondsOfMotion = (secondsPerFrame:secondsPerFrame:2)';
 upAndDown = sin(pi*secondsOfMotion);
 upOnly = (1 - cos(pi*secondsOfMotion))/2;
 none = zeros(numel(upAndDown), 1);
-shownMotions = repmat([0.05*upAndDown none none none; none 3*pi/180*upAndDown none none; none none none 0.07*upOnly], 3, 1);   % [m rad m m]
+shownMotions = [0.05*upAndDown none none none; none 3*pi/180*upAndDown none none; none none none 0.07*upOnly];   % [m rad m m]
 
 %% The panels: one per step of the story
 panels = [ ...
@@ -283,7 +290,7 @@ for ith_side = 1:2
 	set(held.Heads(ith_side), 'XData', arrowAcross(ith_side) + 0.09*[-1 1 0], 'YData', 0.85 + arrowUp - [headUp headUp 0]);
 end
 motionColors = [0.45 0.45 0.45; colors.Bars(3,:); colors.Bars(3,:)];
-stepsPerMotion = size(shownMotions,1)/9;                                      % three motions, three times
+stepsPerMotion = size(shownMotions,1)/3;                                      % three motions
 motionNow = mod(floor((stepIndex - 1)/stepsPerMotion), 3) + 1;
 for ith_motion = 1:3
 	if ith_motion == motionNow

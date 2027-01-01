@@ -46,6 +46,10 @@
 %   % * Panel 5 states only what it shows (Q436, L042)
 %   % * The anti-roll bar's panel moved to script_demo_VD_antiRollBar, on the
 %   %   four-wheel car (D357, W196); the main points are panel 5 now
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_halfCarRoll
+%   % * Every sequence plays once; the still panel stays 3 s, not 14 (L044)
 
 % TO-DO:
 %
@@ -68,7 +72,8 @@ numWavesShown = 8;                   % panel 3: how many waves the plots show
 motionDrawGain = 2;                  % heights and angles are drawn this many times larger, the road too
 overlayDrawGain = 3;                 % the same for panel 4, where three cars lie on top of each other
 secondsPerFrame = 0.04;              % s, all animations: also the time that passes in the run, so they play in real time
-secondsPerStill = 14;                % s, how long the still panel 5 shows while playing
+secondsPerStill = 3;                 % s, how long the still panel 5 shows while playing; to read on, pause (L044)
+secondsAtEnd = 1;                    % s, how long an animation stands still at its end before the next panel
 
 %% Check that this repo is set up
 % Demo scripts use the repo's functions, so the path must be set first.
@@ -123,13 +128,14 @@ waveAmplitudes = vertcat(waveRuns.Amplitudes);                                  
 leftMoves = arrayfun(@(run) 1000*max(abs(run.BodyHeights(:,1))), inertiaRuns);       % mm
 
 % Which samples the animations show: from half a second before the bump on.
-% Each drive is repeated, since in real time it is over quickly
+% Each drive plays once, then stands still for a moment (L044)
+holdAtEnd = @(frames) [frames, repmat(frames(end), 1, round(secondsAtEnd/secondsPerFrame))];
 samplesPerFrame = round(secondsPerFrame/(bumpRun.Times(2) - bumpRun.Times(1)));
 arrival = bumpStation/speed;
 bumpFrames = find(bumpRun.Times >= arrival - 0.5, 1):samplesPerFrame:find(bumpRun.Times <= arrival + 1.5, 1, 'last');
 waveFrames = 1:round(secondsPerFrame/(waveRuns(1).Times(2) - waveRuns(1).Times(1))):numel(waveRuns(1).Times);
-bumpFrames = repmat(bumpFrames, 1, 6);
-waveFrames = repmat(waveFrames, 1, 3);
+bumpFrames = holdAtEnd(bumpFrames);
+waveFrames = holdAtEnd(waveFrames);
 
 % What the drawings need. The Prius' outline, from its vehicle file
 vehicleFile = load(fullfile('Data', 'vehicleParameters_2013ToyotaPriusFour.mat'), 'vehicleParameters');
@@ -146,7 +152,6 @@ upAndDown = sin(2*pi*secondsOfMotion);
 upOnly = (1 - cos(2*pi*secondsOfMotion))/2;
 none = zeros(numel(upAndDown), 1);
 shownMotions = [0.06*upAndDown none none none; none 3*pi/180*upAndDown none none; none none 0.06*upOnly none; none none none 0.06*upOnly];   % [m rad m m]
-shownMotions = repmat(shownMotions, 3, 1);
 
 %% The panels: one per step of the story
 panels = [ ...
@@ -262,7 +267,7 @@ if isempty(held)
 end
 fcn_INTERNAL_moveCar(held.Car, sceneData, [0 0], states);
 motionColors = [colors.Body; colors.Roll; colors.Wheels; colors.Wheels];
-framesPerSecond = size(shownMotions,1)/12;                   % four motions of a second each, three times
+framesPerSecond = size(shownMotions,1)/4;                    % four motions of a second each
 motionNow = mod(floor((stepIndex - 1)/framesPerSecond), 4) + 1;
 for ith_motion = 1:4
 	if ith_motion == motionNow
