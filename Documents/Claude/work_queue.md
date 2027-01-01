@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q452 · S001 · W201 (W167 to W169 are free too) · D379 · T043 · B023 · L045 · R001**
+**ID ledger: next Q456 · S001 · W202 (W167 to W169 are free too) · D382 · T043 · B023 · L045 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -46,7 +46,8 @@
   - W195 (**done** here 2027-01-01 02:51, D370): the demo menu as a list that scrolls. The request with the working code went to Templates (`REQ_VDClass_W195`, Q439 A)
   - W157 (D359 to D369; **done** 2027-01-01 02:26): the suspension's swing arms in dt14dof, in MATLAB and Simulink, their demo, and a panel in the MATLAB and Simulink demo, all approved
   - W198 (D365; after W157 and W197): a menu demo of the parking functions in `Functions/Parking/` (path into a parking spot), in the steering controller series. Another repo needs them. First: read what they do and list what a demo can show; note that W039 planned to move them to a maneuver repo
-  - W200 (D378; Claude, then Sean): speed control down to zero speed, and its demo. First: how the dynamic models behave below 2 m/s, and a smooth change to the kinematic model there; then a mock-up of the demo for Sean
+  - W201 (**done** 2027-01-01 12:04; Sean, 12:02 PM: "please message template about this"): request to Templates, the demo menu as wide as its longest title (`REQ_VDClass_W201`, with W195). Resumes when: a Templates release has both
+  - W200 (D378 to D380; Claude, then Sean): speed control down to zero speed, and its demo. Next: the mock-up of its six panels for Sean; then the solver's option, off by default. Measured (scratch `claudeRun_W200_lowSpeed.m`): the solver ends a run below 0.5 m/s (`StopSpeed`), because the tires' fastest rate grows as 1/speed (573 per s at 20 m/s, 5729 at 2). A trial blend, 1 to 2 m/s, drives from rest to 8.8 m/s and back to rest with 10 deg of steering; below 2 m/s the yaw rates differ by less than 2%. Not tried: ice, a hill start, hard braking in the change-over, reverse
   - W194 (D356; not urgent, Claude alone): a demo of a washboard road with dt14dof, last in "Road shape and friction": faster means less heave, higher forces, and less grip to turn. Sean's guess, to be tested: a turn on it needs more steering at very high speed, since the tires are in the air more of the time
   - W197 (**done** 2027-01-01 03:13, D370 to D372): the roll axis in dt14dof, in MATLAB and Simulink (`RollCenterHeights`), its demo `script_demo_VD_rollAxis`, and a step in the MATLAB and Simulink demo, all approved
   - W192 (later, D342; needs Sean): a panel in the half-car's demo with the measured pitch inertias of production cars, which lie close to mass x a x b (Sean). The data and a plot are in another repo: Sean names it, and says yes, before anything is asked of it (L040). With the data, also check the half-car's default pitch inertia, an estimate of 0.70 x mass x a x b, which looks low beside that
@@ -60,11 +61,11 @@
 - **How:** first a list of the failures by kind, and what each fix changes for people who use the code (new names break old calls); Sean decides on those; then one kind at a time, with the full test suite after each.
 - **Then:** the next release.
 - **Next by:** Claude
-- **Next:** the joined demo player is made and tested in scratch; change the zoom of the animated model ladder demo to suit it, put it in the repo, full suite, then Sean looks at two demos. Also Sean's answers to Q448, Q449 and Q450.
+- **Next:** the joined demo player is made and tested in scratch; change the zoom of the animated model ladder demo to suit it, put it in the repo, full suite, then Sean looks at two demos.
 - **Sean's part:** Light: decide which names may change
 - **Duration:** not estimated yet; the list will show it
 - **Can start:** now
-- **As of:** 2027-01-01 10:12
+- **As of:** 2027-01-01 11:55
 - **W-items:**
   - W189 (now; Claude, then Sean): the template check says PASS. 911 failures on 2027-01-01 03:31, 196 at 04:01: 57 names (Q448), 66 pages and pictures (Q449), 34 for the menu's list (Q450), 34 demo version lines, 5 others. Done: function layout, test scripts, inner functions, debug flags, setup block
 
@@ -72,6 +73,7 @@
 *Only what is still undecided or untested.*
 ### Questions
 *Options and reasons: Q445 under "Open questions" in `Documents/Documentation_VD_DemoExplanation_rollAxis.md`; Q442 in `Documents/Documentation_VDClass_Review_SuspensionDemos.md`.*
+- **Q455** (2027-01-01; W200): may Claude build the speed control demo as the mock-up shows it, `Documents/Documentation_VDClass_Review_SpeedControlDemo.md`? (A) Yes (recommended); (B) yes, with changes; (C) another mock-up first
 - **Q445** (2026-12-31 11:46; W197): may Claude read the lecture slides of VDCore's lesson 37 (roll centers and bump steer), read only, to check the roll axis mock-up? (A) Yes (recommended); (B) no
 - **Q442** (2026-12-31 11:22; W195): typing 14 in the menu starts Demo 1, at the first digit. (A) Type the number, then Enter (recommended); (B) leave it, click instead
 ### Tests to run

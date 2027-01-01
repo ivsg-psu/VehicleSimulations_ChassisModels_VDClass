@@ -116,6 +116,8 @@
 %   % template v1.11; bootstrap v1.8, which says which folder it runs from and
 %   % warns in cloud-synced folders. The speed planner's functions now read
 %   % VDClass's own debug flags (MATLABFLAG_VD_...)
+% - The list of demos is in this script, as in the template (W189, D381);
+%   % fcn_VD_demoRunExample reads it, and no longer prints a description
 %
 % TO-DO:
 %
@@ -308,21 +310,60 @@ vehicleParameters = fcn_VD_getStudentVehicle(vehicleParametersFile, -1);
 % Data/answersSoFar_VD_demo.mat (git-ignored). It needs a person, so it is
 % skipped when MATLAB was started with -batch, unless a test gives it
 % answers in advance (see below).
-% The list of demos lives in one place: the EDIT HERE block of
-% Functions/Demos/fcn_VD_demoRunExample.m.
 % EDIT HERE: false skips the menu (for example, to only install)
 flagShowDemoMenu = true;
 
-if flagShowDemoMenu
-	demoExamples = fcn_VD_demoRunExample('examples');
-	% Only demos that are built go on the menu, grouped by topic (D273)
-	demoExamples = demoExamples([demoExamples.IsBuilt]);
-	demoList = cell(numel(demoExamples), 3);
-	for ith_example = 1:numel(demoExamples)
-		demoList(ith_example,:) = {demoExamples(ith_example).Script, ...
-			sprintf('%s: %s', demoExamples(ith_example).GroupTitle, demoExamples(ith_example).Title), demoExamples(ith_example).RunTime};
-	end
+% EDIT HERE: the demos, one row each: the script's name (in DemoScripts),
+% its title, and about how long it takes (time a demo again after changing
+% it). This is the only list of demos; fcn_VD_demoRunExample reads it here.
+% A title starts with its group, and the groups go by topic, so that each
+% demo uses only what an earlier one showed (Sean, 2026-12-22, D273). Refer
+% to a demo by its name, never by its number: numbers change when a demo is
+% added.
+demoList = {
+	% Models
+	'script_demo_VD_vehicleDrawings', 'Models: The vehicle drawings side by side, and the functions that draw them', 'about 25 s';
+	'script_demo_VD_modelLadder', 'Models: Models from simple to detailed: the same steering into point mass, kinematic bicycle, st2dof', 'about 25 s';
+	'script_demo_VD_modelLadderAnimated', 'Models: The model ladder animated: all five models on one winding road, side by side', 'about 1 min 10 s';
+	'script_demo_VD_rk4VsSimulink', 'Models: Every model run by RK4 in MATLAB and by Simulink, and their difference', 'about 1 min';
+	% Vehicle and its parts
+	'script_demo_VD_vehicleParameters', 'Vehicle and its parts: Vehicle parameters: view and edit them in a stepped window (fcn_VD_vehicleParameterWindow), on a COPY', 'waits for your answers';
+	'script_demo_VD_tires', 'Vehicle and its parts: The tire models side by side on the same slips and loads', 'about 45 s';
+	'script_demo_VD_steeringActuatorDynamics', 'Vehicle and its parts: Steering actuator dynamics, and what they do to a car and its driver', 'about 35 s';
+	'script_demo_VD_tireRelaxation', 'Vehicle and its parts: Tire relaxation length, what it is and what it does to the car', 'about 20 s';
+	'script_demo_VD_ABS', 'Vehicle and its parts: Anti-lock brakes (ABS), what they do to a wheel and to the car', 'about 35 s';
+	'script_demo_VD_quarterCar', 'Vehicle and its parts: A quarter-car on its spring and damper, moved up and down by the road', 'about 1 min 12 s';
+	'script_demo_VD_halfCarPitch', 'Vehicle and its parts: A half-car with 4 degrees of freedom: heave, pitch, two wheels', 'about 1 min';
+	'script_demo_VD_halfCarRoll', 'Vehicle and its parts: A half-car with 4 degrees of freedom: heave, roll, two wheels', 'about 25 s';
+	'script_demo_VD_dt14dofSuspension', 'Vehicle and its parts: A four-wheel car on its suspension, with 14 degrees of freedom', 'about 1 min 35 s';
+	'script_demo_VD_antiRollBar', 'Vehicle and its parts: What anti-roll bars do, in turns and over a bump', 'about 40 s';
+	'script_demo_VD_swingArmPitch', 'Vehicle and its parts: How the pivot of a suspension''s swing arm affects pitch', 'about 1 min 40 s';
+	'script_demo_VD_rollAxis', 'Vehicle and its parts: What the height of the roll axis does, in turns and over a bump', 'about 30 s';
+	% Maneuvers, scoring, plotting
+	'script_demo_VD_maneuvers', 'Maneuvers, scoring, plotting: The standard reference paths and steering test cases', 'about 30 s';
+	'script_demo_VD_assessment', 'Maneuvers, scoring, plotting: Assessment: lateral error, arrival-time error, steering limits, pass/fail windows', 'about 30 s';
+	'script_demo_VD_plotting', 'Maneuvers, scoring, plotting: Every plotting function on one run, each in a tile of one figure', 'about 30 s';
+	% Drivers
+	'script_demo_VD_workflowOpenLoop', 'Drivers: Steering controller example 1: drive st2dof open loop (steering given in advance)', 'about 15 s';
+	'script_demo_VD_workflowClosedLoop', 'Drivers: Steering controller example 2: drive st2dof closed loop (a driver follows a path)', 'about 20 s';
+	'script_demo_VD_trackOneSetting', 'Drivers: Steering controller example 3: one controller setting drives a sharp lane change, animated and scored', 'about 45 s';
+	'script_demo_VD_tuneLookAhead', 'Drivers: Steering controller example 4: tune the look-ahead controller: the trade-off plane and its Pareto front', 'about 35 s';
+	'script_demo_VD_steeringControllerWithDynamics', 'Drivers: Steering controller example 5: tune the driver with actuator dynamics and tire relaxation in the loop', 'about 1 min 15 s';
+	'script_demo_VD_brakeAndSwerve', 'Drivers: Braking and swerving with st5dof and dt7dof', 'about 35 s';
+	'script_demo_VD_osmRouteDrive', 'Drivers: From a map to a drive: across the Penn State campus as fast as the tires allow', 'about 1 min 25 s';
+	% Road shape and friction
+	'script_demo_VD_roadSurfaces', 'Road shape and friction: Roads with shape: grades, bumps, potholes and rough ground, as a grid of heights', 'about 1 min 20 s';
+	'script_demo_VD_lowFrictionPatch', 'Road shape and friction: Driving over low-friction patches', 'about 25 s';
+	'script_demo_VD_workZoneGravel', 'Road shape and friction: A work zone shifts traffic onto a gravel shoulder: do pavement-tuned drivers cope?', 'about 1 min 45 s';
+	'script_demo_VD_frictionFromMoment', 'Road shape and friction: Reading the road''s friction from a tire''s aligning moment', 'about 55 s';
+	% Working backward
+	'script_demo_VD_maneuverEnvelopes', 'Working backward: Maneuver envelopes and the point of no return', 'about 45 s';
+	'script_demo_VD_lastChance', 'Working backward: The last chance to avoid an obstacle in the lane, at every speed', 'about 20 s';
+	'script_demo_VD_lastMomentSwerve', 'Working backward: The last moment to swerve around an object, looked up instead of simulated', 'about 2 min 30 s';
+	'script_demo_VD_severalObjects', 'Working backward: The last moment to swerve around several objects at once', 'about 1 min 30 s';
+	};
 
+if flagShowDemoMenu
 	% Before the menu: what the path clean-up did. Another repo's folders
 	% are shown as one line, by the last three parts of the repo's name. At
 	% most 8 lines are shown; every folder is in foldersTakenOff

@@ -55,7 +55,7 @@ Letters are placeholders (to check: whether `fcn_DebugTools_menuManageSelections
 
 ### 3.3 The menu since 2026-12-22 (D273, Q350 A)
 
-Six groups by topic replace "new users" and "programmers", which had become confusing (Sean): **Models** · **Vehicle and its parts** · **Maneuvers, scoring, plotting** · **Drivers** · **Road friction** · **Working backward**. Their order lets each demo use only what an earlier one showed: the actuator and the tires' relaxation come before the drivers that must live with them. The list and its order are in the code only (`Functions/Demos/fcn_VD_demoRunExample.m`, EDIT HERE block). Refer to a demo by its name or title, never by its number: numbers change when a demo is added.
+Six groups by topic replace "new users" and "programmers", which had become confusing (Sean): **Models** · **Vehicle and its parts** · **Maneuvers, scoring, plotting** · **Drivers** · **Road friction** · **Working backward**. Their order lets each demo use only what an earlier one showed: the actuator and the tires' relaxation come before the drivers that must live with them. The list and its order are in the code only (`demoList` in `script_demo_VD.m`; until 2027-01-01 in `fcn_VD_demoRunExample`, D381). Refer to a demo by its name or title, never by its number: numbers change when a demo is added.
 
 ### 3.4 The first menu as built (history; round 2, 2026-12-05 23:54; D071, D072, L010)
 
@@ -81,7 +81,7 @@ Keys are numbers, not the letters above: the menu function matches keys without 
 | 16 | programmers | `maneuverEnvelopes` (real-time tools): `script_demo_VD_maneuverEnvelopes` | about 10 s |
 | 17 | programmers | `lastChance` (W042, D059): `script_demo_VD_lastChance` | about 5 s |
 
-Every option is built (2026-12-08). The order above is the code's (`Functions/Demos/fcn_VD_demoRunExample.m`, EDIT HERE block), checked 2026-12-12 2:30 AM (item 7 added, so the programmers' items moved down by one).
+Every option is built (2026-12-08). The order above is the code's (`demoList` in `script_demo_VD.m`), checked 2026-12-12 2:30 AM (item 7 added, so the programmers' items moved down by one).
 | s | | start over: clear the "shown" marks | |
 | q | | quit; the last demo's lines are printed again | |
 
@@ -110,7 +110,7 @@ The "controllers c1–c4" row of section 3.2 is covered for now by option 4, whi
 ## 4. How it is built
 
 - The CarMesh3D pattern (read 2026-12-03 23:41, not run): a `demoMenu` struct array passed to `fcn_DebugTools_menuManageSelections`.
-- **`Functions/Demos/fcn_VD_demoRunExample.m`** holds the list of demos in one EDIT HERE block (Name, Group, Title, Description, RunTime, Setup, Script, IsInteractive; Commands and IsBuilt are filled in from them). Called with `'examples'` it returns the list; with a demo's name it prints the title, its time, what it shows, and the few lines that run it (setup, if any, then the script's name, then "edit <script>"), then runs them in the base workspace (`evalin`), so the results stay there; `Run=false` prints only; `'last'` prints the last demo's text again. A demo with no Script prints "coming" and runs nothing.
+- **`demoList` in `script_demo_VD.m`** is the one list of demos, in the IVSG template's form (D381): script, title with its group in front, and about how long it takes. `Functions/Demos/fcn_VD_demoRunExample.m` reads it. Called with `'examples'` that function returns the list; with a demo's name it prints the title, its time, its explanation page and the line that runs it, then runs it in the base workspace (`evalin`), so the results stay there; `Run=false` prints only; `'last'` prints the last demo's text again.
 - **Rules for every demo (L010, Sean 2026-12-05 23:45):** a menu option is one script plus at most a setup line or two; the script's code is never printed (pages of code overwhelm a new user; `edit` opens it); the option shows about how long it takes; the demo tells its story on one figure that fills in step by step, with comments on the figure, and ends on its "money plot". New demos follow this from the start; the older ones are reworked under W050.
 - **A slow step gets its own option.** The controller demo loads its search from `Data/steeringControllerTuning_st2dof.mat`; option 3 sets `flag_recomputeTuning = true;` first, and the script clears the flag after use. If the saved file no longer matches the script's settings, the script warns and names what differs (test 20007 fails on that warning): on 2026-12-05 a changed vehicle field (`DistancesCGAboveGround`) had made every run search again for about 4 minutes, which is what Sean saw.
 - **The menu** is built from that list at the top of the demo code in `script_demo_VD.m` (`flagShowDemoMenu = true`, EDIT HERE). The menu runs each option's command through `sprintf`, so those commands hold no `%` or `\`; the demos' own commands are run by `fcn_VD_demoRunExample`, not by the menu, so they may.

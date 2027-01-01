@@ -1931,3 +1931,16 @@ Affects: W189.
 "A, but a full demo. For example, it's unclear how to blend the kinematic and dynamic models at very low speed to avoid the singularity. When the speed is equal to zero, this blending can occur at very low speeds. For example below 2 m per second. The blending should smoothly transition the ode models to the kinematic model"
 Claude's reading: a full demo of speed control, from standstill up, and with it a way to run the dynamic models down to zero speed: below about 2 m/s the rates of the dynamic model go over smoothly into those of the kinematic model. Mock-up first.
 Affects: W200.
+
+## D379 · 2027-01-01 11:55 ET · Sean Brennan (Q452 A)
+The blending at low speed (kinematic below 1 m/s, dynamic above 2 m/s, a smooth mix between) is a new option of the solver of st5dof and dt7dof, off by default: runs without it give the same numbers as before.
+Affects: W200.
+
+## D380 · 2027-01-01 11:55 ET · Sean Brennan (Q453 A)
+One demo for both topics, in this order: 1 why the models fail near zero speed; 2 the kinematic and dynamic models side by side; 3 the blending; 4 from rest to 25 m/s and back to rest; 5 the speed controllers compared; 6 main points. A mock-up of every panel first.
+Affects: W200.
+
+## D381 · 2027-01-01 11:55 ET · Sean Brennan (Q454)
+"To keep the idea of one fact, one place, let's move the list for consistency with template. Otherwise, this is the only repo not following the template demo format."
+The one list of demos is `demoList` in `script_demo_VD.m`; `fcn_VD_demoRunExample` reads it there. Supersedes D377; no request goes to the kit.
+Affects: W189.

@@ -57,7 +57,7 @@ Each demo has a page, but the template wants the page to have the repo's short n
 
 ## Q450: where the list of demos is kept
 
-**Answered: (A), Sean, 2027-01-01 10:09 AM (D377).** The template check has no place for this exception yet: it honors exceptions to MUST rules only, and this is one of its release checks. That needs a change in the kit.
+**Answered: (C), Sean, 2027-01-01 11:55 AM (D381),** after (A) at 10:09 AM (D377) turned out to need a change in the kit. Done: the list is in `script_demo_VD.m`.
 
 The template keeps the list in `script_demo_VD.m`. VDClass keeps its one list in `fcn_VD_demoRunExample`, which also holds each demo's group and commands, and the main demo builds the menu from it. This causes 34 failures.
 

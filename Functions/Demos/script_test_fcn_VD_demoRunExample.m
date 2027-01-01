@@ -174,13 +174,8 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 examples = fcn_VD_demoRunExample('examples');
 for ith_example = 1:numel(examples)
-	if examples(ith_example).IsBuilt
-		builtText = '';
-	else
-		builtText = ' (coming)';
-	end
-	fprintf(1, '   %2d  %-12s %-20s %s%s\n', ith_example, examples(ith_example).Group, ...
-		examples(ith_example).Name, examples(ith_example).Title, builtText);
+	fprintf(1, '   %2d  %-28s %-20s %s\n', ith_example, examples(ith_example).Group, ...
+		examples(ith_example).Name, examples(ith_example).Title);
 end
 assert(isstruct(examples) && numel(examples) >= 1);
 
@@ -197,9 +192,9 @@ assert(isstruct(examples) && numel(examples) >= 1);
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Figures start with 2 (2XXXXXX: TEST cases)
-%% TEST case: every demo has a unique name, a group, a title and a description
+%% TEST case: every demo has a unique name, a group, a title and a page
 figNum = 20001;
-titleString = sprintf('TEST case: every demo has a unique name, a group, a title and a description');
+titleString = sprintf('TEST case: every demo has a unique name, a group, a title and a page');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 examples = fcn_VD_demoRunExample('examples');
@@ -208,21 +203,17 @@ assert(numel(unique(names)) == numel(names));
 assert(~any(ismember(names, {'examples', 'last'})));   % the reserved words
 for ith_example = 1:numel(examples)
 	thisExample = examples(ith_example);
-	assert(~isempty(thisExample.GroupTitle));
-	assert(~isempty(thisExample.Title) && ~isempty(thisExample.Description));
-	assert(islogical(thisExample.IsBuilt) && islogical(thisExample.IsInteractive));
+	assert(strlength(thisExample.Group) > 0 && ~isempty(thisExample.Title));
+	assert(islogical(thisExample.IsInteractive));
 	assert(~isempty(thisExample.RunTime));   % the menu shows it
-	% Built: runs its setup, then its script; not built: runs nothing
-	assert(thisExample.IsBuilt == ~isempty(thisExample.Commands));
-	if thisExample.IsBuilt
-		% Every demo is one script, which exists; at most two setup lines,
-		% so what users copy stays short (Sean, 2026-12-05 23:45)
-		assert(startsWith(thisExample.Script, 'script_demo_VD_'));
-		assert(isfile(fullfile('DemoScripts', [thisExample.Script '.m'])), 'Missing script in DemoScripts: %s', thisExample.Script);
-		assert(numel(thisExample.Commands) <= 3);
-		assert(strcmp(thisExample.Commands{end}, [thisExample.Script ';']));
-	end
+	% Every demo is one script, which exists; what users copy is its name
+	assert(startsWith(thisExample.Script, 'script_demo_VD_'));
+	assert(isfile(fullfile('DemoScripts', [thisExample.Script '.m'])), 'Missing script in DemoScripts: %s', thisExample.Script);
+	assert(isequal(thisExample.Commands, {[thisExample.Script ';']}));
 end
+% Every demo script is on the list, and every row of it was read
+demoFiles = erase({dir(fullfile('DemoScripts', 'script_demo_VD_*.m')).name}, '.m');
+assert(isequal(sort(demoFiles), sort({examples.Script})));
 % Each group's demos stand together (D273)
 groupChanges = sum([examples(2:end).Group] ~= [examples(1:end-1).Group]);
 assert(groupChanges == numel(unique([examples.Group])) - 1);
@@ -237,12 +228,12 @@ for ith_example = 1:numel(examples)
 	assert(contains(explanationText, ['(menu: "' examples(ith_example).Title '"']), ...
 		'%s does not give its demo''s menu title: %s', explanationName, examples(ith_example).Title);
 end
-% The demos that exist are on the list and built
+% These demos are on the list
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
 		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve" "severalObjects" "quarterCar" "vehicleDrawings" "roadSurfaces" ...
 		"halfCarPitch" "halfCarRoll" "dt14dofSuspension" "antiRollBar" "swingArmPitch" "rollAxis"]
-	assert(examples(strcmp(names, builtName)).IsBuilt);
+	assert(any(strcmp(names, builtName)));
 end
 
 %% TEST case: no demo writes to the committed vehicle file
@@ -262,14 +253,13 @@ assert(contains(allCommands, 'fcn_VD_vehicleParameterWindow(demoVehicleFile'));
 % demo's own stored runs: one save to runsFile, which is
 % Data/demoData_<topic>.mat (Sean, 2026-12-17, MF16: store the runs and
 % load them, simulating only when the file is missing)
-for ith_example = find([examples.IsBuilt])
+for ith_example = 1:numel(examples)
 	scriptText = fileread(fullfile('DemoScripts', [examples(ith_example).Script '.m']));
 	numSaves = numel(strfind(scriptText, 'save('));
 	flagOwnRunsOnly = numSaves == 1 && contains(scriptText, 'save(runsFile,') ...
 		&& ~isempty(regexp(scriptText, 'runsFile = fullfile\(''Data'', ''demoData_\w+\.mat''\)', 'once'));
 	assert(numSaves == 0 || contains(scriptText, 'if flag_saveThisRun') || flagOwnRunsOnly, ...
 		'Demo %s saves a file', examples(ith_example).Name);
-	assert(~any(contains(examples(ith_example).Setup, 'flag_saveTuning')));
 end
 
 %% TEST case: printing only shows the commands and runs nothing
@@ -290,24 +280,6 @@ assert(numel(strfind(echoText, newline)) < 15);
 % 'last' gives the same text again
 [~, lastText] = fcn_VD_demoRunExample('last');
 assert(isequal(lastText, echoText));
-
-% (No demo on the list has a setup line since 2026-12-07; test 20001
-% still checks that the script's name is the last line run.)
-
-%% TEST case: a demo not built yet says so and runs nothing
-figNum = 20004;
-titleString = sprintf('TEST case: a demo not built yet says so and runs nothing');
-fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-
-% Since 2026-12-08 every demo on the list is built, so there may be none
-% to try; the case runs again as soon as a "coming" demo is added
-notBuilt = examples(~[examples.IsBuilt]);
-if isempty(notBuilt)
-	fprintf(1, '   (every demo is built: nothing to check here)\n');
-else
-	[~, echoText] = fcn_VD_demoRunExample(notBuilt(1).Name);
-	assert(contains(echoText, 'coming'));
-end
 
 %% TEST case: the last-chance demo runs by itself and gives step 8's numbers
 figNum = 20005;
