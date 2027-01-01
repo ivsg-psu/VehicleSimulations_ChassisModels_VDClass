@@ -1887,3 +1887,7 @@ Affects: W157 (next: the arms in Simulink, then W197), L044.
 ## D368 · 2027-01-01 01:54 ET · Sean Brennan  ← Q447
 How the demos show the swing arms in Simulink: "Add one panel" (A, clicked): in the MATLAB and Simulink demo, `script_demo_VD_rk4VsSimulink`, the car braking without and with arms.
 Affects: W157, T041.
+
+## D369 · 2027-01-01 02:26 ET · Sean Brennan  ← T041
+"Approve the panel" (clicked): panel 8 of the MATLAB and Simulink demo, dt14dof braking without and with swing arms.
+Affects: W157, which is done.

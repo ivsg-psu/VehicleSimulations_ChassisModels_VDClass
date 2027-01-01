@@ -2,7 +2,7 @@
 
 *`DemoScripts/script_demo_VD_rk4VsSimulink.m` (menu: "Every model run by RK4 in MATLAB and by Simulink, and their difference"); it shows each model's RK4 solver beside its Simulink twin: `fcn_VD_kinematicPointMassRK4` / `...Simulink`, `fcn_VD_kinematicBicycleRK4` / `...Simulink`, `fcn_VD_st2dofRK4` / `fcn_VD_st2dofSimulink`, and for st5dof and dt7dof their derivative functions and public solvers against `fcn_VD_st5dofSimulink` / `fcn_VD_dt7dofSimulink`; and `fcn_VD_dt14dofRK4` / `fcn_VD_dt14dofSimulink`. A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The technical comparison is `Documents/Documentation_VDClass_RK4vsSimulink.md` (W066); the solver is `fcn_VD_simulateRungeKutta` (D039, D040). Needs Simulink.*
 
-**Status:** 2026-12-22, Sean Brennan (drafted with Claude, W069). All five models since 2026-12-17; new panel 7, the steering actuator (W150, D272): approved by Sean (Q352 A, D274). Panel 7, step 2 is new on 2026-12-23 (W146, Q366 A); it changed with the car's new tires the same night (W154), and Sean approved it again (Q369, D286). Panel 8 is new on 2026-12-23 (W135, W160), approved by Sean (Q373, D292). dt14dof, the sixth model, is new on 2026-12-30 (W156): panel 7, and a bar in the summary; approved by Sean on 2026-12-31 (T035, D354). The summary's sentence about RK4 as plain code came out the same day, since no panel shows it (Q437 A). Panel 8, the swing arms, is new on 2027-01-01 (W157, Q447 A) and waits for Sean's look (T041). Later panels' numbers went up by one each time; earlier notes use the old numbers.
+**Status:** 2026-12-22, Sean Brennan (drafted with Claude, W069). All five models since 2026-12-17; new panel 7, the steering actuator (W150, D272): approved by Sean (Q352 A, D274). Panel 7, step 2 is new on 2026-12-23 (W146, Q366 A); it changed with the car's new tires the same night (W154), and Sean approved it again (Q369, D286). Panel 8 is new on 2026-12-23 (W135, W160), approved by Sean (Q373, D292). dt14dof, the sixth model, is new on 2026-12-30 (W156): panel 7, and a bar in the summary; approved by Sean on 2026-12-31 (T035, D354). The summary's sentence about RK4 as plain code came out the same day, since no panel shows it (Q437 A). Panel 8, the swing arms, is new on 2027-01-01 (W157, Q447 A), approved by Sean the same day (T041, D369). Later panels' numbers went up by one each time; earlier notes use the old numbers.
 
 ## Review now
 - **(Claude to user)** For st5dof and dt7dof, the line that matches Simulink to round-off steps the models' own equations with the steering taken at each Runge-Kutta stage, as Simulink does; the public solvers hold each input for a step and differ by about 3 cm (green). The demo says so in its narration. Is that the story to tell students here?
@@ -78,7 +78,7 @@ The pairs: `script_compare_st5dofOpenLoop_MATvsSIM`, `script_compare_dt7dofOpenL
 5. Sean judges it.
 
 ## Tests for the user
-- **T041**, the new panel: `demoStartPanel = 8; script_demo_VD_rk4VsSimulink`. Is it clear that both tools brake the same car, without and with arms?
+(none: the look is judged when Sean runs the menu)
 
 ## Open questions
 
