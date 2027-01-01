@@ -1,16 +1,35 @@
-function [surfaceHeights, surfaceNormals, frictionCoefficients] = fcn_VD_roadSurface(roadSurface, tirePositionsXY, options)
+function [surfaceHeights, surfaceNormals, frictionCoefficients, surfaceSlopes] = fcn_VD_roadSurface(roadSurface, tirePositions, options)
 %% fcn_VD_roadSurface
-% The ground under each tire: its height, its surface normal, and its
-% friction coefficient (mu). Design: Documents/Documentation_VDClass_RoadSurface.md.
+% The ground under each tire: its height, its slopes, its surface normal, and
+% its friction coefficient (mu). Design: Documents/Documentation_VDClass_RoadSurface.md.
 %
 % The road is described by one structure (README C7):
-%   roadSurface.Type           the ground's shape. For now only 'flat'
-%                              (the other shapes of the design note come
-%                              with W030).
-%   roadSurface.Height         height of flat ground (m), default 0.
+%   roadSurface.Type           the ground's shape, one of
+%       'flat'                 the same height everywhere:
+%                              roadSurface.Height (m), default 0.
+%       'stGrid'               a grid of heights that bends with the road
+%                              (Q419, D333): roadSurface.Stations (1 x S, m,
+%                              increasing), roadSurface.Transverse (1 x T, m,
+%                              increasing) and roadSurface.Heights (T x S,
+%                              m), one row per transverse position, one
+%                              column per station. The lines need not be
+%                              evenly spaced: a grade and a bank need only
+%                              their corners, a sharp edge two lines close
+%                              together. Put a line wherever the slope
+%                              changes (the ridge of a crown, for example).
+%                              Between the lines, height is interpolated;
+%                              the slopes come from the same four corners,
+%                              so they always agree with the heights. So
+%                              keep heights in full precision, and smooth
+%                              measured ones first: 1 mm of noise on lines 5
+%                              cm apart is 1 deg of slope. A point off the
+%                              grid gets the nearest edge height, with one
+%                              warning per call (none in fast mode).
 %   roadSurface.ReferencePath  [X Y], M x 2, the road's reference
-%                              centerline. Needed by 'stRegions' friction.
-%   roadSurface.Friction       the friction layer, a structure:
+%                              centerline. Needed by everything given in
+%                              station-transverse coordinates.
+%   roadSurface.Friction       the friction layer, a structure. Its grid or
+%                              boxes need not match the grid of heights:
 %       .Type = 'constant'     every point gets .Value (default: dry
 %                              pavement, fcn_VD_roadFrictionCoefficient('dry')).
 %       .Type = 'stRegions'    boxes along the road in station-transverse
@@ -49,11 +68,15 @@ function [surfaceHeights, surfaceNormals, frictionCoefficients] = fcn_VD_roadSur
 % return a complex t: its imaginary part says how far the bend pushes the
 % point out of the box being asked about. That small error is accepted
 % here and only the real part is used (Sean, 2026-12-05 13:43).
+% On the inside of such a corner the station jumps, by the distance t times
+% the change of heading, and the height jumps with it: 3 cm of station at t =
+% 1.8 m on a 60 m curve with path points 1 m apart. A curved road with
+% heights needs closely spaced path points.
 %
 % FORMAT:
 %
-%      [surfaceHeights, surfaceNormals, frictionCoefficients] = ...
-%          fcn_VD_roadSurface(roadSurface, tirePositionsXY, (FigNum=...))
+%      [surfaceHeights, surfaceNormals, frictionCoefficients, surfaceSlopes] = ...
+%          fcn_VD_roadSurface(roadSurface, tirePositions, (InputCoordinates=...), (FindFriction=...), (FigNum=...))
 %
 %      allTypes = fcn_VD_roadSurface('list')
 %
@@ -62,12 +85,21 @@ function [surfaceHeights, surfaceNormals, frictionCoefficients] = fcn_VD_roadSur
 %      roadSurface: the structure above (for example from
 %      fcn_VD_fillStandardRoadSurface), or the word 'list'.
 %
-%      tirePositionsXY: N x 2, each tire's contact point [X Y] in meters
-%      (ENU, README C1). One row per tire; for four tires in the order
+%      tirePositions: N x 2, each tire's contact point [X Y] in meters
+%      (ENU, README C1), or [station transverse] with InputCoordinates="ST".
+%      One row per tire; for four tires in the order
 %      FL RL RR FR (README C5). The ground is read straight below each
 %      point.
 %
 %      (OPTIONAL INPUTS, Name=Value)
+%
+%      InputCoordinates: "XY" (default), or "ST" when tirePositions are
+%      already station and transverse position along the road. "ST" skips the
+%      conversion, which takes longer than the lookup itself.
+%
+%      FindFriction: true (default), or false when only heights and slopes
+%      are needed: faster, and frictionCoefficients is then [] (unless the
+%      points are plotted).
 %
 %      FigNum: a figure number to plot the road's friction boxes and the
 %      points, colored by mu. If -1, skips input checks and plotting (fast
@@ -78,16 +110,23 @@ function [surfaceHeights, surfaceNormals, frictionCoefficients] = fcn_VD_roadSur
 %      surfaceHeights: N x 1, height of the ground at each point (m).
 %
 %      surfaceNormals: N x 3, unit normal [nE nN nU] at each point; flat
-%      ground gives [0 0 1].
+%      ground gives [0 0 1]. With InputCoordinates="ST" its parts are [along
+%      the road, to the left, up].
 %
 %      frictionCoefficients: N x 1, mu at each point.
+%
+%      surfaceSlopes: N x 2, the height's change per meter along the road (up
+%      the station) and per meter to its left, no units. A wheel that moves
+%      at [sDot tDot] sees the road rise at sum(surfaceSlopes.*[sDot tDot],2).
 %
 %      With 'list': a structure array, one element per type, with fields
 %      Layer ('ground' or 'friction'), Name and Description.
 %
 % DEPENDENCIES:
 %
-%      fcn_Path_convertXY2St (PathClass), for 'stRegions' friction
+%      fcn_Path_convertXY2St (PathClass), for all that is given in
+%      station-transverse coordinates
+%      fcn_VD_roadSurfaceGridHeights (the height and slopes in a grid)
 %      fcn_VD_roadFrictionCoefficient (the default friction, dry pavement)
 %      fcn_VD_roadFrictionColormap (the plot's colors)
 %
@@ -95,6 +134,14 @@ function [surfaceHeights, surfaceNormals, frictionCoefficients] = fcn_VD_roadSur
 %
 %      roadSurface = fcn_VD_fillStandardRoadSurface('splitMu');
 %      [~, ~, mu] = fcn_VD_roadSurface(roadSurface, [10 1; 10 -1], FigNum=1);
+%
+%      % 1 deg uphill and 2 deg down to the right, from four corners
+%      stations = [0 100]; transverse = [-4 4];
+%      road = struct('Type','stGrid', 'ReferencePath', [0 0; 100 0], 'Stations', stations, ...
+%          'Transverse', transverse, 'Heights', tand(1)*stations + tand(2)*transverse');
+%      [height, normal] = fcn_VD_roadSurface(road, [25 -1.5]);
+%
+%     To see a road, use fcn_VD_plotRoadSurface.
 %
 %     See the script: script_test_fcn_VD_roadSurface
 %     for a full test suite.
@@ -116,32 +163,39 @@ function [surfaceHeights, surfaceNormals, frictionCoefficients] = fcn_VD_roadSur
 %   % * New friction type 'stGrid': a grid of mu in station-transverse
 %   %   coordinates along the reference path (W030, Q247 A)
 
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_roadSurface
+%   % * New ground type 'stGrid': a grid of heights in station-transverse
+%   %   coordinates, with its slopes and normals (W190, Q419 A). It takes the
+%   %   place of the design note's plane, step, bump, sine and grid types
+%   % * New output surfaceSlopes; new option InputCoordinates
+%
+% 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_roadSurface
+%   % * New option FindFriction: false skips the friction, for a suspension,
+%   %   which needs heights and slopes only (W190)
+%   % * The lookup in the height grid is now fcn_VD_roadSurfaceGridHeights,
+%   %   which the suspension calls directly; same answers (Q422)
+
 % TO-DO:
 %
-% 2026_12_05 by Sean Brennan, sbrennan@psu.edu
-% - The other ground types of the design note (plane, step, bump, sine,
-%   grid) (W030).
+% (none)
 
 arguments
 	roadSurface
-	tirePositionsXY = []
+	tirePositions = []
+	options.InputCoordinates = "XY"
+	options.FindFriction = true
 	options.FigNum = []
 end
 
-%% The list of types (EDIT HERE: the one list, D015)
-typeList = struct( ...
-	'Layer',       {'ground', 'friction', 'friction', 'friction'}, ...
-	'Name',        {'flat', 'constant', 'stRegions', 'stGrid'}, ...
-	'Description', {'flat ground at roadSurface.Height (default 0)', ...
-	'the same mu everywhere: Friction.Value (default: dry pavement)', ...
-	'boxes [sStart sEnd tLow tHigh mu] along roadSurface.ReferencePath; lowest mu wins; Friction.DefaultValue elsewhere (default: dry pavement)', ...
-	'a grid Friction.Mu (T x S) at Friction.Transverse (1 x T) and Friction.Stations (1 x S) along roadSurface.ReferencePath; off the grid, the nearest edge value'});
-
 if ischar(roadSurface) || isstring(roadSurface)
 	if strcmpi(roadSurface, 'list')
-		surfaceHeights = typeList;
+		surfaceHeights = fcn_INTERNAL_typeList;
 		surfaceNormals = [];
 		frictionCoefficients = [];
+		surfaceSlopes = [];
 		return
 	end
 	error('fcn_VD_roadSurface:badRoadSurface', 'roadSurface must be a structure, or the word ''list''.');
@@ -170,29 +224,67 @@ if flag_do_debug
 end
 
 if flag_check_inputs
-	fcn_INTERNAL_checkInputs(roadSurface, tirePositionsXY, typeList);
+	fcn_INTERNAL_checkInputs(roadSurface, tirePositions, fcn_INTERNAL_typeList, options.InputCoordinates);
 end
 
 flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
 
 %% Main code starts here
-Npoints = size(tirePositionsXY,1);
-
-% Ground. Only flat ground for now (TO-DO): every point at one height,
-% normal straight up.
-groundHeight = 0;
-if isfield(roadSurface,'Height') && ~isempty(roadSurface.Height)
-	groundHeight = roadSurface.Height;
-end
-surfaceHeights = groundHeight*ones(Npoints,1);
-surfaceNormals = repmat([0 0 1], Npoints, 1);
+Npoints = size(tirePositions,1);
+flagInputIsST = strcmpi(options.InputCoordinates, 'ST');
+flagHeightGrid = isfield(roadSurface,'Type') && strcmpi(roadSurface.Type, 'stGrid');
 
 % Friction layer
 frictionLayer = struct('Type','constant');
 if isfield(roadSurface,'Friction') && ~isempty(roadSurface.Friction)
 	frictionLayer = roadSurface.Friction;
 end
-switch lower(frictionLayer.Type)
+
+% Each point's station and transverse position on the reference path, once
+% for all layers; real part only (see the header)
+if flagInputIsST
+	stPoints = tirePositions;
+elseif Npoints > 0 && (flagHeightGrid || any(strcmpi(frictionLayer.Type, {'stRegions','stGrid'})))
+	stPoints = real(fcn_Path_convertXY2St(roadSurface.ReferencePath, tirePositions, [], -1));
+else
+	stPoints = [];
+end
+
+% The ground's height and slopes
+if flagHeightGrid && Npoints > 0
+	[surfaceHeights, surfaceSlopes, flagOffGrid] = fcn_VD_roadSurfaceGridHeights(roadSurface, stPoints, FigNum=-1);   % the grid is checked above
+	if ~flag_max_speed && any(flagOffGrid)
+		warning('fcn_VD_roadSurface:offHeightGrid', '%d of %d points are off the height grid; each gets the nearest edge height.', sum(flagOffGrid), Npoints);
+	end
+	% The height's change per meter along the normal's first two axes: along
+	% the road and to its left, or turned with the road to east and north
+	gradient = surfaceSlopes;
+	if ~flagInputIsST
+		pathDirections = fcn_INTERNAL_pathDirections(roadSurface.ReferencePath, stPoints(:,1));
+		gradient = [surfaceSlopes(:,1).*pathDirections(:,1) - surfaceSlopes(:,2).*pathDirections(:,2), ...
+			surfaceSlopes(:,1).*pathDirections(:,2) + surfaceSlopes(:,2).*pathDirections(:,1)];
+	end
+	surfaceNormals = [-gradient, ones(Npoints,1)]./sqrt(1 + sum(gradient.^2, 2));
+else
+	% Flat: every point at one height, normal straight up
+	groundHeight = 0;
+	if isfield(roadSurface,'Height') && ~isempty(roadSurface.Height)
+		groundHeight = roadSurface.Height;
+	end
+	surfaceHeights = groundHeight*ones(Npoints,1);
+	surfaceSlopes = zeros(Npoints,2);
+	surfaceNormals = repmat([0 0 1], Npoints, 1);
+end
+
+% The friction, unless the caller needs only heights and slopes
+frictionToFind = lower(frictionLayer.Type);
+if ~options.FindFriction && ~flag_do_plots
+	frictionToFind = 'none';
+end
+switch frictionToFind
+	case 'none'
+		frictionCoefficients = [];
+
 	case 'constant'
 		frictionValue = fcn_INTERNAL_fieldOrDefault(frictionLayer, 'Value', []);
 		if isempty(frictionValue), frictionValue = fcn_VD_roadFrictionCoefficient('dry'); end
@@ -204,11 +296,8 @@ switch lower(frictionLayer.Type)
 		frictionCoefficients = defaultValue*ones(Npoints,1);
 		regions = frictionLayer.Regions;
 		if Npoints > 0 && ~isempty(regions)
-			% Each point's station and transverse position on the reference
-			% path; real part only (see the header)
-			stPoints = fcn_Path_convertXY2St(roadSurface.ReferencePath, tirePositionsXY, [], -1);
-			stations = real(stPoints(:,1));
-			transverse = real(stPoints(:,2));
+			stations = stPoints(:,1);
+			transverse = stPoints(:,2);
 			% Every point against every box at once: N x B
 			flagInBox = stations >= regions(:,1)' & stations <= regions(:,2)' ...
 				& transverse >= regions(:,3)' & transverse <= regions(:,4)';
@@ -225,9 +314,8 @@ switch lower(frictionLayer.Type)
 	case 'stgrid'
 		frictionCoefficients = zeros(Npoints,1);
 		if Npoints > 0
-			stPoints = fcn_Path_convertXY2St(roadSurface.ReferencePath, tirePositionsXY, [], -1);
-			stations = real(stPoints(:,1));
-			transverse = real(stPoints(:,2));
+			stations = stPoints(:,1);
+			transverse = stPoints(:,2);
 			interpolationMethod = fcn_INTERNAL_fieldOrDefault(frictionLayer, 'Method', 'linear');
 			% griddedInterpolant wants the grid as {first index, second index}:
 			% Mu's rows are transverse positions, its columns stations.
@@ -251,6 +339,11 @@ end
 
 %% Plot the results (for debugging)?
 if flag_do_plots
+	% The points on the map
+	tirePositionsXY = tirePositions;
+	if flagInputIsST && Npoints > 0
+		tirePositionsXY = real(fcn_Path_convertSt2XY(roadSurface.ReferencePath, tirePositions, [], -1));
+	end
 	figHandle = figure(options.FigNum);
 	clf(figHandle);
 	axesHandle = axes(figHandle);
@@ -306,8 +399,21 @@ end % Ends main function
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+%% fcn_INTERNAL_typeList
+function typeList = fcn_INTERNAL_typeList
+% The list of types (EDIT HERE: the one list, D015)
+typeList = struct( ...
+	'Layer',       {'ground', 'ground', 'friction', 'friction', 'friction'}, ...
+	'Name',        {'flat', 'stGrid', 'constant', 'stRegions', 'stGrid'}, ...
+	'Description', {'flat ground at roadSurface.Height (default 0)', ...
+	'a grid roadSurface.Heights (T x S) at roadSurface.Transverse (1 x T) and roadSurface.Stations (1 x S) along roadSurface.ReferencePath; off the grid, the nearest edge height', ...
+	'the same mu everywhere: Friction.Value (default: dry pavement)', ...
+	'boxes [sStart sEnd tLow tHigh mu] along roadSurface.ReferencePath; lowest mu wins; Friction.DefaultValue elsewhere (default: dry pavement)', ...
+	'a grid Friction.Mu (T x S) at Friction.Transverse (1 x T) and Friction.Stations (1 x S) along roadSurface.ReferencePath; off the grid, the nearest edge value'});
+end % Ends fcn_INTERNAL_typeList
+
 %% fcn_INTERNAL_checkInputs
-function fcn_INTERNAL_checkInputs(roadSurface, tirePositionsXY, typeList)
+function fcn_INTERNAL_checkInputs(roadSurface, tirePositions, typeList, inputCoordinates)
 % Clear errors for a badly built road or bad points
 if ~isstruct(roadSurface) || ~isscalar(roadSurface)
 	error('fcn_VD_roadSurface:badRoadSurface', 'roadSurface must be one structure (see fcn_VD_fillStandardRoadSurface).');
@@ -316,8 +422,27 @@ groundTypes = {typeList(strcmp({typeList.Layer},'ground')).Name};
 if ~isfield(roadSurface,'Type') || ~any(strcmpi(roadSurface.Type, groundTypes))
 	error('fcn_VD_roadSurface:badGroundType', 'roadSurface.Type must be one of: %s.', strjoin(groundTypes, ', '));
 end
-if ~isnumeric(tirePositionsXY) || (~isempty(tirePositionsXY) && size(tirePositionsXY,2) ~= 2) || any(~isfinite(tirePositionsXY(:)))
-	error('fcn_VD_roadSurface:badPoints', 'tirePositionsXY must be N x 2 [X Y], finite.');
+if ~(ischar(inputCoordinates) || isstring(inputCoordinates)) || ~any(strcmpi(inputCoordinates, {'XY','ST'}))
+	error('fcn_VD_roadSurface:badInputCoordinates', 'InputCoordinates must be "XY" or "ST".');
+end
+if ~isnumeric(tirePositions) || (~isempty(tirePositions) && size(tirePositions,2) ~= 2) || any(~isfinite(tirePositions(:)))
+	error('fcn_VD_roadSurface:badPoints', 'tirePositions must be N x 2 [X Y] (or [station transverse]), finite.');
+end
+if strcmpi(roadSurface.Type, 'stGrid')
+	if ~all(isfield(roadSurface, {'Stations','Transverse','Heights'}))
+		error('fcn_VD_roadSurface:badHeightGrid', 'stGrid ground needs roadSurface.Stations, roadSurface.Transverse and roadSurface.Heights.');
+	end
+	isLines = @(lines) isnumeric(lines) && isvector(lines) && numel(lines) >= 2 && all(isfinite(lines(:))) && all(diff(lines(:)) > 0);
+	if ~isLines(roadSurface.Stations) || ~isLines(roadSurface.Transverse)
+		error('fcn_VD_roadSurface:badHeightGrid', 'roadSurface.Stations and roadSurface.Transverse must each be at least 2 finite values, strictly increasing.');
+	end
+	if ~isnumeric(roadSurface.Heights) || ~isequal(size(roadSurface.Heights), [numel(roadSurface.Transverse) numel(roadSurface.Stations)]) || any(~isfinite(roadSurface.Heights(:)))
+		error('fcn_VD_roadSurface:badHeightGrid', 'roadSurface.Heights must be T x S and finite: one row per transverse position (%d), one column per station (%d).', numel(roadSurface.Transverse), numel(roadSurface.Stations));
+	end
+	if strcmpi(inputCoordinates, 'XY') && (~isfield(roadSurface,'ReferencePath') || ~isnumeric(roadSurface.ReferencePath) || ...
+			size(roadSurface.ReferencePath,2) ~= 2 || size(roadSurface.ReferencePath,1) < 2)
+		error('fcn_VD_roadSurface:badReferencePath', 'stGrid ground needs roadSurface.ReferencePath, M x 2 [X Y], M >= 2.');
+	end
 end
 if isfield(roadSurface,'Friction') && ~isempty(roadSurface.Friction)
 	frictionLayer = roadSurface.Friction;
@@ -368,6 +493,19 @@ if isfield(roadSurface,'Friction') && ~isempty(roadSurface.Friction)
 	end
 end
 end % Ends fcn_INTERNAL_checkInputs
+
+%% fcn_INTERNAL_pathDirections
+function pathDirections = fcn_INTERNAL_pathDirections(referencePath, stations)
+% The unit vector [east north] of the piece of road at each station
+pieceVectors = diff(referencePath(:,1:2), 1, 1);
+pieceLengths = sqrt(sum(pieceVectors.^2, 2));
+pieceStarts = [0; cumsum(pieceLengths(1:end-1))];
+pieces = ones(numel(stations), 1);
+if numel(pieceStarts) > 1
+	pieces = discretize(max(stations, 0), [pieceStarts; Inf]);
+end
+pathDirections = pieceVectors(pieces,:)./pieceLengths(pieces);
+end % Ends fcn_INTERNAL_pathDirections
 
 %% fcn_INTERNAL_fieldOrDefault
 function value = fcn_INTERNAL_fieldOrDefault(thisStruct, fieldName, defaultValue)

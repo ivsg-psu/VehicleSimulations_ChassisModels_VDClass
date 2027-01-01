@@ -20,6 +20,12 @@
 %   % Sean, T003)
 % - TEST 20014: marks on the progress bar in a long animation, and a click
 %   % near one lands on it (Templates W041)
+%
+% 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added TEST cases for InPlace panels and the FigureSize option (W187)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - TEST 20017: a panel's own name (W157)
 
 % TO-DO:
 %
@@ -605,6 +611,80 @@ assert(strcmp(errorID, 'VD:demoPanels:badPanels'), 'marks outside the steps were
 assert(~isempty(findobj(demoFigure,'Type','axes')));
 
 
+%% TEST case: An InPlace panel moves what it drew, and keeps real time
+figNum = 20015;
+titleString = sprintf('TEST case: An InPlace panel moves what it drew, and keeps real time');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% 100 steps of 0.02 s, each made to take 0.05 s: only by skipping steps can
+% the panel end after 2 s. The Map counts the first draws and the moves
+moveCounter = containers.Map({'drawn', 'moved'}, {0, 0});
+panels = struct('Lines', {{'A dot that moves'}, {'A still'}}, 'Nsteps', {100, 1}, 'Seconds', {0.02, 0}, ...
+    'DrawFcn', {@(axesHandle, stepIndex) fcn_INTERNAL_moveDot(axesHandle, stepIndex, 0.05, moveCounter), ...
+    @(axesHandle, stepIndex) fcn_INTERNAL_drawSquare(axesHandle, 0)}, 'InPlace', {true, []});
+startTime = tic;
+demoFigure = fcn_VD_demoPanels(panels, WaitAtEnd=false, FigNum=figNum);
+secondsPlayed = toc(startTime);
+assert(isequal(fcn_INTERNAL_where(demoFigure), [2 1]));
+assert(moveCounter('drawn') == 1, 'the panel was drawn %d times, not once', moveCounter('drawn'));
+assert(moveCounter('moved') < 60, 'no steps were skipped');
+assert(secondsPlayed > 1.9 && secondsPlayed < 5, 'it played in %.1f s, not about 2 s', secondsPlayed);
+% Stepping back into it draws it anew, once; a step within it only moves the
+% dot, and the title gives the step
+fcn_INTERNAL_press(demoFigure, 'demoPanels_previousStep');
+fcn_INTERNAL_press(demoFigure, 'demoPanels_previousStep');
+assert(moveCounter('drawn') == 2);
+assert(isequal(fcn_INTERNAL_where(demoFigure), [1 99]));
+assert(contains(strjoin(cellstr(get(findall(demoFigure,'Tag','demoPanels_goal'),'String'))), 'step 99 of 100'));
+dotHandle = findall(demoFigure, 'Tag', 'test_dot');
+assert(isscalar(dotHandle) && dotHandle.XData == 99);
+% A new figure size draws it anew
+set(demoFigure, 'Position', get(demoFigure, 'Position') + [0 0 100 0]);
+drawnow;
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextStep');
+assert(moveCounter('drawn') == 3);
+% One time per step is an error for such a panel
+badPanels = panels;
+badPanels(1).Seconds = 0.02*ones(1,100);
+errorID = '';
+try
+    fcn_VD_demoPanels(badPanels, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+catch thisError
+    errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'VD:demoPanels:badPanels'));
+
+% Make sure plot opened up
+assert(~isempty(findobj(demoFigure,'Type','axes')));
+
+%% TEST case: A new figure takes the size asked for
+figNum = 20016;
+titleString = sprintf('TEST case: A new figure takes the size asked for');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+panels = fcn_INTERNAL_threePanels(containers.Map('KeyType','char','ValueType','double'));
+demoFigure = fcn_VD_demoPanels(panels, FigureTag='test_demoPanels_size', FigureSize=[800 730], AutoPlay=false, WaitAtEnd=false);
+newPosition = get(demoFigure, 'Position');
+screenSize = get(groot, 'ScreenSize');
+assert(newPosition(3) <= 800 && newPosition(3) >= 760 && newPosition(4) <= 730 && newPosition(4) >= 720);
+assert(any(screenSize(3:4) < [840 850]) || isequal(newPosition(3:4), [800 730]));
+close(demoFigure);
+
+%% TEST case: A panel can have a name of its own
+figNum = 20017;
+titleString = sprintf('TEST case: A panel can have a name of its own');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+panels = fcn_INTERNAL_threePanels(containers.Map('KeyType','char','ValueType','double'));
+[panels.Name] = deal('1', '2a', []);
+demoFigure = fcn_VD_demoPanels(panels, StartPanel=2, AutoPlay=false, WaitAtEnd=false, FigNum=figNum);
+labelNow = @() get(findobj(demoFigure, 'Tag', 'demoPanels_label'), 'String');
+assert(startsWith(labelNow(), 'Panel 2a (2 of 3), step 1 of'));
+assert(contains(strjoin(cellstr(get(findall(demoFigure,'Tag','demoPanels_goal'),'String'))), 'Panel 2a (2 of 3), step 1 of'));
+fcn_INTERNAL_press(demoFigure, 'demoPanels_nextPanel');
+assert(startsWith(labelNow(), 'Panel 3 of 3, step 1 of'));               % no name: the plain number
+close(demoFigure);
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -775,6 +855,23 @@ end
 plot(axesHandle, 1:stepIndex+1, panelIndex*ones(1,stepIndex+1), '.-');
 stepLines = {sprintf('drawn: panel %.0f, step %.0f', panelIndex, stepIndex)};
 end % Ends fcn_INTERNAL_drawCounted
+
+%% fcn_INTERNAL_moveDot
+function stepLines = fcn_INTERNAL_moveDot(axesHandle, stepIndex, secondsToDraw, moveCounter)
+% Draws a dot when there is none yet, else moves it to stepIndex; takes
+% secondsToDraw, and counts what it did
+dotHandle = getappdata(axesHandle, 'demoPanels_held');
+if isempty(dotHandle)
+    dotHandle = plot(axesHandle, stepIndex, 0, 'o', 'Tag', 'test_dot');
+    setappdata(axesHandle, 'demoPanels_held', dotHandle);
+    moveCounter('drawn') = moveCounter('drawn') + 1; %#ok<NASGU>
+else
+    set(dotHandle, 'XData', stepIndex);
+    moveCounter('moved') = moveCounter('moved') + 1; %#ok<NASGU>
+    pause(secondsToDraw);
+end
+stepLines = {};
+end % Ends fcn_INTERNAL_moveDot
 
 %% fcn_INTERNAL_drawTiles
 function stepLines = fcn_INTERNAL_drawTiles(axesHandle, stepIndex)

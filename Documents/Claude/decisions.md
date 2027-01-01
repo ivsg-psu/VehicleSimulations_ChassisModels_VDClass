@@ -1682,3 +1682,225 @@ Affects: W179, MRG024.
 ## D330 · 2026-12-28 11:38 ET · Sean Brennan  (release VDClass_2026_12_28)
 "I've merged it" (checked: MRG024 is main 2f08d8d, the same files as the tested branch), then "Please prep the release notes". Claude prepares VDClass_2026_12_28 (MRG025: notes and records only).
 Affects: W179 (closed), W188.
+
+## D331 · 2026-12-28 11:42 ET · Sean Brennan  ← Q416 (A)
+"Yes, release now", then: "This is a one-time exception because a student is waiting." So VDClass_2026_12_28 is released although this repo is not on the current IVSG template (check of 11:39 AM: 879 failures, commit 89932c2, template v1.11). It covers this release only: no release is asked for again before the template check says PASS, or Sean gives a new yes for that release. Released 11:43 AM, main 4b4b859; checked: GitHub lists it as Latest.
+Affects: W188 (closed), W189.
+
+## D332 · 2026-12-28 22:36 ET · Sean Brennan  ← Q417 (A, in his words)
+- 21:49: "Our next goal is to build out the suspension models more formally." So the suspension comes before the IVSG template.
+- 22:36: "Our first goal is to improve the functionalization and usage generalization for the quarter car model. In particular, we're going to be needing the derivative calculation for the 2DOF and 4DOF forms so that, when we add suspension models to either the half-car form or the four-wheel form, we can reuse the same functions."
+- "we need to generalize and externalize the fcn_INTERNAL_tireForce. [...] what we would typically want is the road profile to be a separate item, queried from an STH grid where the height term is stored based on the station-transverse coordinate of each tire. [...] the only real change to the model is to redefine the road's STH mesh that defines the road surface."
+- "The goal is to get these done now, while the model is very simple and only affects one suspension, not 2 or 4 (or more, if we start doing multi-axle vehicles)."
+Affects: W190 (new), W187 (waits for it), W189, W030 (road heights).
+
+## D333 · 2026-12-28 23:24 ET · Sean Brennan  ← Q419 (A)
+"A: all four": the road's heights are a rectangular grid in station-transverse coordinates whose lines may be unevenly spaced; height and friction each have their own grid; slopes are calculated from the heights; one function, `fcn_VD_roadSurface`, holds both layers. Before answering, Sean asked whether gentle grades and banks are captured by the ends of the slope alone; a test says yes (`claudeRun_W190_slopes.m`). The reasons: `Documentation_VDClass_RoadSurface.md`, "Review now".
+Also from 22:48: "come up with a clear visualizer so that we can generate road surfaces that represent a range of situations and that can serve as test cases for this study."
+Affects: W190, W030 (its heights and normals are built with it).
+
+## D334 · 2026-12-29 00:07 ET · Sean Brennan  ← T027
+"Yes, use them": the eight test roads and the four views of `fcn_VD_plotRoadSurface` are approved. Claude builds their menu demo (T028), which the merge needs (D269).
+Affects: W190.
+
+## D335 · 2026-12-29 14:10 ET · Sean Brennan  ← T028
+"Approve the demo": the menu demo "Roads with shape" (`script_demo_VD_roadSurfaces`) is approved, so the road height grid, the test roads and the visualizer have their demo item (D269).
+Affects: W190.
+
+## D336 · 2026-12-29, shortly after 14:11 ET · Sean Brennan  ← Q418 (A, with an addition)
+"A, but this leads to a question: can the quarter-car model also be parameterized to use the shared "forces" function also? This would allow the user to see more clearly, in a very simple case, how the "body equation" is very simple for the point-mass case that represents the quarter-car model."
+So: suspension force, tire force, road contact and wheel motion are shared functions for any number of wheels; each model writes its own body equation; and the quarter-car calls the same functions, with its body equation in plain sight.
+Affects: W190, W187.
+
+## D337 · 2026-12-29, same time as D336 · Sean Brennan  ← Q420 (A)
+"(A) Smoothed road": one contact point per tire, on a road that a tire-sized circle has rolled over once, when the road is made.
+Affects: W190.
+
+## D338 · 2026-12-29 17:12 ET · Sean Brennan  ← Q422 (A, with a change)
+"Yes, let's try to speed it up. And a possible suggestion is to use a 1 millisecond [time step] because that might allow consistency between both the two dof and four dof models."
+So: the quarter-cars are made faster, and both take steps of 1 ms inside. Tested first (`claudeRun_W190_oneMs1..3.m`): 1 ms is enough for both, once the 2-state car's solver uses the road's height instead of its speed. Exception kept by Claude: the quarter-car demo's runs stay at 0.25 ms, since they compare one contact point on square edges, and its approved panels then show the same numbers.
+Affects: W190, W187.
+
+## D339 · 2026-12-29 17:41 ET · Sean Brennan  ← Q421
+"Yes, new panel": the smoothed road is shown in a new last panel of the quarter-car demo (panel 9), a pothole at 20 m/s with the tire contacts compared. Its approval is T029.
+Affects: W190.
+
+## D340 · 2026-12-29 18:17 ET · Sean Brennan  ← T029
+"Approve panel 9": the quarter-car demo's panel 9 is approved, so the smoothed road and the quarter-cars' 1 ms step have their demo item (D269).
+Affects: W190.
+
+## D341 · 2026-12-29, between 19:44 and 19:51 ET · Sean Brennan  ← Q423 (B), Q424 (B)
+- Q423: "B, because the half car model is wrong in acceleration and braking without including the pivot arm effects, and that work needs to wait until after the suspension behavior is working at steady speeds for both 1/2 car models (pitch and roll) and for the 4-wheel suspension model (the 15 dof model)".
+- Q424: "No braking. For 4: Please include waves that are L, 1.5L, 2L, and 2.5L to show the in-sync and out-of-sync behaviors clearly and to show they repeat. Please add 5: show that if pitch inertia equals m*a*b where m is mass, a is distance from C.G. to front axle and b is distance from C.G. to rear axle, that this isolates the front response from the rear response - this can be shown by comparing to a pitch inertia of 2*m*a*b as that should show that front wheel suspension motion causes a rear axle vertical reaction while front is reacting."
+- So the order is: pitch half-car, roll half-car (W191, new), four-wheel car at steady speed, then braking, accelerating and the pivot arms.
+- Claude's reading of the waves, to be confirmed (Q425): 1, 1.5, 2 and 2.5 waves in one wheelbase. Wave lengths of 1.5 L and 2.5 L are neither in step nor out of step, and wave lengths above 2 L never repeat.
+Affects: W187, W191, W156, W157.
+
+## D342 · 2026-12-29 21:14, 21:53 and 22:12 ET · Sean Brennan  ← T030 (needs changes), Q425 (A), Q426 (by notes in the chat)
+Q425: "(A) Waves per wheelbase": panel 4 keeps 1, 1.5, 2 and 2.5 waves between the wheels. The half-car's demo is not approved yet; Sean's notes on it, in short quotes:
+- Which model: "Unclear even in Panel 1 whether the 2DOF or 4DOF model is being used. This should be stated very clearly."
+- Pace: "The simulations are way too slow. Even speeding the animations up by 4x, they still do not come close to realtime". Things to highlight get their own short interval, with "zoom or an attention box around the area that should be the focus".
+- Panel 3: "have a 3rd subplot showing the forces. Sean suspects that the forces will increase, with increasing speed"; "instead of plotting by time, please plot by station".
+- Panel 4: four rows, the animation at left, pitch and heave in one plot at right; "The plots should be static except with the current points"; "at least 5 'waves'", "preferably in real time".
+- Panel 5: "compare mass*a*b with 2*mass*a*b and 0.5*mass*a*b all on the same plot"; "Is it possible to overlay all 3?"
+- Panel 6: "should only be mass*a*b versus purely separate quarter-car models. They will be almost the same, and that's the point." Measured pitch inertias of production vehicles, which another repo collects, show "a very clear and rather tight normal distribution about m*a*b"; "We may end up adding that detail, later" (W192).
+- New panel 7 with the main points.
+- Colors (22:12): "Green usually implies good [...] mass times A times B should be green. [...] The other colors can be variants on red, such as purple and bright red."
+Claude's choices on the way: panel 4's car has its center of mass midway between the wheels, since the Prius' own keeps 0.8 cm of heave at half waves; panel 3 has no drawn cars any more, to give the three plots room.
+Affects: W187, W191, W192 (new).
+
+## D343 · 2026-12-29 22:27 ET · Sean Brennan  ← T030b
+"Approve the demo": the reworked half-car demo (commit 45d2b1f) is approved, so the half-car that pitches, and the demo player's real-time panels, have their demo item (D269).
+Affects: W187, W191.
+
+## D344 · 2026-12-29, between 22:29 and 22:38 ET · Sean Brennan  ← Q427 (A), Q428 (A)
+- Q427: "(A) Yes, off by default": the half-car that rolls gets an anti-roll bar as an option, one number, 0 unless given.
+- Q428: "(A) Yes, build them": its demo has the six panels outlined: the model from the rear, a bump under the right wheel, bumps on both, alternating and one side, three roll inertias, the anti-roll bar, the main points.
+Affects: W191, W156.
+
+## D345 · 2026-12-29 23:27 ET · Sean Brennan  ← T031
+"Approve the demo": the demo of the half-car that rolls (commit 00c354a) is approved, so that model, its anti-roll bar and the vehicle drawn from the rear have their demo item (D269).
+Affects: W191, W156.
+
+## D346 · 2026-12-30, by 09:44 ET · Sean Brennan  ← Q429 (B); Q407 is still open ("See comments in chat interface")
+"B, with following:
+1. Model with its motions
+2. Bump at lower speeds on right side, showing suspension deflection on front, then rear, and associated body motion
+3. Road patterns that isolate body motion in particular ways (pure heave, pure roll, pure pitch, etc.)
+4. Rough ground from road grid, showing all tires activating together and causing body motion.
+5. Steering inputs on flat road causing roll motion (have "camera" follow front view of car, so that steering of wheels is clearly visible). Steering inputs should be constant right for a segment, then constant left, then sine wave that excites roll dynamics at increasing amplitude - test is to see if we can get wheel lift due to steering reversal."
+What follows, as Claude reads it: panel 5 needs steering and the tires' side forces, so the four-wheel suspension is joined to dt7dof's steering and tires now, not in a later part. This changes D341 for cornering; braking and accelerating still wait.
+Affects: W156, W191.
+
+## D347 · 2026-12-30 10:04 ET · Sean Brennan  ← Q407 (answered in his own words: B)
+Sean's list of states for the four-wheel car: lateral, longitudinal and yaw velocity; 4 wheel speeds; tires 1 and 2 "compression velocity", tires 3 and 4 "suspension velocity"; 4 "tire mass position"; roll, pitch and z of the body, each with its velocity; "suspension velocities and positions at top of suspension are derivable from body states"; and from integration lateral and longitudinal position and yaw angle.
+- "So Sean counts 24 states or degrees of freedom, 12 of these are from the rigid mass motion of the body [...], 4 are from tire velocities, and 8 are from the 4 suspensions' tire z displacements and velocities. Sean may have made a mistake, so please comment on this Claude. As well, free body diagrams of each suspension, and of the body, might help disambiguate."
+- "These details would be good to have in a markdown documentation page about this model / demo. Let's record details there, which is better than in the chat."
+Claude: 24 is right (states; 14 degrees of freedom); items 8 to 11 are all the wheels' own vertical velocity. The page: `Documents/Documentation_VDClass_FourWheelSuspension.md`. This replaces the count of 15 (D317).
+Affects: W156.
+
+## D348 · 2026-12-30, 10:22 and 10:32 ET · Sean Brennan  ← Q430 (A), Q431 (a question about the words)
+- Q430: "A, and we should update the quarter and half-car simulations to match. As well, hop frequency of revised model more closely matches expectations". His source is a search summary: 10 to 16 Hz for a passenger car's wheel, most 11 to 14; unsprung mass 30 to 45 kg per corner. With 39 kg this model's wheels hop at 12 Hz (W193).
+- Q431: "Sean's usage is as follows: the degrees of freedom correspond to the dimension of the state space, which in turn is equal to the size of the vector that is used in the Runga Kutta solver. [...] Sean has to teach students about differential equations, so prefers the state-space definition, and perhaps "order" is better to use than "degrees of freedom" to clarify? Can Claude weigh in on the convention used by Claude?" Claude's answer: `Documents/Documentation_VDClass_FourWheelSuspension.md`, section 1.1; the name is asked again as Q432.
+- On the free body diagrams: the tire's damping "is missing. It's small, but it is still there (not zero)"; the diagram with the wheels attached is "confusing because the wheel mass is not associated with the body mass"; "The free body diagram of the tire's rotation is also missing." Redrawn.
+- "perhaps we should restart after we clarify the documentation on states versus degrees of freedom, and once we have the free body diagrams and equations of motion clearly documented."
+Affects: W156, W193 (new), W187, W191, W190.
+
+## D349 · 2026-12-30 10:50 ET · Sean Brennan  ← Q432 (A)
+"A: dt14dof": the four-wheel car on its suspension is `dt14dof`. Names keep counting degrees of freedom, and every text that names a model also gives its order (here 21, or 24 with the place on the map).
+Affects: W156.
+
+## D350 · 2026-12-30 10:52 ET · Sean Brennan (a correction; no Q)
+On section 3 of the dt14dof page: "These do not match the body-fixed equation form in the st2dof, for example, which account for the non-Newtonian frame. Sean isn't seeing the non-Newtonian corrections in section 3." The terms `- r V` and `+ r U` are now written out there, in all four rows that need them, and checked against a derivation in the fixed map frame (section 3.1).
+Affects: W156.
+
+## D351 · 2026-12-30 14:57 ET · Sean Brennan  ← T033 ("Needs changes"; answers Q433, Q434)
+- Panel 5: "the steering is hard to see. Perhaps we should exaggerate the steering a bit to make the angle more obvious in both the front view and top view? (maybe 2 times?) Sean had to watch several times to notice the angles." Done: 6 times in both views (it was 3 from above and true size from the front), also in panel 6; from the front a steered wheel now shows its rim.
+- Panel 7, item 1: "24 with place on the map" is "not very clear. Please be more explicit, such as '24th order if including integration of from body-fixed velocities to global position coordinates.'" Item 4: "if CG is artificially raised, wheel lift can occur in this model."
+- "Conclusions should not talk about 'what is missing' [...] demos - especially conclusions - should emphasize what they actually show, and avoid discussion of items that are not shown." (L042)
+- Two of Claude's statements were wrong or unsupported: "a real car leans less" ("may not be true, for example if roll axis is lower than this one due to poor suspension setup") and "braking and accelerating wait for the arms too" ("this model can brake and accelerate, but we just didn't examine this here because arms add a different output effect that is studied later"). Corrected in the demo, its explanation, the model's page and the headers of two functions.
+Affects: W156, L042.
+
+## D352 · 2026-12-30 16:32 ET · Sean Brennan  ← Q435 (A)
+"A: Take out all three": the last panels of the two half-car demos lose the sentences about things their panels do not show (damage; each suspension designed as a quarter-car; what an anti-roll bar is for in a corner). Sean sees both panels again before a merge (T032, T034).
+Affects: W187, W191, L042.
+
+## D353 · 2026-12-30 22:15 ET · Sean Brennan  ← T033b
+"Approve the demo": the four-wheel car's demo, `script_demo_VD_dt14dofSuspension`, with the changes of D351, is approved. It covers dt14dof in MATLAB. Claude goes on with the same model in Simulink (L032), which gets a demo item of its own (T035).
+Affects: W156.
+
+## D354 · 2026-12-31 07:24 ET · Sean Brennan  ← T035
+"Approve the demo": the four-wheel car in MATLAB and in Simulink, panels 7 and 10 of `script_demo_VD_rk4VsSimulink`, is approved. It covers dt14dof in Simulink; W156 has no demo item left.
+Affects: W156.
+
+## D355 · 2026-12-31 about 07:25 ET · Sean Brennan  ← Q436 (A), Q437 (A)
+"Take both out" and "Take it out": three more sentences about things their panels do not show are gone: roll demo, panel 5; pitch demo, panel 6; MATLAB and Simulink demo, last panel.
+Affects: L042.
+
+## D356 · 2026-12-31 about 07:44 ET · Sean Brennan  ← T032
+- "A": the pitch demo with the 39 kg wheels is approved.
+- A later demo with dt14dof (W194): "striking a series of bumps - washboards, for example - at increasingly higher speeds results in less heave, higher instantaneous forces, and yet less maneuverability. Sean's guess is that more steering would be required for a turning maneuver atop washboarding at very high speeds because of the greatly increased amount of time that the tire is airborne. We could add this as an item to appear at the end of the 'Road shape and friction' list [...] This is not urgent, and something that can be done easily unattended, so let's wait to do this additional demo."
+- The menu (W195): "for the demo list, we may want to have a scrollable panel due to the growing number of demos. We might also add this suggestion to Template."
+- Demo numbers (L043): "when asking Sean to check demos, it would help to also list the demo number on the main demo list since Sean usually has this demo menu open."
+Affects: W193, W194, W195.
+
+## D357 · 2026-12-31 about 07:44 ET · Sean Brennan  ← T034
+- "A": the roll demo is approved.
+- An anti-roll bar demo (W196): "Now that we have the 14dof model, this would be a good time to make that roll-bar specific demo. We can then move this material in Panel 5 of the halfCarRoll into that new demo, for consistency. That way, the halfCarRoll demo contains the same model components throughout, without one panel effectively adding something suddenly."
+Affects: W191, W196.
+
+## D358 · 2026-12-31 about 08:20 ET · Sean Brennan  ← Q438 (A), Q439 (A)
+- The anti-roll bar demo has six panels: what the bar is; a steady turn with no, half and full bar; steering from side to side; a bar only in front against only at the rear; the bump under one side; the main points.
+- The scrolling menu: Claude builds it here first; once Sean approves it, the request goes to Templates with working code (this is the yes that L040 asks for).
+Affects: W195, W196.
+
+## D359 · 2026-12-31 09:42 ET · Sean Brennan
+"Let's add the roll axis demo as a W item that would be done after we finish the swing arm work in the pitch direction to allow for anti-squat, anti-dive, and anti-pitch behavior." Said after Claude's 9:38 AM thoughts: a demo of its own, not a panel of the anti-roll bar demo.
+Affects: W157 (first), W197 (after it).
+
+## D360 · 2026-12-31 11:09 ET · Sean Brennan
+"If Claude is okay with it, let's try to push all the demo item fixes into one review sequence. If yes, please go ahead and fix the demo scrolling issue now. And if Claude is comfortable with it, go ahead and mock up the anti-pitch, anti-dive, anti-squat demo, and then roll axis demo. Sean can review the mock ups before build." Claude: yes to both. The review page is `Documents/Documentation_VDClass_Review_SuspensionDemos.md`; neither demo is built before Sean's review.
+Affects: W195, W196, W157, W197.
+
+## D361 · 2026-12-31 11:34 ET · Sean Brennan  ← T039, Q440 (A)
+On the arms mock-up: "keeping the anti-dive behavior that we're trying to illustrate as the green example and the 50% and 0% cases as other colors, perhaps orange and red respectively. Green generally indicates a good result. Red indicates bad". Also:
+- Each panel's text starts with its topic ("1. Anti-dive: ...").
+- The design lines are shown, "even perhaps as additional steps". Braking 2/3 front, 1/3 rear: "pretty typical for this type of design work". Four-wheel drive 50% front, 50% rear.
+- Later panels: independent against solid axle, and the anti-squat lines of front, four-wheel and rear drive (this answers Q440 with yes). Many panels are expected: "moving from simple analysis to more complex analysis as the panels progress".
+- 11:35: rear braking was already in the anti-pitch panel, which Sean had not seen when asking for it.
+Affects: W157; the topic first also W197.
+
+## D362 · 2026-12-31 11:40 ET · Sean Brennan  ← Q443 (A)
+- Claude may list the lesson folder names in VDCore's `Documents` folder and read the lecture slides on anti-dive and anti-squat, read only. Read: lessons 34, 35, 36.
+- 11:42, the short arm: "perhaps can be saved at the very end and initial analysis might indicate that short arms are better, but one thing that comes out from the Dynamics is that it significantly changes the Hop frequency and that might be very undesirable. It's an interesting case that Sean really hasn't been able to show in the lectures, but that can be pointed out perhaps in the simulation if that result falls out of the work here." It falls out for a solid axle that winds up its drive shaft, hardly for half-shafts (one-wheel model, assumed shaft stiffness).
+Affects: W157.
+
+## D363 · 2026-12-31 21:04 ET · Sean Brennan  ← T039b
+"please separate the suspension demos related to pitch from those related to roll into two different documentation md files. It's difficult to review both from within the same file. Further, there should be one documentation md file for each demo, so two are needed anyway." Claude: the pages take the names of demo explanations (D114) from the start, `Documentation_VDClass_DemoExplanation_SuspensionPitch.md` and `..._SuspensionRollAxis.md`, so a mock-up's page becomes its demo's explanation.
+Affects: W157, W197; the review page of D360.
+
+## D364 · 2026-12-31 22:08 ET · Sean Brennan  ← T039b, Q444 (one demo), Q446 (A)
+Comments on the pitch mock-up, panel by panel; the whole list with what was done is section 3 of `Documents/Documentation_VDClass_DemoExplanation_SuspensionPitch.md`. Those that hold for later work too:
+- The demo's name: "something like how the suspension swing arm pivot affects pitch behavior. That way, each of the numbered sections can refer to braking or acceleration clearly". Claude reads this as one demo (Q444 B).
+- "The wording of braking should always be called braking, and the wording of acceleration should be called acceleration. Let's not mix terms here". Front-wheel, rear-wheel, four-wheel drive by their common names. "Springs compress or elongate but they don't squash."
+- Every term and symbol is defined before it is used; every axis is labeled; a small remainder (the tires' compression) is shown and named, not left to the reader.
+- "it's likely we'll need to do a few more rounds of review".
+- In-wheel motors and motors that brake through the drive shafts: "Perhaps a 'someday' item?" (W199).
+Affects: W157, W199; the wording also W197.
+
+## D365 · 2026-12-31 22:20 ET · Sean Brennan
+"a demo appears to be missing demonstrating the functions used for parking-lot maneuvering. These are the ones that were in the Parking subfolder. We'll need to add these - another repo now needs them [...] Most likely, that demo should be in the steering controller example series as it's a type of low-speed steering control. We'll do this after we finish the pitch and roll suspension arm demos."
+Affects: W198, after W157 and W197; W039 (the parking code was meant to move to a maneuver repo that does not exist yet).
+
+## D366 · 2026-12-31 23:57 to 2027-01-01 00:07 ET · Sean Brennan  ← T039c
+- On panel 11 of the third mock-up (23:57): "The middle plot seems to imply an anti-squat setup, but the right plot seems to imply an anti-pitch setup. Both cannot be true at the same time, yet there's one set of plots."
+- On splitting it into 11a, the anti-squat car alone, 11b, the anti-pitch car alone, and 11c, both together, with the same colors as the other panels (00:00): "Yes, that would help and is a good idea for a fix."
+- "Done reviewing, go ahead with the fourth version. Let's move this one into the demo library so Sean can see how it plays. It's pretty close to final version now, so expecting any further tweaks to be minor." (00:07)
+- Q441, not answered by Sean: built on Claude's recommendation, A, the arms given as each axle's pivot place. Sean can still change it before a release.
+Affects: W157, T039d.
+
+## D367 · 2027-01-01 01:12 and 01:26 ET · Sean Brennan  ← T039e
+"Approve the demo" (clicked, 01:26): the swing-arm pitch demo, `script_demo_VD_swingArmPitch`, with each sequence played once (L044).
+On the other suspension demos (01:12): "please fix 12 and 14 now. For demos 11 and 13, Sean sees the repeats (5x). These can be reduced to 3x - some repetition here is fine. On Demo 11, Panel 3, please reduce the wait on this - it seems like forever." Done in commit `ead95c3`.
+Affects: W157 (next: the arms in Simulink, then W197), L044.
+
+## D368 · 2027-01-01 01:54 ET · Sean Brennan  ← Q447
+How the demos show the swing arms in Simulink: "Add one panel" (A, clicked): in the MATLAB and Simulink demo, `script_demo_VD_rk4VsSimulink`, the car braking without and with arms.
+Affects: W157, T041.
+
+## D369 · 2027-01-01 02:26 ET · Sean Brennan  ← T041
+"Approve the panel" (clicked): panel 8 of the MATLAB and Simulink demo, dt14dof braking without and with swing arms.
+Affects: W157, which is done.
+
+## D370 · 2027-01-01 02:51 ET · Sean Brennan  ← T036, T037, T038, T040b
+"Demos 12 and 14 look good. Scrolling menu bar works fine. SuspensionRollAxis mock up looks good. Let's build it."
+Meaning: the roll demo (T037), the anti-roll bar demo (T036) and the scrolling menu (T038) are approved; the menu's request to Templates goes out (Q439 A); the roll axis is built (W197).
+Affects: W195, W196, W197.
+
+## D371 · 2027-01-01 03:10 ET · Sean Brennan  ← T042
+"Approve the roll axis demo": `script_demo_VD_rollAxis`. The roll axis in Demo 4 (panel 8, step 2), the other half of T042, was not named, so it stays open as T042b.
+Affects: W197.
+
+## D372 · 2027-01-01 03:13 ET · Sean Brennan  ← T042b
+"Approve step 2 of Demo 4's panel 8. T042b is Pass." The roll axis in MATLAB and Simulink, `script_demo_VD_rk4VsSimulink`.
+Affects: W197, which is done; the merge of the suspension work.

@@ -9,6 +9,11 @@ function menuResult = fcn_VD_demoMenu(demoList, options)
 % not yet shown, in order; "Start over" clears the marks; "Close" (or q,
 % or Escape) closes the menu. A demo's number key runs it too.
 %
+% A long list scrolls: the menu shows at most MaxRowsShown demos at once, and
+% never more than the screen has room for. The rest is reached with the bar at
+% the right, the mouse wheel, or the arrow, Page Up, Page Down, Home and End
+% keys. The next demo, and the one running, are scrolled into view.
+%
 % It needs nothing outside base MATLAB. It replaces the Command Window
 % menu that used fcn_DebugTools_menuManageSelections (Templates W034, D024).
 % Another repo copies it renamed fcn_<Repo>_demoMenu, with its error IDs
@@ -24,7 +29,8 @@ function menuResult = fcn_VD_demoMenu(demoList, options)
 %       menuResult = fcn_VD_demoMenu(demoList, ...
 %           (MenuTitle=menuTitle), (FigureTag=figureTag), ...
 %           (MemoryFile=memoryFile), (Responses=responses), ...
-%           (WaitForChoice=waitForChoice), (FigNum=figNum))
+%           (WaitForChoice=waitForChoice), (MaxRowsShown=maxRowsShown), ...
+%           (FigNum=figNum))
 %
 %      Optional inputs are given as Name=Value pairs after the required
 %      input, in any order. Any option not given takes its default.
@@ -62,6 +68,9 @@ function menuResult = fcn_VD_demoMenu(demoList, options)
 %      that presses its buttons). Under matlab -batch with no Responses it
 %      never waits, since no one can answer. Default is true.
 %
+%      MaxRowsShown: the most demos the menu shows at once, a whole number,
+%      1 or more; a longer list scrolls. Default is 20.
+%
 %      FigNum: a figure number to use instead of the figure found by
 %      FigureTag. Default is [] (use FigureTag). If set to -1, skips any
 %      input checking or debugging (the menu is still shown).
@@ -82,7 +91,10 @@ function menuResult = fcn_VD_demoMenu(demoList, options)
 %      (UserData 'done', 'notYet' or 'running'); the buttons have the
 %      Tags 'demoMenu_playAll', 'demoMenu_startOver' and 'demoMenu_close';
 %      the status line 'demoMenu_status' and the instructions
-%      'demoMenu_help', so a test can press them and read them.
+%      'demoMenu_help', so a test can press them and read them. The rows
+%      sit in the panel 'demoMenu_list', which moves up and down inside
+%      'demoMenu_viewport'; the bar 'demoMenu_slider' is there only when
+%      the list is longer than what fits.
 %
 % DEPENDENCIES:
 %
@@ -134,6 +146,12 @@ function menuResult = fcn_VD_demoMenu(demoList, options)
 %   % moves, shows from the click until the demo's figure opens (MF7,
 %   % MF11) (VDClass W128, Sean's review D171 to D173; to be reported to
 %   % Templates, W112)
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - a long list scrolls (option MaxRowsShown): with 32 demos the menu was
+%   % taller than a 1080-pixel screen; with many demos shown, the status
+%   % line counts them instead of naming each (VDClass W195, D356; goes to
+%   % Templates once Sean has approved it, D358)
 
 % TO-DO:
 %
@@ -154,6 +172,7 @@ arguments
     options.MemoryFile = ''                           % .mat file for the shown marks; '' for none
     options.Responses = ''                            % Answers given in advance, separated by |
     options.WaitForChoice = true                      % Wait for choices until the menu is closed
+    options.MaxRowsShown = 20                         % Most demos shown at once; a longer list scrolls
     options.FigNum = []                               % Figure to use; [] by tag, -1 for fast mode
 end
 
@@ -220,6 +239,9 @@ if 0==flag_max_speed
         if ~isscalar(options.WaitForChoice)
             error('VD:demoMenu:badOption','The WaitForChoice option must be true or false.');
         end
+        if ~isnumeric(options.MaxRowsShown) || ~isscalar(options.MaxRowsShown) || ~(options.MaxRowsShown>=1) || options.MaxRowsShown~=round(options.MaxRowsShown)
+            error('VD:demoMenu:badOption','The MaxRowsShown option must be a whole number, 1 or more.');
+        end
     end
 end
 
@@ -272,10 +294,12 @@ else
     end
 end
 clf(menuFigure);
-fcn_INTERNAL_makeControls(menuFigure, demoList, char(options.MenuTitle));
+fcn_INTERNAL_makeControls(menuFigure, demoList, char(options.MenuTitle), options.MaxRowsShown);
 setappdata(menuFigure, 'demoMenuState', state);
 set(menuFigure, 'WindowKeyPressFcn', @(figureHandle, keyEvent) fcn_INTERNAL_keyPressed(figureHandle, keyEvent));
+set(menuFigure, 'WindowScrollWheelFcn', @(figureHandle, wheelEvent) fcn_INTERNAL_scrollBy(figureHandle, 2*wheelEvent.VerticalScrollCount));
 fcn_INTERNAL_render(menuFigure);
+fcn_INTERNAL_showRow(menuFigure, find(~state.Shown, 1, 'first'));
 
 demosRun = {};
 
@@ -363,7 +387,7 @@ end % Ends main function
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% fcn_INTERNAL_makeControls
-function fcn_INTERNAL_makeControls(menuFigure, demoList, menuTitle)
+function fcn_INTERNAL_makeControls(menuFigure, demoList, menuTitle, maxRowsShown)
 % The menu, layout M2 (D028), in pixels from the top down; the figure is
 % sized to fit the number of demos:
 %   - the title (title only: the instructions are at the bottom);
@@ -372,7 +396,9 @@ function fcn_INTERNAL_makeControls(menuFigure, demoList, menuTitle)
 %     a grey "?" before; a blinking green run arrow while it runs). A row
 %     is a framed panel holding a text that takes clicks (a text control
 %     with Enable 'inactive' runs its ButtonDownFcn on a left click), so
-%     its words can be left-justified, which a pushbutton's cannot;
+%     its words can be left-justified, which a pushbutton's cannot. The rows
+%     are in one tall panel, and a second panel, the viewport, shows a part
+%     of it; a bar at the right moves the tall one when not all rows fit;
 %   - a dark line, then the icon buttons: play all ("1 -> N"), start over
 %     (the circle arrow), and Close at the bottom right;
 %   - the status line in bold, then the instructions under it.
@@ -397,10 +423,22 @@ screenSize = get(groot, 'ScreenSize');
 % The row's words sit in 97% of a frame that starts 48 pixels in and ends
 % 15 pixels before the edge; 20 pixels spare for the frame's border
 figureWidth = round(max(620, min(screenSize(3) - 40, 48 + 15 + (max(textWidths) + 20)/0.97)));
-figureHeight = 52 + rowHeight*numDemos + 10 + bottomHeight;
+% The height: as many rows as the screen has room for (120 pixels are kept
+% for the window's title bar and the task bar), at most maxRowsShown
+rowsThatFit = max(3, floor((screenSize(4) - 120 - 52 - 10 - bottomHeight)/rowHeight));
+rowsShown = min([numDemos, maxRowsShown, rowsThatFit]);
+listWidth = figureWidth;
+if rowsShown < numDemos
+    figureWidth = figureWidth + 20; % room for the scroll bar
+end
+listHeight = rowHeight*numDemos;
+viewHeight = rowHeight*rowsShown;
+figureHeight = 52 + viewHeight + 10 + bottomHeight;
 oldPosition = get(menuFigure, 'Position');
 leftEdge = max(10, min(oldPosition(1), screenSize(3) - figureWidth - 10)); % kept on the screen
-set(menuFigure, 'Position', [leftEdge oldPosition(2)+oldPosition(4)-figureHeight figureWidth figureHeight], ...
+% Its top stays where it was, unless that puts its bottom behind the task bar
+bottomEdge = max(45, min(oldPosition(2)+oldPosition(4), screenSize(4)-75) - figureHeight);
+set(menuFigure, 'Position', [leftEdge bottomEdge figureWidth figureHeight], ...
     'Name', menuTitle, 'NumberTitle', 'off', 'MenuBar', 'none', 'ToolBar', 'none', 'Resize', 'off');
 backgroundColor = get(menuFigure, 'Color');
 buttonColor = [0.97 0.97 0.97];
@@ -409,15 +447,30 @@ uicontrol(menuFigure, 'Style', 'text', 'Units', 'pixels', 'Position', [15 figure
     'String', menuTitle, 'FontSize', 13, 'FontWeight', 'bold', 'HorizontalAlignment', 'left', ...
     'BackgroundColor', backgroundColor, 'Tag', 'demoMenu_title');
 
+% The viewport, and in it the tall panel with every row
+viewport = uipanel(menuFigure, 'Units', 'pixels', 'Position', [0 bottomHeight+10 listWidth viewHeight], ...
+    'BorderType', 'none', 'BackgroundColor', backgroundColor, 'Tag', 'demoMenu_viewport');
+listPanel = uipanel(viewport, 'Units', 'pixels', 'Position', [0 viewHeight-listHeight listWidth listHeight], ...
+    'BorderType', 'none', 'BackgroundColor', backgroundColor, 'Tag', 'demoMenu_list');
+if rowsShown < numDemos
+    % The bar's value is how far the list is from its end: the largest at the top
+    largestScroll = listHeight - viewHeight;
+    scrollBar = uicontrol(menuFigure, 'Style', 'slider', 'Units', 'pixels', 'Position', [listWidth-6 bottomHeight+10 18 viewHeight], ...
+        'Min', 0, 'Max', largestScroll, 'Value', largestScroll, 'SliderStep', [min(1, rowHeight/largestScroll), viewHeight/largestScroll], ...
+        'TooltipString', 'More demos: drag, or use the mouse wheel', 'Tag', 'demoMenu_slider', ...
+        'Callback', @(sliderHandle, ~) fcn_INTERNAL_sliderMoved(sliderHandle));
+    addlistener(scrollBar, 'ContinuousValueChange', @(sliderHandle, ~) fcn_INTERNAL_sliderMoved(sliderHandle)); % while it is dragged
+end
+
 for ith_demo = 1:numDemos
-    rowBottom = figureHeight - 52 - rowHeight*ith_demo;
+    rowBottom = listHeight - rowHeight*ith_demo;
     thisChoice = sprintf('%.0f', ith_demo);
     % The mark, at the row's left (a button that takes no clicks)
-    uicontrol(menuFigure, 'Style', 'pushbutton', 'Units', 'pixels', 'Position', [15 rowBottom+4 24 24], ...
+    uicontrol(listPanel, 'Style', 'pushbutton', 'Units', 'pixels', 'Position', [15 rowBottom+4 24 24], ...
         'String', '', 'Enable', 'inactive', 'FontSize', 11, 'FontWeight', 'bold', ...
         'BackgroundColor', backgroundColor, 'Tag', sprintf('demoMenu_mark%.0f', ith_demo));
     % The row: a framed panel, and in it the demo's words, which take clicks
-    rowFrame = uipanel(menuFigure, 'Units', 'pixels', 'Position', [48 rowBottom+1 figureWidth-63 rowHeight-4], ...
+    rowFrame = uipanel(listPanel, 'Units', 'pixels', 'Position', [48 rowBottom+1 listWidth-63 rowHeight-4], ...
         'BorderType', 'line', 'BorderWidth', 1, 'HighlightColor', [0.53 0.53 0.53], ...
         'BackgroundColor', [1 1 1], 'Tag', sprintf('demoMenu_row%.0f', ith_demo));
     uicontrol(rowFrame, 'Style', 'text', 'Units', 'normalized', 'Position', [0.015 0.12 0.97 0.72], ...
@@ -503,8 +556,60 @@ switch keyEvent.Key
         fcn_INTERNAL_choose(menuFigure, 's');
     case {'q','escape'}
         fcn_INTERNAL_choose(menuFigure, 'q');
+    case {'uparrow','downarrow'}
+        % (After a click on the bar, the bar answers the arrows itself)
+        if ~strcmp(get(get(menuFigure, 'CurrentObject'), 'Tag'), 'demoMenu_slider')
+            fcn_INTERNAL_scrollBy(menuFigure, 1 - 2*strcmp(keyEvent.Key, 'uparrow'));
+        end
+    case 'pageup'
+        fcn_INTERNAL_scrollBy(menuFigure, -10);
+    case 'pagedown'
+        fcn_INTERNAL_scrollBy(menuFigure, 10);
+    case 'home'
+        fcn_INTERNAL_scrollBy(menuFigure, -Inf);
+    case 'end'
+        fcn_INTERNAL_scrollBy(menuFigure, Inf);
 end
 end % Ends fcn_INTERNAL_keyPressed
+
+%% fcn_INTERNAL_scrollBy
+function fcn_INTERNAL_scrollBy(menuFigure, numRows)
+% Moves the list by this many rows (down if positive, Inf for its end), no
+% further than its first or last row. A list that fits does not move
+listPanel = findobj(menuFigure, 'Tag', 'demoMenu_list');
+viewBox = get(findobj(menuFigure, 'Tag', 'demoMenu_viewport'), 'Position');
+listBox = get(listPanel, 'Position');
+rowHeight = listBox(4)/size(getappdata(menuFigure, 'demoMenuState').DemoList, 1);
+listBottom = min(0, max(viewBox(4) - listBox(4), listBox(2) + rowHeight*numRows));
+set(listPanel, 'Position', [listBox(1) listBottom listBox(3) listBox(4)]);
+set(findobj(menuFigure, 'Tag', 'demoMenu_slider'), 'Value', -listBottom);
+end % Ends fcn_INTERNAL_scrollBy
+
+%% fcn_INTERNAL_sliderMoved
+function fcn_INTERNAL_sliderMoved(sliderHandle)
+% Puts the list where the bar says
+listPanel = findobj(ancestor(sliderHandle, 'figure'), 'Tag', 'demoMenu_list');
+listBox = get(listPanel, 'Position');
+set(listPanel, 'Position', [listBox(1) -get(sliderHandle, 'Value') listBox(3) listBox(4)]);
+end % Ends fcn_INTERNAL_sliderMoved
+
+%% fcn_INTERNAL_showRow
+function fcn_INTERNAL_showRow(menuFigure, demoNumber)
+% Scrolls no more than needed to bring a demo's row into view, with one
+% more row above and below it where there is one
+if isempty(demoNumber)
+    return
+end
+viewBox = get(findobj(menuFigure, 'Tag', 'demoMenu_viewport'), 'Position');
+listBox = get(findobj(menuFigure, 'Tag', 'demoMenu_list'), 'Position');
+rowHeight = listBox(4)/size(getappdata(menuFigure, 'demoMenuState').DemoList, 1);
+rowBottom = listBox(2) + listBox(4) - rowHeight*demoNumber; % from the viewport's bottom
+if rowBottom < rowHeight
+    fcn_INTERNAL_scrollBy(menuFigure, 1 - rowBottom/rowHeight);
+elseif rowBottom > viewBox(4) - 2*rowHeight
+    fcn_INTERNAL_scrollBy(menuFigure, (viewBox(4) - 2*rowHeight - rowBottom)/rowHeight);
+end
+end % Ends fcn_INTERNAL_showRow
 
 %% fcn_INTERNAL_doChoice
 function [demosRun, flagQuit] = fcn_INTERNAL_doChoice(menuFigure, thisChoice, demosRun)
@@ -534,6 +639,7 @@ switch thisChoice
         setappdata(menuFigure, 'demoMenuState', state);
         fcn_INTERNAL_saveMemory(state);
         fcn_INTERNAL_render(menuFigure);
+        fcn_INTERNAL_showRow(menuFigure, 1);
     case 'q'
         flagQuit = true;
     otherwise
@@ -555,6 +661,7 @@ state = getappdata(menuFigure, 'demoMenuState');
 scriptName = state.DemoList{demoNumber,1};
 state.Running = demoNumber;
 setappdata(menuFigure, 'demoMenuState', state);
+fcn_INTERNAL_showRow(menuFigure, demoNumber);
 fcn_INTERNAL_render(menuFigure); % rows and buttons inactive, the run arrow on this demo
 
 % The run arrow blinks, once a second, while the demo runs (a timer; it
@@ -598,6 +705,9 @@ if ishghandle(menuFigure)
     state.Running = 0;
     setappdata(menuFigure, 'demoMenuState', state);
     fcn_INTERNAL_saveMemory(state);
+    if isequal(find(~state.Shown, 1, 'first'), demoNumber + 1)
+        fcn_INTERNAL_showRow(menuFigure, demoNumber + 1); % Enter goes on from here; otherwise the list stays put
+    end
     fcn_INTERNAL_render(menuFigure);
 end
 end % Ends fcn_INTERNAL_runDemo
@@ -699,7 +809,12 @@ elseif isempty(nextDemo)
     statusLine = 'Status: every demo has been shown.';
     helpLines = 'Click a demo to see it again, or type its number. s starts over; Enter or q closes.';
 else
-    statusLine = sprintf('Status: %s shown; next is demo %.0f.', fcn_INTERNAL_listDemos(shownNumbers), nextDemo);
+    if numel(shownNumbers) > 6
+        shownText = sprintf('%.0f of %.0f demos', numel(shownNumbers), numDemos); % naming each would not fit on the line
+    else
+        shownText = fcn_INTERNAL_listDemos(shownNumbers);
+    end
+    statusLine = sprintf('Status: %s shown; next is demo %.0f.', shownText, nextDemo);
     helpLines = 'Click a demo, or type its number. Enter runs the next one; a plays all not yet shown; s starts over; q closes.';
 end
 set(findobj(menuFigure, 'Tag', 'demoMenu_status'), 'String', statusLine);

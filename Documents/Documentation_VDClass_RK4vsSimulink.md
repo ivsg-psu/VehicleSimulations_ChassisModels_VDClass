@@ -18,10 +18,11 @@ Each Simulink model runs from inside a function, through a wrapper `fcn_VD_<mode
 | dt7dof, closed loop (path following, look-ahead steering) | `Functions/ComparisonScripts/script_compare_dt7dofPathFollowing_MATvsSIM.m` | PASS, 2026-12-23, steering actuator off and on: largest difference 1.8E-10 (pose 2.3E-12 m, states 3.6E-13, forces 1.8E-10 N); section 5 |
 | dt7dof, closed loop with friction estimation (steering control; steering and speed control) | `Functions/ComparisonScripts/script_compare_dt7dofWithControl_MATvsSIM.m` | PASS, 2026-12-23 (W158), friction estimate included, with the estimator's noise off in both tools. The models run (since 2026-12-17) and their tests check the friction estimate against the true friction, braking included (2026-12-22, W142) |
 | st5dof (free and constant speed) and dt7dof, open loop, with friction estimation | `script_compare_st5dofFriction_MATvsSIM.m`, `script_compare_dt7dofFriction_MATvsSIM.m` | PASS, 2026-12-23 (W158) |
+| dt14dof, the four-wheel car on its suspension | `Functions/ComparisonScripts/script_compare_dt14dof_MATvsSIM.m` | PASS, 2026-12-30 (W156), 8 drives: largest difference 1E-10 N (states 2E-13). What the two versions share is in `Documentation_VDClass_FourWheelSuspension.md`, section 3.4 |
 | st5dof, closed loop | | no closed-loop st5dof Simulink model in the repo |
 | `fcn_VD_dt7dofRK4`, `fcn_VD_st5dofRK4` (the public solvers) | `Functions/ComparisonScripts/script_compare_brushModelSolvers_MATvsSIM.m` | PASS, 2026-12-17 (D175, Q197 A: drag and rolling resistance off, torque per axle or wheel), again 2026-12-23: their equations match Simulink to 3E-14 in all 5 load-transfer cases; with the steering held for each step, as the public solvers hold it, they differ by about 0.02 m; section 6 |
 
-Wrappers, each with its test script beside it (both PASS): `Functions/st5dof_Simulink/fcn_VD_st5dofSimulink.m`, `Functions/dt7dof_Simulink/fcn_VD_dt7dofSimulink.m`.
+Wrappers, each with its test script beside it (all PASS): `Functions/st5dof_Simulink/fcn_VD_st5dofSimulink.m`, `Functions/dt7dof_Simulink/fcn_VD_dt7dofSimulink.m`, `Functions/dt14dof_Simulink/fcn_VD_dt14dofSimulink.m`.
 
 ## 2. st5dof, open loop
 

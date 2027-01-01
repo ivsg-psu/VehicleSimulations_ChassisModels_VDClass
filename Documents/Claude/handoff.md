@@ -1,11 +1,21 @@
-# Handoff — 2026-12-28 11:39 ET
-Was doing: the release VDClass_2026_12_28 (W188): MRG024 is on main (2f08d8d), MRG025 holds the notes. In it (everything below; all demos approved, D321 to D329; the full suite passes, 2026-12-28 11:23, MATLAB R2025b): the quarter-car demo's panels 6 to 8 with `fcn_VD_suspensionQuarterCarFlexibleTire` (W186, D326; the whole-car panel is out); before it, a new first demo with the vehicle drawings side by side, for Sean's students, `script_demo_VD_vehicleDrawings` (W185, D325); before it, the stick figure from the side, `fcn_VD_plotVehicleStickFigureSide` (W184), after the jump panel with `fcn_VD_suspensionQuarterCarAirborne` (W183), the drawn damper (W181) and the lift-off panel (W182), all approved (D321 to D324), on `claude/2026-12-27-suspension-animation`: `fcn_VD_plotSpringPoints` (W178), the demo `script_demo_VD_quarterCar` (a 306 kg box above a rigid tire) with `fcn_VD_suspensionQuarterCarRigidTire` and `fcn_VD_roadSurfaceRandomHeight` (W180), and the shorter library list (W179). Files touched: all committed on that branch.
-Running now: nothing.
-Next step: check once that the release VDClass_2026_12_28 exists (if not, the merge MRG025 or the release did not happen), and start a new branch from main; then the half-car with its own demo (W187), and the stick figure's front and rear views.
-Open questions: Q407 (parked with the suspension plan).
-Waiting on the user: nothing.
+# Handoff — 2027-01-01 03:13 ET
+Newest (D370, 03:06): the roll axis is built in MATLAB and Simulink, `RollCenterHeights` of `fcn_VD_dt14dofParameters`, with its demo `script_demo_VD_rollAxis`, Demo 16, approved (T042, D371). A second step in Demo 4's panel 8 shows it in both tools, approved (T042b, D372). Approved: Demos 12 and 14 and the scrolling menu; the menu's request is at Templates (REQ_VDClass_W195).
+Before that (D367, 01:31): the pitch demo `script_demo_VD_swingArmPitch`, Demo 15 in the menu, is approved (T039e). Every sequence plays once and a still panel stays 3 s (L044); Demos 12 and 14 too, Demos 11 and 13 at most three times. dt14dof has the swing arms as options that are off by default, `ArmPivots` and `AxleKinds` of `fcn_VD_dt14dofParameters`, in MATLAB and, since 01:31, in Simulink (`armGains`, sheet "Suspension Arms"); twelve comparison drives agree. Demo 4's new panel 8 shows them, approved (T041, D369): W157 is done. `fcn_VD_demoPanels` has a new optional panel field, `Name` ('11a'), to be reported to Templates with `InPlace` after Sean's yes (L040).
+The model: `Documents/Documentation_VDClass_FourWheelSuspension.md` section 3.5. The demo's page: `Documents/Documentation_VDClass_DemoExplanation_SuspensionPitch.md`. Q441 was not answered: built on Claude's recommendation A (pivot places); Sean can still change it.
+The old page `Documentation_VDClass_Review_SuspensionDemos.md` still shows the second mock-up's pictures: ask Sean whether it is closed, then cut it down to Q442 and remove `Images/DemoReview_Arms_panel*.png` with `git rm`. Sean's lessons 34 to 36 as text: scratch `W157_slides\slides.txt`, never commit it.
+Approved on the branch: every demo (D353 to D372).
+Files touched: see the last commit on `claude/2026-12-28-after-release`.
+Running now: nothing. The full suite passed on the finished code (2027-01-01 03:24: 232 function tests, 35 menu cases; case 14 passes together with case 13).
+Next step: check once that the suspension work is in `main` (merge request MRG026, posted 2027-01-01 03:25; its text is in scratch `MRG026_merge_request.txt`). If not, the merge did not happen: ask Sean. Once it is in `main`, start a new branch from `origin/main`. Then the template failures (W189), which hold up the next release, or the parking demo (W198): ask Sean which first. Alone, any time: W194 (washboard demo), W189 (template failures).
+Open questions: Q442, Q445.
+Not used any more: `Images/DemoExplanation_HalfCarRoll_bar.png`; it stays until Sean agrees to remove it.
+Waiting on the user: nothing to test; a review of `delete_ready.txt` (7 entries, all Claude's own copies).
 Waiting on other repos: W104 (_Kit), W034 (VDCore, its W152), W004 (RepoCensus).
-Found this session: the kit's template check counts 876 failures in this repo, none in the three new functions and their tests; the new demo has four about the file names and version of this repo's demos. Drawing one frame of a two-plot panel takes about 80 to 150 ms, depending on what else the computer does, mostly the panel player's own redrawing; the quarter-car demo gives each frame 0.12 s.
+Requests: `REQ_RepoCensus_W042.md` is listed as new at start-up; it was not opened this session and has no receipt.
+Releases: none is asked for before the kit's template check says PASS, or Sean gives a new yes for that release (D331). The check's list is too long for one tool output, so its verdict on the new files is not known; they were written to the same layout as the newest functions.
+Found this session: the model's main assumption is that the suspension's arms push at the height of the ground, as if the roll axis lay there; a car with a higher axis leans less, one with a lower axis more (D351; W157 brings the arms). One simulated second takes 0.5 s. The demo player `fcn_VD_demoPanels` can move a drawing in place (field `InPlace`); Templates owns that player: ask Sean before reporting the change there (L040). A demo is for one model (D326).
+The Simulink model is built by a script, `claudeRun_W156_buildSlx.m` in scratch: change that and run it again, or change the model by hand from now on, not both. `claudeRun_W156_demoRk4.m` computes the demo's runs after a change of its settings; the `Data` folder must be on the path for it.
+Checks of W156, in scratch: `claudeRun_W156_menuTest10.m` (the MATLAB and Simulink demo); `claudeRun_W156_test('<test>',...)` prints where a test stops; `claudeRun_W156_menuTest.m`; `claudeRun_W156_pics([panels])` and `claudeRun_W156_images.m` for pictures; `claudeRun_W156_probe5.m`, `...probe6.m` for the wheel lift; `claudeRun_W156_st2.m`; before building: `...equations.m`, `...frame.m`, `...figures.m`.
 Commit message ready: none pending.
 Context not carried over: none.
 
@@ -15,17 +25,19 @@ Context not carried over: none.
 - A mechanism changed in some models becomes a W-item for the others in the same turn (L035).
 
 ## How the checks run (all in `Project_VDClass\scratch`)
-- Full suite in five MATLABs side by side: `claudeRun_suite_demos1..3.m`, `claudeRun_suite_others1..2.m` (logs `suite_*.txt`), 8 to 12 min; start them as five background commands. The old test that always failed is archived (D303), and nothing fails now. Menu case 14 needs case 13: `claudeRun_cases13and14.m`.
+- Full suite in five MATLABs side by side: `claudeRun_suite_demos1..3.m`, `claudeRun_suite_others1..2.m` (logs `suite_*.txt`), 5 to 17 min; start them as five background commands. Menu case 14 fails alone, since it needs case 13: `claudeRun_cases13and14.m` runs both. The old test that always failed is archived (D303).
 - Off means unchanged: `claudeRun_W131_fingerprint.m` (13 solver runs) and `claudeRun_W131_compareA/B.m` (five MATLAB vs Simulink comparisons).
 - A demo's panels: `claudeRun_W109_panelCheck('<script>')`; its limit is 6 GB of memory, 8 GB for the Simulink demo.
-- Thirteen demos load stored results (`Data/demoData_*.mat`); `demoRecompute = true` first computes them again, and the menu test does so for the eight newest and fails when a file no longer matches. A changed vehicle file rebuilds them, and they must then be committed.
+- Fourteen demos load stored results (`Data/demoData_*.mat`); `demoRecompute = true` first computes them again, and the menu test does so for the newest and fails when a file no longer matches. A changed vehicle file rebuilds them, and they must then be committed.
 - One or more tests by name: `claudeRun_batchTests('name',...)`. Seconds to a demo's first panel: `claudeRun_startTimes(part,parts)`. Pictures of Demo 3's steps: `claudeRun_rk4_steps.m`. Sean's shift rule for many boxes against brute force: `claudeRun_W159_shift.m`.
+- The quarter-car demo (`claudeRun_W180_panels.m`; its menu cases `claudeRun_W180_menuTest.m`; pictures and GIFs of panels 6 to 8 `claudeRun_W186_gifs.m`). The shared suspension functions: `claudeRun_W190_sharedTests1..3.m`, `claudeRun_W190_quarterBaseline.m`. The half-cars: `claudeRun_W191_menuTest.m`, `claudeRun_W191_panelCheck.m`, `claudeRun_W191_pics.m`. A clean install in an empty folder: `claudeRun_W188_install.m`, then `claudeRun_W188_tests.m`.
 - Every place that runs a Simulink model calls `fcn_VD_reloadIfStale`; its test finds any that forgets (B019).
 - The kit's hook may rename a new commit-message file to `COMMITTED_...` before `git commit` runs; commit with the new name then.
-- Edit scripts for records: stop when the result holds a dollar sign and a digit (L039).
-- Models that read the base workspace run from a script's top level, not inside a function. Python is not installed here; Perl (Git Bash) is.
+- Edit scripts for records: stop when the result holds a dollar sign and a digit (L039). A MATLAB script that rewrites a file drops icons such as the one on the marker line of `CLAUDE.md` (2026-12-31): change `CLAUDE.md` only with Edit, and read `git diff` before the commit. The kit's guard refuses a script typed into a shell command: use Edit, or a `claudeRun_` file.
+- Models that read the base workspace run from a script's top level, not inside a function. Python is not installed here.
 
 ## Worth knowing
-- Estimated, not from data: the brush friction's exponent and speed scale, the Magic Formula's q1, the friction peak 1.15, the ABS thresholds, the relaxation length, the friction map's sensor error. Nothing has been compared with measured tire data.
+- Both quarter-cars take 1 ms steps inside (D338); the step is set by the road's edges, not the car's frequencies. The quarter-car demo's stored runs were made with 0.25 ms, so its approved numbers stay.
+- Estimated, not from data: the brush friction's exponent and speed scale, the Magic Formula's q1, the friction peak 1.15, the ABS thresholds, the relaxation length, the friction map's sensor error, the body's mass and its roll and pitch inertias. Nothing has been compared with measured tire or car data.
 - The thesis PDF in `LargeData/References/` is git-ignored; the repo is public: never commit it.
-- Small things seen, not fixed: the README's look-ahead tuning GIF shows results from before the tire change (left on purpose, W176); the seven demos sped up last (2, 8, 17, 18, 19, 22, 23) were not run by Sean since.
+- Small things seen, not fixed: the README's look-ahead tuning GIF shows results from before the tire change (left on purpose, W176); the seven demos sped up last (2, 8, 17, 18, 19, 22, 23 in the menu before VDClass_2026_12_28; since then up to three higher) were not run by Sean since.

@@ -178,6 +178,32 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   %   with six more panels (D321, D323, D326)
 %   % * vehicleDrawings added, first in the menu (W185, D325); every later
 %   %   demo's number goes up by one
+%
+% 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * roadSurfaces added, first of the road group, now called "Road shape
+%   %   and friction" (W190, T027)
+%   % * quarterCar has one more panel, a pothole at speed (W190, Q421)
+%   % * halfCarPitch added after it (W187); every later demo's number goes up
+%   %   by one. Its title says 4 degrees of freedom (Sean, T030)
+%   % * halfCarRoll added after that (W191); later numbers go up by one again
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * dt14dofSuspension added after that (W156); later numbers go up by one
+%   % * rk4VsSimulink also runs dt14dof (W156)
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * antiRollBar added after dt14dofSuspension (W196); later numbers go up by
+%   %   one. halfCarRoll has one panel less, which moved there
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * swingArmPitch added after antiRollBar (W157); later numbers go up by one
+%   % * rk4VsSimulink also runs dt14dof with swing arms (W157, Q447), and with a
+%   %   higher roll axis (W197)
+%   % * rollAxis added after swingArmPitch (W197); later numbers go up by one
 
 % TO-DO:
 %
@@ -292,7 +318,7 @@ groupTitles = { ...
 	'parts', 'Vehicle and its parts'; ...
 	'maneuvers', 'Maneuvers, scoring, plotting'; ...
 	'drivers', 'Drivers'; ...
-	'roadFriction', 'Road friction'; ...
+	'roadFriction', 'Road shape and friction'; ...
 	'backward', 'Working backward'};
 
 % ---- Models ----
@@ -327,10 +353,10 @@ examples(end).Script = 'script_demo_VD_modelLadderAnimated';
 examples(end+1).Name = 'rk4VsSimulink';
 examples(end).Group = "models";
 examples(end).Title = 'Every model run by RK4 in MATLAB and by Simulink, and their difference';
-examples(end).Description = ['All five models, each on one simple maneuver, run by RK4 in MATLAB and by Simulink: ' ...
+examples(end).Description = ['All six models, each on one simple maneuver, run by RK4 in MATLAB and by Simulink: ' ...
 	'they agree to round-off, while a coarser time step, or holding an input for each step, changes the answer ' ...
-	'far more; then runs with a steering actuator, other inputs, time steps and limits (W069, W150, W135). Needs Simulink.'];
-examples(end).RunTime = 'about 50 s';
+	'far more; then runs with swing arms, a higher roll axis, a steering actuator, other inputs, time steps and limits (W069, W150, W135, W156, W157). Needs Simulink.'];
+examples(end).RunTime = 'about 1 min';
 examples(end).Script = 'script_demo_VD_rk4VsSimulink';
 
 
@@ -387,9 +413,63 @@ examples(end).Title = 'A quarter-car on its spring and damper, moved up and down
 examples(end).Description = ['The first suspension animation: a quarter of the car''s body (306 kg) on a spring (1.5 Hz, damping ratio 0.45) ' ...
 	'above a rigid tire drives along a smooth random road, seen from the side; the spring shortens and lengthens. Before it, ' ...
 	'the ways to draw the damper; after it, a rougher road, and the moments where the tire lifts off; then an extreme one, ' ...
-	'where it flies; last, sharp edges in slow motion, with a tire that compresses, a round tire, and a pivot arm (W180 to W186).'];
-examples(end).RunTime = 'about 1 min 5 s';
+	'where it flies; last, sharp edges in slow motion, with a tire that compresses, a round tire, a pivot arm, and a pothole at 20 m/s on a road smoothed for the tire (W180 to W190).'];
+examples(end).RunTime = 'about 1 min 12 s';
 examples(end).Script = 'script_demo_VD_quarterCar';
+
+examples(end+1).Name = 'halfCarPitch';
+examples(end).Group = "parts";
+examples(end).Title = 'A half-car with 4 degrees of freedom: heave, pitch, two wheels';
+examples(end).Description = ['One side of a car at steady speed, seen from the side: half the body on its front and rear wheel. Its four motions: ' ...
+	'the body up and down and nose up or down, and each wheel; a speed bump at three speeds, with the force on the tire; waves that make the car only ' ...
+	'heave or only pitch; and how the pitch inertia decides whether the rear feels what happens in front. All in real time (W187).'];
+examples(end).RunTime = 'about 1 min';
+examples(end).Script = 'script_demo_VD_halfCarPitch';
+
+examples(end+1).Name = 'halfCarRoll';
+examples(end).Group = "parts";
+examples(end).Title = 'A half-car with 4 degrees of freedom: heave, roll, two wheels';
+examples(end).Description = ['A car driving straight ahead, seen from the rear: half the body on a left and a right wheel. Its four motions: ' ...
+	'the body up and down and leaning, and each wheel; a bump under one side, with the force on each tire; waves that make the car only heave or ' ...
+	'only roll; and how the roll inertia decides whether the left feels the right. All in real time (W191).'];
+examples(end).RunTime = 'about 25 s';
+examples(end).Script = 'script_demo_VD_halfCarRoll';
+
+examples(end+1).Name = 'dt14dofSuspension';
+examples(end).Group = "parts";
+examples(end).Title = 'A four-wheel car on its suspension, with 14 degrees of freedom';
+examples(end).Description = ['The whole car: dt7dof with a body that heaves, rolls and pitches on four springs, and wheels that move up and down. ' ...
+	'Its motions; a bump under one side, first in front, then in the rear; roads that only heave, only roll, only pitch it, or only work the springs; rough ground; ' ...
+	'and steering from side to side: does a wheel lift? Then the same with a very high center of mass. All in real time (W156).'];
+examples(end).RunTime = 'about 1 min 35 s';
+examples(end).Script = 'script_demo_VD_dt14dofSuspension';
+
+examples(end+1).Name = 'antiRollBar';
+examples(end).Group = "parts";
+examples(end).Title = 'What anti-roll bars do, in turns and over a bump';
+examples(end).Description = ['The four-wheel car on its suspension, without and with anti-roll bars. What the bar is and when it pushes; how much less the car leans ' ...
+	'in a steady turn and when steered from side to side; a bar only in front, or only at the rear, which changes how the car turns; and a bump under one side, ' ...
+	'where bars roll the car more. All in real time (W196).'];
+examples(end).RunTime = 'about 40 s';
+examples(end).Script = 'script_demo_VD_antiRollBar';
+
+examples(end+1).Name = 'swingArmPitch';
+examples(end).Group = "parts";
+examples(end).Title = 'How the pivot of a suspension''s swing arm affects pitch';
+examples(end).Description = ['The four-wheel car on its suspension brakes and accelerates, and its body pitches. What a suspension arm does about that, and the design line that says where its pivot ' ...
+	'must be: anti-dive, anti-lift and anti-pitch in braking; anti-squat or anti-pitch in acceleration, with rear-, front- and four-wheel drive, solid axles and independent suspensions; ' ...
+	'one pivot for both; and what a very short arm does to wheel hop (W157).'];
+examples(end).RunTime = 'about 1 min 40 s';
+examples(end).Script = 'script_demo_VD_swingArmPitch';
+
+examples(end+1).Name = 'rollAxis';
+examples(end).Group = "parts";
+examples(end).Title = 'What the height of the roll axis does, in turns and over a bump';
+examples(end).Description = ['The four-wheel car on its suspension, with its roll centers on the road and above it. What a roll center and the roll axis are, and the lever that leans the body; ' ...
+	'how much less the car leans in a turn with a higher axis; a higher center at one axle only, which changes how the car turns; and a bump under one side, where a high axis ' ...
+	'pushes the tires sideways, beside a car with anti-roll bars (W197).'];
+examples(end).RunTime = 'about 30 s';
+examples(end).Script = 'script_demo_VD_rollAxis';
 
 
 % ---- Maneuvers, scoring, plotting ----
@@ -485,7 +565,16 @@ examples(end).RunTime = 'about 1 min 25 s';
 examples(end).Script = 'script_demo_VD_osmRouteDrive';
 
 
-% ---- Road friction ----
+% ---- Road shape and friction ----
+examples(end+1).Name = 'roadSurfaces';
+examples(end).Group = "roadFriction";
+examples(end).Title = 'Roads with shape: grades, bumps, potholes and rough ground, as a grid of heights';
+examples(end).Description = ['Eight ready-made test roads for the suspension models, each in four views: in 3D, its height from above, the height along ' ...
+	'the wheel tracks, and its friction. How few grid lines a road needs, height and friction on separate grids, and the lines that make ' ...
+	'your own road. The cars do not feel the heights yet: that comes with their suspension (W190).'];
+examples(end).RunTime = 'about 1 min 20 s';
+examples(end).Script = 'script_demo_VD_roadSurfaces';
+
 examples(end+1).Name = 'lowFrictionPatch';
 examples(end).Group = "roadFriction";
 examples(end).Title = 'Driving over low-friction patches';

@@ -12,11 +12,14 @@
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_roadSurface
 %   % * Cases 20009 to 20012 for the stGrid friction type (W030, Q247 A)
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_roadSurface
+%   % * Cases 20013 to 20019 for the stGrid ground type (W190, Q419 A)
 
 % TO-DO:
 %
-% 2026_12_05 by Sean Brennan, sbrennan@psu.edu
-% - Cases for the other ground types when they are added (W030).
+% (none)
 
 %% Set up the workspace
 close all
@@ -56,7 +59,7 @@ sgtitle(titleString, 'Interpreter','none');
 assert(all(frictionCoefficients(1:20) == 0.5));
 assert(all(frictionCoefficients(21:end) == 0.9));
 
-%% Code tests start here
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____          _        _______        _
 %  / ____|        | |      |__   __|      | |
@@ -191,7 +194,7 @@ for ith_point = 1:20:1000   % one at a time gives the same answers
 end
 
 allTypes = fcn_VD_roadSurface('list');
-assert(isequal({allTypes.Name}, {'flat','constant','stRegions','stGrid'}));
+assert(isequal({allTypes.Name}, {'flat','stGrid','constant','stRegions','stGrid'}));
 
 %% TEST case: a friction grid along a straight road: grid points, between them, and t to the left
 figNum = 20009;
@@ -257,6 +260,124 @@ gridBytes = numel(gridFriction.Mu)*8;
 fprintf(1,'   grid of %d x %d values: %.1f MB\n', size(gridFriction.Mu,1), size(gridFriction.Mu,2), gridBytes/1e6);
 assert(gridBytes < 2e6);
 
+%% TEST case: a grade and a bank from the grid's four corners (Sean's question, 2026-12-28)
+figNum = 20013;
+titleString = sprintf('TEST case: a grade and a bank from the grid''s four corners');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+stream = RandStream('mt19937ar','Seed',1);
+points = [1000*rand(stream,1000,1), 7*rand(stream,1000,1) - 3.5];
+for angles = [1 2; 0.05 0.1; 4 6]'       % degrees, [grade; bank]
+	slopes = tand(angles)';
+	roadSurface = struct('Type','stGrid', 'ReferencePath', [0 0; 1000 0], 'Stations', [0 1000], 'Transverse', [-3.6 3.6], ...
+		'Heights', slopes(1)*[0 1000] + slopes(2)*[-3.6; 3.6]);
+	[surfaceHeights, surfaceNormals, ~, surfaceSlopes] = fcn_VD_roadSurface(roadSurface, points);
+	assert(max(abs(surfaceHeights - points*slopes')) < 1E-10);
+	assert(max(abs(surfaceSlopes - slopes), [], 'all') < 1E-12);
+	assert(max(abs(surfaceNormals - [-slopes 1]/norm([slopes 1])), [], 'all') < 1E-12);
+end
+
+%% TEST case: a sharp edge from two close lines, and a crown from a line on its ridge
+figNum = 20014;
+titleString = sprintf('TEST case: uneven lines: a sharp edge and a crown');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The square pothole and the bump of the quarter-car demo: the same heights
+% as straight lines between the corners
+corners = [0 0; 1.5 0; 1.51 -0.05; 2.0 -0.05; 2.01 0; 4 0; 4.01 0.05; 4.3 0.05; 4.31 0; 9 0];
+roadSurface = struct('Type','stGrid', 'ReferencePath', [0 0; 9 0], 'Stations', corners(:,1)', 'Transverse', [-2 2], 'Heights', [1; 1]*corners(:,2)');
+stations = linspace(0, 9, 5001)';
+[surfaceHeights, ~, ~, surfaceSlopes] = fcn_VD_roadSurface(roadSurface, [stations 0.3*ones(5001,1)]);
+assert(max(abs(surfaceHeights - interp1(corners(:,1), corners(:,2), stations))) < 1E-12);
+assert(all(abs(surfaceSlopes(stations > 1.5 & stations < 1.51, 1) + 5) < 1E-9));    % 5 cm down in 1 cm
+assert(isequal(surfaceSlopes(:,2), zeros(5001,1)));
+
+% A crown, 2% down to both sides
+roadSurface = struct('Type','stGrid', 'ReferencePath', [0 0; 9 0], 'Stations', [0 9], 'Transverse', [-3 0 4], 'Heights', -0.02*[3; 0; 4]*[1 1]);
+[surfaceHeights, ~, ~, surfaceSlopes] = fcn_VD_roadSurface(roadSurface, [5 -1.5; 5 0; 5 2]);
+assert(max(abs(surfaceHeights + 0.02*[1.5; 0; 2])) < 1E-14);
+assert(max(abs(surfaceSlopes([1 3],2) - [0.02; -0.02])) < 1E-14);
+
+%% TEST case: normals agree with the heights around a point, on a bent road
+figNum = 20015;
+titleString = sprintf('TEST case: normals agree with the heights around a point, on a bent road');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% A road with four headings; the points stay clear of its corners and of
+% the grid's own lines, where the slope changes
+bentPath = [0 0; 40 0; 70 30; 70 70; 40 100];
+gridStations = 0:1.3:180;
+gridTransverse = -4:0.7:4;
+roadSurface = struct('Type','stGrid', 'ReferencePath', bentPath, 'Stations', gridStations, 'Transverse', gridTransverse, ...
+	'Heights', 0.1*sin(gridStations/3).*cos(gridTransverse'/2));
+stPoints = [10.2 1.0; 20.9 -2.3; 55.5 1.7; 65.1 -1.0; 100.7 2.4; 105.8 -3.1; 135.8 0.4; 145.4 -0.8];
+points = real(fcn_Path_convertSt2XY(bentPath, stPoints));
+[~, surfaceNormals, ~, surfaceSlopes] = fcn_VD_roadSurface(roadSurface, points);
+smallStep = 1E-5;
+heightAt = @(shift) fcn_VD_roadSurface(roadSurface, points + shift);
+gradient = [heightAt([smallStep 0]) - heightAt([-smallStep 0]), heightAt([0 smallStep]) - heightAt([0 -smallStep])]/(2*smallStep);
+expectedNormals = [-gradient ones(8,1)]./sqrt(1 + sum(gradient.^2,2));
+assert(max(abs(surfaceNormals - expectedNormals), [], 'all') < 1E-6);
+assert(max(abs(sqrt(sum(surfaceNormals.^2,2)) - 1)) < 1E-14);
+assert(max(abs(sum(gradient.^2,2) - sum(surfaceSlopes.^2,2))) < 1E-6);
+
+%% TEST case: InputCoordinates ST gives the same road
+figNum = 20016;
+titleString = sprintf('TEST case: InputCoordinates ST gives the same road');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+roadSurface.Friction = struct('Type','stRegions', 'Regions', [90 110 -Inf Inf 0.2]);
+[heightsXY, normalsXY, frictionXY, slopesXY] = fcn_VD_roadSurface(roadSurface, points);
+[heightsST, normalsST, frictionST, slopesST] = fcn_VD_roadSurface(roadSurface, stPoints, InputCoordinates="ST");
+assert(max(abs(heightsXY - heightsST)) < 1E-10 && max(abs(slopesXY - slopesST), [], 'all') < 1E-9);
+assert(isequal(frictionXY, frictionST) && any(frictionST == 0.2) && any(frictionST == muDry));
+assert(max(abs(normalsXY(:,3) - normalsST(:,3))) < 1E-10);     % turned about the vertical, so the same tilt
+[~, ~, frictionPlotted] = fcn_VD_roadSurface(roadSurface, stPoints, InputCoordinates="ST", FigNum=figNum);
+sgtitle(titleString, 'Interpreter','none');
+assert(isequal(frictionPlotted, frictionST));
+
+%% TEST case: off the height grid, the nearest edge height, level, and a warning
+figNum = 20017;
+titleString = sprintf('TEST case: off the height grid, the nearest edge height and a warning');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+roadSurface = struct('Type','stGrid', 'ReferencePath', [0 0; 100 0], 'Stations', [10 20], 'Transverse', [-2 2], 'Heights', [0 1; 0.4 1.4]);
+lastwarn('');
+[surfaceHeights, ~, ~, surfaceSlopes] = fcn_VD_roadSurface(roadSurface, [5 -2; 30 -2; 15 5; 20 2]);
+[~, warningID] = lastwarn;
+assert(strcmp(warningID, 'fcn_VD_roadSurface:offHeightGrid'));
+assert(max(abs(surfaceHeights - [0; 1; 0.9; 1.4])) < 1E-14);
+assert(max(abs(surfaceSlopes - [0 0.1; 0 0.1; 0.1 0; 0.1 0.1]), [], 'all') < 1E-14);
+
+%% TEST case: height and friction each on their own grid
+figNum = 20018;
+titleString = sprintf('TEST case: height and friction each on their own grid');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+roadSurface = struct('Type','stGrid', 'ReferencePath', [0 0; 100 0], 'Stations', [0 50 100], 'Transverse', [-5 5], 'Heights', [0 1 0; 0 1 0], ...
+	'Friction', struct('Type','stGrid', 'Stations', [0 100], 'Transverse', [-5 0 5], 'Mu', [0.2 0.2; 0.5 0.5; 0.8 0.8]));
+[surfaceHeights, ~, frictionCoefficients] = fcn_VD_roadSurface(roadSurface, [25 -5; 75 2.5]);
+assert(max(abs(surfaceHeights - [0.5; 0.5])) < 1E-14);
+assert(max(abs(frictionCoefficients - [0.2; 0.65])) < 1E-14);
+% Without friction, the ground is the same and the friction is empty
+[heightsOnly, ~, noFriction] = fcn_VD_roadSurface(roadSurface, [25 -5; 75 2.5], FindFriction=false);
+assert(isequal(heightsOnly, surfaceHeights) && isempty(noFriction));
+
+%% TEST case: one point, four, many and none
+figNum = 20019;
+titleString = sprintf('TEST case: one point, four, many and none');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+roadSurface = fcn_VD_fillStandardRoadSurface('offRoad', ReferencePath=bentPath);
+manyPoints = [130*rand(stream,1000,1), 10*rand(stream,1000,1) - 9];
+[manyHeights, manyNormals, ~, manySlopes] = fcn_VD_roadSurface(roadSurface, manyPoints, InputCoordinates="ST");
+[fourHeights, fourNormals, ~, fourSlopes] = fcn_VD_roadSurface(roadSurface, manyPoints(1:4,:), InputCoordinates="ST");
+assert(isequal(fourHeights, manyHeights(1:4)) && isequal(fourNormals, manyNormals(1:4,:)) && isequal(fourSlopes, manySlopes(1:4,:)));
+for ith_point = 1:4
+	assert(fcn_VD_roadSurface(roadSurface, manyPoints(ith_point,:), InputCoordinates="ST") == manyHeights(ith_point));
+end
+assert(isempty(fcn_VD_roadSurface(roadSurface, zeros(0,2))));
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %  ______        _     __  __           _        _______        _
@@ -271,6 +392,8 @@ assert(gridBytes < 2e6);
 figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
 
+roadSurface = struct('Type','flat', 'ReferencePath', straightPath, 'Friction', struct('Type','stGrid', ...
+	'Stations', [0 100 200], 'Transverse', [-2 0 2], 'Mu', [0.2 0.4 0.6; 0.3 0.5 0.7; 0.4 0.6 0.8]));
 fourTires = [100 1; 100 -1; 98 -1; 98 1];
 [~, ~, frictionNormal] = fcn_VD_roadSurface(roadSurface, fourTires, FigNum=[]);
 [~, ~, frictionFast] = fcn_VD_roadSurface(roadSurface, fourTires, FigNum=-1);
@@ -288,6 +411,22 @@ for ith_iteration = 1:Niterations
 end
 fastTime = toc;
 fprintf(1,'Four tires, %d calls: normal %.3f s, fast %.3f s (%.2f ms per fast call)\n', Niterations, slowTime, fastTime, 1000*fastTime/Niterations);
+
+%% FAST mode: the height grid
+figNum = 80002;
+fprintf(1,'Figure: %.0f: FAST mode of the height grid\n',figNum);
+
+roadSurface = fcn_VD_fillStandardRoadSurface('offRoad');
+fourTires = [100.1 -4.7; 97.4 -4.7; 97.4 -6.3; 100.1 -6.3];
+[heightNormal, normalNormal] = fcn_VD_roadSurface(roadSurface, fourTires, InputCoordinates="ST");
+[heightFast, normalFast] = fcn_VD_roadSurface(roadSurface, fourTires, InputCoordinates="ST", FigNum=-1);
+assert(isequal(heightNormal, heightFast) && isequal(normalNormal, normalFast));
+Niterations = 5000;
+tic;
+for ith_iteration = 1:Niterations
+	fcn_VD_roadSurface(roadSurface, fourTires, InputCoordinates="ST", FigNum=-1);
+end
+fprintf(1,'   four tires on a grid of %d x %d: %.0f microseconds per call\n', size(roadSurface.Heights,1), size(roadSurface.Heights,2), 1E6*toc/Niterations);
 
 %% BUG cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -317,6 +456,10 @@ if 1==0
 	fcn_VD_roadSurface(struct('Type','flat','Friction',struct('Type','stRegions','Regions',[0 5 -1 1 0.5])), [0 0]);
 	%% stGrid with Mu the wrong size (S x T instead of T x S)
 	fcn_VD_roadSurface(struct('Type','flat','ReferencePath',[0 0; 1 0],'Friction',struct('Type','stGrid','Stations',[0 1 2],'Transverse',[-1 1],'Mu',ones(3,2))), [0 0]);
+	%% A height grid turned the wrong way (S x T instead of T x S)
+	fcn_VD_roadSurface(struct('Type','stGrid','ReferencePath',[0 0; 1 0],'Stations',[0 1 2],'Transverse',[-1 1],'Heights',ones(3,2)), [0 0]);
+	%% A height grid with no reference path, asked with X and Y
+	fcn_VD_roadSurface(struct('Type','stGrid','Stations',[0 1],'Transverse',[-1 1],'Heights',ones(2)), [0 0]);
 	%% stGrid with stations not increasing
 	fcn_VD_roadSurface(struct('Type','flat','ReferencePath',[0 0; 1 0],'Friction',struct('Type','stGrid','Stations',[0 2 1],'Transverse',[-1 1],'Mu',ones(2,3))), [0 0]);
 end

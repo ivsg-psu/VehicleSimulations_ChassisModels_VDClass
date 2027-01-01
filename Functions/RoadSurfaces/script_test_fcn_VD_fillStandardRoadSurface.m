@@ -9,11 +9,14 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_fillStandardRoadSurface
 %   % * First write (W048; D068, D069, D070)
+%
+% 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_fillStandardRoadSurface
+%   % * Cases 20007 to 20009 for the roads with shape (W190)
 
 % TO-DO:
 %
-% 2026_12_05 by Sean Brennan, sbrennan@psu.edu
-% - (none)
+% (none)
 
 %% Set up the workspace
 close all
@@ -47,7 +50,7 @@ for ith_road = 1:numel(allNames)
 	assert(strcmp(roadSurface.Name, allNames{ith_road}));
 end
 
-%% Code tests start here
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____          _        _______        _
 %  / ____|        | |      |__   __|      | |
@@ -133,6 +136,59 @@ roadSurface = fcn_VD_fillStandardRoadSurface('gravelShoulder', ReferencePath=ben
 shoulderXY = real(fcn_Path_convertSt2XY(bentPath, [(20:20:380)' -2.5*laneWidth*ones(19,1)]));
 [~, ~, mu] = fcn_VD_roadSurface(roadSurface, shoulderXY);
 assert(all(mu == 0.5));
+
+%% TEST case: the roads with shape: heights where a car's wheels go
+figNum = 20007;
+titleString = sprintf('TEST case: the roads with shape: heights where a car''s wheels go');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Station 90 is X = 40; the wheels are at Y = 0.8 (left) and -0.8 (right)
+heightsAt = @(name, x) [fcn_VD_roadSurface(fcn_VD_fillStandardRoadSurface(name), [x leftWheelsY]), ...
+	fcn_VD_roadSurface(fcn_VD_fillStandardRoadSurface(name), [x rightWheelsY])];
+isClose = @(a, b) max(abs(a - b)) < 1E-9;
+assert(isClose(heightsAt('step', 39.9), [0 0]) && isClose(heightsAt('step', 41), [0.05 0.05]) && isClose(heightsAt('step', 400), [0.05 0.05]));
+assert(isClose(heightsAt('speedBump', 39.9), [0 0]) && isClose(heightsAt('speedBump', 40.5), [0.08 0.08]) && isClose(heightsAt('speedBump', 41.1), [0 0]));
+assert(isClose(heightsAt('pothole', 40.25), [0 -0.05]) && isClose(heightsAt('pothole', 40.6), [0 0]));
+assert(isClose(heightsAt('alternatingBumps', 41), [0.06 0]) && isClose(heightsAt('alternatingBumps', 43), [0 0.06]) && isClose(heightsAt('alternatingBumps', 61), [0 0]));
+assert(isClose(heightsAt('washboard', 40.2), [0.02 0.02]) && isClose(heightsAt('washboard', 40.6), [-0.02 -0.02]) && isClose(heightsAt('washboard', 60.1), [0 0]));
+assert(isClose(heightsAt('crownAndDitch', 0), -0.02*(1.5*laneWidth - [0.8 -0.8])));
+assert(isClose(fcn_VD_roadSurface(fcn_VD_fillStandardRoadSurface('crownAndDitch'), [0 -1.5*laneWidth - 1.5]), -0.06*laneWidth - 0.4));   % the ditch's bottom
+[~, ~, ~, slopes] = fcn_VD_roadSurface(fcn_VD_fillStandardRoadSurface('gradeAndBank'), [0 0; 400 -3]);
+assert(max(abs(atand(slopes) - [1 2]), [], 'all') < 1E-9);
+assert(isequal(size(fcn_VD_fillStandardRoadSurface('gradeAndBank').Heights), [2 2]));    % four corners are enough
+
+%% TEST case: rough ground: the asked height, the same every time, different under each wheel
+figNum = 20008;
+titleString = sprintf('TEST case: rough ground');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+ordinaryStream = rng;
+roadSurface = fcn_VD_fillStandardRoadSurface('offRoad');
+assert(isequal(ordinaryStream, rng));                     % MATLAB's own random numbers are not disturbed
+assert(isequal(roadSurface, fcn_VD_fillStandardRoadSurface('offRoad')));
+assert(~isequal(roadSurface.Heights, fcn_VD_fillStandardRoadSurface('offRoad', Seed=2).Heights));
+assert(abs(sqrt(mean(roadSurface.Heights(:).^2)) - 0.05) < 0.01);
+stations = (10:0.5:500)';
+leftHeights = fcn_VD_roadSurface(roadSurface, [stations, (leftWheelsY - 1.5*laneWidth)*ones(size(stations))], InputCoordinates="ST");
+rightHeights = fcn_VD_roadSurface(roadSurface, [stations, (rightWheelsY - 1.5*laneWidth)*ones(size(stations))], InputCoordinates="ST");
+assert(sqrt(mean((leftHeights - rightHeights).^2)) > 0.01);
+
+%% TEST case: options change the shapes, and a shape must fit on the road
+figNum = 20009;
+titleString = sprintf('TEST case: options change the shapes');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+roadSurface = fcn_VD_fillStandardRoadSurface('Speed bump', FeatureHeight=0.1, FeatureLength=4, PatchStart=60);
+assert(abs(fcn_VD_roadSurface(roadSurface, [62 0], InputCoordinates="ST") - 0.1) < 1E-12);
+[~, ~, mu] = fcn_VD_roadSurface(fcn_VD_fillStandardRoadSurface('pothole', HighFriction=0.6), [0 0]);
+assert(mu == 0.6);
+didStop = false;
+try
+	fcn_VD_fillStandardRoadSurface('washboard', PatchStart=545);
+catch thisError
+	didStop = strcmp(thisError.identifier, 'fcn_VD_fillStandardRoadSurface:offRoadEnd');
+end
+assert(didStop);
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

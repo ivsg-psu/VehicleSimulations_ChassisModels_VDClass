@@ -125,6 +125,24 @@
 %   %   extreme road (D323), and what panels 6 to 8 say about a flexible
 %   %   and round tire and a pivot arm (D326)
 %   % * TEST 20029: the vehicle-drawings demo (W185)
+%
+% 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * TEST 20030: the road-surfaces demo (W190)
+%   % * TEST 20028: also the quarter-car demo's new panel 9 (W190, Q421)
+%   % * TEST 20031: the half-car demo (W187)
+%   % * TEST 20028: the quarter-car demo's stored runs are computed again
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * TEST 20033: the four-wheel car on its suspension (W156)
+%   % * TEST 20010: dt14dof is the sixth model (W156)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * TEST 20035: the swing-arm demo (W157)
+%   % * TEST 20010: swing arms in both tools (W157, Q447), and the roll axis (W197)
+%   % * TEST 20036: the roll axis demo (W197)
 
 % TO-DO:
 %
@@ -212,7 +230,8 @@ end
 % The demos that exist are on the list and built
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
-		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve" "severalObjects" "quarterCar" "vehicleDrawings"]
+		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve" "severalObjects" "quarterCar" "vehicleDrawings" "roadSurfaces" ...
+		"halfCarPitch" "halfCarRoll" "dt14dofSuspension" "antiRollBar" "swingArmPitch" "rollAxis"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -360,11 +379,20 @@ evalin('base', 'demoPauseSeconds = 0;');
 fcn_INTERNAL_runComputedAgain('rk4VsSimulink');
 fcn_INTERNAL_assertSolidLines('rk4VsSimulink');
 evalin('base', 'clear demoPauseSeconds');
-% All five models (W069): every pair agrees within the tolerance
+% All six models (W069, W156): every pair agrees within the tolerance
 demoComparisons = evalin('base', 'comparisons');
-assert(numel(demoComparisons) == 5);
+assert(numel(demoComparisons) == 6);
+assert(max(abs(demoComparisons(6).MATLAB(:,13))) > 0.01);     % dt14dof leans, so its suspension is in use
 assert(all([demoComparisons.MaxDifference] < fcn_VD_getTestTolerances('MATLABvsSimulink')));
 assert(evalin('base', 'maxDifferenceCoarse') > 1E-3);        % the coarse step really differs
+% dt14dof braking, without and with swing arms: the arms take most of the pitch,
+% in both tools (W157, Q447)
+armRunsHere = evalin('base', 'armComparisons');
+assert(all([armRunsHere.MaxDifference] < fcn_VD_getTestTolerances('MATLABvsSimulink')));
+assert(armRunsHere(1).AngleSimulink(end) > 1.2 && armRunsHere(2).AngleSimulink(end) < 0.2);            % deg, pitch
+axisRunsHere = evalin('base', 'axisComparisons');
+assert(all([axisRunsHere.MaxDifference] < fcn_VD_getTestTolerances('MATLABvsSimulink')));
+assert(axisRunsHere(2).AngleSimulink(end) < 0.75*axisRunsHere(1).AngleSimulink(end));               % roll
 % With a steering actuator, three models, and it does change the steering (W150)
 actuatorRuns = evalin('base', 'actuatorComparisons');
 assert(numel(actuatorRuns) == 3);
@@ -958,7 +986,7 @@ figNum = 20028;
 titleString = sprintf('TEST case: the quarter-car demo runs; its spring moves enough to see, and the tire lifts off only on the rougher road (W180 to W182)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-fcn_VD_demoRunExample('quarterCar');
+fcn_INTERNAL_runComputedAgain('quarterCar');
 fcn_INTERNAL_assertSolidLines('quarterCar');
 springResultsHere = evalin('base', 'results');
 assert(~any(springResultsHere.IsLiftOff));                                                    % panel 3: the tire stays down
@@ -1003,6 +1031,19 @@ assert(evalin('base', 'armGap') < 1);
 for elongationsHere = {edgeRunHere.Results.SpringElongations, rollRunsHere(1).Results.SpringElongations, evalin('base', 'armRun.Results.SpringElongations')}
 	assert(min(elongationsHere{1}) > travelLimitsHere(1) && max(elongationsHere{1}) < travelLimitsHere(2));   % the stops are not reached
 end
+% Panel 9: one point on the smoothed road pushes as the round tire does, on the
+% road as it is far harder; the bodies agree, and the rigid tire's, with results
+% only every 10 ms, is the same as with results every 0.5 ms
+holePushesHere = evalin('base', 'holePushes');                                                 % kN: round, smoothed, as it is
+assert(abs(holePushesHere(2)/holePushesHere(1) - 1) < 0.03 && holePushesHere(3) > 2.5*holePushesHere(1));
+holeBodyGapsHere = evalin('base', 'holeBodyGaps');                                             % mm: smoothed, as it is, rigid
+assert(holeBodyGapsHere(1) < 0.2 && holeBodyGapsHere(2) < 3);
+holeRunsHere = evalin('base', 'holeRuns');
+holePathHere = holeRunsHere.Point.RoadPath;
+holeGridHere = struct('Type', 'stGrid', 'Stations', holePathHere(:,1)', 'Transverse', [-1 1], 'Heights', repmat(holePathHere(:,2)', 2, 1));
+fineRigidStatesHere = fcn_VD_suspensionQuarterCarRigidTire(@(t) fcn_VD_suspensionRoadMotion(holeGridHere, [20*t, zeros(size(t))], [20 0], FigNum=-1), ...
+	(0:0.0005:1)', FigNum=-1);
+assert(max(abs(fineRigidStatesHere(1:20:end,1) - holeRunsHere.Rigid.States(1:101,1))) < 2E-4);
 % The damper is drawn within its stroke in every panel, in both styles
 for elongationHere = [travelLimitsHere, evalin('base', 'looksElongation')*[-1 1]]
 	damperShapesHere = fcn_VD_plotDamperPoints(elongationHere, NominalHeight=evalin('base', 'springHeightAtRest'));
@@ -1042,6 +1083,223 @@ for figureHere = findall(groot, 'Type', 'figure')'
 end
 evalin('base', 'clear myStates myLook');
 close all
+
+%% TEST case: the road-surfaces demo shows every road with shape, and its lines to copy work
+figNum = 20030;
+titleString = sprintf('TEST case: the road-surfaces demo shows every road with shape, and its lines to copy work (W190)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_VD_demoRunExample('roadSurfaces');
+fcn_INTERNAL_assertSolidLines('roadSurfaces');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+% Every standard road with shape has a panel
+scenesHere = evalin('base', 'scenes');
+shownNames = arrayfun(@(scene) string(scene.Road.Name), scenesHere);
+for roadName = string(fcn_VD_fillStandardRoadSurface('list'))
+	isShaped = strcmp(fcn_VD_fillStandardRoadSurface(roadName).Type, 'stGrid');
+	assert(~isShaped || any(shownNames == roadName), 'The road %s has no panel', roadName);
+end
+% The lines to copy, typed as they are: two figures, and the ground under a wheel in the pothole
+evalin('base', strjoin(evalin('base', 'codeLines'), newline));
+assert(numel(findall(groot, 'Type', 'figure')) == 2);
+assert(abs(evalin('base', 'height') + 0.10) < 1E-9);
+evalin('base', 'clear road myRoad height normal friction');
+close all
+
+%% TEST case: the half-car demo runs, and shows what its texts say
+figNum = 20031;
+titleString = sprintf('TEST case: the half-car demo runs, and shows what its texts say (W187)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_runComputedAgain('halfCarPitch');
+fcn_INTERNAL_assertSolidLines('halfCarPitch');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+% Panel 3: faster, the body heaves less and the front tire is pushed harder; pitch
+% is largest at the middle speed. Standing still, the tire carries its share of
+% the weight
+pitchesHere = evalin('base', 'largestPitches');
+assert(all(diff(evalin('base', 'largestHeaves')) < 0) && pitchesHere(2) > pitchesHere(1) && pitchesHere(3) < pitchesHere(1));
+assert(all(diff(evalin('base', 'largestForces')) > 0));
+weightInFront = (612*1.63/2.7 + 39)*9.81/1000;                                                   % kN: body and wheel
+assert(abs(evalin('base', 'restForce') - weightInFront) < 0.01);
+% Panel 4: whole waves between the wheels only heave the car, half ones only
+% pitch it, and it repeats. The tire's circle smooths short waves a little more
+heaves = evalin('base', '100*waveAmplitudes(:,1)');                                               % cm
+pitches = evalin('base', '180/pi*waveAmplitudes(:,2)');                                           % deg
+assert(all(heaves([1 3]) > 3) && all(heaves([2 4]) < 0.1) && all(pitches([2 4]) > 1.3) && all(pitches([1 3]) < 0.01));
+% Panel 5: before its own wheel is at the bump, the rear stands still with
+% inertia mass*a*b. With half of that it first goes down, with twice that up
+rearMoves = evalin('base', 'rearMoves');                                                          % mm, inertia 0.5, 1 and 2 times mass*a*b
+assert(rearMoves(2) < 1E-3 && all(rearMoves([1 3]) > 10));
+firstMoves = evalin('base', 'arrayfun(@(run) interp1(run.PastBump, run.BodyHeights(:,2), 0.7), inertiaRuns)');   % m
+assert(firstMoves(1) < -0.005 && firstMoves(3) > 0.005);
+% Panel 6: with that inertia, the car is two separate quarter-cars
+assert(evalin('base', 'quarterGap') < 0.01);                                                      % mm
+
+%% TEST case: the half-car that rolls runs, and shows what its texts say
+figNum = 20032;
+titleString = sprintf('TEST case: the half-car that rolls runs, and shows what its texts say (W191)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_runComputedAgain('halfCarRoll');
+fcn_INTERNAL_assertSolidLines('halfCarRoll');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+% Panel 2: at rest each tire carries half the weight; the right one is pushed
+% harder on the bump, and then is in the air
+assert(abs(evalin('base', 'restForce') - (612/2 + 39)*9.81/1000) < 0.01);                         % kN
+assert(evalin('base', 'largestForce') > 2*evalin('base', 'restForce'));
+assert(evalin('base', 'any(bumpRun.TireForces(:,2) == 0) && all(bumpRun.TireForces(:,1) > 0)'));
+% Panel 3: alike on both sides only heave, alternating only roll, one side half
+% of each. Heave in cm, roll in deg
+heaves = evalin('base', '100*waveAmplitudes(:,1)');
+rolls = evalin('base', '180/pi*waveAmplitudes(:,2)');
+assert(heaves(1) > 3 && heaves(2) < 0.1 && rolls(1) < 0.01 && rolls(2) > 2);
+assert(abs(heaves(3)/heaves(1) - 0.5) < 0.02 && abs(rolls(3)/rolls(2) - 0.5) < 0.02);
+% Panel 4: with inertia mass*(half track)^2 the left side stands still. With half
+% of that it first goes down, with twice that up
+leftMoves = evalin('base', 'leftMoves');                                                          % mm
+assert(leftMoves(2) < 1E-3 && all(leftMoves([1 3]) > 5));
+firstMoves = evalin('base', 'arrayfun(@(run) interp1(run.PastBump, run.BodyHeights(:,1), 0.7), inertiaRuns)');   % m
+assert(firstMoves(1) < -0.003 && firstMoves(3) > 0.003);
+
+%% TEST case: the four-wheel car on its suspension runs, and shows what its texts say
+figNum = 20033;
+titleString = sprintf('TEST case: the four-wheel car on its suspension runs, and shows what its texts say (W156)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_runComputedAgain('dt14dofSuspension');
+fcn_INTERNAL_assertSolidLines('dt14dofSuspension');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+% Panel 2: the front right spring is shortest first, the rear one a wheelbase later
+[~, frontShortest] = evalin('base', 'min(bumpRun.SpringElongations(:,4))');
+[~, rearShortest] = evalin('base', 'min(bumpRun.SpringElongations(:,3))');
+shortestTimes = evalin('base', sprintf('bumpRun.Times([%d %d])', frontShortest, rearShortest));   % s
+assert(abs(diff(shortestTimes) - evalin('base', 'bumpDelay')) < 0.05);
+% Panel 3: each road moves the body in one way only; warp moves only the springs.
+% Columns heave, roll, pitch and a spring, in cm; rows heave, roll, pitch, warp
+waveSizesHere = evalin('base', 'waveSizes');
+bodyMotions = waveSizesHere(:,1:3);
+assert(all(diag(bodyMotions) > 1.5) && max(bodyMotions.*~eye(4,3), [], 'all') < 0.1);
+assert(all(waveSizesHere(:,4) > 1));
+% Panel 4: no tire leaves the ground, as its text says
+assert(evalin('base', 'all(roughRun.TireForces(:) > 0) && contains(roughText, ''None'')'));
+% Panel 5: to the right the car leans to its left, to the left to its right; no
+% wheel lifts. Panel 6: with the high center of mass, wheels lift enough to see
+rolls = evalin('base', '[interp1(steerRuns(1).Times, steerRuns(1).States(:,13), [3.5 7.5])]');
+assert(rolls(1) < -0.03 && abs(sum(rolls)) < 0.02*rolls(2));
+loadsHere = evalin('base', 'smallestLoads');                                                      % kN
+assert(loadsHere(1) > 1 && loadsHere(2) == 0 && evalin('base', 'liftHeight') > 3);
+assert(evalin('base', 'steerRuns(2).Times(end)') == 18 && evalin('base', 'largestRolls(2)') < 20);   % the tall car does not roll over
+
+%% TEST case: the anti-roll bar demo runs, and shows what its texts say
+figNum = 20034;
+titleString = sprintf('TEST case: the anti-roll bar demo runs, and shows what its texts say (W196)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_runComputedAgain('antiRollBar');
+fcn_INTERNAL_assertSolidLines('antiRollBar');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+% Panel 2: stiffer bars lean the car less; all three turn alike, all the time
+assert(all(diff(evalin('base', 'turnRolls')) < -0.3));                                            % deg
+assert(evalin('base', 'max(abs(turnRuns(1).Acceleration(:,2) - turnRuns(3).Acceleration(:,2)))/9.81') < 0.02);   % g
+assert(max(abs(diff(evalin('base', 'turnSideways')))) < 0.005);                                   % g
+% Panel 3: less lean; the lightest tire hardly notices
+assert(all(diff(evalin('base', 'swingRolls')) < -0.5));
+assert(max(abs(diff(evalin('base', 'smallestLoads')))) < 0.15 && min(evalin('base', 'smallestLoads')) > 1);     % kN
+% Panel 4: a bar moves more load at its own axle and less at the other; in front
+% the car then turns less, at the rear more
+movedLoads = evalin('base', ['cell2mat(arrayfun(@(run) [run.TireForces(end,4) - run.TireForces(end,1), ' ...
+	'run.TireForces(end,3) - run.TireForces(end,2)]/2000, axleRuns(:), ''UniformOutput'', false))']);         % kN, [front rear], one row per car
+assert(all(diff(movedLoads([3 1 2],1)) > 0.1) && all(diff(movedLoads([2 1 3],2)) > 0.1));
+assert(all(diff(evalin('base', 'axleYawRates([2 1 3])')) > 0.3));                                 % deg/s
+% Panel 5: stiffer bars roll the car more over a bump at one side
+assert(all(diff(evalin('base', 'bumpRolls')) > 0.05));                                            % deg
+
+%% TEST case: the swing-arm demo runs, and shows what its texts say
+figNum = 20035;
+titleString = sprintf('TEST case: the swing-arm demo runs, and shows what its texts say (W157)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_runComputedAgain('swingArmPitch');
+fcn_INTERNAL_assertSolidLines('swingArmPitch');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+armRuns = evalin('base', 'runs');
+armCar = evalin('base', 'car');
+armHop = evalin('base', 'hop');
+% At the end of a run: the body above each axle, and the wheels, in cm; pitch in deg
+frontEnd = @(run) 100*(run.Motion(end,1) - armCar.a*run.Motion(end,2));
+rearEnd = @(run) 100*(run.Motion(end,1) + armCar.b*run.Motion(end,2));
+pitchEnd = @(run) 180/pi*run.Motion(end,2);
+tirePitchEnd = @(run) 180/pi*(run.Motion(end,4) - run.Motion(end,3))/armCar.L;
+% Panels 4 to 6: at 100% only the tires' part is left, at each end and in the pitch;
+% the weight transfer stays, and moves from the springs to the arms
+assert(abs(frontEnd(armRuns.BrakeFront) - 100*armRuns.BrakeFront.Motion(end,3)) < 0.1 && frontEnd(armRuns.BrakeNone) < -2);
+assert(abs(rearEnd(armRuns.BrakeRear) - 100*armRuns.BrakeRear.Motion(end,4)) < 0.15 && rearEnd(armRuns.BrakeNone) > 3);
+assert(abs(pitchEnd(armRuns.BrakeBoth) - tirePitchEnd(armRuns.BrakeBoth)) < 0.02 && pitchEnd(armRuns.BrakeNone) > 1.2);
+assert(abs(armRuns.BrakeBoth.FrontLoad(end) - armRuns.BrakeNone.FrontLoad(end)) < 0.1);                        % kN
+assert(abs(armRuns.BrakeBoth.FrontSprings(end)) < 0.02 && abs(armRuns.BrakeNone.FrontArms(end)) < 1E-9);
+% Panel 7: with other brakes the rear rises too much, or is pulled down
+assert(rearEnd(armRuns.BrakeWeakFront) < -0.1 && rearEnd(armRuns.BrakeStrongFront) > 1.5 && rearEnd(armRuns.BrakeMatched) < 0.6);
+% Panel 11: one car keeps its rear level and pitches, the other does not pitch and
+% its rear rises. Panel 13: four-wheel drive does both
+squatGap = @(run) abs(rearEnd(run) - 100*run.Motion(end,4));                                       % cm
+pitchGap = @(run) abs(pitchEnd(run) - tirePitchEnd(run));                                          % deg
+assert(squatGap(armRuns.GoSquat) < 0.05 && pitchGap(armRuns.GoSquat) > 0.2);
+assert(pitchGap(armRuns.GoPitch) < 0.01 && squatGap(armRuns.GoPitch) > 0.9);
+assert(squatGap(armRuns.GoFour) < 0.05 && pitchGap(armRuns.GoFour) < 0.01);
+% Panel 12: the solid axle's pivot does not work for an independent suspension
+assert(armCar.SamePivotPercent < 0 && rearEnd(armRuns.GoSamePivot) < rearEnd(armRuns.GoRearNone));
+% Panel 15: only the pivot where both lines cross suits both
+assert(max(abs(armCar.PivotPercents(3,:) - 100)) < 1E-9 && armCar.PivotPercents(1,2) > 150 && armCar.PivotPercents(2,1) < 80);
+assert(rearEnd(armRuns.GoPivot(1)) > 1 && rearEnd(armRuns.BrakePivot(2)) > 1 && squatGap(armRuns.GoPivot(3)) < 0.05);
+% Panel 16: a short arm takes the hop's damping on a solid axle, not on an
+% independent one
+assert(armHop.DampingRatios(1,2) < 0.06 && armHop.DampingRatios(end,2) > 0.38 && all(abs(armHop.DampingRatios(:,1) - 0.40) < 0.02));
+assert(armHop.SettleTimes(2) < 0.4 && armHop.SettleTimes(3) > 1.2);                                % s
+% A panel opens by its name, or by its number (played fast: only where it opens counts)
+openings = {'11b', '11b'; 11, '11a'; 18, '18'};                                                 % [what is asked for, what opens]
+setappdata(groot, 'demoPanelsSessionSpeed', 1000);
+for ith_opening = 1:size(openings,1)
+	assignin('base', 'demoStartPanel', openings{ith_opening,1});
+	fcn_VD_demoRunExample('swingArmPitch', FigNum=-1);
+	assert(strcmp(evalin('base', 'panels(startPanel).Name'), openings{ith_opening,2}));
+end
+rmappdata(groot, 'demoPanelsSessionSpeed');
+close all
+
+%% TEST case: the roll axis demo runs, and shows what its texts say
+figNum = 20036;
+titleString = sprintf('TEST case: the roll axis demo runs, and shows what its texts say (W197)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_runComputedAgain('rollAxis');
+fcn_INTERNAL_assertSolidLines('rollAxis');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+% Panel 2: the higher the axis, the less lean; the tires' part hardly changes, and
+% all turn alike. The car with bars leans as the one with the highest axis does
+turnRollsHere = evalin('base', 'turnRolls');                                                      % deg
+assert(all(diff(turnRollsHere(1:3)) < -0.4) && abs(turnRollsHere(4) - turnRollsHere(3)) < 0.05);
+tireRollsHere = evalin('base', 'tireRolls');
+assert(all(tireRollsHere > 0.2 & tireRollsHere < 0.35) && max(tireRollsHere) - min(tireRollsHere) < 0.03);
+assert(evalin('base', 'max(abs(turnRuns(1).Sideways - turnRuns(3).Sideways))') < 0.02);              % g
+% Panel 3: raised in front the car turns less, at the rear more, and that axle moves
+% more load
+yawRatesHere = evalin('base', 'axleYawRates');                                                    % deg/s
+assert(yawRatesHere(2) < yawRatesHere(1) - 0.1 && yawRatesHere(3) > yawRatesHere(1) + 0.3);
+movedHere = evalin('base', 'cell2mat(arrayfun(@(run) run.TireForces(end,[4 3]) - run.TireForces(end,[1 2]), axleRuns(:), ''UniformOutput'', false))/2');   % kN, [front rear]
+assert(all(diff(movedHere([3 1 2],1)) > 0.05) && all(diff(movedHere([2 1 3],2)) > 0.1));
+% Panel 4: the bars roll the car more, the high axis does not, but pushes sideways
+bumpRollsHere = evalin('base', 'bumpRolls');
+assert(bumpRollsHere(2) > bumpRollsHere(1) + 0.05 && abs(bumpRollsHere(3) - bumpRollsHere(1)) < 0.03);
+sideForcesHere = evalin('base', 'bumpSideForces');                                                % kN
+assert(sideForcesHere(3) > 2*max(sideForcesHere(1:2)));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

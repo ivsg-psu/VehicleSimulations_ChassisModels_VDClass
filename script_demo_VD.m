@@ -48,7 +48,69 @@
 % - VDClass_2026_12_28: the vehicle drawings side by side, now also from
 %   % the side; quarter-car suspension models and their demo
 %
-% (no release in progress)
+% 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - WHAT MAY BREAK:
+%   % * fcn_VD_roadSurface('list') has one more row, the ground type stGrid
+%   % * The demos' numbers in the menu go up by one from "The standard
+%   %   reference paths" on, and by more after the new suspension demos and
+%   %   from "Driving over low-friction patches" on
+% - Roads with shape (W190): fcn_VD_roadSurface reads a grid of heights
+%   % along and across the road, unevenly spaced if wanted, and gives
+%   % height, slopes and the surface normal; positions may be given as
+%   % station and transverse (InputCoordinates="ST"). The vehicle models
+%   % still use only a road's friction
+% - fcn_VD_fillStandardRoadSurface: eight roads with shape, from a gentle
+%   % grade and bank to potholes and rough ground
+% - New fcn_VD_plotRoadSurface: a road in four views
+% - New demo, script_demo_VD_roadSurfaces: these roads, and how to make
+%   % your own
+% - Suspension forces as shared functions, for any number of wheels
+%   % (fcn_VD_fillSuspensionCorners, fcn_VD_suspensionForces, ...TireForces,
+%   % ...WheelAccelerations, ...RoadMotion), and
+%   % fcn_VD_suspensionQuarterCarDerivatives, which shows how a model is
+%   % built from them. The quarter-cars use them, and take about 2 times
+%   % longer than in the last release
+% - Both quarter-cars now take steps of 1 ms inside (option InternalStep).
+%   % With a rigid tire, results no longer depend on how far apart the times
+%   % are, and sharp edges are no longer missed, so answers there change
+% - New fcn_VD_roadSurfaceGridHeights: only the height and slopes, fast
+% - script_demo_VD_quarterCar: new panel 9, a pothole at 20 m/s
+% - New half-car, fcn_VD_suspensionHalfCarPitch (W187): half the body on a
+%   % front and a rear wheel, moving up and down and pitching, at steady
+%   % speed; its equations, fcn_VD_suspensionHalfCarDerivatives; and its demo,
+%   % script_demo_VD_halfCarPitch
+% - fcn_VD_demoPanels: a panel may move what it drew instead of drawing it anew
+%   % (field InPlace), so its animation keeps real time; new option FigureSize
+% - New half-car seen from the rear, fcn_VD_suspensionHalfCarRoll (W191): it
+%   % moves up and down and rolls, on a road that may differ from left to
+%   % right, with or without an anti-roll bar (fcn_VD_suspensionAntiRollForces);
+%   % and its demo, script_demo_VD_halfCarRoll. Both half-cars drive with
+%   % fcn_VD_suspensionHalfCarSimulate
+% - New model dt14dof, the four-wheel car on its suspension (W156): dt7dof with
+%   % a body that heaves, rolls and pitches on four springs, and wheels that
+%   % move up and down; 14 degrees of freedom, order 21 (24 with the place on the
+%   % map). fcn_VD_dt14dofParameters, fcn_VD_dt14dofDerivatives and
+%   % fcn_VD_dt14dofRK4 in Functions/dt14dof_MATLAB, for steady speed, with
+%   % steering, on any road; and its demo, script_demo_VD_dt14dofSuspension. Its
+%   % states are in README C4's order, the place on the map first
+% - New demo, script_demo_VD_antiRollBar (W196): what anti-roll bars do to that
+%   % car in turns, at one axle only, and over a bump at one side
+% - New demo, script_demo_VD_swingArmPitch (W157): how the pivot of a suspension's
+%   % swing arm affects pitch, in braking and in acceleration. The arms are options
+%   % of fcn_VD_dt14dofParameters, ArmPivots and AxleKinds, off by default, in
+%   % MATLAB and Simulink
+% - New demo, script_demo_VD_rollAxis (W197): what the height of the roll axis
+%   % does. Another option of that function, RollCenterHeights, 0 by default
+% - The demo menu scrolls: it shows at most 20 demos at once (W195)
+% - New fcn_VD_plotVehicleStickFigureRear: the vehicle from the rear or the
+%   % front
+% - The wheel's default mass in all suspension models is 39 kg, not 20 (W193): the
+%   % whole car then weighs its 1380 kg, and the wheel hops at 12 Hz, not 17.
+%   % Answers of the released quarter-cars change where a tire can leave the road
+% - fcn_VD_suspensionQuarterCarFlexibleTire also drives on a road with a
+%   % grid of heights, and has a new TireShape, "envelope": one contact point
+%   % on a road that the tire's circle has rolled over
+%   % (fcn_VD_roadSurfaceTireEnvelope)
 %
 % TO-DO:
 %

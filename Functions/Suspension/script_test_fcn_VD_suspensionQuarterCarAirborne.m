@@ -8,6 +8,10 @@
 % 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_suspensionQuarterCarAirborne
 %   % * First write (W183)
+%
+% 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_suspensionQuarterCarAirborne
+%   % * The wheel's default mass is 39 kg, not 20 (Sean, Q430)
 
 % TO-DO:
 %
@@ -126,8 +130,8 @@ figure(figNum); close(figNum);
 % A short longest stop, so the suspension hits it in the air (the default,
 % 11 cm, is about where the spring is slack: it gets there only slowly)
 [bodyStates, results] = fcn_VD_suspensionQuarterCarAirborne(roughRoad, times, TravelLimits=[-0.11 0.06]);
-centerHeights = (306*bodyStates(:,1) + 20*results.TireStates(:,1))/326;
-centerRates = (306*bodyStates(:,2) + 20*results.TireStates(:,2))/326;
+centerHeights = (306*bodyStates(:,1) + 39*results.TireStates(:,1))/345;
+centerRates = (306*bodyStates(:,2) + 39*results.TireStates(:,2))/345;
 flightStarts = find(diff([false; results.IsAirborne]) == 1);
 flightEnds = find(diff([results.IsAirborne; false]) == -1);
 [flightSteps, longestFlight] = max(flightEnds - flightStarts);
