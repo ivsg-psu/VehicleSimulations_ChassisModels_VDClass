@@ -97,7 +97,7 @@ The last three were not among the four Sean approved. Each has the same aligning
 
 ## 5. dt7dof, closed loop (W066 step 3)
 
-A look-ahead steering controller (20 m ahead, gain 0.05 rad/m) drives the 1600 kg four-wheel car along a saved reference path (`Data/reference_traversal.mat`, an 11 m sideways move) at 25 m/s, with 5 N-m on each rear wheel and both kinds of load transfer, for 6 s. These are the 2021 settings, with the tires and the gain of 2026-12-23 (W154), of `script_test_dt7dofModelPathFollowing` (Simulink) and `script_test_dt7dofModelWithSteeringControl` (MATLAB), without the friction estimation, which adds random noise.
+A look-ahead steering controller (20 m ahead, gain 0.05 rad/m) drives the 1600 kg four-wheel car along a saved reference path (`Data/reference_traversal.mat`, an 11 m sideways move) at 25 m/s, with 5 N-m on each rear wheel and both kinds of load transfer, for 6 s. These are the 2021 settings, with the tires and the gain of 2026-12-23 (W154), of `script_test_mdl_VD_dt7dofModelPathFollowing` (Simulink) and `script_test_fcn_VD_dt7dofModelForController` (MATLAB), without the friction estimation, which adds random noise.
 - **MATLAB:** a for loop over time; at each step the controller (`fcn_VD_dt7dofSnapLookAheadPoseOnToTraversal`, `fcn_VD_dt7dofLookAheadLatController`) sets the steering, then `fcn_VD_simulateRungeKutta` takes one step of `fcn_VD_dt7dofModelForController`.
 - **Simulink:** `mdl_VD_dt7dofModelPathFollowing`, ode4 at the same 0.01 s step, staged with `Simulink.SimulationInput` so nothing is read from the base workspace (the script passes when run inside a function).
 

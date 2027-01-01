@@ -80,7 +80,7 @@ With `SteeringSubsystem=[]`, no line that runs today changes what it computes: t
 The change adds one optional Name=Value input (and, for st2dof, one optional trailing output), so no existing call can break. Callers found by a search of every `.m` file in this repo (`LargeData/` is not searched; VDCore has no dt7dof callers, W136):
 - `fcn_VD_st2dofClosedLoopRK4`: its test; `fcn_VD_st2dofClosedLoopControllerRK4` and its test; `script_compare_st2dofClosedLoop_MATvsSIM`; the st2dof Simulink wrapper and its two tests; demos `tuneLookAhead`, `trackOneSetting`, `rk4VsSimulink`, `osmRouteDrive`, `plotting`.
 - `fcn_VD_st5dofRK4`: its test; `script_test_fcn_VD_st5dofModel`; `script_compare_brushModelSolvers_MATvsSIM`, `script_compare_st5dofOpenLoop_MATvsSIM`; the driver speed controllers and their tests; `fcn_VD_simulateModel` and its test; demos `brakeAndSwerve`, `lowFrictionPatch`, `workZoneGravel`.
-- `fcn_VD_dt7dofRK4`: its test; `fcn_VD_dt7dofCheckWheelOrder` and its test; `script_test_dt7dofModelWithSteeringControl`, `...WithVelocityControl`; `script_compare_dt7dof..._MATvsSIM`; `fcn_VD_simulateModel`; demos `brakeAndSwerve`, `lowFrictionPatch`, `workZoneGravel`, `rk4VsSimulink`.
+- `fcn_VD_dt7dofRK4`: its test; `fcn_VD_dt7dofCheckWheelOrder` and its test; `script_test_fcn_VD_dt7dofModelForController`; `script_compare_dt7dof..._MATvsSIM`; `fcn_VD_simulateModel`; demos `brakeAndSwerve`, `lowFrictionPatch`, `workZoneGravel`, `rk4VsSimulink`.
 
 Not in scope: `fcn_VD_st2dofClosedLoopControllerRK4` (the st2dof solver that picks its controller by name) does not get the option in this stage; see "Open questions".
 

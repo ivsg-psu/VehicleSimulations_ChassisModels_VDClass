@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q451 · S001 · W200 (W167 to W169 are free too) · D374 · T043 · B023 · L045 · R001**
+**ID ledger: next Q452 · S001 · W200 (W167 to W169 are free too) · D376 · T043 · B023 · L045 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -63,7 +63,7 @@
 - **Sean's part:** Light: decide which names may change
 - **Duration:** not estimated yet; the list will show it
 - **Can start:** now
-- **As of:** 2027-01-01 04:19
+- **As of:** 2027-01-01 04:28
 - **W-items:**
   - W189 (now; Claude, then Sean): the template check says PASS. 911 failures on 2027-01-01 03:31, 196 at 04:01: 57 names (Q448), 66 pages and pictures (Q449), 34 for the menu's list (Q450), 34 demo version lines, 5 others. Done: function layout, test scripts, inner functions, debug flags, setup block
 
@@ -71,7 +71,7 @@
 *Only what is still undecided or untested.*
 ### Questions
 *Options and reasons: Q448, Q449, Q450 in `Documents/Documentation_VDClass_Review_TemplateNames.md`; Q445 under "Open questions" in `Documents/Documentation_VDClass_DemoExplanation_SuspensionRollAxis.md`; Q442 in `Documents/Documentation_VDClass_Review_SuspensionDemos.md`.*
-- **Q448** (2027-01-01 04:02; W189): 57 file names do not have the template's form. (A) Keep the S-functions, the `script_test_mdl_` and the `script_compare_` scripts with a written exception, rename the other 14 (recommended); (B) rename all 57; (C) keep all 57
+- **Q451** (2027-01-01 04:28; D375): no demo shows the speed controllers by themselves. (A) A short new demo: dt7dof speeds up from 20 to 25 m/s with each of them, side by side (recommended); (B) one more step in an existing demo; (C) none, the tests cover it
 - **Q449** (2027-01-01 04:02; W189): the explanation pages are named `Documentation_VDClass_...`, the template wants `Documentation_VD_DemoExplanation_<demo>.md`. (A) Rename pages and pictures, all links updated (recommended); (B) keep, with a written exception
 - **Q450** (2027-01-01 04:02; W189): the template keeps the list of demos in `script_demo_VD.m`, VDClass in `fcn_VD_demoRunExample`. (A) Keep ours, with a written exception (recommended); (B) a second list in the main demo; (C) move the list
 - **Q445** (2026-12-31 11:46; W197): may Claude read the lecture slides of VDCore's lesson 37 (roll centers and bump steer), read only, to check the roll axis mock-up? (A) Yes (recommended); (B) no

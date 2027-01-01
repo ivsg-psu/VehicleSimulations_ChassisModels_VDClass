@@ -6,6 +6,8 @@ What was checked: every file named here was searched for in the repo's functions
 
 ## Q448: 57 file names that do not have the template's form
 
+**Answered: (A), Sean, 2027-01-01 4:25 AM (D374).** Done so far: the two UDP names, the pavement boundaries, both many-vehicle scripts, and the three `script_test_dt7dofModel...` scripts, which Sean agreed to drop (D375). Still to do: the three parking scripts, with the parking demo (W198), and the three speed planner demos.
+
 The template allows `fcn_VD_<name>`, `script_test_fcn_VD_<name>` and `script_demo_VD_<topic>`. These do not fit:
 
 | Kind | Files | Why they are named so | Claude's suggestion |
@@ -23,9 +25,9 @@ The 14, with the names Claude would give them:
 
 | Now | New name |
 |---|---|
-| `script_test_dt7dofModelPathFollowing` | `script_test_mdl_VD_dt7dofPathFollowingMATLAB` or a demo: see note 1 |
-| `script_test_dt7dofModelWithSteeringControl` | see note 1 |
-| `script_test_dt7dofModelWithVelocityControl` | see note 1 |
+| `script_test_dt7dofModelPathFollowing` | removed: the same drive as `script_test_mdl_VD_dt7dofModelPathFollowing` |
+| `script_test_dt7dofModelWithSteeringControl` | a case inside `script_test_fcn_VD_dt7dofModelForController` |
+| `script_test_dt7dofModelWithVelocityControl` | a case inside `script_test_fcn_VD_dt7dofModelForController` |
 | `fcn_udpDB2V_receiveFriction` | `fcn_VD_udpReceiveFriction` (called by one S-function) |
 | `script_test_fcn_udpDB2V_receiveFriction` | `script_test_fcn_VD_udpReceiveFriction` |
 | `script_dynamicallyTestParking` | part of the parking demo (W198) |
@@ -67,5 +69,7 @@ The template keeps the list in `script_demo_VD.m`. VDClass keeps its one list in
 - **The release notes** of the release in progress are moved out of the main demo just before the release, as always. That is the last failure.
 
 ## Change log
+
+- 2027-01-01 4:28 AM, Claude: Q448 answered (D374, D375), and the first eight names done
 
 - 2027-01-01 4:02 AM, Claude: first version (W189)

@@ -66,7 +66,7 @@
 Callers use the names, not the folders, so no code changed. Sean was asked first, because D065 says the topic folders keep their files, and because both do supply parameters.
 
 ### 3.3 Left where they are
-- The road-database files (`fcn_udpDB2V_receiveFriction`, its test, `sfcn_udpDB2V_receiveWrapper`, `sfcn_udpV2DB_queryFriction`) in `dt7dof_Simulink/`: no model names them, but README keeps a place for road surfaces with an outside data source.
+- The road-database files (`fcn_VD_udpReceiveFriction`, its test, `sfcn_udpDB2V_receiveWrapper`, `sfcn_udpV2DB_queryFriction`) in `dt7dof_Simulink/`: no model names them, but README keeps a place for road surfaces with an outside data source.
 - `fcn_VD_dt7dofLookAheadLatController`, `...VelocityController`, `...SnapLookAheadPoseOnToTraversal`: the older dt7dof models' own controllers (`Documentation_VDClass_Renames.md`, section 4.3).
 - `Parking/`: waits for the maneuver repo (W039).
 - `BodyMotion/`, `Maps/`, `SpeedPlannerCodes/`: clear names, one subject each. They only need a line in README's list of topic folders.

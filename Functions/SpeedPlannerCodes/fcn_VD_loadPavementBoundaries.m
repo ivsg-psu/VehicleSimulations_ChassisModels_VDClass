@@ -1,3 +1,70 @@
+function pavementBoundaries = fcn_VD_loadPavementBoundaries()
+%% fcn_VD_loadPavementBoundaries
+% Returns the mapped pavement boundaries of the Penn State Test Track.
+%
+% FORMAT:
+%
+%      pavementBoundaries = fcn_VD_loadPavementBoundaries()
+%
+% INPUTS:
+%
+%      (none)
+%
+% OUTPUTS:
+%
+%      pavementBoundaries: an Nx2 matrix, [latitude longitude] in degrees. A
+%      row of NaN ends each boundary and starts the next
+%
+% DEPENDENCIES:
+%
+%      (none)
+%
+% EXAMPLES:
+%
+%      See the script:
+%      script_test_fcn_VD_loadPavementBoundaries for a full
+%      test suite.
+%
+% This function was written on 2027_01_01 by Sean Brennan (drafted with Claude),
+% from a script of Jaime Rodriguez, 2026
+% Questions or comments? sbrennan@psu.edu
+
+% REVISION HISTORY:
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_loadPavementBoundaries
+%   % * Made from script_loadPavementBoundaries; same numbers (W189, Q448)
+
+% TO-DO:
+%
+% (none)
+
+%% Debugging and Input checks
+
+%% check input arguments?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
+%    | | | '_ \| '_ \| | | | __/ __|
+%   _| |_| | | | |_) | |_| | |_\__ \
+%  |_____|_| |_| .__/ \__,_|\__|___/
+%              | |
+%              |_|
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% There are no inputs to check
+
+%% Main code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
+%  | |  | | (_| | | | | |
+%  |_|  |_|\__,_|_|_| |_|
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 pavementBoundaries = [
    40.8638  -77.8363
    40.8638  -77.8363
@@ -828,3 +895,18 @@ pavementBoundaries = [
    40.8651  -77.8299
    40.8651  -77.8299
    40.8651  -77.8299 ];
+
+%% Plot the results (for debugging)?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____       _
+%  |  __ \     | |
+%  | |  | | ___| |__  _   _  __ _
+%  | |  | |/ _ \ '_ \| | | |/ _` |
+%  | |__| |  __/ |_) | |_| | (_| |
+%  |_____/ \___|_.__/ \__,_|\__, |
+%                            __/ |
+%                           |___/
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Nothing is plotted here
+
+end % Ends main function

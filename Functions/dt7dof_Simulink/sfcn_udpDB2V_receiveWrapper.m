@@ -1,6 +1,6 @@
 %%%%%%%%%%%%%%%%%% S-Function sfcn_udpDB2V_receiveWrapper %%%%%%%%%%%%%%%%%
 % Purpose:
-%   The purpose of this function is to call 'fcn_udpDB2V_receiveFriction'
+%   The purpose of this function is to call 'fcn_VD_udpReceiveFriction'
 %   to execute in the background.
 %
 %   Note: Change the sample time depending on the simulation.
@@ -58,14 +58,14 @@ if isempty(p)
     % If no parallel pool exists, gcp starts a new parallel pool and
     % returns a pool object for that
     p = gcp;
-    F = parfeval(p,@fcn_udpDB2V_receiveFriction,2);
+    F = parfeval(p,@fcn_VD_udpReceiveFriction,2);
 end
 
 if 0~=size(F.OutputArguments,1)
     % write received data to output variable
     query_time   = F.OutputArguments{1};
     avg_friction = F.OutputArguments{2};
-    F = parfeval(p,@fcn_udpDB2V_receiveFriction,2);
+    F = parfeval(p,@fcn_VD_udpReceiveFriction,2);
 else
     query_time   = nan(1);
     avg_friction = nan(1);

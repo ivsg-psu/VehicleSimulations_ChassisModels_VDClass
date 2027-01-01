@@ -1,5 +1,5 @@
-% script_test_fcn_udpDB2V_receiveFriction.m
-% tests fcn_udpDB2V_receiveFriction.m
+% script_test_fcn_VD_udpReceiveFriction.m
+% tests fcn_VD_udpReceiveFriction.m
 %
 % PLACEHOLDER (W038): this script only checks that the code can be
 % found. Real DEMO, TEST and FAST cases are still to be written; see
@@ -7,11 +7,15 @@
 
 % REVISION HISTORY:
 %
-% As: script_test_fcn_udpDB2V_receiveFriction
+% As: script_test_fcn_VD_udpReceiveFriction
 %
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - In script_test_fcn_udpDB2V_receiveFriction
+% - In script_test_fcn_VD_udpReceiveFriction
 %   % * First write, as a placeholder (W038)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_udpReceiveFriction
+%   % * Renamed from script_test_fcn_udpDB2V_receiveFriction (W189, Q448)
 
 % TO-DO:
 %
@@ -47,11 +51,11 @@ titleString = sprintf('DEMO case: the code can be found (placeholder)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 % The function must be on the path and have a help header
-assert(~isempty(which('fcn_udpDB2V_receiveFriction')));
-assert(~isempty(strtrim(help('fcn_udpDB2V_receiveFriction'))));
+assert(~isempty(which('fcn_VD_udpReceiveFriction')));
+assert(~isempty(strtrim(help('fcn_VD_udpReceiveFriction'))));
 
 
-%% Test cases start here. These are very simple, usually trivial
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
 %  _______ ______  _____ _______ _____

@@ -18,6 +18,8 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_kinematicPointMassRK4
 %   % * Section titles and header as in the IVSG template; same code (W189)
+%   % * New DEMO case, from script_test_fcn_VD_kinematicPointMassRK4_manyVehicles
+%   %   (W189, Q448)
 
 % TO-DO:
 %
@@ -95,6 +97,112 @@ assert(size(steeringUsed,2)==1);
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
+
+%% DEMO case: many vehicles, one after the other
+% (until 2027-01-01 a script of its own, script_test_fcn_VD_kinematicPointMassRK4_manyVehicles)
+figNum = 10002;
+titleString = sprintf('DEMO case: many vehicles, one after the other');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Inputs
+
+% Set the simulation time/state arguments
+initialStates = [0 0 0]; % [X Y phi] in [m],[m],[rad]
+deltaT = 0.01; % Units are [sec]
+startTime = 0;
+endTime = 4.5;
+timeInterval = [startTime endTime];  % Units are [sec]
+simulationTimes = (startTime:deltaT:endTime)';
+N_timeSteps = length(simulationTimes);
+
+% Set up inputs
+steering_amplitude_degrees = 2; % 2 degrees of steering amplitude for input sinewave
+Period = 3; % Units are seconds. A typical lane change is about 3 to 4 seconds based on experimental highway measurements
+steeringAndTimeInputs = [simulationTimes steering_amplitude_degrees*sin((2*pi/Period)*simulationTimes)]; % [times steering angles]
+
+% Set up parameters. The function takes them as a structure (W062,
+% 2026_12_02: this script still passed the bare number U).
+clear parameters
+parameters.U = 20;  % U is forward velocity of vehicle in longitudinal direction, [m/s] (rule of thumb: 1 mph ~= 2* m/s)
+
+% Fill in the vehicle parameters. 
+% Use a structure array so we can have several vehicles
+
+% Approximately a Ford Taurus
+clear vehicles
+vehicles(1).m          = 1031.9; % kg
+vehicles(1).Izz         = 1850; % kg-m^2
+vehicles(1).a          = 0.9271; % Distance from front axle to CG, in meters
+vehicles(1).b          = 1.5621;  % Distance from rear axle to CG, in meters
+vehicles(1).Caf        = 77500; % N/rad;
+vehicles(1).Car	       = 116250; % N/rad;
+
+% The number of vehicles is the length of the structure array
+N_vehicles = length(vehicles);
+
+% Main code
+% This runs the codes to predict core behavior within SIMULINK and MATLAB,
+% looping through each vehicle.
+% For this simulation set, the core behavior is
+% V: lateral speed
+% r: rotational rate of vehicle around z-axis
+
+% Initialize all the arrays with Not-a-Number (nan). When plotting, any
+% values that are nan will be left empty.
+all_X   = nan(N_timeSteps,N_vehicles);
+all_Y   = nan(N_timeSteps,N_vehicles);
+all_phi = nan(N_timeSteps,N_vehicles);
+all_t   = nan(N_timeSteps,N_vehicles);
+
+% Loop through all the vehicles, simulating the trajectory of each within
+% the for loop
+for ith_vehicle = 1:N_vehicles
+    % Print to the console which vehicle we are working on
+    fprintf(1,'Working on vehicle: %d\n', ith_vehicle);
+    
+    %%%%%%
+	%  RK4 in MATLAB Script
+	% Call the function
+	[stateTrajectory, t, steeringUsed] = ...
+		fcn_VD_kinematicPointMassRK4(initialStates, deltaT, ...
+		timeInterval, steeringAndTimeInputs, parameters, (-1));
+
+	% Fill in the results to save
+	vehicle = fcn_VD_statesToStruct(stateTrajectory, 'kinematicPointMass', FigNum=-1);   % the states by name
+	all_t(:,ith_vehicle)   = t;
+	all_X(:,ith_vehicle)   = vehicle.X;
+	all_Y(:,ith_vehicle)   = vehicle.Y;
+	all_phi(:,ith_vehicle) = vehicle.Phi;
+end
+
+% Plot the results
+% Start the plotting. Both the plots for each situation should agree with 
+% each other (otherwise the equations are not consistent)
+
+
+indexToAttachLabel = (2==all_t);
+% Loop through each of the vehicles
+for ith_vehicle=1:N_vehicles
+    trajectory = [all_X(:,ith_vehicle),all_Y(:,ith_vehicle)];
+
+    % The XY Plots
+    fcn_VD_plotTrajectory(trajectory,(figNum));
+    text(all_X(indexToAttachLabel,ith_vehicle), all_Y(indexToAttachLabel,ith_vehicle), ...
+        ['vehicle' num2str(ith_vehicle)]);
+end
+
+ 
+% % The Steering Input
+% h4 = figure(66);
+% hold on;
+% set(h4,'Name','Steering Input')
+% plot(t(:,ith_vehicle),df,'b');
+% grid on;
+% xlabel('Time (sec)'); 
+% ylabel('Steering input (rad)');
+% title('Steering Input');
+
+assert(all(isfinite([all_X all_Y all_phi]), 'all'));
 
 %% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

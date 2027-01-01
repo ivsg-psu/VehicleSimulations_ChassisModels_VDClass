@@ -171,6 +171,17 @@ The st5dof and dt7dof versions of each job became one function (`Documentation_V
 
 Unchanged names: `fcn_VD_st5dofRK4`, `fcn_VD_dt7dofRK4` and the two `...Derivatives`. They are front doors to `fcn_VD_brushVehicleRK4` and `fcn_VD_brushVehicleDerivatives` (`BrushVehicle_MATLAB/`, new). With these there are 60 old names in `Functions/DEPRECATED/`.
 
+### 4.11 Names that did not fit the IVSG template (W189, 2027-01-01; D374, D375)
+
+| Old name | New name |
+|---|---|
+| fcn_udpDB2V_receiveFriction | fcn_VD_udpReceiveFriction (the old name still works, with a warning) |
+| script_loadPavementBoundaries | fcn_VD_loadPavementBoundaries, a function: `pavementBoundaries = fcn_VD_loadPavementBoundaries();` |
+| script_test_fcn_VD_kinematicBicycleRK4_manyVehicles | a DEMO case in script_test_fcn_VD_kinematicBicycleRK4 |
+| script_test_fcn_VD_kinematicPointMassRK4_manyVehicles | a DEMO case in script_test_fcn_VD_kinematicPointMassRK4 |
+| script_test_dt7dofModelWithSteeringControl, ...WithVelocityControl | DEMO cases in script_test_fcn_VD_dt7dofModelForController |
+| script_test_dt7dofModelPathFollowing | removed; the same drive is in script_test_mdl_VD_dt7dofModelPathFollowing |
+
 ## 5. Moves (names unchanged)
 
 | File | From | To |
@@ -220,7 +231,7 @@ end
 
 - Old code: `DEPRECATED/` (the files already there), `VD_plot/OLD_*`, `*_OLD.m`, `DEPRECATED_*`, `ComparisonScripts/ToAddFromOld/`, `ComparisonScripts/OLD_*`.
 - Per-release Simulink copies (`mdl_VD_KinematicBicycleModel_R20xx_SLX` and the like, SD022).
-- Files from other projects, not VD-prefixed: `fcn_udpDB2V_receiveFriction`, `sfcn_udpDB2V_receiveWrapper`, `sfcn_udpV2DB_queryFriction`, `sfcn_VD_snapPointOntoNearestTrajectory`, `sfcn_estimateFrictionForce_Bicycle`.
+- Files from other projects, not VD-prefixed: `sfcn_udpDB2V_receiveWrapper`, `sfcn_udpV2DB_queryFriction`, `sfcn_VD_snapPointOntoNearestTrajectory`, `sfcn_estimateFrictionForce_Bicycle`.
 - `VD_plot/fcn_VD_plotStickFigure2DOFBicycleModel` (its folder stem "plot" is met).
 - Seen and not part of this pass (each could be its own W-item): `ComparisonScripts/script_compare_dt2dof*` (no dt2dof model; probably st2dof); `VD_plot/script_test_fcn_VD_plotLateralTireForce.m` and `…plotLongitudinalTireForce.m` test functions that do not exist; `Functions/script_test_rotations.m` and `Functions/script_VD_reproduceGaoChapter5Figs.m` loose in `Functions/` (the second also in `SpeedPlannerCodes/`); `Parking/scriptTestParking.m`; `VD_Utilities_Bicycle/` holds only `DEPRECATED_` files.
 

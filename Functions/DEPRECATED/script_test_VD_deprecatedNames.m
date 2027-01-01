@@ -68,7 +68,7 @@ titleString = sprintf('TEST case: every wrapper calls a function that exists');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 thisFolder = fileparts(which('script_test_VD_deprecatedNames'));
-listing = dir(fullfile(thisFolder, 'fcn_VD_*.m'));
+listing = dir(fullfile(thisFolder, 'fcn_*.m'));
 wrapperCount = 0;
 for ith_file = 1:numel(listing)
 	wrapperText = fileread(fullfile(listing(ith_file).folder, listing(ith_file).name));
@@ -82,7 +82,7 @@ for ith_file = 1:numel(listing)
 	assert(contains(wrapperText, 'VDClass:deprecatedName'), '%s: wrong warning ID', oldName);
 	assert(strcmp(fileparts(which(oldName)), thisFolder), '%s is shadowed by another file on the path', oldName);
 end
-assert(wrapperCount == 60, 'Expected 60 wrappers, found %d', wrapperCount);
+assert(wrapperCount == 61, 'Expected 61 wrappers, found %d', wrapperCount);
 
 %% TEST case: the warning comes once, not on every call
 figNum = 20002;

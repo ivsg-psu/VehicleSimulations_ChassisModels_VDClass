@@ -935,7 +935,7 @@ fprintf('Braking distance: %.3f m\n', ...
 
 %% BASIC test 8 - Mapped test-track boundaries
 % 1. Load pavement boundaries
-script_loadPavementBoundaries
+pavementBoundaries = fcn_VD_loadPavementBoundaries();
 
 % 2. Split at NaN rows
 nanRows = any(isnan(pavementBoundaries), 2);

@@ -22,7 +22,7 @@ W008 (from VDCore's W029): one page that shows where the dt7dof driver controlle
 | Steering | `fcn_VD_dt7dofLookAheadLatController` (no memory since 2026-12-23) | "Vehicle Controller/Driver Model/Steering Control" (plain blocks), then the shared steering actuator `sub_VD_steeringActuator`, off by default | option `SteeringController`, filled by `fcn_VD_controllerDriverPath` (types `lookAheadP`, `lookAheadPID`, `lookAheadPD`, `stateFeedback`; states passed in and out) |
 | Speed | `fcn_VD_dt7dofVelocityController` | "Driver Model/Velocity Control" (Discrete PID block), only in `...WithFullControl` | option `TorqueController`, filled by `fcn_VD_controllerDriverSpeed{PlannedTorque, Proportional, ProportionalIntegral}` |
 | Path query | in the test scripts | "ST Trajectory Query": `sfcn_VD_snapPointOntoNearestTrajectory` on `inputTrajectory` | `fcn_VD_pathLateralOffset` inside the steering controller |
-| Run by | `script_test_dt7dofModelWithSteeringControl.m`, `...WithVelocityControl.m` (`Functions/dt7dof_MATLAB/`) | `script_test_mdl_VD_dt7dofModel{PathFollowing, WithSteeringControl, WithFullControl}.m`: placeholders until 2026-12-17; now they run the models | the demos (`script_demo_VD_trackOneSetting`, `_tuneLookAhead`, `_plotting`, ...) and the RK4 tests |
+| Run by | the DEMO cases of `script_test_fcn_VD_dt7dofModelForController.m` (`Functions/dt7dof_MATLAB/`) | `script_test_mdl_VD_dt7dofModel{PathFollowing, WithSteeringControl, WithFullControl}.m`: placeholders until 2026-12-17; now they run the models | the demos (`script_demo_VD_trackOneSetting`, `_tuneLookAhead`, `_plotting`, ...) and the RK4 tests |
 
 ## 3. The laws (the generations agree where they overlap)
 

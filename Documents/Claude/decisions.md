@@ -1909,3 +1909,12 @@ Affects: W197, which is done; the merge of the suspension work.
 "Please continue Template work in unattended mode. Most of this seems like Claude-only material."
 Claude's reading: W189 comes before the parking demo (W198). Alone, Claude fixes what breaks no one's calls: the layout of functions and test scripts, and the form of the demos. New names of functions, scripts or models people call are only listed for Sean, not made; neither are merges, releases, deletions or requests to other repos.
 Affects: W189, W198.
+
+## D374 · 2027-01-01 04:25 ET · Sean Brennan (Q448 A)
+Rename only 14 of the 57 file names that do not fit the template. The S-functions (6), the `script_test_mdl_` scripts (21) and the `script_compare_` scripts (16) keep their names, each file with an approved exception in `Documents/Claude/style_exceptions.md`.
+Affects: W189.
+
+## D375 · 2027-01-01 04:27 ET · Sean Brennan
+"Sean likes Claude's suggestion in note 1 to move script_test_dt7dofModel(etc) into either demos or test cases. The reason for keeping them separate was the lack of demos that showed the 7dof model behavior in closed loop, so if that's shown somehow, the scripts are no longer needed (which pushes these toward appearing in demos, which Sean is realizing while typing this)."
+Claude's check: seven demos show dt7dof steered in closed loop (trackOneSetting, tuneLookAhead, steeringControllerWithDynamics, brakeAndSwerve, workZoneGravel, osmRouteDrive, rk4VsSimulink), three of them with the speed controlled too. None shows the speed controller alone. The three scripts are removed; two live on as checked cases in `script_test_fcn_VD_dt7dofModelForController`; the third was the same drive as `script_test_mdl_VD_dt7dofModelPathFollowing`. What is missing in the demos is Q451.
+Affects: W189.
