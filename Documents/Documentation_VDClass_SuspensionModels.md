@@ -190,7 +190,7 @@ The suspension's arms pass part of a tire's braking, driving and cornering force
 
 **Checks:** at 100% the body does not pitch under steady braking; the total load moved between the axles is the same at every percentage, because only its path changes; at 0% it is step 2 exactly.
 
-**Built in MATLAB 2027-01-01** (W157, D366): the options `ArmPivots` and `AxleKinds` of `fcn_VD_dt14dofParameters`; equations in `Documentation_VDClass_FourWheelSuspension.md`, section 3.5. **Demo:** `script_demo_VD_swingArmPitch`, 18 panels, explained in `Documentation_VDClass_DemoExplanation_SuspensionPitch.md`, with the design lines of each case under "The idea": braking (front axle, rear axle, both, brakes that differ from the design), acceleration (solid axle or independent; rear-, front- and four-wheel drive; anti-squat or anti-pitch), one pivot for braking and acceleration, and what a short arm does to the wheel's hop (D361, D362, D364).
+**Built 2027-01-01, in MATLAB and Simulink** (W157, D366, D367): the options `ArmPivots` and `AxleKinds` of `fcn_VD_dt14dofParameters`; equations in `Documentation_VDClass_FourWheelSuspension.md`, section 3.5. **Demo:** `script_demo_VD_swingArmPitch`, 18 panels, explained in `Documentation_VDClass_DemoExplanation_SuspensionPitch.md`, with the design lines of each case under "The idea": braking (front axle, rear axle, both, brakes that differ from the design), acceleration (solid axle or independent; rear-, front- and four-wheel drive; anti-squat or anti-pitch), one pivot for braking and acceleration, and what a short arm does to the wheel's hop (D361, D362, D364).
 
 **Order (Sean, D359):** first the swing arms in the pitch direction (anti-dive, anti-squat, anti-pitch; W157), then the roll axis (4.1).
 

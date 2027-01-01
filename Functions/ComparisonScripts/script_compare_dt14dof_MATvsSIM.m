@@ -8,7 +8,7 @@
 %
 % The cases together use every part of the model: springs, dampers, rubber
 % stops, anti-roll bars, lifted wheels, a road with bumps and with patches of
-% low friction, a road that does not go along X, locked wheels, and an early
+% low friction, a road that does not go along X, locked wheels, swing arms, and an early
 % stop. What the two versions share, and so is not checked here, is listed in the
 % header of fcn_VD_dt14dofSimulink.
 
@@ -19,6 +19,10 @@
 % 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_compare_dt14dof_MATvsSIM
 %   % * First write (W156)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_compare_dt14dof_MATvsSIM
+%   % * Two drives with swing arms: braking, and accelerating in a turn (W157)
 
 % TO-DO:
 %
@@ -47,7 +51,7 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
 tolerance = fcn_VD_getTestTolerances('MATLABvsSimulink');
 
-%% DEMO case: dt14dof in eight drives, MATLAB vs Simulink
+%% DEMO case: dt14dof in ten drives, MATLAB vs Simulink
 figNum = 10001;
 titleString = sprintf('DEMO case: dt14dof, MATLAB vs Simulink');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
@@ -58,6 +62,8 @@ vehicleParameters = fcn_VD_getStudentVehicle(fullfile(pwd,'Data','vehicleParamet
 tallVehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof", FigNum=-1);
 tallVehicle.h_cg = 0.95;
 stiffCar = fcn_VD_dt14dofParameters(vehicleParameters, AntiRollStiffnesses=[15000 8000], TravelLimits=[-0.02 0.02]);
+% Swing arms: an independent front suspension and a solid rear axle
+armCar = fcn_VD_dt14dofParameters(vehicleParameters, ArmPivots=[1.5 0.45; 1.2 0.5], AxleKinds=["independent" "solid"]);
 
 % The roads: a bump of 5 cm under the left wheels; the same on a road that goes
 % north; and the bump again with half the friction from station 10 m on
@@ -71,6 +77,8 @@ turn = [0 0 0; 0.3 0 0; 0.5 0.03 0; 9 0.03 0];
 hardTurn = [0 0 0; 0.2 0.1 0; 9 0.1 0];
 brakes = [0 0 -2000 -1500 -1500 -2000; 9 0 -2000 -1500 -1500 -2000];
 softBrakes = [0 0 -300 -200 -200 -300; 9 0 -300 -200 -200 -300];
+firmBrakes = [0 0 0 0 0 0; 0.2 0 -700 -350 -350 -700; 9 0 -700 -350 -350 -700];
+allDrive = [0 0 0 0 0 0; 0.3 0.03 250 250 250 250; 9 0.03 250 250 250 250];
 
 % name, all inputs of both functions
 drives = { ...
@@ -81,8 +89,10 @@ drives = { ...
 	'a road that goes north',   {[0 0 pi/2 15 0 0], 0.01, [0 1.5], turn, vehicleParameters, 'RoadSurface', northRoad}; ...
 	'friction from the road',   {[0 0 0 15 0 0], 0.01, [0 2], turn, vehicleParameters, 'RoadSurface', slipperyRoad}; ...
 	'brakes that lock wheels',  {[0 0 0 20 0 0], 0.01, [0 1], brakes, vehicleParameters}; ...
-	'braked to a stop',         {[0 0 0 3 0 0], 0.01, [0 3], softBrakes, vehicleParameters, 'InternalStep', 5E-5}};
-comparedSignals = ["RoadHeights" "BodyHeights" "SpringElongations" "SuspensionForces" "AntiRollForces" "TireForces" ...
+	'braked to a stop',         {[0 0 0 3 0 0], 0.01, [0 3], softBrakes, vehicleParameters, 'InternalStep', 5E-5}; ...
+	'arms, braking',           {[0 0 0 20 0 0], 0.01, [0 1.5], firmBrakes, armCar}; ...
+	'arms, driving in a turn', {[0 0 0 10 0 0], 0.01, [0 1.5], allDrive, armCar}};
+comparedSignals = ["RoadHeights" "BodyHeights" "SpringElongations" "SuspensionForces" "AntiRollForces" "ArmForces" "TireForces" ...
 	"TireForcesLongitudinal" "TireForcesLateral" "Acceleration"];
 
 for ith_drive = size(drives,1):-1:1                                         % the first one last: it is plotted
@@ -111,6 +121,8 @@ for ith_drive = size(drives,1):-1:1                                         % th
 			assert(max(abs(statesMATLAB - withoutPatch), [], 'all') > 0.01);                                  % the patch matters
 		case 7, assert(any(statesMATLAB(:,7:10) == 0, 'all'));
 		case 8, assert(resultsMATLAB.EndReason == "stopped" && timeMATLAB(end) < 3);
+		case 9, assert(all(resultsMATLAB.ArmForces(end,[1 4]) > 300) && all(resultsMATLAB.ArmForces(end,[2 3]) < -300));    % up in front, down at the rear
+		case 10, assert(all(resultsMATLAB.ArmForces(end,[2 3]) > 100) && max(abs(statesMATLAB(:,13))) > 0.01);
 	end
 end
 

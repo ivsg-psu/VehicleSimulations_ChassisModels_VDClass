@@ -210,7 +210,7 @@ All of these are kept tests: `script_test_fcn_VD_dt14dofDerivatives` (D) and `sc
 
 ![One sheet of the Simulink model. The forces' sum less m r U makes the force row. r U plus g times roll, times m hc, plus the springs' moment makes the moment row. Both rows are solved together for the rate of V and the roll acceleration.](../Images/FourWheelSuspension_simulinkAcrossAndRoll.png)
 
-**Compared** (`script_compare_dt14dof_MATvsSIM`): eight drives that together use the springs, rubber stops, anti-roll bars, lifted wheels, a bump, a road that goes north, a patch of low friction, locked wheels and an early stop. The largest difference of any state is 2E-13, of any load or force 1E-10 N; the tolerance is 1E-6.
+**Compared** (`script_compare_dt14dof_MATvsSIM`): ten drives that together use the springs, rubber stops, anti-roll bars, lifted wheels, a bump, a road that goes north, a patch of low friction, locked wheels, an early stop, and the swing arms of section 3.5 in braking and while driving in a turn. The largest difference of any state is 2E-12, of any load or force 1E-10 N; the tolerance is 1E-6.
 
 **What this comparison cannot find,** since both versions share it:
 - the equations of section 3 themselves: both follow them, so an error in the derivation would be in both (section 3.3 checks those);
@@ -235,7 +235,9 @@ An option, off by default: `ArmPivots=[d e; d e]` of `fcn_VD_dt14dofParameters`,
 
 **Checked:** that energy balance, with the points turned by numbers instead of by formula, for both axles and kinds, braked and driven (`script_test_fcn_VD_dt14dofDerivatives`, 20009). Braking at 0.5 g with the pivots for 100%: the arms carry the weight transfer `m ax h_c/L` within 3%, and the springs change by less than 1 mm (`script_test_fcn_VD_dt14dofRK4`, 20011). Without pivots, the results are exactly those from before.
 
-**Left out:** the ratio stays fixed while the suspension moves; a wheel's small motion forward and back as it goes up and down; brakes that act through the shafts, such as a hybrid's motor; and what the arms do in a turn (W197). `fcn_VD_dt14dofSimulink` stops with a message when a car has arms: its model does not have them yet.
+**Left out:** the ratio stays fixed while the suspension moves; a wheel's small motion forward and back as it goes up and down; brakes that act through the shafts, such as a hybrid's motor; and what the arms do in a turn (W197).
+
+**In Simulink** the arms are one sheet, "Swing Arms", in the equations of motion; the ratios come from the same car structure. Both versions agree (section 3.4).
 
 The demo: `script_demo_VD_swingArmPitch`, explained in `Documentation_VDClass_DemoExplanation_SuspensionPitch.md`.
 
@@ -277,7 +279,7 @@ Sean's panels (Q429 B, D346), in real time:
 2. The demo. **Approved 2026-12-30 (T033b, D353).**
 3. The same in Simulink (L032). **Built 2026-12-30, approved 2026-12-31 (T035, D354).**
 4. A demo of the anti-roll bars, `script_demo_VD_antiRollBar` (W196, D357), explained in `Documentation_VDClass_DemoExplanation_AntiRollBar.md`. **Built 2026-12-31;** Sean's look (T036).
-5. The suspension's arms in braking and acceleration (W157, D341; section 3.5), and their demo, `script_demo_VD_swingArmPitch`. **Built in MATLAB 2027-01-01;** Sean's look (T039d). Then the same in Simulink (L032).
+5. The suspension's arms in braking and acceleration (W157, D341; section 3.5), and their demo, `script_demo_VD_swingArmPitch`. **Built and approved 2027-01-01 (T039e, D367); in Simulink the same day.**
 6. The height of the roll axis (W197).
 
 **Reused as they are:** the tire and the road. Only the tires' loads change: they come from the springs and the road instead of the load-transfer formula. The steering actuator, tire relaxation, controllers and anti-lock brakes of `fcn_VD_brushVehicleRK4` are not joined to `fcn_VD_dt14dofRK4` yet.
@@ -293,6 +295,7 @@ Sean's panels (Q429 B, D346), in real time:
 (none)
 
 ## Change log
+- 2027-01-01 01:31, Claude: the swing arms are in Simulink too (sections 3.4, 3.5); their demo is approved (T039e, D367).
 - 2027-01-01 00:25, Claude: section 3.5 is new: the swing arms (W157, D366, Q441 A).
 - 2026-12-31 08:36, Claude: the plan has the demo of the anti-roll bars (W196).
 - 2026-12-31 07:46, Claude: Sean approved the model in Simulink (T035, D354).

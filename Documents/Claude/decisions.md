@@ -1878,3 +1878,8 @@ Affects: W198, after W157 and W197; W039 (the parking code was meant to move to 
 - "Done reviewing, go ahead with the fourth version. Let's move this one into the demo library so Sean can see how it plays. It's pretty close to final version now, so expecting any further tweaks to be minor." (00:07)
 - Q441, not answered by Sean: built on Claude's recommendation, A, the arms given as each axle's pivot place. Sean can still change it before a release.
 Affects: W157, T039d.
+
+## D367 · 2027-01-01 01:12 and 01:26 ET · Sean Brennan  ← T039e
+"Approve the demo" (clicked, 01:26): the swing-arm pitch demo, `script_demo_VD_swingArmPitch`, with each sequence played once (L044).
+On the other suspension demos (01:12): "please fix 12 and 14 now. For demos 11 and 13, Sean sees the repeats (5x). These can be reduced to 3x - some repetition here is fine. On Demo 11, Panel 3, please reduce the wait on this - it seems like forever." Done in commit `ead95c3`.
+Affects: W157 (next: the arms in Simulink, then W197), L044.

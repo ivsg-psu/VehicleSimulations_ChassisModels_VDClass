@@ -12,7 +12,7 @@
 %
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt14dofSimulink
-%   % * A car with swing arms is refused, not driven without them (W157)
+%   % * TEST 20007: a car with swing arms (W157)
 
 % TO-DO:
 %
@@ -161,7 +161,6 @@ badCalls = { ...
 	{[20 0 0 0 0 0], goodCall{2:5}}, 'fcn_VD_dt14dofRK4:tooSlow'; ...
 	{goodCall{1:3}, [0 0], goodCall{5}}, 'fcn_VD_dt14dofRK4:inputsVsTime'; ...
 	{goodCall{1:4}, 5}, 'fcn_VD_dt14dofRK4:vehicleParameters'; ...
-	{goodCall{1:4}, fcn_VD_dt14dofParameters(vehicleParameters, ArmPivots=[1 0.3; 1 0.6])}, 'fcn_VD_dt14dofSimulink:arms'; ...
 	[goodCall, {'TireShape', "square"}], 'fcn_VD_dt14dofRK4:tireShape'};
 for ith_call = 1:size(badCalls, 1)
 	foundIdentifier = 'no error';
@@ -172,6 +171,20 @@ for ith_call = 1:size(badCalls, 1)
 	end
 	assert(strcmp(foundIdentifier, badCalls{ith_call,2}), 'Bad call %d gave "%s", expected "%s"', ith_call, foundIdentifier, badCalls{ith_call,2});
 end
+
+%% TEST case: a car with swing arms pitches less when it brakes, as in MATLAB
+figNum = 20007;
+titleString = sprintf('TEST case: a car with swing arms pitches less when it brakes, as in MATLAB');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+braking = [0 0 0 0 0 0; 0.2 0 -700 -350 -350 -700; 5 0 -700 -350 -350 -700];      % [t steering, torques FL RL RR FR]
+armCar = fcn_VD_dt14dofParameters(vehicleParameters, ArmPivots=[1.5 0.45; 1.4 0.84]);
+plainStates = fcn_VD_dt14dofSimulink(initialStates, 0.01, [0 1.5], braking, vehicleParameters);
+[armStates, ~, ~, armResults] = fcn_VD_dt14dofSimulink(initialStates, 0.01, [0 1.5], braking, armCar);
+[armStatesMATLAB, ~, ~, armResultsMATLAB] = fcn_VD_dt14dofRK4(initialStates, 0.01, [0 1.5], braking, armCar);
+assert(max(abs(armStates - armStatesMATLAB), [], 'all') < tolerance && max(abs(armResults.ArmForces - armResultsMATLAB.ArmForces), [], 'all') < tolerance);
+assert(plainStates(end,15) > 0 && armStates(end,15) < 0.3*plainStates(end,15));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

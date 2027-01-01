@@ -74,13 +74,12 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt14dofSimulink(init
 %
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_dt14dofSimulink
-%   % * Stops when the car has swing arms, which its model does not have yet;
-%   %   results has the field ArmForces, as in MATLAB, all 0 (W157)
+%   % * The swing arms, as in MATLAB: armGains for the model's sheet of that name,
+%   %   and ArmForces in results (W157)
 
 % TO-DO:
 %
-% 2027_01_01 by Sean Brennan, sbrennan@psu.edu
-% - The swing arms, as in fcn_VD_dt14dofDerivatives (W157)
+% (none)
 
 
 % Declare the inputs. This block only names the inputs and sets the
@@ -169,9 +168,6 @@ end
 firstOptions = namedargs2cell(firstOptions);
 [firstStates, ~, ~, firstResults] = fcn_VD_dt14dofRK4(initialStates, deltaT, timeInterval(1) + [0 deltaT], inputsVsTime, vehicleParameters, firstOptions{:});
 car = firstResults.Car;
-if isfield(car, 'Arms') && any([car.Arms.BrakingRatios; car.Arms.DrivingRatios])
-	error('fcn_VD_dt14dofSimulink:arms', 'The Simulink model has no swing arms yet. Use fcn_VD_dt14dofRK4, or a car without ArmPivots.');
-end
 wheelPlaces = [car.Layout.X car.Layout.Y];
 rollingRadii = car.Vehicle.Re(:);
 
@@ -218,6 +214,14 @@ modelVariables.cornersFromBody = [ones(4,1) wheelPlaces(:,2) -wheelPlaces(:,1)];
 frontBar = car.Body.AntiRollStiffnesses(1);
 rearBar = car.Body.AntiRollStiffnesses(2);
 modelVariables.antiRollBars = [-frontBar 0 0 frontBar; 0 -rearBar rearBar 0; 0 rearBar -rearBar 0; frontBar 0 0 -frontBar];
+% The swing arms' push on the body per tire force along the car, 0 without arms: it
+% pulls the front down and pushes the rear up while the tires drive
+armGains = struct('Braking', zeros(4,1), 'Driving', zeros(4,1));
+if isfield(car, 'Arms')
+	upAtRear = car.Layout.Rear - car.Layout.Front;
+	armGains = struct('Braking', upAtRear.*car.Arms.BrakingRatios, 'Driving', upAtRear.*car.Arms.DrivingRatios);
+end
+modelVariables.armGains = armGains;
 % The left sides of section 3.1 in Documentation_VDClass_FourWheelSuspension.md
 massTimesHeight = car.Vehicle.m*car.Vehicle.h_cg;
 aboutTheGround = car.Body.Mass*car.Body.HeightOfMassCenter^2 + sum(car.Corners.WheelMasses.*car.Corners.TireRadii.^2);
@@ -252,7 +256,7 @@ inputsUsed = keep('InputsUsed');
 bodyHeights = stateTrajectory(:,11) + stateTrajectory(:,13).*wheelPlaces(:,2)' - stateTrajectory(:,15).*wheelPlaces(:,1)';
 results = struct('RoadHeights', fcn_INTERNAL_roadHeights(trueRoad, coordinates, stateTrajectory, wheelPlaces), ...
 	'BodyHeights', bodyHeights, 'SpringElongations', bodyHeights - stateTrajectory(:,17:2:23), ...
-	'SuspensionForces', keep('SuspensionForces'), 'AntiRollForces', keep('AntiRollForces'), 'ArmForces', zeros(numel(t), 4), 'TireForces', keep('TireLoads'), ...
+	'SuspensionForces', keep('SuspensionForces'), 'AntiRollForces', keep('AntiRollForces'), 'ArmForces', keep('ArmForces'), 'TireForces', keep('TireLoads'), ...
 	'IsAirborne', keep('TireLoads') <= 0, 'TireForcesLongitudinal', keep('Fx'), 'TireForcesLateral', keep('Fy'), ...
 	'Acceleration', keep('Acceleration'), 'EndReason', "end of time", 'Car', car);
 if t(end) < timeInterval(1) + lastTime - deltaT/2
