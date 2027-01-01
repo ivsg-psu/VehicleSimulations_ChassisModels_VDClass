@@ -10,7 +10,7 @@
 % It follows script_demo_VD_halfCarPitch, the same car seen from its side
 % (W191, Q428): the motion comes from fcn_VD_suspensionHalfCarRoll, the drawing
 % from fcn_VD_plotVehicleStickFigureRear. Explained panel by panel in
-% Documents/Documentation_VDClass_DemoExplanation_HalfCarRoll.md.
+% Documents/Documentation_VD_DemoExplanation_halfCarRoll.md.
 %
 % How to run: first run script_demo_VD from the repo root (it installs the
 % libraries this repo needs and puts its folders on the path), then either

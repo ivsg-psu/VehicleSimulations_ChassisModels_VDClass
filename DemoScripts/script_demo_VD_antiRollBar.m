@@ -9,7 +9,7 @@
 % It follows script_demo_VD_dt14dofSuspension, the same car without bars (W196,
 % Q438): the motion comes from fcn_VD_dt14dofRK4, the drawing from
 % fcn_VD_plotVehicleStickFigureRear. Explained panel by panel in
-% Documents/Documentation_VDClass_DemoExplanation_AntiRollBar.md.
+% Documents/Documentation_VD_DemoExplanation_antiRollBar.md.
 %
 % How to run: first run script_demo_VD from the repo root (it installs the
 % libraries this repo needs and puts its folders on the path), then either

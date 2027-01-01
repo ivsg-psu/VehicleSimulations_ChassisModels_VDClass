@@ -10,7 +10,7 @@
 %
 % It is the solvers' option TireRelaxationLength= (W131, D261), here
 % "rollingRadius", the tire's rolling radius (an estimate). Explained panel by
-% panel in Documents/Documentation_VDClass_DemoExplanation_TireRelaxation.md.
+% panel in Documents/Documentation_VD_DemoExplanation_tireRelaxation.md.
 %
 % How to run: first run script_demo_VD from the repo root (it installs the
 % libraries this repo needs and puts its folders on the path), then either

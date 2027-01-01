@@ -12,7 +12,7 @@
 % The motion comes from fcn_VD_dt14dofRK4, with the arms that the option
 % ArmPivots of fcn_VD_dt14dofParameters gives (W157, D364); panel 16 has its own
 % small model of one wheel, at the end of this file. Explained panel by panel in
-% Documents/Documentation_VDClass_DemoExplanation_SuspensionPitch.md.
+% Documents/Documentation_VD_DemoExplanation_swingArmPitch.md.
 %
 % How to run: first run script_demo_VD from the repo root (it installs the
 % libraries this repo needs and puts its folders on the path), then either

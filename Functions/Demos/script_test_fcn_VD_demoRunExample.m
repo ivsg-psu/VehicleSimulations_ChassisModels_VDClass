@@ -227,13 +227,15 @@ end
 groupChanges = sum([examples(2:end).Group] ~= [examples(1:end-1).Group]);
 assert(groupChanges == numel(unique([examples.Group])) - 1);
 % Every demo's explanation gives the demo's title as the menu does
-explanationFiles = dir(fullfile('Documents', 'Documentation_VDClass_DemoExplanation_*.md'));
-explanationTexts = arrayfun(@(file) string(fileread(fullfile(file.folder, file.name))), explanationFiles);
+% and is named exactly after the demo's script (D376)
+explanationFiles = string({dir(fullfile('Documents', 'Documentation_VD_DemoExplanation_*.md')).name});
 for ith_example = 1:numel(examples)
-	isExplanation = contains(explanationTexts, ['`DemoScripts/' examples(ith_example).Script '.m`']) & contains(explanationTexts, '(menu: "');
-	assert(any(isExplanation), 'No explanation found for %s', examples(ith_example).Script);
-	assert(any(contains(explanationTexts(isExplanation), ['(menu: "' examples(ith_example).Title '"'])), ...
-		'The explanation of %s does not give its menu title: %s', examples(ith_example).Script, examples(ith_example).Title);
+	explanationName = [strrep(examples(ith_example).Script, 'script_demo_VD_', 'Documentation_VD_DemoExplanation_') '.md'];
+	assert(any(explanationFiles == explanationName), 'No explanation found: %s', explanationName);
+	explanationText = fileread(fullfile('Documents', explanationName));
+	assert(contains(explanationText, ['`DemoScripts/' examples(ith_example).Script '.m`']));
+	assert(contains(explanationText, ['(menu: "' examples(ith_example).Title '"']), ...
+		'%s does not give its demo''s menu title: %s', explanationName, examples(ith_example).Title);
 end
 % The demos that exist are on the list and built
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...

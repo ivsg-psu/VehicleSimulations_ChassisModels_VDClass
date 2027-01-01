@@ -221,7 +221,7 @@ Seventeen tire and parameter tests ran hidden in one `matlab -batch` (2026-12-19
 ## Plan
 1. Sean's look (T008, below); the card closes on his word.
 2. Later: the relaxation length in the subsystems work (D203); Magic Formula hard and LuGre, Someday (D203); TMeasy, Fiala (W131).
-3. Done (D204, D205): the five models on one interface, `fcn_VD_tireModel` (with `fcn_VD_tireLinear`, `fcn_VD_tireBrush`, the load rule `fcn_VD_tireLoadSensitivity`); the tire parameters in the vehicle file (`TireFront`, `TireRear`, from `fcn_VD_tireDefaultParameters`); the tire demo's library panels (`Documentation_VDClass_DemoExplanation_Tires.md`).
+3. Done (D204, D205): the five models on one interface, `fcn_VD_tireModel` (with `fcn_VD_tireLinear`, `fcn_VD_tireBrush`, the load rule `fcn_VD_tireLoadSensitivity`); the tire parameters in the vehicle file (`TireFront`, `TireRear`, from `fcn_VD_tireDefaultParameters`); the tire demo's library panels (`Documentation_VD_DemoExplanation_tires.md`).
 
 ## Tests for the user
 - **T008** (2026-12-19): look at the three template plots in section 4. Do the curves' differences read as modeling differences (same starting slope, different bend and end)? Is the moment panel's scale useful, and do the thin grey lines at &plusmn;0.0745 rad (anchor 12) help or clutter? Setup, if a rerun is wanted: from the repo root, `script_compare_tireModelsToAnchors`.

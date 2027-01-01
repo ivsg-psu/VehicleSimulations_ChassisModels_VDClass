@@ -239,7 +239,7 @@ An option, off by default: `ArmPivots=[d e; d e]` of `fcn_VD_dt14dofParameters`,
 
 **In Simulink** the arms are one sheet, "Suspension Arms", in the equations of motion; the ratios come from the same car structure. Both versions agree (section 3.4).
 
-The demo: `script_demo_VD_swingArmPitch`, explained in `Documentation_VDClass_DemoExplanation_SuspensionPitch.md`.
+The demo: `script_demo_VD_swingArmPitch`, explained in `Documentation_VD_DemoExplanation_swingArmPitch.md`.
 
 ### 3.6 The roll axis, in turns and over bumps
 An option, 0 by default: `RollCenterHeights=[front rear]` of `fcn_VD_dt14dofParameters`, the height `h` of each axle's roll center above the road. Seen from the rear, an axle's arms pass each tire's side force `Y_i` to the body along the line from the tire's contact to the roll center. That adds to the arms' force of section 3.5, up on the body and down on the wheel:
@@ -253,7 +253,7 @@ The second line follows from the first: the arms only pass forces on, so `A_i ė
 
 **Left out:** the height stays fixed, while a real roll center moves as the car leans.
 
-The demo: `script_demo_VD_rollAxis`, explained in `Documentation_VDClass_DemoExplanation_SuspensionRollAxis.md`.
+The demo: `script_demo_VD_rollAxis`, explained in `Documentation_VD_DemoExplanation_rollAxis.md`.
 
 ## 4. Values, 2013 Prius
 
@@ -292,7 +292,7 @@ Sean's panels (Q429 B, D346), in real time:
 1. The model in MATLAB: its derivatives, then a function to drive it, each with its test. **Done 2026-12-30.**
 2. The demo. **Approved 2026-12-30 (T033b, D353).**
 3. The same in Simulink (L032). **Built 2026-12-30, approved 2026-12-31 (T035, D354).**
-4. A demo of the anti-roll bars, `script_demo_VD_antiRollBar` (W196, D357), explained in `Documentation_VDClass_DemoExplanation_AntiRollBar.md`. **Built 2026-12-31, approved 2027-01-01 (T036, D370).**
+4. A demo of the anti-roll bars, `script_demo_VD_antiRollBar` (W196, D357), explained in `Documentation_VD_DemoExplanation_antiRollBar.md`. **Built 2026-12-31, approved 2027-01-01 (T036, D370).**
 5. The suspension's arms in braking and acceleration (W157, D341; section 3.5), and their demo, `script_demo_VD_swingArmPitch`. **Built and approved 2027-01-01 (T039e, D367); in Simulink the same day.**
 6. The height of the roll axis (W197; section 3.6), and its demo, `script_demo_VD_rollAxis`. **Built 2027-01-01, in MATLAB and Simulink, approved the same day (T042, D371).**
 

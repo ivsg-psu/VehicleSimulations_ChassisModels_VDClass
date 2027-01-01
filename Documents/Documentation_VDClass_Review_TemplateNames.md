@@ -45,6 +45,8 @@ The 14, with the names Claude would give them:
 
 ## Q449: the names of the explanation pages and their pictures
 
+**Answered: (A), Sean, 2027-01-01 10:09 AM (D376).** Done: 34 pages and 79 pictures, every link in the repo updated and checked.
+
 Each demo has a page, but the template wants the page to have the repo's short name (`VD`) and the demo's exact name. This causes 34 failures. Another 32 are for pictures, which must carry the demo's exact name too; some of those may not exist yet.
 
 - Now: `Documentation_VDClass_DemoExplanation_QuarterCar.md`
@@ -54,6 +56,8 @@ Each demo has a page, but the template wants the page to have the repo's short n
 - **(B) Keep the names,** with a written exception.
 
 ## Q450: where the list of demos is kept
+
+**Answered: (A), Sean, 2027-01-01 10:09 AM (D377).** The template check has no place for this exception yet: it honors exceptions to MUST rules only, and this is one of its release checks. That needs a change in the kit.
 
 The template keeps the list in `script_demo_VD.m`. VDClass keeps its one list in `fcn_VD_demoRunExample`, which also holds each demo's group and commands, and the main demo builds the menu from it. This causes 34 failures.
 
@@ -69,6 +73,8 @@ The template keeps the list in `script_demo_VD.m`. VDClass keeps its one list in
 - **The release notes** of the release in progress are moved out of the main demo just before the release, as always. That is the last failure.
 
 ## Change log
+
+- 2027-01-01 10:12 AM, Claude: Q449 and Q450 answered (D376, D377); pages and pictures renamed
 
 - 2027-01-01 4:28 AM, Claude: Q448 answered (D374, D375), and the first eight names done
 

@@ -12,7 +12,7 @@
 % The search is fcn_VD_controllerDriverPathTune with its options
 % SteeringSubsystem= and TireRelaxationLength= (W145, W149). Explained
 % panel by panel in
-% Documents/Documentation_VDClass_DemoExplanation_SteeringControllerWithDynamics.md.
+% Documents/Documentation_VD_DemoExplanation_steeringControllerWithDynamics.md.
 %
 % How to run: first run script_demo_VD from the repo root (it installs the
 % libraries this repo needs and puts its folders on the path), then either

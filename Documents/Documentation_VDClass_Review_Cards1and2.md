@@ -8,19 +8,19 @@
 ## 1. Card #1: the demo documents say what the code does now (W132)
 
 ### LA1: the Tires demo doc's numbers, now 8 per rad (was 10.2)
-**Where:** [Documentation_VDClass_DemoExplanation_Tires.md](Documentation_VDClass_DemoExplanation_Tires.md), "Panel by panel", lines 23 to 35.
+**Where:** [Documentation_VD_DemoExplanation_tires.md](Documentation_VD_DemoExplanation_tires.md), "Panel by panel", lines 23 to 35.
 **What changed:** the axle's cornering stiffness is 65 kN/rad (was 83). The linear tire at 20° is 22.8 kN, 2.8 times the load (was 29, 3.6 times). The dry brush tire slides fully at about 21° (was 16°), and the wet one at about 11° (was 8°). With braking at 4°, the lateral force goes 3.8 to 1.9 kN, so 49% is kept (was 41%). The linear tire stays within 10% below 2.3° (was 1.8°). The load rule goes 8.0 to 6.40 per rad (was 10.2 to 8.16).
 **Judge:** do these still tell the story you want students to take from panels 3 to 9?
 **Flag:** the dry brush tire's full slide is now at about 21°, just past the plot's 20° edge. On panel 4 the dry curve may no longer visibly level off at 8.2 kN inside the axes. Claude has not looked at panel 4 itself. If it doesn't level off, the axis could widen to 25°.
 
 ### LA2: the Tires demo's last-panel picture
-![The Tires demo's last panel: five tire models, lateral force per newton of load (left) and aligning moment (right), with the anchors as black x's](../Images/DemoExplanation_Tires_lastPanel.png)
+![The Tires demo's last panel: five tire models, lateral force per newton of load (left) and aligning moment (right), with the anchors as black x's](../Images/DemoExplanation_tires_lastPanel.png)
 **Where:** the picture above, the same one the doc shows at its line 50.
 **Judge:** on the left, all five curves start on the dotted slope and end near the gray sliding line, and only the Magic Formula (purple) passes through both x's. On the right, the Magic Formula's moment crosses zero at the x's and the brush tire's (green) crosses later. Does it read as "same anchors, different models"?
 **Flag:** none from Claude.
 
 ### LA3: the Work Zone demo doc's numbers
-**Where:** [Documentation_VDClass_DemoExplanation_WorkZoneGravel.md](Documentation_VDClass_DemoExplanation_WorkZoneGravel.md), lines 29 to 37 (panels 4, 5, 6, 10, 11).
+**Where:** [Documentation_VD_DemoExplanation_workZoneGravel.md](Documentation_VD_DemoExplanation_workZoneGravel.md), lines 29 to 37 (panels 4, 5, 6, 10, 11).
 **What changed:**
 - Panel 4: the tuned driver now goes 0.05 m from its path (was about 0.04).
 - Panel 5: the paved-shoulder case is now given as 0.55 m. The gravel case leaves the lane at 1.30 m with friction use 1.12. The old words "reaches the friction limit near 30 m" are gone.
@@ -37,7 +37,7 @@
 **Flag:** the demo's own on-screen summary (panel 13, LA5's picture, top line) still says "never toward the cones" with no exception. Only the doc has the qualifier.
 
 ### LA5: the Work Zone demo's last-panel picture
-![The work-zone demo's last panel: the 20.6 m taper drive on top; below, farthest distance from the path and peak friction use against taper length, tapers shorter than 30 m shaded](../Images/DemoExplanation_WorkZoneGravel_lastPanel.png)
+![The work-zone demo's last panel: the 20.6 m taper drive on top; below, farthest distance from the path and peak friction use against taper length, tapers shorter than 30 m shaded](../Images/DemoExplanation_workZoneGravel_lastPanel.png)
 **Where:** the picture above (the doc's line 55).
 **What changed:** the shading now starts near 30 m (it was 25 m before D209's softer tires).
 **Judge:** the look overall.

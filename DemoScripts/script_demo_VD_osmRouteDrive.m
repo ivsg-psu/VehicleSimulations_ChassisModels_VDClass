@@ -33,7 +33,7 @@
 % are fetched once per view, not at every step. The map pictures need the
 % internet; without it the drive is drawn on a blank background.
 %
-% Explained in Documents/Documentation_VDClass_DemoExplanation_OSMRouteDrive.md.
+% Explained in Documents/Documentation_VD_DemoExplanation_osmRouteDrive.md.
 % Map data (c) OpenStreetMap contributors, Open Database License (ODbL):
 % see Data/OSM_PennStateUniversityPark/LICENSE.txt.
 %

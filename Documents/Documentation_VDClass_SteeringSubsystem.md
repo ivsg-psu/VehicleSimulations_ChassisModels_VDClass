@@ -12,7 +12,7 @@ One change per item, to look at one at a time (Sean, 2026-12-21):
 1. **The option, in one solver:** `SteeringSubsystem` in `Functions/dt7dof_MATLAB/fcn_VD_dt7dofRK4.m` (its header, and the block "The steering actuator (optional)" in the step loop). st5dof is the same; st2dof differs only in its fifth output (section 3.3).
 2. **Off means unchanged:** the before/after proof (section 5, steps 3 and 5).
 3. **What a slower actuator does, and a surprise:** section 3.6; the long-look-ahead driver's peak error first falls (SUB-Q002).
-4. **The demo:** menu's last item, `script_demo_VD_steeringActuatorDynamics`, rebuilt 2026-12-22 on Sean's three panels; its explanation file, `Documentation_VDClass_DemoExplanation_SteeringActuatorDynamics.md`.
+4. **The demo:** menu's last item, `script_demo_VD_steeringActuatorDynamics`, rebuilt 2026-12-22 on Sean's three panels; its explanation file, `Documentation_VD_DemoExplanation_steeringActuatorDynamics.md`.
 5. SUB-Q002 is answered (Sean, 2026-12-23: C, a later demo, W161).
 
 ## 1. What it is for
@@ -98,7 +98,7 @@ Every actuator tried makes the car reach the middle of the two lanes later (all 
 
 ## 4. The demo
 
-`DemoScripts/script_demo_VD_steeringActuatorDynamics.m`, 3 panels since 2026-12-22 (Q344, D270, D271): the step, open loop on dt7dof, and a driver tuned without the actuator. Its explanation has the choices and numbers: `Documents/Documentation_VDClass_DemoExplanation_SteeringActuatorDynamics.md`.
+`DemoScripts/script_demo_VD_steeringActuatorDynamics.m`, 3 panels since 2026-12-22 (Q344, D270, D271): the step, open loop on dt7dof, and a driver tuned without the actuator. Its explanation has the choices and numbers: `Documents/Documentation_VD_DemoExplanation_steeringActuatorDynamics.md`.
 
 ## 5. Plan (the work follows this list; results written in as each step ends)
 

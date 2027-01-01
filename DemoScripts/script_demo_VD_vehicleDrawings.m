@@ -7,7 +7,7 @@
 % draw your own; they are also printed in the Command Window, to copy.
 %
 % The later demos use these drawings. Explained panel by panel in
-% Documents/Documentation_VDClass_DemoExplanation_VehicleDrawings.md.
+% Documents/Documentation_VD_DemoExplanation_vehicleDrawings.md.
 %
 % How to run: first run script_demo_VD from the repo root (it installs the
 % libraries this repo needs and puts its folders on the path), then either

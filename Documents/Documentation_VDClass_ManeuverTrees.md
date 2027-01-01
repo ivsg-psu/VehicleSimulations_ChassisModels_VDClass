@@ -211,7 +211,7 @@ plot(zone.LastStations, zone.Transverse)
 - **What the table costs:** 1250 simulations, once. That is less than one such search.
 - **The looked-up paths** are worst halfway between two stored turns. Over the whole table: within 7 cm for periods up to 2.3 s, the ones the demo's outlines use, and within 20 cm for the slowest, 4 s.
 
-![All 150 cases: the looked-up last moment against the real car's, and how early it is in each condition](../Images/DemoExplanation_LastMomentSwerve_lastPanel.png)
+![All 150 cases: the looked-up last moment against the real car's, and how early it is in each condition](../Images/DemoExplanation_lastMomentSwerve_lastPanel.png)
 
 # Part 4. Several objects
 

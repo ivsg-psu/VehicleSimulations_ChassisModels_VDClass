@@ -125,7 +125,7 @@ with a and b the distances from the center of mass to the front and rear axle. T
 - In the air, the center of mass falls at exactly g and the angular momentum does not change.
 - On the rubber stops at 20 m/s, 1 ms steps give the same as 0.2 ms, within 0.2 mm.
 
-**Demo:** `script_demo_VD_halfCarPitch`, seven panels, explained in `Documentation_VDClass_DemoExplanation_HalfCarPitch.md`.
+**Demo:** `script_demo_VD_halfCarPitch`, seven panels, explained in `Documentation_VD_DemoExplanation_halfCarPitch.md`.
 
 **What comes next, in Sean's order (D341):** the roll half-car (built, section 2.2), the four-wheel car at steady speed (section 3), and only then braking, accelerating and the pivot arms (D326, section 4). Simulink follows MATLAB (L032).
 
@@ -144,7 +144,7 @@ with a and b the distances from the center of mass to the front and rear axle. T
 | half as stiff as a spring | 2.4 degrees | up to 11 mm |
 | as stiff as a spring | 2.7 degrees | up to 20 mm |
 
-On a one-sided bump the bar makes things worse: it carries the bump to the other side. What it does in a turn needs a car that turns: the four-wheel car, in `script_demo_VD_antiRollBar` (`Documentation_VDClass_DemoExplanation_AntiRollBar.md`).
+On a one-sided bump the bar makes things worse: it carries the bump to the other side. What it does in a turn needs a car that turns: the four-wheel car, in `script_demo_VD_antiRollBar` (`Documentation_VD_DemoExplanation_antiRollBar.md`).
 
 **Checked**
 - With inertia mass x (half track)² and no bar, each side moves as a quarter-car, within 1E-9 m on the road as it is. On a smoothed road within 0.2 mm, since smoothing two lines at once leaves out other grid lines than one at a time.
@@ -152,7 +152,7 @@ On a one-sided bump the bar makes things worse: it carries the bump to the other
 - On waves, with a bar, the steady motion equals the solution of the linear equations written out by hand, within 2E-5 (m, rad).
 - On the rubber stops at 20 m/s, 1 ms steps give the same as 0.2 ms, within 0.2 mm and 5E-4 rad.
 
-**Demo:** `script_demo_VD_halfCarRoll`, five panels (Q428 A; the sixth, on the anti-roll bar, moved to its own demo, W196), explained in `Documentation_VDClass_DemoExplanation_HalfCarRoll.md`.
+**Demo:** `script_demo_VD_halfCarRoll`, five panels (Q428 A; the sixth, on the anti-roll bar, moved to its own demo, W196), explained in `Documentation_VD_DemoExplanation_halfCarRoll.md`.
 
 ## 3. Step 2: a suspension at every wheel (W156)
 **The count: 15 (Sean, 2026-12-24, D317).** In Sean's words: "Heave / roll / pitch are all captured by suspension behavior and so shouldn't be counted. Each suspension component added to a tire adds 2 DOF per tire (a tire's vertical position and velocity)". As states, the numbers the solver carries besides the car's place on the map:
@@ -190,14 +190,14 @@ The suspension's arms pass part of a tire's braking, driving and cornering force
 
 **Checks:** at 100% the body does not pitch under steady braking; the total load moved between the axles is the same at every percentage, because only its path changes; at 0% it is step 2 exactly.
 
-**Built 2027-01-01, in MATLAB and Simulink** (W157, D366, D367): the options `ArmPivots` and `AxleKinds` of `fcn_VD_dt14dofParameters`; equations in `Documentation_VDClass_FourWheelSuspension.md`, section 3.5. **Demo:** `script_demo_VD_swingArmPitch`, 18 panels, explained in `Documentation_VDClass_DemoExplanation_SuspensionPitch.md`, with the design lines of each case under "The idea": braking (front axle, rear axle, both, brakes that differ from the design), acceleration (solid axle or independent; rear-, front- and four-wheel drive; anti-squat or anti-pitch), one pivot for braking and acceleration, and what a short arm does to the wheel's hop (D361, D362, D364).
+**Built 2027-01-01, in MATLAB and Simulink** (W157, D366, D367): the options `ArmPivots` and `AxleKinds` of `fcn_VD_dt14dofParameters`; equations in `Documentation_VDClass_FourWheelSuspension.md`, section 3.5. **Demo:** `script_demo_VD_swingArmPitch`, 18 panels, explained in `Documentation_VD_DemoExplanation_swingArmPitch.md`, with the design lines of each case under "The idea": braking (front axle, rear axle, both, brakes that differ from the design), acceleration (solid axle or independent; rear-, front- and four-wheel drive; anti-squat or anti-pitch), one pivot for braking and acceleration, and what a short arm does to the wheel's hop (D361, D362, D364).
 
 **Order (Sean, D359):** first the swing arms in the pitch direction (anti-dive, anti-squat, anti-pitch; W157), then the roll axis (4.1).
 
 ### 4.1 The roll axis (W197), after W157
 The same idea sideways. One number per axle, the height of its roll center: where the arms pass the tires' side force into the body. The roll axis joins the front and the rear center. A height of 0 at both is today's model.
 
-**Built 2027-01-01, in MATLAB and Simulink** (D370): the option `RollCenterHeights` of `fcn_VD_dt14dofParameters`; equations in `Documentation_VDClass_FourWheelSuspension.md`, section 3.6. **Demo:** `script_demo_VD_rollAxis`, explained in `Documentation_VDClass_DemoExplanation_SuspensionRollAxis.md`. Raising the axis from the ground to 10 and 20 cm lowers the lean at 0.32 g from 2.8 to 2.3 and 1.9 degrees. Raised only at the rear, the car turns tighter.
+**Built 2027-01-01, in MATLAB and Simulink** (D370): the option `RollCenterHeights` of `fcn_VD_dt14dofParameters`; equations in `Documentation_VDClass_FourWheelSuspension.md`, section 3.6. **Demo:** `script_demo_VD_rollAxis`, explained in `Documentation_VD_DemoExplanation_rollAxis.md`. Raising the axis from the ground to 10 and 20 cm lowers the lean at 0.32 g from 2.8 to 2.3 and 1.9 degrees. Raised only at the rear, the car turns tighter.
 
 **Open points**
 - A fixed height is a simplification: a real roll center moves as the car leans. One real arm layout, worked out from its geometry, would show how far a fixed height can be trusted.

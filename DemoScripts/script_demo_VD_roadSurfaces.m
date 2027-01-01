@@ -9,7 +9,7 @@
 % models with four wheels use only a road's friction so far.
 %
 % Explained panel by panel in
-% Documents/Documentation_VDClass_DemoExplanation_RoadSurfaces.md.
+% Documents/Documentation_VD_DemoExplanation_roadSurfaces.md.
 %
 % How to run: first run script_demo_VD from the repo root (it installs the
 % libraries this repo needs and puts its folders on the path), then either

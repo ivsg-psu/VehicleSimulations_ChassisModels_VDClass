@@ -10,7 +10,7 @@
 % The motion comes from fcn_VD_dt14dofRK4, with the roll centers that the option
 % RollCenterHeights of fcn_VD_dt14dofParameters gives (W197); the drawing from
 % fcn_VD_plotVehicleStickFigureRear and ...Side. Explained panel by panel in
-% Documents/Documentation_VDClass_DemoExplanation_SuspensionRollAxis.md.
+% Documents/Documentation_VD_DemoExplanation_rollAxis.md.
 %
 % How to run: first run script_demo_VD from the repo root (it installs the
 % libraries this repo needs and puts its folders on the path), then either

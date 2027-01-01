@@ -3,7 +3,7 @@
 
 **Owner: Sean Brennan (sbrennan@psu.edu)**   <!-- The repo owner (KIT-D029): creates branches, merges into main, approves exceptions, deletions and copies between repos. Skills say "the repo owner" and mean this person. -->
 
-**Session marker: 🚙 VDClass**   <!-- One icon per project, from the list in the kit README; no two projects share one (KIT-D022). Every message starts with it, then the time. A second session on this project at the same time adds its role: 🚙 VDClass·UI. -->
+**Session marker:  VDClass**   <!-- One icon per project, from the list in the kit README; no two projects share one (KIT-D022). Every message starts with it, then the time. A second session on this project at the same time adds its role:  VDClass·UI. -->
 
 **This file and `Documents/Claude/` are this project's rules and record.** Nothing else holds project rules (no copies in a Claude app project, no stray how-we-work files). If another document disagrees with this one, say so to the user.
 
@@ -25,7 +25,7 @@ VDClass is the lowest level of vehicle simulation, and its signals run both ways
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (handoff and queue are printed at session start by the hook in `.claude/settings.json`).
 - Paths on this computer (where this repo is, Claude's work folder `Project_VDClass`, GitHub Desktop's git, MATLAB version): `CLAUDE.local.md`, one per computer, not committed. If it is missing, ask the user and create it from the kit's template.
 - Design and reference docs: `Documents/Documentation_VDClass_<topic>.md`.
-- Demo explanations (D114): `Documents/Documentation_VDClass_DemoExplanation_<topic>.md`, one per menu demo: what to notice panel by panel, the design questions and choices, what is left out on purpose; it points to the technical doc for details (W082).
+- Demo explanations (D114, D376): `Documents/Documentation_VD_DemoExplanation_<topic>.md` and pictures `Images/DemoExplanation_<topic>_<what>.png`, with `<topic>` exactly as in `script_demo_VD_<topic>.m`; one per menu demo: what to notice panel by panel, the design questions and choices, what is left out on purpose; it points to the technical doc for details (W082).
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
@@ -41,7 +41,7 @@ VDClass is the lowest level of vehicle simulation, and its signals run both ways
 
 ## Conventions for this repo
 - Units and coordinates: `README.md` guidelines C1 (ISO body axes, ENU map, SI units), C2 (signs), C9 (station-transverse: t positive left of the reference centerline, D070).
-- `Images/` is for keeps (L024, Sean 2026-12-14): only images that a README or document uses, each named after that use (for example `DemoExplanation_Tires_lastFrame.png`), never after a W-item, since W numbers may be reset. Images for review go in `Project_VDClass\scratch\` and are posted in the chat; one moves to `Images/`, under its use's name, only when a document keeps it.
+- `Images/` is for keeps (L024, Sean 2026-12-14): only images that a README or document uses, each named after that use (for example `DemoExplanation_tires_lastFrame.png`), never after a W-item, since W numbers may be reset. Images for review go in `Project_VDClass\scratch\` and are posted in the chat; one moves to `Images/`, under its use's name, only when a document keeps it.
 - Demo figures: solid lines only, never dotted or dashed (L037, Sean 2026-12-22 9:38 PM: "Avoid dotted lines (this should be a general rule in demos)"). Why (Sean, 2026-12-23 4:39 AM): they confuse most beside other curves, and "are especially confusing in XY plotting as they look like lane markings". Approved exception: the planned route on the map in the campus drive demo, drawn by PlotRoad (D289). Curves differ by color, and by width where they lie on top of each other; one thing keeps one color through all panels of a demo. A setting being compared (a gain, a preview) is shown in every step, in the same place and format.
 - A demo opens within a few seconds (L041, Sean 2026-12-23 5:27 AM: "The code needs to load pre-saved data - don't make user wait more than a few seconds to see a demo starting, if that can be helped"). Slow runs are done once and kept with `fcn_VD_demoStoredResults` in `Data/demoData_<topic>.mat`; the menu test sets `demoRecompute = true`, so the stored results are checked against the code.
 - A demo speaks of what it shows (L042, Sean 2026-12-30 2:57 PM: "demos - especially conclusions - should emphasize what they actually show, and avoid discussion of items that are not shown"). Each point of a last panel names something an earlier panel showed, with its number. No "what is missing", and nothing about real cars that the demo did not compare. What a demo leaves out, and why, goes in its explanation page.

@@ -71,14 +71,14 @@ One call runs any of the five on the same inputs and gives back the same fields:
 
 ## 3. All five on one road
 
-![All five models on the winding road with the same driver: each model's road-wheel steering along the road; the tire models steer more for the same bends](../Images/DemoExplanation_ModelLadderAnimated_lastPanel.png)
+![All five models on the winding road with the same driver: each model's road-wheel steering along the road; the tire models steer more for the same bends](../Images/DemoExplanation_modelLadderAnimated_lastPanel.png)
 
 The menu demo `script_demo_VD_modelLadderAnimated` drives all five, with the same driver and the same speed plan, on one road made of four zones: gentle bends, tighter bends, a bend that dry grip allows only after braking, and an icy downgrade no real vehicle can make. What it shows, in general terms:
 - Where no tire is near its grip, the five models nearly agree.
 - In tighter bends the models with tires steer more, and their lateral acceleration overshoots more, than the kinematic models for the same curve.
 - Only st5dof and dt7dof know grip: they must brake for the danger bend, and they slide off the ice. The three models with no grip limit drive through the ice as if it were dry, which is wrong; the demo marks where a real vehicle would have slid.
 
-The demo's explanation file, `Documentation_VDClass_DemoExplanation_ModelLadderAnimated.md`, gives that run's numbers.
+The demo's explanation file, `Documentation_VD_DemoExplanation_modelLadderAnimated.md`, gives that run's numbers.
 
 ## 4. Mismatches a student can trip on
 
@@ -148,5 +148,5 @@ Trace it from the top; the first "yes" names the model. When in doubt, run the n
 
 ## Sources
 - The functions named above (help headers and code), `fcn_VD_getStateNames` (the state lists), `README.md` "Functions" and "Vehicle and road parameters" (the CG's two places, B005).
-- `Documentation_VDClass_DemoExplanation_ModelLadderAnimated.md` (the four-zone road), `..._Tires.md` (where the linear tire parts from the brush tire).
+- `Documentation_VD_DemoExplanation_modelLadderAnimated.md` (the four-zone road), `..._Tires.md` (where the linear tire parts from the brush tire).
 - The stick figures and tire curves: `fcn_VD_plotVehicleStickFigure`, `fcn_VD_st2dofTireForcesLinear`, `fcn_VD_st5dofTireForcesBrush` (front axle, mu 0.75), called as the tires demo calls them.

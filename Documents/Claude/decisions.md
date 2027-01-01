@@ -1918,3 +1918,16 @@ Affects: W189.
 "Sean likes Claude's suggestion in note 1 to move script_test_dt7dofModel(etc) into either demos or test cases. The reason for keeping them separate was the lack of demos that showed the 7dof model behavior in closed loop, so if that's shown somehow, the scripts are no longer needed (which pushes these toward appearing in demos, which Sean is realizing while typing this)."
 Claude's check: seven demos show dt7dof steered in closed loop (trackOneSetting, tuneLookAhead, steeringControllerWithDynamics, brakeAndSwerve, workZoneGravel, osmRouteDrive, rk4VsSimulink), three of them with the speed controlled too. None shows the speed controller alone. The three scripts are removed; two live on as checked cases in `script_test_fcn_VD_dt7dofModelForController`; the third was the same drive as `script_test_mdl_VD_dt7dofModelPathFollowing`. What is missing in the demos is Q451.
 Affects: W189.
+
+## D376 · 2027-01-01 10:09 ET · Sean Brennan (Q449 A)
+The explanation pages and their pictures are named after the demo, as the template wants: `Documentation_VD_DemoExplanation_<topic>.md`, `Images/DemoExplanation_<topic>_<what>`, `<topic>` exactly as in the script's name.
+Affects: W189; changes the name pattern of D114.
+
+## D377 · 2027-01-01 10:09 ET · Sean Brennan (Q450 A)
+The one list of demos stays in `fcn_VD_demoRunExample`, with a written exception. Claude's note: the template check honors exceptions to MUST rules only, and this is one of its release checks, so the exception cannot be entered there yet; that needs a request to the kit, which needs Sean's yes (L040).
+Affects: W189.
+
+## D378 · 2027-01-01 10:09 ET · Sean Brennan (Q451 A, and more)
+"A, but a full demo. For example, it's unclear how to blend the kinematic and dynamic models at very low speed to avoid the singularity. When the speed is equal to zero, this blending can occur at very low speeds. For example below 2 m per second. The blending should smoothly transition the ode models to the kinematic model"
+Claude's reading: a full demo of speed control, from standstill up, and with it a way to run the dynamic models down to zero speed: below about 2 m/s the rates of the dynamic model go over smoothly into those of the kinematic model. Mock-up first.
+Affects: W200.

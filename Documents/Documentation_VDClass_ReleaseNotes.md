@@ -142,7 +142,7 @@ Each dated entry is kept word for word from the history in `script_demo_VD.m`. S
   ratio and slew rate set by the user, for the same option
 - New menu demo: script_demo_VD_steeringActuatorDynamics, what
   they are and what they do to a car and its driver, and its explanation,
-  Documentation_VDClass_DemoExplanation_SteeringActuatorDynamics.md
+  Documentation_VD_DemoExplanation_steeringActuatorDynamics.md
 - WHAT MAY BREAK: two models of the tire library, fcn_VD_tireModel and
   fcn_VD_tireFromAnchors, give different forces than before:
   brush: its friction falls with sliding speed (Svendenius 2003, eq.
@@ -186,7 +186,7 @@ Each dated entry is kept word for word from the history in `script_demo_VD.m`. S
   fcn_VD_tireRelaxationLength
 - New menu demo: script_demo_VD_tireRelaxation, what a
   relaxation length is and what it does to st2dof, and its
-  explanation, Documentation_VDClass_DemoExplanation_TireRelaxation.md
+  explanation, Documentation_VD_DemoExplanation_tireRelaxation.md
 - Anti-lock brakes (W138, D242): fcn_VD_st5dofRK4 and
   fcn_VD_dt7dofRK4 take a new option, BrakeSubsystem=, for a brake
   controller between the torques asked for and the wheels. New
@@ -199,7 +199,7 @@ Each dated entry is kept word for word from the history in `script_demo_VD.m`. S
   fcn_VD_tireBrushStaticRatio, now shared with fcn_VD_tireBrush
 - New menu demo: script_demo_VD_ABS, what ABS does to a
   wheel and to the car, and its explanation,
-  Documentation_VDClass_DemoExplanation_ABS.md
+  Documentation_VD_DemoExplanation_ABS.md
 - The steering actuator (option SteeringSubsystem=) now also in the
   driver solver fcn_VD_st2dofClosedLoopControllerRK4, in
   fcn_VD_controllerDriverPathEvaluate and ...Tune (tune a driver with
@@ -215,7 +215,7 @@ Each dated entry is kept word for word from the history in `script_demo_VD.m`. S
   braking (they read as low as 0.67 for a true 0.9). New function:
   fcn_VD_tireBrushFrictionFromMoment (W142)
 - New menu demo: script_demo_VD_frictionFromMoment, and
-  its explanation, Documentation_VDClass_DemoExplanation_FrictionFromMoment.md
+  its explanation, Documentation_VD_DemoExplanation_frictionFromMoment.md
 - Steering-actuator demo rebuilt: a step of the steering, the same into
   dt7dof open loop, and a driver tuned without the actuator who then
   drives with it (3 Hz bandwidth throughout)

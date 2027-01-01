@@ -13,7 +13,7 @@
 % The actuator is fcn_VD_controllerSubsystemSteeringSecondOrder, put
 % between the driver and the tires by the solvers' option
 % SteeringSubsystem= (W010, D175). Explained panel by panel in
-% Documents/Documentation_VDClass_DemoExplanation_SteeringActuatorDynamics.md.
+% Documents/Documentation_VD_DemoExplanation_steeringActuatorDynamics.md.
 %
 % How to run: first run script_demo_VD from the repo root (it installs the
 % libraries this repo needs and puts its folders on the path), then either

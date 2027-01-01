@@ -403,7 +403,7 @@ A subsystem's fine-scale simulation (a very small time step, without the chassis
 - Every name, test scripts included, stays within MATLAB's 63 characters.
 
 **Scripts.**
-- The main demo `script_demo_VD.m` stays at the repo root; every other demo is `DemoScripts/script_demo_VD_<topic>.m`, with its explanation in `Documents/Documentation_VDClass_DemoExplanation_<topic>.md` (D114).
+- The main demo `script_demo_VD.m` stays at the repo root; every other demo is `DemoScripts/script_demo_VD_<topic>.m`, with its explanation in `Documents/Documentation_VD_DemoExplanation_<topic>.md`, the same `<topic>`, letter for letter (D114, D376).
 - MATLAB-versus-Simulink checks are `Functions/ComparisonScripts/script_compare_<what>_MATvsSIM.m`.
 
 **Data, pictures, documents.**
@@ -583,7 +583,7 @@ In `Functions/ControllersDriver/` (D082, D083). Ways for a driver to keep a spee
 
 ### Routes from a Map (OpenStreetMap)
 
-*New; the inputs may still change.* The functions in `Functions/Maps/` read an OpenStreetMap file, find the shortest road route between two named places, and turn it into a reference path with its speed limits. A drive along it can then be shown on a street or satellite map, drawn by the PlotRoad library. `DemoScripts/script_demo_VD_osmRouteDrive.m` does all of this for the Penn State campus, from the Reber Building to the Berkey Creamery (menu option 7). What it shows and how it works: `Documents/Documentation_VDClass_DemoExplanation_OSMRouteDrive.md`.
+*New; the inputs may still change.* The functions in `Functions/Maps/` read an OpenStreetMap file, find the shortest road route between two named places, and turn it into a reference path with its speed limits. A drive along it can then be shown on a street or satellite map, drawn by the PlotRoad library. `DemoScripts/script_demo_VD_osmRouteDrive.m` does all of this for the Penn State campus, from the Reber Building to the Berkey Creamery (menu option 7). What it shows and how it works: `Documents/Documentation_VD_DemoExplanation_osmRouteDrive.md`.
 
 Map data © OpenStreetMap contributors, under the Open Database License (`Data/OSM_PennStateUniversityPark/LICENSE.txt`).
 

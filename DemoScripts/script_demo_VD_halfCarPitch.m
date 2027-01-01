@@ -12,7 +12,7 @@
 % fcn_VD_suspensionHalfCarPitch, the separate quarter-cars from
 % fcn_VD_suspensionQuarterCarFlexibleTire, the drawing from
 % fcn_VD_plotVehicleStickFigureSide. Explained panel by panel in
-% Documents/Documentation_VDClass_DemoExplanation_HalfCarPitch.md.
+% Documents/Documentation_VD_DemoExplanation_halfCarPitch.md.
 %
 % How to run: first run script_demo_VD from the repo root (it installs the
 % libraries this repo needs and puts its folders on the path), then either

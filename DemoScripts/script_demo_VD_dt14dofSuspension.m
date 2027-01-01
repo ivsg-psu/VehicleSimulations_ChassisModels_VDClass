@@ -11,7 +11,7 @@
 % It follows script_demo_VD_halfCarPitch and script_demo_VD_halfCarRoll, the same
 % car seen from one side at a time (W156, Q429, D346): the motion comes from
 % fcn_VD_dt14dofRK4. Explained panel by panel in
-% Documents/Documentation_VDClass_DemoExplanation_dt14dofSuspension.md.
+% Documents/Documentation_VD_DemoExplanation_dt14dofSuspension.md.
 %
 % How to run: first run script_demo_VD from the repo root (it installs the
 % libraries this repo needs and puts its folders on the path), then either
