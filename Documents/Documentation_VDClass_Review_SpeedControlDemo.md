@@ -61,7 +61,6 @@ Goal: a car that starts from rest and stops again. The tire models cannot do tha
 
 ## Open questions
 
-- Two thoughts from the discussion below: is the message "two models, blended", or "one tire model that also works at rest"? And do peeling out and ice belong in this demo?
 - **Q455** (answered by the feedback below: not yet, think first): may Claude build this demo as shown? (A) Yes, build it (recommended); (B) yes, with changes, which Sean names; (C) not yet, another mock-up first
 
 ## Sean's feedback (2027-01-01 12:38 PM)
@@ -83,10 +82,53 @@ Numbers marked (hand) are estimates on paper, not runs.
 5. **Panel 5.** The default tuning is slow, not PI control: time constant 2 s, so errors fade with about 4 s; with 0.5 s, about 1 s. The launch is limited by torque (at least 7 s to 25 m/s with 1500 N-m). The overshoot comes from the jump in the target; a target that rises as the car can follow removes most of it. The model has no engine delay, so it accepts tunings a real car would not.
 6. **Claude leans** to (c) for the models with wheel spin, and to blending for st2dof, where panels 2 and 3 stay true. It would be wrong if (c) does not match today's dt7dof above 5 m/s, or does not hold a car still on a hill.
 
-**Tested since:** slip as a state, after the paper, against the blending: `Documentation_VDClass_Review_LowSpeedTires.md`, Q456.
+## Notes and verification: one tire model that also works at rest (2027-01-01)
+
+Sean chose slip as a state, in place of the blending of panels 2 and 3 (D383): "Go with the adapted version, as a solver option." The solver has it now, as `TireSlipStates`. These notes go into the demo's explanation page when the demo is built.
+
+- **The idea:** each tire is a spring that sliding stretches and rolling relaxes, after Bernard and Clover (SAE 950311, 1995). Nothing is divided by speed, so one model serves from standstill to highway speed.
+- **Panel 1's right plot:** today's tires react at 1/speed, and steps of 0.01 s are too long at any normal speed. With slip as a state the fastest rate stays at 357 per second, and steps of 1.8 ms fit every speed.
+
+![Fastest rate of the tires against speed, today and with slip as a state](../Images/LowSpeedTires_fastestRate.png)
+
+- **The time step:** 10 steps in each period of the fastest natural frequency. The paper's formulas give 8 Hz, with the wheels locked; a wheel that can turn swings at 50 to 57 Hz, and that sets the step.
+- **Why not the blending:** a kinematic car cannot slide sideways, and its wheels cannot spin. It stops a sideways slide at once, where the car should slide 3.12 m.
+- **Why not the paper as printed:** after a sideways slide the car creeps back up the slope, and a parked car stays put on ice.
+
+How the option was checked:
+
+| Check | By hand or reference | Result |
+|---|---|---|
+| Locked wheels on a 30% slope from 5 m/s, friction 0.35 | stops after 26.61 m | 26.67 m, and stays |
+| The same on a 40% slope | must not stop | does not stop |
+| Slide sideways down a 20% bank from 3 m/s, friction 0.35 | 3.12 m | 3.12 m, rests at 3.08 m |
+| Parked on a 10% slope, then ice (friction 0.05), speed after 3 s | 1.46 m/s | 1.47 m/s |
+| Front wheels spinning on ice (friction 0.1), speed after 1 s | 0.58 m/s | 0.57 m/s |
+| Steady turns, 8 to 22 m/s: yaw rate | the usual slip | within 0.1% |
+| Braking in a turn from 20 m/s, friction 0.9 and 0.4: place after 2 s | the usual slip | 1 cm apart with short relaxation lengths; 4 to 10 cm with the defaults, whose forces build up more slowly |
+| Runs without the option | the solver before the change | the same, bit for bit (16 runs) |
+
+What is not verified:
+
+- **No measured data.** The checks are against hand calculations, the usual slip, and the paper's figures, not against a real car at walking pace.
+- **The longitudinal relaxation length (0.091 m) is the paper's guess:** its authors know of no measured one. It sets the 50 to 57 Hz of the wheels, and so the time step.
+- **The sideways one (0.91 m) is the paper's value** for a passenger-car tire. It may be long for a Prius tire.
+- **The changes to the paper are this library's own,** not published work that has been checked.
+- **Not tried:** the suspension model (dt14dof), Simulink, and roads with different friction left and right.
+
+All cases and figures: `Documentation_VDClass_Review_LowSpeedTires.md`.
+
+**What this changes in the mock-up** (a second version comes next, for Sean's review):
+
+1. Panel 1 gets the line for slip as a state.
+2. Panel 2 stays: it shows where the kinematic model is good enough.
+3. Panel 3 shows one tire model at rest, instead of two models mixed.
+4. Panel 4 is run again with the option.
+5. Panel 5 gets a faster PI controller.
 
 ## Change log
 
+- 2027-01-01 15:55, Claude: notes and verification of slip as a state (D383)
 - 2027-01-01 14:53, Claude: pointer to the test of the paper (W202)
 - 2027-01-01 12:45 PM, Claude: Sean's feedback and the think session added
 

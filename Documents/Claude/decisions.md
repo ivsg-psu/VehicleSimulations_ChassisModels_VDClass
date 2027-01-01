@@ -1949,3 +1949,8 @@ Affects: W189.
 "Can Claude set up a test simulation that follows the paper so that we can evaluate whether to follow the paper, rather than the blending, in handling low speed dynamics? Let's wait before adding this to a demo until we test and prove it out." Time steps: "generally the simulation samples each period of the natural frequency at least 10 times."
 Until Sean has chosen (Q456), the blending option (D379) is not built.
 Affects: W200, W202.
+
+## D383 · 2027-01-01 15:45 ET · Sean Brennan (Q456 A)
+"Go with the adapted version, as a solver option. As well, the notes and verification steps as noted above are very useful and should be included in the documentation of both the demo markdown file and the readme for the repo."
+The option is `TireSlipStates` of st5dof and dt7dof, off by default. Supersedes D379 (the blending), which is not built.
+Affects: W200, W202.

@@ -512,8 +512,38 @@ Vehicle parameters come from `Functions/Parameters/` (for example `fcn_VD_vehicl
 * Wheel spin is stiff (wheel slip settles in a few milliseconds), so each time step is split into substeps chosen from the speed.
 * Load transfer uses the previous step's acceleration, as in the older models; the derivative functions take it as an input, with no global variables.
 * Changes from the older models: a locked wheel's slip is held at -0.99 (at -1 the tire equations divide by zero); a wheel cannot carry less than zero load (it lifts); optional aerodynamic drag and rolling resistance. The tests check that the new derivatives give the older models' numbers exactly when these do not act.
-* A run ends when the forward speed falls below `StopSpeed`, as "stopped" or, if the car is still sliding sideways, "spun out" (`results.EndReason`).
+* A run ends when the forward speed falls below `StopSpeed`, as "stopped" or, if the car is still sliding sideways, "spun out" (`results.EndReason`). Not so with the option `TireSlipStates`, next.
 * Steering can be open loop (given over time in the inputs) or closed loop: with the option `SteeringController` (a controller name from `fcn_VD_controllerDriverPath`, its parameters, and a reference path), a driver controller steers toward the path once per time step, seeing the vehicle's present speed, while the inputs still give the wheel torques (W045, D063).
+
+**Starting from rest, stopping, and standing on a hill** (*new*, W202). A tire's slip is usually a speed divided by the wheel's speed, so it has no value at rest, and the tires react faster and faster as the car slows. With the option `TireSlipStates="defaults"`, `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4` make slip a state instead: each tire is a spring that sliding stretches and rolling relaxes. The idea is Bernard and Clover's (SAE 950311, see [References](#references)). The option is off by default.
+* **What it allows:** a run may start from rest, spin its wheels, slide to a stop, hold on a slope, or roll backward. It lasts to the end of its time interval.
+* **Torque:** a negative wheel torque is a brake, which also holds a standing wheel. So the car cannot be driven backward.
+* **Time step:** one step fits every speed. The rule is 10 steps in each period of the fastest natural frequency. The paper's formulas take the wheels as locked (about 8 Hz for the Prius), but a wheel that can turn swings against its tire at 50 to 57 Hz, so the step is 1.8 ms, not 12 ms. `fcn_VD_tireSlipStates` calculates the frequencies and the step.
+* **Changes to the paper:** the stretch stops where friction cannot hold more, and the damping near zero speed is limited by friction too. As printed, a car that slides sideways down a slope creeps back up, and a parked car stays put on ice.
+* **Not together with** `TireRelaxationLength`, `TirePeakOverSliding` or `BrakeSubsystem`.
+
+How it was checked (`fcn_VD_dt7dofRK4`, 2013 Prius without drag and rolling resistance):
+
+| Check | By hand or reference | Result |
+|---|---|---|
+| Locked wheels on a 30% slope from 5 m/s, friction 0.35 | stops after 26.61 m | 26.67 m, and stays |
+| The same on a 40% slope | must not stop | does not stop |
+| Slide sideways down a 20% bank from 3 m/s, friction 0.35 | 3.12 m | 3.12 m, rests at 3.08 m |
+| Parked on a 10% slope, then ice (friction 0.05), speed after 3 s | 1.46 m/s | 1.47 m/s |
+| Front wheels spinning on ice (friction 0.1), speed after 1 s | 0.58 m/s | 0.57 m/s |
+| Steady turns, 8 to 22 m/s: yaw rate | the usual slip | within 0.1% |
+| Braking in a turn from 20 m/s, friction 0.9 and 0.4: place after 2 s | the usual slip | 1 cm apart with short relaxation lengths; 4 to 10 cm with the defaults, whose forces build up more slowly |
+| Runs without the option | the solver before the change | the same, bit for bit (16 runs) |
+
+What is not verified:
+
+* **No measured data.** The checks are against hand calculations, the usual slip, and the paper's figures, not against a real car at walking pace.
+* **The longitudinal relaxation length (0.091 m) is the paper's guess:** its authors know of no measured one. It sets the 50 to 57 Hz of the wheels, and so the time step.
+* **The sideways one (0.91 m) is the paper's value** for a passenger-car tire. It may be long for a Prius tire.
+* **The changes to the paper are this library's own,** not published work that has been checked.
+* **Not tried:** the suspension model (dt14dof), Simulink, and roads with different friction left and right.
+
+All cases, with figures, and the comparison with the paper as printed: `Documents/Documentation_VDClass_Review_LowSpeedTires.md`.
 
 The script `DemoScripts/script_demo_VD_brakeAndSwerve.m` shows stopping distance against brake torque, where the linear st2dof model stops agreeing with the brush-tire models (one sine of steering, open loop: the same input to every model), a closed-loop lane change while braking (locked wheels cannot steer), and braking on split friction. What each step shows and why it is built that way: `Documents/Documentation_VDClass_DemoBrakeAndSwerve.md`.
 
@@ -699,6 +729,7 @@ All values can change with the load in the car (passengers, fuel, cargo). They a
 | `TireFrontCorneringCoefficient`, `TireRearCorneringCoefficient` | 8, 11 per rad | S, D209, D210 | Cornering stiffness divided by the normal force. Sean, 2026-12-18 (Q251 A): economy and touring sedans sit at about 8 to 9.7 per rad; rear above front gives about 1.9 deg/g of understeer. Was 10.2, 14.2 before D209. |
 | Cornering stiffness `Ca`, per wheel | front 32,690 N/rad, rear 29,510 N/rad | C, D052, D210 | Cornering coefficient x static wheel load. Sean: of the many ways to get it, this is probably the best. It also makes the 5- and 7-DOF models agree with the 2-DOF model at small slip. |
 | Longitudinal stiffness `Cx`, per wheel | front about 73,400, rear about 95,200 N per unit slip | S, D051, D054, D210 | Cx = Ca x (patch width / patch length): longitudinal force deforms the tire along the patch, so the tire is stiffer that way. A first approximation that, in Sean's words, "works surprisingly well". |
+| Relaxation lengths for `TireSlipStates` | sideways 0.91 m, along the wheel 0.091 m | E, D383 | The values of Bernard and Clover (SAE 950311, 1995), who call the first fairly typical for a passenger car and know of no data for the second. Settings of `fcn_VD_tireSlipStates`. |
 
 ### C. Brakes, drag and rolling resistance
 
@@ -812,6 +843,7 @@ The rule for the revision history in script_demo_VD.m: full notes until the rele
 
 * J. Svendenius, *Tire Models for Use in Braking Applications*, licentiate thesis ISRN LUTFD2/TFRT--3232--SE, Lund Institute of Technology, November 2003. The brush tire model; `fcn_VD_tireBrush` names the equation and page of each step. The IVSG team's copy: `LargeData/References/Svendenius_2003_TireModelsForUseInBrakingApplications_LicentiateThesis.pdf` (where to get `LargeData`: [Directories](#directories)). Lund University lets anyone [read it online](https://lup.lub.lu.se/search/files/4386030/8840416.pdf) but not redistribute it, so it is not in this repo.
   * **Misprint in this thesis:** eq. (3.40), p. 37, the sliding part of the aligning moment, is printed with a minus sign. It should be a plus: the integral on the line just above it gives a plus, and so does a direct sum over the bristles. The code here uses the plus.
+* J. E. Bernard and C. L. Clover, "Tire Modeling for Low-Speed and High-Speed Calculations", SAE Technical Paper 950311, 1995, [saemobilus.sae.org](https://saemobilus.sae.org/papers/tire-modeling-low-speed-high-speed-calculations-950311). Slip and slip angle as states, for cars that start and stop; `fcn_VD_tireSlipStates` says where this library differs. The IVSG team's copy: `LargeData/950311.pdf` (not in this repo; SAE's copyright).
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 

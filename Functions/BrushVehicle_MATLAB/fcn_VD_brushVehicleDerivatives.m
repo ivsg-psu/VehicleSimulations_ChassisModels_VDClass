@@ -48,13 +48,21 @@ function [dStatesDt, acceleration, tireForce, steadyLateralForce, wheelSlip] = f
 %
 %      states: (6 + N) x 1, [U; V; r; each wheel's spin speed; X; Y; Phi];
 %      or (6 + 2N) x 1, with each tire's lateral ground force (N) after
-%      them: the tires then have a relaxation length (W131).
+%      them: the tires then have a relaxation length (W131); or (6 + 3N) x 1,
+%      with each tire's stretch along and across the wheel (no units) after
+%      them: slip is then a state, and the car can stand still (W202,
+%      fcn_VD_tireSlipStates). A negative torque is then a brake: it works
+%      against the wheel's turning, either way, and holds a standing wheel.
 %
 %      inputs: 1 + N values, [front steering angle, each wheel's torque];
 %      or 2N, [each wheel's steering angle, each wheel's torque].
 %
 %      vehicle, delayedAcceleration, frictionCoefficient, roadProperties:
 %      as in fcn_VD_dt7dofDerivatives, one value per wheel where it says so.
+%      With slip states, vehicle.TireSlipStates is the structure of
+%      fcn_VD_tireSlipStates, with two more fields, N x 1, that the solver
+%      keeps: Locked (true: the brake holds the wheel) and SpinDirection
+%      (1, 0 or -1, the way the wheel turns, or would turn).
 %
 %      loadTransfer: 'both' (4 wheels only), 'longitudinal', or 'none'
 %      ('default' is an older name for it).
@@ -75,7 +83,8 @@ function [dStatesDt, acceleration, tireForce, steadyLateralForce, wheelSlip] = f
 %
 %      steadyLateralForce: N x 1, the tire model's Fy before any relaxation.
 %
-%      wheelSlip: N x 1, the slip ratios used.
+%      wheelSlip: N x 1, the slip ratios used (with slip states, the stretch
+%      along each wheel).
 %
 % DEPENDENCIES:
 %
@@ -103,6 +112,12 @@ function [dStatesDt, acceleration, tireForce, steadyLateralForce, wheelSlip] = f
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_brushVehicleDerivatives
 %   % * Section titles and header as in the IVSG template; same code (W189)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_brushVehicleDerivatives
+%   % * Slip as a state (W202, D383, after SAE 950311): with 6 + 3N states
+%   %   the car can start from rest, stop and stand on a hill. With the
+%   %   other sizes the answers are unchanged, bit for bit
 
 % TO-DO:
 %
@@ -153,11 +168,14 @@ if 0==flag_max_speed && flag_check_inputs
 		error('fcn_VD_brushVehicleDerivatives:wheelLayout', 'wheelLayout must come from fcn_VD_wheelsLayout.');
 	end
 	numberOfWheels = numel(wheelLayout.IsFront);
-	if ~isnumeric(states) || ~any(numel(states)==[6 + numberOfWheels, 6 + 2*numberOfWheels]) || ~iscolumn(states)
-		error('fcn_VD_brushVehicleDerivatives:states', 'states must be a column [U; V; r; each wheel''s spin speed; X; Y; Phi], or that with each tire''s relaxed lateral force after it.');
+	if ~isnumeric(states) || ~any(numel(states)==[6 + numberOfWheels, 6 + 2*numberOfWheels, 6 + 3*numberOfWheels]) || ~iscolumn(states)
+		error('fcn_VD_brushVehicleDerivatives:states', 'states must be a column [U; V; r; each wheel''s spin speed; X; Y; Phi], or that with each tire''s relaxed lateral force, or its two slip states, after it.');
 	end
 	if numel(states)==6 + 2*numberOfWheels && ~isfield(vehicle, 'TireRelaxationLength')
 		error('fcn_VD_brushVehicleDerivatives:relaxation', 'With relaxed lateral forces in the states, vehicle needs the field TireRelaxationLength (m).');
+	end
+	if numel(states)==6 + 3*numberOfWheels && ~isfield(vehicle, 'TireSlipStates')
+		error('fcn_VD_brushVehicleDerivatives:slipStates', 'With slip states, vehicle needs the field TireSlipStates (see fcn_VD_tireSlipStates).');
 	end
 	if ~isnumeric(inputs) || ~any(numel(inputs)==[1 + numberOfWheels, 2*numberOfWheels])
 		error('fcn_VD_brushVehicleDerivatives:inputs', 'inputs must be [front steering, each wheel''s torque] or [each wheel''s steering, each wheel''s torque].');
@@ -212,6 +230,7 @@ else
 end
 mu = frictionCoefficient(:);         % one value, or one per wheel
 rollingRadius = vehicle.Re(:).*ones(N,1);    % one value per wheel
+flagSlipStates = numel(states) == 6 + 3*N;   % slip is a state (W202)
 
 % Velocity of each wheel, in the body frame: [x y] (fcn_VD_wheelsVelocities)
 wheelVelocity = [U - wheelLayout.Y*r, V + wheelLayout.X*r];
@@ -230,6 +249,9 @@ wheelSlip(rollingForward) = (rollingRadius(rollingForward).*omega(rollingForward
 % divides by (1 + wheel slip), so a fully locked wheel gave huge or NaN
 % forces. At -0.99 the tire is fully sliding anyway.
 wheelSlip = min(max(wheelSlip, -0.99), 1);
+if flagSlipStates
+	wheelSlip = states(7+N:6+2*N);
+end
 
 % Friction that falls with the sliding speed (optional, W138): higher while
 % the patch still grips, so the braking force has a peak (Svendenius 2003,
@@ -265,8 +287,14 @@ end
 normalForce = max(normalForce, 0);
 
 % Brush tire forces with combined slip (fcn_VD_tireBrushCombinedSlips, fcn_VD_tireBrushForces)
-sigmaX = wheelSlip./(wheelSlip + 1);
-sigmaY = tan(slipAngle)./(wheelSlip + 1);
+if flagSlipStates
+	[sigmaX, sigmaY, dSlipStatesDt] = fcn_INTERNAL_stretchedTires(states(7+N:6+2*N), states(7+2*N:6+3*N), ...
+		wheelForwardVelocity, wheelVelocity(:,2).*cos(steeringAngle) - wheelVelocity(:,1).*sin(steeringAngle), ...
+		rollingRadius.*omega, mu.*normalForce, normalForce, vehicle);
+else
+	sigmaX = wheelSlip./(wheelSlip + 1);
+	sigmaY = tan(slipAngle)./(wheelSlip + 1);
+end
 sigma = sqrt(sigmaX.^2 + sigmaY.^2);
 sigma(0==sigma) = eps;
 Psi = sqrt((vehicle.Cx(:).*sigmaX).^2 + (vehicle.Ca(:).*sigmaY).^2)./max(abs(3*mu.*normalForce), realmin);
@@ -301,6 +329,14 @@ end
 if isfield(vehicle,'RollingResistanceCoefficient') && U > 0
 	resistanceForce = resistanceForce + vehicle.RollingResistanceCoefficient*vehicle.m*g;
 end
+if flagSlipStates && isfield(vehicle,'RollingResistanceCoefficient')
+	% Against the motion either way, and fading out below 0.05 m/s, so that
+	% it does not push a standing car
+	resistanceForce = vehicle.RollingResistanceCoefficient*vehicle.m*g*min(max(U/0.05, -1), 1);
+	if isfield(vehicle,'AeroDragFactor')
+		resistanceForce = resistanceForce + vehicle.AeroDragFactor*U*abs(U);
+	end
+end
 
 % Force and moment balance (fcn_VD_wheelsBodyAcceleration)
 ax = sum(bodyForce(:,1))/vehicle.m - g*cos(roadProperties.bank_angle)*sin(roadProperties.grade) - resistanceForce/vehicle.m;
@@ -314,7 +350,14 @@ else
 	yawMoment = vehicle.a*bodyForce(1,2) - vehicle.b*bodyForce(2,2);
 end
 dRdt = yawMoment/vehicle.Izz;
-dOmegaDt = (wheelTorque - rollingRadius.*tireForce(:,1))./vehicle.Iw(:);
+if flagSlipStates
+	% A negative torque is a brake: against the wheel's turning, or holding it
+	brakeTorque = max(-wheelTorque, 0);
+	dOmegaDt = (max(wheelTorque, 0) - brakeTorque.*vehicle.TireSlipStates.SpinDirection - rollingRadius.*tireForce(:,1))./vehicle.Iw(:);
+	dOmegaDt(vehicle.TireSlipStates.Locked) = 0;
+else
+	dOmegaDt = (wheelTorque - rollingRadius.*tireForce(:,1))./vehicle.Iw(:);
+end
 acceleration = [ax; ay; dRdt; dOmegaDt];
 
 % States (fcn_VD_wheelsStateEquation) and pose (fcn_VD_body2GlobalCoordinatesDerivatives)
@@ -325,6 +368,9 @@ dStatesDt = [ax + r*V; ay - r*U; dRdt; dOmegaDt; ...
 % wheel's rolling speed (fcn_VD_tireRelaxation)
 if flagRelaxation
 	dStatesDt = [dStatesDt; abs(wheelForwardVelocity)./vehicle.TireRelaxationLength(:).*(steadyLateralForce - tireForce(:,2))];
+end
+if flagSlipStates
+	dStatesDt = [dStatesDt; dSlipStatesDt];
 end
 
 %% Plot the results (for debugging)?
@@ -357,3 +403,44 @@ end % Ends main function
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fcn_INTERNAL_stretchedTires
+function [sigmaX, sigmaY, dSlipStatesDt] = fcn_INTERNAL_stretchedTires(stretchX, stretchY, forwardSpeed, sidewaysSpeed, treadSpeed, frictionForce, normalForce, vehicle)
+% Tires whose slip is a state (fcn_VD_tireSlipStates has the equations and
+% their source): the slips to give the brush tire, and the rates of the two
+% stretches
+g = 9.81;
+settings = vehicle.TireSlipStates;
+Ca = vehicle.Ca(:); Cx = vehicle.Cx(:);
+slidingSpeed = treadSpeed - forwardSpeed;
+
+% What undoes the stretch: rolling, or sliding once friction holds no more
+% (the brush tire slides fully where hypot(Cx sigmaX, Ca sigmaY) = 3 mu Fz;
+% 1 N keeps a lifted wheel from dividing by zero)
+relaxingSpeed = max(abs(treadSpeed), hypot(Cx.*slidingSpeed, Ca.*sidewaysSpeed)./max(3*frictionForce, 1));
+
+% Where that would be too fast for the time step, over a longer distance;
+% the stretch it settles to is the same
+fastestRate = 1/settings.LongestStep;
+lengthX = max(settings.LongitudinalLength, relaxingSpeed/fastestRate);
+lengthY = max(settings.LateralLength, relaxingSpeed/fastestRate);
+stretchXRate = (slidingSpeed - relaxingSpeed.*stretchX)./lengthX;
+stretchYRate = (sidewaysSpeed - relaxingSpeed.*stretchY)./lengthY;
+dSlipStatesDt = [stretchXRate; stretchYRate];
+
+% Damping, as a part of the stretch. Along the wheel: of the whole car if the
+% brake holds the wheel, of the wheel alone if it can turn. Across it: of
+% the car, fading out above a tread speed of about 1 m/s, where rolling
+% itself damps the motion. (Time = 2 x damping ratio / natural frequency)
+% Both fade out above a sliding speed of 0.15 m/s. Only the spring's own
+% motion counts, not what sliding undoes: that part would turn a sliding
+% tire's force around each time its load drops
+timeX = 2*settings.WheelDampingRatio./sqrt(Cx.*vehicle.Re(:).^2./(vehicle.Iw(:).*settings.LongitudinalLength));
+timeXLocked = 2*settings.DampingRatio./sqrt(g*Cx./(max(normalForce, 1).*settings.LongitudinalLength));
+timeX = timeX.*ones(size(treadSpeed));
+timeX(settings.Locked) = timeXLocked(settings.Locked);
+timeY = 2*settings.DampingRatio./sqrt(g*Ca./(max(normalForce, 1).*settings.LateralLength))./(1 + treadSpeed.^2);
+notSliding = 1./(1 + (slidingSpeed.^2 + sidewaysSpeed.^2)/0.15^2);
+sigmaX = stretchX + notSliding.*timeX.*(slidingSpeed - abs(treadSpeed).*stretchX)./settings.LongitudinalLength;
+sigmaY = stretchY + notSliding.*timeY.*(sidewaysSpeed - abs(treadSpeed).*stretchY)./settings.LateralLength;
+end % Ends fcn_INTERNAL_stretchedTires

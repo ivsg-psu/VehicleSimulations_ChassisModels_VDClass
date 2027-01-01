@@ -24,7 +24,12 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_brushVehicleRK4(mode
 %   * A braked wheel cannot spin backward: a wheel speed below zero is set
 %     to zero (locked; the tire slides).
 %   * The run ends early when the forward speed U falls below StopSpeed:
-%     the tire equations divide by U.
+%     the tire equations divide by U. Not so with TireSlipStates (W202):
+%     slip is then a state, a run may start from rest, stop, stand on a
+%     hill or roll backward, and it always lasts to the end.
+%   * With TireSlipStates, a negative torque is a brake that works against
+%     the wheel's turning either way, and holds a wheel that stands until
+%     the road turns it with more than that torque.
 %   * One total wheel torque is split between the axles: braking by load
 %     (front share = (b + h * deceleration/g)/L, D053), driving by
 %     DriveFrontShare; then evenly between an axle's wheels.
@@ -62,6 +67,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_brushVehicleRK4(mode
 %      fcn_VD_roadSurface (only with RoadSurface)
 %      fcn_VD_pathLateralOffset (only with a Grade along a road)
 %      fcn_VD_tireRelaxationLength (only with TireRelaxationLength)
+%      fcn_VD_tireSlipStates (only with TireSlipStates)
 %      fcn_VD_tireBrushStaticRatio (only with TirePeakOverSliding above 1)
 %
 % EXAMPLES:
@@ -90,6 +96,12 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_brushVehicleRK4(mode
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_brushVehicleRK4
 %   % * Section titles and header as in the IVSG template; same code (W189)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_brushVehicleRK4
+%   % * New option TireSlipStates (W202, D383, after SAE 950311): slip as a
+%   %   state, so a run may start from rest and stop. Off by default;
+%   %   runs without it are unchanged, bit for bit
 
 % TO-DO:
 %
@@ -116,6 +128,7 @@ arguments
 	options.SteeringSubsystem = []
 	options.BrakeSubsystem = []
 	options.TireRelaxationLength = []
+	options.TireSlipStates = []
 	options.TirePeakOverSliding = 1
 	options.RoadSurface = []
 	options.StiffnessReferenceFriction = []
@@ -185,7 +198,7 @@ if flag_check_inputs
 	if ~isstruct(vehicleParameters)
 		error([callerName ':vehicleParameters'], 'vehicleParameters must be a structure.');
 	end
-	if initialStates(1) <= options.StopSpeed
+	if initialStates(1) <= options.StopSpeed && isempty(options.TireSlipStates)
 		error([callerName ':tooSlow'], 'The starting speed U (%.2f m/s) must be above StopSpeed (%.2f m/s).', initialStates(1), options.StopSpeed);
 	end
 	if ~isempty(options.SteeringController) && (~isstruct(options.SteeringController) || ...
@@ -230,6 +243,11 @@ if N==2 && strcmpi(options.LoadTransfer, 'both')
 	error([callerName ':loadTransfer'], 'A single-track car has no left and right, so LoadTransfer cannot be "both": use "longitudinal" or "none".');
 end
 
+% Checked in fast mode too: these would give wrong answers without a word
+if ~isempty(options.TireSlipStates) && (~isempty(options.TireRelaxationLength) || options.TirePeakOverSliding ~= 1 || ~isempty(options.BrakeSubsystem))
+	error([callerName ':tireSlipStates'], 'TireSlipStates does not work with TireRelaxationLength (it has its own), TirePeakOverSliding or BrakeSubsystem.');
+end
+
 flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
 
 %% Main code
@@ -272,6 +290,15 @@ if ~flagFrictionPeak && isfield(vehicle, 'BrushStaticRatio')
 end
 staticLoads = wheelLayout.LoadShare.*(isFront*vehicle.b + ~isFront*vehicle.a)*vehicle.m*g/vehicle.L;   % N
 frictionSolved = [];
+% Slip as a state (optional, W202): two more states per tire, its stretch
+% along and across the wheel; and the natural frequencies that set the step
+flagSlipStates = ~isempty(options.TireSlipStates);
+if flagSlipStates
+	vehicle.TireSlipStates = fcn_VD_tireSlipStates(options.TireSlipStates, vehicle, staticLoads);
+	vehicle.TireSlipStates.Locked = false(N,1);
+	vehicle.TireSlipStates.SpinDirection = zeros(N,1);
+	slipStates = 7+N:6+3*N;    % where they are among the states
+end
 % A grade that changes along a road (optional, W115): looked up each step
 flagGradeAlongRoad = isstruct(options.Grade);
 if flagGradeAlongRoad
@@ -384,6 +411,9 @@ inputsUsed = nan(Ntimes, 1 + N);
 accelerationHistory = nan(Ntimes, 2);
 tireForceHistory = nan(Ntimes, 2*N);   % [Fx of each wheel, Fy of each wheel], wheel frame
 steadyForceHistory = nan(Ntimes, N);   % the tire model's Fy, before any lag
+if flagSlipStates
+	slipStateHistory = nan(Ntimes, 2*N);
+end
 delayedAcceleration = [0; 0];
 maxSubstepsUsed = 0;
 flagStopped = false;
@@ -478,6 +508,11 @@ for ith_time = 1:Ntimes
 		currentStates = [currentStates; steadyForceNow]; %#ok<AGROW>
 	end
 
+	% The tires' stretches start where steady rolling would hold them
+	if flagSlipStates && ith_time==1
+		currentStates = [currentStates; fcn_INTERNAL_startingStretches(currentStates, thisInput, vehicle, mu.*staticLoads, wheelLayout)]; %#ok<AGROW>
+	end
+
 	% The acceleration at the start of this step: recorded, and used as the
 	% load-transfer memory for the NEXT step (as the old model did)
 	[~, accelerationNow, tireForceNow, steadyForceNow, wheelSlipNow] = fcn_VD_brushVehicleDerivatives(currentStates, thisInput, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, wheelLayout, -1);
@@ -486,6 +521,9 @@ for ith_time = 1:Ntimes
 	steadyForceHistory(ith_time,:) = steadyForceNow';
 	if flagRecordSlips
 		wheelSlipHistory(ith_time,:) = wheelSlipNow';
+	end
+	if flagSlipStates
+		slipStateHistory(ith_time,:) = currentStates(slipStates)';
 	end
 	if flagBrakeSubsystem
 		torqueCommandHistory(ith_time,:) = thisInput(2:end);
@@ -503,7 +541,7 @@ for ith_time = 1:Ntimes
 	% End when the forward speed U is (nearly) zero. If the vehicle is
 	% still sliding sideways, it has spun out, not stopped: the tire
 	% equations divide by U, so the run cannot go on either way.
-	if currentStates(1) < options.StopSpeed
+	if currentStates(1) < options.StopSpeed && ~flagSlipStates
 		lastRow = ith_time;
 		if abs(currentStates(2)) < options.StopSpeed
 			flagStopped = true;
@@ -521,6 +559,10 @@ for ith_time = 1:Ntimes
 	thisDeltaT = simulationTimes(ith_time+1) - simulationTimes(ith_time);
 	if isnumeric(options.Substeps)
 		Nsubsteps = options.Substeps;
+	elseif flagSlipStates
+		% So many steps in each period of the fastest natural frequency, which
+		% does not depend on the speed
+		Nsubsteps = max(ceil(thisDeltaT/vehicle.TireSlipStates.LongestStep - 1E-9), 1);
 	else
 		speedForStiffness = max(abs(currentStates(1)), options.StopSpeed);
 		wheelTimeConstant = min(vehicle.Iw(:).*speedForStiffness./(rollingRadius.^2.*vehicle.Cx(:)));
@@ -570,6 +612,8 @@ for ith_time = 1:Ntimes
 			% (the lagged lateral forces go on from their capped values)
 			[k1, ~, groundForce] = fcn_VD_brushVehicleDerivatives(currentStates,                  inputStart,  vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, wheelLayout, -1);
 			currentStates(relaxedStates) = groundForce(:,2);
+		elseif flagSlipStates
+			[k1, vehicle.TireSlipStates] = fcn_INTERNAL_firstSlopeWithBrakes(currentStates, inputStart, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, wheelLayout);
 		else
 			k1 = fcn_VD_brushVehicleDerivatives(currentStates,                  inputStart,  vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, wheelLayout, -1);
 		end
@@ -578,7 +622,15 @@ for ith_time = 1:Ntimes
 		k4 = fcn_VD_brushVehicleDerivatives(currentStates + subDeltaT*k3,     inputEnd,    vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, wheelLayout, -1);
 		currentStates = currentStates + (subDeltaT/6)*(k1 + 2*k2 + 2*k3 + k4);
 		% A braked wheel locks; it does not spin backward
-		currentStates(wheelStates) = max(currentStates(wheelStates), 0);
+		if flagSlipStates
+			% (the brake stops it from either side; without a brake it may turn
+			% backward)
+			spinBefore = vehicle.TireSlipStates.SpinDirection;
+			stoppedByBrake = inputStart(2:end)' < 0 & spinBefore.*currentStates(wheelStates) < 0;
+			currentStates(wheelStates(stoppedByBrake)) = 0;
+		else
+			currentStates(wheelStates) = max(currentStates(wheelStates), 0);
+		end
 	end
 	if flagBrakeSubsystem
 		inputsUsed(ith_time,2:end) = torqueSum'/samplesPerStep;   % the mean let through in this step
@@ -602,6 +654,16 @@ end
 % Distance driven, along the path
 namedStates = fcn_VD_statesToStruct(stateTrajectory, modelName, FigNum=-1);   % the states by name
 pathSteps = sqrt(sum(diff([namedStates.X namedStates.Y]).^2, 2));
+if flagSlipStates
+	% The run goes on after the car stops: it stopped if it is at rest at the
+	% end, and then when it last moved faster than 1 cm/s
+	lastMoving = max([0; find(hypot(namedStates.U, namedStates.V) > 0.01, 1, 'last')]);
+	flagStopped = lastMoving < lastRow;
+	if flagStopped
+		stopTime = t(lastMoving + 1);
+		pathSteps = pathSteps(1:lastMoving);
+	end
+end
 if flagStopped
 	stopDistance = sum(pathSteps);
 else
@@ -633,6 +695,10 @@ if flagBrakeSubsystem
 end
 if flagRelaxation
 	results.TireForcesLateralSteady = steadyForceHistory;
+end
+if flagSlipStates
+	results.TireStretchLongitudinal = slipStateHistory(1:lastRow,1:N);
+	results.TireStretchLateral = slipStateHistory(1:lastRow,N+1:2*N);
 end
 if flagSteeringSubsystem
 	results.SteeringCommand = steeringCommandHistory(1:lastRow,:);
@@ -734,3 +800,41 @@ function wheelTorques = fcn_INTERNAL_splitTorque(totalTorque, frontShare, wheelL
 axleShare = frontShare*wheelLayout.IsFront + (1 - frontShare)*~wheelLayout.IsFront;
 wheelTorques = (wheelLayout.LoadShare.*axleShare)'*totalTorque;
 end % Ends fcn_INTERNAL_splitTorque
+
+%% fcn_INTERNAL_startingStretches
+function stretches = fcn_INTERNAL_startingStretches(states, input, vehicle, frictionForce, wheelLayout)
+% The tires' stretches at the start (TireSlipStates): those of steady
+% rolling or sliding at the starting speeds, and none for a wheel at rest
+steeringAngle = input(1)*wheelLayout.Front;
+N = numel(wheelLayout.X);
+velocityX = states(1) - wheelLayout.Y*states(3);
+velocityY = states(2) + wheelLayout.X*states(3);
+forwardSpeed = velocityX.*cos(steeringAngle) + velocityY.*sin(steeringAngle);
+sidewaysSpeed = velocityY.*cos(steeringAngle) - velocityX.*sin(steeringAngle);
+treadSpeed = vehicle.Re(:).*states(4:3+N);
+slidingSpeed = treadSpeed - forwardSpeed;
+relaxingSpeed = max(abs(treadSpeed), hypot(vehicle.Cx(:).*slidingSpeed, vehicle.Ca(:).*sidewaysSpeed)./max(3*frictionForce, 1));
+isMoving = relaxingSpeed > 0.01;   % m/s
+stretches = [isMoving.*slidingSpeed./max(relaxingSpeed, 0.01); isMoving.*sidewaysSpeed./max(relaxingSpeed, 0.01)];
+end % Ends fcn_INTERNAL_startingStretches
+
+%% fcn_INTERNAL_firstSlopeWithBrakes
+function [k1, slipSettings] = fcn_INTERNAL_firstSlopeWithBrakes(states, input, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, wheelLayout)
+% The first Runge-Kutta slope with TireSlipStates, after finding which wheels
+% the brakes hold: a wheel that stands stays locked until the road turns it
+% with more than the brake's torque. The answer is held for the substep
+N = numel(wheelLayout.X);
+omega = states(4:3+N);
+wheelTorque = reshape(input(2:end), N, 1);
+slipSettings = vehicle.TireSlipStates;
+vehicle.TireSlipStates.SpinDirection = sign(omega);
+[k1, ~, tireForce] = fcn_VD_brushVehicleDerivatives(states, input, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, wheelLayout, -1);
+isStanding = omega == 0 & wheelTorque < 0;
+slipSettings.Locked = isStanding & abs(vehicle.Re(:).*tireForce(:,1)) <= -wheelTorque;
+slipSettings.SpinDirection = sign(omega);
+slipSettings.SpinDirection(isStanding) = -sign(tireForce(isStanding,1));
+if ~isequal(slipSettings, vehicle.TireSlipStates)
+	vehicle.TireSlipStates = slipSettings;
+	k1 = fcn_VD_brushVehicleDerivatives(states, input, vehicle, delayedAcceleration, mu, roadProperties, loadTransfer, wheelLayout, -1);
+end
+end % Ends fcn_INTERNAL_firstSlopeWithBrakes

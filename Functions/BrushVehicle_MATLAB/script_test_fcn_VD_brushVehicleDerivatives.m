@@ -10,6 +10,10 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_brushVehicleDerivatives
 %   % * Section titles and header as in the IVSG template; same code (W189)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_brushVehicleDerivatives
+%   % * Case 20004: slip as a state (W202, D383)
 
 % TO-DO:
 %
@@ -141,6 +145,52 @@ for share = [0.9 1.1]
 	assert(any(tireForce(1,:) ~= 0));                      % the front axle always pushes
 	assert(any(tireForce(2,:) ~= 0) == (share < 1));       % the rear one only while it is on the ground
 end
+
+%% TEST case: slip as a state: settled, it gives the forces of slip from the speeds (TireSlipStates)
+figNum = 20004;
+titleString = sprintf('TEST case: slip as a state: settled, it gives the forces of slip from the speeds (TireSlipStates)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+load(fullfile(pwd,'Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+vehicle = fcn_VD_brushModelParameters(vehicleParameters, Model="dt7dof", FigNum=-1);
+wheelLayout = fcn_VD_wheelsLayout(4, vehicle, FigNum=-1);
+vehicle.TireSlipStates = fcn_VD_tireSlipStates("defaults", vehicle, vehicle.m*9.81/4*ones(4,1));
+vehicle.TireSlipStates.Locked = false(4,1); vehicle.TireSlipStates.SpinDirection = ones(4,1);
+road = struct('grade', 0.02, 'bank_angle', 0.01);
+rng(1);
+numberSettled = 0;
+for ith_try = 1:50
+	speed = 2 + 28*rand;
+	states = [speed; 0.05*speed*randn; 0.1*randn; speed./vehicle.Re(:).*(1 + 0.1*randn(4,1)); 0; 0; 0.3];
+	inputs = [0.05*randn, 100*rand(1,4)];
+	[usual, ~, usualForce] = fcn_VD_brushVehicleDerivatives(states, inputs, vehicle, [0.5; 1], 0.8, road, 'both', wheelLayout, -1);
+	% The stretches a gripping tire settles to: its speeds across and along
+	% the road over the tread's speed
+	steering = inputs(1)*wheelLayout.Front;
+	velocityX = states(1) - wheelLayout.Y*states(3); velocityY = states(2) + wheelLayout.X*states(3);
+	forwardSpeed = velocityX.*cos(steering) + velocityY.*sin(steering); sidewaysSpeed = velocityY.*cos(steering) - velocityX.*sin(steering);
+	treadSpeed = vehicle.Re(:).*states(4:7);
+	settled = [1 - forwardSpeed./treadSpeed; sidewaysSpeed./treadSpeed];
+	[withStates, ~, newForce] = fcn_VD_brushVehicleDerivatives([states; settled], inputs, vehicle, [0.5; 1], 0.8, road, 'both', wheelLayout, -1);
+	% (a sliding tire settles elsewhere; those wheels are left out)
+	isSettled = all(abs(reshape(withStates(11:18), 4, 2)) < 1E-9, 2);
+	assert(all(vecnorm(newForce(isSettled,:) - usualForce(isSettled,:), 2, 2) < 1E-6));
+	if all(isSettled)
+		assert(max(abs(withStates(1:10) - usual)) < 1E-6);
+	end
+	numberSettled = numberSettled + sum(isSettled);
+end
+assert(numberSettled > 100);   % of 200 wheels
+
+% Slip states without their settings stop with an error
+errorID = '';
+try
+	fcn_VD_brushVehicleDerivatives([states; settled], inputs, rmfield(vehicle, 'TireSlipStates'), [0.5; 1], 0.8, road, 'both', wheelLayout);
+catch thisError
+	errorID = thisError.identifier;
+end
+assert(strcmp(errorID, 'fcn_VD_brushVehicleDerivatives:slipStates'));
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

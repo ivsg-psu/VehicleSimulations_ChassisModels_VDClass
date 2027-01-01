@@ -38,7 +38,8 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %          (DriveFrontShare=...), (Substeps=...), (InputSampling=...), ...
 %          (SteeringController=...), (TorqueController=...), ...
 %          (SteeringSubsystem=...), (BrakeSubsystem=...), ...
-%          (TireRelaxationLength=...), (TirePeakOverSliding=...), ...
+%          (TireRelaxationLength=...), (TireSlipStates=...), ...
+%          (TirePeakOverSliding=...), ...
 %          (RoadSurface=...), (FigNum=...))
 %
 % INPUTS:
@@ -158,6 +159,17 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %      never passes mu Fz: when braking starts in a turn, or the friction
 %      drops, the lateral force falls at once.
 %
+%      TireSlipStates: [] (default: slip is calculated from the speeds, and the
+%      run ends below StopSpeed) or the settings that make slip a state, so
+%      that a run may start from rest, stop, and stand on a hill (W202,
+%      after Bernard and Clover, SAE 950311): "defaults", or the structure
+%      fcn_VD_tireSlipStates("defaults") gives, edited. Then StopSpeed is not
+%      used, the run lasts to the end of timeInterval, and FlagStopped tells
+%      whether the car was at rest (below 1 cm/s) at the end. A negative torque is a brake: it holds a wheel that
+%      stands, so the car cannot be driven backward, only roll. The substeps
+%      do not depend on the speed. Not with TireRelaxationLength,
+%      TirePeakOverSliding or BrakeSubsystem.
+%
 %      TirePeakOverSliding: 1 (default: one constant friction, no peak, so a
 %      locked wheel brakes as hard as any) or the braking curve's peak over
 %      its sliding force, 1 to 2.5 (the tire library's anchor: 1.15, an
@@ -198,6 +210,8 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %          TireForcesLateralSteady: the same, from the tire model alone,
 %              before relaxation; only with TireRelaxationLength
 %              (TireForcesLateral is then the relaxed force on the ground)
+%          TireStretchLongitudinal, TireStretchLateral: N x 2 [front rear],
+%              the slip states; only with TireSlipStates
 %          TorqueCommand: N x 2, the wheel torques asked for, N-m; only
 %              with BrakeSubsystem (inputsUsed then has the torques it let
 %              through, the mean over each step)
@@ -234,6 +248,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %      the SteeringSubsystem's Function (only with SteeringSubsystem)
 %      fcn_VD_roadSurface (only with RoadSurface)
 %      fcn_VD_tireRelaxationLength (only with TireRelaxationLength)
+%      fcn_VD_tireSlipStates (only with TireSlipStates)
 %      fcn_VD_tireBrushStaticRatio (only with TirePeakOverSliding above 1)
 %      the BrakeSubsystem's Function (only with BrakeSubsystem)
 %
@@ -337,6 +352,12 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_st5dofRK4(initialSta
 %   %   dt7dof (W174, Q391 B); this function is its front door for st5dof.
 %   %   Results are unchanged, bit for bit.
 %   % * An unknown LoadTransfer now stops with an error (B021)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofRK4
+%   % * New option TireSlipStates (W202, D383): slip as a state, so a run may
+%   %   start from rest and stop. Off by default; calls without it are
+%   %   unchanged, bit for bit
 
 % TO-DO:
 %
@@ -361,6 +382,7 @@ arguments
 	options.SteeringSubsystem = []
 	options.BrakeSubsystem = []
 	options.TireRelaxationLength = []
+	options.TireSlipStates = []
 	options.TirePeakOverSliding = 1
 	options.RoadSurface = []
 	options.FigNum = []
