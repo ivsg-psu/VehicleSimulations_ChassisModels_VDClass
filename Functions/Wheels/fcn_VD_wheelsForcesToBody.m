@@ -35,7 +35,8 @@ function bodyForces = fcn_VD_wheelsForcesToBody(wheelForces, steeringAngles, opt
 %     See the script: script_test_fcn_VD_wheelsForcesToBody
 %     for a full test suite.
 %
-% The formulas were written by Satya Prasad (2021); this function on 2026_12_23 by
+% The formulas were written by Satya Prasad (2021).
+% This function was written on 2026_12_23 by
 % S. Brennan, drafted with Claude
 % Questions or comments? sbrennan@psu.edu
 %
@@ -81,14 +82,48 @@ if flag_do_debug
 	fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
 end
 
+%% check input arguments?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
+%    | | | '_ \| '_ \| | | | __/ __|
+%   _| |_| | | | |_) | |_| | |_\__ \
+%  |_____|_| |_| .__/ \__,_|\__|___/
+%              | |
+%              |_|
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs
 	validateattributes(wheelForces, {'numeric'}, {'2d','nonnan','ncols',2}, mfilename, 'wheelForces');
 	validateattributes(steeringAngles, {'numeric'}, {'column','nonnan','numel',size(wheelForces,1)}, mfilename, 'steeringAngles');
 end
 
-%% Main code starts here
+%% Main code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
+%  | |  | | (_| | | | | |
+%  |_|  |_|\__,_|_|_| |_|
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 bodyForces = [wheelForces(:,1).*cos(steeringAngles) - wheelForces(:,2).*sin(steeringAngles), ...
 	wheelForces(:,1).*sin(steeringAngles) + wheelForces(:,2).*cos(steeringAngles)];
+
+%% Plot the results (for debugging)?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____       _
+%  |  __ \     | |
+%  | |  | | ___| |__  _   _  __ _
+%  | |  | |/ _ \ '_ \| | | |/ _` |
+%  | |__| |  __/ |_) | |_| | (_| |
+%  |_____/ \___|_.__/ \__,_|\__, |
+%                            __/ |
+%                           |___/
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Nothing more is plotted here
 
 if flag_do_debug
 	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);

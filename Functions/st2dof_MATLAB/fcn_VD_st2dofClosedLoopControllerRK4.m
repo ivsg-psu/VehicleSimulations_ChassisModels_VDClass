@@ -197,6 +197,18 @@ else
 	initialControllerStates = reshape(options.InitialControllerStates, 1, []);
 end
 
+%% check input arguments?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
+%    | | | '_ \| '_ \| | | | __/ __|
+%   _| |_| | | | |_) | |_| | |_\__ \
+%  |_____|_| |_| .__/ \__,_|\__|___/
+%              | |
+%              |_|
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs
 	if timeInterval(2) <= timeInterval(1)
 		error('fcn_VD_st2dofClosedLoopControllerRK4:badInterval', 'timeInterval must be [startTime endTime] with endTime > startTime.');
@@ -220,7 +232,16 @@ end
 
 flag_do_plots = ~isempty(options.FigNum) && ~flag_max_speed;
 
-%% Main code starts here
+%% Main code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
+%  | |  | | (_| | | | | |
+%  |_|  |_|\__,_|_|_| |_|
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 simulationTimes = (timeInterval(1):deltaT:timeInterval(2))';
 numTimeSteps = length(simulationTimes);
 

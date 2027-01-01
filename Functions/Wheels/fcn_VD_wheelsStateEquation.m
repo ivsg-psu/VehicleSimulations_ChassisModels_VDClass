@@ -37,7 +37,8 @@ function statesDerivative = fcn_VD_wheelsStateEquation(time, states, acceleratio
 %     See the script: script_test_fcn_VD_wheelsStateEquation
 %     for a full test suite.
 %
-% The formulas were written by Satya Prasad (2021); this function on 2026_12_23 by
+% The formulas were written by Satya Prasad (2021).
+% This function was written on 2026_12_23 by
 % S. Brennan, drafted with Claude
 % Questions or comments? sbrennan@psu.edu
 %
@@ -83,6 +84,18 @@ if flag_do_debug
 	fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
 end
 
+%% check input arguments?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
+%    | | | '_ \| '_ \| | | | __/ __|
+%   _| |_| | | | |_) | |_| | |_\__ \
+%  |_____|_| |_| .__/ \__,_|\__|___/
+%              | |
+%              |_|
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs
 	validateattributes(states, {'numeric'}, {'column','nonnan'}, mfilename, 'states');
 	validateattributes(acceleration, {'numeric'}, {'column','nonnan','numel',numel(states)}, mfilename, 'acceleration');
@@ -91,8 +104,30 @@ if flag_check_inputs
 	end
 end
 
-%% Main code starts here
+%% Main code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
+%  | |  | | (_| | | | | |
+%  |_|  |_|\__,_|_|_| |_|
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 statesDerivative = [acceleration(1) + states(3)*states(2); acceleration(2) - states(3)*states(1); acceleration(3:end)];
+
+%% Plot the results (for debugging)?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____       _
+%  |  __ \     | |
+%  | |  | | ___| |__  _   _  __ _
+%  | |  | |/ _ \ '_ \| | | |/ _` |
+%  | |__| |  __/ |_) | |_| | (_| |
+%  |_____/ \___|_.__/ \__,_|\__, |
+%                            __/ |
+%                           |___/
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Nothing more is plotted here
 
 if flag_do_debug
 	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);

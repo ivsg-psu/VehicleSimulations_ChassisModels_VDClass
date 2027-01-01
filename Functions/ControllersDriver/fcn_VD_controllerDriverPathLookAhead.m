@@ -155,6 +155,18 @@ if flag_do_debug
 	fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
 end
 
+%% check input arguments?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
+%    | | | '_ \| '_ \| | | | __/ __|
+%   _| |_| | | | |_) | |_| | |_\__ \
+%  |_____|_| |_| .__/ \__,_|\__|___/
+%              | |
+%              |_|
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs
 	fcn_INTERNAL_requireFields(vehicleState, {'X','Y','Phi'}, 'vehicleState');
 	fcn_INTERNAL_requireFields(controllerParameters, {'LookAheadDistance','SteeringGain','MaxSteeringAngle'}, 'controllerParameters');
@@ -168,7 +180,16 @@ end
 
 flag_do_plots = ~isempty(options.FigNum) && ~flag_max_speed;
 
-%% Main code starts here
+%% Main code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
+%  | |  | | (_| | | | | |
+%  |_|  |_|\__,_|_|_| |_|
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % Where the vehicle would be if it kept its heading for LookAheadDistance
 heading = vehicleState.Phi;

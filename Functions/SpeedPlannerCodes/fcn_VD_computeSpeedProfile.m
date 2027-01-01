@@ -85,6 +85,10 @@ function [Ux_desired, speedProfileData] = ...
 % - In fcn_VD_computeSpeedProfile
 %   % * Wrote the code originally
 
+% TO-DO:
+%
+% (none)
+
 %% Debugging and Input checks
 
 % Check if flag_max_speed set. This occurs if the figNum variable input
@@ -168,7 +172,7 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
 end
 
 
-%% Start of main code
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -177,7 +181,8 @@ end
 %  | |  | | (_| | | | | |
 %  |_|  |_|\__,_|_|_| |_|
 %
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Start of main code
 
 % Extract the inputs into local variables (make them column matrices)
 s = road.s(:);

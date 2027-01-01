@@ -92,6 +92,18 @@ if flag_do_debug
 	fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
 end
 
+%% check input arguments?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
+%    | | | '_ \| '_ \| | | | __/ __|
+%   _| |_| | | | |_) | |_| | |_\__ \
+%  |_____|_| |_| .__/ \__,_|\__|___/
+%              | |
+%              |_|
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs
 	if ~isnumeric(numberOfWheels) || ~isscalar(numberOfWheels) || ~any(numberOfWheels==[2 4])
 		error('fcn_VD_wheelsLayout:numberOfWheels', 'A car has 2 wheels (single track) or 4 (double track) here.');
@@ -103,7 +115,16 @@ if flag_check_inputs
 	end
 end
 
-%% Main code starts here
+%% Main code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
+%  | |  | | (_| | | | | |
+%  |_|  |_|\__,_|_|_| |_|
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if numberOfWheels==4
 	isFront = [true; false; false; true];   % FL RL RR FR
 	side = [1; 1; -1; -1];
@@ -119,6 +140,19 @@ wheelLayout = struct('IsFront', isFront, 'Side', side, 'LoadShare', loadShare, .
 	'Front', double(isFront), 'Rear', double(~isFront), ...
 	'FrontToRear', loadShare.*(~isFront - isFront), ...
 	'X', isFront*vehicle.a - ~isFront*vehicle.b, 'Y', side*halfTrack);
+
+%% Plot the results (for debugging)?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____       _
+%  |  __ \     | |
+%  | |  | | ___| |__  _   _  __ _
+%  | |  | |/ _ \ '_ \| | | |/ _` |
+%  | |__| |  __/ |_) | |_| | (_| |
+%  |_____/ \___|_.__/ \__,_|\__, |
+%                            __/ |
+%                           |___/
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Nothing more is plotted here
 
 if flag_do_debug
 	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);

@@ -101,6 +101,18 @@ if flag_do_debug
 	fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
 end
 
+%% check input arguments?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
+%    | | | '_ \| '_ \| | | | __/ __|
+%   _| |_| | | | |_) | |_| | |_\__ \
+%  |_____|_| |_| .__/ \__,_|\__|___/
+%              | |
+%              |_|
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs
 	if ~(options.FrictionLimits(2) > options.FrictionLimits(1))
 		error('fcn_VD_roadFrictionColormap:badLimits', ...
@@ -110,7 +122,16 @@ end
 
 flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
 
-%% Main code starts here
+%% Main code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
+%  | |  | | (_| | | | | |
+%  |_|  |_|\__,_|_|_| |_|
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % ---- EDIT HERE: the pinned colors (RGB, 0 to 1), one per surface ----
 % The mu of each surface comes from fcn_VD_roadFrictionCoefficient; only
 % the colors live here. The ends (mu 0 and mu 1) carry the colors on past

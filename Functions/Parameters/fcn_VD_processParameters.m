@@ -100,7 +100,7 @@ if flag_do_debug
 else
     debug_figNum = []; %#ok<NASGU>
 end
-%% check input arguments
+%% check input arguments?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____                   _
 %  |_   _|                 | |
@@ -165,7 +165,7 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
 end
 
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -174,7 +174,7 @@ end
 %  | |  | | (_| | | | | |
 %  |_|  |_|\__,_|_|_| |_|
 %
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 vehicleParametersTemplate = fcn_INTERNAL_fillTemplate;

@@ -42,6 +42,23 @@ function [dydt, acceleration] = fcn_VD_dt7dofModel(t,y,...
 %   [longitudinal; lateral (m/s^2); yaw; 4 wheels (rad/s^2)]. Give acceleration(1:2)
 %   back as previous_acceleration in the next time step.
 %
+% DEPENDENCIES:
+%
+%   fcn_DebugTools_checkInputsToFunctions
+%   fcn_VD_body2GlobalCoordinatesDerivatives
+%   fcn_VD_tireBrushForces
+%   fcn_VD_wheelsBodyAcceleration
+%   fcn_VD_wheelsNormalForces
+%   fcn_VD_wheelsSlipAngles
+%   fcn_VD_wheelsSlipRatios
+%   fcn_VD_wheelsStateEquation
+%
+% EXAMPLES:
+%
+%   See the script:
+%   script_test_fcn_VD_dt7dofModel for a full
+%   test suite.
+%
 % This function was written on 2021/07/07 by Satya Prasad
 % Questions or comments? szm888@psu.edu
 %
@@ -88,6 +105,11 @@ function [dydt, acceleration] = fcn_VD_dt7dofModel(t,y,...
 %   % * Calls the shared wheel and brush-tire functions in place of the
 %   %   dt7dof ones (W017)
 
+% TO-DO:
+%
+% (none)
+
+%% Debugging and Input checks
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
 % Input checks and debugging can be switched off from outside, for
@@ -105,7 +127,7 @@ if flag_do_debug
     fprintf(1, 'STARTING function: %s, in file: %s\n', st(1).name, st(1).file);
 end
 
-%% Check input arguments
+%% check input arguments?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____                   _
 %  |_   _|                 | |
@@ -130,7 +152,7 @@ if flag_check_inputs
     fcn_DebugTools_checkInputsToFunctions(type_of_transfer, '_of_char_strings');
 end
 
-%% Implement 7-DoF Vehicle Model
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -139,7 +161,8 @@ end
 %  | |  | | (_| | | | | |
 %  |_|  |_|\__,_|_|_| |_|
 %
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Implement 7-DoF Vehicle Model
 U = y(1); % longitudinal velocity [m/s]
 V = y(2); % lateral velocity [m/s]
 r = y(3); % yaw rate [rad/s]
@@ -186,8 +209,8 @@ DposeDt = fcn_VD_body2GlobalCoordinatesDerivatives(pose, [U; V; r], -1);
 %% Write to output
 dydt = [DvelDt; DposeDt];
 
-%% Any debugging?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Plot the results (for debugging)?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____       _
 %  |  __ \     | |
 %  | |  | | ___| |__  _   _  __ _
@@ -203,6 +226,18 @@ end
 
 
 end % Ends main function
+
+%% Functions follow
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   ______                _   _
+%  |  ____|              | | (_)
+%  | |__ _   _ _ __   ___| |_ _  ___  _ __  ___
+%  |  __| | | | '_ \ / __| __| |/ _ \| '_ \/ __|
+%  | |  | |_| | | | | (__| |_| | (_) | | | \__ \
+%  |_|   \__,_|_| |_|\___|\__|_|\___/|_| |_|___/
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% fcn_INTERNAL_oldWayAcceleration
 function [previous_acceleration, flag_first_call] = fcn_INTERNAL_oldWayAcceleration()

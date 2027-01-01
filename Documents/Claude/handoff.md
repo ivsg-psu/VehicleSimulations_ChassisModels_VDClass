@@ -1,4 +1,5 @@
-# Handoff — 2027-01-01 03:31 ET
+# Handoff — 2027-01-01 03:37 ET
+State of W189 at 03:37: 327 failures left of 911. Done in the files, NOT committed yet: section titles (`claudeRun_W189_titles`) and missing sections and header lines (`claudeRun_W189_sections`), comments only, no MUST 3 left. Commit them once the suite started at 03:36 passes (logs `suite_*.txt` in scratch; then `claudeRun_cases13and14`). Next, ready and tried without writing: `claudeRun_W189_tests(true)` for the test scripts (MUST 2, 4); it changes the named lines of code it prints: two figure numbers used twice, one demo name in a block that never runs, and the speed planner's two functions now listen to VDClass's own debug flags (MATLABFLAG_VD_...), to be named to Sean before a merge (D269). After that: revision entries for every changed file by one script (MUST 5), closing comments of inner functions, two header lines (MUST 1), the bootstrap block (MUST 6), the demos' form.
 Was doing: W189, the IVSG template check, UNATTENDED (Sean, D373, 03:30: "Please continue Template work in unattended mode. Most of this seems like Claude-only material."). Branch `claude/2027-01-01-template`, from `main` b9cd281 (the suspension work, MRG026, is merged).
 Claude does alone: the layout of functions (MUST 3), test scripts (MUST 2), the form of the demos, MUST 4 and 6. Claude does not: rename anything people call (MUST 1: list the new names and their callers for Sean, as Q448), merge, release, delete, send requests. On 2026-12-28 the check counted 82 names, 266 test scripts, 416 layout, 4 others, 111 demos.
 How: the check prints too much for one tool output, so `claudeRun_templateList` in scratch runs it, keeps its whole output in `template_check.txt`, and prints counts by kind and message. Fix by kind with a script, never by hand: first check that no line of code is lost (skill `matlab-from-claude` 5a; code without comments must stay the same), then the changed tests, then a commit per kind; the full suite at the end of each large kind (232 function tests, 35 menu cases; compare the counts).
@@ -10,8 +11,8 @@ The model: `Documents/Documentation_VDClass_FourWheelSuspension.md` section 3.5.
 The old page `Documentation_VDClass_Review_SuspensionDemos.md` still shows the second mock-up's pictures: ask Sean whether it is closed, then cut it down to Q442 and remove `Images/DemoReview_Arms_panel*.png` with `git rm`. Sean's lessons 34 to 36 as text: scratch `W157_slides\slides.txt`, never commit it.
 In `main`, approved: every demo of the suspension work (D353 to D372).
 Files touched: see the commits on `claude/2027-01-01-template`.
-Running now: nothing. The full suite passed on the finished code (2027-01-01 03:24: 232 function tests, 35 menu cases; case 14 passes together with case 13).
-Next step: run `claudeRun_templateList`, and start with the largest kind that breaks no calls. After W189: the parking demo (W198). Alone, any time: W194 (washboard demo).
+Running now: the full suite, five hidden MATLABs, until about 4:00 AM. It passed on the code now in `main` (2027-01-01 03:24: 232 function tests, 35 menu cases; case 14 passes together with case 13).
+Next step: read the suite's logs, commit, then go on as the first line says. After W189: the parking demo (W198). Alone, any time: W194 (washboard demo).
 Open questions: Q442, Q445.
 Not used any more: `Images/DemoExplanation_HalfCarRoll_bar.png`; it stays until Sean agrees to remove it.
 Waiting on the user: nothing to test; a review of `delete_ready.txt` (7 entries, all Claude's own copies).

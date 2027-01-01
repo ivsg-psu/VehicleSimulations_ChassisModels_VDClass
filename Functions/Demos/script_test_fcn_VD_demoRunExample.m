@@ -179,16 +179,18 @@ for ith_example = 1:numel(examples)
 end
 assert(isstruct(examples) && numel(examples) >= 1);
 
-%% Code tests start here
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____          _        _______        _
-%  / ____|        | |      |__   __|      | |
-% | |     ___   __| | ___     | | ___  ___| |_ ___
-% | |    / _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
-% | |___| (_) | (_| |  __/    | |  __/\__ \ |_\__ \
-%  \_____\___/ \__,_|\___|    |_|\___||___/\__|___/
+%% Check assertions for basic path operations and function testing
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              _   _
+%      /\                     | | (_)
+%     /  \   ___ ___  ___ _ __| |_ _  ___  _ __  ___
+%    / /\ \ / __/ __|/ _ \ '__| __| |/ _ \| '_ \/ __|
+%   / ____ \\__ \__ \  __/ |  | |_| | (_) | | | \__ \
+%  /_/    \_\___/___/\___|_|   \__|_|\___/|_| |_|___/
 %
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% TEST case: every demo has a unique name, a group, a title and a description
 figNum = 20001;
 titleString = sprintf('TEST case: every demo has a unique name, a group, a title and a description');

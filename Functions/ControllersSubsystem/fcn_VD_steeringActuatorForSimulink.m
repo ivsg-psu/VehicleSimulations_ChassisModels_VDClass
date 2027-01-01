@@ -93,6 +93,18 @@ if flag_do_debug
 	fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
 end
 
+%% check input arguments?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
+%    | | | '_ \| '_ \| | | | __/ __|
+%   _| |_| | | | |_) | |_| | |_\__ \
+%  |_____|_| |_| .__/ \__,_|\__|___/
+%              | |
+%              |_|
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs && ~isempty(steeringSubsystem)
 	if ~isstruct(steeringSubsystem) || ~all(isfield(steeringSubsystem, {'Function','Parameters'}))
 		error('fcn_VD_steeringActuatorForSimulink:steeringSubsystem', 'SteeringSubsystem must be [] or a structure with fields Function and Parameters.');
@@ -102,7 +114,16 @@ if flag_check_inputs && ~isempty(steeringSubsystem)
 	end
 end
 
-%% Main code starts here
+%% Main code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
+%  | |  | | (_| | | | | |
+%  |_|  |_|\__,_|_|_| |_|
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 steeringActuator = struct('FlagOn', 0, 'FunctionName', '', 'Parameters', struct(), ...
 	'StateNames', {{}}, 'FlagInitialStates', 0, 'InitialStateValues', 0);
 if ~isempty(steeringSubsystem)

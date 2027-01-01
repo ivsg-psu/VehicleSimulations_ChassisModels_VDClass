@@ -46,7 +46,7 @@ function dXdt = fcn_VD_st2dofLateralDynamics(X, U, lateralForces, vehicleParamet
 %     See the script: script_test_fcn_VD_st2dofLateralDynamics
 %     for a full test suite.
 %
-% This function was originally written on 2021/05/16 by Satya Prasad. It is
+% This function was written on 2021/05/16 by Satya Prasad. It is
 % maintained by S. Brennan. Questions or comments? sbrennan@psu.edu
 
 
@@ -153,7 +153,7 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
 	end
 end
 
-%% Calculate Lateral acceleration and Yaw acceleration
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -162,7 +162,8 @@ end
 %  | |  | | (_| | | | | |
 %  |_|  |_|\__,_|_|_| |_|
 %
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Calculate Lateral acceleration and Yaw acceleration
 
 % Pull out the parameters
 L = vehicleParameters.DistancesWheelbase;

@@ -22,6 +22,17 @@ function wheel_torque = fcn_VD_dt7dofVelocityController(longitudinal_velocity,..
 %   wheel_torque: A 4x1 vector of wheel torque [Nm]
 %   [Front Left; Rear Left; Rear Right; Front Right]
 %
+% DEPENDENCIES:
+%
+%   fcn_VD_dt7dofControllerLimit
+%   fcn_DebugTools_checkInputsToFunctions
+%
+% EXAMPLES:
+%
+%   See the script:
+%   script_test_fcn_VD_dt7dofVelocityController for a full
+%   test suite.
+%
 % This function was written on 2021/08/12 by Satya Prasad
 % Questions or comments? szm888@psu.edu
 %
@@ -50,6 +61,11 @@ function wheel_torque = fcn_VD_dt7dofVelocityController(longitudinal_velocity,..
 %   % * The torque limits are controller settings (W135), 200 and 400 N-m
 %   %   when not given, as before
 
+% TO-DO:
+%
+% (none)
+
+%% Debugging and Input checks
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
 % Input checks and debugging can be switched off from outside, for
@@ -67,16 +83,16 @@ if flag_do_debug
     fprintf(1, 'STARTING function: %s, in file: %s\n', st(1).name, st(1).file);
 end
 
-%% Check input arguments
+%% check input arguments?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____                   _       
-%  |_   _|                 | |      
-%    | |  _ __  _ __  _   _| |_ ___ 
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
 %    | | | '_ \| '_ \| | | | __/ __|
 %   _| |_| | | | |_) | |_| | |_\__ \
 %  |_____|_| |_| .__/ \__,_|\__|___/
-%              | |                  
-%              |_| 
+%              | |
+%              |_|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs
@@ -90,16 +106,17 @@ if flag_check_inputs
     fcn_DebugTools_checkInputsToFunctions(target_longitudinal_velocity, 'positive_1column_of_numbers', 1);
 end
 
-%% Calculate Wheel Torque
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   __  __       _       
-%  |  \/  |     (_)      
-%  | \  / | __ _ _ _ __  
-%  | |\/| |/ _` | | '_ \ 
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
 %  | |  | | (_| | | | | |
 %  |_|  |_|\__,_|_|_| |_|
-% 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Calculate Wheel Torque
 Kp = controller.velocity_Pgain; % proportional gain
 
 wheel_torque = Kp*(target_longitudinal_velocity-longitudinal_velocity)*[0; 1; 1; 0];   % rear wheels drive: [FL; RL; RR; FR] (README C5)
@@ -111,19 +128,19 @@ max_brake_torque = fcn_VD_dt7dofControllerLimit(controller, "MaxBrakeTorque", Fi
 wheel_torque(max_drive_torque<wheel_torque)  = max_drive_torque;
 wheel_torque(-max_brake_torque>wheel_torque) = -max_brake_torque;
 
-%% Any debugging?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _                 
-%  |  __ \     | |                
-%  | |  | | ___| |__  _   _  __ _ 
+%% Plot the results (for debugging)?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____       _
+%  |  __ \     | |
+%  | |  | | ___| |__  _   _  __ _
 %  | |  | |/ _ \ '_ \| | | |/ _` |
 %  | |__| |  __/ |_) | |_| | (_| |
 %  |_____/ \___|_.__/ \__,_|\__, |
 %                            __/ |
-%                           |___/ 
+%                           |___/
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_do_debug
     fprintf(1, 'ENDING function: %s, in file: %s\n\n', st(1).name, st(1).file);
 end
 
-end
+end % Ends main function

@@ -22,6 +22,17 @@ function target_lookAhead_pose = ...
 %   target_lookAhead_pose: A 3x1 vector of target pose at a look ahead
 %   distance defined by controller.
 %
+% DEPENDENCIES:
+%
+%   fcn_Path_snapPointOntoNearestPath
+%   fcn_DebugTools_checkInputsToFunctions
+%
+% EXAMPLES:
+%
+%   See the script:
+%   script_test_fcn_VD_dt7dofSnapLookAheadPoseOnToTraversal for a full
+%   test suite.
+%
 % This function was written on 2021/07/12 by Satya Prasad
 % Questions or comments? szm888@psu.edu
 %
@@ -46,6 +57,11 @@ function target_lookAhead_pose = ...
 %   %   retired ...NearestTraversal, which printed a warning; same point
 %   %   and heading (W135)
 
+% TO-DO:
+%
+% (none)
+
+%% Debugging and Input checks
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
 % Input checks and debugging can be switched off from outside, for
@@ -63,7 +79,7 @@ if flag_do_debug
     fprintf(1, 'STARTING function: %s, in file: %s\n', st(1).name, st(1).file);
 end
 
-%% Check input arguments
+%% check input arguments?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____                   _
 %  |_   _|                 | |
@@ -85,7 +101,7 @@ if flag_check_inputs
     fcn_DebugTools_checkInputsToFunctions(pose, '1column_of_numbers', 3);
 end
 
-%% Find nearest neighbour on the traversal at a look ahead distance
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -94,7 +110,8 @@ end
 %  | |  | | (_| | | | | |
 %  |_|  |_|\__,_|_|_| |_|
 %
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Find nearest neighbour on the traversal at a look ahead distance
 % location of the vehicle if it continues in the same direction
 lookAhead_pose = pose+...
     controller.look_ahead_distance*[cos(pose(3)); sin(pose(3)); 0];
@@ -106,8 +123,8 @@ lookAhead_pose = pose+...
 path_point_yaw = reference_traversal.Yaw(min(first_path_point_index,length(reference_traversal.Yaw)));
 target_lookAhead_pose = [closest_path_point, path_point_yaw]';
 
-%% Any debugging?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Plot the results (for debugging)?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____       _
 %  |  __ \     | |
 %  | |  | | ___| |__  _   _  __ _
@@ -121,4 +138,4 @@ if flag_do_debug
     fprintf(1, 'ENDING function: %s, in file: %s\n\n', st(1).name, st(1).file);
 end
 
-end
+end % Ends main function

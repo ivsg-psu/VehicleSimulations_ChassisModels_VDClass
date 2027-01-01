@@ -290,6 +290,18 @@ if flag_do_debug
 end
 
 view = lower(string(options.View));
+%% check input arguments?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
+%    | | | '_ \| '_ \| | | | __/ __|
+%   _| |_| | | | |_) | |_| | |_\__ \
+%  |_____|_| |_| .__/ \__,_|\__|___/
+%              | |
+%              |_|
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs
 	if ~isstruct(drive) || ~all(isfield(drive, {'Time','X','Y','Phi','U'})) || numel(drive.Time) < 2
 		error('fcn_VD_plotDriveOnMap:drive', 'drive must be a structure with Time, X, Y, Phi, U (N x 1 each, N >= 2).');
@@ -324,7 +336,16 @@ if flag_check_inputs
 	end
 end
 
-%% Main code starts here
+%% Main code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
+%  | |  | | (_| | | | | |
+%  |_|  |_|\__,_|_|_| |_|
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 metersPerSecondPerMph = 0.44704;
 axesTag = 'fcn_VD_plotDriveOnMap_view';
 colorRamps = replace(lower(string(options.ColorScheme)), "redgreen", "redYellowGreen");   % PlotRoad's names

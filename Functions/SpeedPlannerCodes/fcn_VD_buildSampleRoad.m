@@ -69,6 +69,10 @@ function [road, mu] = fcn_VD_buildSampleRoad(road_specifications, friction_speci
 % - In fcn_VD_buildSampleRoad
 %   % * Wrote the code originally
 
+% TO-DO:
+%
+% (none)
+
 %% Debugging and Input checks
 
 % Check if flag_max_speed set. This occurs if the figNum variable input
@@ -154,7 +158,7 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
     end
 end
 
-%% Start of main code
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -163,7 +167,8 @@ end
 %  | |  | | (_| | | | | |
 %  |_|  |_|\__,_|_|_| |_|
 %
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Start of main code
 %% Use the road specification to build (s, kappa) 
 % 
 % For each segment, compute its arc length and curvature, append a uniform

@@ -26,6 +26,17 @@ function steering_angle = fcn_VD_dt7dofLookAheadLatController(pose,...
 %   steering_angle: A 4x1 vector of steering angles [rad]
 %   [Front Left; Rear Left; Rear Right; Front Right]
 %
+% DEPENDENCIES:
+%
+%   fcn_VD_dt7dofControllerLimit
+%   fcn_DebugTools_checkInputsToFunctions
+%
+% EXAMPLES:
+%
+%   See the script:
+%   script_test_fcn_VD_dt7dofLookAheadLatController for a full
+%   test suite.
+%
 % This function was written on 2021/07/12 by Satya Prasad
 % Questions or comments? szm888@psu.edu
 %
@@ -58,6 +69,11 @@ function steering_angle = fcn_VD_dt7dofLookAheadLatController(pose,...
 %   % * The steering limit is a controller setting (W135), 30 degrees when
 %   %   not given, as before
 
+% TO-DO:
+%
+% (none)
+
+%% Debugging and Input checks
 flag_do_debug = 0; % Flag to plot the results for debugging
 flag_check_inputs = 1; % Flag to perform input checking
 % Input checks and debugging can be switched off from outside, for
@@ -75,16 +91,16 @@ if flag_do_debug
     fprintf(1, 'STARTING function: %s, in file: %s\n', st(1).name, st(1).file);
 end
 
-%% Check input arguments
+%% check input arguments?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____                   _       
-%  |_   _|                 | |      
-%    | |  _ __  _ __  _   _| |_ ___ 
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
 %    | | | '_ \| '_ \| | | | __/ __|
 %   _| |_| | | | |_) | |_| | |_\__ \
 %  |_____|_| |_| .__/ \__,_|\__|___/
-%              | |                  
-%              |_| 
+%              | |
+%              |_|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs
@@ -98,16 +114,17 @@ if flag_check_inputs
     fcn_DebugTools_checkInputsToFunctions(target_lookAhead_pose, '1column_of_numbers', 3);
 end
 
-%% Calculate Steering Angle
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   __  __       _       
-%  |  \/  |     (_)      
-%  | \  / | __ _ _ _ __  
-%  | |\/| |/ _` | | '_ \ 
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
 %  | |  | | (_| | | | | |
 %  |_|  |_|\__,_|_|_| |_|
-% 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Calculate Steering Angle
 Kp = controller.steering_Pgain; % proportional gain
 
 % location of the vehicle if it continues in the same direction
@@ -128,19 +145,19 @@ max_steering_angle = fcn_VD_dt7dofControllerLimit(controller, "MaxSteeringAngle"
 steering_angle(max_steering_angle<steering_angle) = max_steering_angle;
 steering_angle(-max_steering_angle>steering_angle) = -max_steering_angle;
 
-%% Any debugging?
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____       _                 
-%  |  __ \     | |                
-%  | |  | | ___| |__  _   _  __ _ 
+%% Plot the results (for debugging)?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____       _
+%  |  __ \     | |
+%  | |  | | ___| |__  _   _  __ _
 %  | |  | |/ _ \ '_ \| | | |/ _` |
 %  | |__| |  __/ |_) | |_| | (_| |
 %  |_____/ \___|_.__/ \__,_|\__, |
 %                            __/ |
-%                           |___/ 
+%                           |___/
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_do_debug
     fprintf(1, 'ENDING function: %s, in file: %s\n\n', st(1).name, st(1).file);
 end
 
-end
+end % Ends main function

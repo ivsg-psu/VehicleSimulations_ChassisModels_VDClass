@@ -62,6 +62,22 @@ function axesHandle = fcn_VD_plotTargetAxes(figNum, figureName, flagClearFigure)
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu
 % - (none)
 
+%% Debugging and Input checks
+
+%% check input arguments?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
+%    | | | '_ \| '_ \| | | | __/ __|
+%   _| |_| | | | |_) | |_| | |_\__ \
+%  |_____|_| |_| .__/ \__,_|\__|___/
+%              | |
+%              |_|
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% The inputs are not checked here
+
 %% Main code
 if ~isempty(figNum) && isscalar(figNum) && isgraphics(figNum, 'axes')
 	% Draw into the given axes only
@@ -91,4 +107,18 @@ hold(axesHandle, 'on');
 figHandle = ancestor(axesHandle, 'figure');
 set(groot, 'CurrentFigure', figHandle);
 set(figHandle, 'CurrentAxes', axesHandle);
+
+%% Plot the results (for debugging)?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____       _
+%  |  __ \     | |
+%  | |  | | ___| |__  _   _  __ _
+%  | |  | |/ _ \ '_ \| | | |/ _` |
+%  | |__| |  __/ |_) | |_| | (_| |
+%  |_____/ \___|_.__/ \__,_|\__, |
+%                            __/ |
+%                           |___/
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Nothing more is plotted here
+
 end % Ends main function

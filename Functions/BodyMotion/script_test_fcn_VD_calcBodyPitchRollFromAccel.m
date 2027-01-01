@@ -64,7 +64,18 @@ assert(bodyRoll(timeValues==5) > 0);
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
-%% Test cases start here. These are very simple, usually trivial
+%% Check assertions for basic path operations and function testing
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              _   _
+%      /\                     | | (_)
+%     /  \   ___ ___  ___ _ __| |_ _  ___  _ __  ___
+%    / /\ \ / __/ __|/ _ \ '__| __| |/ _ \| '_ \/ __|
+%   / ____ \\__ \__ \  __/ |  | |_| | (_) | | | \__ \
+%  /_/    \_\___/___/\___|_|   \__|_|\___/|_| |_|___/
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %  _______ ______  _____ _______ _____
 % |__   __|  ____|/ ____|__   __/ ____|
 %    | |  | |__  | (___    | | | (___

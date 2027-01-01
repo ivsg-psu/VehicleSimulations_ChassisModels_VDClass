@@ -141,6 +141,7 @@ arguments
 	options.FigNum = []
 end
 
+%% Debugging and Input checks
 flag_max_speed = isequal(options.FigNum,-1);
 flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
 
@@ -169,6 +170,18 @@ if flag_table_inputs
 	end
 end
 
+%% check input arguments?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
+%    | | | '_ \| '_ \| | | | __/ __|
+%   _| |_| | | | |_) | |_| | |_\__ \
+%  |_____|_| |_| .__/ \__,_|\__|___/
+%              | |
+%              |_|
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if ~flag_max_speed
 	% Every variable the model reads must be given: a missing one would
 	% otherwise be looked up in the base workspace, silently.
@@ -178,6 +191,17 @@ if ~flag_max_speed
 			'modelVariables is missing: %s', strjoin(missingVariables, ', '));
 	end
 end
+
+%% Main code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
+%  | |  | | (_| | | | | |
+%  |_|  |_|\__,_|_|_| |_|
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% Stage the model with its variables, then run it
 fcn_VD_reloadIfStale(modelName); % a copy loaded before its file changed (a pull, a merge) would run old code (W137)
@@ -210,6 +234,17 @@ for ith_signal = 1:size(recordedSignals,1)
 	simulinkResults.(recordedSignals{ith_signal,2}) = simulationOutput.get(recordedSignals{ith_signal,1});
 end
 
+%% Plot the results (for debugging)?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____       _
+%  |  __ \     | |
+%  | |  | | ___| |__  _   _  __ _
+%  | |  | |/ _ \ '_ \| | | |/ _` |
+%  | |__| |  __/ |_) | |_| | (_| |
+%  |_____/ \___|_.__/ \__,_|\__, |
+%                            __/ |
+%                           |___/
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Plot the path, if asked
 if flag_do_plots
 	figHandle = figure(options.FigNum); clf(figHandle);

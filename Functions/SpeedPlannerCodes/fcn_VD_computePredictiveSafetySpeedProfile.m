@@ -142,6 +142,14 @@ function [UxDesired, road, intersectionPoints, ...
 % fcn_VD_buildSampleRoad
 % fcn_VD_computeSpeedProfile
 %
+% EXAMPLES:
+%
+%     See the script:
+%     script_test_fcn_VD_computePredictiveSafetySpeedProfile for a full
+%     test suite.
+%
+% This function was written on 2026_07_10 by Jaime Rodriguez
+%
 % REVISION HISTORY:
 %
 % 2026_07_10 by Jaime Rodriguez
@@ -164,6 +172,22 @@ function [UxDesired, road, intersectionPoints, ...
 % TO-DO:
 %
 
+%% Debugging and Input checks
+
+%% check input arguments?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
+%    | | | '_ \| '_ \| | | | __/ __|
+%   _| |_| | | | |_) | |_| | |_\__ \
+%  |_____|_| |_| .__/ \__,_|\__|___/
+%              | |
+%              |_|
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% The inputs are not checked here
+
 %% Optional figure input
 
 figNum = [];
@@ -171,6 +195,17 @@ figNum = [];
 if nargin >= 6
     figNum = varargin{1};
 end
+
+%% Main code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
+%  | |  | | (_| | | | | |
+%  |_|  |_|\__,_|_|_| |_|
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% Detect intersections
 
@@ -708,4 +743,19 @@ else
     end
 
 end
-end
+
+
+%% Plot the results (for debugging)?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____       _
+%  |  __ \     | |
+%  | |  | | ___| |__  _   _  __ _
+%  | |  | |/ _ \ '_ \| | | |/ _` |
+%  | |__| |  __/ |_) | |_| | (_| |
+%  |_____/ \___|_.__/ \__,_|\__, |
+%                            __/ |
+%                           |___/
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% The plot is made by fcn_VD_computeSpeedProfile, in figure figNum
+
+end % Ends main function

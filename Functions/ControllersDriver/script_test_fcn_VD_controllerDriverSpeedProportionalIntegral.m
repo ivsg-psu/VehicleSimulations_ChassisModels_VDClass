@@ -66,16 +66,18 @@ fprintf(1,'   at %g s: P %.3f m/s, PI %.4f m/s; PI overshoot %.3f m/s; PI torque
 	endTime, runP.U(end), runPI.U(end), max(runPI.U) - 25, sum(inputsPI(end,2:5)));
 assert(abs(25 - runPI.U(end)) < 0.1*abs(25 - runP.U(end)));   % at least 10 times closer than P
 
-%% Code tests start here
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _____          _        _______        _
-%  / ____|        | |      |__   __|      | |
-% | |     ___   __| | ___     | | ___  ___| |_ ___
-% | |    / _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
-% | |___| (_) | (_| |  __/    | |  __/\__ \ |_\__ \
-%  \_____\___/ \__,_|\___|    |_|\___||___/\__|___/
+%% Check assertions for basic path operations and function testing
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              _   _
+%      /\                     | | (_)
+%     /  \   ___ ___  ___ _ __| |_ _  ___  _ __  ___
+%    / /\ \ / __/ __|/ _ \ '__| __| |/ _ \| '_ \/ __|
+%   / ____ \\__ \__ \  __/ |  | |_| | (_) | | | \__ \
+%  /_/    \_\___/___/\___|_|   \__|_|\___/|_| |_|___/
 %
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% TEST case: the "defaults" call: the P defaults plus IntegralGain
 figNum = 20001;
 titleString = sprintf('TEST case: defaults from the vehicle parameters');

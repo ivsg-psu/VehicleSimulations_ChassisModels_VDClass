@@ -99,6 +99,18 @@ if flag_do_debug
 	fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
 end
 
+%% check input arguments?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
+%    | | | '_ \| '_ \| | | | __/ __|
+%   _| |_| | | | |_) | |_| | |_\__ \
+%  |_____|_| |_| .__/ \__,_|\__|___/
+%              | |
+%              |_|
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs
 	if ~isstruct(envelope) || ~isfield(envelope,'Poses')
 		error('fcn_VD_maneuverEnvelopesBlocked:badEnvelope', 'envelope must come from fcn_VD_maneuverEnvelopesSimulate.');
@@ -114,7 +126,16 @@ end
 
 flag_do_plots = ~flag_max_speed && ~isempty(options.FigNum);
 
-%% Main code starts here
+%% Main code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
+%  | |  | | (_| | | | | |
+%  |_|  |_|\__,_|_|_| |_|
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 [Ntimes, ~, Nmaneuvers] = size(envelope.Poses);
 pathX = reshape(envelope.Poses(:,1,:), Ntimes, Nmaneuvers);          % N x K
 pathY = reshape(envelope.Poses(:,2,:), Ntimes, Nmaneuvers);          % N x K

@@ -72,17 +72,18 @@ assert(max(abs(stateHistory - exp(-simulationTimes))) < 1E-8);
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
-%% Code tests start here
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   _______        _
-%  |__   __|      | |
-%     | | ___  ___| |_ ___
-%     | |/ _ \/ __| __/ __|
-%     | |  __/\__ \ |_\__ \
-%     |_|\___||___/\__|___/
+%% Check assertions for basic path operations and function testing
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              _   _
+%      /\                     | | (_)
+%     /  \   ___ ___  ___ _ __| |_ _  ___  _ __  ___
+%    / /\ \ / __/ __|/ _ \ '__| __| |/ _ \| '_ \/ __|
+%   / ____ \\__ \__ \  __/ |  | |_| | (_) | | | \__ \
+%  /_/    \_\___/___/\___|_|   \__|_|\___/|_| |_|___/
 %
-% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Tests
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Figures start with 2
 
 close all;

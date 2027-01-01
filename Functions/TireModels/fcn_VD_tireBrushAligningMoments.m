@@ -46,7 +46,8 @@ function aligningMoments = fcn_VD_tireBrushAligningMoments(slipAngles, normalFor
 %     See the script: script_test_fcn_VD_tireBrushAligningMoments
 %     for a full test suite.
 %
-% The formulas were written by Satya Prasad (2021); this function on 2026_12_23 by
+% The formulas were written by Satya Prasad (2021).
+% This function was written on 2026_12_23 by
 % S. Brennan, drafted with Claude
 % Questions or comments? sbrennan@psu.edu
 %
@@ -95,6 +96,18 @@ if flag_do_debug
 	fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
 end
 
+%% check input arguments?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
+%    | | | '_ \| '_ \| | | | __/ __|
+%   _| |_| | | | |_) | |_| | |_\__ \
+%  |_____|_| |_| .__/ \__,_|\__|___/
+%              | |
+%              |_|
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs
 	validateattributes(slipAngles, {'numeric'}, {'column','nonnan'}, mfilename, 'slipAngles');
 	validateattributes(normalForces, {'numeric'}, {'column','nonnan','numel',numel(slipAngles)}, mfilename, 'normalForces');
@@ -108,7 +121,16 @@ if flag_check_inputs
 	end
 end
 
-%% Main code starts here
+%% Main code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
+%  | |  | | (_| | | | | |
+%  |_|  |_|\__,_|_|_| |_|
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 tanAbsSlip = tan(abs(slipAngles));
 halfPatchLength = vehicle.contact_patch_length(:)/2;
 cornering = vehicle.Ca(:);
@@ -137,6 +159,19 @@ Xi4 = (4*gripShare/27-frictionRatio.*slideShare/9).*halfPatchLength.*(elasticFor
 frictionForces = frictionCoefficients.*normalForces;
 aligningMoments = sign(slipAngles).*(Xi1 - Xi2./frictionForces + Xi3./(frictionForces.^2) - Xi4./(frictionForces.^3));
 aligningMoments(elasticForce>=3*frictionForces) = 0; % the whole patch slides
+
+%% Plot the results (for debugging)?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____       _
+%  |  __ \     | |
+%  | |  | | ___| |__  _   _  __ _
+%  | |  | |/ _ \ '_ \| | | |/ _` |
+%  | |__| |  __/ |_) | |_| | (_| |
+%  |_____/ \___|_.__/ \__,_|\__, |
+%                            __/ |
+%                           |___/
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Nothing more is plotted here
 
 if flag_do_debug
 	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);

@@ -174,16 +174,17 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
     end
 end
 
-%% Calculate Slip-Angles
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%   __  __       _       
-%  |  \/  |     (_)      
-%  | \  / | __ _ _ _ __  
-%  | |\/| |/ _` | | '_ \ 
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
 %  | |  | | (_| | | | | |
 %  |_|  |_|\__,_|_|_| |_|
-% 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Calculate Slip-Angles
 wheelVelocities         = fcn_VD_st2dofWheelVelocities( U, V, r, vehicleParameters, (-1));
 if 1==flagUseLinear
 	velocityAnglesInRadians = (wheelVelocities(:,2)./wheelVelocities(:,1))';

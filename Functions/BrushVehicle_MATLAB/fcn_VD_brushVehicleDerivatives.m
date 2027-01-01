@@ -86,8 +86,8 @@ function [dStatesDt, acceleration, tireForce, steadyLateralForce, wheelSlip] = f
 %     See the script: script_test_fcn_VD_brushVehicleDerivatives
 %     for a full test suite.
 %
-% The model was first written by Satya Prasad (2021), and these equations
-% on 2026_12_04 by S. Brennan, drafted with Claude.
+% The model was first written by Satya Prasad (2021).
+% This function was written on 2026_12_04 by S. Brennan, drafted with Claude
 % Questions or comments? sbrennan@psu.edu
 
 % REVISION HISTORY:
@@ -131,6 +131,18 @@ if flag_do_debug
 	fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
 end
 
+%% check input arguments?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
+%    | | | '_ \| '_ \| | | | __/ __|
+%   _| |_| | | | |_) | |_| | |_\__ \
+%  |_____|_| |_| .__/ \__,_|\__|___/
+%              | |
+%              |_|
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if 0==flag_max_speed && flag_check_inputs
 	narginchk(MAX_NARGIN-1, MAX_NARGIN);
 	if ~isstruct(wheelLayout) || ~all(isfield(wheelLayout, {'IsFront','Side','LoadShare','X','Y'}))
@@ -168,7 +180,16 @@ if 0==flag_max_speed && flag_check_inputs
 	end
 end
 
-%% Main code starts here
+%% Main code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
+%  | |  | | (_| | | | | |
+%  |_|  |_|\__,_|_|_| |_|
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 g = 9.81; % m/s^2, as in the old model
 U = states(1); V = states(2); r = states(3);
 N = numel(wheelLayout.X);   % the number of wheels
@@ -301,6 +322,19 @@ dStatesDt = [ax + r*V; ay - r*U; dRdt; dOmegaDt; ...
 if flagRelaxation
 	dStatesDt = [dStatesDt; abs(wheelForwardVelocity)./vehicle.TireRelaxationLength(:).*(steadyLateralForce - tireForce(:,2))];
 end
+
+%% Plot the results (for debugging)?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____       _
+%  |  __ \     | |
+%  | |  | | ___| |__  _   _  __ _
+%  | |  | |/ _ \ '_ \| | | |/ _` |
+%  | |__| |  __/ |_) | |_| | (_| |
+%  |_____/ \___|_.__/ \__,_|\__, |
+%                            __/ |
+%                           |___/
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Nothing more is plotted here
 
 if flag_do_debug
 	fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);

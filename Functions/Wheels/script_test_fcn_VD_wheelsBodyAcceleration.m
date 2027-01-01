@@ -102,19 +102,17 @@ assert(abs(acceleration(2) - sum(bodyForces(:,2))/1500) < 1E-12);
 assert(abs(acceleration(3) - (1.2*bodyForces(1,2) - 1.4*bodyForces(2,2))/2500) < 1E-12);
 assert(max(abs(acceleration(4:5) - ([100; 20] - 0.3*[200; 100])/1.2)) < 1E-12);
 
-%% Test cases start here. These are very simple, usually trivial
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%
-%  _______ ______  _____ _______ _____
-% |__   __|  ____|/ ____|__   __/ ____|
-%    | |  | |__  | (___    | | | (___
-%    | |  |  __|  \___ \   | |  \___ \
-%    | |  | |____ ____) |  | |  ____) |
-%    |_|  |______|_____/   |_| |_____/
-%
+%                              _   _
+%      /\                     | | (_)
+%     /  \   ___ ___  ___ _ __| |_ _  ___  _ __  ___
+%    / /\ \ / __/ __|/ _ \ '__| __| |/ _ \| '_ \/ __|
+%   / ____ \\__ \__ \  __/ |  | |_| | (_) | | | \__ \
+%  /_/    \_\___/___/\___|_|   \__|_|\___/|_| |_|___/
 %
 %
-% See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Figures start with 2
 

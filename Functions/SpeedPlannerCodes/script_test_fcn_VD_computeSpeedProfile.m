@@ -12,6 +12,10 @@
 %   %   (UxdFast) that its assertions check; before, it was thrown away,
 %   %   so the section only passed after an earlier one. VDCore W065.
 
+% TO-DO:
+%
+% (none)
+
 %% Set up the workspace
 close all
 
@@ -270,16 +274,17 @@ assert(max(Ux_desired(in_patch2)) <= plannerSettings.U_posted);
 assert(isequal(get(gcf, 'Number'), figNum));
 
 
-%% Test cases start here
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              _   _
+%      /\                     | | (_)
+%     /  \   ___ ___  ___ _ __| |_ _  ___  _ __  ___
+%    / /\ \ / __/ __|/ _ \ '__| __| |/ _ \| '_ \/ __|
+%   / ____ \\__ \__ \  __/ |  | |_| | (_) | | | \__ \
+%  /_/    \_\___/___/\___|_|   \__|_|\___/|_| |_|___/
 %
-%  _______ ______  _____ _______ _____
-% |__   __|  ____|/ ____|__   __/ ____|
-%    | |  | |__  | (___    | | | (___
-%    | |  |  __|  \___ \   | |  \___ \
-%    | |  | |____ ____) |  | |  ____) |
-%    |_|  |______|_____/   |_| |_____/
 %
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 close all;

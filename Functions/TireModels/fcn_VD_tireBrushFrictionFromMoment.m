@@ -129,6 +129,18 @@ if flag_do_debug
 end
 
 numTires = numel(slip_angle);
+%% check input arguments?
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   _____                   _
+%  |_   _|                 | |
+%    | |  _ __  _ __  _   _| |_ ___
+%    | | | '_ \| '_ \| | | | __/ __|
+%   _| |_| | | | |_) | |_| | |_\__ \
+%  |_____|_| |_| .__/ \__,_|\__|___/
+%              | |
+%              |_|
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs
 	if numel(normal_force)~=numTires || numel(aligning_moment)~=numTires || (~isempty(wheel_slip) && numel(wheel_slip)~=numTires)
 		error('fcn_VD_tireBrushFrictionFromMoment:sizes', 'slip_angle, normal_force, aligning_moment and wheel_slip must have one row per tire.');
@@ -139,7 +151,16 @@ if flag_check_inputs
 end
 flag_do_plots = ~isempty(options.FigNum) && ~flag_max_speed;
 
-%% Main code starts here
+%% Main code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%   __  __       _
+%  |  \/  |     (_)
+%  | \  / | __ _ _ _ __
+%  | |\/| |/ _` | | '_ \
+%  | |  | | (_| | | | | |
+%  |_|  |_|\__,_|_|_| |_|
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if isempty(wheel_slip)
 	friction_coefficient = fcn_INTERNAL_freelyRolling(slip_angle, normal_force, aligning_moment, vehicle);
 	flag_two_answers = false(numTires, 1);

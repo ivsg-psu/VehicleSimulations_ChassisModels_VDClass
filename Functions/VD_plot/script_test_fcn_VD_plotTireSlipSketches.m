@@ -64,20 +64,18 @@ assert(fcn_INTERNAL_hasText(sketchAxes(3), '(negative as shown)'));        % Mz
 assert(isequal(get(gcf,'Number'),figNum));
 
 
-%% Test cases start here. These are very simple, usually trivial
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%
-%  _______ ______  _____ _______ _____
-% |__   __|  ____|/ ____|__   __/ ____|
-%    | |  | |__  | (___    | | | (___
-%    | |  |  __|  \___ \   | |  \___ \
-%    | |  | |____ ____) |  | |  ____) |
-%    |_|  |______|_____/   |_| |_____/
-%
+%% Check assertions for basic path operations and function testing
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              _   _
+%      /\                     | | (_)
+%     /  \   ___ ___  ___ _ __| |_ _  ___  _ __  ___
+%    / /\ \ / __/ __|/ _ \ '__| __| |/ _ \| '_ \/ __|
+%   / ____ \\__ \__ \  __/ |  | |_| | (_) | | | \__ \
+%  /_/    \_\___/___/\___|_|   \__|_|\___/|_| |_|___/
 %
 %
-% See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Figures start with 2
 
 close all;
