@@ -8,6 +8,10 @@
 % 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt14dofRK4
 %   % * First write (W156)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt14dofRK4
+%   % * TEST 20011: braking and accelerating with swing arms (W157)
 
 % TO-DO:
 %
@@ -309,6 +313,34 @@ for ith_call = 1:size(badCalls, 1)
 	assert(strcmp(foundIdentifier, ['fcn_VD_dt14dofRK4:' badCalls{ith_call,2}]), ...
 		'Bad call %d gave "%s", expected "%s"', ith_call, foundIdentifier, badCalls{ith_call,2});
 end
+
+%% TEST case: with arms designed for 100%, braking leaves the springs as they were
+figNum = 20011;
+titleString = sprintf('TEST case: with arms designed for 100%, braking leaves the springs as they were');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% By hand: braking moves m*ax*h/L from the rear axle to the front one. At 100% the
+% arms carry all of it, so the pivots' ratios are h/(share*L) for an axle that has
+% that share of the brakes: 2/3 in front, 1/3 at the rear
+vehicleParameters = fcn_VD_getStudentVehicle(fullfile(pwd,'Data','vehicleParameters_2013ToyotaPriusFour.mat'), -1);
+plainCar = fcn_VD_dt14dofParameters(vehicleParameters);
+h = plainCar.Vehicle.h_cg; L = plainCar.Vehicle.L; m = plainCar.Vehicle.m;
+armCar = fcn_VD_dt14dofParameters(vehicleParameters, ArmPivots=[1 h/(2/3*L); 1 h/(1/3*L)]);
+wheelTorques = -0.5*m*9.81*mean(plainCar.Vehicle.Re)/2*[2/3 1/3 1/3 2/3];
+braking = [0 0 0 0 0 0; 0.5 0 0 0 0 0; 0.7 0 wheelTorques; 9 0 wheelTorques];
+[~, ~, ~, plainResults] = fcn_VD_dt14dofRK4([0 0 0 20 0 0], 0.01, [0 2.5], braking, plainCar);
+[armStates, ~, ~, armResults] = fcn_VD_dt14dofRK4([0 0 0 20 0 0], 0.01, [0 2.5], braking, armCar);
+transfer = -m*armResults.Acceleration(end,1)*h/L;                       % N, by hand
+assert(abs(transfer - 0.5*m*9.81*h/L) < 0.03*transfer);
+frontLoad = @(results) sum(results.TireForces(end,[1 4]) - results.TireForces(1,[1 4]));
+assert(abs(frontLoad(armResults) - transfer) < 0.02*transfer && abs(frontLoad(plainResults) - transfer) < 0.06*transfer);
+% The arms carry it, and the springs do not move; without arms the springs do
+assert(abs(sum(armResults.ArmForces(end,[1 4])) - transfer) < 0.03*transfer && ~any(plainResults.ArmForces(:)));
+assert(max(abs(armResults.SpringElongations(end,:))) < 0.001 && min(abs(plainResults.SpringElongations(end,:))) > 0.01);   % m
+% What is left of the pitch is the tires': they compress in front and extend behind
+tiresPitch = (armStates(end,19) - armStates(end,17))/L;
+assert(armStates(end,15) > 0 && abs(armStates(end,15) - tiresPitch) < 0.1*tiresPitch);
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

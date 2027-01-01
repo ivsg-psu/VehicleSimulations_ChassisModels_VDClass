@@ -197,6 +197,10 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 % - In fcn_VD_demoRunExample
 %   % * antiRollBar added after dt14dofSuspension (W196); later numbers go up by
 %   %   one. halfCarRoll has one panel less, which moved there
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * swingArmPitch added after antiRollBar (W157); later numbers go up by one
 
 % TO-DO:
 %
@@ -445,6 +449,15 @@ examples(end).Description = ['The four-wheel car on its suspension, without and 
 	'where bars roll the car more. All in real time (W196).'];
 examples(end).RunTime = 'about 1 min 30 s';
 examples(end).Script = 'script_demo_VD_antiRollBar';
+
+examples(end+1).Name = 'swingArmPitch';
+examples(end).Group = "parts";
+examples(end).Title = 'How the pivot of a suspension''s swing arm affects pitch';
+examples(end).Description = ['The four-wheel car on its suspension brakes and accelerates, and its body pitches. What a suspension arm does about that, and the design line that says where its pivot ' ...
+	'must be: anti-dive, anti-lift and anti-pitch in braking; anti-squat or anti-pitch in acceleration, with rear-, front- and four-wheel drive, solid axles and independent suspensions; ' ...
+	'one pivot for both; and what a very short arm does to wheel hop (W157).'];
+examples(end).RunTime = 'about 6 min 20 s';
+examples(end).Script = 'script_demo_VD_swingArmPitch';
 
 
 % ---- Maneuvers, scoring, plotting ----

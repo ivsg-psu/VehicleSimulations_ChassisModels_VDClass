@@ -1871,3 +1871,10 @@ Affects: W157, W199; the wording also W197.
 ## D365 · 2026-12-31 22:20 ET · Sean Brennan
 "a demo appears to be missing demonstrating the functions used for parking-lot maneuvering. These are the ones that were in the Parking subfolder. We'll need to add these - another repo now needs them [...] Most likely, that demo should be in the steering controller example series as it's a type of low-speed steering control. We'll do this after we finish the pitch and roll suspension arm demos."
 Affects: W198, after W157 and W197; W039 (the parking code was meant to move to a maneuver repo that does not exist yet).
+
+## D366 · 2026-12-31 23:57 to 2027-01-01 00:07 ET · Sean Brennan  ← T039c
+- On panel 11 of the third mock-up (23:57): "The middle plot seems to imply an anti-squat setup, but the right plot seems to imply an anti-pitch setup. Both cannot be true at the same time, yet there's one set of plots."
+- On splitting it into 11a, the anti-squat car alone, 11b, the anti-pitch car alone, and 11c, both together, with the same colors as the other panels (00:00): "Yes, that would help and is a good idea for a fix."
+- "Done reviewing, go ahead with the fourth version. Let's move this one into the demo library so Sean can see how it plays. It's pretty close to final version now, so expecting any further tweaks to be minor." (00:07)
+- Q441, not answered by Sean: built on Claude's recommendation, A, the arms given as each axle's pivot place. Sean can still change it before a release.
+Affects: W157, T039d.

@@ -9,6 +9,10 @@
 % - In script_test_fcn_VD_dt14dofSimulink
 %   % * First write (W156). The full comparison with MATLAB is
 %   %   script_compare_dt14dof_MATvsSIM
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt14dofSimulink
+%   % * A car with swing arms is refused, not driven without them (W157)
 
 % TO-DO:
 %
@@ -157,6 +161,7 @@ badCalls = { ...
 	{[20 0 0 0 0 0], goodCall{2:5}}, 'fcn_VD_dt14dofRK4:tooSlow'; ...
 	{goodCall{1:3}, [0 0], goodCall{5}}, 'fcn_VD_dt14dofRK4:inputsVsTime'; ...
 	{goodCall{1:4}, 5}, 'fcn_VD_dt14dofRK4:vehicleParameters'; ...
+	{goodCall{1:4}, fcn_VD_dt14dofParameters(vehicleParameters, ArmPivots=[1 0.3; 1 0.6])}, 'fcn_VD_dt14dofSimulink:arms'; ...
 	[goodCall, {'TireShape', "square"}], 'fcn_VD_dt14dofRK4:tireShape'};
 for ith_call = 1:size(badCalls, 1)
 	foundIdentifier = 'no error';

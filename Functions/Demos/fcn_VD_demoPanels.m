@@ -106,6 +106,10 @@ function demoFigure = fcn_VD_demoPanels(panels, options)
 %                    falls behind the clock, and the step count and progress
 %                    bar are refreshed 4 times per second. [] or a missing
 %                    field for false.
+%         Name     - (optional field) the panel's own name, such as '11a', for
+%                    demos whose panels have steps with letters. The count then
+%                    reads "Panel 11a (14 of 27)". [] or a missing field for the
+%                    plain number.
 %
 %     (OPTIONAL INPUTS, given as Name=Value pairs)
 %
@@ -256,6 +260,10 @@ function demoFigure = fcn_VD_demoPanels(panels, options)
 %   % drawing falls behind (VDClass W187; Sean, T030: "they still do not come
 %   % close to realtime"; to be reported to Templates)
 % - Added the FigureSize option, for panels with many plots (W187)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Added the panel field Name, for panels with lettered steps (W157; to be
+%   % reported to Templates)
 
 % TO-DO:
 %
@@ -1016,7 +1024,7 @@ end
 state.DrawnPanel = state.Panel;
 state.StatusAt = tic;
 setappdata(demoFigure, 'demoPanelsState', state);
-countText = sprintf('Panel %.0f of %.0f, step %.0f of %.0f', state.Panel, numel(state.Panels), state.Step, thisPanel.Nsteps);
+countText = fcn_INTERNAL_countText(state);
 if isempty(state.Goal)
     goalLine = countText;
 else
@@ -1031,6 +1039,17 @@ fcn_INTERNAL_updateControls(demoFigure);
 drawnow;
 end % Ends fcn_INTERNAL_render
 
+%% fcn_INTERNAL_countText
+function countText = fcn_INTERNAL_countText(state)
+% Which panel and step is shown, by the panel's own name if it has one
+thisPanel = state.Panels(state.Panel);
+panelText = sprintf('Panel %.0f of %.0f', state.Panel, numel(state.Panels));
+if isfield(thisPanel, 'Name') && ~isempty(thisPanel.Name)
+    panelText = sprintf('Panel %s (%.0f of %.0f)', thisPanel.Name, state.Panel, numel(state.Panels));
+end
+countText = sprintf('%s, step %.0f of %.0f', panelText, state.Step, thisPanel.Nsteps);
+end % Ends fcn_INTERNAL_countText
+
 %% fcn_INTERNAL_updateControls
 function fcn_INTERNAL_updateControls(demoFigure)
 % The status line gives the panel and step; the speed shows between
@@ -1042,7 +1061,7 @@ playIcons = getappdata(demoFigure, 'demoPanelsPlayIcons');
 labelHandle = findobj(demoFigure, 'Tag', 'demoPanels_label');
 playHandle = findobj(demoFigure, 'Tag', 'demoPanels_play');
 speedHandle = findobj(demoFigure, 'Tag', 'demoPanels_speed');
-countText = sprintf('Panel %.0f of %.0f, step %.0f of %.0f', state.Panel, numel(state.Panels), state.Step, state.Panels(state.Panel).Nsteps);
+countText = fcn_INTERNAL_countText(state);
 if abs(state.PlaySpeed - round(state.PlaySpeed)) < 1E-9
     set(speedHandle, 'String', sprintf('%.1fx', state.PlaySpeed)); % 1.0x, 2.0x
 else

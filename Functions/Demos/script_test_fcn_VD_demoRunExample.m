@@ -137,6 +137,10 @@
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST 20033: the four-wheel car on its suspension (W156)
 %   % * TEST 20010: dt14dof is the sixth model (W156)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * TEST 20035: the swing-arm demo (W157)
 
 % TO-DO:
 %
@@ -225,7 +229,7 @@ end
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
 		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve" "severalObjects" "quarterCar" "vehicleDrawings" "roadSurfaces" ...
-		"halfCarPitch" "halfCarRoll" "dt14dofSuspension" "antiRollBar"]
+		"halfCarPitch" "halfCarRoll" "dt14dofSuspension" "antiRollBar" "swingArmPitch"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -1205,6 +1209,59 @@ assert(all(diff(movedLoads([3 1 2],1)) > 0.1) && all(diff(movedLoads([2 1 3],2))
 assert(all(diff(evalin('base', 'axleYawRates([2 1 3])')) > 0.3));                                 % deg/s
 % Panel 5: stiffer bars roll the car more over a bump at one side
 assert(all(diff(evalin('base', 'bumpRolls')) > 0.05));                                            % deg
+
+%% TEST case: the swing-arm demo runs, and shows what its texts say
+figNum = 20035;
+titleString = sprintf('TEST case: the swing-arm demo runs, and shows what its texts say (W157)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_runComputedAgain('swingArmPitch');
+fcn_INTERNAL_assertSolidLines('swingArmPitch');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+armRuns = evalin('base', 'runs');
+armCar = evalin('base', 'car');
+armHop = evalin('base', 'hop');
+% At the end of a run: the body above each axle, and the wheels, in cm; pitch in deg
+frontEnd = @(run) 100*(run.Motion(end,1) - armCar.a*run.Motion(end,2));
+rearEnd = @(run) 100*(run.Motion(end,1) + armCar.b*run.Motion(end,2));
+pitchEnd = @(run) 180/pi*run.Motion(end,2);
+tirePitchEnd = @(run) 180/pi*(run.Motion(end,4) - run.Motion(end,3))/armCar.L;
+% Panels 4 to 6: at 100% only the tires' part is left, at each end and in the pitch;
+% the weight transfer stays, and moves from the springs to the arms
+assert(abs(frontEnd(armRuns.BrakeFront) - 100*armRuns.BrakeFront.Motion(end,3)) < 0.1 && frontEnd(armRuns.BrakeNone) < -2);
+assert(abs(rearEnd(armRuns.BrakeRear) - 100*armRuns.BrakeRear.Motion(end,4)) < 0.15 && rearEnd(armRuns.BrakeNone) > 3);
+assert(abs(pitchEnd(armRuns.BrakeBoth) - tirePitchEnd(armRuns.BrakeBoth)) < 0.02 && pitchEnd(armRuns.BrakeNone) > 1.2);
+assert(abs(armRuns.BrakeBoth.FrontLoad(end) - armRuns.BrakeNone.FrontLoad(end)) < 0.1);                        % kN
+assert(abs(armRuns.BrakeBoth.FrontSprings(end)) < 0.02 && abs(armRuns.BrakeNone.FrontArms(end)) < 1E-9);
+% Panel 7: with other brakes the rear rises too much, or is pulled down
+assert(rearEnd(armRuns.BrakeWeakFront) < -0.1 && rearEnd(armRuns.BrakeStrongFront) > 1.5 && rearEnd(armRuns.BrakeMatched) < 0.6);
+% Panel 11: one car keeps its rear level and pitches, the other does not pitch and
+% its rear rises. Panel 13: four-wheel drive does both
+squatGap = @(run) abs(rearEnd(run) - 100*run.Motion(end,4));                                       % cm
+pitchGap = @(run) abs(pitchEnd(run) - tirePitchEnd(run));                                          % deg
+assert(squatGap(armRuns.GoSquat) < 0.05 && pitchGap(armRuns.GoSquat) > 0.2);
+assert(pitchGap(armRuns.GoPitch) < 0.01 && squatGap(armRuns.GoPitch) > 0.9);
+assert(squatGap(armRuns.GoFour) < 0.05 && pitchGap(armRuns.GoFour) < 0.01);
+% Panel 12: the solid axle's pivot does not work for an independent suspension
+assert(armCar.SamePivotPercent < 0 && rearEnd(armRuns.GoSamePivot) < rearEnd(armRuns.GoRearNone));
+% Panel 15: only the pivot where both lines cross suits both
+assert(max(abs(armCar.PivotPercents(3,:) - 100)) < 1E-9 && armCar.PivotPercents(1,2) > 150 && armCar.PivotPercents(2,1) < 80);
+assert(rearEnd(armRuns.GoPivot(1)) > 1 && rearEnd(armRuns.BrakePivot(2)) > 1 && squatGap(armRuns.GoPivot(3)) < 0.05);
+% Panel 16: a short arm takes the hop's damping on a solid axle, not on an
+% independent one
+assert(armHop.DampingRatios(1,2) < 0.06 && armHop.DampingRatios(end,2) > 0.38 && all(abs(armHop.DampingRatios(:,1) - 0.40) < 0.02));
+assert(armHop.SettleTimes(2) < 0.4 && armHop.SettleTimes(3) > 1.2);                                % s
+% A panel opens by its name, or by its number (played fast: only where it opens counts)
+openings = {'11b', '11b'; 11, '11a'; 18, '18'};                                                 % [what is asked for, what opens]
+setappdata(groot, 'demoPanelsSessionSpeed', 1000);
+for ith_opening = 1:size(openings,1)
+	assignin('base', 'demoStartPanel', openings{ith_opening,1});
+	fcn_VD_demoRunExample('swingArmPitch', FigNum=-1);
+	assert(strcmp(evalin('base', 'panels(startPanel).Name'), openings{ith_opening,2}));
+end
+rmappdata(groot, 'demoPanelsSessionSpeed');
+close all
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

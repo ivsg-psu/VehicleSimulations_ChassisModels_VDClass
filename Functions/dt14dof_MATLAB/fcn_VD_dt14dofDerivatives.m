@@ -32,9 +32,16 @@ function [dStatesDt, forces] = fcn_VD_dt14dofDerivatives(states, inputs, roadHei
 %
 % Jx and Jy are the inertias of body and wheels about an axis on the ground.
 %
-% WHAT IS LEFT OUT: the suspension's arms (they push at the height of the ground,
-% as if the roll axis lay there, so all of the rolling moment goes through the
-% springs; a car with a higher roll axis rolls less, one with a lower axis more),
+% THE SWING ARMS, if the car has them (ArmPivots in fcn_VD_dt14dofParameters), add
+% one more force to S at each wheel, in proportion to its tire's force X along the
+% car: -ratio*X in front and ratio*X at the rear, up on the body and down on the
+% wheel. The ratio is the braking one while X points backward, and the driving one
+% while it points forward. It stays the same while the suspension moves; a real
+% arm's changes a little, most of all a short one's. Derivation: section 3.5.
+%
+% WHAT IS LEFT OUT: what the arms do in a turn (they push at the height of the
+% ground, as if the roll axis lay there, so all of the rolling moment goes through
+% the springs; a car with a higher roll axis rolls less, one with a lower axis more),
 % products of two rates, camber, and drag and rolling resistance, even when the
 % vehicle structure has values for them.
 %
@@ -75,6 +82,7 @@ function [dStatesDt, forces] = fcn_VD_dt14dofDerivatives(states, inputs, roadHei
 %          SuspensionForces  : of spring and damper, up on the body, down on
 %                              the wheels
 %          AntiRollForces    : of the bars, the same way
+%          ArmForces         : of the swing arms, the same way; 0 without arms
 %          TireForces        : up on the wheels, 0 in the air
 %          LongitudinalForces, LateralForces : of the tires, along each wheel
 %                              and to its left
@@ -116,11 +124,15 @@ function [dStatesDt, forces] = fcn_VD_dt14dofDerivatives(states, inputs, roadHei
 % - In fcn_VD_dt14dofDerivatives
 %   % * First write (W156, D347 to D350)
 %   % * Header only: what the height of the roll axis changes (D351)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt14dofDerivatives
+%   % * Added the forces of the swing arms, when the car has them (W157)
 
 % TO-DO:
 %
 % 2026_12_30 by Sean Brennan, sbrennan@psu.edu
-% - The suspension's arms (W157), then braking and accelerating (D341)
+% - The height of the roll axis (W197)
 
 
 % Declare the inputs. This block only names the inputs and sets the
@@ -234,7 +246,6 @@ if any(body.AntiRollStiffnesses)
 end
 bodyForces = suspensionForces + antiRollForces;             % up on the body, down on the wheels
 tireForces = fcn_VD_suspensionTireForces(roadHeights - wheelHeights, roadHeightRates - wheelRates, corners, FigNum=-1);
-wheelAccelerations = fcn_VD_suspensionWheelAccelerations(bodyForces, tireForces, corners, FigNum=-1);
 
 % Along the ground: the grip of each tire under the load it has now. (A load of
 % exactly 0 would give 0/0 in the tire; the smallest number gives no force)
@@ -244,6 +255,16 @@ gripForces = fcn_VD_tireBrushForces(slipAngles, slipRatios, max(tireForces, real
 groundForces = fcn_VD_wheelsForcesToBody(gripForces, steeringAngles, FigNum=-1);
 forceAlong = groundForces(:,1);
 forceAcross = groundForces(:,2);
+
+% The swing arms: a part of each tire's force along the car, up on the body
+armForces = zeros(4,1);
+if isfield(car, 'Arms') && any([car.Arms.BrakingRatios; car.Arms.DrivingRatios])
+	isBraked = forceAlong < 0;
+	ratios = isBraked.*car.Arms.BrakingRatios + ~isBraked.*car.Arms.DrivingRatios;
+	armForces = (car.Layout.Rear - car.Layout.Front).*ratios.*forceAlong;
+	bodyForces = bodyForces + armForces;
+end
+wheelAccelerations = fcn_VD_suspensionWheelAccelerations(bodyForces, tireForces, corners, FigNum=-1);
 
 % This model's own part: the equations of motion (see the header)
 m = vehicle.m;
@@ -269,7 +290,7 @@ dStatesDt = [ ...
 	reshape([wheelRates'; wheelAccelerations'], 8, 1)];
 
 if nargout > 1
-	forces = struct('SuspensionForces', suspensionForces, 'AntiRollForces', antiRollForces, 'TireForces', tireForces, ...
+	forces = struct('SuspensionForces', suspensionForces, 'AntiRollForces', antiRollForces, 'ArmForces', armForces, 'TireForces', tireForces, ...
 		'LongitudinalForces', gripForces(:,1), 'LateralForces', gripForces(:,2), 'SlipAngles', slipAngles, 'SlipRatios', slipRatios, ...
 		'Acceleration', [alongAndPitch(1) - r*V, acrossAndRoll(1) + r*U]);
 end

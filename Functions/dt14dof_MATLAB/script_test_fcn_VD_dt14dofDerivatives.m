@@ -8,6 +8,10 @@
 % 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt14dofDerivatives
 %   % * First write (W156)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt14dofDerivatives
+%   % * TEST 20009: the swing arms, against the work they do (W157)
 
 % TO-DO:
 %
@@ -280,6 +284,50 @@ for ith_call = 1:size(badInputs, 1)
 	assert(strcmp(foundIdentifier, ['fcn_VD_dt14dofDerivatives:' badInputs{ith_call,3}]), ...
 		'Bad call %d gave "%s"', ith_call, foundIdentifier);
 end
+
+%% TEST case: the swing arms push as the work of a small turn about their pivot says
+figNum = 20009;
+titleString = sprintf('TEST case: the swing arms push as the work of a small turn about their pivot says');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% A second way to the ratios: turn the arm by a tiny angle about its pivot. The
+% point where the tire's force works moves along the car by dx, and the wheel up by
+% dz. The arm is stiff and loses no energy, so force*dx = (force up on the wheel)*dz.
+% Braked, and on a solid axle, the wheel turns with the arm: the point is on the
+% road. A shaft-driven wheel does not: the point is the wheel's center
+pivots = [1.5 0.45; 1.2 0.5];
+kinds = ["independent" "solid"];
+car = fcn_VD_dt14dofParameters(vehicleParameters, ArmPivots=pivots, AxleKinds=kinds);
+carWithout = fcn_VD_dt14dofParameters(vehicleParameters);
+tinyAngle = 1E-7;
+turnArm = [cos(tinyAngle) -sin(tinyAngle); sin(tinyAngle) cos(tinyAngle)];
+axles = [1 2 2 1];                                                      % of the wheels FL RL RR FR
+for slipFactor = [0.98 1.02]                                            % braked, then driven
+	states = zeros(24,1); states(4) = 20; states(7:10) = slipFactor*20./car.Vehicle.Re;
+	[rates, forces] = fcn_VD_dt14dofDerivatives(states, zeros(1,5), zeros(4,1), zeros(4,1), car);
+	[ratesWithout, forcesWithout] = fcn_VD_dt14dofDerivatives(states, zeros(1,5), zeros(4,1), zeros(4,1), carWithout);
+	expectedForces = zeros(4,1);                                        % up on the body
+	for ith_wheel = 1:4
+		axle = axles(ith_wheel);
+		towardMiddle = 2*axle - 3;                                      % -1: front, the pivot is behind
+		pivot = [towardMiddle*pivots(axle,1); pivots(axle,2)];          % from the point on the road
+		forcePoint = [0; 0];
+		if slipFactor > 1 && kinds(axle) == "independent"
+			forcePoint = [0; car.Vehicle.Re(ith_wheel)];
+		end
+		moved = turnArm*(forcePoint - pivot) - (forcePoint - pivot);
+		expectedForces(ith_wheel) = -forces.LongitudinalForces(ith_wheel)*moved(1)/moved(2);
+	end
+	assert(all(abs(forces.ArmForces) > 50) && max(abs(forces.ArmForces - expectedForces)) < 1E-3);
+	% They push the body and the wheels against each other, and change nothing along
+	% the ground but through the pitch: with them, body and wheels together rise alike
+	masses = [car.Body.Mass; car.Corners.WheelMasses];
+	assert(abs(masses'*(rates([12 18:2:24]) - ratesWithout([12 18:2:24]))) < 1E-8);
+	assert(max(abs(rates(6:10) - ratesWithout(6:10))) < 1E-12 && ~any(forcesWithout.ArmForces));
+end
+% A car structure without the field Arms, as from before it, has none
+assert(isequal(ratesWithout, fcn_VD_dt14dofDerivatives(states, zeros(1,5), zeros(4,1), zeros(4,1), rmfield(carWithout, 'Arms'))));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

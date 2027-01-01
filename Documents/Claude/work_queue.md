@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q447 · S001 · W200 (W167 to W169 are free too) · D366 · T041 · B023 · L044 · R001**
+**ID ledger: next Q447 · S001 · W200 (W167 to W169 are free too) · D367 · T041 · B023 · L044 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -36,15 +36,15 @@
 - **How:** each model matches the smaller one in a case both can do. The half-car is drawn with the stick figure from the side, which has a spring and a damper at each wheel.
 - **Then:** braking and accelerating with the suspension's swing arms: anti-dive, anti-squat, anti-pitch (D341, W157); after that the roll axis and its demo (W197, D359); after both, the parking demo (W198, D365).
 - **Next by:** Sean
-- **Next:** Sean's look at the third pitch mock-up, 18 panels (T039c, D364). Each mock-up has its own page (D363): `Documents/Documentation_VDClass_DemoExplanation_SuspensionPitch.md` and `..._SuspensionRollAxis.md` (T040). Also open: the scrolling menu (T038), Demos 14 and 12 (T036, T037), and Q441, Q442, Q445.
-- **Sean's part:** Light: a look at the menu, two demos and two mock-ups
+- **Next:** Sean's look at the built pitch demo, `script_demo_VD_swingArmPitch` (T039d, D366). Then the arms in Simulink, then the roll axis (T040). Also open: the scrolling menu (T038), Demos 14 and 12 (T036, T037), and Q442, Q445.
+- **Sean's part:** Light: a look at the menu, three demos and one mock-up
 - **Duration:** Sean 20 min
 - **Can start:** now
-- **As of:** 2026-12-31 22:23
+- **As of:** 2027-01-01 00:25
 - **W-items:**
   - W196 (built 2026-12-31 08:36, D357, D358; left: T036, T037): `script_demo_VD_antiRollBar`, a demo of the anti-roll bar with dt14dof, with and without it; panel 5 of the roll demo moves there. First numbers (`claudeRun_W196_probe.m`, bars as stiff as an axle's spring, 20 m/s): in a steady 0.32 g turn the lean falls from 2.8 to 1.1 degrees; a bar only in front lowers the yaw rate (8.98 to 8.81 deg/s), one only at the rear raises it (9.32); over a bump at one side the car rolls more, 1.6 degrees instead of 1.3
   - W195 (D356, D358; built 2026-12-31 11:20, left: T038): the demo menu (`fcn_VD_demoMenu`) as a list that scrolls, at most 20 demos at once (`MaxRowsShown`). With 32 demos its window was 1286 pixels high; now 878. Once Sean approves it, a request with the working code goes to Templates, which owns the menu (Q439 A)
-  - W157 (D359 to D364; third mock-up, 18 panels, left: T039c, Q441, then the build): the suspension's arms in dt14dof, anti-dive, anti-squat and anti-pitch, and their demo. In scratch: `claudeRun_W157_mock3Runs.m` (needs the results of `...mock2Runs.m`), `claudeRun_W157_mock3Draw({'06a'})`, and the wheel hop `claudeRun_W157_mock3Hop.m`, which replaces the wrong `claudeRun_W157_hop.m`
+  - W157 (D359 to D366; built in MATLAB 2027-01-01 00:25, left: T039d, then Simulink): the suspension's swing arms in dt14dof (`ArmPivots`, `AxleKinds`, off by default), and their demo `script_demo_VD_swingArmPitch`, after the anti-roll bar demo in the menu. Left: the arms in `mdl_VD_dt14dofModel` (L032); until then `fcn_VD_dt14dofSimulink` stops for a car with arms. In scratch: `claudeRun_W157_check.m` (against the trial model, and the tests), `claudeRun_W157_images4.m` (pictures)
   - W198 (D365; after W157 and W197): a menu demo of the parking functions in `Functions/Parking/` (path into a parking spot), in the steering controller series. Another repo needs them. First: read what they do and list what a demo can show; note that W039 planned to move them to a maneuver repo
   - W194 (D356; not urgent, Claude alone): a demo of a washboard road with dt14dof, last in "Road shape and friction": faster means less heave, higher forces, and less grip to turn. Sean's guess, to be tested: a turn on it needs more steering at very high speed, since the tires are in the air more of the time
   - W197 (D359, D360; mocked up, left: T040, then the build, after W157): the roll axis in dt14dof, one roll center height per axle (0 is today's model), and a demo of its own. Outline and open points: `Documents/Documentation_VDClass_SuspensionModels.md` section 4.1
@@ -70,18 +70,17 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-*Options and reasons: "Open questions" in the page of each demo (`Documents/Documentation_VDClass_DemoExplanation_SuspensionPitch.md`: Q441; `..._SuspensionRollAxis.md`: Q445); Q442 in `Documents/Documentation_VDClass_Review_SuspensionDemos.md`.*
+*Options and reasons: Q445 under "Open questions" in `Documents/Documentation_VDClass_DemoExplanation_SuspensionRollAxis.md`; Q442 in `Documents/Documentation_VDClass_Review_SuspensionDemos.md`.*
 - **Q445** (2026-12-31 11:46; W197): may Claude read the lecture slides of VDCore's lesson 37 (roll centers and bump steer), read only, to check the roll axis mock-up? (A) Yes (recommended); (B) no
-- **Q441** (2026-12-31 11:22; W157): how are the arms given to the model? (A) As each axle's pivot place, percentages computed (recommended); (B) as percentages
 - **Q442** (2026-12-31 11:22; W195): typing 14 in the menu starts Demo 1, at the first digit. (A) Type the number, then Enter (recommended); (B) leave it, click instead
 ### Tests to run
 - **T038** (2026-12-31 11:22; card #1, W195): the scrolling menu, `script_demo_VD`: is 20 rows the right size, and does scrolling feel right?
-- **T039c** (2026-12-31 22:23; card #1, W157): third mock-up of the pitch demo, 18 panels, `Documents/Documentation_VDClass_DemoExplanation_SuspensionPitch.md`: is the order right, and is each panel's text clear on its own?
+- **T039d** (2027-01-01 00:25; card #1, W157): the built pitch demo, `script_demo_VD_swingArmPitch`, about 6 min, or panel by panel with the down arrow. Panels 11a to 11c: is it clear now that they are two cars? Panels 15 and 16b move for the first time: do the motions help, and are they slow enough to follow? Approve, or say what to change
 - **T040** (2026-12-31 11:22; card #1, W197): mock-up of the roll axis demo, `Documents/Documentation_VDClass_DemoExplanation_SuspensionRollAxis.md`: are these the right five panels, and is the roll center clear in panel 1?
 - **T036** (2026-12-31 08:36; card #1, W196): the anti-roll bar demo, `script_demo_VD_antiRollBar`, about 2 min. Panel 1: is it clear what the bar is? Panel 4: is it clear why the paths differ? Approve, or say what to change
 - **T037** (2026-12-31 08:36; card #1, W191, W196): the roll demo without its bar panel: `demoStartPanel = 4; script_demo_VD_halfCarRoll`. Panel 5 now has three main points. Approve, or say what to change
 ### Merges
-- none asked for. The branch `claude/2026-12-28-after-release` holds W187, W190, W191, W193 and W156, all approved, and the full suite passed on them (2026-12-31 07:42). The merge waits for W196, which changes the approved roll demo (L028)
+- none asked for. The branch `claude/2026-12-28-after-release` holds W187, W190, W191, W193 and W156, all approved. The merge waits for the demos of W195, W196 and W157 (T036, T037, T038, T039d)
 ### Waiting on other repos (nothing to do here)
 - The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004).
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).

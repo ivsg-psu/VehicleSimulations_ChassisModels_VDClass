@@ -8,6 +8,10 @@
 % 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt14dofParameters
 %   % * First write (W156)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt14dofParameters
+%   % * Added the swing arms (W157)
 
 % TO-DO:
 %
@@ -111,6 +115,10 @@ badCalls = { ...
 	{vehicle, 'WheelMasses', [39 39]}, 'wheelMasses'; ...
 	{vehicle, 'AntiRollStiffnesses', -1}, 'antiRollStiffnesses'; ...
 	{vehicle, 'WheelMasses', 400}, 'bodyMass'; ...
+	{vehicle, 'ArmPivots', [1 0.3]}, 'armPivots'; ...
+	{vehicle, 'ArmPivots', [0 0.3; 1 0.6]}, 'armPivots'; ...
+	{vehicle, 'ArmPivots', [1 NaN; 1 0.6]}, 'armPivots'; ...
+	{vehicle, 'AxleKinds', "rigid"}, 'axleKinds'; ...
 	{singleTrack}, 'model'};
 for ith_call = 1:size(badCalls, 1)
 	foundIdentifier = 'no error';
@@ -122,6 +130,24 @@ for ith_call = 1:size(badCalls, 1)
 	assert(strcmp(foundIdentifier, ['fcn_VD_dt14dofParameters:' badCalls{ith_call,2}]), ...
 		'Bad call %d gave "%s", expected "%s"', ith_call, foundIdentifier, badCalls{ith_call,2});
 end
+
+%% TEST case: from the arms' pivots to the ratios of each wheel
+figNum = 20004;
+titleString = sprintf('TEST case: from the arms'' pivots to the ratios of each wheel');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% Front: 1.5 m behind the axle and 0.45 m high, independent. Rear: 1.2 m ahead
+% and 0.24 m high, on a solid axle. The order of the wheels is FL RL RR FR
+pivots = [1.5 0.45; 1.2 0.24];
+withArms = fcn_VD_dt14dofParameters(vehicle, ArmPivots=pivots, AxleKinds=["independent" "solid"]);
+assert(max(abs(withArms.Arms.BrakingRatios - [0.3; 0.2; 0.2; 0.3])) < 1E-12);
+frontDriving = (0.45 - vehicle.Re(1))/1.5;
+assert(max(abs(withArms.Arms.DrivingRatios - [frontDriving; 0.2; 0.2; frontDriving])) < 1E-12);
+% A row of NaN: no arms at that axle. None given: no arms at all
+onlyRear = fcn_VD_dt14dofParameters(vehicle, ArmPivots=[NaN NaN; 1.2 0.24], AxleKinds="solid");
+assert(isequal(onlyRear.Arms.BrakingRatios([1 4]), [0; 0]) && isequal(onlyRear.Arms.BrakingRatios, onlyRear.Arms.DrivingRatios));
+assert(~any([car.Arms.BrakingRatios; car.Arms.DrivingRatios]) && isequal(rmfield(withArms, 'Arms'), rmfield(car, 'Arms')));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

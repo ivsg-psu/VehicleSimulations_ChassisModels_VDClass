@@ -71,10 +71,16 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt14dofSimulink(init
 % 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_dt14dofSimulink
 %   % * First write (W156, L032)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt14dofSimulink
+%   % * Stops when the car has swing arms, which its model does not have yet;
+%   %   results has the field ArmForces, as in MATLAB, all 0 (W157)
 
 % TO-DO:
 %
-% (none)
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu
+% - The swing arms, as in fcn_VD_dt14dofDerivatives (W157)
 
 
 % Declare the inputs. This block only names the inputs and sets the
@@ -163,6 +169,9 @@ end
 firstOptions = namedargs2cell(firstOptions);
 [firstStates, ~, ~, firstResults] = fcn_VD_dt14dofRK4(initialStates, deltaT, timeInterval(1) + [0 deltaT], inputsVsTime, vehicleParameters, firstOptions{:});
 car = firstResults.Car;
+if isfield(car, 'Arms') && any([car.Arms.BrakingRatios; car.Arms.DrivingRatios])
+	error('fcn_VD_dt14dofSimulink:arms', 'The Simulink model has no swing arms yet. Use fcn_VD_dt14dofRK4, or a car without ArmPivots.');
+end
 wheelPlaces = [car.Layout.X car.Layout.Y];
 rollingRadii = car.Vehicle.Re(:);
 
@@ -243,7 +252,7 @@ inputsUsed = keep('InputsUsed');
 bodyHeights = stateTrajectory(:,11) + stateTrajectory(:,13).*wheelPlaces(:,2)' - stateTrajectory(:,15).*wheelPlaces(:,1)';
 results = struct('RoadHeights', fcn_INTERNAL_roadHeights(trueRoad, coordinates, stateTrajectory, wheelPlaces), ...
 	'BodyHeights', bodyHeights, 'SpringElongations', bodyHeights - stateTrajectory(:,17:2:23), ...
-	'SuspensionForces', keep('SuspensionForces'), 'AntiRollForces', keep('AntiRollForces'), 'TireForces', keep('TireLoads'), ...
+	'SuspensionForces', keep('SuspensionForces'), 'AntiRollForces', keep('AntiRollForces'), 'ArmForces', zeros(numel(t), 4), 'TireForces', keep('TireLoads'), ...
 	'IsAirborne', keep('TireLoads') <= 0, 'TireForcesLongitudinal', keep('Fx'), 'TireForcesLateral', keep('Fy'), ...
 	'Acceleration', keep('Acceleration'), 'EndReason', "end of time", 'Car', car);
 if t(end) < timeInterval(1) + lastTime - deltaT/2

@@ -95,6 +95,10 @@
 %   % states are in README C4's order, the place on the map first
 % - New demo, script_demo_VD_antiRollBar (W196): what anti-roll bars do to that
 %   % car in turns, at one axle only, and over a bump at one side
+% - New demo, script_demo_VD_swingArmPitch (W157): how the pivot of a suspension's
+%   % swing arm affects pitch, in braking and in acceleration. The arms are options
+%   % of fcn_VD_dt14dofParameters, ArmPivots and AxleKinds, off by default; in
+%   % MATLAB only so far
 % - The demo menu scrolls: it shows at most 20 demos at once (W195)
 % - New fcn_VD_plotVehicleStickFigureRear: the vehicle from the rear or the
 %   % front

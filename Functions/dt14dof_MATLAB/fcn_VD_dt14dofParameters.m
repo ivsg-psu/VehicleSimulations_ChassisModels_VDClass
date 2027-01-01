@@ -17,7 +17,7 @@ function car = fcn_VD_dt14dofParameters(vehicleParameters, options)
 %          (WheelMasses=...), (RollInertia=...), (PitchInertia=...), ...
 %          (NaturalFrequencies=...), (DampingRatios=...), (AntiRollStiffnesses=...), ...
 %          (TireStiffnesses=...), (TireDampingRatios=...), (TireRadii=...), ...
-%          (TravelLimits=...), (FigNum=...))
+%          (TravelLimits=...), (ArmPivots=...), (AxleKinds=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -43,6 +43,21 @@ function car = fcn_VD_dt14dofParameters(vehicleParameters, options)
 %      both axles or [front rear] (fcn_VD_suspensionAntiRollForces). Default 0,
 %      no bar.
 %
+%      ArmPivots: where each axle's suspension arm swings about, seen from the side,
+%      m: [d e] of the front axle; [d e] of the rear axle. d is the distance from
+%      the axle to the pivot, toward the middle of the car, and e the pivot's
+%      height above the road. A row of NaN gives that axle no arms. Default []: no
+%      arms at all. When the car brakes or accelerates, an arm pushes or pulls the
+%      body by the tire's force times a ratio, which this function works out:
+%
+%          braking, brakes at the wheels      e/d
+%          accelerating, solid axle           e/d
+%          accelerating, independent          (e - r)/d, r the wheel's rolling radius
+%
+%      AxleKinds: "independent" (default) or "solid", one for both axles or
+%      [front rear]. It only sets which of these ratios an accelerating axle has:
+%      the two wheels of a solid axle still move up and down on their own.
+%
 %      FigNum: this function has no plot; -1 is fast mode, which skips the
 %      input checks. Default [].
 %
@@ -55,6 +70,8 @@ function car = fcn_VD_dt14dofParameters(vehicleParameters, options)
 %          Corners : springs, dampers, wheels, tires (fcn_VD_fillSuspensionCorners)
 %          Body    : Mass, RollInertia, PitchInertia, HeightOfMassCenter (hb),
 %                    AntiRollStiffnesses (1 x 2)
+%          Arms    : Pivots and AxleKinds as given, and the ratios above, 4 x 1:
+%                    BrakingRatios, DrivingRatios (0 without arms)
 %
 % DEPENDENCIES:
 %
@@ -80,6 +97,10 @@ function car = fcn_VD_dt14dofParameters(vehicleParameters, options)
 % 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_dt14dofParameters
 %   % * First write (W156, D347 to D349)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt14dofParameters
+%   % * Added ArmPivots and AxleKinds, the suspension's swing arms (W157, Q441)
 
 % TO-DO:
 %
@@ -101,6 +122,8 @@ arguments
 	options.TireDampingRatios = 0.04
 	options.TireRadii = 0.3
 	options.TravelLimits = [-0.11 0.11]
+	options.ArmPivots = []
+	options.AxleKinds = "independent"
 	options.FigNum = []
 end
 
@@ -154,6 +177,13 @@ if flag_check_inputs
 	if ~isnumeric(barStiffnesses) || ~any(numel(barStiffnesses) == [1 2]) || ~all(isfinite(barStiffnesses)) || any(barStiffnesses < 0)
 		error('fcn_VD_dt14dofParameters:antiRollStiffnesses', 'AntiRollStiffnesses must be 0 (no bar) or more, in N/m: one value, or [front rear].');
 	end
+	pivots = options.ArmPivots;
+	if ~isempty(pivots) && (~isnumeric(pivots) || ~isequal(size(pivots), [2 2]) || any(isinf(pivots(:))) || any(isnan(pivots(:,1)) ~= isnan(pivots(:,2))) || any(pivots(:,1) <= 0))
+		error('fcn_VD_dt14dofParameters:armPivots', 'ArmPivots must be [] or 2 x 2, [d e] of the front and of the rear axle in m, with d more than 0. A row of NaN gives no arms.');
+	end
+	if ~(ischar(options.AxleKinds) || isstring(options.AxleKinds)) || ~any(numel(string(options.AxleKinds)) == [1 2]) || ~all(ismember(string(options.AxleKinds), ["independent" "solid"]))
+		error('fcn_VD_dt14dofParameters:axleKinds', 'AxleKinds must be "independent" or "solid": one value, or [front rear].');
+	end
 end
 
 %% Main code
@@ -194,7 +224,25 @@ corners = fcn_VD_fillSuspensionCorners(bodyMasses, NaturalFrequencies=options.Na
 	WheelMasses=wheelMasses, TireStiffnesses=options.TireStiffnesses, TireDampingRatios=options.TireDampingRatios, ...
 	TireRadii=options.TireRadii, TravelLimits=options.TravelLimits, FigNum=figNum);
 
-car = struct('Vehicle', vehicle, 'Layout', layout, 'Corners', corners, 'Body', body);
+% The arms: from each axle's pivot, how much of a tire's force along the car they
+% turn into a push on the body. In braking the brakes hold on to the arm, so the
+% force works as if applied at the road; so does the driving force of a solid axle,
+% whose gears sit in it. An independent wheel is turned by a shaft from the body:
+% its driving force works as if applied at the wheel's center
+axleKinds = repmat(reshape(string(options.AxleKinds), 1, []), 1, 2);
+arms = struct('Pivots', options.ArmPivots, 'AxleKinds', axleKinds(1:2), 'BrakingRatios', zeros(4,1), 'DrivingRatios', zeros(4,1));
+if ~isempty(options.ArmPivots)
+	axles = 2 - (layout.Front(:) > 0);                      % each wheel's axle: 1 front, 2 rear
+	distances = options.ArmPivots(axles,1);
+	heights = options.ArmPivots(axles,2);
+	isIndependent = reshape(arms.AxleKinds(axles) == "independent", 4, 1);
+	hasArms = ~isnan(distances);
+	arms.BrakingRatios(hasArms) = heights(hasArms)./distances(hasArms);
+	drivingHeights = heights - isIndependent.*vehicle.Re(:);
+	arms.DrivingRatios(hasArms) = drivingHeights(hasArms)./distances(hasArms);
+end
+
+car = struct('Vehicle', vehicle, 'Layout', layout, 'Corners', corners, 'Body', body, 'Arms', arms);
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

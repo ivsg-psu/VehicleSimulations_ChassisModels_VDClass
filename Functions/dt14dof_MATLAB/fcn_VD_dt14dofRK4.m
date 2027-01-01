@@ -11,10 +11,10 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt14dofRK4(initialSt
 % that each tire's load comes from its spring and the road, at every instant,
 % instead of from a load-transfer formula.
 %
-% STUDIED SO FAR AT STEADY SPEED: the model can also brake and accelerate, but
-% the suspension's arms add an effect of their own there, which is studied later
-% (D341, D351, W157). SpeedToHold adds the small torque on the front wheels that
-% keeps the speed while the car steers.
+% The car steers, brakes and accelerates. How much it pitches then depends on its
+% swing arms, which a car from fcn_VD_dt14dofParameters(..., ArmPivots=...) has
+% (W157). SpeedToHold adds the small torque on the front wheels that keeps the
+% speed while the car steers.
 %
 % FORMAT:
 %
@@ -84,7 +84,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt14dofRK4(initialSt
 %          RoadHeights        : under each wheel, the road as it is
 %          BodyHeights        : of the body right above each wheel
 %          SpringElongations  : positive is longer than at rest
-%          SuspensionForces, AntiRollForces : up on the body
+%          SuspensionForces, AntiRollForces, ArmForces : up on the body
 %          TireForces         : up on the wheel, 0 in the air
 %          IsAirborne         : true where a tire does not touch the road
 %          TireForcesLongitudinal, TireForcesLateral : in the wheel's own frame
@@ -123,6 +123,10 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt14dofRK4(initialSt
 % - In fcn_VD_dt14dofRK4
 %   % * First write (W156, D347 to D350)
 %   % * Header only: the model can also brake and accelerate (D351)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt14dofRK4
+%   % * results also has the swing arms' forces, ArmForces (W157)
 
 % TO-DO:
 %
@@ -251,7 +255,7 @@ stateTrajectory = nan(Ntimes, 24);
 inputsUsed = nan(Ntimes, 5);
 fourColumns = nan(Ntimes, 4);
 results = struct('RoadHeights', fourColumns, 'BodyHeights', fourColumns, 'SpringElongations', fourColumns, ...
-	'SuspensionForces', fourColumns, 'AntiRollForces', fourColumns, 'TireForces', fourColumns, 'IsAirborne', false(Ntimes, 4), ...
+	'SuspensionForces', fourColumns, 'AntiRollForces', fourColumns, 'ArmForces', fourColumns, 'TireForces', fourColumns, 'IsAirborne', false(Ntimes, 4), ...
 	'TireForcesLongitudinal', fourColumns, 'TireForcesLateral', fourColumns, 'Acceleration', nan(Ntimes, 2), ...
 	'EndReason', "end of time", 'Car', car);
 lastRow = Ntimes;
@@ -273,6 +277,7 @@ for ith_time = 1:Ntimes
 	results.SpringElongations(ith_time,:) = (bodyHeights - states(17:2:23))';
 	results.SuspensionForces(ith_time,:) = forces.SuspensionForces';
 	results.AntiRollForces(ith_time,:) = forces.AntiRollForces';
+	results.ArmForces(ith_time,:) = forces.ArmForces';
 	results.TireForces(ith_time,:) = forces.TireForces';
 	results.IsAirborne(ith_time,:) = forces.TireForces' <= 0;
 	results.TireForcesLongitudinal(ith_time,:) = forces.LongitudinalForces';
