@@ -59,11 +59,11 @@
 - **How:** first a list of the failures by kind, and what each fix changes for people who use the code (new names break old calls); Sean decides on those; then one kind at a time, with the full test suite after each.
 - **Then:** the next release.
 - **Next by:** Claude
-- **Next:** join the template's newer demo player with ours, tested; then Sean's answers to Q448, Q449 and Q450.
+- **Next:** the joined demo player is made and tested in scratch; change the zoom of the animated model ladder demo to suit it, put it in the repo, full suite, then Sean looks at two demos. Also Sean's answers to Q448, Q449 and Q450.
 - **Sean's part:** Light: decide which names may change
 - **Duration:** not estimated yet; the list will show it
 - **Can start:** now
-- **As of:** 2027-01-01 04:02
+- **As of:** 2027-01-01 04:19
 - **W-items:**
   - W189 (now; Claude, then Sean): the template check says PASS. 911 failures on 2027-01-01 03:31, 196 at 04:01: 57 names (Q448), 66 pages and pictures (Q449), 34 for the menu's list (Q450), 34 demo version lines, 5 others. Done: function layout, test scripts, inner functions, debug flags, setup block
 
