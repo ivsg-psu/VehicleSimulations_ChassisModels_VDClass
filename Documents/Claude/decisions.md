@@ -1904,3 +1904,8 @@ Affects: W197.
 ## D372 · 2027-01-01 03:13 ET · Sean Brennan  ← T042b
 "Approve step 2 of Demo 4's panel 8. T042b is Pass." The roll axis in MATLAB and Simulink, `script_demo_VD_rk4VsSimulink`.
 Affects: W197, which is done; the merge of the suspension work.
+
+## D373 · 2027-01-01 03:30 ET · Sean Brennan
+"Please continue Template work in unattended mode. Most of this seems like Claude-only material."
+Claude's reading: W189 comes before the parking demo (W198). Alone, Claude fixes what breaks no one's calls: the layout of functions and test scripts, and the form of the demos. New names of functions, scripts or models people call are only listed for Sean, not made; neither are merges, releases, deletions or requests to other repos.
+Affects: W189, W198.

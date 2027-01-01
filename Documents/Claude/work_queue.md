@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q448 · S001 · W200 (W167 to W169 are free too) · D373 · T043 · B023 · L045 · R001**
+**ID ledger: next Q448 · S001 · W200 (W167 to W169 are free too) · D374 · T043 · B023 · L045 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -23,12 +23,12 @@
 - **The menu**: the list of demos that `script_demo_VD.m` offers (`fcn_VD_demoRunExample`).
 
 ## Priorities
-*As of: 2026-12-28 11:44. Two cards are open: the suspension, and the IVSG template (needed before the next release). The suspension comes first (Q417 A, D332). Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
+*As of: 2027-01-01 03:31. Two cards are open: the suspension, and the IVSG template (needed before the next release). The template comes first now (D373, 2027-01-01); the suspension work is done and merged. Order of work: broken code others see, then blocking, then the next step of work just done, then new (D195). Demos and their documents move with the features (L030); nothing merges before its demo is approved (D269).*
 
-**Agents working now:** none (2026-12-28 11:44). Last release: VDClass_2026_12_28 (main 4b4b859; MRG024, MRG025).
+**Agents working now:** VDClass, unattended, W189 (2027-01-01 03:31). Last release: VDClass_2026_12_28 (main 4b4b859; MRG024, MRG025).
 
 ### #1 A viewer sees how a car's suspension moves, from one wheel to the whole car
-*The quarter-car demo is finished: nine panels, from a drawn spring to a pothole at 20 m/s, and the first demo shows the vehicle drawings side by side, for Sean's students. Since then: both half-cars, and the four-wheel car on its suspension, all approved, not released yet.*
+*The quarter-car demo is finished: nine panels, from a drawn spring to a pothole at 20 m/s, and the first demo shows the vehicle drawings side by side, for Sean's students. Since then: both half-cars, and the four-wheel car on its suspension, all approved and merged (2027-01-01), not released yet.*
 - **Status:** Now
 - **Goal:** G1
 - **What:** suspension models of growing size, each with an animated demo: the quarter-car, both half-cars and the four-wheel car are done, in MATLAB and (the four-wheel car) in Simulink, all demos approved. Now: what an anti-roll bar does, on the four-wheel car.
@@ -36,7 +36,7 @@
 - **How:** each model matches the smaller one in a case both can do. The half-car is drawn with the stick figure from the side, which has a spring and a damper at each wheel.
 - **Then:** braking and accelerating with the suspension's swing arms: anti-dive, anti-squat, anti-pitch (D341, W157); after that the roll axis and its demo (W197, D359); after both, the parking demo (W198, D365).
 - **Next by:** Claude
-- **Next:** the parking demo (W198); before the next release, card #2. Open questions: Q442, Q445.
+- **Next:** the parking demo (W198), after card #2 (D373). Open questions: Q442, Q445.
 - **Sean's part:** Light: two questions
 - **Duration:** Sean 5 min
 - **Can start:** now
@@ -59,11 +59,11 @@
 - **How:** first a list of the failures by kind, and what each fix changes for people who use the code (new names break old calls); Sean decides on those; then one kind at a time, with the full test suite after each.
 - **Then:** the next release.
 - **Next by:** Claude
-- **Next:** make that list (skill `repo-migration`), read only.
+- **Next:** the list of failures by kind, then, unattended (D373), one kind at a time that breaks no one's calls: function layout, test scripts, the form of the demos. New names are only listed for Sean.
 - **Sean's part:** Light: decide which names may change
 - **Duration:** not estimated yet; the list will show it
 - **Can start:** now
-- **As of:** 2026-12-28 11:44
+- **As of:** 2027-01-01 03:31
 - **W-items:**
   - W189 (Claude, now): the template check says PASS. By kind on 2026-12-28 (template v1.11): 82 names (MUST 1), 266 test scripts (MUST 2), 416 function layout (MUST 3), 4 others (MUST 4 and 6), 111 release form of the demos
 
@@ -75,7 +75,7 @@
 - **Q442** (2026-12-31 11:22; W195): typing 14 in the menu starts Demo 1, at the first digit. (A) Type the number, then Enter (recommended); (B) leave it, click instead
 ### Tests to run
 ### Merges
-- The suspension work, branch `claude/2026-12-28-after-release`: W187, W190, W191, W193, W156, W157, W195, W196 and W197, every demo approved (D269). In `main` once Sean has merged its pull request (MRG026)
+- none asked for. MRG026, the suspension work, is merged (2027-01-01 03:29, main b9cd281, pull request 43); not released yet
 ### Waiting on other repos (nothing to do here)
 - The kit: the release check for uncut notes as a step (W104). VDCore: the signs guideline (W034). RepoCensus: the caller finder (W004).
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).
