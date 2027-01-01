@@ -123,6 +123,7 @@ end
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Figures start with 8
+% Figures start with 8 (8XXXXXX: FAST cases)
 
 %% Fast mode gives the same answer
 figNum = 80001;

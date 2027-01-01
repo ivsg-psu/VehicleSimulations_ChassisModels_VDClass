@@ -25,10 +25,12 @@ function sfcn_VD_steeringActuator(block)
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu
 % - (add items here)
 
-setup(block);
+fcn_INTERNAL_setup(block);
 
-%% Function: setup
-function setup(block)
+end % Ends main function
+
+%% Function: fcn_INTERNAL_setup
+function fcn_INTERNAL_setup(block)
 block.NumDialogPrms = 2;
 block.DialogPrmsTunable = {'Nontunable','Nontunable'};
 block.NumInputPorts = 1;
@@ -41,6 +43,8 @@ block.SimStateCompliance = 'DefaultSimState';
 block.RegBlockMethod('PostPropagationSetup', @fcn_INTERNAL_makeMemory);
 block.RegBlockMethod('InitializeConditions', @fcn_INTERNAL_start);
 block.RegBlockMethod('Outputs', @fcn_INTERNAL_output);
+
+end % Ends fcn_INTERNAL_setup
 
 %% Function: fcn_INTERNAL_makeMemory
 function fcn_INTERNAL_makeMemory(block)
@@ -56,11 +60,15 @@ block.Dwork(2).Dimensions = 1;
 block.Dwork(2).DatatypeID = 0;
 block.Dwork(2).Complexity = 'Real';
 
+end % Ends fcn_INTERNAL_makeMemory
+
 %% Function: fcn_INTERNAL_start
 function fcn_INTERNAL_start(block)
 steeringActuator = block.DialogPrm(1).Data;
 block.Dwork(1).Data = steeringActuator.InitialStateValues(:);
 block.Dwork(2).Data = double(steeringActuator.FlagInitialStates);
+
+end % Ends fcn_INTERNAL_start
 
 %% Function: fcn_INTERNAL_output
 function fcn_INTERNAL_output(block)
@@ -77,3 +85,5 @@ end
 	steeringActuator.Parameters, block.DialogPrm(2).Data, 'FigNum', -1);
 block.Dwork(1).Data = cellfun(@(name) states.(name), steeringActuator.StateNames(:));
 block.Dwork(2).Data = 1;
+
+end % Ends fcn_INTERNAL_output

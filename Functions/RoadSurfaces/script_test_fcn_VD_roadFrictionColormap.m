@@ -33,6 +33,7 @@ muIce = fcn_VD_roadFrictionCoefficient('ice');
 %  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1 (1XXXXXX: DEMO cases)
 %% DEMO case: the colormap, with each surface marked
 figNum = 10001;
 titleString = sprintf('DEMO case: the colormap, with each surface marked');
@@ -53,6 +54,7 @@ assert(isequal(size(colorMap), [256 3]));
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2 (2XXXXXX: TEST cases)
 %% TEST case: each surface gets a color that looks like it
 figNum = 20001;
 titleString = sprintf('TEST case: each surface gets a color that looks like it');
@@ -115,6 +117,7 @@ assert(all(diff(anchorTable.Mu) > 0));
 % |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8 (8XXXXXX: FAST cases)
 %% FAST mode: FigNum=-1 gives the same colors and no plot
 figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);

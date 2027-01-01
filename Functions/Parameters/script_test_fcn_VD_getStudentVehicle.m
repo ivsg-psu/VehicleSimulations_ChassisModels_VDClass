@@ -134,7 +134,7 @@ assert(isequal(size(vehicleParameters),[1 1]));
 % assert(isequal(get(gcf,'Number'),figNum));
 
 
-%% Test cases start here. These are very simple, usually trivial
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
 %  _______ ______  _____ _______ _____

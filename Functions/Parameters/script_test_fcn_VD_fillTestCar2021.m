@@ -129,6 +129,7 @@ assert(strcmp(errorID, 'fcn_VD_fillTestCar2021:modelName'));
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Figures start with 8
+% Figures start with 8 (8XXXXXX: FAST cases)
 
 
 

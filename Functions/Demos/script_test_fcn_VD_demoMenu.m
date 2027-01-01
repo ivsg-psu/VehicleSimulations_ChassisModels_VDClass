@@ -518,7 +518,7 @@ fprintf(1,'Average time per call (ms): normal %.3f, fast mode %.3f\n',Y(1),Y(2))
 if 1==0
 
     %% Fails because the list has two columns, not three
-    fcn_VD_demoMenu({'script_demo_Templates_measurePath', 'Measure a path'});
+    fcn_VD_demoMenu({'script_demo_VD_quarterCar', 'Measure a path'});
 
     %% Fails because 9 is not a demo of this menu
     fcn_VD_demoMenu(testDemoList, Responses='9');

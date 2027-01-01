@@ -31,6 +31,7 @@ close all
 %  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1 (1XXXXXX: DEMO cases)
 %% DEMO case: hold 25 m/s through the sharp lane change of Workflow 3a/3b
 figNum = 10001;
 titleString = sprintf('DEMO case: hold 25 m/s through a sharp lane change');
@@ -72,6 +73,7 @@ assert(max(abs(heldRun.U - speed)) < 0.2);    % the plan holds within 0.2 m/s
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2 (2XXXXXX: TEST cases)
 %% TEST case: a steady slowing gives a steady torque, m * Re * deceleration
 figNum = 20001;
 titleString = sprintf('TEST case: steady slowing gives m Re a');
@@ -157,6 +159,7 @@ assert(isequal(newSchedule(:,2), oldTorque));
 % |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8 (8XXXXXX: FAST cases)
 %% Basic example - NO FIGURE
 figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode, empty FigNum\n',figNum);

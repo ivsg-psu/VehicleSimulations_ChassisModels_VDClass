@@ -88,11 +88,11 @@ else
     % Check to see if we are externally setting debug mode to be "on"
     flag_do_debug = 0; %   %   Flag to plot the results for debugging
     flag_check_inputs = 1; % Flag to perform input checking
-    MATLABFLAG_VEHICLEDYNAMICS_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_VEHICLEDYNAMICS_FLAG_CHECK_INPUTS");
-    MATLABFLAG_VEHICLEDYNAMICS_FLAG_DO_DEBUG = getenv("MATLABFLAG_VEHICLEDYNAMICS_FLAG_DO_DEBUG");
-    if ~isempty(MATLABFLAG_VEHICLEDYNAMICS_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_VEHICLEDYNAMICS_FLAG_DO_DEBUG)
-        flag_do_debug = str2double(MATLABFLAG_VEHICLEDYNAMICS_FLAG_DO_DEBUG);
-        flag_check_inputs  = str2double(MATLABFLAG_VEHICLEDYNAMICS_FLAG_CHECK_INPUTS);
+    MATLABFLAG_VD_FLAG_CHECK_INPUTS = getenv("MATLABFLAG_VD_FLAG_CHECK_INPUTS");
+    MATLABFLAG_VD_FLAG_DO_DEBUG = getenv("MATLABFLAG_VD_FLAG_DO_DEBUG");
+    if ~isempty(MATLABFLAG_VD_FLAG_CHECK_INPUTS) && ~isempty(MATLABFLAG_VD_FLAG_DO_DEBUG)
+        flag_do_debug = str2double(MATLABFLAG_VD_FLAG_DO_DEBUG);
+        flag_check_inputs  = str2double(MATLABFLAG_VD_FLAG_CHECK_INPUTS);
     end
 end
 
@@ -615,4 +615,4 @@ d = diff([false; logicalVec; false]);
 startIdx = find(d == 1);
 endIdx = find(d == -1) - 1;
 runs = [startIdx, endIdx];
-end
+end % Ends fcn_INTERNAL_findLowMURegions

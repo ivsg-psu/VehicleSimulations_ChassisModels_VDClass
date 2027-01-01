@@ -39,6 +39,7 @@ rightWheelsY = -0.8;
 %  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1 (1XXXXXX: DEMO cases)
 %% DEMO case: every standard road, plotted
 figNum = 10001;
 titleString = sprintf('DEMO case: every standard road, plotted');
@@ -60,6 +61,7 @@ end
 %  \_____\___/ \__,_|\___|    |_|\___||___/\__|___/
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2 (2XXXXXX: TEST cases)
 %% TEST case: dry and icePatch
 figNum = 20001;
 titleString = sprintf('TEST case: dry and icePatch');
@@ -200,6 +202,7 @@ assert(didStop);
 % |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8 (8XXXXXX: FAST cases)
 %% FAST mode: FigNum=-1 gives the same road and no plot
 figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);

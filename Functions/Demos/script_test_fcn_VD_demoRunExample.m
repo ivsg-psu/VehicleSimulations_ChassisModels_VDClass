@@ -162,6 +162,7 @@ close all
 %  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1 (1XXXXXX: DEMO cases)
 %% DEMO case: the list of demos, as the menu shows it
 figNum = 10001;
 titleString = sprintf('DEMO case: the list of demos, as the menu shows it');
@@ -191,6 +192,7 @@ assert(isstruct(examples) && numel(examples) >= 1);
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2 (2XXXXXX: TEST cases)
 %% TEST case: every demo has a unique name, a group, a title and a description
 figNum = 20001;
 titleString = sprintf('TEST case: every demo has a unique name, a group, a title and a description');
@@ -1313,6 +1315,7 @@ assert(sideForcesHere(3) > 2*max(sideForcesHere(1:2)));
 % |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8 (8XXXXXX: FAST cases)
 %% FAST mode: FigNum=-1 gives the same list and the same text, printed nowhere
 figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);

@@ -31,6 +31,7 @@ close all
 %  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1 (1XXXXXX: DEMO cases)
 %% DEMO case: the Prius's speed controller, torque against speed
 figNum = 10001;
 titleString = sprintf('DEMO case: torque against speed for the Prius, target 25 m/s');
@@ -57,6 +58,7 @@ assert(totalTorque > 0 && isempty(controllerStates) && controllerOutputs.SpeedEr
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2 (2XXXXXX: TEST cases)
 %% TEST case: the "defaults" call takes every limit from the vehicle
 figNum = 20001;
 titleString = sprintf('TEST case: defaults from the vehicle parameters');
@@ -174,6 +176,7 @@ end
 % |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8 (8XXXXXX: FAST cases)
 %% Basic example - NO FIGURE
 figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode, empty FigNum\n',figNum);

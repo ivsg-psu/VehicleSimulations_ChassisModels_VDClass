@@ -1,5 +1,4 @@
-function transformationMatrices = ...
-    fcn_VD_convertTrajectoryToRelativeTransform(stateTrajectory, varargin)
+function transformationMatrices = fcn_VD_convertTrajectoryToRelativeTransform(stateTrajectory, varargin)
 
 %% fcn_VD_convertTrajectoryToRelativeTransform
 %   Calculates the sequence of homogenous transformation matrices that map

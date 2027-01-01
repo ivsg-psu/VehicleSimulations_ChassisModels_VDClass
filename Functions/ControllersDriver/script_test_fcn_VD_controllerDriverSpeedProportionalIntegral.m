@@ -34,6 +34,7 @@ close all
 %  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1 (1XXXXXX: DEMO cases)
 %% DEMO case: P and PI on the same speed-up in dt7dof
 figNum = 10001;
 titleString = sprintf('DEMO case: P and PI speed control, dt7dof from 20 to 25 m/s');
@@ -78,6 +79,7 @@ assert(abs(25 - runPI.U(end)) < 0.1*abs(25 - runP.U(end)));   % at least 10 time
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2 (2XXXXXX: TEST cases)
 %% TEST case: the "defaults" call: the P defaults plus IntegralGain
 figNum = 20001;
 titleString = sprintf('TEST case: defaults from the vehicle parameters');
@@ -203,6 +205,7 @@ end
 % |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8 (8XXXXXX: FAST cases)
 %% Basic example - NO FIGURE
 figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode, empty FigNum\n',figNum);

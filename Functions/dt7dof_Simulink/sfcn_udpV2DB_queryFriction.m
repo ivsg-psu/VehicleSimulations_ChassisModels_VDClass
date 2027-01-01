@@ -22,11 +22,13 @@ function sfcn_udpV2DB_queryFriction(block)
 % The setup method is used to set up the basic attributes of the
 % S-function such as ports, parameters, etc. Do not add any other
 % calls to the main body of the function.
-setup(block);
+fcn_INTERNAL_setup(block);
 
-%% Function: setup ===================================================
+end % Ends main function
+
+%% Function: fcn_INTERNAL_setup ===================================================
 %%   C MEX counterpart: mdlInitializeSizes
-function setup(block)
+function fcn_INTERNAL_setup(block)
 % Register number of input and output ports
 block.NumInputPorts  = 5;
 block.NumOutputPorts = 0;
@@ -49,9 +51,11 @@ block.SampleTimes = [0.01, 0];
 block.SimStateCompliance = 'DefaultSimState';
 
 % Register methods
-block.RegBlockMethod('Outputs', @Output); % Required
+block.RegBlockMethod('Outputs', @fcn_INTERNAL_output); % Required
 
-function Output(block)
+end % Ends fcn_INTERNAL_setup
+
+function fcn_INTERNAL_output(block)
 query_flag = block.InputPort(1).Data;
 
 if query_flag
@@ -79,3 +83,5 @@ if query_flag
     fwrite(send_socket,data_encoded); % send data over UDP
     fclose(send_socket); % disconnect/close the socket
 end % NOTE: END IF statement 'query_flag'
+
+end % Ends fcn_INTERNAL_output

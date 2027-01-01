@@ -289,7 +289,7 @@ set(h_plot,'DisplayName','XY Trajectory (rotated via transform)')
 % Make sure plot opened up
 assert(isequal(get(gcf,'Number'),figNum));
 
-%% Test cases start here. These are very simple, usually trivial
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
 %  _______ ______  _____ _______ _____

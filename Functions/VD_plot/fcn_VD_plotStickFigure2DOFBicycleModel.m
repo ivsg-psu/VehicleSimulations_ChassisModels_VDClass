@@ -283,4 +283,4 @@ if 1==0
 	plot(tirePoints(:,1),tirePoints(:,2),'.-');
 end
 
-end
+end % Ends fcn_INTERNAL_calcTireBox

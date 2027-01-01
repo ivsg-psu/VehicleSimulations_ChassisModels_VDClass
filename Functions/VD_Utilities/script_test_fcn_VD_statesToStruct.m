@@ -14,9 +14,13 @@
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu
 % - (fill in items here)
 
+%% Set up the workspace
+close all
+
 %% Code demos start here
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Figures start with 1
+% Figures start with 1 (1XXXXXX: DEMO cases)
 
 %% DEMO case: one st5dof state vector
 figNum = 10001;
@@ -48,6 +52,7 @@ assert(vehicleState.X==100 && vehicleState.Y==200 && vehicleState.Phi==0.3);
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Figures start with 2
+% Figures start with 2 (2XXXXXX: TEST cases)
 
 %% TEST case: a column vector gives the same as a row
 figNum = 20001;
@@ -90,6 +95,7 @@ end
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Figures start with 8
+% Figures start with 8 (8XXXXXX: FAST cases)
 
 %% Basic example - NO FIGURE
 figNum = 80001;

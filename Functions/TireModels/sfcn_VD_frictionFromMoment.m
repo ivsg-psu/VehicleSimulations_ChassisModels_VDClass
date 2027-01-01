@@ -36,10 +36,12 @@ function sfcn_VD_frictionFromMoment(block)
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu
 % - (add items here)
 
-setup(block);
+fcn_INTERNAL_setup(block);
 
-%% Function: setup
-function setup(block)
+end % Ends main function
+
+%% Function: fcn_INTERNAL_setup
+function fcn_INTERNAL_setup(block)
 block.NumDialogPrms = 1;
 block.DialogPrmsTunable = {'Nontunable'};
 block.NumInputPorts = 4;
@@ -54,6 +56,8 @@ block.SimStateCompliance = 'DefaultSimState';
 block.RegBlockMethod('SetInputPortDimensions', @fcn_INTERNAL_setInputPortDimensions);
 block.RegBlockMethod('Outputs', @fcn_INTERNAL_output);
 
+end % Ends fcn_INTERNAL_setup
+
 %% Function: fcn_INTERNAL_setInputPortDimensions
 function fcn_INTERNAL_setInputPortDimensions(block, portNumber, dimensions)
 % The output is as wide as the aligning-moment input
@@ -61,6 +65,8 @@ block.InputPort(portNumber).Dimensions = dimensions;
 if portNumber==1
 	block.OutputPort(1).Dimensions = dimensions;
 end
+
+end % Ends fcn_INTERNAL_setInputPortDimensions
 
 %% Function: fcn_INTERNAL_output
 function fcn_INTERNAL_output(block)
@@ -70,3 +76,5 @@ if ~isfield(vehicle, 'friction_ratio')
 end
 block.OutputPort(1).Data = fcn_VD_tireBrushFrictionFromMoment(block.InputPort(2).Data, block.InputPort(4).Data, ...
 	block.InputPort(1).Data, block.InputPort(3).Data, vehicle, FigNum=-1);
+
+end % Ends fcn_INTERNAL_output

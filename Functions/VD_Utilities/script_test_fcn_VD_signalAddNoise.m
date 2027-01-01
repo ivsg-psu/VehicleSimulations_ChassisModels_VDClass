@@ -81,7 +81,7 @@ assert(isequal(size(signalWithNoise),size(signal)));
 assert(isequal(get(gcf,'Number'),figNum));
 
 %% DEMO case: basic call with representative inputs
-figNum = 10001;
+figNum = 10002;
 titleString = sprintf('DEMO case: basic call with default inputs');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;

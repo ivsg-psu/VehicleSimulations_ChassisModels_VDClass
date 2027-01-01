@@ -244,6 +244,48 @@ fprintf(1,'   largest difference, one step per call vs fcn_VD_RungeKutta: %.2g\n
 assert(worstDifference < 1E-12);
 assert(callCounter('calls') == 4*Nsteps);
 
+%% TEST case: bad inputs stop, each with its own error
+% Each error is caught and its identifier checked, so the script still
+% finishes
+fprintf(1,'Fail conditions\n');
+
+% States as a row (README C3 wants a column); still an error unless
+% MultipleRuns=true is asked for
+fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y, [1 2], (0:0.1:1)'), ...
+	'fcn_VD_simulateRungeKutta:statesNotColumn');
+
+% Times as a row
+fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y, 1, 0:0.1:1), ...
+	'fcn_VD_simulateRungeKutta:timesNotColumn');
+
+% Times not increasing
+fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y, 1, [0; 0.2; 0.1]), ...
+	'fcn_VD_simulateRungeKutta:timesNotIncreasing');
+
+% Inputs with the wrong number of rows
+fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y, 1, (0:0.1:1)', Inputs=zeros(3,1)), ...
+	'fcn_VD_simulateRungeKutta:inputsRows');
+
+% Derivative that returns a row
+fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y', [1; 2], (0:0.1:1)'), ...
+	'fcn_VD_simulateRungeKutta:derivativeSize');
+
+% Several runs' inputs (pages) without MultipleRuns
+fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y, 1, (0:0.1:1)', Inputs=zeros(11,1,3)), ...
+	'fcn_VD_simulateRungeKutta:inputsPages');
+
+% One page of inputs per run, but the wrong number of pages
+fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y, [1 2], (0:0.1:1)', Inputs=zeros(11,1,3), MultipleRuns=true), ...
+	'fcn_VD_simulateRungeKutta:inputsPages');
+
+% Many runs, but a derivative that returns only one column
+fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y(:,1), [1 2 3], (0:0.1:1)', MultipleRuns=true), ...
+	'fcn_VD_simulateRungeKutta:derivativeSize');
+
+% Not a function handle
+fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta('notAHandle', 1, (0:0.1:1)'), ...
+	'fcn_VD_simulateRungeKutta:badFunction');
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   ______        _     __  __           _        _______        _
@@ -338,47 +380,10 @@ assert(~any(figHandles==figNum));
 
 % (none yet)
 
-%% Fail conditions: each must stop with its own error
-% These run here (not inside if 1==0) because each is caught and its
-% error identifier checked, so the script still finishes.
-fprintf(1,'Fail conditions\n');
-
-% States as a row (README C3 wants a column); still an error unless
-% MultipleRuns=true is asked for
-fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y, [1 2], (0:0.1:1)'), ...
-	'fcn_VD_simulateRungeKutta:statesNotColumn');
-
-% Times as a row
-fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y, 1, 0:0.1:1), ...
-	'fcn_VD_simulateRungeKutta:timesNotColumn');
-
-% Times not increasing
-fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y, 1, [0; 0.2; 0.1]), ...
-	'fcn_VD_simulateRungeKutta:timesNotIncreasing');
-
-% Inputs with the wrong number of rows
-fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y, 1, (0:0.1:1)', Inputs=zeros(3,1)), ...
-	'fcn_VD_simulateRungeKutta:inputsRows');
-
-% Derivative that returns a row
-fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y', [1; 2], (0:0.1:1)'), ...
-	'fcn_VD_simulateRungeKutta:derivativeSize');
-
-% Several runs' inputs (pages) without MultipleRuns
-fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y, 1, (0:0.1:1)', Inputs=zeros(11,1,3)), ...
-	'fcn_VD_simulateRungeKutta:inputsPages');
-
-% One page of inputs per run, but the wrong number of pages
-fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y, [1 2], (0:0.1:1)', Inputs=zeros(11,1,3), MultipleRuns=true), ...
-	'fcn_VD_simulateRungeKutta:inputsPages');
-
-% Many runs, but a derivative that returns only one column
-fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta(@(t,y,u) -y(:,1), [1 2 3], (0:0.1:1)', MultipleRuns=true), ...
-	'fcn_VD_simulateRungeKutta:derivativeSize');
-
-% Not a function handle
-fcn_INTERNAL_assertErrorID(@() fcn_VD_simulateRungeKutta('notAHandle', 1, (0:0.1:1)'), ...
-	'fcn_VD_simulateRungeKutta:badFunction');
+%% Fail conditions
+if 1==0
+    % (none yet)
+end
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

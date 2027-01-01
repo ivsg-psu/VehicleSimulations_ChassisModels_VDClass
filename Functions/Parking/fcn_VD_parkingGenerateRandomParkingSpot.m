@@ -3,7 +3,7 @@ function [goalParkingPointInXYphi, approachXYPsi, curveXYPsi, exitXYPsi , approa
 	standardParkingTurnPath, tDistancesEachAngle, uDistancesEachAngle, ...
     startingPointInXYphi, varargin)
 
-%% 
+%% fcn_VD_parkingGenerateRandomParkingSpot
 %   Generates a random parking spot to use as a target. Allows user to set
 %   flags to specify difficulty.
 %

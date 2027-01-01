@@ -39,11 +39,13 @@ function sfcn_VD_snapPointOntoNearestTrajectory(block)
 % The setup method is used to set up the basic attributes of the
 % S-function such as ports, parameters, etc. Do not add any other
 % calls to the main body of the function.
-setup(block);
+fcn_INTERNAL_setup(block);
 
-%% Function: setup ===================================================
+end % Ends main function
+
+%% Function: fcn_INTERNAL_setup ===================================================
 %%   C MEX counterpart: mdlInitializeSizes
-function setup(block)
+function fcn_INTERNAL_setup(block)
 % Register number of input and output ports
 block.NumInputPorts  = 2;
 block.NumOutputPorts = 1;
@@ -70,11 +72,13 @@ block.SampleTimes = [block.DialogPrm(4).Data, 0];
 block.SimStateCompliance = 'DefaultSimState';
 
 % Register methods
-block.RegBlockMethod('PostPropagationSetup', @DoPostPropSetup);
-block.RegBlockMethod('InitializeConditions', @InitConditions);
-block.RegBlockMethod('Outputs', @Output); % Required
+block.RegBlockMethod('PostPropagationSetup', @fcn_INTERNAL_makeMemory);
+block.RegBlockMethod('InitializeConditions', @fcn_INTERNAL_initConditions);
+block.RegBlockMethod('Outputs', @fcn_INTERNAL_output); % Required
 
-function DoPostPropSetup(block)
+end % Ends fcn_INTERNAL_setup
+
+function fcn_INTERNAL_makeMemory(block)
 %% Setup Dwork
 block.NumDworks = 1;
 block.Dwork(1).Name = 'flag'; % variable to reset pertinent variables for every new simulation
@@ -82,11 +86,15 @@ block.Dwork(1).Dimensions = 1;
 block.Dwork(1).DatatypeID = 0;
 block.Dwork(1).Complexity = 'Real';
 
-function InitConditions(block)
+end % Ends fcn_INTERNAL_makeMemory
+
+function fcn_INTERNAL_initConditions(block)
 %% Initialize Dwork
 block.Dwork(1).Data = 1; % acts as a flag
 
-function Output(block)
+end % Ends fcn_INTERNAL_initConditions
+
+function fcn_INTERNAL_output(block)
 %% Output function with search window length depending on reference trajectory
 % persistent variables are local to the function in which they are declared,
 % yet their values are retained in memory between calls to the function
@@ -168,3 +176,5 @@ else
 end
 
 block.OutputPort(1).Data = vehicle_trajectory;
+
+end % Ends fcn_INTERNAL_output

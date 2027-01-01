@@ -35,6 +35,7 @@ muDry = fcn_VD_roadFrictionCoefficient('dry');   % the default friction (0.75, D
 %  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1 (1XXXXXX: DEMO cases)
 %% DEMO case: a gravel shoulder that follows an S-shaped road
 figNum = 10001;
 titleString = sprintf('DEMO case: a gravel shoulder that follows an S-shaped road');
@@ -69,6 +70,7 @@ assert(all(frictionCoefficients(21:end) == 0.9));
 %  \_____\___/ \__,_|\___|    |_|\___||___/\__|___/
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2 (2XXXXXX: TEST cases)
 %% TEST case: flat ground and constant friction
 figNum = 20001;
 titleString = sprintf('TEST case: flat ground and constant friction');
@@ -388,6 +390,7 @@ assert(isempty(fcn_VD_roadSurface(roadSurface, zeros(0,2))));
 % |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8 (8XXXXXX: FAST cases)
 %% FAST mode: same answers, and the speed of four tires (one simulation step)
 figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);

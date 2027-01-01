@@ -25,6 +25,7 @@ close all
 %  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1 (1XXXXXX: DEMO cases)
 %% DEMO case: a pothole under the right wheels, then ice
 figNum = 10001;
 titleString = sprintf('DEMO case: a pothole under the right wheels, then ice');
@@ -51,6 +52,7 @@ assert(isequal(min(trackProfiles.Frictions), [fcn_VD_roadFrictionCoefficient('dr
 %  \_____\___/ \__,_|\___|    |_|\___||___/\__|___/
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2 (2XXXXXX: TEST cases)
 %% TEST case: every standard road can be drawn, flat ones too
 figNum = 20001;
 titleString = sprintf('TEST case: every standard road can be drawn');
@@ -107,6 +109,7 @@ end
 % |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8 (8XXXXXX: FAST cases)
 %% FAST mode: the same track heights, and no figure
 figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);

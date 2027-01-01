@@ -123,6 +123,7 @@ assert(isempty(printedText));   % loaded: nothing to wait for
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Figures start with 8
+% Figures start with 8 (8XXXXXX: FAST cases)
 
 %% Basic fast mode: no messages
 figNum = 80002;

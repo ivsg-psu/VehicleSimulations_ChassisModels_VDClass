@@ -26,9 +26,13 @@
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu
 % - (fill in items here)
 
+%% Set up the workspace
+close all
+
 %% Code demos start here
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Figures start with 1
+% Figures start with 1 (1XXXXXX: DEMO cases)
 
 %% DEMO case: print the dt7dof state table
 figNum = 10001;
@@ -61,6 +65,7 @@ assert(isequal(stateNames(8:10)', ["X" "Y" "Phi"]));
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Figures start with 2
+% Figures start with 2 (2XXXXXX: TEST cases)
 
 %% TEST case: every model's order, as read from each model's code
 figNum = 20001;
@@ -148,6 +153,7 @@ end
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Figures start with 8
+% Figures start with 8 (8XXXXXX: FAST cases)
 
 %% Basic example - NO FIGURE
 figNum = 80001;

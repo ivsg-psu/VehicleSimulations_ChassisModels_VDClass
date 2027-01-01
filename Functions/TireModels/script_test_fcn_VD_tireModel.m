@@ -393,7 +393,8 @@ for ith_model = 1:numel(allModels)
 	end
 end
 
-%% Fail conditions (design test 10)
+%% Fail conditions
+% (design test 10)
 if 1==0
 	%% An unknown family
 	fcn_VD_tireModel('lugre', [0.05 0], 4086, 0.75, tireFront);

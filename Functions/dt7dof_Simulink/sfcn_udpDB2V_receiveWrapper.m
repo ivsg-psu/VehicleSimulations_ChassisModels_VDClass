@@ -20,11 +20,13 @@ function sfcn_udpDB2V_receiveWrapper(block)
 % The setup method is used to set up the basic attributes of the
 % S-function such as ports, parameters, etc. Do not add any other
 % calls to the main body of the function.
-setup(block);
+fcn_INTERNAL_setup(block);
 
-%% Function: setup ===================================================
+end % Ends main function
+
+%% Function: fcn_INTERNAL_setup ===================================================
 %%   C MEX counterpart: mdlInitializeSizes
-function setup(block)
+function fcn_INTERNAL_setup(block)
 % Register number of input and output ports
 block.NumInputPorts  = 0;
 block.NumOutputPorts = 2;
@@ -43,9 +45,11 @@ block.SampleTimes = [0.01, 0];
 block.SimStateCompliance = 'DefaultSimState';
 
 % Register methods
-block.RegBlockMethod('Outputs', @Output); % Required
+block.RegBlockMethod('Outputs', @fcn_INTERNAL_output); % Required
 
-function Output(block)
+end % Ends fcn_INTERNAL_setup
+
+function fcn_INTERNAL_output(block)
 % persistent variables are local to the function in which they are declared,
 % yet their values are retained in memory between calls to the function
 persistent p F
@@ -69,3 +73,5 @@ end
 
 block.OutputPort(1).Data = query_time;
 block.OutputPort(2).Data = avg_friction;
+
+end % Ends fcn_INTERNAL_output

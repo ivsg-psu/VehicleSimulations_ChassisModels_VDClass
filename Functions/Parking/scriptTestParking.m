@@ -3,9 +3,9 @@ p2 = [2 5; 5 4];
 
 % Create figure and attach drag callbacks
 fig = figure('Name','Draggable Line Segments', ...
-    'WindowButtonDownFcn',@startDrag, ...
-    'WindowButtonMotionFcn',@drag, ...
-    'WindowButtonUpFcn',@stopDrag);
+    'WindowButtonDownFcn',@fcn_INTERNAL_startDrag, ...
+    'WindowButtonMotionFcn',@fcn_INTERNAL_drag, ...
+    'WindowButtonUpFcn',@fcn_INTERNAL_stopDrag);
 
 % Set up axes for interactive display
 ax = axes(fig);
@@ -34,7 +34,7 @@ d.mode = [];
 d.offset = [];
 guidata(fig,d);
 
-function startDrag(src,~)
+function fcn_INTERNAL_startDrag(src,~)
 d = guidata(src);
 q = src.CurrentAxes.CurrentPoint(1,1:2);
 
@@ -59,9 +59,9 @@ else
 end
 
 guidata(src,d);
-end
+end % Ends fcn_INTERNAL_startDrag
 
-function drag(src,~)
+function fcn_INTERNAL_drag(src,~)
 d = guidata(src);
 
 % Exit early unless a drag is currently active
@@ -94,12 +94,12 @@ set(d.label,'Position',[m 0],'String',sprintf('%.2f',dist),'Visible','on');
 
 guidata(src,d);
 drawnow limitrate
-end
+end % Ends fcn_INTERNAL_drag
 
-function stopDrag(src,~)
+function fcn_INTERNAL_stopDrag(src,~)
 d = guidata(src);
 d.active = [];
 d.mode = [];
 d.offset = [];
 guidata(src,d);
-end
+end % Ends fcn_INTERNAL_stopDrag

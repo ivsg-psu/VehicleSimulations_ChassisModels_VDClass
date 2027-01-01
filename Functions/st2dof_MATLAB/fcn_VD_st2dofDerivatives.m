@@ -388,4 +388,4 @@ wheelLine = [...
 	wheelCenterXY + wheelRadius*[cos(wheelYaw) sin(wheelYaw)];
 	];
 h_wheel = plot(wheelLine(:,1), wheelLine(:,2),'-','LineWidth',10,'Color',0.2*[1 1 1]);
-end
+end % Ends fcn_INTERNAL_plotWheel
