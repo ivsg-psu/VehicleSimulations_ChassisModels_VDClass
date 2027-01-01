@@ -2,7 +2,7 @@
 
 ## Review now
 
-Second version. It uses the solver's new option `TireSlipStates` (D383) in place of the blending, and a faster PI controller. Panel 6, wheels that spin on ice, is new. Two questions are at the end: **Q457** and **Q458**.
+Nothing to review here any more: this second version was approved (D384) and is built, as `DemoScripts/script_demo_VD_speedControl.m`. Its page is `Documentation_VD_DemoExplanation_speedControl.md`. This mock-up is kept as the record of how it came about.
 
 All drives come from the library's own functions: the 2013 Prius (`fcn_VD_dt7dofRK4`) and its speed controllers. Panels 1 and 2 use the linear equations of a turn. In the demo, drives are animated where that helps, and the car is drawn too.
 
@@ -74,8 +74,7 @@ All drives come from the library's own functions: the 2013 Prius (`fcn_VD_dt7dof
 
 ## Open questions
 
-- **Q457:** may Claude build the speed control demo with the seven panels above? (A) Yes, as shown (recommended); (B) yes, but without panel 6, wheels that spin on ice; (C) changes first, which Sean names
-- **Q458:** which time constant should the PI controller have in panel 4? (A) 0.5 s (recommended): quick, and likelier to suit a real car; (B) 0.25 s: half the error; (C) 1 s: gentler
+- None.
 
 ---
 
@@ -138,6 +137,7 @@ All cases and figures: `Documentation_VDClass_Review_LowSpeedTires.md`.
 
 ## Change log
 
+- 2027-01-01 4:34 PM, Sean: "Build the demo as shown, with the 0.5 s time constant". **Q457** (build it? A, as shown) and **Q458** (the PI time constant? A, 0.5 s) are closed (D384)
 - 2027-01-01 16:29, Claude: second version: `TireSlipStates`, a faster PI, panel 6. **Q455**, whether to build the first version, was answered by Sean's feedback: think first
 - 2027-01-01 4:26 PM, Sean: "Go for a second mock-up of the speed controller demo"
 - 2027-01-01 15:55, Claude: notes and verification of slip as a state (D383)

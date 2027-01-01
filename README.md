@@ -543,7 +543,7 @@ What is not verified:
 * **The changes to the paper are this library's own,** not published work that has been checked.
 * **Not tried:** the suspension model (dt14dof), Simulink, and roads with different friction left and right.
 
-All cases, with figures, and the comparison with the paper as printed: `Documents/Documentation_VDClass_Review_LowSpeedTires.md`.
+The menu demo `script_demo_VD_speedControl` shows it: a speed controller takes the car from rest to 25 m/s and back to rest, and wheels spin on ice. All cases, with figures, and the comparison with the paper as printed: `Documents/Documentation_VDClass_Review_LowSpeedTires.md`.
 
 The script `DemoScripts/script_demo_VD_brakeAndSwerve.m` shows stopping distance against brake torque, where the linear st2dof model stops agreeing with the brush-tire models (one sine of steering, open loop: the same input to every model), a closed-loop lane change while braking (locked wheels cannot steer), and braking on split friction. What each step shows and why it is built that way: `Documents/Documentation_VDClass_DemoBrakeAndSwerve.md`.
 

@@ -1954,3 +1954,8 @@ Affects: W200, W202.
 "Go with the adapted version, as a solver option. As well, the notes and verification steps as noted above are very useful and should be included in the documentation of both the demo markdown file and the readme for the repo."
 The option is `TireSlipStates` of st5dof and dt7dof, off by default. Supersedes D379 (the blending), which is not built.
 Affects: W200, W202.
+
+## D384 · 2027-01-01 16:34 ET · Sean Brennan (Q457 A, Q458 A)
+"Build the demo as shown, with the 0.5 s time constant"
+The seven panels of the second mock-up, panel 6 (wheels that spin on ice) included.
+Affects: W200.

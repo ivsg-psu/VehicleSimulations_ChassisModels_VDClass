@@ -102,6 +102,12 @@
 %   % MATLAB and Simulink
 % - New demo, script_demo_VD_rollAxis (W197): what the height of the roll axis
 %   % does. Another option of that function, RollCenterHeights, 0 by default
+% - New option TireSlipStates of fcn_VD_st5dofRK4 and fcn_VD_dt7dofRK4 (W202):
+%   % the tires' slip is a state, after Bernard and Clover (SAE 950311), so a car
+%   % can start from rest, spin its wheels, stop and hold on a hill. Off by
+%   % default; fcn_VD_tireSlipStates has its settings
+% - New demo, script_demo_VD_speedControl (W200): a speed controller takes a car
+%   % from rest to 25 m/s and back to rest
 % - The demo menu scrolls: it shows at most 20 demos at once (W195)
 % - New fcn_VD_plotVehicleStickFigureRear: the vehicle from the rear or the
 %   % front
@@ -341,6 +347,7 @@ demoList = {
 	'script_demo_VD_trackOneSetting', 'Drivers: Steering controller example 3: one controller setting drives a sharp lane change, animated and scored', 'about 45 s';
 	'script_demo_VD_tuneLookAhead', 'Drivers: Steering controller example 4: tune the look-ahead controller: the trade-off plane and its Pareto front', 'about 35 s';
 	'script_demo_VD_steeringControllerWithDynamics', 'Drivers: Steering controller example 5: tune the driver with actuator dynamics and tire relaxation in the loop', 'about 1 min 15 s';
+	'script_demo_VD_speedControl', 'Drivers: Speed control from rest, and back to rest', 'about 35 s';
 	'script_demo_VD_brakeAndSwerve', 'Drivers: Braking and swerving with st5dof and dt7dof', 'about 35 s';
 	'script_demo_VD_osmRouteDrive', 'Drivers: From a map to a drive: across the Penn State campus as fast as the tires allow', 'about 1 min 25 s';
 	% Road shape and friction

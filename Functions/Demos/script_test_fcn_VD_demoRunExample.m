@@ -147,6 +147,10 @@
 %   % * TEST 20035: the swing-arm demo (W157)
 %   % * TEST 20010: swing arms in both tools (W157, Q447), and the roll axis (W197)
 %   % * TEST 20036: the roll axis demo (W197)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * TEST case 20037: the speed control demo (W200)
 
 % TO-DO:
 %
@@ -232,7 +236,7 @@ end
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
 		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve" "severalObjects" "quarterCar" "vehicleDrawings" "roadSurfaces" ...
-		"halfCarPitch" "halfCarRoll" "dt14dofSuspension" "antiRollBar" "swingArmPitch" "rollAxis"]
+		"halfCarPitch" "halfCarRoll" "dt14dofSuspension" "antiRollBar" "swingArmPitch" "rollAxis" "speedControl"]
 	assert(any(strcmp(names, builtName)));
 end
 
@@ -1282,6 +1286,42 @@ bumpRollsHere = evalin('base', 'bumpRolls');
 assert(bumpRollsHere(2) > bumpRollsHere(1) + 0.05 && abs(bumpRollsHere(3) - bumpRollsHere(1)) < 0.03);
 sideForcesHere = evalin('base', 'bumpSideForces');                                                % kN
 assert(sideForcesHere(3) > 2*max(sideForcesHere(1:2)));
+
+%% TEST case: the speed control demo runs, and shows what its texts say
+figNum = 20037;
+titleString = sprintf('TEST case: the speed control demo runs, and shows what its texts say (W200)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_runComputedAgain('speedControl');
+fcn_INTERNAL_assertSolidLines('speedControl');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+% Panel 1: only the slowest step of steering runs away; shorter steps reach lower speeds
+stepRunsHere = evalin('base', 'stepRuns');
+assert(isequal(arrayfun(@(run) any(isnan(run.YawShare)), stepRunsHere), [false false true]));
+crossingsHere = evalin('base', 'crossingSpeeds');                                                  % m/s
+assert(crossingsHere(1) > 35 && crossingsHere(2) < 5);
+% Panel 2: nearly alike at 2 m/s, far apart at the top speed
+assert(evalin('base', 'turnDifference(2)') < 1 && evalin('base', 'turnDifference(topSpeed)') > 30);     % percent
+% Panel 3: slip as a state stays below the limit for steps of 0.001 s, and the car
+% turns like the kinematic one
+assert(evalin('base', 'tireRates.SlipStates < tireRates.StepLimits(2)'));
+assert(evalin('base', 'launchGap(1)') < 6 && evalin('base', 'launchGap(2)') < 4);                     % percent
+% Panel 4: to the top speed, to rest soon after the target, and it stays there
+driveHere = evalin('base', 'speedRuns(1)');
+assert(abs(max(driveHere.Speed) - 25) < 1.2 && driveHere.RestTime > 29.9 && driveHere.RestTime < 30.3);
+assert(max(abs(driveHere.Speed(driveHere.Times > 31))) < 1E-3);                                      % m/s
+% Panel 5: P leaves an error, PI does not; a shorter time constant stays closer
+errorsHere = evalin('base', 'errorsAtTop');                                                       % m/s: PI 0.5, 2, 0.25 s, then P
+assert(errorsHere(4) < -0.1 && abs(errorsHere(1)) < 0.01);
+behindHere = evalin('base', 'largestBehind');
+assert(behindHere(3) < 0.6*behindHere(1) && behindHere(1) < 0.4*behindHere(2));
+% Panel 6: below the grip the tread moves with the car, above it the wheels spin
+iceHere = evalin('base', 'iceRuns');
+assert(abs(iceHere(1).Tread(end)/iceHere(1).Speed(end) - 1) < 0.05 && iceHere(2).Tread(end) > 10*iceHere(2).Speed(end));
+assert(iceHere(2).Speed(end)/iceHere(1).Speed(end) < 1.15);
+close all
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
