@@ -17,7 +17,8 @@ function car = fcn_VD_dt14dofParameters(vehicleParameters, options)
 %          (WheelMasses=...), (RollInertia=...), (PitchInertia=...), ...
 %          (NaturalFrequencies=...), (DampingRatios=...), (AntiRollStiffnesses=...), ...
 %          (TireStiffnesses=...), (TireDampingRatios=...), (TireRadii=...), ...
-%          (TravelLimits=...), (ArmPivots=...), (AxleKinds=...), (FigNum=...))
+%          (TravelLimits=...), (ArmPivots=...), (AxleKinds=...), ...
+%          (RollCenterHeights=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -58,6 +59,11 @@ function car = fcn_VD_dt14dofParameters(vehicleParameters, options)
 %      [front rear]. It only sets which of these ratios an accelerating axle has:
 %      the two wheels of a solid axle still move up and down on their own.
 %
+%      RollCenterHeights: how high above the road each axle's roll center is, m, one
+%      for both axles or [front rear]: the point, seen from the rear, where the arms
+%      pass the tires' side forces to the body. Both together are the roll axis.
+%      Default 0, on the road.
+%
 %      FigNum: this function has no plot; -1 is fast mode, which skips the
 %      input checks. Default [].
 %
@@ -71,7 +77,8 @@ function car = fcn_VD_dt14dofParameters(vehicleParameters, options)
 %          Body    : Mass, RollInertia, PitchInertia, HeightOfMassCenter (hb),
 %                    AntiRollStiffnesses (1 x 2)
 %          Arms    : Pivots and AxleKinds as given, and the ratios above, 4 x 1:
-%                    BrakingRatios, DrivingRatios (0 without arms)
+%                    BrakingRatios, DrivingRatios (0 without arms); and
+%                    RollCenterHeights, 4 x 1
 %
 % DEPENDENCIES:
 %
@@ -101,6 +108,7 @@ function car = fcn_VD_dt14dofParameters(vehicleParameters, options)
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_dt14dofParameters
 %   % * Added ArmPivots and AxleKinds, the suspension's swing arms (W157, Q441)
+%   % * Added RollCenterHeights, the roll axis (W197)
 
 % TO-DO:
 %
@@ -124,6 +132,7 @@ arguments
 	options.TravelLimits = [-0.11 0.11]
 	options.ArmPivots = []
 	options.AxleKinds = "independent"
+	options.RollCenterHeights = 0
 	options.FigNum = []
 end
 
@@ -184,6 +193,10 @@ if flag_check_inputs
 	if ~(ischar(options.AxleKinds) || isstring(options.AxleKinds)) || ~any(numel(string(options.AxleKinds)) == [1 2]) || ~all(ismember(string(options.AxleKinds), ["independent" "solid"]))
 		error('fcn_VD_dt14dofParameters:axleKinds', 'AxleKinds must be "independent" or "solid": one value, or [front rear].');
 	end
+	centerHeights = options.RollCenterHeights;
+	if ~isnumeric(centerHeights) || ~any(numel(centerHeights) == [1 2]) || ~all(isfinite(centerHeights))
+		error('fcn_VD_dt14dofParameters:rollCenterHeights', 'RollCenterHeights must be finite, in m: one value, or [front rear].');
+	end
 end
 
 %% Main code
@@ -230,7 +243,8 @@ corners = fcn_VD_fillSuspensionCorners(bodyMasses, NaturalFrequencies=options.Na
 % whose gears sit in it. An independent wheel is turned by a shaft from the body:
 % its driving force works as if applied at the wheel's center
 axleKinds = repmat(reshape(string(options.AxleKinds), 1, []), 1, 2);
-arms = struct('Pivots', options.ArmPivots, 'AxleKinds', axleKinds(1:2), 'BrakingRatios', zeros(4,1), 'DrivingRatios', zeros(4,1));
+arms = struct('Pivots', options.ArmPivots, 'AxleKinds', axleKinds(1:2), 'BrakingRatios', zeros(4,1), 'DrivingRatios', zeros(4,1), ...
+	'RollCenterHeights', layout.Front(:)*options.RollCenterHeights(1) + layout.Rear(:)*options.RollCenterHeights(end));
 if ~isempty(options.ArmPivots)
 	axles = 2 - (layout.Front(:) > 0);                      % each wheel's axle: 1 front, 2 rear
 	distances = options.ArmPivots(axles,1);

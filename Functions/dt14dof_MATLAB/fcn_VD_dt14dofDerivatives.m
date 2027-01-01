@@ -39,9 +39,14 @@ function [dStatesDt, forces] = fcn_VD_dt14dofDerivatives(states, inputs, roadHei
 % while it points forward. It stays the same while the suspension moves; a real
 % arm's changes a little, most of all a short one's. Derivation: section 3.5.
 %
-% WHAT IS LEFT OUT: what the arms do in a turn (they push at the height of the
-% ground, as if the roll axis lay there, so all of the rolling moment goes through
-% the springs; a car with a higher roll axis rolls less, one with a lower axis more),
+% THE ROLL AXIS: with an axle's roll center at the height h (RollCenterHeights), its
+% arms also push the body by -(h/y)*Y at each wheel, Y the tire's force to the
+% left. The springs then hold less of the rolling moment. The same arms move the
+% tire sideways as its wheel goes up and down: at -(h/y) times the rate at which
+% the spring gets longer, which adds to the slip angle. The height stays fixed; a
+% real roll center moves as the car leans. Derivation: section 3.6.
+%
+% WHAT IS LEFT OUT:
 % products of two rates, camber, and drag and rolling resistance, even when the
 % vehicle structure has values for them.
 %
@@ -82,7 +87,7 @@ function [dStatesDt, forces] = fcn_VD_dt14dofDerivatives(states, inputs, roadHei
 %          SuspensionForces  : of spring and damper, up on the body, down on
 %                              the wheels
 %          AntiRollForces    : of the bars, the same way
-%          ArmForces         : of the swing arms, the same way; 0 without arms
+%          ArmForces         : of the arms, the same way; 0 without them
 %          TireForces        : up on the wheels, 0 in the air
 %          LongitudinalForces, LateralForces : of the tires, along each wheel
 %                              and to its left
@@ -128,11 +133,11 @@ function [dStatesDt, forces] = fcn_VD_dt14dofDerivatives(states, inputs, roadHei
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_dt14dofDerivatives
 %   % * Added the forces of the swing arms, when the car has them (W157)
+%   % * Added the roll axis: roll centers above the road (W197)
 
 % TO-DO:
 %
-% 2026_12_30 by Sean Brennan, sbrennan@psu.edu
-% - The height of the roll axis (W197)
+% (none)
 
 
 % Declare the inputs. This block only names the inputs and sets the
@@ -250,20 +255,27 @@ tireForces = fcn_VD_suspensionTireForces(roadHeights - wheelHeights, roadHeightR
 % Along the ground: the grip of each tire under the load it has now. (A load of
 % exactly 0 would give 0/0 in the tire; the smallest number gives no force)
 slipAngles = fcn_VD_wheelsSlipAngles(U, V, r, steeringAngles, vehicle, FigNum=-1);
+centerRatios = zeros(4,1);                                  % height of the roll center over the wheel's place to the left
+if isfield(car, 'Arms') && isfield(car.Arms, 'RollCenterHeights') && any(car.Arms.RollCenterHeights)
+	centerRatios = car.Arms.RollCenterHeights./y;
+	slipAngles = slipAngles - centerRatios.*elongationRates/U;      % the tire moves sideways as its wheel moves up and down
+end
 slipRatios = fcn_VD_wheelsSlipRatios(U, V, r, omega, steeringAngles, vehicle, FigNum=-1);
 gripForces = fcn_VD_tireBrushForces(slipAngles, slipRatios, max(tireForces, realmin), options.FrictionCoefficient.*ones(4,1), vehicle, FigNum=-1);
 groundForces = fcn_VD_wheelsForcesToBody(gripForces, steeringAngles, FigNum=-1);
 forceAlong = groundForces(:,1);
 forceAcross = groundForces(:,2);
 
-% The swing arms: a part of each tire's force along the car, up on the body
+% The arms: a part of each tire's force along the car, up on the body
 armForces = zeros(4,1);
 if isfield(car, 'Arms') && any([car.Arms.BrakingRatios; car.Arms.DrivingRatios])
 	isBraked = forceAlong < 0;
 	ratios = isBraked.*car.Arms.BrakingRatios + ~isBraked.*car.Arms.DrivingRatios;
 	armForces = (car.Layout.Rear - car.Layout.Front).*ratios.*forceAlong;
-	bodyForces = bodyForces + armForces;
 end
+% And a part of its force across, where the roll centers are above the road
+armForces = armForces - centerRatios.*forceAcross;
+bodyForces = bodyForces + armForces;
 wheelAccelerations = fcn_VD_suspensionWheelAccelerations(bodyForces, tireForces, corners, FigNum=-1);
 
 % This model's own part: the equations of motion (see the header)

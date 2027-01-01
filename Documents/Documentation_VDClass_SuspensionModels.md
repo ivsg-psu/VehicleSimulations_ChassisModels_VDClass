@@ -197,11 +197,11 @@ The suspension's arms pass part of a tire's braking, driving and cornering force
 ### 4.1 The roll axis (W197), after W157
 The same idea sideways. One number per axle, the height of its roll center: where the arms pass the tires' side force into the body. The roll axis joins the front and the rear center. A height of 0 at both is today's model.
 
-**Demo of its own, mocked up** beside the anti-roll bar's: `Documentation_VDClass_DemoExplanation_SuspensionRollAxis.md`, with the trial model's equations in its section 2. Raising the axis from the ground to 10 and 20 cm lowers the lean at 0.32 g from 2.8 to 2.3 and 1.9 degrees. Raised only at the rear, the car turns tighter.
+**Built 2027-01-01, in MATLAB and Simulink** (D370): the option `RollCenterHeights` of `fcn_VD_dt14dofParameters`; equations in `Documentation_VDClass_FourWheelSuspension.md`, section 3.6. **Demo:** `script_demo_VD_rollAxis`, explained in `Documentation_VDClass_DemoExplanation_SuspensionRollAxis.md`. Raising the axis from the ground to 10 and 20 cm lowers the lean at 0.32 g from 2.8 to 2.3 and 1.9 degrees. Raised only at the rear, the car turns tighter.
 
 **Open points**
 - A fixed height is a simplification: a real roll center moves as the car leans. One real arm layout, worked out from its geometry, would show how far a fixed height can be trusted.
-- The cost of a high roll center shows over a bump at one side: the wheel also moves sideways as it goes up, and the tires push up to 1.6 kN sideways instead of 0.6. The model needs that sideways motion, or the demo could teach that higher is always better. (The first outline expected almost no effect there; the trial showed otherwise.) The arms' lift on the body in a turn ("jacking") is small here, under 0.1 cm.
+- The cost of a high roll center shows over a bump at one side: the wheel also moves sideways as it goes up, and the tires push up to 1.6 kN sideways instead of 0.6. The model has that sideways motion; without it the demo could teach that higher is always better. (The first outline expected almost no effect there; the trial showed otherwise.) The arms' lift on the body in a turn ("jacking") is small here, under 0.1 cm.
 - The Prius' own heights are not known; they need a source, or a mark as estimated.
 
 ## 5. Order and size

@@ -8,7 +8,7 @@
 %
 % The cases together use every part of the model: springs, dampers, rubber
 % stops, anti-roll bars, lifted wheels, a road with bumps and with patches of
-% low friction, a road that does not go along X, locked wheels, swing arms, and an early
+% low friction, a road that does not go along X, locked wheels, arms, roll centers, and an early
 % stop. What the two versions share, and so is not checked here, is listed in the
 % header of fcn_VD_dt14dofSimulink.
 
@@ -23,6 +23,7 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_compare_dt14dof_MATvsSIM
 %   % * Two drives with swing arms: braking, and accelerating in a turn (W157)
+%   % * Two drives with roll centers above the road (W197)
 
 % TO-DO:
 %
@@ -51,7 +52,7 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
 tolerance = fcn_VD_getTestTolerances('MATLABvsSimulink');
 
-%% DEMO case: dt14dof in ten drives, MATLAB vs Simulink
+%% DEMO case: dt14dof in twelve drives, MATLAB vs Simulink
 figNum = 10001;
 titleString = sprintf('DEMO case: dt14dof, MATLAB vs Simulink');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
@@ -64,6 +65,9 @@ tallVehicle.h_cg = 0.95;
 stiffCar = fcn_VD_dt14dofParameters(vehicleParameters, AntiRollStiffnesses=[15000 8000], TravelLimits=[-0.02 0.02]);
 % Swing arms: an independent front suspension and a solid rear axle
 armCar = fcn_VD_dt14dofParameters(vehicleParameters, ArmPivots=[1.5 0.45; 1.2 0.5], AxleKinds=["independent" "solid"]);
+% A roll axis that rises to the rear, alone and with those arms
+axisCar = fcn_VD_dt14dofParameters(vehicleParameters, RollCenterHeights=[0.05 0.2]);
+bothCar = fcn_VD_dt14dofParameters(vehicleParameters, ArmPivots=[1.5 0.45; 1.2 0.5], RollCenterHeights=[0.1 0.15]);
 
 % The roads: a bump of 5 cm under the left wheels; the same on a road that goes
 % north; and the bump again with half the friction from station 10 m on
@@ -91,7 +95,9 @@ drives = { ...
 	'brakes that lock wheels',  {[0 0 0 20 0 0], 0.01, [0 1], brakes, vehicleParameters}; ...
 	'braked to a stop',         {[0 0 0 3 0 0], 0.01, [0 3], softBrakes, vehicleParameters, 'InternalStep', 5E-5}; ...
 	'arms, braking',           {[0 0 0 20 0 0], 0.01, [0 1.5], firmBrakes, armCar}; ...
-	'arms, driving in a turn', {[0 0 0 10 0 0], 0.01, [0 1.5], allDrive, armCar}};
+	'arms, driving in a turn', {[0 0 0 10 0 0], 0.01, [0 1.5], allDrive, armCar}; ...
+	'roll axis, bump in a turn', {[0 0 0 15 0 0], 0.01, [0 2], turn, axisCar, 'SpeedToHold', 15, 'RoadSurface', bumpRoad}; ...
+	'roll axis, arms, braking', {[0 0 0 20 0 0], 0.01, [0 1.5], [turn(:,1:2) 200*[0 0 0 0; 0 0 0 0; -2 -1 -1 -2; -2 -1 -1 -2]], bothCar}};
 comparedSignals = ["RoadHeights" "BodyHeights" "SpringElongations" "SuspensionForces" "AntiRollForces" "ArmForces" "TireForces" ...
 	"TireForcesLongitudinal" "TireForcesLateral" "Acceleration"];
 
@@ -123,6 +129,10 @@ for ith_drive = size(drives,1):-1:1                                         % th
 		case 8, assert(resultsMATLAB.EndReason == "stopped" && timeMATLAB(end) < 3);
 		case 9, assert(all(resultsMATLAB.ArmForces(end,[1 4]) > 300) && all(resultsMATLAB.ArmForces(end,[2 3]) < -300));    % up in front, down at the rear
 		case 10, assert(all(resultsMATLAB.ArmForces(end,[2 3]) > 100) && max(abs(statesMATLAB(:,13))) > 0.01);
+		case {11, 12}
+			flatCar = drives{ith_drive,2}{5}; flatCar.Arms.RollCenterHeights = zeros(4,1);
+			withoutAxis = fcn_VD_dt14dofRK4(drives{ith_drive,2}{1:4}, flatCar, drives{ith_drive,2}{6:end});
+			assert(max(abs(statesMATLAB - withoutAxis), [], 'all') > 0.01);                                  % the roll axis matters
 	end
 end
 

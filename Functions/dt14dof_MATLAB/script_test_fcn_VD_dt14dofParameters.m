@@ -12,6 +12,7 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt14dofParameters
 %   % * Added the swing arms (W157)
+%   % * Added the roll centers (W197)
 
 % TO-DO:
 %
@@ -119,6 +120,7 @@ badCalls = { ...
 	{vehicle, 'ArmPivots', [0 0.3; 1 0.6]}, 'armPivots'; ...
 	{vehicle, 'ArmPivots', [1 NaN; 1 0.6]}, 'armPivots'; ...
 	{vehicle, 'AxleKinds', "rigid"}, 'axleKinds'; ...
+	{vehicle, 'RollCenterHeights', [0.1 0.1 0.1]}, 'rollCenterHeights'; ...
 	{singleTrack}, 'model'};
 for ith_call = 1:size(badCalls, 1)
 	foundIdentifier = 'no error';
@@ -147,7 +149,8 @@ assert(max(abs(withArms.Arms.DrivingRatios - [frontDriving; 0.2; 0.2; frontDrivi
 % A row of NaN: no arms at that axle. None given: no arms at all
 onlyRear = fcn_VD_dt14dofParameters(vehicle, ArmPivots=[NaN NaN; 1.2 0.24], AxleKinds="solid");
 assert(isequal(onlyRear.Arms.BrakingRatios([1 4]), [0; 0]) && isequal(onlyRear.Arms.BrakingRatios, onlyRear.Arms.DrivingRatios));
-assert(~any([car.Arms.BrakingRatios; car.Arms.DrivingRatios]) && isequal(rmfield(withArms, 'Arms'), rmfield(car, 'Arms')));
+assert(isequal(fcn_VD_dt14dofParameters(vehicle, RollCenterHeights=[0.1 0.2]).Arms.RollCenterHeights, [0.1; 0.2; 0.2; 0.1]));
+assert(~any([car.Arms.BrakingRatios; car.Arms.DrivingRatios; car.Arms.RollCenterHeights]) && isequal(rmfield(withArms, 'Arms'), rmfield(car, 'Arms')));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

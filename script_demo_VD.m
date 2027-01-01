@@ -97,8 +97,10 @@
 %   % car in turns, at one axle only, and over a bump at one side
 % - New demo, script_demo_VD_swingArmPitch (W157): how the pivot of a suspension's
 %   % swing arm affects pitch, in braking and in acceleration. The arms are options
-%   % of fcn_VD_dt14dofParameters, ArmPivots and AxleKinds, off by default; in
-%   % MATLAB only so far
+%   % of fcn_VD_dt14dofParameters, ArmPivots and AxleKinds, off by default, in
+%   % MATLAB and Simulink
+% - New demo, script_demo_VD_rollAxis (W197): what the height of the roll axis
+%   % does. Another option of that function, RollCenterHeights, 0 by default
 % - The demo menu scrolls: it shows at most 20 demos at once (W195)
 % - New fcn_VD_plotVehicleStickFigureRear: the vehicle from the rear or the
 %   % front

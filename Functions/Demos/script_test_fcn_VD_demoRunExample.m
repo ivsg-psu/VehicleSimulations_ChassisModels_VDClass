@@ -141,7 +141,8 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST 20035: the swing-arm demo (W157)
-%   % * TEST 20010: swing arms in both tools (W157, Q447)
+%   % * TEST 20010: swing arms in both tools (W157, Q447), and the roll axis (W197)
+%   % * TEST 20036: the roll axis demo (W197)
 
 % TO-DO:
 %
@@ -230,7 +231,7 @@ end
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
 		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve" "severalObjects" "quarterCar" "vehicleDrawings" "roadSurfaces" ...
-		"halfCarPitch" "halfCarRoll" "dt14dofSuspension" "antiRollBar" "swingArmPitch"]
+		"halfCarPitch" "halfCarRoll" "dt14dofSuspension" "antiRollBar" "swingArmPitch" "rollAxis"]
 	assert(examples(strcmp(names, builtName)).IsBuilt);
 end
 
@@ -388,7 +389,10 @@ assert(evalin('base', 'maxDifferenceCoarse') > 1E-3);        % the coarse step r
 % in both tools (W157, Q447)
 armRunsHere = evalin('base', 'armComparisons');
 assert(all([armRunsHere.MaxDifference] < fcn_VD_getTestTolerances('MATLABvsSimulink')));
-assert(armRunsHere(1).PitchSimulink(end) > 1.2 && armRunsHere(2).PitchSimulink(end) < 0.2);            % deg
+assert(armRunsHere(1).AngleSimulink(end) > 1.2 && armRunsHere(2).AngleSimulink(end) < 0.2);            % deg, pitch
+axisRunsHere = evalin('base', 'axisComparisons');
+assert(all([axisRunsHere.MaxDifference] < fcn_VD_getTestTolerances('MATLABvsSimulink')));
+assert(axisRunsHere(2).AngleSimulink(end) < 0.75*axisRunsHere(1).AngleSimulink(end));               % roll
 % With a steering actuator, three models, and it does change the steering (W150)
 actuatorRuns = evalin('base', 'actuatorComparisons');
 assert(numel(actuatorRuns) == 3);
@@ -1268,6 +1272,34 @@ for ith_opening = 1:size(openings,1)
 end
 rmappdata(groot, 'demoPanelsSessionSpeed');
 close all
+
+%% TEST case: the roll axis demo runs, and shows what its texts say
+figNum = 20036;
+titleString = sprintf('TEST case: the roll axis demo runs, and shows what its texts say (W197)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_runComputedAgain('rollAxis');
+fcn_INTERNAL_assertSolidLines('rollAxis');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+% Panel 2: the higher the axis, the less lean; the tires' part hardly changes, and
+% all turn alike. The car with bars leans as the one with the highest axis does
+turnRollsHere = evalin('base', 'turnRolls');                                                      % deg
+assert(all(diff(turnRollsHere(1:3)) < -0.4) && abs(turnRollsHere(4) - turnRollsHere(3)) < 0.05);
+tireRollsHere = evalin('base', 'tireRolls');
+assert(all(tireRollsHere > 0.2 & tireRollsHere < 0.35) && max(tireRollsHere) - min(tireRollsHere) < 0.03);
+assert(evalin('base', 'max(abs(turnRuns(1).Sideways - turnRuns(3).Sideways))') < 0.02);              % g
+% Panel 3: raised in front the car turns less, at the rear more, and that axle moves
+% more load
+yawRatesHere = evalin('base', 'axleYawRates');                                                    % deg/s
+assert(yawRatesHere(2) < yawRatesHere(1) - 0.1 && yawRatesHere(3) > yawRatesHere(1) + 0.3);
+movedHere = evalin('base', 'cell2mat(arrayfun(@(run) run.TireForces(end,[4 3]) - run.TireForces(end,[1 2]), axleRuns(:), ''UniformOutput'', false))/2');   % kN, [front rear]
+assert(all(diff(movedHere([3 1 2],1)) > 0.05) && all(diff(movedHere([2 1 3],2)) > 0.1));
+% Panel 4: the bars roll the car more, the high axis does not, but pushes sideways
+bumpRollsHere = evalin('base', 'bumpRolls');
+assert(bumpRollsHere(2) > bumpRollsHere(1) + 0.05 && abs(bumpRollsHere(3) - bumpRollsHere(1)) < 0.03);
+sideForcesHere = evalin('base', 'bumpSideForces');                                                % kN
+assert(sideForcesHere(3) > 2*max(sideForcesHere(1:2)));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

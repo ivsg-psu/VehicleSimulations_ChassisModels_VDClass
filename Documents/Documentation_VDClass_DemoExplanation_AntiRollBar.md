@@ -2,7 +2,7 @@
 
 *`DemoScripts/script_demo_VD_antiRollBar.m` (menu: "What anti-roll bars do, in turns and over a bump"); it shows `fcn_VD_dt14dofRK4` with the option `AntiRollStiffnesses` of `fcn_VD_dt14dofParameters`, and draws the car with `fcn_VD_plotVehicleStickFigureRear` (W196). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The model: `Documentation_VDClass_FourWheelSuspension.md`. The same car without bars: `Documentation_VDClass_DemoExplanation_dt14dofSuspension.md`.*
 
-**Status:** 2026-12-31, Sean Brennan (drafted with Claude). New; waits for Sean's look (T036).
+**Status:** 2026-12-31, Sean Brennan (drafted with Claude). Approved on 2027-01-01 (T036, D370).
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:
@@ -70,7 +70,7 @@ A changed setting makes the demo compute its runs again, about half a minute, an
 The bar's force: `script_test_fcn_VD_suspensionAntiRollForces`; in the four-wheel car: `script_test_fcn_VD_dt14dofDerivatives`. The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20034. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
 
 ## Tests for the user
-- **T036, the whole demo**, about 40 seconds: `script_demo_VD_antiRollBar`. Panel 1: is it clear what the bar is? Panel 4: is it clear why the paths differ?
+(none)
 
 ## Change log
 - 2027-01-01 01:18, Claude: every sequence plays once, and the still panel stays 3 seconds instead of 16 (Sean, L044).

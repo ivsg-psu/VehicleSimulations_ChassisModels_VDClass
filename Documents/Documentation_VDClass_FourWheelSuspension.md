@@ -108,7 +108,7 @@ The arms (`A`) make the wheel move along the ground with the body, and lean with
 
 The last term is the lean: a leaning body's center of mass moves sideways by `h_b φ` over the wheels that carry it, which leans it further.
 
-**Where the arms push is the model's main assumption.** Real arms push the body somewhere between the ground and its center of mass (the roll center). This model has no arms, so the push acts at the height of the ground, and all of the rolling moment goes through the springs, as if the roll axis lay on the ground. Whether a given real car leans less or more depends on its own roll axis: less if it is higher than this one, more if it is lower, as with a poor suspension setup (Sean, D351). What the arms do in braking and acceleration is in section 3.5; the height of the roll axis comes later (W197).
+**Where the arms push is the model's main assumption.** Real arms push the body somewhere between the ground and its center of mass (the roll center). This model has no arms, so the push acts at the height of the ground, and all of the rolling moment goes through the springs, as if the roll axis lay on the ground. Whether a given real car leans less or more depends on its own roll axis: less if it is higher than this one, more if it is lower, as with a poor suspension setup (Sean, D351). What the arms do in braking and acceleration is in section 3.5; the height of the roll axis is in section 3.6.
 
 ### 2.6 The body, from its side
 ![The body alone, from its right side: the front and rear spring and damper forces push up at the distances a and b from the center of mass, its weight, and in braking the arms pull back at the height of the ground, which pushes the nose down.](../Images/FourWheelSuspension_bodySide.png)
@@ -210,7 +210,7 @@ All of these are kept tests: `script_test_fcn_VD_dt14dofDerivatives` (D) and `sc
 
 ![One sheet of the Simulink model. The forces' sum less m r U makes the force row. r U plus g times roll, times m hc, plus the springs' moment makes the moment row. Both rows are solved together for the rate of V and the roll acceleration.](../Images/FourWheelSuspension_simulinkAcrossAndRoll.png)
 
-**Compared** (`script_compare_dt14dof_MATvsSIM`): ten drives that together use the springs, rubber stops, anti-roll bars, lifted wheels, a bump, a road that goes north, a patch of low friction, locked wheels, an early stop, and the swing arms of section 3.5 in braking and while driving in a turn. The largest difference of any state is 2E-12, of any load or force 1E-10 N; the tolerance is 1E-6.
+**Compared** (`script_compare_dt14dof_MATvsSIM`): twelve drives that together use the springs, rubber stops, anti-roll bars, lifted wheels, a bump, a road that goes north, a patch of low friction, locked wheels, an early stop, the swing arms of section 3.5 in braking and while driving in a turn, and the roll axis of section 3.6. The largest difference of any state is 2E-12, of any load or force 1E-10 N; the tolerance is 1E-6.
 
 **What this comparison cannot find,** since both versions share it:
 - the equations of section 3 themselves: both follow them, so an error in the derivation would be in both (section 3.3 checks those);
@@ -235,11 +235,25 @@ An option, off by default: `ArmPivots=[d e; d e]` of `fcn_VD_dt14dofParameters`,
 
 **Checked:** that energy balance, with the points turned by numbers instead of by formula, for both axles and kinds, braked and driven (`script_test_fcn_VD_dt14dofDerivatives`, 20009). Braking at 0.5 g with the pivots for 100%: the arms carry the weight transfer `m ax h_c/L` within 3%, and the springs change by less than 1 mm (`script_test_fcn_VD_dt14dofRK4`, 20011). Without pivots, the results are exactly those from before.
 
-**Left out:** the ratio stays fixed while the suspension moves; a wheel's small motion forward and back as it goes up and down; brakes that act through the shafts, such as a hybrid's motor; and what the arms do in a turn (W197).
+**Left out:** the ratio stays fixed while the suspension moves; a wheel's small motion forward and back as it goes up and down; brakes that act through the shafts, such as a hybrid's motor. What the arms do in a turn is in section 3.6.
 
-**In Simulink** the arms are one sheet, "Swing Arms", in the equations of motion; the ratios come from the same car structure. Both versions agree (section 3.4).
+**In Simulink** the arms are one sheet, "Suspension Arms", in the equations of motion; the ratios come from the same car structure. Both versions agree (section 3.4).
 
 The demo: `script_demo_VD_swingArmPitch`, explained in `Documentation_VDClass_DemoExplanation_SuspensionPitch.md`.
+
+### 3.6 The roll axis, in turns and over bumps
+An option, 0 by default: `RollCenterHeights=[front rear]` of `fcn_VD_dt14dofParameters`, the height `h` of each axle's roll center above the road. Seen from the rear, an axle's arms pass each tire's side force `Y_i` to the body along the line from the tire's contact to the roll center. That adds to the arms' force of section 3.5, up on the body and down on the wheel:
+
+    push of the arms                     A_i = - (h / y_i) Y_i
+    sideways speed of the contact        v_i = - (h / y_i) ė_i          (ė: how fast the suspension gets longer)
+
+The second line follows from the first: the arms only pass forces on, so `A_i ė_i = Y_i v_i`. The sideways speed adds `v_i / U` to the tire's slip angle. With both heights at 0, nothing changes.
+
+**Checked:** the arms do no work, and a side force and its push have no moment about the roll center (`script_test_fcn_VD_dt14dofDerivatives`, 20010). In a steady turn, the springs' lean is `m (ay (h_c - h) + g h_c φ) / Σ k_i y_i²` within 2%, at three heights (`script_test_fcn_VD_dt14dofRK4`, 20012). MATLAB and Simulink agree, over a bump in a turn, and braking in a turn with swing arms too (section 3.4).
+
+**Left out:** the height stays fixed, while a real roll center moves as the car leans.
+
+The demo: `script_demo_VD_rollAxis`, explained in `Documentation_VDClass_DemoExplanation_SuspensionRollAxis.md`.
 
 ## 4. Values, 2013 Prius
 
@@ -278,9 +292,9 @@ Sean's panels (Q429 B, D346), in real time:
 1. The model in MATLAB: its derivatives, then a function to drive it, each with its test. **Done 2026-12-30.**
 2. The demo. **Approved 2026-12-30 (T033b, D353).**
 3. The same in Simulink (L032). **Built 2026-12-30, approved 2026-12-31 (T035, D354).**
-4. A demo of the anti-roll bars, `script_demo_VD_antiRollBar` (W196, D357), explained in `Documentation_VDClass_DemoExplanation_AntiRollBar.md`. **Built 2026-12-31;** Sean's look (T036).
+4. A demo of the anti-roll bars, `script_demo_VD_antiRollBar` (W196, D357), explained in `Documentation_VDClass_DemoExplanation_AntiRollBar.md`. **Built 2026-12-31, approved 2027-01-01 (T036, D370).**
 5. The suspension's arms in braking and acceleration (W157, D341; section 3.5), and their demo, `script_demo_VD_swingArmPitch`. **Built and approved 2027-01-01 (T039e, D367); in Simulink the same day.**
-6. The height of the roll axis (W197).
+6. The height of the roll axis (W197; section 3.6), and its demo, `script_demo_VD_rollAxis`. **Built 2027-01-01, in MATLAB and Simulink, approved the same day (T042, D371).**
 
 **Reused as they are:** the tire and the road. Only the tires' loads change: they come from the springs and the road instead of the load-transfer formula. The steering actuator, tire relaxation, controllers and anti-lock brakes of `fcn_VD_brushVehicleRK4` are not joined to `fcn_VD_dt14dofRK4` yet.
 
@@ -295,6 +309,7 @@ Sean's panels (Q429 B, D346), in real time:
 (none)
 
 ## Change log
+- 2027-01-01 03:06, Claude: section 3.6 is new: the roll axis (W197, D370).
 - 2027-01-01 01:31, Claude: the swing arms are in Simulink too (sections 3.4, 3.5); their demo is approved (T039e, D367).
 - 2027-01-01 00:25, Claude: section 3.5 is new: the swing arms (W157, D366, Q441 A).
 - 2026-12-31 08:36, Claude: the plan has the demo of the anti-roll bars (W196).

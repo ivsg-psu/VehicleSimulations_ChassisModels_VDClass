@@ -12,6 +12,7 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt14dofRK4
 %   % * TEST 20011: braking and accelerating with swing arms (W157)
+%   % * TEST 20012: the lean with the roll axis at three heights (W197)
 
 % TO-DO:
 %
@@ -341,6 +342,28 @@ assert(max(abs(armResults.SpringElongations(end,:))) < 0.001 && min(abs(plainRes
 % What is left of the pitch is the tires': they compress in front and extend behind
 tiresPitch = (armStates(end,19) - armStates(end,17))/L;
 assert(armStates(end,15) > 0 && abs(armStates(end,15) - tiresPitch) < 0.1*tiresPitch);
+
+%% TEST case: in a steady turn, the lean follows from the lever above the roll axis
+figNum = 20012;
+titleString = sprintf('TEST case: in a steady turn, the lean follows from the lever above the roll axis');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% By hand: the springs hold m*ay times the lever, hc less the height of the roll
+% axis, and the moment of the leaning body's weight, m*g*hc*roll. The tires add
+% their own lean, by compressing at the outside
+turning = [0 0 0; 0.5 0 0; 1 2*pi/180 0; 9 2*pi/180 0];
+largestLean = Inf;
+for axisHeight = [0 0.1 0.2]
+	centerCar = fcn_VD_dt14dofParameters(vehicleParameters, RollCenterHeights=axisHeight);
+	[turnStates, ~, ~, turnResults] = fcn_VD_dt14dofRK4([0 0 0 20 0 0], 0.02, [0 5], turning, centerCar, SpeedToHold=20);
+	y = centerCar.Layout.Y;
+	springsLean = mean(turnResults.SpringElongations(end,:)'./y);                    % rad
+	byHand = m*(turnResults.Acceleration(end,2)*(h - axisHeight) + 9.81*h*turnStates(end,13))/sum(centerCar.Corners.SpringRates.*y.^2);
+	assert(abs(springsLean - byHand) < 0.02*byHand, 'axis at %g m: %.4f rad, by hand %.4f', axisHeight, springsLean, byHand);
+	assert(turnStates(end,13) < largestLean - 0.005);                                 % higher axis, less lean
+	largestLean = turnStates(end,13);
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

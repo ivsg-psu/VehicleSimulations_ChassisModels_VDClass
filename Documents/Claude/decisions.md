@@ -1891,3 +1891,16 @@ Affects: W157, T041.
 ## D369 · 2027-01-01 02:26 ET · Sean Brennan  ← T041
 "Approve the panel" (clicked): panel 8 of the MATLAB and Simulink demo, dt14dof braking without and with swing arms.
 Affects: W157, which is done.
+
+## D370 · 2027-01-01 02:51 ET · Sean Brennan  ← T036, T037, T038, T040b
+"Demos 12 and 14 look good. Scrolling menu bar works fine. SuspensionRollAxis mock up looks good. Let's build it."
+Meaning: the roll demo (T037), the anti-roll bar demo (T036) and the scrolling menu (T038) are approved; the menu's request to Templates goes out (Q439 A); the roll axis is built (W197).
+Affects: W195, W196, W197.
+
+## D371 · 2027-01-01 03:10 ET · Sean Brennan  ← T042
+"Approve the roll axis demo": `script_demo_VD_rollAxis`. The roll axis in Demo 4 (panel 8, step 2), the other half of T042, was not named, so it stays open as T042b.
+Affects: W197.
+
+## D372 · 2027-01-01 03:13 ET · Sean Brennan  ← T042b
+"Approve step 2 of Demo 4's panel 8. T042b is Pass." The roll axis in MATLAB and Simulink, `script_demo_VD_rk4VsSimulink`.
+Affects: W197, which is done; the merge of the suspension work.

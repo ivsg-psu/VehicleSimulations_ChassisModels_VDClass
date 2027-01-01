@@ -76,6 +76,7 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt14dofSimulink(init
 % - In fcn_VD_dt14dofSimulink
 %   % * The swing arms, as in MATLAB: armGains for the model's sheet of that name,
 %   %   and ArmForces in results (W157)
+%   % * The roll centers, as in MATLAB (W197)
 
 % TO-DO:
 %
@@ -216,10 +217,13 @@ rearBar = car.Body.AntiRollStiffnesses(2);
 modelVariables.antiRollBars = [-frontBar 0 0 frontBar; 0 -rearBar rearBar 0; 0 rearBar -rearBar 0; frontBar 0 0 -frontBar];
 % The swing arms' push on the body per tire force along the car, 0 without arms: it
 % pulls the front down and pushes the rear up while the tires drive
-armGains = struct('Braking', zeros(4,1), 'Driving', zeros(4,1));
+armGains = struct('Braking', zeros(4,1), 'Driving', zeros(4,1), 'Side', zeros(4,1));
 if isfield(car, 'Arms')
 	upAtRear = car.Layout.Rear - car.Layout.Front;
-	armGains = struct('Braking', upAtRear.*car.Arms.BrakingRatios, 'Driving', upAtRear.*car.Arms.DrivingRatios);
+	armGains = struct('Braking', upAtRear.*car.Arms.BrakingRatios, 'Driving', upAtRear.*car.Arms.DrivingRatios, 'Side', zeros(4,1));
+	if isfield(car.Arms, 'RollCenterHeights')             % and per force to the left, through the roll centers
+		armGains.Side = -car.Arms.RollCenterHeights./car.Layout.Y;
+	end
 end
 modelVariables.armGains = armGains;
 % The left sides of section 3.1 in Documentation_VDClass_FourWheelSuspension.md

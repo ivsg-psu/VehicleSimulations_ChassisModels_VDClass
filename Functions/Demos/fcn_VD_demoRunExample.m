@@ -201,7 +201,9 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_demoRunExample
 %   % * swingArmPitch added after antiRollBar (W157); later numbers go up by one
-%   % * rk4VsSimulink also runs dt14dof with swing arms (W157, Q447)
+%   % * rk4VsSimulink also runs dt14dof with swing arms (W157, Q447), and with a
+%   %   higher roll axis (W197)
+%   % * rollAxis added after swingArmPitch (W197); later numbers go up by one
 
 % TO-DO:
 %
@@ -353,7 +355,7 @@ examples(end).Group = "models";
 examples(end).Title = 'Every model run by RK4 in MATLAB and by Simulink, and their difference';
 examples(end).Description = ['All six models, each on one simple maneuver, run by RK4 in MATLAB and by Simulink: ' ...
 	'they agree to round-off, while a coarser time step, or holding an input for each step, changes the answer ' ...
-	'far more; then runs with swing arms, a steering actuator, other inputs, time steps and limits (W069, W150, W135, W156, W157). Needs Simulink.'];
+	'far more; then runs with swing arms, a higher roll axis, a steering actuator, other inputs, time steps and limits (W069, W150, W135, W156, W157). Needs Simulink.'];
 examples(end).RunTime = 'about 1 min';
 examples(end).Script = 'script_demo_VD_rk4VsSimulink';
 
@@ -459,6 +461,15 @@ examples(end).Description = ['The four-wheel car on its suspension brakes and ac
 	'one pivot for both; and what a very short arm does to wheel hop (W157).'];
 examples(end).RunTime = 'about 1 min 40 s';
 examples(end).Script = 'script_demo_VD_swingArmPitch';
+
+examples(end+1).Name = 'rollAxis';
+examples(end).Group = "parts";
+examples(end).Title = 'What the height of the roll axis does, in turns and over a bump';
+examples(end).Description = ['The four-wheel car on its suspension, with its roll centers on the road and above it. What a roll center and the roll axis are, and the lever that leans the body; ' ...
+	'how much less the car leans in a turn with a higher axis; a higher center at one axle only, which changes how the car turns; and a bump under one side, where a high axis ' ...
+	'pushes the tires sideways, beside a car with anti-roll bars (W197).'];
+examples(end).RunTime = 'about 30 s';
+examples(end).Script = 'script_demo_VD_rollAxis';
 
 
 % ---- Maneuvers, scoring, plotting ----

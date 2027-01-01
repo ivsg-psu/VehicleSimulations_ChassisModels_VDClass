@@ -12,6 +12,7 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt14dofDerivatives
 %   % * TEST 20009: the swing arms, against the work they do (W157)
+%   % * TEST 20010: the roll centers, the same way (W197)
 
 % TO-DO:
 %
@@ -328,6 +329,38 @@ for slipFactor = [0.98 1.02]                                            % braked
 end
 % A car structure without the field Arms, as from before it, has none
 assert(isequal(ratesWithout, fcn_VD_dt14dofDerivatives(states, zeros(1,5), zeros(4,1), zeros(4,1), rmfield(carWithout, 'Arms'))));
+
+%% TEST case: roll centers above the road: the arms push, and do no work
+figNum = 20010;
+titleString = sprintf('TEST case: roll centers above the road: the arms push, and do no work');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% A rear axle's arms with their roll center 0.2 m up, in front 0.1 m. Whatever the
+% car does, the arms only pass forces on. So what they do on body and wheel (their
+% push times the rate at which the spring gets longer) is what the tire's side force
+% does over the extra sideways motion they give it
+heights = [0.1 0.2];
+centerCar = fcn_VD_dt14dofParameters(vehicleParameters, RollCenterHeights=heights);
+plainCar = fcn_VD_dt14dofParameters(vehicleParameters);
+rng(5);
+states = zeros(24,1); states(3:10) = [0.2; 20; -0.3; 0.2; 20./plainCar.Vehicle.Re];
+states(11:16) = [0.01; 0.1; 0.02; 0.2; 0.01; 0.1].*randn(6,1);
+states(17:24) = repmat([0.003; 0.2], 4, 1).*randn(8,1);
+[centerRates, centerForces] = fcn_VD_dt14dofDerivatives(states, [0.03 0 0 0 0], zeros(4,1), zeros(4,1), centerCar);
+[~, plainForces] = fcn_VD_dt14dofDerivatives(states, [0.03 0 0 0 0], zeros(4,1), zeros(4,1), plainCar);
+x = plainCar.Layout.X; y = plainCar.Layout.Y;
+rateLonger = states(12) + y*states(14) - x*states(16) - states(18:2:24);
+sidewaysSpeed = -20*(plainForces.SlipAngles - centerForces.SlipAngles);                 % m/s to the left, at 20 m/s
+steering = [0.03; 0; 0; 0.03];
+forceAcross = centerForces.LongitudinalForces.*sin(steering) + centerForces.LateralForces.*cos(steering);
+assert(max(abs(sidewaysSpeed)) > 0.01 && max(abs(centerForces.ArmForces)) > 50);
+assert(max(abs(centerForces.ArmForces.*rateLonger - forceAcross.*sidewaysSpeed)) < 1E-9);
+% The side force of a left and a right wheel passes through the axle's roll center:
+% about a point there, the force and the push together have no moment
+centers = [0.1; 0.2; 0.2; 0.1];
+assert(max(abs(centerForces.ArmForces.*y + forceAcross.*centers)) < 1E-9);
+assert(all(isfinite(centerRates)));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
