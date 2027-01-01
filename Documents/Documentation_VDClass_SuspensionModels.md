@@ -190,7 +190,7 @@ The suspension's arms pass part of a tire's braking, driving and cornering force
 
 **Checks:** at 100% the body does not pitch under steady braking; the total load moved between the axles is the same at every percentage, because only its path changes; at 0% it is step 2 exactly.
 
-**Demo (mock-up, waits for Sean's review):** 14 panels in `Documentation_VDClass_DemoExplanation_SuspensionPitch.md`, with the design lines of each case in its section 2: braking (front axle, rear axle, both, the brake split), accelerating (solid axle or half-shafts; front, four-wheel and rear drive; anti-squat against anti-pitch), one pivot for both jobs, and what a short arm does to the wheel's hop (D361, D362).
+**Demo (mock-up, waits for Sean's review):** 18 panels in `Documentation_VDClass_DemoExplanation_SuspensionPitch.md`, with the design lines of each case in its section 4: braking (front axle, rear axle, both, brakes that differ from the design), acceleration (solid axle or independent; rear-, front- and four-wheel drive; anti-squat or anti-pitch), one pivot for braking and acceleration, and what a short arm does to the wheel's hop (D361, D362, D364).
 
 **Order (Sean, D359):** first the swing arms in the pitch direction (anti-dive, anti-squat, anti-pitch; W157), then the roll axis (4.1).
 

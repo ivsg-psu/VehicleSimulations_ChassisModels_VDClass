@@ -1858,3 +1858,16 @@ Affects: W157.
 ## D363 · 2026-12-31 21:04 ET · Sean Brennan  ← T039b
 "please separate the suspension demos related to pitch from those related to roll into two different documentation md files. It's difficult to review both from within the same file. Further, there should be one documentation md file for each demo, so two are needed anyway." Claude: the pages take the names of demo explanations (D114) from the start, `Documentation_VDClass_DemoExplanation_SuspensionPitch.md` and `..._SuspensionRollAxis.md`, so a mock-up's page becomes its demo's explanation.
 Affects: W157, W197; the review page of D360.
+
+## D364 · 2026-12-31 22:08 ET · Sean Brennan  ← T039b, Q444 (one demo), Q446 (A)
+Comments on the pitch mock-up, panel by panel; the whole list with what was done is section 3 of `Documents/Documentation_VDClass_DemoExplanation_SuspensionPitch.md`. Those that hold for later work too:
+- The demo's name: "something like how the suspension swing arm pivot affects pitch behavior. That way, each of the numbered sections can refer to braking or acceleration clearly". Claude reads this as one demo (Q444 B).
+- "The wording of braking should always be called braking, and the wording of acceleration should be called acceleration. Let's not mix terms here". Front-wheel, rear-wheel, four-wheel drive by their common names. "Springs compress or elongate but they don't squash."
+- Every term and symbol is defined before it is used; every axis is labeled; a small remainder (the tires' compression) is shown and named, not left to the reader.
+- "it's likely we'll need to do a few more rounds of review".
+- In-wheel motors and motors that brake through the drive shafts: "Perhaps a 'someday' item?" (W199).
+Affects: W157, W199; the wording also W197.
+
+## D365 · 2026-12-31 22:20 ET · Sean Brennan
+"a demo appears to be missing demonstrating the functions used for parking-lot maneuvering. These are the ones that were in the Parking subfolder. We'll need to add these - another repo now needs them [...] Most likely, that demo should be in the steering controller example series as it's a type of low-speed steering control. We'll do this after we finish the pitch and roll suspension arm demos."
+Affects: W198, after W157 and W197; W039 (the parking code was meant to move to a maneuver repo that does not exist yet).
