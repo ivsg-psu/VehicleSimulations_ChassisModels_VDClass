@@ -68,6 +68,11 @@ function [road, mu] = fcn_VD_buildSampleRoad(road_specifications, friction_speci
 % 2026_06_02 by Aneesh Batchu, abb6486@psu.edu
 % - In fcn_VD_buildSampleRoad
 %   % * Wrote the code originally
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_buildSampleRoad
+%   % * Reads VDClass's own debug flags, MATLABFLAG_VD_..., not those of
+%   %   another repo (W189)
 
 % TO-DO:
 %

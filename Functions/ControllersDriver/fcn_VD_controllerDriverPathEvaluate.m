@@ -120,6 +120,10 @@ function [flagPass, worstError, structScenarioResults] = fcn_VD_controllerDriver
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_controllerDriverPathEvaluate
 %   % * Reads X and Y by name, not by column number (W006)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerDriverPathEvaluate
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 %
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

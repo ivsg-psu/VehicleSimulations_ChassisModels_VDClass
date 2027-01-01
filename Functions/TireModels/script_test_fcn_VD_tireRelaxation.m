@@ -15,6 +15,10 @@
 % - In script_test_fcn_VD_tireRelaxation
 %   % * "Lag" only for a pure delay: actuators and tires have
 %   %   dynamics (L038, W148); words only
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireRelaxation
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

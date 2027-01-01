@@ -68,6 +68,10 @@ function tireEquations = fcn_VD_tireEquationsAlone(tireModelName, normalForce, f
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_tireEquationsAlone
 %   % * First write (W143, Q331 A): for the Tires demo's runtime panel
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireEquationsAlone
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

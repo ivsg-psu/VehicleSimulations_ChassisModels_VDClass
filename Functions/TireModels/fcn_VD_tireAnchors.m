@@ -156,6 +156,10 @@ function anchors = fcn_VD_tireAnchors(vehicleParameters, normalForces, axles, op
 %   % * First write (card #2, D197, D198): the anchors every tire model
 %   %   is fitted to
 %   % * The load rule now lives in fcn_VD_tireLoadSensitivity (D204)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireAnchors
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 %
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

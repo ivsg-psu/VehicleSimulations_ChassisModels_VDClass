@@ -99,6 +99,10 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_body2GlobalCoordinatesRK4(i
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_body2GlobalCoordinatesRK4
 %   % * Renamed from fcn_VD_body2GlobalCoordinateRK4 so the name points to its folder (W043, D066)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_body2GlobalCoordinatesRK4
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 % - 2026_09_10 by Sean Brennan, sbrennan@psu.edu

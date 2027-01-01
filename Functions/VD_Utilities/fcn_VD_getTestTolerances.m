@@ -52,6 +52,10 @@ function tolerance = fcn_VD_getTestTolerances(toleranceName, options)
 % - In fcn_VD_getTestTolerances
 %   % * First write (W058): MATLAB vs Simulink within 1E-6, same solver
 %   %   and step (Sean, 2026-12-02 09:57, D098).
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_getTestTolerances
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

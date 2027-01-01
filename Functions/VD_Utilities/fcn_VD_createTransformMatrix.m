@@ -60,6 +60,10 @@ function transformationMatrix = fcn_VD_createTransformMatrix( rotations, transla
 % - In fcn_VD_createTransformMatrix
 %   % * The self-check (the same matrix, made two other ways) no longer runs
 %   %   in fast mode, where it took nearly all the time (W164)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_createTransformMatrix
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 % - 2026_09_14 by Sean Brennan, sbrennan@psu.edu

@@ -17,6 +17,10 @@
 %   % * Checks of the brush trail (L/6) and peak (0.1055 mu Fz a), with
 %   %   a half the patch length, after the B008 fix (D119)
 %   % * The saturated linear tire added as a third curve (W083)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotTireCurves
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 %
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

@@ -20,6 +20,10 @@
 %   %   used a variable made in an earlier section, so the section
 %   %   failed when run alone (as fcn_DebugTools_testRepoForRelease
 %   %   runs it), and it opened a stray figure. VDCore W065.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_parkingPlotSolution
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

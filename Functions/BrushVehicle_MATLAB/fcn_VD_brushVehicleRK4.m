@@ -86,6 +86,10 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_brushVehicleRK4(mode
 %   %   histories of those two.
 %   % * An unknown LoadTransfer stops with an error, and so does "both"
 %   %   for a single-track car (B021)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_brushVehicleRK4
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

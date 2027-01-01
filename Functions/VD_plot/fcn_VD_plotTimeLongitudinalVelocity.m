@@ -45,6 +45,10 @@ function hPlots = fcn_VD_plotTimeLongitudinalVelocity(time, longitudinalVelocity
 %   % * Rewritten in the form of its sibling fcn_VD_plotTimeLateralVelocity
 %   %   (same inputs and output), because the st5dof/dt7dof scripts call it
 %   %   and only the _OLD copy existed (W035). Plot calls name their axes.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotTimeLongitudinalVelocity
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - figNum may also be an axes handle: the plot then goes into that axes

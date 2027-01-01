@@ -54,6 +54,10 @@ function placedEnvelope = fcn_VD_maneuverEnvelopesPlace(envelope, vehiclePose, o
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_maneuverEnvelopesPlace
 %   % * Renamed from fcn_VD_maneuverEnvelopePlace so the name points to its folder (W043, D066)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_maneuverEnvelopesPlace
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

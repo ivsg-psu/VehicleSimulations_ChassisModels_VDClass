@@ -55,6 +55,10 @@ function vehicleState = fcn_VD_st2dofStatesToStruct(states, U, options)
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_st2dofStatesToStruct
 %   % * Moved from Functions/Controllers to Functions/st2dof_MATLAB, name unchanged (W043, D065)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofStatesToStruct
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

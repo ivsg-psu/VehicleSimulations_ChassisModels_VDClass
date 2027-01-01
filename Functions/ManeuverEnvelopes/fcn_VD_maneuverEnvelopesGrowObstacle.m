@@ -81,6 +81,10 @@ function [grownBox, growth] = fcn_VD_maneuverEnvelopesGrowObstacle(obstacleCorne
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_maneuverEnvelopesGrowObstacle
 %   % * Renamed from fcn_VD_maneuverGrowObstacle so the name points to its folder (W043, D066)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_maneuverEnvelopesGrowObstacle
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

@@ -80,6 +80,10 @@ function slipAnglesInRadians = fcn_VD_st2dofSlipAngles(U, V, r, steeringAngles, 
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_st2dofSlipAngles
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofSlipAngles
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 % - 2026_10_22 by Sean Brennan, sbrennan@psu.edu

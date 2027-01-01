@@ -9,6 +9,10 @@
 % - In script_test_fcn_VD_inputAssessment
 %   % * First write (VDClass W026). Each section makes its own inputs, so
 %   %   it passes when run alone.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_inputAssessment
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

@@ -57,6 +57,10 @@ function [frictionCoefficient, frictionRange, surfaceTable] = fcn_VD_roadFrictio
 % 2026_12_04 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_roadFrictionCoefficient
 %   % * First write (W036, D052)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_roadFrictionCoefficient
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

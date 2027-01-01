@@ -56,6 +56,10 @@ function [placeLatLon, placeName, placeIndex] = fcn_VD_osmFindPlace(osmData, pla
 % - In fcn_VD_osmFindPlace
 %   % * First write (W096): from the prototype's exact-name search, now
 %   %   any case, and a unique part of a name.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_osmFindPlace
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

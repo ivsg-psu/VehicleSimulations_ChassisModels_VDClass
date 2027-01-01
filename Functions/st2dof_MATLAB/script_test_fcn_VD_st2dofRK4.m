@@ -21,6 +21,10 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st2dofRK4
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofRK4
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 %
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

@@ -80,6 +80,10 @@ function osmData = fcn_VD_osmRead(osmFile, options)
 %   % * First write (W096, D129): from the prototype
 %   %   claudeRun_osm_route, made to read attributes in any order and to
 %   %   collect named places.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_osmRead
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

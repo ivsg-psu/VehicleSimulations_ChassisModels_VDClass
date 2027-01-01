@@ -21,6 +21,10 @@
 % - In script_test_fcn_VD_parkingGenerateRandomParkingSpot
 %   % * BUG case 90001 for B009 (a 4-input call); fail conditions for
 %   %   the corrected input checks (W068)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_parkingGenerateRandomParkingSpot
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

@@ -108,6 +108,10 @@ function [totalTorque, controllerStates, controllerOutputs] = fcn_VD_controllerD
 %   % * First write (W096): from the prototype's
 %   %   fcn_INTERNAL_followSpeedPlan in claudeRun_osm_drive; look-ahead and
 %   %   search now in meters and seconds, not path points.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerDriverSpeedPlan
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

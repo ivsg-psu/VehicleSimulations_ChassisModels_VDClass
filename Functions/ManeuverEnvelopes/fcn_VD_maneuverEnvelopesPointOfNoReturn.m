@@ -86,6 +86,10 @@ function noReturn = fcn_VD_maneuverEnvelopesPointOfNoReturn(envelope, pathPoses,
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_maneuverEnvelopesPointOfNoReturn
 %   % * Renamed from fcn_VD_maneuverPointOfNoReturn so the name points to its folder (W043, D066)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_maneuverEnvelopesPointOfNoReturn
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

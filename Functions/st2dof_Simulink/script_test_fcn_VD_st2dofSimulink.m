@@ -36,6 +36,10 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st2dofSimulink
 %   % * TEST 20003: time steps of 0.005 and 0.02 s (W135)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofSimulink
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

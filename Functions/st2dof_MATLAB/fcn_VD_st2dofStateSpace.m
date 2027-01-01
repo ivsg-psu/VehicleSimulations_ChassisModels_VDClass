@@ -65,6 +65,10 @@ function [A, B] = fcn_VD_st2dofStateSpace(vehicleParameters, U, varargin)
 % - In fcn_VD_st2dofStateSpace
 %   % * Updated header to reflect parameter dependency
 %   % * Fixed -1 error on cornering stiffnesses in matrix
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofStateSpace
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 % - 2026_11_07 by Sean Brennan, sbrennan@psu.edu

@@ -19,6 +19,10 @@
 % - In script_test_fcn_VD_createTransformMatrix
 %   % * Fast mode is checked against makehgtform and normal mode over many
 %   %   angles, and must be faster than normal mode (W164)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_createTransformMatrix
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

@@ -69,6 +69,10 @@ function transformedPoints = fcn_VD_maneuverEnvelopesTransform(points, vehiclePo
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_maneuverEnvelopesTransform
 %   % * Renamed from fcn_VD_maneuverTransform so the name points to its folder (W043, D066)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_maneuverEnvelopesTransform
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

@@ -50,6 +50,10 @@ function combinedSlips = fcn_VD_tireBrushCombinedSlips(slipAngles, slipRatios, o
 %   % * First write (W171, Q391 B): one function in place of the twins
 %   %   fcn_VD_st5dofCombinedSlips and fcn_VD_dt7dofCombinedSlips.
 %   %   The formulas are theirs, unchanged
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireBrushCombinedSlips
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

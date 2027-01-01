@@ -113,6 +113,10 @@ function speedPlan = fcn_VD_planSpeedFrictionLimited(referencePath, vehicleParam
 %   %   Statistics Toolbox needed; optional speed limits. The prototype's
 %   %   smoothing pulled each end of the path in by 1.7 m (found by this
 %   %   function's test script); the ends now stay where they are.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_planSpeedFrictionLimited
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

@@ -12,6 +12,10 @@
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_controllerDriverSpeedProportional
 %   % * States read by name (speedRun.U), not by column number (W006)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_controllerDriverSpeedProportional
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

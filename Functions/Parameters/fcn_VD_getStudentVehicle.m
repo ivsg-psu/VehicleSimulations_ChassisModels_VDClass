@@ -79,6 +79,10 @@ function vehicleParameters = fcn_VD_getStudentVehicle(varargin)
 %   %   D205), not asked; filled by fcn_VD_tireDefaultParameters when the
 %   %   vehicle is saved, and for an older file that lacks them. The
 %   %   question loop skips structures
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_getStudentVehicle
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 %
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

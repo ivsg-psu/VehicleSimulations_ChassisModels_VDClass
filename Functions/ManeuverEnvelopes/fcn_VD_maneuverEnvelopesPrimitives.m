@@ -78,6 +78,10 @@ function [steeringHistories, targetSteering] = fcn_VD_maneuverEnvelopesPrimitive
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_maneuverEnvelopesPrimitives
 %   % * Renamed from fcn_VD_maneuverPrimitives so the name points to its folder (W043, D066)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_maneuverEnvelopesPrimitives
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_maneuverEnvelopesPrimitives

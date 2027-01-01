@@ -100,6 +100,10 @@ function [stateHistory, timeHistory] = fcn_VD_simulateRungeKutta(derivativeFunct
 %   % * MultipleRuns=true: K runs at once, states n x K, output
 %   %   N x n x K, inputs shared or one set per run (Q044 A, D044).
 %   %   Calls without it behave exactly as before.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_simulateRungeKutta
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

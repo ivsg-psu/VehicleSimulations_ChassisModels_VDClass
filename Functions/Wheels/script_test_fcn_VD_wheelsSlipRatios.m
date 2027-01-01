@@ -29,6 +29,10 @@
 %   %   script_test_fcn_VD_st5dofWheelSlips added (W171, W172): one function,
 %   %   tested for two and for four wheels
 %   % * A fast-mode case
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_wheelsSlipRatios
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

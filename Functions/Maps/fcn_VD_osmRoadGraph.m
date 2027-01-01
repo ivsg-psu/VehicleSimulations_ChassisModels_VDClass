@@ -65,6 +65,10 @@ function roadNetwork = fcn_VD_osmRoadGraph(osmData, options)
 % - In fcn_VD_osmRoadGraph
 %   % * First write (W096, D129): from the prototype claudeRun_osm_route;
 %   %   each edge now carries the way it came from in the graph itself.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_osmRoadGraph
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

@@ -54,6 +54,10 @@
 %   %   navigator's, reused on a second run, not three windows (W110);
 %   %   every map panel shows its map picture, the others none (Sean,
 %   %   T006: "the maps are missing"; fcn_INTERNAL_mapDrawnShare)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoRunExample
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 %
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

@@ -81,6 +81,10 @@ function results = fcn_VD_tireMeasureAnchors(anchor, curves, options)
 % - In fcn_VD_tireMeasureAnchors
 %   % * A 13th row: the slip angle where the aligning moment peaks (D217,
 %   %   TireAnchors 6.5)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireMeasureAnchors
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

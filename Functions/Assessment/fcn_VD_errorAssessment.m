@@ -89,6 +89,10 @@ function [flagPass, timeOfFirstFail, maxAbsError, errorTime, errorValues] = fcn_
 % - In fcn_VD_errorAssessment
 %   % * First write (VDClass W026, D017, D019): lateral error against a
 %   %   path or trajectory; arrival-time error against a trajectory.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_errorAssessment
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 %
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

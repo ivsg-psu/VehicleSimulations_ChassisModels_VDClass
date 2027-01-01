@@ -11,6 +11,10 @@
 %   %   inputs and ends with Simulink.fileGenControl('reset'), so it passes
 %   %   when run alone and leaves the user's Simulink preferences as they
 %   %   were.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_setSimulinkFileFolders
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

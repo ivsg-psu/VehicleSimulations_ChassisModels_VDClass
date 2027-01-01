@@ -11,6 +11,10 @@
 % 2026_12_02 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_FirstOrderEngineModelRK4
 %   % * Comments name the state omegaMotor (README C6; VDCore D110)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_FirstOrderEngineModelRK4
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

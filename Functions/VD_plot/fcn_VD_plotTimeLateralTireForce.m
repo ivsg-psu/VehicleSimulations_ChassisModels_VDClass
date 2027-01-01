@@ -53,6 +53,10 @@ function hPlots = fcn_VD_plotTimeLateralTireForce(time, latTireForces, varargin)
 %   % * Added plot handles as output
 %   % * Removed plot clearing
 %   % * Updated figure naming
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotTimeLateralTireForce
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - figNum may also be an axes handle: the plot then goes into that axes

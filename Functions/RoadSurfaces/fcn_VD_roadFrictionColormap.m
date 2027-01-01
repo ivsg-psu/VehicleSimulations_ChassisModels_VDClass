@@ -66,6 +66,10 @@ function [colorMap, colorsAtValues, anchorTable] = fcn_VD_roadFrictionColormap(o
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_roadFrictionColormap
 %   % * First write (W048; Sean's ASIDE 2026-12-05 14:03)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_roadFrictionColormap
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

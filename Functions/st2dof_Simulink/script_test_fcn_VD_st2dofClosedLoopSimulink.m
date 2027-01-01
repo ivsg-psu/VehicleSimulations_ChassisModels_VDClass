@@ -30,6 +30,10 @@
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st2dofClosedLoopSimulink
 %   % * New case 20002: a steering actuator, against the MATLAB twin (SUB-Q003)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofClosedLoopSimulink
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

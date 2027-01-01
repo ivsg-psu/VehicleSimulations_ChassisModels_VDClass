@@ -69,6 +69,10 @@ function dXdt = fcn_VD_body2GlobalCoordinatesDerivatives(X, xdot, varargin)
 % 2026_11_12 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_VD_body2GlobalCoordinatesDerivatives
 %   % * Fixed bugs in header comments
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_body2GlobalCoordinatesDerivatives
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 % - 2026_01_26 by Sean Brennan, sbrennan@psu.edu

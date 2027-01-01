@@ -14,6 +14,10 @@
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_kinematicBicycleRK4
 %   % * Renamed from script_test_fcn_VD_kinematicBicycleModelRK4 (W043, D066)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_kinematicBicycleRK4
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

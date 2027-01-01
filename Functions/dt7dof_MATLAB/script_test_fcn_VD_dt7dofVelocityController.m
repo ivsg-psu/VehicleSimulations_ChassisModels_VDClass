@@ -26,6 +26,10 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofVelocityController
 %   % * TEST 20004: the controller's own torque limits (W135)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofVelocityController
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

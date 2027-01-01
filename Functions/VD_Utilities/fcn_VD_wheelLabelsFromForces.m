@@ -78,6 +78,10 @@ function [wheelLabels, signatures, isConsistent] = fcn_VD_wheelLabelsFromForces(
 % 2026_12_19 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_wheelLabelsFromForces
 %   % * First write (W018, D219): Sean's wheel-labeling test
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_wheelLabelsFromForces
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

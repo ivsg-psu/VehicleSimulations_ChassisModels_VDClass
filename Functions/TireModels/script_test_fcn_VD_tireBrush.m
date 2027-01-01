@@ -8,6 +8,10 @@
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_tireBrush
 %   % * First write (card #2, D205 (c))
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireBrush
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_tireBrush

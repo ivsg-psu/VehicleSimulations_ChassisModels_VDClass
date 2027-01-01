@@ -58,6 +58,10 @@ function folderUsed = fcn_VD_setSimulinkFileFolders(options)
 % - In fcn_VD_setSimulinkFileFolders
 %   % * First write (VDClass W035, D034): Simulink's cache and code
 %   %   generation folders go to a scratch folder outside the repository.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_setSimulinkFileFolders
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

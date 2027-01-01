@@ -99,6 +99,10 @@ function [dStatesDt, acceleration, tireForce, steadyLateralForce, wheelSlip] = f
 %   %   fcn_VD_st5dofDerivatives too. Same answers as both, bit for bit;
 %   %   one rule is new for the single-track car: a wheel's load cannot go
 %   %   below zero (it takes about 2 g of braking to reach that)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_brushVehicleDerivatives
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

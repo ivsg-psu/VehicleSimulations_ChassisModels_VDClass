@@ -10,6 +10,10 @@
 %   % * First write (W073). Every figure here is hidden ('Visible' off),
 %   %   and GIFs go to the temporary folder, so nothing appears on the
 %   %   screen and nothing is written into the repo.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotAnimateLanes
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

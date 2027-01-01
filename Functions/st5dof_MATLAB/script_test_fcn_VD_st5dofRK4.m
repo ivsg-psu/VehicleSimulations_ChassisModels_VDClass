@@ -45,6 +45,10 @@
 %   % * Test 20013 and a bad call for SteeringSubsystem (W010, D175): off
 %   %   changes nothing; a lag makes the lane change later and its error
 %   %   larger; open-loop steering goes through it too; the limits act
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st5dofRK4
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st5dofRK4

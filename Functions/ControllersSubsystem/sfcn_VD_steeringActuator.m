@@ -19,6 +19,10 @@ function sfcn_VD_steeringActuator(block)
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In sfcn_VD_steeringActuator
 %   % * First write (SUB-Q003)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In sfcn_VD_steeringActuator
+%   % * Inner functions named and closed as in the IVSG template (W189)
 
 % TO-DO:
 %

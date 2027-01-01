@@ -60,6 +60,10 @@ function wheel_torque = fcn_VD_dt7dofVelocityController(longitudinal_velocity,..
 % - In fcn_VD_dt7dofVelocityController
 %   % * The torque limits are controller settings (W135), 200 and 400 N-m
 %   %   when not given, as before
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofVelocityController
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

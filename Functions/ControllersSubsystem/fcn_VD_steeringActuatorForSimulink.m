@@ -61,6 +61,10 @@ function steeringActuator = fcn_VD_steeringActuatorForSimulink(steeringSubsystem
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_steeringActuatorForSimulink
 %   % * First write (SUB-Q003): the steering actuator in Simulink
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_steeringActuatorForSimulink
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

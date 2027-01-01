@@ -51,6 +51,10 @@ function transformationMatrix = fcn_VD_fitTransformationSVD( sourcePoints, targe
 %   % * First write of function, 
 %   % * using fcn_LiDARPoseEstimation_FitTransformationSVD as starter
 %   % * See https://github.com/ivsg-psu/Publications_Journals_2025_JAVS_Cao_ExtrinsicCalibration
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_fitTransformationSVD
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 % - 2026_09_15 by Sean Brennan, sbrennan@psu.edu

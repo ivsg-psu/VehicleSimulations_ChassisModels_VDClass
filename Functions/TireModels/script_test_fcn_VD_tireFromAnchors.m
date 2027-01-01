@@ -18,6 +18,10 @@
 % - In script_test_fcn_VD_tireFromAnchors
 %   % * The brush check calls the vehicle code with the static friction
 %   %   of D247 (Svendenius 2007, eq. 4.11)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireFromAnchors
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_tireFromAnchors

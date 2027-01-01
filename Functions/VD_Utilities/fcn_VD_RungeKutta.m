@@ -54,6 +54,10 @@ function [finalTime, finalStates] = fcn_VD_RungeKutta(inputFunction, ...
 %   % * Fixed debugging and input checking
 %   % * Fixed variable names to match standard form
 %   % * Changed input checking to avoid use of checkInputsToFunctions
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_RungeKutta
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 
 % TO-DO:

@@ -131,6 +131,10 @@ function capability = fcn_VD_maneuverEnvelopesCapability(vehicleParameters, spee
 %   %   friction limit when the tires need slip (understeer gradient);
 %   %   output fields Model and UndersteerGradient. Calls without Model
 %   %   give the same numbers as before.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_maneuverEnvelopesCapability
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_maneuverEnvelopesCapability

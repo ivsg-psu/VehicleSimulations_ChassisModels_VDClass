@@ -93,6 +93,10 @@ function [bestParameters, bestWorstError, structSearch] = fcn_VD_controllerDrive
 %   % * New option SteeringSubsystem: the driver is tuned with a steering
 %   %   actuator in the loop (SUB-Q001). Off by default.
 %   % * New option TireRelaxationLength, the same (W149)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerDriverPathTune
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

@@ -27,6 +27,10 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofModel
 %   % * Comments name the shared wheel and brush-tire functions (W017)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofModel
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

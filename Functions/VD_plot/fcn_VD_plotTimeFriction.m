@@ -48,6 +48,10 @@ function fcn_VD_plotTimeFriction(time, frictionCoefficients, varargin)
 %   %   (same inputs), because the dt7dof and st5dof scripts call it and
 %   %   only the _OLD copy existed (W035). One axes with one line per tire
 %   %   instead of four subplots; same y range [-0.1 1.5]. 2 or 4 tires.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotTimeFriction
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - figNum may also be an axes handle: the plot then goes into that axes

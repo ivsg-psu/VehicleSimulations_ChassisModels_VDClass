@@ -62,6 +62,10 @@ function [h_fig, xyPlottingPoints] = fcn_VD_parkingPlotParkingSpot(vehicleParame
 %   % * Used fcn_VD_plotSt+ickFigure2DOFBicycleModel as starter
 %   % * Added xyPlottingPoints as an output
 %   % * Fixed XYphi to be a row vector
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_parkingPlotParkingSpot
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 % - 2026_10_30 by Sean Brennan, sbrennan@psu.edu

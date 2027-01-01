@@ -21,6 +21,10 @@
 %   %   the old dt7dof/st5dof test scripts now use it, W005): same numbers
 %   %   as fcn_VD_RungeKutta, and exactly 4 derivative calls per step in
 %   %   fast mode
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_simulateRungeKutta
+%   % * The error checks are now a TEST case (W189)
 
 % TO-DO:
 %

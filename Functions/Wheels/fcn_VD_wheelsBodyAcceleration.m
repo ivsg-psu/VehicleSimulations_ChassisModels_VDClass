@@ -64,6 +64,10 @@ function acceleration = fcn_VD_wheelsBodyAcceleration(wheelForces, wheelTorques,
 %   % * First write (W172, Q391 B): one function in place of the twins
 %   %   fcn_VD_st5dofForceEquation and fcn_VD_dt7dofForceEquation.
 %   %   The formulas are theirs, unchanged
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_wheelsBodyAcceleration
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

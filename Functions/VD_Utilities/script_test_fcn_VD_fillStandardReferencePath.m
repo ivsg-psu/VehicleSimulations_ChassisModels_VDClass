@@ -32,6 +32,10 @@
 %   %   TEST 20001 lists five; fail conditions for RoadLength, RoadSeed.
 %   % * The ladder road (D163): TEST 20012 (four zones in order, the ice's
 %   %   friction, each zone's peak demand); TEST 20001 lists six.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_fillStandardReferencePath
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

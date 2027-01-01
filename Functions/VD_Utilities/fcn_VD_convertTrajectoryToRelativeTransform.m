@@ -61,6 +61,10 @@ function transformationMatrices = fcn_VD_convertTrajectoryToRelativeTransform(st
 % - In fcn_VD_convertTrajectoryToRelativeTransform
 %   % * Bug fix (B017): right for a vehicle that starts anywhere; before,
 %   %   only for one that starts at the map's origin
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_convertTrajectoryToRelativeTransform
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 
 % TO-DO:

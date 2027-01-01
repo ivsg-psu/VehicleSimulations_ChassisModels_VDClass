@@ -49,6 +49,10 @@ function vehicleParameters = fcn_VD_vehicleParameterTemplate(options)
 %   %   fcn_VD_getStudentVehicle (where it was fcn_INTERNAL_fillTemplate,
 %   %   written 2026_10_30 by S. Brennan), unchanged, so demo 9's window
 %   %   reads the same list
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_vehicleParameterTemplate
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

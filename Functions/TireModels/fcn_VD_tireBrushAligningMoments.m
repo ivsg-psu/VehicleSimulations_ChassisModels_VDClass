@@ -61,6 +61,10 @@ function aligningMoments = fcn_VD_tireBrushAligningMoments(slipAngles, normalFor
 %   %   fcn_VD_st5dofAligningMomentsBrush and
 %   %   fcn_VD_dt7dofAligningMomentsBrush.
 %   %   The formulas are theirs, unchanged
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireBrushAligningMoments
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

@@ -16,6 +16,10 @@
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_getStudentVehicle
 %   % * TEST case 20001: TireFront and TireRear (Q024 A, D205)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_getStudentVehicle
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 % 

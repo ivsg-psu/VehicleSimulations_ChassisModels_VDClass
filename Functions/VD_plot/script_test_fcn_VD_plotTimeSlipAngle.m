@@ -11,6 +11,10 @@
 % 2026_11_11 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_VD_plotTimeSlipAngle
 %   % * Added test cases to check plot handles
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotTimeSlipAngle
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

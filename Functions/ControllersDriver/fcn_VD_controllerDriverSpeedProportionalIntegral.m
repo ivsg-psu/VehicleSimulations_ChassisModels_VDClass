@@ -116,6 +116,10 @@ function [totalTorque, controllerStates, controllerOutputs] = fcn_VD_controllerD
 % - In fcn_VD_controllerDriverSpeedProportionalIntegral
 %   % * First write (W063, D082, D083): the P controller's TO-DO, an
 %   %   integral state that removes its steady speed error
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerDriverSpeedProportionalIntegral
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

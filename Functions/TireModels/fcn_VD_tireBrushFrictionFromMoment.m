@@ -93,6 +93,10 @@ function [friction_coefficient, flag_two_answers] = fcn_VD_tireBrushFrictionFrom
 %   %   moved here unchanged from fcn_VD_st5dofEstimateFrictionCoefficient
 %   %   and fcn_VD_dt7dofEstimateFrictionCoefficient, which are now old
 %   %   names for this function (W171, Q391 B)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireBrushFrictionFromMoment
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

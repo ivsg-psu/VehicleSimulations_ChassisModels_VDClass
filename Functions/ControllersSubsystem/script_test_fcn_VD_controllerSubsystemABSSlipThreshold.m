@@ -8,6 +8,10 @@
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_controllerSubsystemABSSlipThreshold
 %   % * First write (W138, D265)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_controllerSubsystemABSSlipThreshold
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

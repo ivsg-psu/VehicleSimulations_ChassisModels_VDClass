@@ -18,6 +18,10 @@
 %   % * The cases of the tests of fcn_VD_st5dofEstimateFrictionCoefficient
 %   %   and fcn_VD_dt7dofEstimateFrictionCoefficient added (W171); those
 %   %   two are now in Archive
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireBrushFrictionFromMoment
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

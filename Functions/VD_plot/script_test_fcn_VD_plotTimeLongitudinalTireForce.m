@@ -23,6 +23,10 @@
 % - In script_test_fcn_VD_plotTimeLongitudinalTireForce
 %   % * DEMO 10001: data in README C5's order FL RL RR FR, and each
 %   %   label checked against its own column's data (W018, D223)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotTimeLongitudinalTireForce
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

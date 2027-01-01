@@ -56,6 +56,10 @@ function axesHandle = fcn_VD_plotTargetAxes(figNum, figureName, flagClearFigure)
 % - In fcn_VD_plotTargetAxes
 %   % * First write (VDClass W051): one place for the plot family's choice
 %   %   of figure or axes
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotTargetAxes
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

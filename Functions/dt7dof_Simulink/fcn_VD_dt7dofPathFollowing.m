@@ -93,6 +93,10 @@ function results = fcn_VD_dt7dofPathFollowing(toolName, totalTime, options)
 % - In fcn_VD_dt7dofPathFollowing
 %   % * Calls the shared wheel and brush-tire functions in place of the
 %   %   st5dof and dt7dof twins (W017)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofPathFollowing
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

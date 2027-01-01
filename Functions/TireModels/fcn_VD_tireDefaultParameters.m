@@ -70,6 +70,10 @@ function [tireFront, tireRear] = fcn_VD_tireDefaultParameters(vehicleParameters,
 %   % * First write (card #2, Q024 A, D205 (b)): the one home of the
 %   %   default tire parameters (used by fcn_VD_getStudentVehicle and to
 %   %   fill the Prius file)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireDefaultParameters
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 %
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

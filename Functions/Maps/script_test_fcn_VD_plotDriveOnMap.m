@@ -30,6 +30,10 @@
 %   % * The drawing is PlotRoad's now (W097): cases 20002 and 20004 check
 %   %   where the car, the trace and every distance mark are, and that
 %   %   nothing is left behind, not VDClass's old names and counts
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotDriveOnMap
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

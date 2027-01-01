@@ -10,6 +10,10 @@
 %   % * First write (W019, D008). Each section makes its own inputs, so it
 %   %   passes when run alone.
 %   % * trajectoryXY renamed drivenPathXY (README C8, D018, W027).
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_pathTrackingError
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 %
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

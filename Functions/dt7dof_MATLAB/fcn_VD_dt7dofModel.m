@@ -104,6 +104,10 @@ function [dydt, acceleration] = fcn_VD_dt7dofModel(t,y,...
 % - In fcn_VD_dt7dofModel
 %   % * Calls the shared wheel and brush-tire functions in place of the
 %   %   dt7dof ones (W017)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofModel
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

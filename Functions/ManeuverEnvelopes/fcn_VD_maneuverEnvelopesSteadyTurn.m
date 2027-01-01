@@ -71,6 +71,10 @@ function steadyTurn = fcn_VD_maneuverEnvelopesSteadyTurn(vehicleParameters, spee
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_maneuverEnvelopesSteadyTurn
 %   % * First write (W159, D297)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_maneuverEnvelopesSteadyTurn
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

@@ -58,6 +58,10 @@ function vehicleParametersProcessed = fcn_VD_processParameters(vehicleParameters
 % - In fcn_VD_processParameters
 %   % * BUG fix (B004): the front overhang is measured from the front
 %   %   axle, not the rear axle, in DistancesFrontOverhang_Text
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_processParameters
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 
 % TO-DO:

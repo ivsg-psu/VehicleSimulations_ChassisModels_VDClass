@@ -16,6 +16,10 @@
 % - In script_test_fcn_VD_tireDugoff
 %   % * TEST case 20006: options FrictionSliding and PneumaticTrail
 %   %   (D201 (c), D203)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireDugoff
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 %
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

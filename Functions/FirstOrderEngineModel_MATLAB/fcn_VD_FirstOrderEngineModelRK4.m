@@ -85,6 +85,10 @@ function [stateTrajectory, t, inputHistory] = fcn_VD_FirstOrderEngineModelRK4(in
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_FirstOrderEngineModelRK4
 %   % * Calls functions by their new names (W043, D066)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_FirstOrderEngineModelRK4
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 % - 2026_09_02 by Sean Brennan, sbrennan@psu.edu

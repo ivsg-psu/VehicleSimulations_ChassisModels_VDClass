@@ -16,6 +16,10 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_reloadIfStale
 %   % * New TEST case 20007: every file that runs a model calls it (B019)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_reloadIfStale
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

@@ -74,6 +74,10 @@ function [flagPass, timeOfFirstFail, maxAbsValue] = fcn_VD_assessSignal(signalTi
 % - In fcn_VD_assessSignal
 %   % * First write (VDClass W026, D017, D020): window, threshold and first
 %   %   failure, shared by fcn_VD_errorAssessment and fcn_VD_inputAssessment.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_assessSignal
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

@@ -119,6 +119,10 @@ function [longitudinalValues, lateralValues, momentValues] = fcn_VD_tireDugoff(s
 %   % * First write (W079, unattended run D157): the Dugoff tire, matched
 %   %   to the brush tire at small slip and at the peak (its test checks
 %   %   both against fcn_VD_st5dofTireForcesBrush)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireDugoff
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_tireDugoff

@@ -85,6 +85,10 @@ function [curveValues, momentValues] = fcn_VD_tireSaturatedLinear(slipValues, st
 %   %   linear tire up to the force value that is equivalent to full skid.
 %   %   The moment diagram would come simply from the multiplication of
 %   %   the lateral force times the pneumatic trail value.")
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireSaturatedLinear
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

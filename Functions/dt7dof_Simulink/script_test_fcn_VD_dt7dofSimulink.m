@@ -9,6 +9,10 @@
 % - In script_test_fcn_VD_dt7dofSimulink
 %   % * First write (W066). The model's settings are those of
 %   %   script_test_mdl_VD_dt7dofModel.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofSimulink
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 %
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

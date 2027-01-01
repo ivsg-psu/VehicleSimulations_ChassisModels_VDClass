@@ -59,6 +59,10 @@ function degreeAxes = fcn_VD_plotAddDegreeAxis(axesHandle, options)
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_plotAddDegreeAxis
 %   % * First write (card #44, W126, D187)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotAddDegreeAxis
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

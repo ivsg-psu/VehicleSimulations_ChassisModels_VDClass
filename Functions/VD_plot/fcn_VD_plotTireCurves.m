@@ -98,6 +98,10 @@ function plotHandles = fcn_VD_plotTireCurves(tireCurves, options)
 %   %   comparison (Sean 2026-12-09 12:19 AM)
 %   % * The moment panel shows Mz/(Fz x contact patch length), free of
 %   %   units; the field MzOverFz is renamed MzOverFzPatch (D112, Q123)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotTireCurves
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_plotTireCurves

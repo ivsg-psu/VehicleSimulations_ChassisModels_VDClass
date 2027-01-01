@@ -14,6 +14,10 @@
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_pathLateralOffset
 %   % * Moved from Functions/Controllers to Functions/ControllersDriver, name unchanged (W064, D087, D102)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_pathLateralOffset
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

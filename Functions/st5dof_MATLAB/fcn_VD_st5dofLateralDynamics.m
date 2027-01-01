@@ -46,6 +46,10 @@ function dydt = fcn_VD_st5dofLateralDynamics(~, y, U, lateral_forces, vehicle)
 %   % * Input checks can be switched off with the environment
 %   %   flags MATLABFLAG_VD_FLAG_CHECK_INPUTS and ..._DO_DEBUG, as in
 %   %   the IVSG template (Q121)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofLateralDynamics
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

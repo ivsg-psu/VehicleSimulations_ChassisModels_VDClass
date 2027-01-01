@@ -56,6 +56,10 @@ function relaxationLengths = fcn_VD_tireRelaxationLength(requestedLength, rollin
 % - In fcn_VD_tireRelaxationLength
 %   % * First write (W131, D261)
 %   % * "rollingRadius" in place of "circumference" (B016, Q339 A)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireRelaxationLength
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

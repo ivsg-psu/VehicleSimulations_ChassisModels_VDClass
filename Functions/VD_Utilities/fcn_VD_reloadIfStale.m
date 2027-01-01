@@ -67,6 +67,10 @@ function reloadedNames = fcn_VD_reloadIfStale(modelName, options)
 % - In fcn_VD_reloadIfStale
 %   % * First write (VDClass W137, D239, L033): every Simulink wrapper
 %   %   calls it, so a model loaded before its file changed is never run.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_reloadIfStale
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

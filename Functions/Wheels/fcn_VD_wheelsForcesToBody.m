@@ -50,6 +50,10 @@ function bodyForces = fcn_VD_wheelsForcesToBody(wheelForces, steeringAngles, opt
 %   %   fcn_VD_st5dofWheel2BodyCoordinates and
 %   %   fcn_VD_dt7dofWheel2BodyCoordinates.
 %   %   The formulas are theirs, unchanged
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_wheelsForcesToBody
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

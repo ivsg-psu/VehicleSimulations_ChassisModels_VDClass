@@ -234,6 +234,10 @@ function [plotHandles, drawnPoints] = fcn_VD_plotVehicleStickFigure(vehicleDescr
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_plotVehicleStickFigure
 %   % * Solid lines only, told apart by color and width (L037, W147)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotVehicleStickFigure
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

@@ -16,6 +16,10 @@
 % - In script_test_fcn_VD_dt7dofCheckWheelOrder
 %   % * W018 stage 1 (D224): TEST 20002 probes fcn_VD_dt7dofRK4; the
 %   %   Simulink case checks the new slot fields; sides follow ModelOrder
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofCheckWheelOrder
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

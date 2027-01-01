@@ -55,6 +55,10 @@ function target_lookAhead_pose = fcn_VD_dt7dofSnapLookAheadPoseOnToTraversal(pos
 %   % * Calls fcn_Path_snapPointOntoNearestPath instead of PathClass's
 %   %   retired ...NearestTraversal, which printed a warning; same point
 %   %   and heading (W135)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofSnapLookAheadPoseOnToTraversal
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

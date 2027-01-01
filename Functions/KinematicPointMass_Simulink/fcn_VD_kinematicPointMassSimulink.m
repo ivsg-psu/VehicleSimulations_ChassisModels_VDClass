@@ -115,6 +115,10 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_kinematicPointMassSimulink(
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_kinematicPointMassSimulink
 %   % * The plot reads X and Y by name, not by column number (W006)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_kinematicPointMassSimulink
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 
 % 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

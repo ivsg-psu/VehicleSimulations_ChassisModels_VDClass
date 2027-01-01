@@ -13,6 +13,10 @@
 % 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_fillStandardRoadSurface
 %   % * Cases 20007 to 20009 for the roads with shape (W190)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_fillStandardRoadSurface
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

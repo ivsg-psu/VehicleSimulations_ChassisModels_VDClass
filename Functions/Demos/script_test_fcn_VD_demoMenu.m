@@ -16,6 +16,10 @@
 %
 % 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - TEST 20011 and 20012: a long list scrolls (W195)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_demoMenu
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

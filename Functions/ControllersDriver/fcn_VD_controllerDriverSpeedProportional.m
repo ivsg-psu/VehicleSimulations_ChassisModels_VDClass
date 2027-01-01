@@ -124,6 +124,10 @@ function [totalTorque, controllerStates, controllerOutputs] = fcn_VD_controllerD
 %   % * TO-DO done (W063): the PI version is
 %   %   fcn_VD_controllerDriverSpeedProportionalIntegral, which removes the
 %   %   steady speed error; this function is unchanged.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerDriverSpeedProportional
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

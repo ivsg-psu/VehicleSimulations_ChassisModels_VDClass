@@ -128,6 +128,10 @@ function [examples, echoText] = fcn_VD_demoRunExample(exampleName, options)
 %   % * Tires: its text names the tire library's panels (the five models
 %   %   held to the anchors, their aligning moments, the load rule) and
 %   %   its run time is about 45 s (card #2)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoRunExample
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 %
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

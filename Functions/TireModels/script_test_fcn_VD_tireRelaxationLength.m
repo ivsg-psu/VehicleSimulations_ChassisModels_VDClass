@@ -8,6 +8,10 @@
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_tireRelaxationLength
 %   % * First write (W131, D261)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireRelaxationLength
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

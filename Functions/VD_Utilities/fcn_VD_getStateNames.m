@@ -62,6 +62,10 @@ function [stateNames, stateUnits, stateDescriptions] = fcn_VD_getStateNames(mode
 % 2026_12_30 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_getStateNames
 %   % * New model dt14dof, the four-wheel car on its suspension (W156)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_getStateNames
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

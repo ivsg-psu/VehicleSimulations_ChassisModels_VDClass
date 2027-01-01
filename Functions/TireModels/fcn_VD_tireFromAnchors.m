@@ -134,6 +134,10 @@ function [curves, parameters] = fcn_VD_tireFromAnchors(anchor, modelName, slipAn
 %   % * The brush tire gets a static friction so its peak meets anchor 6
 %   %   (Svendenius 2003, eq. 4.11; D247, Q317 A), through
 %   %   fcn_VD_tireBrush instead of its own copy of that code
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireFromAnchors
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_tireFromAnchors

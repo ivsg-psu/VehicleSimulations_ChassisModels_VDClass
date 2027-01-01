@@ -67,6 +67,10 @@ function [referencePath, speedLimitAlongPath, referenceLLA, station] = fcn_VD_os
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_osmRouteToPath
 %   % * First write (W096, D129): from the prototype claudeRun_osm_route.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_osmRouteToPath
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

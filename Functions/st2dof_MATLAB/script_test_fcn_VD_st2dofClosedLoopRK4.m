@@ -37,6 +37,10 @@
 %   %   the lane change; the rate and angle limits act; the time step
 %   %   changes the path by millimeters. fcn_INTERNAL_sharedSettings also
 %   %   gives the lane change and its lane width.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_st2dofClosedLoopRK4
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_st2dofClosedLoopRK4

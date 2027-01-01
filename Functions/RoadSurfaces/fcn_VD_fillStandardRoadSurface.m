@@ -142,6 +142,10 @@ function roadSurface = fcn_VD_fillStandardRoadSurface(roadName, options)
 %   % * Eight roads with shape, on fcn_VD_roadSurface's new height grid
 %   %   (W190, D333), with options FeatureHeight, FeatureLength, GradeAngle,
 %   %   BankAngle and Seed
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_fillStandardRoadSurface
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

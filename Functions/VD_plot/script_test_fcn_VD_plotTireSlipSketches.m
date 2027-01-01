@@ -6,6 +6,10 @@
 % 2026_12_21 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_plotTireSlipSketches
 %   % * First write (card #1, the Tires demo's goal panel)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotTireSlipSketches
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

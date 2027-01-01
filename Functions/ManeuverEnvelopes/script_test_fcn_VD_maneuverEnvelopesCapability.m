@@ -23,6 +23,10 @@
 % - In script_test_fcn_VD_maneuverEnvelopesCapability
 %   % * The RK4 run's yaw rate read by name (heldRun.r), not by column
 %   %   number (W006)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_maneuverEnvelopesCapability
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

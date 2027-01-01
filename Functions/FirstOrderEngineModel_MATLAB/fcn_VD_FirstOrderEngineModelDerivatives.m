@@ -59,6 +59,10 @@ function dydt = fcn_VD_FirstOrderEngineModelDerivatives( y, inputTorqueNewtonMet
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_FirstOrderEngineModelDerivatives
 %   % * Renamed from fcn_VD_derivativesFirstOrderEngineModel so the name points to its folder (W043, D066)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_FirstOrderEngineModelDerivatives
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 % - 2026_09_02 by Sean Brennan, sbrennan@psu.edu

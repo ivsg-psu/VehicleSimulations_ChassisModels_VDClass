@@ -76,6 +76,10 @@ function [h_fig, xyPlottingPoints] = fcn_VD_plotStickFigure2DOFBicycleModel(vehi
 %   % * Fixed the check for a given wheelbase L: isfield had its two
 %   %   inputs reversed, so it was always false and a given L was always
 %   %   replaced by a + b (VDClass W057; test BUG 90002)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotStickFigure2DOFBicycleModel
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 % - 2026_10_22 by Sean Brennan, sbrennan@psu.edu

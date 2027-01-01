@@ -45,6 +45,10 @@ function fcn_VD_plotTimeLongitudinalTireForce(time, longTireForces, varargin)
 % 2026_01_07 by Sean Brennan, sbrennan@psu.edu
 % - Fixed header formatting to standard form
 % - Renamed "slip_+angle" variable to be longTireForces
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotTimeLongitudinalTireForce
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - figNum may also be an axes handle: the plot then goes into that axes

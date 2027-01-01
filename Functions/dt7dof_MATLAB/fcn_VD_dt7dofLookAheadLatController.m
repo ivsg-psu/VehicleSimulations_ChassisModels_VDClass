@@ -68,6 +68,10 @@ function steering_angle = fcn_VD_dt7dofLookAheadLatController(pose,...
 %   %   Actuator dynamics now come from the shared steering actuator.
 %   % * The steering limit is a controller setting (W135), 30 degrees when
 %   %   not given, as before
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofLookAheadLatController
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

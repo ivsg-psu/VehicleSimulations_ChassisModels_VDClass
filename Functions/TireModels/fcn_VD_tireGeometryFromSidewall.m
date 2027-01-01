@@ -92,6 +92,10 @@ function tireGeometry = fcn_VD_tireGeometryFromSidewall(sidewallMarkings, wheelL
 %   % * First write (W036; method D049, D048, D054)
 %   % * Reads the markings with fcn_PlotTire_parseTireSidewallCode instead
 %   %   of its own pattern (D057)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireGeometryFromSidewall
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

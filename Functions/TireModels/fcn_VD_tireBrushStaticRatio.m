@@ -64,6 +64,10 @@ function [staticRatios, speedScale, velocityExponent] = fcn_VD_tireBrushStaticRa
 % - In fcn_VD_tireBrushStaticRatio
 %   % * First write (W138, D265): moved out of fcn_VD_tireBrush, unchanged,
 %   %   so the vehicle models use the same solve
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireBrushStaticRatio
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

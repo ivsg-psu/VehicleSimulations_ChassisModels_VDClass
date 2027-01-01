@@ -68,6 +68,10 @@ function sketchAxes = fcn_VD_plotTireSlipSketches(sketchAxes, options)
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_plotTireSlipSketches
 %   % * Solid lines only, told apart by color and width (L037, W147)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotTireSlipSketches
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

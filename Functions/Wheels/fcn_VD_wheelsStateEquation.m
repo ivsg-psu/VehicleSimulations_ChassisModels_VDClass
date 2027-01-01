@@ -51,6 +51,10 @@ function statesDerivative = fcn_VD_wheelsStateEquation(time, states, acceleratio
 %   % * First write (W172, Q391 B): one function in place of the twins
 %   %   fcn_VD_st5dofStateEquation and fcn_VD_dt7dofStateEquation.
 %   %   The formulas are theirs, unchanged
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_wheelsStateEquation
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

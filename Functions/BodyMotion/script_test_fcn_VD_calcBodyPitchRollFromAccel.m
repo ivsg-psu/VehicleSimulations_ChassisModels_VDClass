@@ -12,6 +12,10 @@
 %   % * Taken into VDClass (W091): added TEST 20005 (row vectors are
 %   %   % refused, now that DebugTools checks the inputs) and TEST 20006
 %   %   % (times that do not increase are refused)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_calcBodyPitchRollFromAccel
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

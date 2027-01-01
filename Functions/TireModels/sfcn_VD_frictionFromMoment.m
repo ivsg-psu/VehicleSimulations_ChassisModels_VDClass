@@ -30,6 +30,10 @@ function sfcn_VD_frictionFromMoment(block)
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In sfcn_VD_frictionFromMoment
 %   % * Comments name the shared wheel and brush-tire functions (W017)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In sfcn_VD_frictionFromMoment
+%   % * Inner functions named and closed as in the IVSG template (W189)
 
 % TO-DO:
 %

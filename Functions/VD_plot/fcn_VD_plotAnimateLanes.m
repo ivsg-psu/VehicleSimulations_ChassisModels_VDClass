@@ -113,6 +113,10 @@ function animationInfo = fcn_VD_plotAnimateLanes(laneRuns, options)
 %   % * First write (W073): lanes stacked, uniform pan, slide up and
 %   %   fade, traces, GIF frames from print -RGBImage (works in a hidden
 %   %   figure and in matlab -batch).
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotAnimateLanes
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

@@ -139,6 +139,10 @@ function [tireForces, nextTireStates, tireOutputs] = fcn_VD_tireModel(tireModelN
 %   % * The Magic Formula with both slips: one combined slip drives the
 %   %   force and moment curves (D248, Q319 A). Was: each force alone, cut
 %   %   to the peak circle, so the total force never fell toward sliding
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireModel
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_tireModel

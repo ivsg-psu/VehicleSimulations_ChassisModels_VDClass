@@ -8,6 +8,10 @@
 %   % * First write (W159, D299, D300)
 %   % * Several objects: against the real car and a plain search (W159, D284)
 %   % * A road whose radius changes, against the simulated car (W159, D308)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_maneuverEnvelopesKeepOutZone
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

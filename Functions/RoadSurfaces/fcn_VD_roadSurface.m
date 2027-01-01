@@ -162,6 +162,10 @@ function [surfaceHeights, surfaceNormals, frictionCoefficients, surfaceSlopes] =
 % - In fcn_VD_roadSurface
 %   % * New friction type 'stGrid': a grid of mu in station-transverse
 %   %   coordinates along the reference path (W030, Q247 A)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_roadSurface
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 %
 % 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

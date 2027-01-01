@@ -178,6 +178,10 @@ function [stateTrajectory, t, steeringUsed, lateralOffsets, steeringCommanded] =
 % - In fcn_VD_st2dofClosedLoopRK4
 %   % * "Lag" only for a pure delay: actuators and tires have
 %   %   dynamics (L038, W148); words only
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofClosedLoopRK4
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

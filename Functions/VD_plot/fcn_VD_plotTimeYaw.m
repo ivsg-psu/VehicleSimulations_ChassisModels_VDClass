@@ -45,6 +45,10 @@ function hPlots = fcn_VD_plotTimeYaw(time, yaw, varargin)
 % - In fcn_VD_plotTimeYaw
 %   % * Updated the format to repo standards
 %   % * Used fcn_VD_plotTimeLateralVelocity as a template
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotTimeYaw
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - figNum may also be an axes handle: the plot then goes into that axes

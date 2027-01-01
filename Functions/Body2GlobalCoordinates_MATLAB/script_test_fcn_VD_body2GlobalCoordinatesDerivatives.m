@@ -6,6 +6,10 @@
 % 2026_09_10 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_VD_body2GlobalCoordinatesDerivatives
 %   % * Wrote the code originally, 
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_body2GlobalCoordinatesDerivatives
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

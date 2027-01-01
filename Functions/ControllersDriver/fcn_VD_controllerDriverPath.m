@@ -183,6 +183,10 @@ function [steeringAngle, nextControllerStates, controllerOutputs] = fcn_VD_contr
 %   % * New controller 'lookAheadPCurvature' (W118, D168): lookAheadP
 %   %   with a look-ahead that shortens where the road ahead curves (new
 %   %   parameter MinLookAheadDistance). The other controllers unchanged.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_controllerDriverPath
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 %
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

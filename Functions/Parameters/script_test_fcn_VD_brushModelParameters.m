@@ -14,6 +14,10 @@
 % - In script_test_fcn_VD_brushModelParameters
 %   % * contact_patch_length is checked to be the patch's full length
 %   %   (B008, D119)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_brushModelParameters
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 %
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

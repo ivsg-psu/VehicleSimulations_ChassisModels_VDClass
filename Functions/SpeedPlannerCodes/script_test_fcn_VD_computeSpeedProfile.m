@@ -11,6 +11,10 @@
 %   % * The FAST-mode timing section keeps the fast-mode output
 %   %   (UxdFast) that its assertions check; before, it was thrown away,
 %   %   so the section only passed after an earlier one. VDCore W065.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_computeSpeedProfile
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

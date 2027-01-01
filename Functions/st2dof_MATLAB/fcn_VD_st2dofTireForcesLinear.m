@@ -66,6 +66,10 @@ function lateralForces = fcn_VD_st2dofTireForcesLinear(slipAnglesInRadians, vehi
 %   % * Fixed -1 sign error in cornering stiffness 
 %   % * Negative because direction of rotation is negative from tire
 %   %   to slip velocity vector)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofTireForcesLinear
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 % - 2026_11_10 by Sean Brennan, sbrennan@psu.edu

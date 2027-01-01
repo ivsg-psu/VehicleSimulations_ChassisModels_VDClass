@@ -25,6 +25,10 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_dt7dofDerivatives
 %   % * Gives fcn_VD_dt7dofModel its last acceleration as an input (W135)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofDerivatives
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

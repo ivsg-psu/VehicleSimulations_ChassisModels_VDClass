@@ -105,6 +105,10 @@ function simulinkResults = fcn_VD_st5dofSimulink(modelVariables, totalTime, opti
 %   % * First write (W066), staged like fcn_VD_st2dofSimulink (Sean,
 %   %   2026-12-08 7:48 PM), so the model runs inside functions and under
 %   %   matlab -batch.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st5dofSimulink
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 %
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

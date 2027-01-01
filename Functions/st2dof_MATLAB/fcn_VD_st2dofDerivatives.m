@@ -109,6 +109,10 @@ function dXdt = fcn_VD_st2dofDerivatives( X, inputFrontRoadWheelAngleRadians, ve
 % - In fcn_VD_st2dofDerivatives
 %   % * "Lag" only for a pure delay: actuators and tires have
 %   %   dynamics (L038, W148); words only
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofDerivatives
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 % - 2026_10_21 by Sean Brennan, sbrennan@psu.edu

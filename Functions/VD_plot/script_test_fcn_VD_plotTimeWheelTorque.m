@@ -5,6 +5,10 @@
 %
 % 2026_01_07 by Sean Brennan, sbrennan@psu.edu
 % - wrote the code originally, using script_test_fcn_Laps_breakDataIntoLapIndices as starter
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotTimeWheelTorque
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

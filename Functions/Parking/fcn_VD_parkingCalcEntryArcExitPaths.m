@@ -98,6 +98,10 @@ function [approachXYPsi, curveXYPsi, exitXYPsi, ...
 %   % * Input-check type texts corrected (W068, REQ_DebugTools_W045):
 %   %   '3columns_' -> '3column_', so the column count is checked; the
 %   %   t and u distance tables use '1column_of_mixed', as they hold NaN
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_parkingCalcEntryArcExitPaths
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 % - 2026_10_29 by Sean Brennan, sbrennan@psu.edu

@@ -65,6 +65,10 @@ function [flagBlocked, firstContactRow] = fcn_VD_maneuverEnvelopesBlocked(envelo
 % 2026_12_05 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_maneuverEnvelopesBlocked
 %   % * Renamed from fcn_VD_maneuverBlocked so the name points to its folder (W043, D066)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_maneuverEnvelopesBlocked
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

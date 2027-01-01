@@ -125,6 +125,10 @@ function zone = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, objectBox, tran
 %   % * Several objects, by Sean's shift rule; Spans and LookAhead. For one
 %   %   object the results are as before (W159, D284)
 %   % * Roads whose radius changes (W159, D308)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_maneuverEnvelopesKeepOutZone
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

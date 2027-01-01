@@ -110,6 +110,10 @@ function report = fcn_VD_dt7dofCheckWheelOrder(vehicleParameters, options)
 %   %   the expected order is set in one EDIT HERE line
 %   % * W018 stage 3 (D226): the EDIT HERE line now expects README C5's
 %   %   FL RL RR FR
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofCheckWheelOrder
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

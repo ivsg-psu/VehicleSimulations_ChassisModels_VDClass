@@ -85,6 +85,10 @@ function structOutputsEachTest = fcn_VD_driverAssessment(reference, measuredTraj
 % 2026_12_03 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_driverAssessment
 %   % * First write (VDClass W026; Sean's design, D017, D019, D020).
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_driverAssessment
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

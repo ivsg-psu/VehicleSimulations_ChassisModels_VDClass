@@ -83,6 +83,10 @@ function [approachXYPsi, curveXYPsi, exitXYPsi, hPlots] = fcn_VD_parkingPlotSolu
 % - In fcn_VD_parkingPlotSolution
 %   % * Input-check type text corrected (W068, REQ_DebugTools_W045):
 %   %   '3columns_' -> '3column_', so the column count is checked
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_parkingPlotSolution
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 % - 2026_10_22 by Sean Brennan, sbrennan@psu.edu

@@ -51,6 +51,10 @@ function limitValue = fcn_VD_dt7dofControllerLimit(controller, limitName, option
 % - In fcn_VD_dt7dofControllerLimit
 %   % * First write (W135): these limits were typed into three Simulink
 %   %   models and two MATLAB controllers
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofControllerLimit
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

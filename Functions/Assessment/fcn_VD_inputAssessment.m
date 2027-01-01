@@ -71,6 +71,10 @@ function [flagPass, timeOfFirstFail, maxAbsValue, signalTime, signalValues] = fc
 % - In fcn_VD_inputAssessment
 %   % * First write (VDClass W026, D020): steering angle and steering
 %   %   rate tests.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_inputAssessment
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

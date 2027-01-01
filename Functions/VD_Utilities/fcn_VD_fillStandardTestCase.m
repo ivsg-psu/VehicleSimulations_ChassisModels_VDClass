@@ -76,6 +76,10 @@ function [testCase, allCaseNames, allAmplitudesDegrees] = fcn_VD_fillStandardTes
 %   % * First write (W055): the standard cases Sean listed on 2026-12-02
 %   %   (zero, constant, single sine, repeated sine, PRBS; 3, 20 and 25
 %   %   degrees; 20 m/s; the Prius), built on fcn_VD_steeringFillTestCase.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_fillStandardTestCase
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

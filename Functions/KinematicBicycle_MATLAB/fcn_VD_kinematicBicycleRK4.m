@@ -106,6 +106,10 @@ function [stateTrajectory, t, steeringUsed] = fcn_VD_kinematicBicycleRK4(initial
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_kinematicBicycleRK4
 %   % * The plot reads X and Y by name, not by column number (W006)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_kinematicBicycleRK4
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 % - 2026_01_26 by Sean Brennan, sbrennan@psu.edu

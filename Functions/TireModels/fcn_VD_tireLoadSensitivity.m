@@ -87,6 +87,10 @@ function corneringCoefficients = fcn_VD_tireLoadSensitivity(lowLoadCoefficients,
 %   % * The corner at the start of the drop is rounded by default
 %   %   (Form="smooth", BlendWidthFraction=0.05; D217, TireAnchors 6.4);
 %   %   Form="piecewise" keeps the old sharp corner
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireLoadSensitivity
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

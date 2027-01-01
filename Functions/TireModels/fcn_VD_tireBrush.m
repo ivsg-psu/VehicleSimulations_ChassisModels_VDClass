@@ -118,6 +118,10 @@ function tireForces = fcn_VD_tireBrush(tireSlips, corneringStiffnesses, longitud
 %   % * Option PeakOverSliding: a static friction for the gripping part
 %   %   of the patch, solved from Svendenius's peak force (2003, eq.
 %   %   4.11), so the curve peaks above the sliding force (D247, Q317 A)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireBrush
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_tireBrush

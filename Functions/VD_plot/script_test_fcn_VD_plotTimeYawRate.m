@@ -13,6 +13,10 @@
 % 2026_12_11 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 %   % * FAST case 80002 expects no plot handle: fast mode draws nothing (B002)
 %   % * The example data reads the yaw rate by name (W006)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_plotTimeYawRate
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

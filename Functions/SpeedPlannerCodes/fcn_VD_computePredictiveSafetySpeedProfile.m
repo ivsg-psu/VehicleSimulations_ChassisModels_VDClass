@@ -169,6 +169,10 @@ function [UxDesired, road, intersectionPoints, ...
 % - Updated braking-start detection to distinguish obstacle-related braking
 %   from curvature-related speed limitations.
 %
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_computePredictiveSafetySpeedProfile
+%   % * Section titles and header as in the IVSG template; same code (W189)
+%
 % TO-DO:
 %
 

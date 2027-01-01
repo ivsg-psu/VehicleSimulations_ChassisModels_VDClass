@@ -116,6 +116,10 @@ function [goalParkingPointInXYphi, approachXYPsi, curveXYPsi, exitXYPsi , approa
 %   %   (flagDifficulty's) for any number of inputs, so a call with 4
 %   %   inputs stopped with "Index exceeds array bounds". It is now the
 %   %   7th input, as documented.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_parkingGenerateRandomParkingSpot
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 % - 2026_11_08 by Sean Brennan, sbrennan@psu.edu

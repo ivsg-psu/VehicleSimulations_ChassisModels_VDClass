@@ -86,6 +86,10 @@ function [stateTrajectory, t, inputHistory] = fcn_VD_FirstOrderEngineModelSimuli
 %   % * Calls fcn_VD_setSimulinkFileFolders before the run, so Simulink's
 %   %   working files (.slxc, slprj) go to a scratch folder, not the
 %   %   repository (W035, D034).
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_FirstOrderEngineModelSimulink
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_20 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Calls fcn_VD_reloadIfStale before staging the model, so a copy loaded

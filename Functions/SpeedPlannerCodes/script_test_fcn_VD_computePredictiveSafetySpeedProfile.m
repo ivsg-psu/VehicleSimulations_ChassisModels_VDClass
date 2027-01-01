@@ -98,6 +98,10 @@
 %   instead of relying on values left by an earlier section; each
 %   section now passes when run alone. VDCore W065.
 %
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_computePredictiveSafetySpeedProfile
+%   % * Section titles and header as in the IVSG template; same code (W189)
+%
 % TO-DO:
 %
 %% Set up the workspace

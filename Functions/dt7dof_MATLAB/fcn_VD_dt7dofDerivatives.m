@@ -166,6 +166,10 @@ function [dStatesDt, acceleration, tireForce, steadyLateralForce, wheelSlip] = f
 %   % * Lagged lateral forces as four more states: the tire's relaxation
 %   %   length (W131, D261); a fourth output, the tire model's own lateral
 %   %   force. With 10 states nothing changes, bit for bit.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofDerivatives
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_dt7dofDerivatives

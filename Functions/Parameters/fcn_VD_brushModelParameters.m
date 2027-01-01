@@ -106,6 +106,10 @@ function [vehicle, tireGeometry] = fcn_VD_brushModelParameters(vehicleParameters
 % - In fcn_VD_brushModelParameters
 %   % * dt7dof's per-wheel values in README C5's order FL RL RR FR
 %   %   (W018, D223, D226)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_brushModelParameters
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

@@ -79,6 +79,10 @@ function [lateralErrors, stations, errorSummary] = fcn_VD_pathTrackingError(driv
 %   % * Input trajectoryXY renamed drivenPathXY: it has no time, so it is a
 %   %   path (README C8, VDClass D018, W027). Callers pass it by position,
 %   %   so none change.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_pathTrackingError
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 %
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

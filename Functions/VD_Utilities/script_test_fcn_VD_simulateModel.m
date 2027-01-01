@@ -28,6 +28,10 @@
 % - In script_test_fcn_VD_simulateModel
 %   % * dt7dof's own outputs are in README C5's order since W018, so they
 %   %   pass through unchanged (TEST 20006)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_simulateModel
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

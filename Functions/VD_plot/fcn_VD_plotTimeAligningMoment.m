@@ -49,6 +49,10 @@ function fcn_VD_plotTimeAligningMoment(time, aligningMoments, varargin)
 %   %   the _OLD copy existed (W035). Plot calls name their axes.
 %   % * Kept positional (time, aligningMoments, (figNum)) like the other
 %   %   fcn_VD_plotTime* functions, so the family has one interface.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotTimeAligningMoment
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_08 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - figNum may also be an axes handle: the plot then goes into that axes

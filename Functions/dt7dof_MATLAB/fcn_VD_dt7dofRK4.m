@@ -364,6 +364,10 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt7dofRK4(initialSta
 %   %   between the steering command and the tires; results.SteeringCommand
 %   %   and results.SteeringSubsystemOutputs with it. Off by default; calls
 %   %   without it are unchanged, bit for bit.
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_dt7dofRK4
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % 2026_12_22 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_dt7dofRK4

@@ -18,6 +18,10 @@
 % - TEST 20013: lookAheadPCurvature equals lookAheadP on a straight and
 %   % shortens its look-ahead on a 20 m bend; a bad MinLookAheadDistance
 %   % stops with an error (W118)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_controllerDriverPath
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

@@ -203,6 +203,10 @@ function modelRun = fcn_VD_simulateModel(modelName, inputsVsTime, vehicleParamet
 % - In fcn_VD_simulateModel
 %   % * Calls the shared wheel and brush-tire functions in place of the
 %   %   st5dof and dt7dof twins (W017)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_simulateModel
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

@@ -56,6 +56,10 @@ function swerves = fcn_VD_maneuverEnvelopesSwervePaths(swerveTable, curvature, o
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_maneuverEnvelopesSwervePaths
 %   % * First write (W159, D299, D300)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_maneuverEnvelopesSwervePaths
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

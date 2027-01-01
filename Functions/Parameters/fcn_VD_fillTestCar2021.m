@@ -66,6 +66,10 @@ function vehicle = fcn_VD_fillTestCar2021(modelName, options)
 % - In fcn_VD_fillTestCar2021
 %   % * First write (W154, Q368 A): one home for the car that 32 files each
 %   %   held a copy of, with new tire stiffnesses
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_fillTestCar2021
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

@@ -12,6 +12,10 @@
 % 2026_12_09 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_tireSaturatedLinear
 %   % * First write (W083)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_tireSaturatedLinear
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

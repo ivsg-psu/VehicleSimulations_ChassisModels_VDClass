@@ -35,6 +35,10 @@
 % ======== to do list ============
 % 1. Method to compute 'length_of_search_window' need to be updated
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In sfcn_VD_snapPointOntoNearestTrajectory
+%   % * Inner functions named and closed as in the IVSG template (W189)
 function sfcn_VD_snapPointOntoNearestTrajectory(block)
 % The setup method is used to set up the basic attributes of the
 % S-function such as ports, parameters, etc. Do not add any other

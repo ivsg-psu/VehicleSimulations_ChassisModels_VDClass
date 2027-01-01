@@ -81,6 +81,10 @@ function route = fcn_VD_osmRoute(osmData, roadNetwork, startLatLon, endLatLon, o
 % - In fcn_VD_osmRoute
 %   % * First write (W096, D129): from the prototype claudeRun_osm_route
 %   %   (route, road names, speed limits, the speed-limit map).
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_osmRoute
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

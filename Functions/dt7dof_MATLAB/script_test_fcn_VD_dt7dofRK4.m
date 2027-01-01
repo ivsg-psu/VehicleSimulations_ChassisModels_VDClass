@@ -36,6 +36,10 @@
 %   % * Test 20013: Grade as a profile along a road (W115): one value
 %   %   everywhere equals the number; on an icy 12 degree downgrade a
 %   %   hard-braked car speeds up (D167)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_dt7dofRK4
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 %
 % 2026_12_18 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)

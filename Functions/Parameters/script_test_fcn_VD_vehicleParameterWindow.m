@@ -16,6 +16,10 @@
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_vehicleParameterWindow
 %   % * TEST 20001: no step draws a dotted or dashed line (L037, W147)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_vehicleParameterWindow
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

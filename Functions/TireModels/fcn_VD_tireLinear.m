@@ -61,6 +61,10 @@ function tireForces = fcn_VD_tireLinear(tireSlips, corneringStiffnesses, longitu
 % - In fcn_VD_tireLinear
 %   % * First write (card #2, D205 (c)): the linear tire in the tire
 %   %   folder, one row per tire
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_tireLinear
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

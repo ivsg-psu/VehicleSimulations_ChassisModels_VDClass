@@ -146,6 +146,10 @@ function [stateHistory, controllerStateHistory, t, steeringUsed, lateralOffsets,
 % - In fcn_VD_st2dofClosedLoopControllerRK4
 %   % * "Lag" only for a pure delay: actuators and tires have
 %   %   dynamics (L038, W148); words only
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_st2dofClosedLoopControllerRK4
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

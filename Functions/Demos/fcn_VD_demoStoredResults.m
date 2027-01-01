@@ -66,6 +66,10 @@ function [results, flagLoaded] = fcn_VD_demoStoredResults(runsFile, settings, co
 % - In fcn_VD_demoStoredResults
 %   % * Option ComputeTime: the message says how long this demo takes
 %   %   (it said "about a minute" for all)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_demoStoredResults
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 % TO-DO:
 %

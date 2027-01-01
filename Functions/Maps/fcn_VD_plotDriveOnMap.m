@@ -224,6 +224,10 @@ function plotInfo = fcn_VD_plotDriveOnMap(drive, referenceLLA, options)
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_plotDriveOnMap
 %   % * Solid lines only, told apart by color and width (L037, W147)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_plotDriveOnMap
+%   % * Section titles and header as in the IVSG template; same code (W189)
 
 %
 % 2026_12_23 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
