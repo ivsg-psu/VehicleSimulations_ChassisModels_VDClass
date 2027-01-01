@@ -61,8 +61,30 @@ Goal: a car that starts from rest and stops again. The tire models cannot do tha
 
 ## Open questions
 
-- **Q455:** may Claude build this demo as shown? (A) Yes, build it (recommended); (B) yes, with changes, which Sean names; (C) not yet, another mock-up first
+- Two thoughts from the discussion below: is the message "two models, blended", or "one tire model that also works at rest"? And do peeling out and ice belong in this demo?
+- **Q455** (answered by the feedback below: not yet, think first): may Claude build this demo as shown? (A) Yes, build it (recommended); (B) yes, with changes, which Sean names; (C) not yet, another mock-up first
+
+## Sean's feedback (2027-01-01 12:38 PM)
+
+- **Panel 1:** the right plot says steps of 0.01 s do not work for wheel spin below about 30 m/s, so add a line for the steps used with wheel spin. And: how is wheel spin handled at very low speed, where the kinematic model takes over? For example, a sudden hard torque at a standstill, so the wheels "peel out". One idea: keep the wheels' rotation in the model, and blend only the bicycle model's sideways dynamics with the kinematic model; the body could be like a point mass, moved by forces: "steering behavior is driven kinematically longitudinal behavior is driven by wheel slip perhaps, and body motion is driven by integrated forces".
+- **Panels 2 and 3:** good. Does the switchover speed make sense? Perhaps panel 1's right plot should guide it.
+- **Panel 4:** good.
+- **Panel 5:** shows that PI control is needed, but its time constant is large; Sean expected much quicker tracking. Perhaps retune.
+- **Not settled:** a think session, above all on ice, low friction, and tires that spin at low speed.
+
+## Think session: Claude's side (2027-01-01 12:39 PM; nothing decided)
+
+Numbers marked (hand) are estimates on paper, not runs.
+
+1. **Steps.** The lines cross at about 41 m/s, so 0.01 s is too long for wheel spin at any normal speed. The solver shortens its steps already: 2.5 ms at 20 m/s, 0.24 ms at 2 m/s, 0.11 ms at 1 m/s (measured). Steps of 1 ms work down to about 4 m/s, 0.25 ms down to 1 m/s: this can set the switchover speed, and panel 2 gives the price (0.5% at 2 m/s, about 3% at 5 m/s).
+2. **Peeling out** is not the difficult case: a sliding tire gives about friction times load at any speed. What fails is a wheel that nearly rolls while car and wheel are both slow. So a switch should look at the larger of the car's speed and the tread's.
+3. **Three ways.** (a) Sean's hybrid: with V = b k U and r = k U (k = tan(steer)/L), one equation is left for U, pushed by the tires' forward forces. Good for peeling out straight; wrong while turning with spinning wheels, and on ice; slow rolling stays too fast to simulate. (b) The same with a check that the tires can give the side force the turn needs (at 2 m/s and full steering about 0.85 m/s^2, and ice gives about 1; hand). (c) Slip as a state: the tire is a spring wound up by sliding and unwound by rolling. One model for standstill, peeling out, ice and hills, without blending; its fastest rate stays near 200 per second (hand, relaxation length 0.3 m), but it swings at standstill unless damping is added.
+4. **Others.** Bernard and Clover, SAE 950311 (1995; abstract read): slip and slip angle as states, so a simulated car can stop. Blending: a patent (US 11794775) from 0.5 to 2 m/s, a racing paper (arXiv 2609.12660) about 8 m/s. Implicit steps: Ge and others, arXiv 2011.09612. A minimum speed of 1 m/s in the denominator: arXiv 2611.08117, with a tire that is then too weak at walking pace. All but the first from search summaries, not from the papers. No source found on peeling out with a blended model.
+5. **Panel 5.** The default tuning is slow, not PI control: time constant 2 s, so errors fade with about 4 s; with 0.5 s, about 1 s. The launch is limited by torque (at least 7 s to 25 m/s with 1500 N-m). The overshoot comes from the jump in the target; a target that rises as the car can follow removes most of it. The model has no engine delay, so it accepts tunings a real car would not.
+6. **Claude leans** to (c) for the models with wheel spin, and to blending for st2dof, where panels 2 and 3 stay true. It would be wrong if (c) does not match today's dt7dof above 5 m/s, or does not hold a car still on a hill.
 
 ## Change log
+
+- 2027-01-01 12:45 PM, Claude: Sean's feedback and the think session added
 
 - 2027-01-01, Claude: first mock-up (scratch `claudeRun_W200_mock.m`)

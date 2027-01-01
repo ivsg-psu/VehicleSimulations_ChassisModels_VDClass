@@ -183,7 +183,7 @@ Each chassis model is solved one time step at a time by a Runge-Kutta (RK4) solv
 * The result is the state at step k+1. It is saved, and becomes step k of the next time step.
 * The coral parts are the ones that can be swapped by name, the same way controllers are chosen (see [How the simulation code is organized](#how-the-simulation-code-is-organized)): for example a linear or a brush tire model.
 
-The demos follow these two pictures: the first ones walk one path through the stages, and later ones show the choices inside each stage. `script_demo_VD.m` opens with a menu of them in the Command Window: type an option's number and press Enter. Options for NEW USERS come first, then one for each group of tools, for PROGRAMMERS. Each demo first prints the exact commands it runs, so they can be copied, then runs them, so its results stay in the workspace. Options marked "(coming)" are planned and run nothing yet. The list of demos is kept in one place, `demoList` in `script_demo_VD.m`; `fcn_VD_demoRunExample` can run a demo by name, for example `fcn_VD_demoRunExample('lastChance')`.
+The demos follow these two pictures: the first ones walk one path through the stages, and later ones show the choices inside each stage. `script_demo_VD.m` opens a menu of them in its own window: click a demo to play it. They are grouped by topic, and each uses only what the ones before it showed. A demo plays as panels in one figure, with buttons to pause, step and jump; its results stay in the workspace, and the line that runs it is printed, so it can be copied. The list of demos is kept in one place, `demoList` in `script_demo_VD.m`; `fcn_VD_demoRunExample` can run a demo by name, for example `fcn_VD_demoRunExample('lastChance')`.
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 
@@ -439,7 +439,7 @@ To get a local copy up and running follow these simple steps.
    ```
 
 3. Run the main demo in the root of the folder (script_demo_VD.m). The first time, it downloads the libraries this code needs (see Dependencies) from GitHub into a Utilities folder (.\Utilities), and adds them and this repo's folders to the MATLAB path. Later runs only set the path. Note: to force the install to occur again, delete the Utilities directory and clear all global variables in MATLAB (type: "clear global *").
-4. Confirm it works! Run script_demo_VD. If the code works, the script runs without errors and opens the menu of demos (see [How a simulation works](#how-a-simulation-works)); choose a NEW USERS option not marked "(coming)", and it makes example plots. Each menu option runs one demo script from the `DemoScripts` folder (`script_demo_VD_<topic>.m`); those scripts can also be run on their own, from the repo's root folder, once script_demo_VD has been run once to set up the path.
+4. Confirm it works! Run script_demo_VD. If the code works, the script runs without errors and opens the menu of demos (see [How a simulation works](#how-a-simulation-works)); click the first demo, and it plays in its own figure. Each row of the menu runs one demo script from the `DemoScripts` folder (`script_demo_VD_<topic>.m`); those scripts can also be run on their own, from the repo's root folder, once script_demo_VD has been run once to set up the path.
 
 <a href="#vehiclesimulations_chassismodels_vdclass">Back to top</a>
 

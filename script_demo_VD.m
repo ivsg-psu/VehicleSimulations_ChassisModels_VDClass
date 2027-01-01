@@ -118,6 +118,7 @@
 %   % VDClass's own debug flags (MATLABFLAG_VD_...)
 % - The list of demos is in this script, as in the template (W189, D381);
 %   % fcn_VD_demoRunExample reads it, and no longer prints a description
+% - This script no longer reports the path clean-up itself: the bootstrap does
 %
 % TO-DO:
 %
@@ -216,15 +217,6 @@ setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LAT','-0.0000008');
 setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LON','0.0000054');
 
 
-%% Remember the MATLAB path as it was
-% The setup below takes every other repository, and any folder that could
-% hide this repo's functions, off the path, for this session only
-% (fcn_DebugTools_cleanPath). It prints nothing about it, so the menu shows
-% what came off, above its table (see "The demo menu"), until the setup
-% itself asks for that report (W100).
-pathBeforeSetup = strsplit(path, pathsep);
-
-
 %% START OF STANDARD INSTALLER CODE %%%%%%%%%
 % Only the two flag names below carry the repo's short name.
 
@@ -287,7 +279,7 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 disp('Welcome to the demo code for the Vehicle Dynamics (VD) class library!')
-disp('NEW USERS: start with the first options. The PROGRAMMERS options show each group of tools in depth.')
+disp('New here? Start with the first demo: each one uses only what the demos before it showed.')
 
 %% The vehicle every demo uses
 % The professor's vehicle, loaded without its menu (-1: just load). The
@@ -364,34 +356,6 @@ demoList = {
 	};
 
 if flagShowDemoMenu
-	% Before the menu: what the path clean-up did. Another repo's folders
-	% are shown as one line, by the last three parts of the repo's name. At
-	% most 8 lines are shown; every folder is in foldersTakenOff
-	pathNow = strsplit(path, pathsep);
-	foldersTakenOff = setdiff(pathBeforeSetup, [pathNow, {''}]);
-	foldersKept = pathNow(~startsWith(pathNow, {matlabroot, pwd}));
-	pathCleanUpLines = {sprintf('Path clean-up: %d folder(s) of other projects taken off the MATLAB path for this session.', numel(foldersTakenOff))};
-	if ~isempty(foldersTakenOff)
-		projectNames = foldersTakenOff;
-		for ith_folder = 1:numel(foldersTakenOff)
-			repoRoot = fcn_INTERNAL_findRepoRoot(foldersTakenOff{ith_folder});
-			if ~isempty(repoRoot) && ~strcmpi(repoRoot, pwd)
-				projectNames{ith_folder} = repoRoot;
-			end
-		end
-		[projectNames, ~, projectIndex] = unique(projectNames);
-		numFolders = accumarray(projectIndex(:), 1);
-		for ith_project = 1:min(numel(projectNames), 8)
-			shortName = regexprep(projectNames{ith_project}, '^.*[\\/]([^\\/]+[\\/][^\\/]+[\\/][^\\/]+)$', '...\\$1');
-			pathCleanUpLines{end+1} = sprintf('  - %s: %d', shortName, numFolders(ith_project)); %#ok<SAGROW>
-		end
-		if numel(projectNames) > 8
-			pathCleanUpLines{end+1} = sprintf('  - and %d more projects (see foldersTakenOff)', numel(projectNames)-8);
-		end
-	end
-	pathCleanUpLines{end+1} = sprintf('%d folder(s) outside this repo stay: in no other repo, no function names in common (see foldersKept).', numel(foldersKept));
-	fprintf(1, '%s\n', pathCleanUpLines{:});
-
 	% Under matlab -batch no one can click, so the menu is skipped, unless
 	% a test has given the answers in MATLABFLAG_VD_DEMO_MENU_RESPONSES
 	% (for example '3|q': run demo 3, then close; '' between two bars is
@@ -423,25 +387,6 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
-
-%% fcn_INTERNAL_findRepoRoot
-function repoRoot = fcn_INTERNAL_findRepoRoot(folderName)
-% The root of the git repository a folder belongs to: the folder itself,
-% or the nearest one above it, that holds .git. '' if there is none.
-repoRoot = '';
-thisFolder = folderName;
-while isempty(repoRoot)
-	% (.git is a folder in a clone, and a file in a git worktree)
-	if exist(fullfile(thisFolder, '.git'), 'dir') || exist(fullfile(thisFolder, '.git'), 'file')
-		repoRoot = thisFolder;
-	end
-	parentFolder = fileparts(thisFolder);
-	if isempty(parentFolder) || strcmp(parentFolder, thisFolder)
-		return
-	end
-	thisFolder = parentFolder;
-end
-end % Ends fcn_INTERNAL_findRepoRoot
 
 %% IVSG BOOTSTRAP v1.8 (2026-12-23) BEGIN %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Copy this block verbatim from Errata_MATLAB_Templates. Do not edit it:

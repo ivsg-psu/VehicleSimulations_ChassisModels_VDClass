@@ -73,7 +73,7 @@
 *Only what is still undecided or untested.*
 ### Questions
 *Options and reasons: Q445 under "Open questions" in `Documents/Documentation_VD_DemoExplanation_rollAxis.md`; Q442 in `Documents/Documentation_VDClass_Review_SuspensionDemos.md`.*
-- **Q455** (2027-01-01; W200): may Claude build the speed control demo as the mock-up shows it, `Documents/Documentation_VDClass_Review_SpeedControlDemo.md`? (A) Yes (recommended); (B) yes, with changes; (C) another mock-up first
+- **Q455** (2027-01-01 12:38; W200): the speed control demo: think first, no building. Open: two models blended, or one tire model that also works at rest? Peeling out and ice in this demo, or on their own? Discussion in `Documents/Documentation_VDClass_Review_SpeedControlDemo.md`
 - **Q445** (2026-12-31 11:46; W197): may Claude read the lecture slides of VDCore's lesson 37 (roll centers and bump steer), read only, to check the roll axis mock-up? (A) Yes (recommended); (B) no
 - **Q442** (2026-12-31 11:22; W195): typing 14 in the menu starts Demo 1, at the first digit. (A) Type the number, then Enter (recommended); (B) leave it, click instead
 ### Tests to run
