@@ -140,6 +140,9 @@
 %   % bend as the braking for the obstacle (B024)
 % - The demo of the vehicle's parameters now explains them in panels, and a
 %   % button on its last panel opens the window (W205)
+% - New options of fcn_VD_dt14dofRK4 (W194): TireRelaxationLength, side forces
+%   % that build up as a tire rolls, and SteeringController, a driver. Both off
+%   % by default
 % - New demo, script_demo_VD_parking (W198): plan a path into a parking spot,
 %   % or through an intersection, with one turn
 % - The parking functions can plan to back up, before or after the turn:

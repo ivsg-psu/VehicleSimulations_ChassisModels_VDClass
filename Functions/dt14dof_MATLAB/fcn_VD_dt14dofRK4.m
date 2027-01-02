@@ -21,7 +21,8 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt14dofRK4(initialSt
 %      [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt14dofRK4( ...
 %          initialStates, deltaT, timeInterval, inputsVsTime, vehicleParameters, ...
 %          (SpeedToHold=...), (RoadSurface=...), (TireShape=...), ...
-%          (FrictionCoefficient=...), (InternalStep=...), (StopSpeed=...), (FigNum=...))
+%          (FrictionCoefficient=...), (TireRelaxationLength=...), ...
+%          (SteeringController=...), (InternalStep=...), (StopSpeed=...), (FigNum=...))
 %
 % INPUTS:
 %
@@ -59,6 +60,25 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt14dofRK4(initialSt
 %      FrictionCoefficient: one value or 4 x 1. Default 0.75. Not used where the
 %      road has a Friction layer.
 %
+%      TireRelaxationLength: [] (default: none; the tires' forces follow the slip
+%      at once) or the distance a tire rolls before its side force has gone 63% of
+%      the way to a new value, as in fcn_VD_dt7dofRK4: "rollingRadius", the tire's
+%      rolling radius (about 0.3 m), or a number in m, one or one per tire
+%      (fcn_VD_tireRelaxationLength). Each side force starts at the first instant's
+%      steady force. It never passes what friction and the load of this instant
+%      leave it beside the force along the wheel. So a tire that leaves the road
+%      loses its side force, and after landing it must roll to build it up again:
+%      the force is the push of bent sidewalls, which spring back in the air. The
+%      forces along the wheel follow at once. Not in fcn_VD_dt14dofSimulink.
+%
+%      SteeringController: [] (default: the steering comes from inputsVsTime) or a
+%      structure that lets a driver steer along a path, as in fcn_VD_dt7dofRK4: a
+%      controller of fcn_VD_controllerDriverPath, called once per deltaT, its
+%      steering held for that step. The steering column of inputsVsTime is then
+%      ignored. Fields: Type (the controller's name, for example 'lookAheadPID'),
+%      ReferencePath (N x 2 [X Y], m), Parameters, and optionally InitialStates.
+%      Not in fcn_VD_dt14dofSimulink.
+%
 %      InternalStep: the longest time step taken inside, s. Default 1E-3 (D338).
 %      Steps are shorter at low speed, where the wheels' spin settles faster.
 %
@@ -88,8 +108,15 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt14dofRK4(initialSt
 %          TireForces         : up on the wheel, 0 in the air
 %          IsAirborne         : true where a tire does not touch the road
 %          TireForcesLongitudinal, TireForcesLateral : in the wheel's own frame
+%          TireForcesLateralSteady : what the tire model gives at once; only with
+%                               TireRelaxationLength (TireForcesLateral is then
+%                               the force on the ground)
+%          LateralOffset      : N x 1, m, the offset from the path that the
+%                               controller saw (+ = left); only with
+%                               SteeringController
+%          ControllerStates   : N x n; only with SteeringController
 %          Acceleration       : N x 2, m/s^2, along the car and to its left
-%          EndReason          : "end of time", "stopped" or "spun out"
+%          EndReason         : "end of time", "stopped" or "spun out"
 %          Car                : the structure used
 %
 % DEPENDENCIES:
@@ -101,6 +128,8 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt14dofRK4(initialSt
 %      fcn_VD_roadSurfaceTireEnvelope
 %      fcn_VD_wheelsVelocities
 %      fcn_VD_statesToStruct
+%      fcn_VD_tireRelaxationLength (only with TireRelaxationLength)
+%      fcn_VD_controllerDriverPath (only with SteeringController)
 %
 % EXAMPLES:
 %
@@ -127,12 +156,18 @@ function [stateTrajectory, t, inputsUsed, results] = fcn_VD_dt14dofRK4(initialSt
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_dt14dofRK4
 %   % * results also has the swing arms' forces, ArmForces (W157)
+%   % * New options TireRelaxationLength and SteeringController, as in
+%   %   fcn_VD_dt7dofRK4 (W194, Q476). Without them, the same results as before,
+%   %   bit for bit
 
 % TO-DO:
 %
 % 2026_12_30 by Sean Brennan, sbrennan@psu.edu
-% - The steering actuator, tire relaxation, controllers and anti-lock brakes of
+% - The steering actuator, torque controller and anti-lock brakes of
 %   % fcn_VD_brushVehicleRK4
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu
+% - Tire relaxation and a driver in Simulink too (fcn_VD_dt14dofSimulink)
 
 
 % Declare the inputs. This block only names the inputs and sets the
@@ -147,6 +182,8 @@ arguments
 	options.RoadSurface = []
 	options.TireShape = "envelope"
 	options.FrictionCoefficient = 0.75
+	options.TireRelaxationLength = []
+	options.SteeringController = []
 	options.InternalStep = 1E-3
 	options.StopSpeed = 0.5
 	options.FigNum = []
@@ -246,6 +283,24 @@ if ~isempty(options.SpeedToHold)
 end
 inputsAt = @(time, theseStates) fcn_INTERNAL_inputs(time, inputsVsTime, speedTorqueRate*(speedToHold - theseStates(4)));
 
+% The tires' relaxation length, if asked for: their side forces are four more
+% states. They are set at the first instant, below
+hasRelaxation = ~isempty(options.TireRelaxationLength);
+if hasRelaxation
+	car.Vehicle.TireRelaxationLength = fcn_VD_tireRelaxationLength(options.TireRelaxationLength, rollingRadii);
+end
+
+% The driver who steers along a path, if asked for
+hasDriver = ~isempty(options.SteeringController);
+if hasDriver
+	driver = options.SteeringController;
+	driverInfo = fcn_VD_controllerDriverPath(driver.Type);
+	driverStates = driverInfo.InitialStates;
+	if isfield(driver, 'InitialStates') && ~isempty(driver.InitialStates)
+		driverStates = reshape(driver.InitialStates, 1, []);
+	end
+end
+
 % Runge-Kutta is written out here, not called from fcn_VD_simulateRungeKutta,
 % because between steps it must keep a braked wheel from spinning backward,
 % choose the step from the speed, and end at StopSpeed
@@ -258,18 +313,41 @@ results = struct('RoadHeights', fourColumns, 'BodyHeights', fourColumns, 'Spring
 	'SuspensionForces', fourColumns, 'AntiRollForces', fourColumns, 'ArmForces', fourColumns, 'TireForces', fourColumns, 'IsAirborne', false(Ntimes, 4), ...
 	'TireForcesLongitudinal', fourColumns, 'TireForcesLateral', fourColumns, 'Acceleration', nan(Ntimes, 2), ...
 	'EndReason', "end of time", 'Car', car);
+if hasRelaxation, results.TireForcesLateralSteady = fourColumns; end
+if hasDriver
+	results.LateralOffset = nan(Ntimes, 1);
+	results.ControllerStates = nan(Ntimes, driverInfo.NumStates);
+end
 lastRow = Ntimes;
 for ith_time = 1:Ntimes
 	[places, velocities] = fcn_INTERNAL_wheelMotion(states, wheelPlaces);
 	if hasRoadFriction
 		[~, ~, friction] = fcn_VD_roadSurface(trueRoad, places, FigNum=-1);     % held for this step
 	end
+	if hasDriver
+		% The driver looks at the car now; the steering is held until the next look
+		vehicleState = struct('X', states(1), 'Y', states(2), 'Phi', states(3), 'U', states(4), 'V', states(5), 'r', states(6));
+		results.ControllerStates(ith_time,:) = driverStates;
+		[steeringNow, driverStates, driverOutputs] = fcn_VD_controllerDriverPath(driver.Type, vehicleState, driverStates, driver.ReferencePath, ...
+			driver.Parameters, deltaT, FigNum=-1);
+		results.LateralOffset(ith_time) = driverOutputs.LateralOffset;
+		inputsAt = @(time, theseStates) fcn_INTERNAL_inputs(time, inputsVsTime, speedTorqueRate*(speedToHold - theseStates(4)), steeringNow);
+	end
 	derivatives = @(time, theseStates) fcn_INTERNAL_derivatives(theseStates, inputsAt(time, theseStates), feltRoad, car, wheelPlaces, friction);
 
 	% Keep the results at this time
 	theseInputs = inputsAt(t(ith_time), states);
 	[~, forces] = derivatives(t(ith_time), states);
-	stateTrajectory(ith_time,:) = states';
+	if hasRelaxation
+		if ith_time == 1
+			% The side forces start as the tire model gives them; with 24 states, the
+			% derivatives are those of tires without relaxation
+			states = [states; forces.LateralForces]; %#ok<AGROW>
+			[~, forces] = derivatives(t(ith_time), states);
+		end
+		results.TireForcesLateralSteady(ith_time,:) = forces.LateralForcesSteady';
+	end
+	stateTrajectory(ith_time,:) = states(1:24)';
 	inputsUsed(ith_time,:) = theseInputs;
 	bodyHeights = states(11) + wheelPlaces(:,2)*states(13) - wheelPlaces(:,1)*states(15);
 	results.RoadHeights(ith_time,:) = fcn_INTERNAL_roadUnder(trueRoad, places, velocities)';
@@ -300,11 +378,21 @@ for ith_time = 1:Ntimes
 	% The small steps: no longer than InternalStep, nor than 1.5 times the time in
 	% which a wheel's spin settles, Iw*U/(Re^2*Cx); Runge-Kutta needs less than 2.8
 	spinTime = min(car.Vehicle.Iw(:)*states(4)./(rollingRadii.^2.*car.Vehicle.Cx(:)));
+	if hasRelaxation                                    % the side forces settle in the time it takes to roll that length
+		spinTime = min(spinTime, min(car.Vehicle.TireRelaxationLength)/states(4));
+	end
 	numSteps = ceil(deltaT/min(options.InternalStep, 1.5*spinTime) - 1E-9);
 	step = deltaT/numSteps;
 	for ith_step = 1:numSteps
 		time = t(ith_time) + (ith_step - 1)*step;
-		k1 = derivatives(time,          states);
+		if hasRelaxation
+			% A side force goes on from what the road could hold: what a tire lost
+			% does not come back with its load
+			[k1, forcesNow] = derivatives(time, states);
+			states(25:28) = forcesNow.LateralForces;
+		else
+			k1 = derivatives(time,          states);
+		end
 		k2 = derivatives(time + step/2, states + step/2*k1);
 		k3 = derivatives(time + step/2, states + step/2*k2);
 		k4 = derivatives(time + step,   states + step*k3);
@@ -431,9 +519,9 @@ end
 end % Ends fcn_INTERNAL_roadUnder
 
 %% fcn_INTERNAL_inputs
-function inputs = fcn_INTERNAL_inputs(time, inputsVsTime, speedTorque)
+function inputs = fcn_INTERNAL_inputs(time, inputsVsTime, speedTorque, driverSteering)
 % [steering, each wheel's torque] at one time, the speed's torque included: half
-% of it on each front wheel
+% of it on each front wheel. driverSteering, if given, replaces the table's steering
 steeringAndTorque = zeros(1, size(inputsVsTime,2) - 1);
 if time >= inputsVsTime(1,1) && time <= inputsVsTime(end,1)
 	row = find(inputsVsTime(:,1) <= time, 1, 'last');
@@ -445,6 +533,9 @@ if numel(steeringAndTorque) == 2
 	wheelTorques = steeringAndTorque(2)/2*[1 0 0 1];
 else
 	wheelTorques = steeringAndTorque(2:5);
+end
+if nargin > 3
+	steeringAndTorque(1) = driverSteering;
 end
 inputs = [steeringAndTorque(1), wheelTorques + speedTorque/2*[1 0 0 1]];
 end % Ends fcn_INTERNAL_inputs
@@ -486,6 +577,13 @@ end
 friction = options.FrictionCoefficient;
 if ~isnumeric(friction) || ~any(numel(friction) == [1 4]) || ~all(isfinite(friction(:))) || any(friction(:) <= 0)
 	stopWith('frictionCoefficient', 'FrictionCoefficient must be more than 0: one value, or 4 x 1.');
+end
+if ~isempty(options.TireRelaxationLength)
+	fcn_VD_tireRelaxationLength(options.TireRelaxationLength, ones(4,1));       % it checks itself
+end
+driver = options.SteeringController;
+if ~isempty(driver) && (~isstruct(driver) || ~isscalar(driver) || ~all(isfield(driver, {'Type','ReferencePath','Parameters'})))
+	stopWith('steeringController', 'SteeringController must be [] or a structure with fields Type, ReferencePath and Parameters.');
 end
 if ~isempty(options.RoadSurface)
 	fcn_VD_roadSurface(options.RoadSurface, initialStates(1:2));                % the road checks itself

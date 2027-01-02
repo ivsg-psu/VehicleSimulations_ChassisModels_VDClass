@@ -13,6 +13,8 @@
 % - In script_test_fcn_VD_dt14dofRK4
 %   % * TEST 20011: braking and accelerating with swing arms (W157)
 %   % * TEST 20012: the lean with the roll axis at three heights (W197)
+%   % * TEST 20013 and 20014: TireRelaxationLength, on level ground and on a
+%   %   washboard; TEST 20015: SteeringController (W194)
 
 % TO-DO:
 %
@@ -302,6 +304,7 @@ badCalls = { ...
 	[goodCall, {'SpeedToHold', -1}], 'speedToHold'; ...
 	[goodCall, {'TireShape', "square"}], 'tireShape'; ...
 	[goodCall, {'FrictionCoefficient', 0}], 'frictionCoefficient'; ...
+	[goodCall, {'SteeringController', struct('Type', 'lookAheadP')}], 'steeringController'; ...
 	[goodCall, {'InternalStep', 0}], 'positive'; ...
 	[goodCall, {'FigNum', 1.5}], 'figNum'};
 for ith_call = 1:size(badCalls, 1)
@@ -364,6 +367,83 @@ for axisHeight = [0 0.1 0.2]
 	assert(turnStates(end,13) < largestLean - 0.005);                                 % higher axis, less lean
 	largestLean = turnStates(end,13);
 end
+
+%% TEST case: TireRelaxationLength: side forces that build up over a rolled distance
+figNum = 20013;
+titleString = sprintf('TEST case: TireRelaxationLength: side forces that build up over a rolled distance');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+stepSteering = [0 0 0; 0.5 0 0; 0.501 0.03 0; 8 0.03 0];
+turnCall = {[0 0 0 20 0 0], 0.005, [0 5], stepSteering, vehicleParameters};
+[plainStates, t, ~, plainResults] = fcn_VD_dt14dofRK4(turnCall{:}, SpeedToHold=20);
+% (1) Off is the same as no option, bit for bit
+[offStates, ~, ~, offResults] = fcn_VD_dt14dofRK4(turnCall{:}, SpeedToHold=20, TireRelaxationLength=[], SteeringController=[]);
+assert(isequal(offStates, plainStates) && isequal(offResults, plainResults) && ~isfield(offResults, 'TireForcesLateralSteady'));
+% (2) A very short length is almost the same
+shortStates = fcn_VD_dt14dofRK4(turnCall{:}, SpeedToHold=20, TireRelaxationLength=0.01);
+assert(max(abs(shortStates(:,6) - plainStates(:,6))) < 0.01*max(abs(plainStates(:,6))));
+% (3) The steady turn is the same
+[states, ~, ~, results] = fcn_VD_dt14dofRK4(turnCall{:}, SpeedToHold=20, TireRelaxationLength="rollingRadius");
+assert(max(abs(states(end,[5 6 13]) - plainStates(end,[5 6 13]))) < 1E-3*abs(plainStates(end,6)));
+assert(isequal(results.Car.Vehicle.TireRelaxationLength, results.Car.Vehicle.Re(:)));
+% (4) The force on the ground is the tire model's force passed through
+% fcn_VD_tireRelaxation (a second source), at each wheel's rolling speed
+rollingSpeeds = states(:,4) - states(:,6)*results.Car.Layout.Y';
+for ith_wheel = [2 3]                                                   % the rear: not steered, so they roll along the car
+	builtUp = fcn_VD_tireRelaxation(t, results.TireForcesLateralSteady(:,ith_wheel), results.Car.Vehicle.Re(ith_wheel), rollingSpeeds(:,ith_wheel));
+	largestForce = max(abs(results.TireForcesLateral(:,ith_wheel)));
+	assert(max(abs(builtUp - results.TireForcesLateral(:,ith_wheel))) < 0.01*largestForce);
+end
+% And in front it is behind: 63% of the way after one length, as the wheels are steered
+[~, lengthRow] = min(abs(states(:,1) - states(101,1) - 0.32));
+builtShare = results.TireForcesLateral(lengthRow,1)/results.TireForcesLateralSteady(102,1);
+fprintf(1,'Front left, after 0.32 m: %.0f%% of the first steady force\n', 100*builtShare);
+assert(builtShare > 0.5 && builtShare < 0.75);
+
+%% TEST case: TireRelaxationLength on a washboard: no side force in the air, and it must be built up again
+figNum = 20014;
+titleString = sprintf('TEST case: TireRelaxationLength on a washboard: no side force in the air, and it must be built up again');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+washboard = fcn_VD_fillStandardRoadSurface('washboard', ReferencePath=[0 0; 120 0], PatchStart=10, PatchLength=80);
+washboard.Friction = [];
+washCall = {[5 0 0 35 0 0], 0.001, [0 2], [0 0 0; 0.5 0 0; 0.6 0.01 0; 8 0.01 0], vehicleParameters, 'RoadSurface', washboard, 'SpeedToHold', 35, ...
+	'FrictionCoefficient', 0.5, 'TireRelaxationLength', "rollingRadius"};
+[states, t, ~, results] = fcn_VD_dt14dofRK4(washCall{:});
+assert(mean(results.IsAirborne(t > 0.7,:), 'all') > 0.1);               % the tires do leave the road
+assert(~any(results.TireForcesLateral(results.IsAirborne)));
+assert(all(hypot(results.TireForcesLateral, results.TireForcesLongitudinal) <= 0.5*results.TireForces*(1 + 1E-9) + 1E-9, 'all'));
+% Right after a landing the tire model's force is there at once, the force on the ground is not
+landings = find(diff(results.IsAirborne(:,1)) == -1 & t(2:end) > 1) + 2;
+assert(numel(landings) > 20 && mean(abs(results.TireForcesLateral(landings,1))) < 0.5*mean(abs(results.TireForcesLateralSteady(landings,1))));
+% A time step half as long changes little, at 35 m/s. (The waves pass 44 times a second)
+fineStates = fcn_VD_dt14dofRK4(washCall{:}, 'InternalStep', 5E-4);
+fprintf(1,'Steps of 1 and 0.5 ms: place %.1e m apart, yaw rate %.1e of %.3f rad/s\n', max(abs(states(:,1:2) - fineStates(:,1:2)), [], 'all'), ...
+	max(abs(states(:,6) - fineStates(:,6))), max(states(:,6)));
+assert(max(abs(states(:,1:2) - fineStates(:,1:2)), [], 'all') < 0.02);
+assert(max(abs(states(:,6) - fineStates(:,6))) < 0.02*max(states(:,6)));
+
+%% TEST case: SteeringController: a driver keeps the car on a path
+figNum = 20015;
+titleString = sprintf('TEST case: SteeringController: a driver keeps the car on a path');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% A lane change of 3 m. The same driver drives dt7dof much the same way
+pathX = (0:0.5:200)';
+lanePath = [pathX, 1.5*(1 + tanh((pathX - 50)/10))];
+driver = struct('Type', 'lookAheadPID', 'ReferencePath', lanePath, 'Parameters', ...
+	struct('LookAheadDistance', 15, 'ProportionalGain', 0.02, 'IntegralGain', 0.002, 'DerivativeGain', 0.002, 'MaxSteeringAngle', 0.5));
+ignoredSteering = [0 0.3 0; 9 0.3 0];
+[states, ~, inputsUsed, results] = fcn_VD_dt14dofRK4([0 0 0 20 0 0], 0.01, [0 8], ignoredSteering, vehicleParameters, SteeringController=driver, SpeedToHold=20);
+% (This simple driver first overshoots by half a meter, and then comes back)
+assert(abs(states(end,2) - 3) < 0.15 && max(abs(inputsUsed(:,1))) < 0.1);
+assert(isequal(size(results.LateralOffset), [801 1]) && isequal(size(results.ControllerStates), [801 3]));
+states7 = fcn_VD_dt7dofRK4([20 0 0 0 0 0], 0.01, [0 8], ignoredSteering, vehicleParameters, SteeringController=driver);
+fprintf(1,'The same driver in dt7dof: at most %.3f m apart sideways\n', max(abs(states(:,2) - states7(:,9))));
+assert(max(abs(states(:,2) - states7(:,9))) < 0.2);
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

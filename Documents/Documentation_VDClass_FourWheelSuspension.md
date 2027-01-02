@@ -255,6 +255,26 @@ The second line follows from the first: the arms only pass forces on, so `A_i ė
 
 The demo: `script_demo_VD_rollAxis`, explained in `Documentation_VD_DemoExplanation_rollAxis.md`.
 
+### 3.7 Tires that must roll to build up their side force
+An option, off by default: `TireRelaxationLength` of `fcn_VD_dt14dofRK4`, with the same name and meaning as in dt7dof: `"rollingRadius"` (0.32 m, an estimate) or a number of meters. Each side force `F` is then a state of its own, four more in the solver's vector:
+
+    dF/dt = (rolling speed / σ) (F_steady - F)
+    |F|  ≤  sqrt((friction · N)² - F_x²)
+
+`F_steady` is the brush tire's force for the slip and load of this instant. The background is in `Documentation_VDClass_TireRelaxation.md`.
+
+**A tire that leaves the road and lands again.** dt7dof never needed this choice, since its wheels hardly ever lift.
+- **The choice:** the force stored is the one on the ground, and the road can never hold more than friction times the load of this instant. In the air that is 0. What a tire lost does not come back with its load: after landing it must roll to build it up again.
+- **The reason:** the side force is the push of sidewalls that are bent sideways. Where the road cannot hold that push, the tread slips and the sidewalls spring back. They bend again only as the tire rolls at a slip angle.
+- **The other way,** to store the slip angle the tire feels, would give a tire that lands its full side force at once, which the option is there to avoid.
+- **What it simplifies:** the sidewalls spring back in no time, one length serves for every load and slip angle, and the forces along the wheel follow at once. For a tire that slides much, force probably builds up sooner than here, so this option may take too much grip away at large slip angles.
+
+**Checked:** a steady turn on level ground ends the same with and without the option; the force on the ground equals `fcn_VD_tireRelaxation` applied to the steady one; no side force in the air, and never more than the friction circle allows; half the time step changes the yaw rate by 0.6% on a washboard at 35 m/s (`script_test_fcn_VD_dt14dofRK4`, 20013 and 20014; `script_test_fcn_VD_dt14dofDerivatives`, 20011). Without the option, seven runs and 200 calls of the derivatives are the same as before, bit for bit.
+
+**A driver, too:** `SteeringController` of `fcn_VD_dt14dofRK4` lets a controller of `fcn_VD_controllerDriverPath` steer along a path, as in dt7dof (test 20015).
+
+**Not in Simulink:** no Simulink model of this library has a relaxation length, dt7dof's neither.
+
 ## 4. Values, 2013 Prius
 
 | Value | Number | Source |
@@ -296,7 +316,7 @@ Sean's panels (Q429 B, D346), in real time:
 5. The suspension's arms in braking and acceleration (W157, D341; section 3.5), and their demo, `script_demo_VD_swingArmPitch`. **Built and approved 2027-01-01 (T039e, D367); in Simulink the same day.**
 6. The height of the roll axis (W197; section 3.6), and its demo, `script_demo_VD_rollAxis`. **Built 2027-01-01, in MATLAB and Simulink, approved the same day (T042, D371).**
 
-**Reused as they are:** the tire and the road. Only the tires' loads change: they come from the springs and the road instead of the load-transfer formula. The steering actuator, tire relaxation, controllers and anti-lock brakes of `fcn_VD_brushVehicleRK4` are not joined to `fcn_VD_dt14dofRK4` yet.
+**Reused as they are:** the tire and the road. Only the tires' loads change: they come from the springs and the road instead of the load-transfer formula. The tires' relaxation length and the steering controllers work here too (section 3.7). The steering actuator, torque controller and anti-lock brakes of `fcn_VD_brushVehicleRK4` are not joined to `fcn_VD_dt14dofRK4` yet.
 
 **Ideas for later demos** (from the first plan): the same lane change in dt7dof and in this model, with the four loads; braking, where the nose dips; one wheel over a bump in a turn; the low-friction demo's roads driven again (W124).
 
@@ -309,6 +329,7 @@ Sean's panels (Q429 B, D346), in real time:
 (none)
 
 ## Change log
+- 2027-01-01, Claude: section 3.7 is new: tires with a relaxation length, and a driver (W194, Q476 A).
 - 2027-01-01 03:06, Claude: section 3.6 is new: the roll axis (W197, D370).
 - 2027-01-01 01:31, Claude: the swing arms are in Simulink too (sections 3.4, 3.5); their demo is approved (T039e, D367).
 - 2027-01-01 00:25, Claude: section 3.5 is new: the swing arms (W157, D366, Q441 A).

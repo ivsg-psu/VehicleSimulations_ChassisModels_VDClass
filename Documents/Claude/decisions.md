@@ -2024,3 +2024,8 @@ Affects: W204, B024.
 "Approve Demo 5"
 The vehicle's parameters in panels, and the button that opens the window, are approved.
 Affects: W205, B025.
+
+## D395 · 2027-01-01 23:07 ET · Sean Brennan (T046 A)
+"T046 approved, typing the demo number works fine"
+The demo menu takes a number of two digits, then Enter.
+Affects: W195, W203.

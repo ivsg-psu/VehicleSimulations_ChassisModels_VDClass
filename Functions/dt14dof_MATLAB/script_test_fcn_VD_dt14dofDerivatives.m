@@ -13,6 +13,7 @@
 % - In script_test_fcn_VD_dt14dofDerivatives
 %   % * TEST 20009: the swing arms, against the work they do (W157)
 %   % * TEST 20010: the roll centers, the same way (W197)
+%   % * TEST 20011: side forces that build up over a rolled distance (W194)
 
 % TO-DO:
 %
@@ -361,6 +362,44 @@ assert(max(abs(centerForces.ArmForces.*rateLonger - forceAcross.*sidewaysSpeed))
 centers = [0.1; 0.2; 0.2; 0.1];
 assert(max(abs(centerForces.ArmForces.*y + forceAcross.*centers)) < 1E-9);
 assert(all(isfinite(centerRates)));
+
+%% TEST case: side forces as states: they push the car, and change by the rolled distance
+figNum = 20011;
+titleString = sprintf('TEST case: side forces as states: they push the car, and change by the rolled distance');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+% In a turn, with every tire on the road and a little drive at the front
+plainCar = fcn_VD_dt14dofParameters(vehicleParameters);
+relaxedCar = plainCar;
+relaxedCar.Vehicle.TireRelaxationLength = 0.4;                          % m
+turning = zeros(24,1); turning(4:6) = [20; -0.3; 0.2]; turning(7:10) = [20.2; 20; 20; 20.2]./plainCar.Vehicle.Re;
+turnInputs = [0.03 0 0 0 0];
+level = {zeros(4,1), zeros(4,1)};
+[plainRates, plainForces] = fcn_VD_dt14dofDerivatives(turning, turnInputs, level{:}, plainCar);
+% (1) With side forces that have already built up, the same rates, and they stay
+[rates, forces] = fcn_VD_dt14dofDerivatives([turning; plainForces.LateralForces], turnInputs, level{:}, relaxedCar);
+assert(isequal(size(rates), [28 1]) && isequal(rates(1:24), plainRates) && ~any(rates(25:28)));
+assert(isequal(forces.LateralForcesSteady, plainForces.LateralForces) && ~isfield(plainForces, 'LateralForcesSteady'));
+% (2) From nothing, no side force yet, and each grows by rolling speed/length times what
+% is missing (each wheel's own rolling speed, by hand)
+[rates, forces] = fcn_VD_dt14dofDerivatives([turning; zeros(4,1)], turnInputs, level{:}, relaxedCar);
+rollingSpeeds = 20 - plainCar.Layout.Y*0.2;
+rollingSpeeds([1 4]) = rollingSpeeds([1 4])*cos(0.03) + (-0.3 + plainCar.Vehicle.a*0.2)*sin(0.03);
+assert(~any(forces.LateralForces) && max(abs(rates(25:28) - rollingSpeeds/0.4.*plainForces.LateralForces)) < 1E-8);
+% (3) Never more than friction and load leave beside the force along the wheel, and none in the air
+turning(17) = 0.1;                                                      % the front left wheel, 10 cm up
+[rates, forces] = fcn_VD_dt14dofDerivatives([turning; 1E5*ones(4,1)], turnInputs, level{:}, relaxedCar, FrictionCoefficient=0.5);
+assert(forces.TireForces(1) == 0 && forces.LateralForces(1) == 0 && abs(rates(25)) < 1E-9);
+assert(max(abs(hypot(forces.LateralForces, forces.LongitudinalForces) - 0.5*forces.TireForces)) < 1E-9);
+% (4) Without the length, a message says what is missing
+foundIdentifier = 'no error';
+try
+	fcn_VD_dt14dofDerivatives([turning; zeros(4,1)], turnInputs, level{:}, plainCar);
+catch errorStruct
+	foundIdentifier = errorStruct.identifier;
+end
+assert(strcmp(foundIdentifier, 'fcn_VD_dt14dofDerivatives:relaxation'));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

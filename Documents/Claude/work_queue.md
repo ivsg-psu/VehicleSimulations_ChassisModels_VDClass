@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q479 · S001 · W207 (W167 to W169 are free too) · D395 · T050 · B026 · L047 · R001**
+**ID ledger: next Q481 · S001 · W207 (W167 to W169 are free too) · D396 · T050 · B026 · L047 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -76,9 +76,9 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- none now
+- **Q479, Q480** (2027-01-01 23:18; W194): the washboard demo's second mock-up, `Documents/Documentation_VDClass_Review_WashboardDemo.md`, options there
 ### Tests to run
-- **T046** (2027-01-01 21:33; W195): in the demo menu (`script_demo_VD`), type 14 and look at the line at the bottom, then press Enter: does choosing a demo this way feel right? Claude could only send the keys to a hidden menu. (A) Approve; (B) needs changes
+- none now
 ### Merges
 - none asked for. MRG026, the suspension work, is merged (2027-01-01 03:29, main b9cd281, pull request 43); not released yet
 ### Waiting on other repos (nothing to do here)

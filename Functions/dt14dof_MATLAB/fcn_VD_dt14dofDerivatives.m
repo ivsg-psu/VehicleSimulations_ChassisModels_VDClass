@@ -46,6 +46,18 @@ function [dStatesDt, forces] = fcn_VD_dt14dofDerivatives(states, inputs, roadHei
 % the spring gets longer, which adds to the slip angle. The height stays fixed; a
 % real roll center moves as the car leans. Derivation: section 3.6.
 %
+% TIRES THAT MUST ROLL TO BUILD UP FORCE: with 28 states, the last four are the
+% side forces on the ground. Each follows the tire model's force over a rolling
+% distance, the relaxation length sigma:
+%
+%      dF/dt = (rolling speed/sigma)*(F_steady - F)
+%
+% as in dt7dof. F is the push of the tire's bent sidewalls, and the road can only
+% hold it up to sqrt((friction*load)^2 - Fx^2). Where the load drops below that,
+% the tread slips and the sidewalls spring back, so F falls at once; in the air it
+% is 0. When the load returns, F does not: the tire must roll to bend them again.
+% Section 3.7.
+%
 % WHAT IS LEFT OUT:
 % products of two rates, camber, and drag and rolling resistance, even when the
 % vehicle structure has values for them.
@@ -62,6 +74,9 @@ function [dStatesDt, forces] = fcn_VD_dt14dofDerivatives(states, inputs, roadHei
 %      pitch pitchRate | zFL zFLDot zRL zRLDot zRR zRRDot zFR zFRDot]. Heights
 %      are from rest. Roll is positive right side down, pitch nose down, yaw to
 %      the left (README C1, C2).
+%      Or 28 x 1, with each tire's side force on the ground after them, N, in the
+%      wheel's own frame: the tires then have a relaxation length,
+%      car.Vehicle.TireRelaxationLength (m, one or one per tire).
 %
 %      inputs: 5 values, [front steering angle (rad), each wheel's torque
 %      (N*m)]; or 8, [each wheel's steering angle, each wheel's torque].
@@ -81,7 +96,7 @@ function [dStatesDt, forces] = fcn_VD_dt14dofDerivatives(states, inputs, roadHei
 %
 % OUTPUTS:
 %
-%      dStatesDt: 24 x 1, each state's rate of change.
+%      dStatesDt: as many as states, each state's rate of change.
 %
 %      forces: a structure with fields, 4 x 1 in N unless noted
 %          SuspensionForces  : of spring and damper, up on the body, down on
@@ -91,6 +106,8 @@ function [dStatesDt, forces] = fcn_VD_dt14dofDerivatives(states, inputs, roadHei
 %          TireForces        : up on the wheels, 0 in the air
 %          LongitudinalForces, LateralForces : of the tires, along each wheel
 %                              and to its left
+%          LateralForcesSteady : only with 28 states: what the tire model gives
+%                              at once; LateralForces is then the force on the ground
 %          SlipAngles        : rad
 %          SlipRatios        : no unit
 %          Acceleration      : 1 x 2, m/s^2, along the car and to its left, of
@@ -134,6 +151,8 @@ function [dStatesDt, forces] = fcn_VD_dt14dofDerivatives(states, inputs, roadHei
 % - In fcn_VD_dt14dofDerivatives
 %   % * Added the forces of the swing arms, when the car has them (W157)
 %   % * Added the roll axis: roll centers above the road (W197)
+%   % * With 28 states, the tires have a relaxation length (W194). With 24, the
+%   %   answers are the same as before, bit for bit
 
 % TO-DO:
 %
@@ -189,8 +208,8 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_check_inputs
 	isFiniteFour = @(value) isnumeric(value) && isequal(size(value), [4 1]) && all(isfinite(value));
-	if ~isnumeric(states) || ~isequal(size(states), [24 1]) || ~all(isfinite(states))
-		error('fcn_VD_dt14dofDerivatives:states', 'states must be 24 x 1 and finite, in the order of fcn_VD_getStateNames("dt14dof").');
+	if ~isnumeric(states) || ~iscolumn(states) || ~any(numel(states) == [24 28]) || ~all(isfinite(states))
+		error('fcn_VD_dt14dofDerivatives:states', 'states must be 24 x 1 and finite, in the order of fcn_VD_getStateNames("dt14dof"), or 28 x 1 with each tire''s side force after them.');
 	end
 	if ~isnumeric(inputs) || ~any(numel(inputs) == [5 8]) || ~all(isfinite(inputs(:)))
 		error('fcn_VD_dt14dofDerivatives:inputs', 'inputs must be [front steering, each wheel''s torque] (5 values) or [each wheel''s steering, each wheel''s torque] (8), finite.');
@@ -200,6 +219,9 @@ if flag_check_inputs
 	end
 	if ~isstruct(car) || ~isscalar(car) || ~all(isfield(car, {'Vehicle','Layout','Corners','Body'}))
 		error('fcn_VD_dt14dofDerivatives:car', 'car must be the structure from fcn_VD_dt14dofParameters.');
+	end
+	if numel(states) == 28 && ~isfield(car.Vehicle, 'TireRelaxationLength')
+		error('fcn_VD_dt14dofDerivatives:relaxation', 'With side forces in the states, car.Vehicle needs the field TireRelaxationLength, in m (fcn_VD_tireRelaxationLength).');
 	end
 	friction = options.FrictionCoefficient;
 	if ~isnumeric(friction) || ~(isscalar(friction) || isequal(size(friction), [4 1])) || ~all(isfinite(friction)) || any(friction <= 0)
@@ -262,6 +284,17 @@ if isfield(car, 'Arms') && isfield(car.Arms, 'RollCenterHeights') && any(car.Arm
 end
 slipRatios = fcn_VD_wheelsSlipRatios(U, V, r, omega, steeringAngles, vehicle, FigNum=-1);
 gripForces = fcn_VD_tireBrushForces(slipAngles, slipRatios, max(tireForces, realmin), options.FrictionCoefficient.*ones(4,1), vehicle, FigNum=-1);
+hasRelaxation = numel(states) == 28;
+if hasRelaxation
+	% The ground pushes sideways with the force that has built up, as far as the road
+	% can hold it now, beside the force along the wheel (Q337 A, as in dt7dof). In
+	% the air that is 0
+	steadyLateralForces = gripForces(:,2);
+	largestLateralForces = sqrt(max((options.FrictionCoefficient.*tireForces).^2 - gripForces(:,1).^2, 0));
+	gripForces(:,2) = min(max(states(25:28), -largestLateralForces), largestLateralForces);
+	rollingSpeeds = abs((U - y*r).*cos(steeringAngles) + (V + x*r).*sin(steeringAngles));
+	lateralForceRates = rollingSpeeds./vehicle.TireRelaxationLength(:).*(steadyLateralForces - gripForces(:,2));
+end
 groundForces = fcn_VD_wheelsForcesToBody(gripForces, steeringAngles, FigNum=-1);
 forceAlong = groundForces(:,1);
 forceAcross = groundForces(:,2);
@@ -300,11 +333,17 @@ dStatesDt = [ ...
 	spinAccelerations; ...
 	zDot; heaveAcceleration; rollRate; acrossAndRoll(2); pitchRate; alongAndPitch(2); ...
 	reshape([wheelRates'; wheelAccelerations'], 8, 1)];
+if hasRelaxation
+	dStatesDt = [dStatesDt; lateralForceRates];
+end
 
 if nargout > 1
 	forces = struct('SuspensionForces', suspensionForces, 'AntiRollForces', antiRollForces, 'ArmForces', armForces, 'TireForces', tireForces, ...
 		'LongitudinalForces', gripForces(:,1), 'LateralForces', gripForces(:,2), 'SlipAngles', slipAngles, 'SlipRatios', slipRatios, ...
 		'Acceleration', [alongAndPitch(1) - r*V, acrossAndRoll(1) + r*U]);
+	if hasRelaxation
+		forces.LateralForcesSteady = steadyLateralForces;
+	end
 end
 
 %% Plot the results (for debugging)?
