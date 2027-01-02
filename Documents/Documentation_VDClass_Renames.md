@@ -175,7 +175,7 @@ Unchanged names: `fcn_VD_st5dofRK4`, `fcn_VD_dt7dofRK4` and the two `...Derivati
 
 | Old name | New name |
 |---|---|
-| fcn_udpDB2V_receiveFriction | fcn_VD_udpReceiveFriction (the old name still works, with a warning) |
+| fcn_udpDB2V_receiveFriction | fcn_VD_udpReceiveFriction; both are in `Archive/` since 2027-01-01, off the MATLAB path (Q482) |
 | script_loadPavementBoundaries | fcn_VD_loadPavementBoundaries, a function: `pavementBoundaries = fcn_VD_loadPavementBoundaries();` |
 | script_test_fcn_VD_kinematicBicycleRK4_manyVehicles | a DEMO case in script_test_fcn_VD_kinematicBicycleRK4 |
 | script_test_fcn_VD_kinematicPointMassRK4_manyVehicles | a DEMO case in script_test_fcn_VD_kinematicPointMassRK4 |

@@ -6,8 +6,6 @@ Approved by the repo owner, one rule and one file per line (KIT-D030; skill `mat
 |---|---|---|---|---|
 | MUST 1 | Functions/ControllersSubsystem/sfcn_VD_steeringActuator.m | an S-function: Simulink models call it by this name | Sean Brennan | 2027-01-01 (Q448 A, D374) |
 | MUST 1 | Functions/dt14dof_Simulink/sfcn_VD_dt14dofRoad.m | an S-function: Simulink models call it by this name | Sean Brennan | 2027-01-01 (Q448 A, D374) |
-| MUST 1 | Functions/dt7dof_Simulink/sfcn_udpDB2V_receiveWrapper.m | an S-function: Simulink models call it by this name | Sean Brennan | 2027-01-01 (Q448 A, D374) |
-| MUST 1 | Functions/dt7dof_Simulink/sfcn_udpV2DB_queryFriction.m | an S-function: Simulink models call it by this name | Sean Brennan | 2027-01-01 (Q448 A, D374) |
 | MUST 1 | Functions/dt7dof_Simulink/sfcn_VD_snapPointOntoNearestTrajectory.m | an S-function: Simulink models call it by this name | Sean Brennan | 2027-01-01 (Q448 A, D374) |
 | MUST 1 | Functions/TireModels/sfcn_VD_frictionFromMoment.m | an S-function: Simulink models call it by this name | Sean Brennan | 2027-01-01 (Q448 A, D374) |
 | MUST 1 | Functions/dt14dof_Simulink/script_test_mdl_VD_dt14dofModel.m | tests a Simulink model, not a function | Sean Brennan | 2027-01-01 (Q448 A, D374) |

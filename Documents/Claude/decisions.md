@@ -2029,3 +2029,19 @@ Affects: W205, B025.
 "T046 approved, typing the demo number works fine"
 The demo menu takes a number of two digits, then Enter.
 Affects: W195, W203.
+
+## D396 · 2027-01-01 23:21 ET · Sean Brennan (Q479 A, Q480 A)
+"Build it": the washboard demo as its second mock-up shows it, with the four tires equally stiff up and down.
+Affects: W194.
+
+## D397 · 2027-01-01 23:28 ET · Sean Brennan (Q481 A)
+"Yes, keep as ideas": the someday items stay in the queue when the release goes out. Claude had named with them: the MATLAB options that Simulink lacks, W037 (more vehicle parameters), W192 (measured pitch inertias) and T008 (a look at the tire anchor plots). The release request lists them under "Still open".
+Affects: the next release.
+
+## D398 · 2027-01-01 23:29 ET · Sean Brennan (Q482 A)
+"Sean agrees. This should be moved to Archive": the old UDP friction code, `fcn_VD_udpReceiveFriction` with its stand-in test, its two S-functions and the wrapper for its old name. Two style exceptions go with them.
+Affects: the next release.
+
+## D399 · 2027-01-01 23:32 ET · Sean Brennan (T008 A)
+"T008 approved, tire curves look fine." The differences look like real differences between models; the moment panel's scale is useful; of the thin gray lines at 0.0745 rad: "Mostly yes. They are a bit distracting, but overall are more helpful than distracting." They stay.
+Affects: `Documents/Documentation_VDClass_TireAnchors.md`, goal G3.

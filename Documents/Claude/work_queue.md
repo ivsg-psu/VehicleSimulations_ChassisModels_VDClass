@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q481 · S001 · W207 (W167 to W169 are free too) · D396 · T050 · B026 · L047 · R001**
+**ID ledger: next Q483 · S001 · W208 (W167 to W169 are free too) · D400 · T050 · B026 · L047 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -76,7 +76,7 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- **Q479, Q480** (2027-01-01 23:18; W194): the washboard demo's second mock-up, `Documents/Documentation_VDClass_Review_WashboardDemo.md`, options there
+- none now
 ### Tests to run
 - none now
 ### Merges
@@ -107,8 +107,9 @@
 - **Next after the clean slate (Sean, D278):** suspension models, one wheel (W155), then every wheel of the four-wheel car (W156), then their kinematics for anti-dive and anti-squat (W157). Plan: `Documentation_VDClass_SuspensionModels.md`; the four-wheel car (24 states, D347): `Documentation_VDClass_FourWheelSuspension.md`. After them the standard maneuvers from ISO, SAE, ASTM and others (W153; Sean: "not really critical or useful until" then) and the low-friction demo with moving weight (W124).
 - Simulated sensor measurements (W140), then an ABS that tracks a slip estimated from them (W139, D242).
 *Someday items stay here, not as cards (cards.md §4 step 3; Sean, D316).*
-- W177 (Sean, 2026-12-24 1:52 AM, D317): take the demo-window parts of Templates_2026_12_22 (play controls for animations, the reader's zoom kept from frame to frame, a legend that shrinks; RCPT_Templates_for_VDClass_W112) into `fcn_VD_demoPanels`. All demos use that window, so all need a check, and Sean a look.
-- W176 (Sean, 2026-12-24 1:45 AM, D316, someday): tune the look-ahead controller again once the core chassis parts are finished (suspension above all: it changes the normal forces, hence the tire forces), then redraw the README GIF `Images/tuneLookAheadController.gif`, whose numbers are from before the tire change of 2026-12-22. A script that redraws it from the demo is `claudeRun_tuneGif.m` in `Project_VDClass\scratch`; its result has not been looked at.
+- W207 (Sean's notes of 2026-11-12, moved here from `script_demo_VD.m` 2027-01-01): "Need to rename the kinematic bicycle functions and folder: Should be st2kinematic, not KinematicBicycle"; "Need to update the vector inputs/outputs in fcn_VD_body2GlobalCoordinatesDerivatives to match column-wise, not row-wise format used in all other functions"; "Need to move / use plotting tools for plotVehicle"; also (2026-11-29) optional inputs that are still positional. The other notes there are done: one state order (README C4), a test script for every function, file names, the parking homework file.
+- The MATLAB options that Simulink does not have: `TireSlipStates` (W202), `TireRelaxationLength` of every model, and the driver of dt14dof (W194). Off by default, so the comparisons hold.
+- W176 (Sean, 2026-12-24 1:45 AM, D316, someday): tune the look-ahead controller again once the core chassis parts are finished (suspension above all: it changes the normal forces, hence the tire forces). The README GIF `Images/tuneLookAheadController.gif` is redrawn from today's demo (2027-01-01), by `claudeRun_tuneGif.m` in `Project_VDClass\scratch`.
 - W121 (Sean, 2026-12-17 11:28 AM, D173, someday): demo 12 (brake and swerve), panel 3 shown beside the AASHTO curve-geometry guideline, "which is essentially the same curve in the lateral direction ... both curves foundationally come from the relationship of tire behavior to road friction".
 - W122 (Sean, 2026-12-17 11:28 AM, D173, someday): demo 12, panel 4 as 3D animations of vehicles making an offset maneuver with an open-loop steering input, from the AnimateCar3D repo (in development); "hold our edits on this particular demo item until that repo is ready".
 - W123 (Sean, 2026-12-17 11:28 AM, D173, someday): demo 13 (assessment) redone from panel 3: lateral error and arrival time as complementary goals; arrival time against time (an ideal 45-degree line, its error a lower and upper bound, in green); a time-space plot (arrival-time error x, lateral error y, time z): a green square tube moving up, the measurement a blue string that should stay inside it (and leaves it, as in panel 6). "a lot of iteration": not to hold up the release.

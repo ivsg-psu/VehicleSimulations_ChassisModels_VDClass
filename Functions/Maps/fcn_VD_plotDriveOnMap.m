@@ -421,6 +421,11 @@ if flagAxesMode
 	oldViews = findall(parentFigure, 'Tag', axesTag);
 	mapInfo = fcn_plotRoad_plotDriveOnMap(mapDrive, referenceLLA, mapInputs{:}, 'ShowTime', options.ShowTime, ...
 		'Parent', parentFigure, 'Position', region, 'AxesTag', axesTag);
+	% PlotRoad writes this label's unit in round brackets; here units are in
+	% square ones
+	for newAxes = setdiff(findall(parentFigure, 'Type', 'axes', 'Tag', axesTag), oldViews)'
+		newAxes.XLabel.String = strrep(newAxes.XLabel.String, '(m)', '[m]');
+	end
 	storedScene = struct('Key', {sceneKey}, 'Handles', setdiff(findall(parentFigure, 'Tag', axesTag), oldViews), 'ColorRamp', "", ...
 		'TimeHistory', timeHistory, 'DriveLatLon', mapInfo.DriveLatLon, 'DriveStation', driveStation, 'DrawAtTime', mapInfo.DrawAtTime);
 	plotInfo = fcn_INTERNAL_showMoment(options.Axes, storedScene, options.ShowTime, colorRamps(1));

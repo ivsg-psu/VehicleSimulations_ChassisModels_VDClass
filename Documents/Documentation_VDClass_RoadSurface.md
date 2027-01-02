@@ -24,7 +24,7 @@
 ## 1. What it is for
 
 - Today the road reaches the models in two pieces, both from outside:
-  - `fcn_VD_dt7dofModel` takes `friction_coefficient` (4 x 1) as an input. The old way to get it was a database call over UDP (`fcn_VD_udpReceiveFriction`).
+  - `fcn_VD_dt7dofModel` takes `friction_coefficient` (4 x 1) as an input. The old way to get it was a database call over UDP (`fcn_VD_udpReceiveFriction`, now in `Archive/`).
   - `road_properties` holds one grade and one bank angle for the whole vehicle (`fcn_VD_dtNormalForce` uses them).
 - Sean's words (2026-12-02): the missing input is "the vertical profile of the road ... the tires geographic position on the road maps to a vertical height and friction, instead of just friction". And (17:45): "simply returning the normal vector in 3D directly underneath each tire's contact patch", because grade and cross slope are "widely abused" terms, while a normal vector is "very clearly defined for a mesh".
 - Sean's 2026-12-03 10:32 ASIDE: the lookup is "called with the XY position of a tire", and returns the pavement under it "in pure z, which ignores a small amount of shift if the tire is leaning".
@@ -193,7 +193,7 @@ Key: see `Documentation_VDClass_template.md`.
 
 - Request `Documents/Claude/requests/from_VDCore_2026-12-03_b.md` §2 (Sean's words of 2026-12-02 and 17:45).
 - Sean's ASIDE in the VDClass chat, 2026-12-03 10:32 (recorded in `work_queue.md`, W030).
-- Existing code: `Functions/dt7dof_MATLAB/fcn_VD_dt7dofModel.m` (friction input), `fcn_VD_dtNormalForce.m` (`road_properties` grade and bank), `fcn_VD_udpReceiveFriction` (the old database call).
+- Existing code: `Functions/dt7dof_MATLAB/fcn_VD_dt7dofModel.m` (friction input), `fcn_VD_dtNormalForce.m` (`road_properties` grade and bank), `fcn_VD_udpReceiveFriction` (the old database call, now in `Archive/`).
 - README C1, C5, C7, C9, B1; D015 (one list in one place, by name).
 - Sean in the VDClass chat, 2026-12-05 13:26, 13:27, 13:34, 13:41, 13:43 (D067–D070).
 - PathClass `Utilities/PathClass_v2026_06_01/Functions/fcn_Path_convertXY2St.m` (header: complex answers at vertices).

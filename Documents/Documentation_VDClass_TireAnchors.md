@@ -3,6 +3,7 @@
 *Words: an **anchor** is a number every tire should show, whatever its model (a slope at zero slip, a peak, where the peak is, a sliding force, a trail). There is no truth model in VDClass (nothing is validated, D197), so every tire model is fitted to the same anchors. Even then, there are variations between the models that illustrate their differences (Sean's words, D249); that is what is taught. The template plot itself is described in `Documents/Documentation_VDClass_TireCurves.md`.*
 
 ## Review now
+Nothing is open: Sean approved the three plots of section 4 on 2027-01-01 (T008, D399). The notes below are the record of what changed before.
 - **(Claude to user, 2026-12-21)** Three tires changed, and sections 2, 3, 4 and 6 are rerun or rewritten for them: Dugoff takes the sliding friction alone (D245, 6.8); the brush tire has a static friction, so it now meets the peak force (D247, 6.9); the Magic Formula falls toward sliding when braking and turning combine (D248, 6.10). The other models' rows are unchanged.
 - **(Claude to Sean, 2026-12-19, written unattended, D217)** Everything here is rerun with the anchors of D209 (cornering coefficients 8 front and 11 rear per rad, peak at 0.16 rad, rated load 5690 N) and the four choices Sean left to Claude (Q262 B): the longitudinal stiffness follows the vehicle's own patch rule per axle (6.2, 6.7), the load rule's corner is rounded (6.4), and the aligning moment's peak is a new anchor 12 (6.5). Every open question of section 6 is now settled; T008 (below) is the look Sean asked for.
 
@@ -219,17 +220,18 @@ So yes, roughly: in braking they already agree, and moving the lateral peak clos
 Seventeen tire and parameter tests ran hidden in one `matlab -batch` (2026-12-19, 2:18 AM): all PASS. Not changed: the vehicle models and their brush tire (they never read the anchors), the menu demos' numbers. Workaround in the comparison script: in the template plot's tiled layout, the degree axes that `fcn_VD_plotTireCurves` adds cannot be placed (MATLAB warns "Unable to set 'Position' ... TiledChartLayout") and the moment panel's lands on the lateral panel; the script removes them and puts the titles back. The fix belongs in `fcn_VD_plotTireCurves` / `fcn_VD_plotAddDegreeAxis`.
 
 ## Plan
-1. Sean's look (T008, below); the card closes on his word.
+1. Done (D399): Sean's look (T008).
 2. Later: the relaxation length in the subsystems work (D203); Magic Formula hard and LuGre, Someday (D203); TMeasy, Fiala (W131).
 3. Done (D204, D205): the five models on one interface, `fcn_VD_tireModel` (with `fcn_VD_tireLinear`, `fcn_VD_tireBrush`, the load rule `fcn_VD_tireLoadSensitivity`); the tire parameters in the vehicle file (`TireFront`, `TireRear`, from `fcn_VD_tireDefaultParameters`); the tire demo's library panels (`Documentation_VD_DemoExplanation_tires.md`).
 
 ## Tests for the user
-- **T008** (2026-12-19): look at the three template plots in section 4. Do the curves' differences read as modeling differences (same starting slope, different bend and end)? Is the moment panel's scale useful, and do the thin grey lines at &plusmn;0.0745 rad (anchor 12) help or clutter? Setup, if a rerun is wanted: from the repo root, `script_compare_tireModelsToAnchors`.
+(none)
 
 ## Open questions
 (none: section 6's six questions were settled by D209, D212 and D217)
 
 ## Change log
+- 2027-01-01 11:32 PM, Sean: **T008** (do the curves' differences read as modeling differences; is the moment panel's scale useful; do the thin gray lines at 0.0745 rad help?): yes; yes; "Mostly yes. They are a bit distracting, but overall are more helpful than distracting." Closed (D399).
 - 2026-12-17 11:03 PM: first version (card #2, D197, D198), written unattended in a side session.
 - 2026-12-17 11:16 PM: Sean's model list (D199) and grid (D201); the brush = LuGre claim checked (section 5).
 - 2026-12-17 11:21 PM: a relaxation-length layer (D202).

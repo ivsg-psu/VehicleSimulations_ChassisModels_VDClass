@@ -1274,15 +1274,13 @@ assert(rearEnd(armRuns.GoPivot(1)) > 1 && rearEnd(armRuns.BrakePivot(2)) > 1 && 
 % independent one
 assert(armHop.DampingRatios(1,2) < 0.06 && armHop.DampingRatios(end,2) > 0.38 && all(abs(armHop.DampingRatios(:,1) - 0.40) < 0.02));
 assert(armHop.SettleTimes(2) < 0.4 && armHop.SettleTimes(3) > 1.2);                                % s
-% A panel opens by its name, or by its number (played fast: only where it opens counts)
+% A panel opens by its name, or by its number
 openings = {'11b', '11b'; 11, '11a'; 18, '18'};                                                 % [what is asked for, what opens]
-setappdata(groot, 'demoPanelsSessionSpeed', 1000);
 for ith_opening = 1:size(openings,1)
 	assignin('base', 'demoStartPanel', openings{ith_opening,1});
 	fcn_INTERNAL_playDemo('swingArmPitch', FigNum=-1);
 	assert(strcmp(evalin('base', 'panels(startPanel).Name'), openings{ith_opening,2}));
 end
-rmappdata(groot, 'demoPanelsSessionSpeed');
 close all
 
 %% TEST case: the roll axis demo runs, and shows what its texts say

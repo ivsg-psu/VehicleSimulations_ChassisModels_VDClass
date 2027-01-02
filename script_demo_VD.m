@@ -143,6 +143,8 @@
 % - New options of fcn_VD_dt14dofRK4 (W194): TireRelaxationLength, side forces
 %   % that build up as a tire rolls, and SteeringController, a driver. Both off
 %   % by default
+% - Off the MATLAB path, in Archive: fcn_VD_udpReceiveFriction and its two
+%   % S-functions, which asked an older project's database for friction
 % - New demo, script_demo_VD_parking (W198): plan a path into a parking spot,
 %   % or through an intersection, with one turn
 % - The parking functions can plan to back up, before or after the turn:
@@ -152,47 +154,9 @@
 %
 % TO-DO:
 %
-% 2026_11_12 by Sean Brennan, sbrennan@psu.edu
-% - Need to rename the kinematic bicycle functions and folder 
-%   % * Should be st2kinematic, not KinematicBicycle
-% - Need to update the vector inputs/outputs in
-%   % fcn_VD_body2GlobalCoordinatesDerivatives to match column-wise, not
-%   % row-wise format used in all other functions
-% - Need to move / use plotting tools for plotVehicle
-%
-% 2026_11_14 by Sean Brennan, sbrennan@psu.edu
-% - Need to update definitions of state ordering
-%   % * Goal is to be consistent across simulation toolsets
-%   % * States were [X Y yaw] in kinematic, [V U X Y yaw] in 2dof, etc
-%   % * This made mistakes common, where plotting of X for example becomes
-%   %   % plotting of V
-%   % * States are now ordered as:
-%   %   % [X Y Yaw ...  (these 3 are used for kinematics)
-%   %   %  U V yaw ...  (these 3 are used for 2dof and 3dof)
-%   %   %  omegaTireFL omegaTireRL omegaTireRR omegaTireFR (for 7dof - ABS)
-%   %   %  zFL zdotFL zFL zdotFL zFL zdotFL zFL zdotFL (for 15dof - suspension)
-%    %  %
-%   %   %  NOTE: the tires are ordered to follow the quadrant directions in
-%   %   %  ISO coordinates, namely quadrants [1 2 3 4] corresponds to:
-%   %   %  [FrontLeft; RearLeft; RearRight; FrontRight]
-%
-%
-% 2026_11_29 by Sean Brennan, sbrennan@psu.edu
-% - Deferred (master list: Claude kit, docs/someday.md):
-%   % * Old code that is still needed to compare names with student theses
-%   %   % is in Archive since 2026-12-23, off the MATLAB path; the old names
-%   %   % in Functions/DEPRECATED still work
-%   % * 22 fcn_VD_ functions have no test script, mostly in dt7dof_MATLAB
-%   %   % and st5dof_MATLAB
-%   % * Files in Functions that do not follow the fcn_/script_test_
-%   %   % naming (sfcn_, script_compare_, scriptTestParking, ...), and
-%   %   % optional inputs still positional (not Name=Value)
-%   % * Simulink: the per-release model copies (R2018b to R2025b) are
-%   %   % intentional, since students run releases back to 2018; the
-%   %   % template needs rules that allow this
-%   % * Functions/Parking/script_solve_HW4_AutomatedParking is a solution
-%   %   % shared with students on purpose. Rename it as a demo script, or
-%   %   % move its content into this demo script (SD016)
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Ideas for later are in Documents/Claude/work_queue.md, "Parked / Someday"
+%   % (the notes of 2026_11_12 to 2026_11_29 that are still open: W207 there)
 
 
 %% Make sure we are running out of root directory
