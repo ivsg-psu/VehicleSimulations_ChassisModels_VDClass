@@ -2,7 +2,7 @@
 
 *`DemoScripts/script_demo_VD_speedControl.m` (menu: "Speed control from rest, and back to rest"); it shows `fcn_VD_dt7dofRK4` with the option `TireSlipStates`, and the speed controller `fcn_VD_controllerDriverSpeedProportionalIntegral` (W200, W202). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. The tests of the tire model, with more cases: `Documentation_VDClass_Review_LowSpeedTires.md`.*
 
-**Status:** 2027-01-01, Sean Brennan (drafted with Claude). Built after two rounds of mock-ups, the second approved (D384); waits for Sean's look (T043).
+**Status:** 2027-01-01, Sean Brennan (drafted with Claude). Built after two rounds of mock-ups, the second approved (D384); the demo is approved (D385).
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:
@@ -97,10 +97,11 @@ A changed setting makes the demo compute its runs again, about half a minute, an
 The tire model: `script_test_fcn_VD_tireSlipStates`, and `script_test_fcn_VD_brushVehicleRK4`, TEST cases 20004 to 20012. The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20037.
 
 ## Tests for the user
-- **T043** Does the demo play well, and are its points clear? Above all panels 4 and 6, which are animated.
+(none)
 
 ## Open questions
 (none)
 
 ## Change log
+- 2027-01-01 7:58 PM, Sean: "A: Approve the demo". **T043** (does the demo play well, and are its points clear?) is closed (D385)
 - 2027-01-01, Claude: built (W200, D384), from the second mock-up (`Documentation_VDClass_Review_SpeedControlDemo.md`). New since then: the car on its road in panel 4, the two cars with marks on their wheels in panel 6, and one color for each thing through all panels.

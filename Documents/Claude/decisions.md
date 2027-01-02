@@ -1959,3 +1959,8 @@ Affects: W200, W202.
 "Build the demo as shown, with the 0.5 s time constant"
 The seven panels of the second mock-up, panel 6 (wheels that spin on ice) included.
 Affects: W200.
+
+## D385 · 2027-01-01 19:58 ET · Sean Brennan (T043 A)
+"A: Approve the demo"
+The speed control demo, `script_demo_VD_speedControl`, is approved. It shows the solver option `TireSlipStates`, so W202 has its demo check-off too (D269).
+Affects: W200, W202.
