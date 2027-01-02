@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q459 · S001 · W203 (W167 to W169 are free too) · D386 · T044 · B023 · L045 · R001**
+**ID ledger: next Q459 · S001 · W203 (W167 to W169 are free too) · D386 · T045 · B023 · L045 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -62,11 +62,11 @@
 - **How:** first a list of the failures by kind, and what each fix changes for people who use the code (new names break old calls); Sean decides on those; then one kind at a time, with the full test suite after each.
 - **Then:** the next release.
 - **Next by:** Claude
-- **Next:** the joined demo player is made and tested in scratch; change the zoom of the animated model ladder demo to suit it, put it in the repo, full suite, then Sean looks at two demos.
+- **Next:** the newer demo player is in the repo (Sean's look: T044); then each panel's text starts with its number, units in square brackets on every axis, and the demos' version lines (v2.2).
 - **Sean's part:** Light: decide which names may change
 - **Duration:** not estimated yet; the list will show it
 - **Can start:** now
-- **As of:** 2027-01-01 11:55
+- **As of:** 2027-01-01 20:16
 - **W-items:**
   - W189 (now; Claude, then Sean): the template check says PASS. 911 failures on 2027-01-01 03:31, 196 at 04:01: 57 names (Q448), 66 pages and pictures (Q449), 34 for the menu's list (Q450), 34 demo version lines, 5 others. Done: function layout, test scripts, inner functions, debug flags, setup block
 
@@ -77,7 +77,7 @@
 - **Q445** (2026-12-31 11:46; W197): may Claude read the lecture slides of VDCore's lesson 37 (roll centers and bump steer), read only, to check the roll axis mock-up? (A) Yes (recommended); (B) no
 - **Q442** (2026-12-31 11:22; W195): typing 14 in the menu starts Demo 1, at the first digit. (A) Type the number, then Enter (recommended); (B) leave it, click instead
 ### Tests to run
-- none now
+- **T044** (2027-01-01 20:16; W189): all demos now play through a newer demo player. Play `script_demo_VD_modelLadderAnimated` (during the drive, press the zoom's - and + buttons) and `script_demo_VD_dt14dofSuspension`: do they move as smoothly as before, and are the zoom buttons easy to find and use? (A) Approve the newer player; (B) needs changes
 ### Merges
 - none asked for. MRG026, the suspension work, is merged (2027-01-01 03:29, main b9cd281, pull request 43); not released yet
 ### Waiting on other repos (nothing to do here)

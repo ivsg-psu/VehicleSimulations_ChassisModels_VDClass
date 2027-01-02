@@ -125,6 +125,10 @@
 % - The list of demos is in this script, as in the template (W189, D381);
 %   % fcn_VD_demoRunExample reads it, and no longer prints a description
 % - This script no longer reports the path clean-up itself: the bootstrap does
+% - The demos play through the newer demo player, fcn_VD_demoPanels as in
+%   % template v1.11 (W189): each step starts with a clean plot, a click is never
+%   % lost while a step is drawn, and animations may have zoom buttons. The
+%   % animated model ladder uses those buttons in place of its own
 %
 % TO-DO:
 %

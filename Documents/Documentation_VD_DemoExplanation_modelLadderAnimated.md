@@ -5,7 +5,7 @@
 **Status:** DRAFT 2, 2026-12-17, Sean Brennan (drafted with Claude, W070, W095, W128). Redone after Sean's two looks at the menu (D171 to D173; D178, MF19 to MF26).
 
 ## Review now
-- **(Claude to user)** After MF19 to MF26: do the zone shading on panel 2, the comparison choices along the bottom of the drive, the zoom strip in the top-right corner, and the column of signs read as intended?
+- **(Claude to user)** After MF19 to MF26: do the zone shading on panel 2, the comparison choices along the bottom of the drive, the zoom buttons in the top-right corner (the demo player's own since 2027-01-01), and the column of signs read as intended?
 
 ## How to run it
 First run `script_demo_VD` from the repo root, then choose this demo from its menu, or type:
@@ -18,7 +18,7 @@ demoStartPanel = 3; script_demo_VD_modelLadderAnimated
 ```
 The drive is one panel of about 115 steps (0.4 s of driving each). The blue ticks on the progress bar mark where each zone of the road begins, where the camera climbs to the next pair of models. On the drive panel:
 - **Camera on:** check boxes along the bottom of the plot, one per pair of neighboring models ("point mass vs kinematic bicycle" up to "st5dof vs dt7dof"), and "auto (follows the zones)". The ticked one is where the camera is; a choice works while paused too.
-- **Zoom:** the strip in the plot's top-right corner, where MATLAB's own axes toolbar would appear (that toolbar is hidden on the drive panel). Zoom out goes as far as showing all five roads at once; the scroll wheel works too, and the zoom is kept from frame to frame.
+- **Zoom:** the small - and + buttons in the plot's top-right corner, where MATLAB's own axes toolbar would appear (that toolbar is taken off on the drive panel). Three presses of - (0.33x) show all five roads at once, also while paused; the scroll wheel works too, and the zoom is kept from frame to frame. Another panel starts at 1.0x again.
 
 ## Panel by panel
 *(The numbers in the narration come from the run.)*
@@ -95,6 +95,7 @@ st2dofRun = fcn_VD_simulateModel("st2dof", [0 0 0; 40 0 0], vehicleParameters, 2
 - 2026-12-17, Claude (W128, D176): "How to run it" and "Panel by panel" redone for the 8 panels after Sean's menu review (MF3 to MF6).
 - 2026-12-17, Claude (W128, D178): the whole file redone for the current demo (the ladder road, two roads in view, the speed plan) and MF19 to MF26. Q181 (the view's size against the number of roads in view) closed: the setting `roadsInView = 2` came from Sean's 3:36 AM look, and zoom out now reaches all five roads (Claude's reading of the record; Sean may reopen it).
 - 2026-12-23, Claude (W147, W148): solid lines only, told apart by color and width; the picture redrawn; "lag" kept for a pure delay.
+- 2027-01-01, Claude (W189): the zoom buttons are the demo player's own (`AnimationControls`), no longer a strip this demo drew. Checked hidden with `scratch\claudeRun_W189_ladderCheck.m`, which replaces `claudeRun_MF19_ladderCheck.m` for the zoom and the comparison choices.
 
 ## Sources
 - `DemoScripts/script_demo_VD_modelLadderAnimated.m`; the hidden runs `scratch\claudeRun_W109_panelCheck.m` and `scratch\claudeRun_MF19_ladderCheck.m` (2026-12-17).

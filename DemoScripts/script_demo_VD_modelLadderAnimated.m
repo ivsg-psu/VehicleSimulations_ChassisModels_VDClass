@@ -89,6 +89,10 @@
 %   % Data/demoData_modelLadderAnimated.mat, so the demo opens at once (Sean, 2026-12-23
 %   % 5:27 AM); a changed setting or vehicle computes it again
 
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - The zoom buttons of the drive are the demo player's own (its panel field
+%   % AnimationControls), in place of the strip this demo drew itself (W189)
+
 % TO-DO:
 %
 % 2026_12_17 by Sean Brennan, sbrennan@psu.edu
@@ -116,8 +120,7 @@ speedChoice = "plan";        % "plan": one friction-limited speed plan (dry grip
 frameStep = 0.4;             % s of driving per frame (0.1 drew too many frames to play quickly, Sean 5:27 AM; 0.3 "maybe a bit slow", Sean 5:48 AM; one frame takes about 0.1 s to draw)
 angleDrawGain = 3;           % wheel and slip angles are drawn this many times larger
 secondsPerStep = 3;          % how long each still panel shows while playing
-flagAnimationStrip = true;   % a small strip of animation controls (zoom - and +) on the drive panel: a
-                             % mockup of an option Templates' navigator could offer (Sean, 5:35 AM)
+flagZoomControls = true;     % the demo player's zoom buttons (- and +) on the drive panel (Sean, 5:35 AM)
 
 %% Check that this repo is set up
 % Demo scripts use the repo's functions, so the path must be set first.
@@ -188,7 +191,6 @@ modelNames = modelsShown;
 sceneData = fcn_INTERNAL_scenery(roadPath, roadInfo, numel(modelNames), roadSpacing, shoulderWidth);
 sceneData.Runs = runs;
 sceneData.CrashRows = crashRows;
-sceneData.FlagAnimationStrip = flagAnimationStrip;
 sceneData.GhostRows = ghostRows;
 sceneData.BodyCorners = cornerOffsets;   % [forward left] of the body box's corners from the CG, m
 sceneData.CrashStations = nan(1, numel(runs));
@@ -240,6 +242,7 @@ animationPanel = fcn_INTERNAL_makePanel({sprintf(['The drive: %.0f s, %s. %s Tic
 	endTime, speedText, cameraText, angleDrawGain)}, ...
 	numFrames, frameStep, drawStage(3));
 animationPanel.Marks = markFrames;
+animationPanel.AnimationControls = flagZoomControls;
 setupLines = {sprintf(['Setup: one road (%s), copied %g m apart, one copy per model (%s); the same driver ' ...
 	'(%s: %s) steers each.'], roadInfo.Name, roadSpacing, strjoin(sceneData.Labels, ', '), driverChoice, driverText)};
 if any(ismember(modelNames, ["st5dof" "dt7dof"]))
@@ -501,6 +504,7 @@ panel.Nsteps = numSteps;
 panel.Seconds = secondsPerStep;
 panel.DrawFcn = drawFunction;
 panel.Marks = [];
+panel.AnimationControls = false;
 end % Ends fcn_INTERNAL_makePanel
 
 %% fcn_INTERNAL_listOrNone
@@ -534,42 +538,16 @@ function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepInde
 % of the drawing); 3 the drive, at frame stepIndex; 4 the summary (each
 % model's steering along the road)
 stepLines = {};
-% The reader's zoom (Sean, 5:30 AM: a scroll-wheel zoom "gets reset back
-% to the default value"): before the limits are reset, the width the
-% reader left the view at is compared with the width the demo last set;
-% the ratio becomes the zoom factor, kept between 0.5x and 3x, and every
-% later frame uses it. It starts at 1x on the first panel.
 demoFigure = ancestor(demoAxes, 'figure');
-if stage <= 2 || ~isappdata(demoFigure, 'ladderZoom')
-	setappdata(demoFigure, 'ladderZoom', 1);
-	setappdata(demoFigure, 'ladderViewWidth', []);
+if stage <= 2 || ~isappdata(demoFigure, 'ladderPairChoice')
 	setappdata(demoFigure, 'ladderPairChoice', 0);   % the camera follows the zones (MF4)
 end
-% Only between two drive frames: coming from another panel, the axes hold
-% that panel's limits, not a zoom
-if stage == 3 && isappdata(demoFigure, 'ladderLastStage') && getappdata(demoFigure, 'ladderLastStage') == 3
-	lastWidth = getappdata(demoFigure, 'ladderViewWidth');
-	nowWidth = diff(get(demoAxes, 'XLim'));
-	if ~isempty(lastWidth) && abs(nowWidth - lastWidth) > 1E-6*lastWidth
-		setappdata(demoFigure, 'ladderZoom', min(max(getappdata(demoFigure, 'ladderZoom')*nowWidth/lastWidth, 0.5), ...
-			fcn_INTERNAL_zoomMax(demoFigure)));
-	end
-end
-setappdata(demoFigure, 'ladderLastStage', stage);
-% The animation strip (zoom - and +), shown on the drive panel only
-if sceneData.FlagAnimationStrip
-	fcn_INTERNAL_animationStrip(demoFigure, demoAxes, stage == 3);
+% The zoom buttons belong to the player, and are shown on the drive panel only
+if stage == 3
+	fcn_INTERNAL_zoomRedraws(demoFigure);
 end
 % The pairwise-comparison choices (MF4, MF22), on the drive panel only
 fcn_INTERNAL_pairButtons(demoFigure, demoAxes, stage == 3, sceneData);
-% The navigator clears the axes' contents but keeps their look between
-% steps (limits, scaling, ticks, color, labels), so each stage starts from
-% MATLAB's defaults
-axis(demoAxes, 'normal');
-set(demoAxes, 'XLimMode', 'auto', 'YLimMode', 'auto', 'XTickMode', 'auto', 'YTickMode', 'auto', ...
-	'XTickLabelMode', 'auto', 'YTickLabelMode', 'auto', 'Color', [1 1 1], 'Box', 'off');
-grid(demoAxes, 'off');
-xlabel(demoAxes, ''); ylabel(demoAxes, '');
 switch stage
 	case 1
 		fcn_INTERNAL_drawOverview(demoAxes, sceneData);
@@ -611,50 +589,33 @@ switch stage
 end
 end % Ends fcn_INTERNAL_drawScene
 
-%% fcn_INTERNAL_animationStrip
-function fcn_INTERNAL_animationStrip(demoFigure, demoAxes, flagShow)
-% A MOCKUP of an optional "animation strip" for Templates' navigator
-% (Sean, 5:35 AM: most demos have no animation, so the navigator would
-% draw it only when asked, e.g. AnimationControls=true). Here the demo
-% makes it itself, the first time it is needed: zoom out (-), the zoom
-% now, zoom in (+). Each press changes the view width by 1.25x, kept
-% between 0.5x of the default and enough to show every road, and redraws
-% the frame at once (also while paused); later frames keep it. Shown only
-% on the drive panel, in the plot's top-right corner, where MATLAB's own
-% axes toolbar (with its zoom) would appear; that toolbar is hidden on the
-% drive panel, so a reader reaches for these buttons instead (MF23, Sean
-% 2026-12-17 2:07 PM: "the zoom bar should be ... 'atop' the zoom location
-% in figure, to have user avoid hitting the built-in zoom").
-stripSize = [150 34];
-stripHandle = findobj(demoFigure, 'Tag', 'demoAnimation_strip');
-if isempty(stripHandle)
-	stripColor = [0.94 0.94 0.94];
-	stripHandle = uipanel(demoFigure, 'Units', 'pixels', 'Position', [1 1 stripSize], 'BorderType', 'line', ...
-		'Title', '', 'BackgroundColor', stripColor, 'Tag', 'demoAnimation_strip');
-	uicontrol(stripHandle, 'Style', 'pushbutton', 'Units', 'pixels', 'Position', [4 4 30 26], 'String', char(8722), ...
-		'FontSize', 13, 'FontWeight', 'bold', 'TooltipString', 'Zoom out: see more road, up to every road at once', ...
-		'Tag', 'demoAnimation_zoomOut', 'Callback', @(~,~) fcn_INTERNAL_zoomPressed(demoFigure, 1.25));
-	uicontrol(stripHandle, 'Style', 'text', 'Units', 'pixels', 'Position', [38 8 72 18], 'String', 'zoom 1.0x', ...
-		'FontSize', 9, 'BackgroundColor', stripColor, 'Tag', 'demoAnimation_zoomText');
-	uicontrol(stripHandle, 'Style', 'pushbutton', 'Units', 'pixels', 'Position', [114 4 30 26], 'String', '+', ...
-		'FontSize', 13, 'FontWeight', 'bold', 'TooltipString', 'Zoom in: see the vehicles closer (up to 2x)', ...
-		'Tag', 'demoAnimation_zoomIn', 'Callback', @(~,~) fcn_INTERNAL_zoomPressed(demoFigure, 1/1.25));
-end
-if flagShow
-	axesPixels = getpixelposition(demoAxes, true);
-	set(stripHandle, 'Position', [axesPixels(1) + axesPixels(3) - stripSize(1) - 4, ...
-		axesPixels(2) + axesPixels(4) - stripSize(2) - 4, stripSize], 'Visible', 'on');
-	zoomFactor = 1;
-	if isappdata(demoFigure, 'ladderZoom')
-		zoomFactor = getappdata(demoFigure, 'ladderZoom');
+%% fcn_INTERNAL_zoomRedraws
+function fcn_INTERNAL_zoomRedraws(demoFigure)
+% The player's zoom buttons only change the limits. Here a wider view also
+% shows more roads (MF21), and a frame draws only the roads in view, so each
+% press also draws the frame again, at once, also while paused. Done once:
+% the buttons stay as long as the figure
+for buttonTag = ["demoPanels_zoomOut" "demoPanels_zoomIn"]
+	zoomButton = findobj(demoFigure, 'Tag', buttonTag);
+	if isempty(zoomButton) || isappdata(zoomButton, 'ladderRedraws')
+		continue
 	end
-	set(findobj(stripHandle, 'Tag', 'demoAnimation_zoomText'), 'String', sprintf('zoom %.2gx', 1/zoomFactor));
-	set(demoAxes.Toolbar, 'Visible', 'off');
-else
-	set(stripHandle, 'Visible', 'off');
-	set(demoAxes.Toolbar, 'Visible', 'on');
+	playersCallback = get(zoomButton, 'Callback');
+	set(zoomButton, 'Callback', @(button, event) fcn_INTERNAL_zoomPressed(button, event, playersCallback));
+	setappdata(zoomButton, 'ladderRedraws', true);
 end
-end % Ends fcn_INTERNAL_animationStrip
+end % Ends fcn_INTERNAL_zoomRedraws
+
+%% fcn_INTERNAL_widthFactor
+function widthFactor = fcn_INTERNAL_widthFactor(demoFigure)
+% How many times wider than usual the reader has made the view, with the
+% player's zoom buttons or the scroll wheel: 2 at a zoom of 0.5x
+widthFactor = 1;
+state = getappdata(demoFigure, 'demoPanelsState');
+if isfield(state, 'ViewZoom')
+	widthFactor = 1/sqrt(prod(state.ViewZoom));
+end
+end % Ends fcn_INTERNAL_widthFactor
 
 %% fcn_INTERNAL_pairButtons
 function fcn_INTERNAL_pairButtons(demoFigure, demoAxes, flagShow, sceneData)
@@ -742,40 +703,18 @@ function fcn_INTERNAL_pairPressed(demoFigure, pairChoice)
 % One press of a comparison button: the camera's pair (0 = auto), then
 % the frame shown is drawn again at once (also while paused)
 setappdata(demoFigure, 'ladderPairChoice', pairChoice);
-state = getappdata(demoFigure, 'demoPanelsState');
-delete(allchild(state.Axes));
-hold(state.Axes, 'on');
-state.Panels(state.Panel).DrawFcn(state.Axes, state.Step);
-drawnow;
+redrawStep = getappdata(demoFigure, 'demoPanelsRedraw');
+redrawStep();
 end % Ends fcn_INTERNAL_pairPressed
 
 %% fcn_INTERNAL_zoomPressed
-function fcn_INTERNAL_zoomPressed(demoFigure, widthFactor)
-% One press of zoom - or +: the view width times widthFactor (0.5x to 3x
-% of the default), then the frame shown is drawn again. The mockup reads
-% the navigator's state to redraw; Templates' version would have its own
-% "redraw this step" call (one of the things to ask for, W112).
-zoomFactor = 1;
-if isappdata(demoFigure, 'ladderZoom')
-	zoomFactor = getappdata(demoFigure, 'ladderZoom');
-end
-setappdata(demoFigure, 'ladderZoom', min(max(zoomFactor*widthFactor, 0.5), fcn_INTERNAL_zoomMax(demoFigure)));
-state = getappdata(demoFigure, 'demoPanelsState');
-delete(allchild(state.Axes));
-hold(state.Axes, 'on');
-state.Panels(state.Panel).DrawFcn(state.Axes, state.Step);
-drawnow;
+function fcn_INTERNAL_zoomPressed(zoomButton, event, playersCallback)
+% One press of zoom - or +: what the player does with it, then the frame
+% shown is drawn again, with every road the new view reaches
+playersCallback(zoomButton, event);
+redrawStep = getappdata(ancestor(zoomButton, 'figure'), 'demoPanelsRedraw');
+redrawStep();
 end % Ends fcn_INTERNAL_zoomPressed
-
-%% fcn_INTERNAL_zoomMax
-function zoomMax = fcn_INTERNAL_zoomMax(demoFigure)
-% The widest zoom out: enough to show every road (set by each drive
-% frame), at least 3x (MF21)
-zoomMax = 3;
-if isappdata(demoFigure, 'ladderZoomMax')
-	zoomMax = getappdata(demoFigure, 'ladderZoomMax');
-end
-end % Ends fcn_INTERNAL_zoomMax
 
 %% fcn_INTERNAL_drawOverview
 function fcn_INTERNAL_drawOverview(demoAxes, sceneData)
@@ -975,15 +914,14 @@ flagZoomedOut = nargin >= 5;
 if ~flagZoomedOut
 	viewHeight = sceneData.Spacing*(sceneData.RoadsInView - 1) + 9;   % 4.5 m beyond the outer roads' centers (room for the names)
 	viewWidth = max(sceneData.ViewWidth, viewHeight/aspect);
-	% The reader's zoom, if any (0.5x of this width up to whatever shows
-	% every road, at least 3x: MF21, Sean 2026-12-17 2:07 PM: "Am unable to
-	% see all 5 vehicles, even with max zoom out")
-	demoFigure = ancestor(demoAxes, 'figure');
-	allRoadsHeight = sceneData.Spacing*(numel(sceneData.Runs) - 1) + 9;
-	setappdata(demoFigure, 'ladderZoomMax', max(3, 1.05*allRoadsHeight/(viewWidth*aspect)));
-	if isappdata(demoFigure, 'ladderZoom')
-		viewWidth = viewWidth*getappdata(demoFigure, 'ladderZoom');
-	end
+	limitsWidth = viewWidth;
+	% The reader's zoom: the roads, the cars and the view's center are chosen
+	% for the width the reader sees (MF21, Sean 2026-12-17 2:07 PM: "Am unable
+	% to see all 5 vehicles, even with max zoom out"). The limits set below are
+	% those without the zoom, because the player then applies it to them
+	viewWidth = viewWidth*fcn_INTERNAL_widthFactor(ancestor(demoAxes, 'figure'));
+else
+	limitsWidth = viewWidth;
 end
 viewHeight = viewWidth*aspect;
 % A fixed 1:1 aspect (axis equal took about 19 ms a frame, profiled)
@@ -1028,7 +966,7 @@ for ith_view = 1:numel(inView)
 	offRoad(ith_view) = thisRun.Y(kNow) - interp1(sceneData.Road(:,1), sceneData.Road(:,2), thisRun.X(kNow), 'linear', 'extrap');
 end
 centerY = centerY + min(max(mean(offRoad), -4), 4);
-xlim(demoAxes, centerX + viewWidth/2*[-1 1]); ylim(demoAxes, centerY + viewHeight/2*[-1 1]);
+xlim(demoAxes, centerX + limitsWidth/2*[-1 1]); ylim(demoAxes, centerY + limitsWidth*aspect/2*[-1 1]);
 % Only the roads that reach the view are drawn (five roads and their cars
 % took 300 ms a frame, 2026-12-17): a road is drawn when some part of it
 % across the view's width comes within the view's height, plus 4 m for
@@ -1040,10 +978,6 @@ for ith_road = 1:numel(runs)
 	if any(abs(roadYsAcross + sceneData.Spacing*(ith_road - 1) - centerY) < viewHeight/2 + 4)
 		drawnRoads(end+1) = ith_road; %#ok<AGROW>
 	end
-end
-if ~flagZoomedOut
-	% The width set, so the next frame can tell whether the reader zoomed
-	setappdata(ancestor(demoAxes, 'figure'), 'ladderViewWidth', viewWidth);
 end
 
 % Roads: 12 ft bands, only the part near the view; grey, but white-blue
