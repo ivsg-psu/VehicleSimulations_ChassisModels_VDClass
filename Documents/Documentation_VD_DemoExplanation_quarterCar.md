@@ -19,6 +19,7 @@ demoStartPanel = 6; script_demo_VD_quarterCar
 The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
 
 ## Panel by panel
+Units: speeds in m/s, distances in m, heights in cm or mm, forces in kN and masses in kg, as in the figure.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
@@ -124,6 +125,7 @@ fcn_VD_suspensionQuarterCarFlexibleTire(roadPath, 10, times, ArmLength=0.4, FigN
 The models: `script_test_fcn_VD_suspensionQuarterCarRigidTire` (against the textbook's free swing and steady sine response, and the wave height at which lift-off starts) and `script_test_fcn_VD_suspensionQuarterCarAirborne` (against the first model on a gentle road, the moment of lift-off, and a free fall at g) and `script_test_fcn_VD_suspensionQuarterCarFlexibleTire` (against the exact solution of the linear equations, the first model with a very stiff tire, a free fall at g, the round tire's geometry, and an endless arm). The road: `script_test_fcn_VD_roadSurfaceRandomHeight`. The spring's and the damper's points: `script_test_fcn_VD_plotSpringPoints`, `script_test_fcn_VD_plotDamperPoints`. The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20028. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, every number has a unit, and the axes' units are in square brackets. The pictures are redrawn; no result has changed.
 - 2026-12-30, Claude: the wheel weighs 39 kg, not 20 (Q430 A, D348, W193): new numbers in panels 5 to 9, the same statements.
 - 2026-12-29, Claude: new panel 9, the smoothed road (Q421: "Yes, new panel"; W190). T029: "Approve panel 9" (D340).
 - 2026-12-28, Claude: panel 8's lower plot has a legend that names the two motions compared. T026: "the animations look very good overall", with this edit asked for as the last one (D327).

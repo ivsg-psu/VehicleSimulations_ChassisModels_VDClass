@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q464 · S001 · W207 (W167 to W169 are free too) · D388 · T047 · B023 · L047 · R001**
+**ID ledger: next Q473 · S001 · W207 (W167 to W169 are free too) · D388 · T047 · B025 · L047 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -76,7 +76,9 @@
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-- none now (Q442, Q445 and Q459 to Q463 answered 2027-01-01 21:32, D387)
+- **Q464 to Q466** (2027-01-01 21:50; W198): the parking demo's mock-up, `Documents/Documentation_VDClass_Review_ParkingDemo.md`, options there
+- **Q467 to Q469** (2027-01-01 21:51; W205): Demo 5's mock-up, `Documents/Documentation_VDClass_Review_VehicleParametersDemo.md`, options there
+- **Q470 to Q472** (2027-01-01 21:52; W204): the speed planner demo's mock-up, `Documents/Documentation_VDClass_Review_SpeedPlannerDemo.md`, options there
 ### Tests to run
 - **T046** (2027-01-01 21:33; W195): in the demo menu (`script_demo_VD`), type 14 and look at the line at the bottom, then press Enter: does choosing a demo this way feel right? Claude could only send the keys to a hidden menu. (A) Approve; (B) needs changes
 ### Merges
@@ -86,7 +88,9 @@
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).
 
 ## Bugs (open)
-- none open. Closed since the last tidy: B002 to B022; their records are in git (see the top of this file) and, for B021 and B022, in the release notes.
+- **B023** (2027-01-01 21:50, found while drawing the parking mock-up; fixed with W198) `Functions/Parking/`: (a) `fcn_VD_parkingPlotParkingSpot`: a spot is drawn 5 cm too wide (9/3.218, should be 9/3.281), its front line lies inside the car's nose, and `isfield` has its inputs swapped; (b) `fcn_VD_parkingCalcEntryArcExitPaths`: a change of heading across 180 deg is not wrapped, so a spot that can be reached is refused, and a goal with the same heading gives NaN; (c) `fcn_VD_parkingFillStandardParkingTurnPath` stops when `Data/parkingData.mat` is missing (`predictedTurnRadius` undefined); (d) the parking functions open an empty figure in fast mode. Read by Claude: (a) and (c), and the missing wrap of (b); the rest as the agent reported it
+- **B024** (2027-01-01 21:52, found with the speed planner mock-up; Q472) `fcn_VD_computePredictiveSafetySpeedProfile`, lines 732 to 745: `sBrakingStart` and `brakingDistance` give the first braking for anything, not for the obstacle. With a bend before the obstacle it reports 212.2 m where 58.9 m is right. The speed plan is right. Read by Claude in the code
+- Closed since the last tidy: B002 to B022; their records are in git (see the top of this file) and, for B021 and B022, in the release notes.
 
 ## Item notes
 - **W153** (Sean, 2026-12-22, D272; parked; a list first) **Standard maneuvers from ISO, SAE, ASTM and others.** Today: five paths (lane change, corner, eased corner, work zone, winding road) and five steering cases (zero, constant, single sine, repeated sine, PRBS), none tied to a standard. First step: a list of the standard tests with their sources checked, which of them this library can run, and Sean's choice.

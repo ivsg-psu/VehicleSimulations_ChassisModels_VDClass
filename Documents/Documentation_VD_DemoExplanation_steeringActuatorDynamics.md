@@ -19,12 +19,13 @@ demoStartPanel = 2; script_demo_VD_steeringActuatorDynamics
 The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
 
 ## Panel by panel
+Units: speeds in m/s, distances in m, steering in rad and times in s.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
 | 1 of 3, steps 1 and 2 | The road-wheel angle against time when 0.035 rad (2&deg;) is asked for: instantaneous, then through an actuator with a 3 Hz bandwidth, critically damped | The same final angle, no overshoot, 90% of the step after 0.14 s. |
 | 2 of 3, steps 1 and 2 | Open loop: the same two inputs into dt7dof at 20 m/s. Yaw rate, lateral velocity, path | The same overshoot (0.17 rad/s) and the same steady turn (0.16 rad/s, 0.3 g), 0.07 s later. The paths are at most 0.4 m apart after 3 s. |
-| 3 of 3, steps 1 to 3 | Closed loop: a driver looking 0.3 s ahead drives a lane change at 20 m/s. Tuned without the actuator (gain 0.7 rad/m); the same driver with it; then a gentler driver (0.2 rad/m), both ways | Without the actuator the tuned driver stays within 0.04 m. With it, the steering swings up to its 30&deg; limit and the car weaves without settling (0.12 m in the last 2 s). The gentle driver is hardly changed (0.14 and 0.13 m). |
+| 3 of 3, steps 1 to 3 | Closed loop: a driver looking 0.3 s ahead drives a lane change at 20 m/s. Tuned without the actuator (gain 0.7 rad/m); the same driver with it; then a gentler driver (0.2 rad/m), both ways | Without the actuator the tuned driver stays within 0.04 m. With it, the steering swings up to its 30&deg; limit and the car weaves without settling (0.12 m in the last 2 s). The gentle driver is hardly changed (0.14 m and 0.13 m). |
 
 ## The idea
 As a student would type it:
@@ -63,6 +64,7 @@ Then give a solver `SteeringSubsystem=steeringActuator`. Leave it out and the st
 The actuator: `script_test_fcn_VD_controllerSubsystemSteeringSecondOrder`. The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20020. Its panels: Claude's hidden panel check (PASS 2026-12-22, 3 panels, 7 steps).
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, and the degree axis of panel 3 is labeled. The picture is redrawn; no result has changed.
 - 2026-12-21, Claude: first version, a driver in the loop on dt7dof with growing lag (8 panels).
 - 2026-12-22, Claude: rebuilt on Sean's two panels.
 - 2026-12-22, Claude (Q332 A): panel 2 says the lag can matter more with a driver in the loop; the last-panel picture redrawn. Closed: is "hardly changes what the car does, only when" the message? Sean: yes, with that sentence added.

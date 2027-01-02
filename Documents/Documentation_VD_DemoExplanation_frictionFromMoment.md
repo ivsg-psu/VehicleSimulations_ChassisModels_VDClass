@@ -18,6 +18,7 @@ demoStartPanel = 2; script_demo_VD_frictionFromMoment
 ```
 
 ## Panel by panel
+Units: moments in N-m, speeds in m/s, times in s, and angles in rad and deg, as in the figure; friction and wheel slip are ratios, without a unit.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
@@ -56,6 +57,7 @@ Leave `wheelSlips` out and the estimator assumes none, as in the paper it comes 
 The function: `script_test_fcn_VD_tireBrushFrictionFromMoment`. The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20023. Its panels: Claude's hidden panel check (PASS 2026-12-22, 3 panels, 9 steps).
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, every number has a unit, and ratios no longer carry "[-]". The picture is redrawn; no result has changed.
 - 2026-12-22, Claude: first version (Q345 A, D270).
 - 2026-12-22, Claude (W151, D272): new panel 3, the estimator in Simulink.
 - 2026-12-22, Claude (D275): the Simulink panel and the three failure cases taken out; the map in their place; results stored, so the demo starts at once.

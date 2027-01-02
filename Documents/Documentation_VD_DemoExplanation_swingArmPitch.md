@@ -23,6 +23,7 @@ All animations play once, in real time, but for 16b, which plays five times slow
 - **Green** is a design that keeps an axle's springs still (100%), with orange for 50% and red for 0%. **Blue** is always the anti-pitch design of a car with one driven axle. The other colors name kinds of brakes, drives or axles, listed beside the car.
 
 ## Panel by panel
+Units: distances in m, small motions in cm (the hop in mm), angles in degrees (deg), forces in kN and accelerations in g (9.81 m/s^2), as in the figure.
 18 panels; panels 6, 7, 11, 15 and 16 have steps (a, b, c).
 
 | Part | Panels | What the reader learns |
@@ -162,6 +163,7 @@ The arms' forces, against the work they do in a small turn about their pivot: `s
 (none)
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, every number has a unit, and the axes' units are in square brackets. The pictures are redrawn; no result has changed.
 - 2027-01-01 01:26, Sean approved the demo (T039e, D367).
 - 2027-01-01 00:58, Claude: every sequence plays once and a still panel stays 3 seconds, instead of five times and 20 seconds (L044, T039d; Sean stopped at panel 3: "The panels are taking way too long to review due to inappropriate pause lengths").
 - 2027-01-01, Claude: built (W157, D366), the fourth version. Panel 11 has three steps, and blue now always means anti-pitch with one driven axle. Panels 15 and 16b move. The table of Sean's comments on the second version, and what was done with each, is in this page as of commit `14f8116`. Q441: A.

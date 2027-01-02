@@ -697,7 +697,7 @@ All values can change with the load in the car (passengers, fuel, cargo). They a
 |---|---|---|---|
 | `Mass` (test mass) | 1380 kg | NR | Equal to the curb mass. |
 | `MassCurb`, `MassGross` | 1380 kg, 1805 kg | NR | |
-| `MassCurbFrontAxle`, `MassCurbRearAxle` | 765.9 kg, 614.1 kg | NR | **Does not agree with `DistancesCGFromRearAxle`:** these masses put 55.5% of the weight on the front axle, which places the CG 1.50 m ahead of the rear axle, not 1.63 m (60.4% front). Treated as suspect; the models use 1.63 m until a source settles it (D055, bug B005). |
+| `MassCurbFrontAxle`, `MassCurbRearAxle` | 833.1 kg, 546.9 kg | E | They follow from `MassCurb` and `DistancesCGFromRearAxle`: with the CG 1.63 m ahead of the rear axle, 60.4% of the weight is on the front axle (D212). The file's earlier values, 765.9 and 614.1 kg, did not agree with that place. |
 | `Ixx`, `Iyy`, `Izz` (and curb, gross) | 350, 1700, 1800 kg-m^2 | NR | |
 | `DistancesWheelbase` | 2.70 m | NR | |
 | `DistancesLength`, `DistancesFrontOverhang`, `DistancesRearOverhang` | 4.48, 0.924, 0.856 m | NR | Wheelbase + overhangs = length, as it should. (The `_Text` of the front overhang wrongly says "from the rear axle": bug B004.) |

@@ -19,15 +19,15 @@ demoStartPanel = 5; script_demo_VD_workflowClosedLoop
 The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
 
 ## Panel by panel
-The path is on top (the Y axis is stretched), the lateral error below. This is the second of three workflows: maneuver, driver, chassis, and back to the driver (the loop), then an assessment.
+The path is on top (the Y axis is stretched), the lateral error below. This is the second of three workflows: maneuver, driver, chassis, and back to the driver (the loop), then an assessment. Units: distances in m, speeds in m/s, times in s, steering in degrees and degrees per second.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
 | 1 of 6 | The goal | Nothing is drawn yet. |
-| 2 of 6 | 1. Maneuver: the reference path (wide grey) | The standard 60 m lane change at 20 m/s (45 mph), with straight road added after it. This time it is a *path to follow*, not steering planned in advance. |
-| 3 of 6 | 2. Driver: the car at the start (blue dot) and the point it looks at (triangle) | A look-ahead proportional driver ("lookAheadP"): it looks 10 m ahead, finds how far that point is off the path, and steers 0.05 rad per meter of that offset. Its knobs: `LookAheadDistance`, `ProportionalGain`, `MaxSteeringAngle`. |
-| 4 of 6 | 3. Chassis: where st2dof went (blue), for 12.4 s | It lands on the new lane, with a small overshoot just after the lane change. |
-| 5 of 6 | 4. Assessment: the lateral error along the path (below), inside a green band of ±1 m | The largest error is about 0.43 m (circle, at the overshoot, on both plots); the steering stays under 2° and 4°/s, far inside the 30° and 30°/s limits. Result: PASS. |
+| 2 of 6 | Maneuver: the reference path (wide grey) | The standard 60 m lane change at 20 m/s (45 mph), with straight road added after it. This time it is a *path to follow*, not steering planned in advance. |
+| 3 of 6 | Driver: the car at the start (blue dot) and the point it looks at (triangle) | A look-ahead proportional driver ("lookAheadP"): it looks 10 m ahead, finds how far that point is off the path, and steers 0.05 rad per meter of that offset. Its knobs: `LookAheadDistance`, `ProportionalGain`, `MaxSteeringAngle`. |
+| 4 of 6 | Chassis: where st2dof went (blue), for 12.4 s | It lands on the new lane, with a small overshoot just after the lane change. |
+| 5 of 6 | Assessment: the lateral error along the path (below), inside a green band of ±1 m | The largest error is about 0.43 m (circle, at the overshoot, on both plots); the steering stays under 2° and 4°/s, far inside the 30° and 30°/s limits. Result: PASS. |
 | 6 of 6 | Summary | The same st2dof that missed the lane by 1.3 m open loop (Workflow 1) now lands on it. |
 
 ## The idea
@@ -78,6 +78,7 @@ The functions: `script_test_fcn_VD_st2dofClosedLoopControllerRK4`, `script_test_
 - (none open)
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, every number has a unit, and the summary names the panel. The picture is redrawn; no result has changed.
 - 2026-12-11, Claude: first write (W082, D114), from the demo's own story lines and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; panel table, how to run it, the idea, try this; the driver panel marks the look-ahead point; nothing printed to the Command Window; the picture is the new last panel, `..._lastPanel.png` (L024); legends sit where there is no data (W093).
 - 2026-12-23, Claude (W147): solid lines only, told apart by color and width; the picture redrawn, and panel 5's and 6's numbers from the same run (they were from before the tire parameters changed).

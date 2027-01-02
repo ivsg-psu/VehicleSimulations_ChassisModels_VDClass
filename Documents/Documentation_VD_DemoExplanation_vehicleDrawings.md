@@ -38,12 +38,16 @@ fcn_VD_plotVehicleStickFigureSide(vehicleParameters, struct('BodyPitch',0.04), F
 4. To animate, keep the function's first output and hand it back as `PlotDetails.Handles` at every step: the same drawing then moves.
 
 ## Panel by panel
+Units: distances in m, forces in N and angles in rad.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
 | 1 of 3 | The drawings side by side, with its function and options | Each model is drawn with only what it has: the point mass has no wheels, the kinematic bicycle's wheels point where they travel, st2dof adds slip and cornering forces, st5dof drive and brake forces, dt7dof two more wheels |
 | 2 of 3 | dt7dof's drawing, large, with each part named in its own color | The gap between a wheel and the thin line through it is the slip angle |
 | 3 of 3 | The five lines above, and the two drawings they make | The same lines are printed in the Command Window, to copy |
+
+## The last panel
+![The vehicle drawings demo's last panel: the five lines to type, and below them the two drawings they make, a four-wheel car seen from above, turned by 0.3 rad and steering, and a car seen from the side with its nose pitched down.](../Images/DemoExplanation_vehicleDrawings_lastPanel.png)
 
 ## Design questions and choices
 1. **Why a demo of its own, and why first?** Sean asked for one image that shows the models next to each other, as the first panel of Demo 1 or as a new demo (D325). It is a new one, first in the menu, because the later demos use these drawings, and because the image is then found at once. Every other demo's number went up by one.
@@ -56,5 +60,6 @@ fcn_VD_plotVehicleStickFigureSide(vehicleParameters, struct('BodyPitch',0.04), F
 The functions: `script_test_fcn_VD_plotVehicleStickFigure`, `script_test_fcn_VD_plotVehicleStickFigureSide`, `script_test_fcn_VD_plotSpringPoints`, `script_test_fcn_VD_plotDamperPoints`. The demo, and the five lines: `script_test_fcn_VD_demoRunExample`, TEST case 20029. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number. The picture of the last panel is new.
 - 2026-12-28, Claude: T025: "Yes, use it" (D328).
 - 2026-12-28, Claude: first write (W185).

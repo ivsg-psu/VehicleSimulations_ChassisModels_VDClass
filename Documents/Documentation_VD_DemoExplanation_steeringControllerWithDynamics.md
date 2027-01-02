@@ -18,6 +18,7 @@ demoStartPanel = 2; script_demo_VD_steeringControllerWithDynamics
 ```
 
 ## Panel by panel
+Units: forces in kN, distances in m, speeds in m/s, times in s (short delays in ms), angles in rad with degrees beside them.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
@@ -55,5 +56,6 @@ As a student would type it:
 The options: `script_test_fcn_VD_st2dofClosedLoopControllerRK4` (20008 to 20010), `script_test_fcn_VD_controllerDriverPathTune` (20005). The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20024.
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, the tables' titles give the unit of their numbers, and the axes' units are in square brackets. The picture is redrawn; no result has changed.
 - 2026-12-22, Claude: first version (W149, D272).
 - 2026-12-22, Claude (D275): the results are stored in `Data/demoData_steeringControllerWithDynamics.mat`, so the demo starts at once; set `demoRecompute = true;` first to compute them again.

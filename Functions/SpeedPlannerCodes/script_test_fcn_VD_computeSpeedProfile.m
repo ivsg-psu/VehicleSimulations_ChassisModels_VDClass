@@ -15,6 +15,8 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_computeSpeedProfile
 %   % * Section titles and header as in the IVSG template; same code (W189)
+%   % * New TEST case 20004 (figures 20004 to 20006): Gao's Figures 5-4 to
+%   %   5-6, from script_VD_reproduceGaoChapter5Figs by A. Batchu (W204)
 
 % TO-DO:
 %
@@ -470,6 +472,172 @@ ylim([min(end_values) - 1e-5, max(end_values) + 1e-5]);
 % Variable values: results at ds = 1, 0.5, 0.25 should agree to within
 % 1e-3 m/s (RK4 has O(ds^4) error).
 assert(abs(end_values(3) - end_values(5)) < 1e-3);
+
+%% TEST case: Gao's dissertation, Figures 5-4 to 5-6: an oval with four low-friction patches
+% From script_VD_reproduceGaoChapter5Figs, written on 2026_07_09 by Aneesh
+% Batchu, abb6486@psu.edu: "Reproduction of Gao dissertation Figures 5-4,
+% 5-5, and 5-6". Same road, friction, grade, and planner settings. The road
+% is read off Gao's figures, so the comparison with them is by eye; the
+% assertions check what the figures show.
+
+figNum = 20004;
+titleString = sprintf('TEST case: Gao Figure 5-4, the oval road');
+fprintf(1, 'Figure %.0f: %s\n', figNum, titleString);
+
+% The oval: two straights of 300 m and two turns of 190 m radius, with a
+% 150 m spiral into and out of each turn. It starts in the middle of the
+% bottom straight, and ends there.
+turnRadius = 190;
+spiralLength = 150;
+arcAngle = pi - spiralLength/turnRadius; % each spiral turns half as much as an arc of its length
+
+clear roadSpec
+roadSpec = struct( ...
+	'type',    {'straight', 'spiral', 'arc', 'spiral', 'straight', 'spiral', 'arc', 'spiral', 'straight'}, ...
+	'length',  {150, spiralLength, [], spiralLength, 300, spiralLength, [], spiralLength, 150}, ...
+	'radius',  {[], [], turnRadius, [], [], [], turnRadius, [], []}, ...
+	'angle',   {[], [], arcAngle, [], [], [], arcAngle, [], []}, ...
+	'k_start', {[], 0, [], 1/turnRadius, [], 0, [], 1/turnRadius, []}, ...
+	'k_end',   {[], 1/turnRadius, [], 0, [], 1/turnRadius, [], 0, []}, ...
+	'grade',   []);
+
+% Friction 0.85, and four patches with less
+clear frictionSpec
+frictionSpec = struct( ...
+	'mu_default', 0.85, ...
+	's_start',    {420, 790, 1180, 1480}, ...
+	's_end',      {790, 1180, 1480, 1790}, ...
+	'mu',         {0.30, 0.40, 0.15, 0.35});
+
+ds = 1;
+[road, mu] = fcn_VD_buildSampleRoad(roadSpec, frictionSpec, ds, -1);
+
+% Uphill into the first turn, and downhill after it
+road.theta = zeros(size(road.s));
+road.theta(road.s >= 100 & road.s <= 350) = +0.06;
+road.theta(road.s >= 850 & road.s <= 1050) = -0.06;
+
+clear plannerSettings
+plannerSettings.U_posted   = 50.0;
+plannerSettings.U_initial  = 50.0;
+plannerSettings.U_terminal = 50.0;
+plannerSettings.lambda     = 0.95;
+plannerSettings.g          = 9.81;
+
+[Ux_desired, speedProfileData] = ...
+	fcn_VD_computeSpeedProfile(road, mu, plannerSettings, -1);
+
+% The two limits that the plan must respect, worked out here again, not
+% taken from the function: the friction that may be used (as an
+% acceleration), and the speed at which turning and holding the car on the
+% grade use all of it
+gravity = plannerSettings.g;
+frictionLimit = plannerSettings.lambda*mu*gravity.*cos(road.theta);
+turningLimit = sqrt(frictionLimit.^2 - (gravity*sin(road.theta)).^2);
+cornerSpeed = sqrt(turningLimit./max(abs(road.kappa), 1e-12));
+
+% The friction the plan uses, from the slope of the planned speed. Each
+% value is for the middle of a step
+middleOf = @(values) (values(1:end-1) + values(2:end))/2;
+forwardAcceleration = diff(Ux_desired.^2)/2./diff(road.s);
+frictionUsed = hypot(forwardAcceleration + gravity*sin(middleOf(road.theta)), ...
+	middleOf(road.kappa.*Ux_desired.^2));
+
+% Gao Figure 5-4: the road from above, colored by the kind of piece
+pieceColors = struct('straight', [0.20 0.80 0.20], 'spiral', [0.00 0.20 0.90], 'arc', [0.95 0.15 0.85]);
+figure(figNum); clf;
+hold on;
+grid on;
+axis equal;
+for ith_piece = 1:numel(roadSpec)
+	inPiece = road.s >= road.segments(ith_piece,1) & road.s <= road.segments(ith_piece,2);
+	plot(road.x(inPiece) + 150, road.y(inPiece) - 200, '-', 'LineWidth', 3, 'Color', pieceColors.(roadSpec(ith_piece).type));
+end
+plot(150, -200, 'o', 'MarkerSize', 10, 'MarkerFaceColor', 'r', 'MarkerEdgeColor', 'r');
+xlim([-300 600]);
+xlabel('East [m]');
+ylabel('North [m]');
+legend({'Straight', 'Spiral', 'Arc'}, 'Location', 'best');
+sgtitle(titleString, 'Interpreter', 'none');
+
+% Gao Figure 5-5: curvature, friction, and grade along the road
+figure(figNum + 1); clf;
+plottedValues = {road.kappa, mu, 100*tan(road.theta)};
+plottedNames = {'Curvature [1/m]', 'Friction coefficient', 'Grade [%]'};
+for ith_plot = 1:3
+	subplot(3,1,ith_plot);
+	plot(road.s, plottedValues{ith_plot}, '-', 'LineWidth', 2);
+	grid on;
+	xlim([0 road.s(end)]);
+	ylabel(plottedNames{ith_plot});
+end
+xlabel('Station [m]');
+sgtitle('TEST case: Gao Figure 5-5, curvature, friction, and grade', 'Interpreter', 'none');
+
+% Gao Figure 5-6: the speed plan, and the friction it uses
+figure(figNum + 2); clf;
+subplot(2,1,1);
+hold on;
+grid on;
+plot(road.s, speedProfileData.U_corner, '-', 'LineWidth', 6, 'Color', [0.85 0.70 0.10], 'DisplayName', 'Limit of the curves');
+plot(road.s, speedProfileData.U_forward, '-', 'LineWidth', 4, 'Color', [0.20 0.80 0.20], 'DisplayName', 'Forward pass');
+plot(road.s, speedProfileData.U_backward, '-', 'LineWidth', 3, 'Color', [0.95 0.15 0.85], 'DisplayName', 'Backward pass');
+plot(road.s, Ux_desired, '-', 'LineWidth', 1.5, 'Color', [0 0 1], 'DisplayName', 'Plan');
+xlim([0 road.s(end)]);
+ylim([0 55]);
+ylabel('Speed [m/s]');
+legend('Location', 'south', 'NumColumns', 2);
+subplot(2,1,2);
+hold on;
+grid on;
+plot(road.s, frictionLimit, '-', 'LineWidth', 3, 'Color', [0.6 0.6 0.6], 'DisplayName', 'Limit');
+plot(middleOf(road.s), frictionUsed, '-', 'LineWidth', 1.5, 'Color', [0.9 0.1 0.1], 'DisplayName', 'Used by the plan');
+xlim([0 road.s(end)]);
+ylim([0 9]);
+xlabel('Station [m]');
+ylabel('Friction [m/s^2]');
+legend('Location', 'best');
+sgtitle('TEST case: Gao Figure 5-6, speed plan and friction', 'Interpreter', 'none');
+
+% Variable types and sizes
+assert(isnumeric(Ux_desired));
+assert(isstruct(speedProfileData));
+assert(isequal(size(Ux_desired), size(road.s)));
+
+% The road closes on itself: one full turn, back at the start
+assert(abs(road.psi(end) - 2*pi) < 1e-3);
+assert(hypot(road.x(end) - road.x(1), road.y(end) - road.y(1)) < 0.1);
+
+% The plan starts and ends at 50 m/s, and is never above the posted speed
+% or the speed that the curves allow
+assert(abs(Ux_desired(1) - 50) < 1e-9);
+assert(abs(Ux_desired(end) - 50) < 1e-9);
+assert(all(Ux_desired <= plannerSettings.U_posted + 1e-9));
+assert(all(Ux_desired <= cornerSpeed + 1e-9));
+
+% The plan never uses more friction than it may. The 0.1% covers the steps
+% of 1 m, in which the slope is a mean value
+assert(all(frictionUsed <= 1.001*middleOf(frictionLimit)));
+
+% The friction drops at the start of the first patch and of the third. The
+% plan brakes all through the 50 m before each. At the other two the
+% friction rises, so there is nothing to brake for
+frictionDrops = road.s(find(diff(mu) < 0) + 1);
+assert(numel(frictionDrops) == 2);
+for ith_drop = 1:2
+	before = road.s >= frictionDrops(ith_drop) - 50 & road.s <= frictionDrops(ith_drop);
+	assert(all(diff(Ux_desired(before)) < 0));
+end
+
+% The slowest place is the second turn, on the patch with friction 0.15,
+% at the speed worked out by hand: sqrt(lambda * mu * g * radius)
+slowestByHand = sqrt(0.95*0.15*9.81*turnRadius);
+assert(abs(min(Ux_desired) - slowestByHand) < 1e-3);
+
+% Make sure plots opened up
+for ith_figure = figNum:(figNum + 2)
+	assert(isscalar(findall(groot, 'Type', 'figure', 'Number', ith_figure)));
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

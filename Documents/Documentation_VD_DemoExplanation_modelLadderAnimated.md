@@ -21,7 +21,7 @@ The drive is one panel of about 115 steps (0.4 s of driving each). The blue tick
 - **Zoom:** the small - and + buttons in the plot's top-right corner, where MATLAB's own axes toolbar would appear (that toolbar is taken off on the drive panel). Three presses of - (0.33x) show all five roads at once, also while paused; the scroll wheel works too, and the zoom is kept from frame to frame. Another panel starts at 1.0x again.
 
 ## Panel by panel
-*(The numbers in the narration come from the run.)*
+*(The numbers in the narration come from the run.)* Units: speeds in m/s, distances in m and steering in rad.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
@@ -91,6 +91,7 @@ st2dofRun = fcn_VD_simulateModel("st2dof", [0 0 0; 40 0 0], vehicleParameters, 2
 (none open)
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, every number has a unit, and the summary names the drive's panel. The picture is redrawn; no result has changed.
 - 2026-12-17, Claude (W070, W095, unattended, D157): first write.
 - 2026-12-17, Claude (W128, D176): "How to run it" and "Panel by panel" redone for the 8 panels after Sean's menu review (MF3 to MF6).
 - 2026-12-17, Claude (W128, D178): the whole file redone for the current demo (the ladder road, two roads in view, the speed plan) and MF19 to MF26. Q181 (the view's size against the number of roads in view) closed: the setting `roadsInView = 2` came from Sean's 3:36 AM look, and zoom out now reaches all five roads (Claude's reading of the record; Sean may reopen it).

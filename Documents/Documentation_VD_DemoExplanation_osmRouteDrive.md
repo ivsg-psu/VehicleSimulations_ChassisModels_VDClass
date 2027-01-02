@@ -23,11 +23,12 @@ It opens at once, from a stored drive (`demoRecompute = true` first reads the ma
 **The question the demo answers** (Sean, 2026-12-11): can a map give a vehicle a path to follow, from the Reber Building to the Berkey Creamery, and how fast could the 7-degree-of-freedom model (dt7dof) drive it?
 
 ## 2. Panel by panel
+Units: speeds in mph, distances in m, and times in s, as in the figure.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
 | 1 of 8 | The goal, the route on a street map | The question, and the two places. |
-| 2 of 8 | The route (steps 1 to 3), on the street map | 1,476 m: North Burrowes Road, then Curtin Road, the shortest route a car may drive (one-way streets and roads closed to cars respected). A building's middle is not on a road, so each end moves to the nearest road point: 30 m from Reber, 31 m from the Creamery. |
+| 2 of 8 | The route (steps 1 to 3 of section 4), on the street map | 1,476 m: North Burrowes Road, then Curtin Road, the shortest route a car may drive (one-way streets and roads closed to cars respected). A building's middle is not on a road, so each end moves to the nearest road point: 30 m from Reber, 31 m from the Creamery. |
 | 3 of 8 | The route colored by its speed limits | The limits are the ones written in the map itself: 15 mph all the way on this route, so it has one color. |
 | 4 of 8 | The speed plan (step 4) | See 2.1. It takes 53.3 s, with a top speed of 100 mph. |
 | 5 of 8 | dt7dof's speed against the plan (step 5) | See 2.2. 59.3 s, top 91 mph; 220 s at the posted limits. |
@@ -128,6 +129,7 @@ The steps are numbered as in the demo script. The speed functions are in `Functi
 - (none open)
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, every number has a unit, the axes' units in panels 4 and 5 are in square brackets, and the summary names the panels. The last panel's picture is redrawn; the two animations are from before; no result has changed.
 - 2026-12-23, Claude (L041): opens at once, from stored results.
 - 2026-12-23, Claude (W097, D290): the drive is drawn by PlotRoad, in PlotRoad's own format; the last panel's picture and both animations redrawn; section 2.3, design question 8 and section 4 say what changed; the most steering and the distance from the path brought up to date (they were from before the tire parameters changed).
 - 2026-12-23, Claude (W147): solid lines only, told apart by color; the last panel's picture and the two animations redrawn, and the drive's time from the same run. The speed plan's picture (section 4) is the function's own plot, unchanged.

@@ -331,7 +331,7 @@ if flag_do_plots
 	colormap(frictionAxes, fcn_VD_roadFrictionColormap(FigNum=-1));
 	clim(frictionAxes, [0 1]);
 	colorbarHandle = colorbar(frictionAxes);
-	colorbarHandle.Label.String = 'friction coefficient';
+	colorbarHandle.Label.String = 'Friction coefficient';
 	title(frictionAxes, 'Friction from above');
 end
 

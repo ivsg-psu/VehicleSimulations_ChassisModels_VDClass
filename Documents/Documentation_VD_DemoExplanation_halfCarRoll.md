@@ -16,6 +16,7 @@ demoStartPanel = 4; script_demo_VD_halfCarRoll
 All animations play in real time. The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed: the minus sign gives slow motion, down to a quarter of real time.
 
 ## Panel by panel
+Units: speeds in m/s, distances in m, heave in cm, other small motions in mm, angles in degrees (deg), forces in kN and masses in kg, as in the figure.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
@@ -68,6 +69,7 @@ A changed setting makes the demo compute its runs again, about 10 s, and rewrite
 The model: `script_test_fcn_VD_suspensionHalfCarRoll` (each side against the quarter-car, waves against the exact steady solution with a bar, left and right swapped, the step size on the rubber stops). The drawing: `script_test_fcn_VD_plotVehicleStickFigureRear`. The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20032. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, every number has a unit, the axes' units are in square brackets, and the summary names the panels. The pictures are redrawn; no result has changed.
 - 2027-01-01 01:18, Claude: every sequence plays once, and the still panel stays 3 seconds instead of 14 (Sean, L044).
 - 2026-12-31 08:36, Claude: the panel about the anti-roll bar moved to its own demo (W196, D357); five panels are left. T037.
 - 2026-12-31 07:46, Claude: panel 5 no longer speaks of corners either (Q436 A, L042). Sean approved the demo (T034, D357), and asked that the anti-roll bar move to its own demo with dt14dof, so that this one keeps the same parts throughout (W196).

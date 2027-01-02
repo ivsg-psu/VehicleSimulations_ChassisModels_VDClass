@@ -19,7 +19,7 @@ demoStartPanel = 6; script_demo_VD_tuneLookAhead
 It first searches the 65 settings, printing a line after each look-ahead time (about 40 s). The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed; in panel 6 the blue marks on the progress bar jump to each new look-ahead time.
 
 ## Panel by panel
-The case is Workflow 3a's: a 45 m lane change at 25 m/s, dt7dof, no ABS, friction 0.75, speed held. 5 look-ahead times (0.25 to 1.5 s) × 13 gains (0.01 to 10 rad/m, evenly on a log scale): 65 settings. Each dot is one run, reduced to its peak lateral error and peak steering rate as in Workflow 3a.
+The case is Workflow 3a's: a 45 m lane change at 25 m/s, dt7dof, no ABS, friction 0.75, speed held. 5 look-ahead times (0.25 to 1.5 s) × 13 gains (0.01 to 10 rad/m, evenly on a log scale): 65 settings. Each dot is one run, reduced to its peak lateral error and peak steering rate as in Workflow 3a. Units: speeds in m/s, distances in m, times in s, steering rates in rad/s with degrees per second on the right axis.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
@@ -81,6 +81,7 @@ peakRate = max(abs(diff(inputsUsed(:,1))./diff(timeHistory)))*180/pi;   % deg/s
 - (none open)
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, and the summary names the panel. The picture is redrawn; no result has changed.
 - 2026-12-11, Claude: first write (W082, D114), from the demo's own story lines and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; the search runs first with printed progress; the front grows in one animated panel with marks; the legend under the plane with shorter entries; the picture is the new last panel, `..._lastPanel.png` (L024).
 - 2026-12-23, Claude (W147): the picture redrawn, and the summary's numbers from the same run (they were from before the tire parameters changed).

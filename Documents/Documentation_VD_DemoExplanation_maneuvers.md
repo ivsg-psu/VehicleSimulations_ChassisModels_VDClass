@@ -19,15 +19,15 @@ demoStartPanel = 3; script_demo_VD_maneuvers
 The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
 
 ## Panel by panel
-Reference paths are on top (for a driver to follow, closed loop), steering inputs below (given in advance, open loop).
+Reference paths are on top (for a driver to follow, closed loop), steering inputs below (given in advance, open loop). Units: distances in m, speeds in m/s, times in s, steering in rad with degrees on the right axis.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
 | 1 of 5 | The goal, empty plots | A maneuver is one of two things, and each is one call. |
-| 2 of 5 | The 4 reference paths, one per step | `[referencePath, pathInfo] = fcn_VD_fillStandardReferencePath(name)`; each step tells the path's length and the speed to drive it: the lane change (160 m at 20 m/s), two intersection corners at 6 m/s (a sharp one and an eased one), and a work-zone lane shift (615 m at about 20 m/s). `pathInfo` also holds the lane width. |
+| 2 of 5 | The 6 reference paths, one per step | `[referencePath, pathInfo] = fcn_VD_fillStandardReferencePath(name)`; each step tells the path's length and the speed to drive it: the lane change (160 m at 20 m/s), two intersection corners at 6 m/s (a sharp one and an eased one), a work-zone lane shift (615 m at about 20 m/s), a winding road (882 m at 20 m/s), and the road of the animated model ladder demo (914 m at 20 m/s). `pathInfo` also holds the lane width. |
 | 3 of 5 | The 5 steering test cases, one per step | `testCase = fcn_VD_fillStandardTestCase(name, AmplitudeDegrees=3)`: zero, constant, one sine, repeated sines, and a pseudo-random binary sequence (PRBS). Each `testCase` also holds the speed (20 m/s), the time step and the Prius parameters. |
 | 4 of 5 | Where each goes | Paths go to a driver, `fcn_VD_st2dofClosedLoopControllerRK4` (menu: Workflow 2); steering goes straight to a model, `fcn_VD_st2dofRK4` (menu: Workflow 1). Each function's last output is its list of names. |
-| 5 of 5 | Summary | Every demo and test in VDClass starts from one of these nine calls; to try a new case, change the name. |
+| 5 of 5 | Summary | Every demo and test in VDClass starts from one of these 11 calls; to try a new case, change the name. |
 
 ## The idea
 A path and a steering case, as a student would type them:
@@ -39,9 +39,9 @@ testCase = fcn_VD_fillStandardTestCase('singleSine', AmplitudeDegrees=3, FigNum=
 ```
 
 ## The last panel
-![The maneuvers demo's last panel: the four standard reference paths, each named at its end (top), and the five standard steering test cases (bottom).](../Images/DemoExplanation_maneuvers_lastPanel.png)
+![The maneuvers demo's last panel: the six standard reference paths, each named at its end (top), and the five standard steering test cases (bottom).](../Images/DemoExplanation_maneuvers_lastPanel.png)
 
-**What to take away:** every demo and test in VDClass starts from one of these nine calls; to try a new case, change the name.
+**What to take away:** every demo and test in VDClass starts from one of these 11 calls; to try a new case, change the name.
 
 ## Design questions and choices
 1. **Why two kinds?** They answer different questions. Steering given in advance tests the *vehicle* (how does it respond?); a path tests the vehicle *and* a driver (can it be driven there?). The README's workflow diagram has both arrows.
@@ -76,6 +76,7 @@ testCase = fcn_VD_fillStandardTestCase('singleSine', AmplitudeDegrees=3, FigNum=
 - (none open)
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, and the summary names the panels. The picture is redrawn, and this page's path count with it (6 paths, 11 calls; it said 4 and nine, from before the two winding roads were added); no result has changed.
 - 2026-12-11, Claude: first write (W082, D114), from the demo's own story lines and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; one step per path and per steering case; paths named at their ends; the picture is the new last panel, `..._lastPanel.png` (L024).
 

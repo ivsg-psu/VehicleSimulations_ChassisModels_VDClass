@@ -27,11 +27,13 @@
 % the text at the top narrates each panel, and the buttons along the
 % bottom go back and forward, pause, and change speed. It ends when the
 % reader presses Close (or q, or Escape) or closes the figure.
+% Units: distances in m (the closest ones in cm), times in s, and
+% accelerations in g; the car drives at 55 mph.
 %
 % This script was written on 2026_12_23 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 %
-% IVSG template: demo script v2.0 (2026-12-16)
+% IVSG template: demo script v2.2 (2026-12-28)
 
 % REVISION HISTORY:
 %
@@ -42,6 +44,12 @@
 %   % * After Sean's look (T010, D309): the last-moment outline runs across
 %   %   the whole front of the objects, the keep-out zone is closed around
 %   %   them, and panel 2 shows swerves that start on the outline
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_severalObjects
+%   % * Demo script v2.2 (template v1.11, W189): each panel's text starts
+%   %   with its number, a unit on every number, and the axes' units in
+%   %   square brackets
 
 % TO-DO:
 %
@@ -176,36 +184,35 @@ else
 	answer = sprintf('Mostly. In %d of %d random cases the simulated car touches an object.', Ntouched, numel(checks.Gap));
 end
 panels = [ ...
-	fcn_INTERNAL_makePanel({['Goal: several objects stand in the way. Where is the last place the blue car can start to swerve to the left, and still miss all of them? ' ...
+	fcn_INTERNAL_makePanel({['Panel 1 (goal): several objects stand in the way. Where is the last place the blue car can start to swerve to the left, and still miss all of them? ' ...
 	'The demo before this one answers it for one object.']}, ...
 	2, secondsPerStep, @(a,s) fcn_INTERNAL_drawGoal(a, sceneData, s)); ...
-	fcn_INTERNAL_makePanel({['The shift rule: slide the swerve up to the first object. If it touches another one, slide it further back until it clears that one too. ' ...
+	fcn_INTERNAL_makePanel({['Panel 2: the shift rule: slide the swerve up to the first object. If it touches another one, slide it further back until it clears that one too. ' ...
 	'Each slide is calculated; nothing is searched or simulated.']}, ...
 	3, secondsPerStep, @(a,s) fcn_INTERNAL_drawShift(a, sceneData, s)); ...
-	fcn_INTERNAL_makePanel({['Objects on the left count too. Four cars stand in the left lane, close to the center line. With one object the largest swerve allowed is always ' ...
+	fcn_INTERNAL_makePanel({['Panel 3: objects on the left count too. Four cars stand in the left lane, close to the center line. With one object the largest swerve allowed is always ' ...
 	'the best; with several, smaller ones are tried as well.']}, ...
 	3, secondsPerStep, @(a,s) fcn_INTERNAL_drawQueue(a, sceneData, s)); ...
-	fcn_INTERNAL_makePanel({sprintf(['The swerve must not end in a trap: beyond its end, the road must be free for the distance to stop, here %.0f m at %.1f g. ' ...
+	fcn_INTERNAL_makePanel({sprintf(['Panel 4: the swerve must not end in a trap: beyond its end, the road must be free for the distance to stop, here %.0f m at %.1f g. ' ...
 	'A truck stands across the lane further on, so the car must swerve %.0f m earlier.'], sceneData.StopDistance, accelerationLimit, ...
 	fromMiddle.WithTruck.BumperDistances - fromMiddle.Alone.BumperDistances)}, ...
 	1, secondsPerStep + 3, @(a,s) fcn_INTERNAL_drawTrap(a, sceneData)); ...
-	fcn_INTERNAL_makePanel({sprintf(['An odd shape is given as many boxes. A car standing at an angle: one box around it is simple, but asks for the swerve %.1f m earlier than ' ...
+	fcn_INTERNAL_makePanel({sprintf(['Panel 5: an odd shape is given as many boxes. A car standing at an angle: one box around it is simple, but asks for the swerve %.1f m earlier than ' ...
 	'%d boxes that follow its shape.'], fromMiddle.ManyBoxes.LastStations - fromMiddle.OneBox.LastStations, numberOfBoxes)}, ...
 	2, secondsPerStep, @(a,s) fcn_INTERNAL_drawBoxes(a, sceneData, s)); ...
-	fcn_INTERNAL_makePanel({sprintf(['The parked car and the van on curves of %.0f m radius. As with one object, the last moment comes earlier on a curve. ' ...
+	fcn_INTERNAL_makePanel({sprintf(['Panel 6: the parked car and the van on curves of %.0f m radius. As with one object, the last moment comes earlier on a curve. ' ...
 	'From the middle of the lane, bumper to parked car: %.1f m straight, %.1f m on the left curve, %.1f m on the right curve.'], curveRadius, vanFromMiddle.BumperDistances)}, ...
 	1, secondsPerStep + 1, @(a,s) fcn_INTERNAL_drawRoads(a, sceneData)); ...
-	fcn_INTERNAL_makePanel({sprintf(['A road whose radius changes: it is straight, and bends to %.0f m radius within %.0f m, just before the parked car. The curvature changes during the ' ...
+	fcn_INTERNAL_makePanel({sprintf(['Panel 7: a road whose radius changes: it is straight, and bends to %.0f m radius within %.0f m, just before the parked car. The curvature changes during the ' ...
 	'swerve, so the swerve is looked up at the mean over its length.'], curveRadius, curveFull - curveStarts), ...
 	sprintf(['This is less exact, so 0.3 m is left free beside the car instead of 0.1 m. Simulated from %d places in the lane, the car never comes closer than %.0f cm.'], ...
 	numel(storedResults.ChangingGaps), 100*min(storedResults.ChangingGaps))}, ...
 	1, secondsPerStep + 4, @(a,s) fcn_INTERNAL_drawChanging(a, sceneData)); ...
-	fcn_INTERNAL_makePanel({'Check: the car itself, simulated (st5dof), started at the last moment. Its turning body is drawn every 0.3 s.'}, ...
+	fcn_INTERNAL_makePanel({'Panel 8: Check: the car itself, simulated (st5dof), started at the last moment. Its turning body is drawn every 0.3 s.'}, ...
 	3, secondsPerStep, @(a,s) fcn_INTERNAL_drawDrive(a, sceneData, s)); ...
-	fcn_INTERNAL_makePanel({['Does this work, generally? ' answer], ...
-	sprintf('How early? In %d cases the last moment comes from an object, not from the room to stop: the same swerve could start %.1f to %.1f m later before the car touches.', ...
-	nnz(hasReserve), min(checks.Reserve(hasReserve)), max(checks.Reserve(hasReserve))), ...
-	'Not tried: moving objects, other speeds and road friction, braking while swerving.'}, ...
+	fcn_INTERNAL_makePanel({['Panel 9 (summary): does this work, generally? ' answer], ...
+	sprintf('How early? In %d cases the last moment comes from an object, not from the room to stop: the same swerve could start %.1f m to %.1f m later before the car touches.', ...
+	nnz(hasReserve), min(checks.Reserve(hasReserve)), max(checks.Reserve(hasReserve)))}, ...
 	1, secondsPerStep + 5, @(a,s) fcn_INTERNAL_drawSummary(a, sceneData))];
 
 %% Play the panels
@@ -672,7 +679,7 @@ end % Ends fcn_INTERNAL_drawSwerve
 
 %% fcn_INTERNAL_finish
 function fcn_INTERNAL_finish(axesHandle)
-fcn_INTERNAL_label(axesHandle, 'Station from the parked car (m)', 'Transverse T (m)');
+fcn_INTERNAL_label(axesHandle, 'Station from the parked car [m]', 'Transverse T [m]');
 legend(axesHandle);
 end % Ends fcn_INTERNAL_finish
 
@@ -799,7 +806,7 @@ for ith_tile = 1:2
 	else
 		titleText = sprintf('Started %.1f m before the parked car: clears it, and can still stop before the truck', zone.BumperDistances);
 	end
-	fcn_INTERNAL_label(tiles(ith_tile), 'Station from the parked car (m)', 'T (m)', titleText);
+	fcn_INTERNAL_label(tiles(ith_tile), 'Station from the parked car [m]', 'T [m]', titleText);
 end
 end % Ends fcn_INTERNAL_drawTrap
 
@@ -825,7 +832,7 @@ for ith_box = 1:size(boxes, 1)
 	set(demoAxes.Children(1), 'HandleVisibility', 'off');
 end
 plot(demoAxes, NaN, NaN, '-', 'Color', colors.Grown, 'LineWidth', 1.5, 'DisplayName', 'boxes given (not grown)');
-fcn_INTERNAL_label(demoAxes, 'Station (m)', 'Transverse T (m)');
+fcn_INTERNAL_label(demoAxes, 'Station [m]', 'Transverse T [m]');
 legend(demoAxes);
 end % Ends fcn_INTERNAL_drawBoxes
 
@@ -862,10 +869,10 @@ patch(tiles(1), swerveSpan([1 2 2 1]), [0 0 highest highest], [0.80 0.92 0.80], 
 plot(tiles(1), [viewLimits(1); road(:,1); viewLimits(2)], [road(1,2); road(:,2); road(end,2)], '-', 'Color', 'k', 'LineWidth', 2.5);
 plot(tiles(1), swerveSpan, zone.UsedCurvatures*[1 1], '-', 'Color', colors.Result, 'LineWidth', 3);
 text(tiles(1), viewLimits(1) + 1, 0.17*highest, 'straight');
-text(tiles(1), viewLimits(2) - 1, 0.90*highest, sprintf('%.0f m radius', sceneData.CurveRadius), 'HorizontalAlignment', 'right');
+text(tiles(1), viewLimits(2) - 1, 0.70*highest, sprintf('%.0f m radius', sceneData.CurveRadius), 'HorizontalAlignment', 'right');
 text(tiles(1), swerveSpan(1) + 0.5, 0.97*highest, sprintf('mean over the swerve: %.0f m radius', 1/zone.UsedCurvatures), 'Color', colors.Result, 'VerticalAlignment', 'top');
 set(tiles(1), 'XLim', viewLimits, 'YLim', [0 highest]);
-fcn_INTERNAL_label(tiles(1), '', 'Curvature (1/m)', 'The road''s curvature; shaded: the swerve from the middle of the lane');
+fcn_INTERNAL_label(tiles(1), '', 'Curvature [1/m]', 'The road''s curvature; shaded: the swerve from the middle of the lane');
 
 fcn_INTERNAL_equalView(tiles(2), viewLimits, -1);
 fcn_INTERNAL_drawRoad(tiles(2), sceneData, [-100 40], 0);
@@ -878,7 +885,7 @@ for ith_zone = 1:3
 		'Color', lineColors(ith_zone,:), 'LineWidth', lineWidths(ith_zone));
 end
 legend(tiles(2), handles, {'straight road', 'this road', 'full curve'}, 'Location', 'northeast', 'Orientation', 'horizontal', 'FontSize', 8);
-fcn_INTERNAL_label(tiles(2), 'Station from the parked car (m)', 'T (m)', 'The last-moment outline lies between those of the two roads');
+fcn_INTERNAL_label(tiles(2), 'Station from the parked car [m]', 'T [m]', 'The last-moment outline lies between those of the two roads');
 end % Ends fcn_INTERNAL_drawChanging
 
 %% fcn_INTERNAL_drawDrive
@@ -911,7 +918,7 @@ end
 plot(demoAxes, NaN, NaN, '-', 'Color', colors.Template, 'LineWidth', 1.5, 'DisplayName', 'simulated car');
 plot(demoAxes, body(:,1), body(:,2), '-', 'Color', colors.Result, 'LineWidth', 2, 'DisplayName', 'its CG');
 stepLines = {sprintf('%s: it passes with %.0f cm to spare.', sceneText, 100*sceneData.DriveGaps(stepIndex))};
-fcn_INTERNAL_label(demoAxes, 'Station (m)', 'Transverse T (m)');
+fcn_INTERNAL_label(demoAxes, 'Station [m]', 'Transverse T [m]');
 legend(demoAxes);
 end % Ends fcn_INTERNAL_drawDrive
 
@@ -937,7 +944,7 @@ end
 ylim(tiles(1), [-8 105]);
 ylim(tiles(2), [-0.08 1.05]*max(checks.Reserve));
 text(tiles(1), 0.5, -4, 'touches', 'Color', colors.Outline, 'FontSize', 9);
-fcn_INTERNAL_label(tiles(1), '', 'Closest to any object (cm; over 1 m shown at 100)', 'Started at the last moment: does it touch?');
-fcn_INTERNAL_label(tiles(2), '', 'The same swerve could start later by (m)', 'How early is the last moment?');
+fcn_INTERNAL_label(tiles(1), '', 'Closest to any object [cm] (over 1 m: at 100 cm)', 'Started at the last moment: does it touch?');
+fcn_INTERNAL_label(tiles(2), '', 'The same swerve could start later by [m]', 'How early is the last moment?');
 end % Ends fcn_INTERNAL_drawSummary
 

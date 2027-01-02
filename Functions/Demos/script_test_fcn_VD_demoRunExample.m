@@ -153,8 +153,9 @@
 %   % * TEST case 20037: the speed control demo (W200)
 %   % * Every case runs on its own: the list of demos is made in the setup,
 %   %   and 20015 loads 20014's numbers from Data/testData_trackOneSetting.mat
-%   % * 20005 also checks that each panel's text starts with its number, and
-%   %   that each axis label gives its unit in square brackets (W189)
+%   % * Every demo's panels are checked: each text starts with the panel's
+%   %   number, and each axis label gives its unit in square brackets (W189)
+%   % * The demos play without their waiting times (fcn_INTERNAL_playDemo)
 
 % TO-DO:
 %
@@ -298,7 +299,6 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 fcn_INTERNAL_runComputedAgain('lastChance');
 fcn_INTERNAL_assertSolidLines('lastChance');
-fcn_INTERNAL_assertPanelTexts('lastChance');
 gapEither = evalin('base', 'gapEither');
 gapBraking = evalin('base', 'gapBraking');
 gapSteering = evalin('base', 'gapSteering');
@@ -316,7 +316,7 @@ titleString = sprintf('TEST case: the closed-loop workflow demo runs and passes 
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');   % no waiting between its steps
-fcn_VD_demoRunExample('workflowClosedLoop');
+fcn_INTERNAL_playDemo('workflowClosedLoop');
 fcn_INTERNAL_assertSolidLines('workflowClosedLoop');
 evalin('base', 'clear demoPauseSeconds');
 errorSummary = evalin('base', 'errorSummary');
@@ -332,7 +332,7 @@ titleString = sprintf('TEST case: the model-ladder demo runs; its first two rung
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');
-fcn_VD_demoRunExample('modelLadder');
+fcn_INTERNAL_playDemo('modelLadder');
 fcn_INTERNAL_assertSolidLines('modelLadder');
 evalin('base', 'clear demoPauseSeconds');
 assert(evalin('base', 'gapKinematic') < 1E-9);                 % rungs 1 and 2 are the same model
@@ -348,7 +348,7 @@ titleString = sprintf('TEST case: the open-loop workflow demo runs; st2dof lands
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');
-fcn_VD_demoRunExample('workflowOpenLoop');
+fcn_INTERNAL_playDemo('workflowOpenLoop');
 fcn_INTERNAL_assertSolidLines('workflowOpenLoop');
 evalin('base', 'clear demoPauseSeconds');
 % The plan itself is the reference path: the kinematic bicycle under the
@@ -415,7 +415,7 @@ titleString = sprintf('TEST case: the maneuvers demo draws every standard path a
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');
-fcn_VD_demoRunExample('maneuvers');
+fcn_INTERNAL_playDemo('maneuvers');
 fcn_INTERNAL_assertSolidLines('maneuvers');
 evalin('base', 'clear demoPauseSeconds');
 [~, ~, allPathNamesHere] = fcn_VD_fillStandardReferencePath('laneChange', FigNum=-1);
@@ -437,7 +437,7 @@ titleString = sprintf('TEST case: the tires demo runs; the brush tire levels off
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');
-fcn_VD_demoRunExample('tires');
+fcn_INTERNAL_playDemo('tires');
 fcn_INTERNAL_assertSolidLines('tires');
 evalin('base', 'clear demoPauseSeconds');
 % The runtime panel's claim, "most of a library call is the MATLAB code
@@ -490,7 +490,7 @@ titleString = sprintf('TEST case: the assessment demo runs; fcn_VD_driverAssessm
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');
-fcn_VD_demoRunExample('assessment');
+fcn_INTERNAL_playDemo('assessment');
 fcn_INTERNAL_assertSolidLines('assessment');
 evalin('base', 'clear demoPauseSeconds');
 testResultsHere = evalin('base', 'testResults');
@@ -513,7 +513,7 @@ titleString = sprintf('TEST case: the one-setting demo runs; the speed holds; er
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');
-fcn_VD_demoRunExample('trackOneSetting');
+fcn_INTERNAL_playDemo('trackOneSetting');
 fcn_INTERNAL_assertSolidLines('trackOneSetting');
 evalin('base', 'clear demoPauseSeconds');
 peakErrorA = evalin('base', 'peakError');
@@ -546,7 +546,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');
 startTime = tic;
-fcn_VD_demoRunExample('tuneLookAhead');
+fcn_INTERNAL_playDemo('tuneLookAhead');
 fcn_INTERNAL_assertSolidLines('tuneLookAhead');
 fprintf(1, '   tuneLookAhead took %.0f s\n', toc(startTime));
 evalin('base', 'clear demoPauseSeconds');
@@ -572,7 +572,7 @@ titleString = sprintf('TEST case: the plotting demo: every plotting function dra
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');
-fcn_VD_demoRunExample('plotting');
+fcn_INTERNAL_playDemo('plotting');
 fcn_INTERNAL_assertSolidLines('plotting');
 evalin('base', 'clear demoPauseSeconds');
 % One figure, the navigator's; the 17 functions are spread over its panels
@@ -621,7 +621,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 evalin('base', 'demoPauseSeconds = 0;');
 startTime = tic;
-fcn_VD_demoRunExample('workZoneGravel');
+fcn_INTERNAL_playDemo('workZoneGravel');
 fcn_INTERNAL_assertSolidLines('workZoneGravel');
 fprintf(1, '   workZoneGravel took %.0f s\n', toc(startTime));
 evalin('base', 'clear demoPauseSeconds');
@@ -647,9 +647,9 @@ assert(any(tunedLefts > zoneHere.LaneMargin) && any(tunedRights < -zoneHere.Lane
 assert(all(gentlePeaks < zoneHere.LaneMargin));
 % The claim on screen at the end is the one the runs support
 headlineHere = evalin('base', 'headline');
-assert(startsWith(headlineHere{1}, '10. On standard tapers both drivers handle gravel; very short tapers push them out toward the shoulder edge'));
+assert(startsWith(headlineHere{1}, 'on standard tapers both drivers handle gravel; very short tapers push them out toward the shoulder edge'));
 % ... and it names the exception, since a patch does push the tuned driver toward the cones (Q328)
-assert(contains(headlineHere{1}, 'one gravel patch can: step 7'));
+assert(contains(headlineHere{1}, 'one gravel patch can: panel 9'));
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 
@@ -716,7 +716,7 @@ end
 set(demoWindow, 'Position', [80 90 780 730]);
 drawnow;
 placeBefore = get(demoWindow, 'Position');
-fcn_VD_demoRunExample('osmRouteDrive');
+fcn_INTERNAL_playDemo('osmRouteDrive');
 assert(isscalar(findall(groot, 'Type', 'figure')) && isequal(findall(groot, 'Type', 'figure'), demoWindow));
 assert(isequal(get(demoWindow, 'Position'), placeBefore));
 close all
@@ -765,7 +765,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 lastwarn('', '');
 evalin('base', 'demoRecompute = true;');
 evalin('base', 'demoPauseSeconds = 0;');
-fcn_VD_demoRunExample('steeringActuatorDynamics');
+fcn_INTERNAL_playDemo('steeringActuatorDynamics');
 fcn_INTERNAL_assertSolidLines('steeringActuatorDynamics');
 evalin('base', 'clear demoPauseSeconds');
 [~, warningName] = lastwarn;
@@ -803,7 +803,7 @@ figNum = 20021;
 titleString = sprintf('TEST case: the tire relaxation demo runs; the slow car changes the most (W131)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-fcn_VD_demoRunExample('tireRelaxation');
+fcn_INTERNAL_playDemo('tireRelaxation');
 fcn_INTERNAL_assertSolidLines('tireRelaxation');
 tireRunsHere = evalin('base', 'tireRuns');
 assert(max(abs(tireRunsHere(1).Forces - tireRunsHere(2).Forces)) < 1E-9*evalin('base', 'steadyForce'));   % "the curves on the left lie on each other"
@@ -832,7 +832,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 lastwarn('', '');
 evalin('base', 'demoRecompute = true;');
 evalin('base', 'demoPauseSeconds = 0;');
-fcn_VD_demoRunExample('frictionFromMoment');
+fcn_INTERNAL_playDemo('frictionFromMoment');
 fcn_INTERNAL_assertSolidLines('frictionFromMoment');
 evalin('base', 'clear demoPauseSeconds');
 [~, warningName] = lastwarn;
@@ -868,7 +868,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 lastwarn('', '');
 evalin('base', 'demoRecompute = true;');
 evalin('base', 'demoPauseSeconds = 0;');
-fcn_VD_demoRunExample('steeringControllerWithDynamics');
+fcn_INTERNAL_playDemo('steeringControllerWithDynamics');
 fcn_INTERNAL_assertSolidLines('steeringControllerWithDynamics');
 evalin('base', 'clear demoPauseSeconds');
 [~, warningName] = lastwarn;
@@ -1075,7 +1075,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 % It is first in the menu, before any demo that uses these drawings
 assert(strcmp(names{1}, 'vehicleDrawings'));
-fcn_VD_demoRunExample('vehicleDrawings');
+fcn_INTERNAL_playDemo('vehicleDrawings');
 fcn_INTERNAL_assertSolidLines('vehicleDrawings');
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
@@ -1098,7 +1098,7 @@ figNum = 20030;
 titleString = sprintf('TEST case: the road-surfaces demo shows every road with shape, and its lines to copy work (W190)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-fcn_VD_demoRunExample('roadSurfaces');
+fcn_INTERNAL_playDemo('roadSurfaces');
 fcn_INTERNAL_assertSolidLines('roadSurfaces');
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
@@ -1276,7 +1276,7 @@ openings = {'11b', '11b'; 11, '11a'; 18, '18'};                                 
 setappdata(groot, 'demoPanelsSessionSpeed', 1000);
 for ith_opening = 1:size(openings,1)
 	assignin('base', 'demoStartPanel', openings{ith_opening,1});
-	fcn_VD_demoRunExample('swingArmPitch', FigNum=-1);
+	fcn_INTERNAL_playDemo('swingArmPitch', FigNum=-1);
 	assert(strcmp(evalin('base', 'panels(startPanel).Name'), openings{ith_opening,2}));
 end
 rmappdata(groot, 'demoPanelsSessionSpeed');
@@ -1387,6 +1387,16 @@ end
 
 %% Functions follow
 
+%% fcn_INTERNAL_playDemo
+function fcn_INTERNAL_playDemo(demoName, varargin)
+% Runs a demo as the menu does, but without its waiting times: the demo
+% player reads the speed of a menu session, here 1000 times, which is taken
+% away again however the demo ends. Every step is still drawn
+setappdata(groot, 'demoPanelsSessionSpeed', 1000);
+removeSpeed = onCleanup(@() rmappdata(groot, 'demoPanelsSessionSpeed')); %#ok<NASGU>
+fcn_VD_demoRunExample(demoName, varargin{:});
+end % Ends fcn_INTERNAL_playDemo
+
 %% fcn_INTERNAL_assertSolidLines
 function fcn_INTERNAL_assertSolidLines(demoName)
 % No demo figure shows a dotted or dashed line (Sean, 2026-12-22, L037).
@@ -1426,6 +1436,7 @@ for ith_panel = 1:numel(stepCounts)
 			demoName, ith_panel, thisStep, sum(isBroken));
 	end
 end
+fcn_INTERNAL_assertPanelTexts(demoName);
 end % Ends fcn_INTERNAL_assertSolidLines
 
 %% fcn_INTERNAL_assertPanelTexts
@@ -1433,7 +1444,21 @@ function fcn_INTERNAL_assertPanelTexts(demoName)
 % Each panel's text starts with the number the figure shows for it, such as
 % "Panel 2 (setup):" or "Panel 3:", and each axis label gives its unit in
 % square brackets, such as "Speed [mph]" (template v1.11, the demo guide's
-% rules 4 and 14). Looks at the first step of every panel
+% rules 4 and 14). Looks at the first step of every panel. Counts, fractions
+% and ratios have no unit: EDIT HERE, the labels of those, by demo
+labelsWithoutUnit = {
+	'assessment', "Largest |value| / limit   (past 1 = FAIL; green pass, red fail)"
+	'tires', ["F_x / F_z" "F_x / F_z  (braking < 0)" "F_y / F_z" "M_z / (F_z L_p)"]
+	'ABS', ["Braking force / load on the wheel" "Slip (0: rolling freely, 1: locked)" "Slip (1: locked)"]
+	'speedControl', "Yaw rate / kinematic yaw rate"
+	'swingArmPitch', ["Anti-dive 0.30, anti-lift 0.60; together anti-pitch" "Anti-lift 0.20, anti-pitch 0.50" ...
+		"Anti-lift, anti-squat 0.40; together anti-pitch" "Anti-squat 0.20, anti-pitch 0.33" "Damping ratio of the hop"]
+	'lowFrictionPatch', "Friction \mu, or locked"
+	'maneuverEnvelopes', "Number of maneuvers"
+	'frictionFromMoment', ["Friction coefficient" "Friction of the road"]
+	'workZoneGravel', ["Friction use" "Peak use"]
+};
+allowedLabels = [labelsWithoutUnit{strcmp(labelsWithoutUnit(:,1), demoName), 2}];
 demoFigure = findall(groot, 'Type', 'figure', '-function', @(thisFigure) isappdata(thisFigure, 'demoPanelsState'));
 assert(isscalar(demoFigure), '%s: expected one demo window, found %d', demoName, numel(demoFigure));
 progressAxes = findall(demoFigure, 'Tag', 'demoPanels_progress');
@@ -1442,13 +1467,17 @@ demoState = getappdata(demoFigure, 'demoPanelsState');
 stepsBefore = [0 cumsum([demoState.Panels.Nsteps])];
 for ith_panel = 1:numel(demoState.Panels)
 	firstLine = char(demoState.Panels(ith_panel).Lines{1});
-	assert(~isempty(regexp(firstLine, sprintf('^Panel %d( \\([^)]+\\))?: ', ith_panel), 'once')), ...
+	panelName = sprintf('%d', ith_panel);
+	if isfield(demoState.Panels, 'Name') && ~isempty(demoState.Panels(ith_panel).Name)
+		panelName = char(demoState.Panels(ith_panel).Name); % such as 11a
+	end
+	assert(~isempty(regexp(firstLine, ['^Panel ' panelName '( \([^)]+\))?: '], 'once')), ...
 		'%s: the text of panel %d starts with "%s"', demoName, ith_panel, firstLine(1:min(end, 30)));
 	goToStep(progressAxes, struct('IntersectionPoint', [stepsBefore(ith_panel) + 0.5, 0.5, 0]));
 	for thisAxes = findobj(demoFigure, 'Type', 'axes', 'Visible', 'on')'
 		for thisLabel = {thisAxes.XLabel.String, thisAxes.YLabel.String}
 			labelText = strjoin(cellstr(thisLabel{1}), ' ');
-			assert(isempty(labelText) || ~isempty(regexp(labelText, '\[[^\]]+\]', 'once')), ...
+			assert(isempty(labelText) || any(string(labelText) == allowedLabels) || ~isempty(regexp(labelText, '\[[^\]]+\]', 'once')), ...
 				'%s, panel %d: the axis label "%s" has no unit in square brackets', demoName, ith_panel, labelText);
 		end
 	end
@@ -1466,7 +1495,7 @@ runsFile = fullfile('Data', ['demoData_' demoName '.mat']);
 assert(isfile(runsFile), '%s has no stored results: %s is missing', demoName, runsFile);
 fileBefore = dir(runsFile);
 evalin('base', 'demoRecompute = true;');
-fcn_VD_demoRunExample(demoName);
+fcn_INTERNAL_playDemo(demoName);
 fileAfter = dir(runsFile);
 assert(isequal(fileBefore.datenum, fileAfter.datenum), ...
 	'%s: the stored results no longer match the code; %s was rewritten', demoName, runsFile);

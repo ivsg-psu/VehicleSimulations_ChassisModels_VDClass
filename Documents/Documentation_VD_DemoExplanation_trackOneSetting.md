@@ -19,7 +19,7 @@ demoStartPanel = 4; script_demo_VD_trackOneSetting
 It first prints one line while it simulates the run (about 5 s). The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed; in the drive (panel 4), the blue marks on the progress bar jump to the peak error and the peak steering rate.
 
 ## Panel by panel
-The case: a sharp 45 m lane change at 25 m/s (one steering period of 1.8 s), on dt7dof with brush tires, friction 0.75, no ABS; a planned drive torque holds the speed (24.8 to 25.0 m/s). The driver looks 0.75 s ahead (18.8 m) and steers 0.056 rad per meter of offset there. The road is on top; the lateral error, the steering rate and the trade-off plane are below.
+The case: a sharp 45 m lane change at 25 m/s (one steering period of 1.8 s), on dt7dof with brush tires, friction 0.75, no ABS; a planned drive torque holds the speed (24.8 to 25.0 m/s). The driver looks 0.75 s ahead (18.8 m) and steers 0.056 rad per meter of offset there. The road is on top; the lateral error, the steering rate and the trade-off plane are below. Units: speeds in m/s, distances in m, times in s, steering rates in rad/s with degrees per second on the right axes.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
@@ -83,6 +83,7 @@ peakError = max(abs(cgErrors));
 - (none open)
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, every number has a unit, the axes' units are in square brackets, and the summary names the panels. The picture is redrawn; no result has changed.
 - 2026-12-11, Claude: first write (W082, D114), from the demo's own story lines and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; the drive is one animated panel with marks at the peak error and peak rate; the road legend moved above the road; the picture is the new last panel, `..._lastPanel.png` (L024).
 - 2026-12-23, Claude (W147): solid lines only (the reference path is wide grey under the driven path); the picture redrawn, and panel 6's numbers from the same run (they were from before the tire parameters changed).

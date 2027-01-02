@@ -26,11 +26,13 @@
 % the text at the top narrates each panel, and the buttons along the
 % bottom go back and forward, pause, and change speed. It ends when the
 % reader presses Close (or q, or Escape) or closes the figure.
+% Units: forces in kN, distances in m, speeds in m/s, times in s (short
+% delays in ms), angles in rad with deg beside them.
 %
 % This script was written on 2026_12_22 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 %
-% IVSG template: demo script v2.0 (2026-12-16)
+% IVSG template: demo script v2.2 (2026-12-28)
 
 % REVISION HISTORY:
 %
@@ -39,6 +41,11 @@
 %   % * First write (W149, D272)
 %   % * Its results are stored in Data and loaded, so it starts at once
 %   %   (Sean, 11:10 PM; D275)
+
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Demo script v2.2 (template v1.11, W189): each panel's text starts with its
+%   % number, the tables' titles give the unit of their numbers, and the axes'
+%   % units are in square brackets
 
 % TO-DO:
 %
@@ -101,14 +108,14 @@ sceneData = fcn_VD_demoStoredResults(runsFile, resultSettings, @fcn_INTERNAL_com
 %% The panels: one per step of the story
 drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
 panels = [ ...
-	fcn_INTERNAL_makePanel({sprintf(['1. Why the side force is late: the steering steps to %.3f rad (%.0f deg) at %g m/s. An actuator turns ' ...
+	fcn_INTERNAL_makePanel({sprintf(['Panel 1: Why the side force is late: the steering steps to %.3f rad (%.0f deg) at %g m/s. An actuator turns ' ...
 	'the wheels (%g Hz), and a tire must roll about 0.3 m before its force is there.'], stepAngle, stepAngle*180/pi, speed, actuatorBandwidth)}, ...
 	3, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel({['2. Searching for a driver: every preview time with every gain, through a lane change. Numbers: the ' ...
+	fcn_INTERNAL_makePanel({['Panel 2: Searching for a driver: every preview time with every gain, through a lane change. Numbers: the ' ...
 	'largest path error [m]. Green settles; red does not.']}, 3, secondsPerStep, drawStage(2)); ...
-	fcn_INTERNAL_makePanel({sprintf('3. The drivers on the road, in the model they were tuned on (st2dof), at %g m/s.', speed)}, ...
+	fcn_INTERNAL_makePanel({sprintf('Panel 3: The drivers on the road, in the model they were tuned on (st2dof), at %g m/s.', speed)}, ...
 	3, secondsPerStep, drawStage(3)); ...
-	fcn_INTERNAL_makePanel({['4. Does it hold in a more detailed car? The same drivers, not retuned, in dt7dof: four tires that ' ...
+	fcn_INTERNAL_makePanel({['Panel 4: Does it hold in a more detailed car? The same drivers, not retuned, in dt7dof: four tires that ' ...
 	'can slide, and load transfer.']}, 3, secondsPerStep, drawStage(4))];
 
 %% Play the panels
@@ -270,7 +277,7 @@ end % Ends fcn_INTERNAL_drawForces
 function stepLines = fcn_INTERNAL_drawSearch(demoAxes, sceneData, stepIndex, colors)
 % Panel 2: the two searches as tables of colored cells, side by side
 tiles = fcn_INTERNAL_makeTiles(demoAxes, 1, 2);
-titles = {'Without the dynamics', 'With actuator and relaxation'};
+titles = {'Without the dynamics: error [m]', 'With actuator and relaxation: error [m]'};
 numRows = numel(sceneData.PreviewTimes); numColumns = numel(sceneData.Gains);
 passColor = [0.78 0.92 0.76]; failColor = [0.97 0.76 0.73];
 for ith_tile = 1:1 + (stepIndex > 1)
@@ -350,7 +357,7 @@ set(tiles(2), 'XLim', [2 sceneData.EndTime], 'YLim', 1.15*largestSteering*[-1 1]
 title(tiles(1), 'Lateral offset from the path [m], + left', 'FontSize', 9);
 title(tiles(2), 'Road-wheel angle [rad] against time [s]', 'FontSize', 9);
 legend(tiles(1), 'Location', 'north', 'FontSize', 8);
-fcn_VD_plotAddDegreeAxis(tiles(2), Axis='y', FigNum=-1);
+fcn_VD_plotAddDegreeAxis(tiles(2), Axis='y', Label='Angle [deg]', FigNum=-1);
 errors = sceneData.DriveErrors(modelRow,:);
 endErrors = sceneData.DriveEndErrors(modelRow,:);
 switch stepIndex

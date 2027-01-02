@@ -19,7 +19,7 @@ demoStartPanel = 12; script_demo_VD_workZoneGravel
 The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed. The two drives (panels 3 and 7) are animations: blue ticks on the progress bar mark the taper corners and the tuned car's worst moment, and a click near one lands on it.
 
 ## Panel by panel
-The question (Sean, 2026-12-08): "for a controller that is fairly well tuned on pavement, does it have difficulty due to the gravel transition (without retuning the gains, of course)?" Each panel's narration is a claim, and the figure under it is the evidence (assertion-evidence, design doc section 2). The road map is on top; under it, how far each car is from its path (signed: up toward the cones, down toward the shoulder edge) and how much of its grip it uses.
+The question (Sean, 2026-12-08): "for a controller that is fairly well tuned on pavement, does it have difficulty due to the gravel transition (without retuning the gains, of course)?" Each panel's narration is a claim, and the figure under it is the evidence (assertion-evidence, design doc section 2). The road map is on top; under it, how far each car is from its path (signed: up toward the cones, down toward the shoulder edge) and how much of its grip it uses. Units: speeds in mph, distances in m, and gains in rad/m, as in the figure; friction and friction use are ratios, without a unit. The steps named in the table are those of the design doc; the figure shows only the panels' numbers.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
@@ -34,7 +34,7 @@ The question (Sean, 2026-12-08): "for a controller that is fairly well tuned on 
 | 9 of 13 | Step 7: one 20 m gravel patch moved along a paved road, tuned driver, one run per place | It pushes the tuned driver over the line, on both sides (up to 1.40 m toward the shoulder, 1.38 m toward the cones); the cone-side crossings come with the patch at a taper's corner (X 95 m, and 280–290 m). One cone-side crossing (patch at the start of the first taper) is beside the cones, about 0.20 m from one; the others are past the last cone (design doc 7.14). |
 | 10 of 13 | Step 8: the same patch, gentle driver | It stays in its lane (at most 0.91 m): it had grip to spare, so the patch cost it grip (friction use 0.41 to 0.72), not path. |
 | 11 of 13 | Step 9: gravel also softens the tires (cornering stiffness scaled with friction, D090) | Even the gentle driver leaves its lane toward the shoulder on the shortest taper (about 1.34 m). |
-| 12 of 13 | Step 10: what it means, by taper length | On standard tapers both drivers handle gravel; tapers shorter than 30 m (shaded) push them out, toward the shoulder edge, never toward the cones (the taper cases; the patch of step 7 is the exception, named on screen). Gray lines: earlier steps, named in the legend. |
+| 12 of 13 | Step 10: what it means, by taper length | On standard tapers both drivers handle gravel; tapers shorter than 30 m (shaded) push them out, toward the shoulder edge, never toward the cones (the taper cases; the patch of panel 9 is the exception, named on screen). Gray lines: earlier steps, named in the legend. |
 | 13 of 13 | Summary, on step 10's figure | A driver tuned on pavement is fine on gravel until the road asks for more grip than gravel has. |
 
 ## The idea
@@ -88,6 +88,7 @@ The demo's runs and claims: `script_test_fcn_VD_demoRunExample`, TEST 20017 (the
 - (none open)
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, every number has a unit, and the summary names the panels. The picture is redrawn; no result has changed.
 - 2026-12-11, Claude: first write (W082, D114), summarizing the design doc's steps.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; panel table, how to run it, the idea, try this; the picture is now the demo's own last panel, `..._lastPanel.png` (L024), not the design doc's storyboard.
 

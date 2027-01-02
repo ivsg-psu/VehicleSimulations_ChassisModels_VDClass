@@ -19,14 +19,14 @@ demoStartPanel = 4; script_demo_VD_workflowOpenLoop
 The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
 
 ## Panel by panel
-The road is on top (the Y axis is stretched), the steering below. This is the first of three workflows: maneuver straight to chassis, no driver (README, the arrow from Maneuvers to the chassis).
+The road is on top (the Y axis is stretched), the steering below. This is the first of three workflows: maneuver straight to chassis, no driver (README, the arrow from Maneuvers to the chassis). Units: distances in m, speeds in m/s, times in s, angles in rad with degrees beside them.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
 | 1 of 5 | The goal; the road, its lane lines and the new lane's center (green) | Nothing is driven yet. |
-| 2 of 5 | 1. Maneuver: the plan (black) and its steering (below) | A one-lane change (3.66 m) at 20 m/s. The steering, one sine period of about 1° at the road wheels, is planned on the kinematic bicycle; on that model it gives exactly the black path, ending on the new lane's center. |
-| 3 of 5 | 2. Chassis: st2dof (blue) gets exactly that steering, open loop | It turns less than the plan. |
-| 4 of 5 | 3. Assessment: where the plan ends (circle) and 3 s later (square) | st2dof is about 1.3 m short of the new lane's center, and 3 s later it is still there, heading straight (0.0°): nothing corrects it. |
+| 2 of 5 | Maneuver: the plan (black) and its steering (below) | A one-lane change (3.66 m) at 20 m/s. The steering, one sine period of about 1° at the road wheels, is planned on the kinematic bicycle; on that model it gives exactly the black path, ending on the new lane's center. |
+| 3 of 5 | Chassis: st2dof (blue) gets exactly that steering, open loop | It turns less than the plan. |
+| 4 of 5 | Assessment: where the plan ends (circle) and 3 s later (square) | st2dof is about 1.3 m short of the new lane's center, and 3 s later it is still there, heading straight (0.0°): nothing corrects it. |
 | 5 of 5 | Summary, with the reason | The plan assumed tires that never slip; st2dof's tires must slip to turn. |
 
 ## The idea
@@ -78,6 +78,7 @@ The functions: `script_test_fcn_VD_fillStandardReferencePath`, `script_test_fcn_
 - (none open)
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, and the summary names the panel. The picture is redrawn; no result has changed.
 - 2026-12-11, Claude: first write (W082, D114), from the demo's own story lines and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; panel table, how to run it, the idea, try this; the picture is the new last panel, `..._lastPanel.png` (L024); the story lines now wrap (D158); the legend sits above the road (W093).
 - 2026-12-23, Claude (W147): solid lines only, told apart by color; the picture redrawn, and panel 4's number from the same run (it was from before the tire parameters changed).

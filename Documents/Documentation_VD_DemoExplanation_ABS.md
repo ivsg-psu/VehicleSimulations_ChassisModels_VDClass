@@ -19,6 +19,7 @@ demoStartPanel = 2; script_demo_VD_ABS
 The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
 
 ## Panel by panel
+Units: speeds in m/s, distances in m, forces in N and torques in N-m. Slip is a fraction, 0 for a rolling wheel and 1 for a locked one.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
@@ -69,5 +70,6 @@ Leave `BrakeSubsystem` out and the wheels get exactly what the driver asks for.
 The controller: `script_test_fcn_VD_controllerSubsystemABSSlipThreshold`. The options: TEST cases 20015 (`script_test_fcn_VD_st5dofRK4`) and 20017 (`script_test_fcn_VD_dt7dofRK4`). The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20022. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m` (PASS 2026-12-22, 3 panels, 7 steps).
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number. The picture is redrawn; no result has changed.
 - 2026-12-22, Claude: first write (W138).
 - 2026-12-22, Claude, after Sean's review (D266): the ABS car is blue and the stopped car red; new panel 2, the two straight stops side by side; panel 1, step 3, force against slip.

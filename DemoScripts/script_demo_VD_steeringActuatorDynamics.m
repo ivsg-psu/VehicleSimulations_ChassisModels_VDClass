@@ -27,11 +27,12 @@
 % the text at the top narrates each panel, and the buttons along the
 % bottom go back and forward, pause, and change speed. It ends when the
 % reader presses Close (or q, or Escape) or closes the figure.
+% Units: speeds in m/s, distances in m, steering in rad and times in s.
 %
 % This script was written on 2026_12_21 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 %
-% IVSG template: demo script v2.0 (2026-12-16)
+% IVSG template: demo script v2.2 (2026-12-28)
 
 % REVISION HISTORY:
 %
@@ -58,6 +59,10 @@
 %   %   every step of panel 3
 %   % * Its results are stored in Data and loaded, so it starts at once
 %   %   (Sean, 11:10 PM; D275)
+
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Demo script v2.2 (template v1.11, W189): each panel's text starts with its
+%   % number as the figure counts it; the degree axis of panel 3 is labeled
 
 % TO-DO:
 %
@@ -123,13 +128,13 @@ sceneData = fcn_VD_demoStoredResults(runsFile, resultSettings, @fcn_INTERNAL_com
 %% The panels: one per step of the story
 drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
 panels = [ ...
-	fcn_INTERNAL_makePanel({sprintf(['1. The steering: the road wheels are asked to step to %.3f rad (%.0f deg). Instantaneous ' ...
+	fcn_INTERNAL_makePanel({sprintf(['Panel 1: the steering: the road wheels are asked to step to %.3f rad (%.0f deg). Instantaneous ' ...
 	'steering jumps there. Real wheels are turned there by an actuator, here %g Hz bandwidth and critically damped.'], ...
 	stepAngle, stepAngle*180/pi, actuatorBandwidth)}, 2, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel({sprintf(['2. Open loop: the same two steering inputs into a four-wheel car (dt7dof) at %g m/s, with ' ...
+	fcn_INTERNAL_makePanel({sprintf(['Panel 2: open loop: the same two steering inputs into a four-wheel car (dt7dof) at %g m/s, with ' ...
 	'nobody correcting. The actuator makes the car do the same thing, %.2f s later.'], speed, sceneData.YawRateDelay)}, ...
 	2, secondsPerStep, drawStage(2)); ...
-	fcn_INTERNAL_makePanel({sprintf(['3. Closed loop: a driver steers in proportion (the gain) to the path error seen %g s ahead (the preview), ' ...
+	fcn_INTERNAL_makePanel({sprintf(['Panel 3: closed loop: a driver steers in proportion (the gain) to the path error seen %g s ahead (the preview), ' ...
 	'through a lane change at %g m/s. Same gain and preview without and with the actuator.'], previewTime, speed)}, ...
 	3, secondsPerStep, drawStage(3))];
 
@@ -350,7 +355,7 @@ for ith_tile = 1:3
 	title(tiles(ith_tile), titles{ith_tile}, 'Interpreter', 'none', 'FontSize', 9);
 end
 legend(tiles(1), 'Location', 'southeast', 'Interpreter', 'none', 'FontSize', 8);
-fcn_VD_plotAddDegreeAxis(tiles(3), Axis='y', FigNum=-1);
+fcn_VD_plotAddDegreeAxis(tiles(3), Axis='y', Label='Angle [deg]', FigNum=-1);
 switch stepIndex
 	case 1
 		stepLines = {sprintf(['Driver with %s, tuned without the actuator (the best of about 100 settings). Without the ' ...

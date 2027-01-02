@@ -19,6 +19,7 @@ demoStartPanel = 17; script_demo_VD_lastMomentSwerve
 It opens within a few seconds, from stored results (`demoRecompute = true` first runs everything again, about 5 minutes).
 
 ## Panel by panel
+Units: speeds in mph, distances in m, times in s, steering in deg, and accelerations in g, as in the figure.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
@@ -75,6 +76,7 @@ It opens within a few seconds, from stored results (`demoRecompute = true` first
 - (none open)
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, every number has a unit, and the axes' units are in square brackets. The picture is redrawn; no result has changed.
 - 2026-12-23, Claude: first write (W159).
 - 2026-12-23, Claude: reworked to Sean's notes of 5:05 PM (D302): true scale, a real road and cars, the new panel 2, equations in panel 7, check 1 over the whole table, no tradeoffs panel.
 - 2026-12-23, Claude: after Sean's second look (D304): panel 1 reworded, new panel 6 with the tree of lane changes.

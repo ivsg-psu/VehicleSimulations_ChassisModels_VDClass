@@ -25,11 +25,13 @@
 % the text at the top narrates each panel, and the buttons along the
 % bottom go back and forward, pause, and change speed. It ends when the
 % reader presses Close (or q, or Escape) or closes the figure.
+% Units: moments in N-m, speeds in m/s, times in s, and angles in rad (and
+% deg); friction and wheel slip are ratios, without a unit.
 %
 % This script was written on 2026_12_22 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 %
-% IVSG template: demo script v2.0 (2026-12-16)
+% IVSG template: demo script v2.2 (2026-12-28)
 
 % REVISION HISTORY:
 %
@@ -46,6 +48,12 @@
 % - In script_demo_VD_frictionFromMoment
 %   % * Calls the shared wheel and brush-tire functions in place of the
 %   %   st5dof and dt7dof twins (W017)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_demo_VD_frictionFromMoment
+%   % * Demo script v2.2 (template v1.11, W189): each panel's text starts
+%   %   with its number, a unit on every number, and no "[-]" after the
+%   %   names of ratios
 
 % TO-DO:
 %
@@ -114,11 +122,11 @@ sceneData = fcn_VD_demoStoredResults(runsFile, resultSettings, @fcn_INTERNAL_com
 %% The panels: one per step of the story
 drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
 panels = [ ...
-	fcn_INTERNAL_makePanel({['1. How a tire tells the friction: cornering, it twists its steering axis (the aligning moment). ' ...
+	fcn_INTERNAL_makePanel({['Panel 1: how a tire tells the friction: cornering, it twists its steering axis (the aligning moment). ' ...
 	'A sensor in the steering can measure that, and how large it is depends on the road.']}, 3, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel({sprintf(['2. A car (dt7dof) turns at %g m/s and from %g s also brakes, about 0.4 g. The friction read ' ...
-	'at its front left tire, on a road of %.1f.'], speed, brakeTime, trueFriction)}, 3, secondsPerStep, drawStage(2))];
-panels(end+1) = fcn_INTERNAL_makePanel({sprintf(['3. Where to use it: the same car cornering steadily at %g m/s, not braking, at every steering angle on ' ...
+	fcn_INTERNAL_makePanel({sprintf(['Panel 2: a car (dt7dof) turns at %g m/s and from %g s also brakes, about 0.4 g. The friction read ' ...
+	'at its front left tire, on a road with a friction of %.1f.'], speed, brakeTime, trueFriction)}, 3, secondsPerStep, drawStage(2))];
+panels(end+1) = fcn_INTERNAL_makePanel({sprintf(['Panel 3: where to use it: the same car cornering steadily at %g m/s, not braking, at every steering angle on ' ...
 	'every road. The moment is measured with an error of %.0f%% plus %g N-m.'], mapSpeed, 100*sensorError(1), sensorError(2))}, ...
 	3, secondsPerStep, drawStage(3));
 
@@ -269,7 +277,7 @@ xlabel(tiles(1), 'Slip angle [rad]'); ylabel(tiles(1), 'Aligning moment [N-m]');
 title(tiles(1), 'One front tire, not braking', 'FontSize', 10);
 legend(tiles(1), 'Location', 'northeast', 'FontSize', 8);
 ylim(tiles(1), [0 1.5*max(sceneData.MomentsBySlip(:))]);
-xlabel(tiles(2), 'Friction coefficient [-]'); ylabel(tiles(2), 'Aligning moment [N-m]');
+xlabel(tiles(2), 'Friction coefficient'); ylabel(tiles(2), 'Aligning moment [N-m]');
 title(tiles(2), sprintf('At a slip angle of %.3f rad', sceneData.ExampleSlipAngle), 'FontSize', 10);
 xlim(tiles(2), sceneData.Frictions([1 end])'); ylim(tiles(2), get(tiles(1), 'YLim'));
 switch stepIndex
@@ -328,7 +336,7 @@ end
 if stepIndex >= 2
 	plot(tiles(3), times, sceneData.Readings.Aware(:,1), '-', 'LineWidth', 2, 'Color', colors.Aware, 'DisplayName', 'read, with the wheel slip');
 end
-titles = {'Wheel slip [-], negative: braking', 'Aligning moment, size [N-m]', 'Friction [-] against time [s]'};
+titles = {'Wheel slip, negative: braking', 'Aligning moment, size [N-m]', 'Friction against time [s]'};
 for ith_tile = 1:3
 	title(tiles(ith_tile), titles{ith_tile}, 'FontSize', 9);
 	xlim(tiles(ith_tile), times([1 end]));
@@ -440,7 +448,7 @@ switch stepIndex
 		degrees = corneringMap.SteeringAngles*180/pi;
 		works = @(friction) degrees(regions(abs(corneringMap.Frictions - friction) < 1E-9,:) == 1);
 		stepLines = {sprintf(['Between them it works (green, within 20%%; yellow, within 50%%): from %.1f deg of steering on a dry road, ' ...
-			'%.1f deg on a wet one, and %.1f to %.1f deg on snow. Use it when the car corners firmly but still grips.'], min(works(0.9)), min(works(0.6)), ...
+			'%.1f deg on a wet one, and %.1f deg to %.1f deg on snow. Use it when the car corners firmly but still grips.'], min(works(0.9)), min(works(0.6)), ...
 			min(works(0.3)), max(works(0.3)))};
 end
 end % Ends fcn_INTERNAL_drawMap

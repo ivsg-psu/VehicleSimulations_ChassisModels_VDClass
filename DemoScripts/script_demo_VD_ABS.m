@@ -27,11 +27,13 @@
 % the text at the top narrates each panel, and the buttons along the
 % bottom go back and forward, pause, and change speed. It ends when the
 % reader presses Close (or q, or Escape) or closes the figure.
+% Units: speeds in m/s, distances in m, forces in N and torques in N-m; slip
+% is a fraction, 0 for a rolling wheel and 1 for a locked one.
 %
 % This script was written on 2026_12_22 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 %
-% IVSG template: demo script v2.0 (2026-12-16)
+% IVSG template: demo script v2.2 (2026-12-28)
 
 % REVISION HISTORY:
 %
@@ -52,6 +54,10 @@
 % - In script_demo_VD_ABS
 %   % * Calls the shared wheel and brush-tire functions in place of the
 %   %   st5dof and dt7dof twins (W017)
+
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Demo script v2.2 (template v1.11, W189): each panel's text starts with its
+%   % number as the figure counts it
 
 % TO-DO:
 %
@@ -142,11 +148,11 @@ else
 end
 drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
 panels = [ ...
-	fcn_INTERNAL_makePanel({sprintf(['1. A straight stop from %g m/s on a wet road (friction %.1f; %s). The driver asks for %.1f times ' ...
+	fcn_INTERNAL_makePanel({sprintf(['Panel 1: a straight stop from %g m/s on a wet road (friction %.1f; %s). The driver asks for %.1f times ' ...
 	'the braking the road can give. The front left wheel:'], startSpeed, roadFriction, tireText, brakeOverRoad)}, 3, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel({'2. The two stops side by side, seen from above, in neighboring lanes: the same car, the same road, the same brake pedal.'}, ...
+	fcn_INTERNAL_makePanel({'Panel 2: the two stops side by side, seen from above, in neighboring lanes: the same car, the same road, the same brake pedal.'}, ...
 	2, secondsPerStep, drawStage(2)); ...
-	fcn_INTERNAL_makePanel({sprintf(['3. Why it matters most: a locked wheel cannot steer. The same braking, and the driver steers %.0f deg ' ...
+	fcn_INTERNAL_makePanel({sprintf(['Panel 3: why it matters most: a locked wheel cannot steer. The same braking, and the driver steers %.0f deg ' ...
 	'to pass a stopped car.'], steeringAngle*180/pi)}, 2, secondsPerStep, drawStage(3))];
 
 %% Play the panels

@@ -16,6 +16,7 @@ demoStartPanel = 4; script_demo_VD_antiRollBar
 All animations play in real time. The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed: the minus sign gives slow motion, down to a quarter of real time.
 
 ## Panel by panel
+Units: speeds in m/s, distances in m, angles in degrees (deg), turning in degrees per second (deg/s), forces in kN and accelerations in g (9.81 m/s^2), as in the figure.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
@@ -73,5 +74,6 @@ The bar's force: `script_test_fcn_VD_suspensionAntiRollForces`; in the four-whee
 (none)
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, every number has a unit, the axes' units are in square brackets, and the summary names the panels. The pictures are redrawn; no result has changed.
 - 2027-01-01 01:18, Claude: every sequence plays once, and the still panel stays 3 seconds instead of 16 (Sean, L044).
 - 2026-12-31 08:35, Claude: first write (W196, D357, Q438 A).

@@ -24,11 +24,12 @@
 % the text at the top narrates each panel, and the buttons along the
 % bottom go back and forward, pause, and change speed. It ends when the
 % reader presses Close (or q, or Escape) or closes the figure.
+% Units: speeds in m/s, distances in m, forces in N and times in s.
 %
 % This script was written on 2026_12_22 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 %
-% IVSG template: demo script v2.0 (2026-12-16)
+% IVSG template: demo script v2.2 (2026-12-28)
 
 % REVISION HISTORY:
 %
@@ -44,6 +45,10 @@
 % - Solid lines only, told apart by color and width (L037, W147)
 % - "Lag" only for a pure delay: actuators and tires have
 %   dynamics (L038, W148); words only
+
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Demo script v2.2 (template v1.11, W189): each panel's text starts with its
+%   % number, and a unit on every number
 
 % TO-DO:
 %
@@ -154,10 +159,10 @@ sceneData = struct('Speeds', speeds, 'LengthInMeters', lengthInMeters(1),'ShareA
 %% The panels: one per step of the story
 drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage, stepIndex);
 panels = [ ...
-	fcn_INTERNAL_makePanel({sprintf(['1. A tire makes its force only after rolling some distance, its relaxation length (here %.2f m, its ' ...
+	fcn_INTERNAL_makePanel({sprintf(['Panel 1: a tire makes its force only after rolling some distance, its relaxation length (here %.2f m, its ' ...
 	'rolling radius). The slip angle steps to %.2f rad: the tire model''s force steps at once, the force on the ground follows.'], ...
 	lengthInMeters(1), slipAngleStep)}, numberOfSpeeds, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel({sprintf(['2. Relaxation changes a slow car the most, and even that one little. The same %.0f-deg steering step at %g and ' ...
+	fcn_INTERNAL_makePanel({sprintf(['Panel 2: relaxation changes a slow car the most, and even that one little. The same %.0f deg steering step at %g m/s and ' ...
 	'%g m/s, turned by the 3.5 Hz steering actuator (st2dof, linear tires, nobody correcting the steering).'], ...
 	steeringStep*180/pi, speeds(slowest), speeds(fastest))}, ...
 	2, secondsPerStep, drawStage(2))];

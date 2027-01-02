@@ -19,7 +19,7 @@ demoStartPanel = 5; script_demo_VD_plotting
 The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
 
 ## Panel by panel
-The run: a look-ahead driver takes dt7dof through the 60 m lane change at 20 m/s, braking (−1000 N·m) from 2 to 3.5 s over a wet patch; 601 steps. Each tile is titled with the function that drew it.
+The run: a look-ahead driver takes dt7dof through the 60 m lane change at 20 m/s, braking (−1000 N·m) from 2 to 3.5 s over a wet patch; 601 steps. Each tile is titled with the function that drew it. Units: SI, as the plotting functions label them (m, m/s, N, N·m), angles in rad with degrees on the right axis.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
@@ -77,6 +77,7 @@ Each plotting function has its own test script beside it in `Functions/VD_plot` 
 - (none open)
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, every number has a unit, and the summary names the panels. The picture is redrawn; no result has changed.
 - 2026-12-11, Claude: first write (W082, D114), from the demo's own story lines and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; five panels of tiles and a catalog; legends moved off the data or removed (W093); the picture is the new last panel, `..._lastPanel.png` (L024).
 - 2026-12-23, Claude (W147): solid lines only (the four wheels by color and width); the picture redrawn, and the panels' numbers and wheel order from the same run.

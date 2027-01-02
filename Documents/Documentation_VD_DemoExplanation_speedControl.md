@@ -16,6 +16,7 @@ demoStartPanel = 4; script_demo_VD_speedControl
 Each animation plays once, and a still panel stays 3 seconds. To read a panel in detail, pause (space bar).
 
 ## Panel by panel
+Units: speeds in m/s, times in s, distances in m, torques in N-m and yaw rates in degrees per second (deg/s), as in the figure.
 
 ### Panel 1: why the usual tire models fail near zero speed
 ![Left: the yaw rate after a step of steering at 20, 1 and 0.3 m/s. Right: how fast the tires react, against speed, and the limits for two time steps](../Images/DemoExplanation_speedControl_panel01.png)
@@ -103,5 +104,6 @@ The tire model: `script_test_fcn_VD_tireSlipStates`, and `script_test_fcn_VD_bru
 (none)
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, every number has a unit, and the axes' units are in square brackets. The pictures are redrawn; no result has changed.
 - 2027-01-01 7:58 PM, Sean: "A: Approve the demo". **T043** (does the demo play well, and are its points clear?) is closed (D385)
 - 2027-01-01, Claude: built (W200, D384), from the second mock-up (`Documentation_VDClass_Review_SpeedControlDemo.md`). New since then: the car on its road in panel 4, the two cars with marks on their wheels in panel 6, and one color for each thing through all panels.

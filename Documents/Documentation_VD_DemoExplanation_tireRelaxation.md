@@ -19,6 +19,7 @@ demoStartPanel = 2; script_demo_VD_tireRelaxation
 The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
 
 ## Panel by panel
+Units: speeds in m/s, distances in m, forces in N and times in s.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
@@ -60,6 +61,7 @@ Leave the option out and the tires answer at once, as before.
 The option: TEST cases 20010 (`script_test_fcn_VD_st2dofClosedLoopRK4`), 20014 (`script_test_fcn_VD_st5dofRK4`) and 20016 (`script_test_fcn_VD_dt7dofRK4`). The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20021. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m` (PASS 2026-12-22, 2 panels, 4 steps).
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, and every number has a unit. The picture is redrawn; no result has changed.
 - 2026-12-22, Claude: first write (W131).
 - 2026-12-22, Claude (B016, Q339 A): one rolling radius in place of one circumference; the steering through the 3.5 Hz actuator; solid lines on panel 2; questions 1, 5 and 6; the picture.
 - 2026-12-23, Claude (W148): "relaxation" in place of "lag", which is kept for a pure delay; the picture redrawn.

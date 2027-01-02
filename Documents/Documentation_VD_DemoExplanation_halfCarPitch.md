@@ -16,6 +16,7 @@ demoStartPanel = 4; script_demo_VD_halfCarPitch
 All animations play in real time. The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed: the minus sign gives slow motion, down to a quarter of real time.
 
 ## Panel by panel
+Units: speeds in m/s, distances in m, heave in cm, other small motions in mm, angles in degrees (deg), forces in kN and masses in kg, as in the figure.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
@@ -82,6 +83,7 @@ A changed setting makes the demo compute its runs again, about 10 s, and rewrite
 The model: `script_test_fcn_VD_suspensionHalfCarPitch` (each end against the quarter-car at inertia mass x a x b, waves against the exact steady solution, the step size on the rubber stops) and `script_test_fcn_VD_suspensionHalfCarDerivatives` (against the equations by hand, and in the air). The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20031. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, every number has a unit, the axes' units are in square brackets, and the summary names the panels. The pictures are redrawn; no result has changed.
 - 2027-01-01 01:18, Claude: the bump drives play three times instead of five, and the still panels 3 and 7 stay 3 seconds instead of 14; pause to read them (Sean, L044).
 - 2026-12-31 07:46, Claude: panel 6 no longer says that each suspension can be designed on its own, which it does not show (Q436 A, L042). Sean approved the demo with the 39 kg wheels (T032, D356).
 - 2026-12-30 16:33, Claude: panel 7 no longer speaks of damage, or of designing each suspension as a quarter-car, which no panel shows (Q435 A, L042). Waits for Sean's look (T032).

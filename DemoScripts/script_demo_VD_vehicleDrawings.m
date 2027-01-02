@@ -21,17 +21,22 @@
 % the text at the top narrates each panel, and the buttons along the
 % bottom go back and forward, pause, and change speed. It ends when the
 % reader presses Close (or q, or Escape) or closes the figure.
+% Units: distances in m, forces in N and angles in rad.
 %
 % This script was written on 2026_12_28 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 %
-% IVSG template: demo script v2.0 (2026-12-16)
+% IVSG template: demo script v2.2 (2026-12-28)
 
 % REVISION HISTORY:
 %
 % 2026_12_28 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_demo_VD_vehicleDrawings
 %   % * First write (W185, D325)
+
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Demo script v2.2 (template v1.11, W189): each panel's text starts with its
+%   % number as the figure counts it
 
 % TO-DO:
 %
@@ -113,11 +118,11 @@ sceneData.CodeLines = codeLines;
 %% The panels: one per step of the story
 drawWith = @(drawFunction) @(demoAxes, stepIndex) drawFunction(demoAxes, sceneData, stepIndex);
 panels = [ ...
-	fcn_INTERNAL_makePanel({['1. The vehicle drawings that the later demos use. Top row: the five vehicle models from above, each drawn with only what ' ...
+	fcn_INTERNAL_makePanel({['Panel 1: the vehicle drawings that the later demos use. Top row: the five vehicle models from above, each drawn with only what ' ...
 	'that model has. Bottom row: the vehicle from the side, and the spring and damper.']}, secondsPerPanel, drawWith(@fcn_INTERNAL_drawAll)); ...
-	fcn_INTERNAL_makePanel({sprintf(['2. How to read a drawing, here dt7dof''s. Wheel angles are drawn %g times larger than they are, so a few ' ...
+	fcn_INTERNAL_makePanel({sprintf(['Panel 2: how to read a drawing, here dt7dof''s. Wheel angles are drawn %g times larger than they are, so a few ' ...
 	'degrees can be seen. Change that with AngleDrawGain.'], angleDrawGain)}, secondsPerPanel, drawWith(@fcn_INTERNAL_drawParts)); ...
-	fcn_INTERNAL_makePanel({['3. Draw your own: these five lines, typed at the repo''s root folder, make the two drawings below them. The same lines ' ...
+	fcn_INTERNAL_makePanel({['Panel 3: draw your own: these five lines, typed at the repo''s root folder, make the two drawings below them. The same lines ' ...
 	'are in the Command Window, ready to copy.']}, secondsPerPanel, drawWith(@fcn_INTERNAL_drawCode))];
 
 fprintf(1, '\nTo draw your own vehicle (panel 3 of the demo):\n\n%s\n\n', strjoin(codeLines, newline));

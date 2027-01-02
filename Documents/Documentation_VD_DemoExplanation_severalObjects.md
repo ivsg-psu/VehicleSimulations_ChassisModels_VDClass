@@ -19,6 +19,7 @@ demoStartPanel = 9; script_demo_VD_severalObjects
 It opens within a few seconds, from stored results (`demoRecompute = true` first runs everything again, about 2 minutes).
 
 ## Panel by panel
+Units: distances in m (the closest ones in cm), times in s, and accelerations in g, as in the figure; the car drives at 55 mph.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
@@ -66,6 +67,7 @@ It opens within a few seconds, from stored results (`demoRecompute = true` first
 - (none open)
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, every number has a unit, and the axes' units are in square brackets. The picture is redrawn; no result has changed.
 - 2026-12-23, Claude: first write (W159, D307), with panel 7 on a changing radius (D308).
 - 2026-12-23, Claude: after Sean's first look (D309): outlines across the whole front of the objects, closed keep-out zones, swerves drawn from the outline in panel 2.
 

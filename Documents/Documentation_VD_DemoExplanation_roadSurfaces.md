@@ -18,7 +18,7 @@ demoStartPanel = 8; script_demo_VD_roadSurfaces
 ```
 
 ## Panel by panel
-Every panel but the last has the same four views: the road in 3D, its height from above, the height along the left (blue) and right (orange) wheel tracks, and its friction from above.
+Every panel but the last has the same four views: the road in 3D, its height from above, the height along the left (blue) and right (orange) wheel tracks, and its friction from above. Units: distances along and across the road in m, heights in cm, and speeds in m/s, as in the figure; friction is a ratio, without a unit.
 
 | Panel | Road | What to notice |
 |---|---|---|
@@ -52,4 +52,5 @@ Every panel but the last has the same four views: the road in 3D, its height fro
 The functions: `script_test_fcn_VD_roadSurface`, `script_test_fcn_VD_fillStandardRoadSurface`, `script_test_fcn_VD_plotRoadSurface`. The demo, and its lines to copy: `script_test_fcn_VD_demoRunExample`, TEST case 20030. Its panels: Claude's hidden panel check, `scratch\claudeRun_W109_panelCheck.m`.
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with "Panel" and its number, and the units are named above. The picture is redrawn; no result has changed.
 - 2026-12-29, Claude: first write (W190).

@@ -19,17 +19,17 @@ demoStartPanel = 5; script_demo_VD_modelLadder
 The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
 
 ## Panel by panel
-The steering is one sine period ("singleSine"), 3° at the road wheels, at 20 m/s (45 mph): roughly a lane change. Paths are on top (the Y axis is stretched), yaw rates below.
+The steering is one sine period ("singleSine"), 3° at the road wheels, at 20 m/s (45 mph): roughly a lane change. Paths are on top (the Y axis is stretched), yaw rates below. Units: speeds in m/s, distances in m and yaw rates in rad/s.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
 | 1 of 7 | The goal; the steering's shape (thin dark grey, scaled to the yaw rate) | Every model will get exactly this steering. |
 | 2 of 7 | The setup: steering case, angle, speed, time | Nothing has been simulated yet. |
-| 3 of 7 | 1. The point mass (thick grey) | It has no steering: it is *given* the yaw rate a kinematic bicycle would have. |
-| 4 of 7 | 2. The kinematic bicycle (orange, thin) | It lies exactly on the point mass (largest gap about 10⁻¹⁶ m, round-off): it is the point mass plus one rule, yaw rate = speed × tan(steering) / wheelbase. |
-| 5 of 7 | 3. st2dof (blue) | Its yaw rate peaks about 0.09 s later and at about 68 % of the kinematic peak; it ends about 3.7 m short, sideways. A tire makes sideways force only after it slips, and mass and yaw inertia take time to respond. |
+| 3 of 7 | Rung 1, the point mass (thick grey) | It has no steering: it is *given* the yaw rate a kinematic bicycle would have. |
+| 4 of 7 | Rung 2, the kinematic bicycle (orange, thin) | It lies exactly on the point mass (largest gap about 10⁻¹⁶ m, round-off): it is the point mass plus one rule, yaw rate = speed × tan(steering) / wheelbase. |
+| 5 of 7 | Rung 3, st2dof (blue) | Its yaw rate peaks about 0.09 s later and at about 68 % of the kinematic peak; it ends about 3.7 m short, sideways. A tire makes sideways force only after it slips, and mass and yaw inertia take time to respond. |
 | 6 of 7 | The same steering at 5 m/s, axes rescaled | The kinematic and st2dof paths end only about 0.02 m apart, and their yaw rates nearly match. |
-| 7 of 7 | Summary, back at 20 m/s | The two kinematic models are one model said two ways; the first real difference comes from tires and inertia. |
+| 7 of 7 | Summary, back at 20 m/s | The two kinematic models are one model said two ways; the first real difference comes from tires and inertia. Each point names the panel that shows it. |
 
 ## The idea
 The same steering goes into three models of growing detail, one rung of the "model ladder" at a time (D030), so the reader sees what each rung adds. The st2dof rung, as a student would type it:
@@ -77,6 +77,7 @@ The models: `script_test_fcn_VD_kinematicPointMassRK4`, `script_test_fcn_VD_kine
 - (none open)
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, every number has a unit, and the summary names the panels. The picture is redrawn; no result has changed.
 - 2026-12-11, Claude: first write (W082, D114), from the demo's own story lines and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; panel table, how to run it, try this; the picture renamed `..._lastPanel.png` (L024) and remade from the new last panel; panel 6 (5 m/s on its own scale) added.
 - 2026-12-23, Claude (W147): solid lines only, told apart by color and width; the picture redrawn, and panel 5's numbers from the same run (they were from before the tire parameters changed).

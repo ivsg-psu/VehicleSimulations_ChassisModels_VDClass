@@ -35,11 +35,13 @@
 % the text at the top narrates each panel, and the buttons along the
 % bottom go back and forward, pause, and change speed. It ends when the
 % reader presses Close (or q, or Escape) or closes the figure.
+% Units: speeds in m/s, distances in m, steering in rad; a difference of any
+% state is in that state's own SI unit.
 %
 % This script was written on 2026_12_06 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 %
-% IVSG template: demo script v2.0 (2026-12-16)
+% IVSG template: demo script v2.2 (2026-12-28)
 
 % REVISION HISTORY:
 %
@@ -112,6 +114,10 @@
 % - New panel after dt14dof: the same car braking, without and with swing arms
 %   (W157, Q447); later panels' numbers go up by one
 % - That panel's second step: a turn, without and with a higher roll axis (W197)
+
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Demo script v2.2 (template v1.11, W189): each panel's text starts with its
+%   % number, a unit on every number, and the summary names the panels
 
 % TO-DO:
 %
@@ -190,14 +196,14 @@ limitRun = storedRuns.limitRun;                         % a lower steering limit
 %% The panels: one per step of the story
 drawPanel = @(panelKind, modelIndex) @(demoAxes, stepIndex) fcn_INTERNAL_draw(demoAxes, comparisons, panelKind, modelIndex, stepIndex, ...
 	tolerance, timeCoarse, differenceCoarse, coarseDeltaT, steeringInputsVsTime, armComparisons, axisComparisons, actuatorComparisons, followingComparisons, tableRuns, limitRun);
-panels = fcn_INTERNAL_makePanel({['Goal: does it matter whether a model runs in MATLAB (RK4, plain code) or in Simulink? ' ...
+panels = fcn_INTERNAL_makePanel({['Panel 1 (goal): does it matter whether a model runs in MATLAB (RK4, plain code) or in Simulink? ' ...
 	'Each of the six models, the same maneuver and step in both tools.']; ...
 	sprintf(['The maneuver for the first three: a %g%s sine steer at %g m/s (below). st5dof and dt7dof: the settings ' ...
 	'their Simulink models were built with, drag and rolling resistance off. dt14dof: this sine steer over a bump.'], steeringAmplitudeDegrees, char(176), speed)}, ...
 	1, secondsPerStep, drawPanel("maneuver", 0));
 for ith_model = 1:numel(comparisons)
-	thisLine = sprintf(['%d. %s (%s): MATLAB (thick) and Simulink (thin, red) lie on top of each other; the largest ' ...
-		'difference of any state is %.1g, the tolerance %.0g.'], ith_model, comparisons(ith_model).Label, ...
+	thisLine = sprintf(['Panel %d: %s (%s): MATLAB (thick) and Simulink (thin, red) lie on top of each other; the largest ' ...
+		'difference of any state is %.1g, the tolerance %.0g (SI units).'], numel(panels) + 1, comparisons(ith_model).Label, ...
 		comparisons(ith_model).Setup, comparisons(ith_model).MaxDifference, tolerance);
 	if strcmp(comparisons(ith_model).Name, 'st2dof')
 		thisLine = [thisLine sprintf(' For scale: a %g s step instead of %g s changes Y by %.1g m (green).', ...
@@ -205,26 +211,28 @@ for ith_model = 1:numel(comparisons)
 	end
 	if ~isnan(comparisons(ith_model).HeldMaxDifference)
 		thisLine = [thisLine sprintf([' Here MATLAB takes the steering at each Runge-Kutta stage, as Simulink does; ' ...
-			'fcn_VD_%sRK4 holds it for each 0.01 s step instead, and then differs by %.1g (green): how an input is ' ...
+			'fcn_VD_%sRK4 holds it for each 0.01 s step instead, and then differs by %.1g (green, SI units): how an input is ' ...
 			'sampled matters, the tool does not.'], comparisons(ith_model).Name, comparisons(ith_model).HeldMaxDifference)]; %#ok<AGROW>
 	end
 	panels(end+1) = fcn_INTERNAL_makePanel({thisLine}, 1, secondsPerStep, drawPanel("model", ith_model)); %#ok<SAGROW>
 end
-panels(end+1) = fcn_INTERNAL_makePanel({['What the suspension''s arms do to dt14dof, in both tools: the swing arms when it brakes (option ArmPivots), ' ...
+panels(end+1) = fcn_INTERNAL_makePanel({[sprintf('Panel %d: what', numel(panels) + 1) ' the suspension''s arms do to dt14dof, in both tools: the swing arms when it brakes (option ArmPivots), ' ...
 	'then a higher roll axis when it turns (option RollCenterHeights).']}, 2, secondsPerStep, drawPanel("arms", 0));
-panels(end+1) = fcn_INTERNAL_makePanel({['With a steering actuator (3 Hz, critically damped) between the command and the tires: ' ...
+panels(end+1) = fcn_INTERNAL_makePanel({[sprintf('Panel %d: with', numel(panels) + 1) ' a steering actuator (3 Hz, critically damped) between the command and the tires: ' ...
 	'the option SteeringSubsystem. MATLAB and Simulink call the same actuator function, so this compares its wiring and timing.']}, ...
 	2, secondsPerStep, drawPanel("actuator", 0));
-panels(end+1) = fcn_INTERNAL_makePanel({['What changes the answer? Three tries with dt7dof at 25 m/s: other inputs, other time steps, ' ...
+panels(end+1) = fcn_INTERNAL_makePanel({[sprintf('Panel %d: what', numel(panels) + 1) ' changes the answer? Three tries with dt7dof at 25 m/s: other inputs, other time steps, ' ...
 	'another steering limit. Each is set in the call, the same way in both tools.']}, ...
 	3, secondsPerStep, drawPanel("settings", 0));
 allPass = all([comparisons.MaxDifference] < tolerance) && all([armComparisons.MaxDifference axisComparisons.MaxDifference actuatorComparisons.MaxDifference followingComparisons.MaxDifference tableRuns.MaxDifference limitRun.MaxDifference] < tolerance);
 if allPass
-	verdictText = sprintf('All six agree within the tolerance %.0g, and so do the runs with swing arms, a higher roll axis, an actuator, other inputs, time steps and limits: the two tools do the same calculation.', tolerance);
+	verdictText = sprintf(['all six agree within the tolerance %.0g (SI units; panels 2 to 7), and so do the runs with swing arms and a higher roll axis (panel 8), ' ...
+		'an actuator (panel 9), other inputs, time steps and limits (panel 10): the two tools do the same calculation.'], tolerance);
 else
-	verdictText = sprintf('Not all agree within %.0g: see the red bars.', tolerance);
+	verdictText = sprintf('not all agree within %.0g (SI units): see the red bars.', tolerance);
 end
-panels(end+1) = fcn_INTERNAL_makePanel({['Summary: ' verdictText ' The tool does not matter here; the time step does, and so does how an input is sampled within a step.']}, ...
+panels(end+1) = fcn_INTERNAL_makePanel({[sprintf('Panel %d (summary): ', numel(panels) + 1) verdictText ' The tool does not matter here; the time step does (panels 4 and 10), ' ...
+	'and so does how an input is sampled within a step (panels 5 and 6).']}, ...
 	1, secondsPerStep, drawPanel("summary", 0));
 
 %% Play the panels
@@ -680,10 +688,10 @@ switch panelKind
 		angles = arrayfun(@(run) run.AngleMATLAB(end), shownRuns);                 % deg, once steady
 		if stepIndex == 1
 			stepLines = {sprintf(['1. Braking: the arms hold the nose up. It pitches %.2f%s instead of %.2f%s. MATLAB and Simulink agree both times; ' ...
-				'the largest difference of any state is %.1g.'], angles(2), char(176), angles(1), char(176), max([shownRuns.MaxDifference]))};
+				'the largest difference of any state is %.1g (SI units).'], angles(2), char(176), angles(1), char(176), max([shownRuns.MaxDifference]))};
 		else
 			stepLines = {sprintf(['2. Turning: with the higher roll axis the body leans %.2f%s instead of %.2f%s. MATLAB and Simulink agree both times; ' ...
-				'the largest difference of any state is %.1g.'], angles(2), char(176), angles(1), char(176), max([shownRuns.MaxDifference]))};
+				'the largest difference of any state is %.1g (SI units).'], angles(2), char(176), angles(1), char(176), max([shownRuns.MaxDifference]))};
 		end
 		for ith_run = 1:2
 			run = shownRuns(ith_run);
@@ -708,13 +716,13 @@ switch panelKind
 			shownRuns = actuatorComparisons(end);   % dt7dof
 			compared = actuatorComparisons;
 			differenceColors = modelColors(3:5,:);
-			stepLines = {sprintf('A sine of steering into dt7dof (above), and three models (below): the largest difference of any state is %.1g.', max([compared.MaxDifference]))};
+			stepLines = {sprintf('A sine of steering into dt7dof (above), and three models (below): the largest difference of any state is %.1g (SI units).', max([compared.MaxDifference]))};
 		else
 			shownRuns = followingComparisons;
 			compared = followingComparisons;
 			differenceColors = [0.55 0.35 0.75; dt7Color];
 			stepLines = {sprintf(['A driver now steers dt7dof along a path at 25 m/s. With the actuator the wheels turn ' ...
-				'a little later and a little more, and the drive still settles. MATLAB and Simulink agree both times. Largest difference of any state: %.1g.'], max([compared.MaxDifference]))};
+				'a little later and a little more, and the drive still settles. MATLAB and Simulink agree both times. Largest difference of any state: %.1g (SI units).'], max([compared.MaxDifference]))};
 		end
 		if stepIndex == 1
 			plot(topAxes, shownRuns.Time, shownRuns.Command, '-', 'Color', [0.65 0.65 0.65], 'LineWidth', 2, 'DisplayName', 'steering asked for');
@@ -764,7 +772,7 @@ switch panelKind
 			xlabel(bottomAxes, 'Time [s]'); ylabel(bottomAxes, 'Sideways position Y [m]');
 			legend(bottomAxes, 'Location', 'southeast', 'FontSize', 8);
 			stepLines = {sprintf(['1. Other inputs: any steering works, not only a sine. The same table (option InputsVsTime) goes into both tools, ' ...
-				'time step %g s. Largest difference of any state: %.0g.'], usual.TimeStep, usual.MaxDifference)};
+				'time step %g s. Largest difference of any state: %.0g (SI units).'], usual.TimeStep, usual.MaxDifference)};
 		elseif stepIndex == 2
 			for ith_run = 1:numel(tableRuns)
 				plot(topAxes, tableRuns(ith_run).Time, tableRuns(ith_run).Y, '-', 'Color', stepColors(ith_run,:), 'LineWidth', stepWidths(ith_run), ...
@@ -810,7 +818,7 @@ switch panelKind
 			xlabel(bottomAxes, 'X [m]'); ylabel(bottomAxes, 'Y [m]  (stretched)');
 			legend(bottomAxes, 'Location', 'southeast', 'FontSize', 8);
 			stepLines = {sprintf(['3. Another limit: a driver on a path needs %.2g rad. Held to %g rad (setting MaxSteeringAngle), the car cannot turn back ' ...
-				'in time and runs %.1f m past the path. Both tools stop at the same angle (time step 0.01 s; largest difference of any state: %.0g).'], ...
+				'in time and runs %.1f m past the path. Both tools stop at the same angle (time step 0.01 s; largest difference of any state: %.0g, SI units).'], ...
 				max(abs(free.SteeringMATLAB)), limitRun.Limit, max(limitRun.Pose(:,2)) - max(limitRun.ReferencePath(:,2)), limitRun.MaxDifference)};
 		end
 	case "summary"

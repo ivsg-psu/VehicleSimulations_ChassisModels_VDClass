@@ -16,6 +16,7 @@ demoStartPanel = '1b'; script_demo_VD_rollAxis
 Each animation plays once, in real time, and a still panel stays 3 seconds. To read a panel in detail, pause (space bar).
 
 ## Panel by panel
+Units: speeds in m/s, distances in m, angles in degrees (deg), turning in degrees per second (deg/s), forces in kN and accelerations in g (9.81 m/s^2), as in the figure.
 
 ### Panel 1: the roll center, the roll axis and the lever
 ![Step a: two axles, with the roll center on the road and 0.2 m up, and the lines along which the side forces reach the body](../Images/DemoExplanation_rollAxis_panel01a.png)
@@ -54,7 +55,7 @@ steering = [0 0 0; 1 0 0; 1.2 2*pi/180 0; 5 2*pi/180 0];                        
 1. **Why these heights?** 0, 0.1 and 0.2 m show the effect; they are not the Prius' own, which are not known.
 2. **Why a car with bars in panel 4?** Both lean the car less in a turn, so the question is what each costs. Its bars, a quarter as stiff as a spring, leave the same 1.9 degrees.
 3. **Why is the lean drawn four times larger in panel 2, and the bump twice?** At twice, the three leaning cars lie too close together to tell apart.
-4. **How far can the numbers be trusted?** **Weakest point: the heights stay fixed** while the suspension moves. A real roll center moves as the car leans. Nothing was compared with a measured car, nor with Sean's lesson 37 on roll centers (Q445).
+4. **How far can the numbers be trusted?** **Weakest point: the heights stay fixed** while the suspension moves. A real roll center moves as the car leans. Nothing was compared with a measured car. Compared with Sean's lesson 37 on roll centers, the demo agrees on what a roll center is (a side force there leans the body without loading the springs), on the axis through the front and rear centers, and on the arms' push up or down. The lesson adds that the center moves as the body rolls, which this model leaves out.
 
 **Left out on purpose:** how the arms' layout sets the roll center's height.
 
@@ -74,7 +75,8 @@ The arms' push and the sideways motion do no work: `script_test_fcn_VD_dt14dofDe
 (none)
 
 ## Change log
-- 2027-01-01 9:26 PM, Sean: Q445 (may Claude read the lecture slides of lesson 37, to check this demo against them?) A, yes, read only (D387). Not done yet.
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, every number has a unit, and the axes' units are in square brackets. The pictures are redrawn; no result has changed.
+- 2027-01-01 9:26 PM, Sean: Q445 (may Claude read the lecture slides of lesson 37, to check this demo against them?) A, yes, read only (D387). Done the same evening: question 4 above has the result.
 - 2027-01-01 03:10, Sean approved the demo (T042, D371).
 - 2027-01-01 03:03, Claude: built (W197, D370), from the second mock-up. The lean in panel 2 is drawn four times larger, not twice. The 0.4 degrees that the trial leaned more than the first hand formula are traced: that formula had no tires; with them, and the weight of the leaning body, it agrees within 2%.
 - 2027-01-01 02:29, Claude: second mock-up, after the rules of D364: panel 1 in two steps, the colored lines explained, headings, axis labels, the tires' part in gray, and only points that a plot shows.

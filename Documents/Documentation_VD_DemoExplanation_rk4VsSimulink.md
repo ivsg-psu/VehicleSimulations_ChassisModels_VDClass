@@ -19,17 +19,17 @@ demoStartPanel = 11; script_demo_VD_rk4VsSimulink
 The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
 
 ## Panel by panel
-Each model panel has the two paths on top (the Y axis is stretched) and, below on a log scale, the largest difference of any state between the two tools at each time, with the tolerance (1E-6, `fcn_VD_getTestTolerances('MATLABvsSimulink')`) as a red line.
+Each model panel has the two paths on top (the Y axis is stretched) and, below on a log scale, the largest difference of any state between the two tools at each time, with the tolerance (1E-6, `fcn_VD_getTestTolerances('MATLABvsSimulink')`) as a red line. Units: speeds in m/s, distances in m, steering in rad; a difference of any state is in that state's own SI unit.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
 | 1 of 11 | The goal and the maneuver: the steering against time | The first three models get a 3° sine steer at 20 m/s on the Prius; st5dof and dt7dof get the settings their Simulink models were built with (a 1600 kg car, 2° at 25 m/s), drag and rolling resistance off. |
-| 2 of 11 | 1. The point mass | Given the yaw rate the bicycle's steering makes; the two tools agree to round-off. |
-| 3 of 11 | 2. The kinematic bicycle | The same. |
-| 4 of 11 | 3. st2dof, with a coarse 0.1 s step (green) | The tools agree near 1E-15; the coarse step changes Y by about 0.2 m. |
-| 5 of 11 | 4. st5dof | Agree near 1E-14; the public solver, holding the steering for each step, differs by about 0.02 (green). |
-| 6 of 11 | 5. dt7dof | The same. |
-| 7 of 11 | 6. dt14dof, the car on its suspension: the first three models' 3° sine steer at 20 m/s, over a 5 cm bump under the right wheels (setting `bumpHeight`) | The path is the same in both tools; the largest difference of any of its 24 states is 2E-14. |
+| 2 of 11 | The point mass | Given the yaw rate the bicycle's steering makes; the two tools agree to round-off. |
+| 3 of 11 | The kinematic bicycle | The same. |
+| 4 of 11 | st2dof, with a coarse 0.1 s step (green) | The tools agree near 1E-15; the coarse step changes Y by about 0.2 m. |
+| 5 of 11 | st5dof | Agree near 1E-14; the public solver, holding the steering for each step, differs by about 0.02 (SI units, green). |
+| 6 of 11 | dt7dof | The same. |
+| 7 of 11 | dt14dof, the car on its suspension: the first three models' 3° sine steer at 20 m/s, over a 5 cm bump under the right wheels (setting `bumpHeight`) | The path is the same in both tools; the largest difference of any of its 24 states is 2E-14. |
 | 8 of 11 | dt14dof braking at 0.5 g, without and with its swing arms (settings `armPivots`, `brakingInG`) | The arms take most of the pitch: 0.15 degrees instead of 1.27. Both tools give the same curve both times; the largest difference of any state is 1E-14. What the arms do is explained by `script_demo_VD_swingArmPitch`. |
 | 8 of 11, step 2 | dt14dof in a turn at 20 m/s, with its roll axis on the road and 0.2 m up (setting `rollAxisHeight`) | The body leans 1.89 degrees instead of 2.79, the same in both tools; the largest difference is 7E-15. Explained by `script_demo_VD_rollAxis`. |
 | 9 of 11 | With a steering actuator (3 Hz, critically damped): st2dof with a driver, st5dof and dt7dof, each through the option `SteeringSubsystem` in both tools | The steering reached is the same in both; the largest difference of any state is 3E-13 (st2dof: exactly 0). Both tools call the same actuator function, so this checks its wiring and timing, not its equation, which has its own test. |
@@ -37,7 +37,7 @@ Each model panel has the two paths on top (the Y axis is stretched) and, below o
 | 10 of 11, step 1 | Any inputs: a steering that is not a sine, given as one table (option `InputsVsTime`) to both tools | The same steering and the same path; the largest difference of any state is 2E-13. |
 | 10 of 11, step 2 | The same drive with time steps of 0.005, 0.01 and 0.02 s | The time step matters, the tool does not: 0.01 s moves the car by 0.012 m, 0.02 s by 1.1 m, because the wheels' spin is too fast for it (halving the step inside the MATLAB solver, `Substeps=2`, brings it down to 0.037 m). Changing the tool moves it by 2E-14 m. |
 | 10 of 11, step 3 | The path-following driver with the steering limit at 30° and at 0.025 rad (setting `MaxSteeringAngle`) | The driver needs 0.038 rad; held to 0.025, the car runs 2.3 m past the path. Both tools stop at the same angle. |
-| 11 of 11 | Summary: each model's largest difference, as bars on a log scale | All six far below the tolerance. |
+| 11 of 11 | Summary: each model's largest difference, as bars on a log scale | All six far below the tolerance. Each point names the panels that show it. |
 
 ## The idea
 A model solved with the same fixed step and the same inputs gives the same answer in either tool; what changes the answer is the step size, and how an input that changes within a step is sampled. One pair, as a student would type it:
@@ -87,6 +87,7 @@ The pairs: `script_compare_st5dofOpenLoop_MATvsSIM`, `script_compare_dt7dofOpenL
 - (none open)
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number as the figure counts it, every number has a unit, and the summary names the panels. The picture is redrawn; no result has changed.
 - 2026-12-11, Claude: first write (W082, D114), from the demo's own story lines and its last frame.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form.
 - 2026-12-17, Claude (W069, D176): all five models; st5dof and dt7dof per W066 part b (D175); new last panel.
