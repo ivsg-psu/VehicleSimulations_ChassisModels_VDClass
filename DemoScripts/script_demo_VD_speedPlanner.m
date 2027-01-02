@@ -92,6 +92,7 @@ bendPlan = fcn_INTERNAL_planBend(friction, frictionMargin, [straightLength spira
 % Panels 3 and 4: an obstacle on a straight road, far enough away to stop in time
 plannerSettings = struct('U_posted', obstacleSpeed, 'U_initial', obstacleSpeed, 'U_terminal', 0, 'lambda', frictionMargin, 'g', 9.81);
 farAway = ceil(obstacleSpeed^2/(2*usableFriction(min(frictionsCompared)))) + 20;           % m
+clear stopPlans trackDrives   % another demo run from the same menu may have left its own (B025)
 for ith_friction = numel(frictionsCompared):-1:1
 	stopPlans(ith_friction) = fcn_INTERNAL_planStop([0 0; farAway+20 0], [farAway -2; farAway 2], frictionsCompared(ith_friction), plannerSettings);
 end

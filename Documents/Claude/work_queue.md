@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q479 · S001 · W207 (W167 to W169 are free too) · D393 · T050 · B025 · L047 · R001**
+**ID ledger: next Q479 · S001 · W207 (W167 to W169 are free too) · D394 · T050 · B026 · L047 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -68,7 +68,7 @@
 - **Can start:** now
 - **As of:** 2027-01-01 20:16
 - **W-items:**
-  - W204 (D387, Q460 A; Claude, then Sean): one menu demo from the two speed planner demonstrations (a mock-up first), and Gao's figures as a case in the speed planner's test script
+  - W204 (**done** 2027-01-01 23:01, D393): the speed planner demo, `script_demo_VD_speedPlanner`, approved; Gao's figures are a case in the speed planner's test script
   - W205 (D387, Q461 A; Claude, then Sean): Demo 5, a few panels that explain the vehicle's parameters, the last of which opens the window
   - W203, W206 (**sent** 2027-01-01 21:33): requests to Templates, the menu's numbers above 9 and the player's four additions. Resumes when: a Templates release has them, with W195 and W201
   - W189 (now; Claude, then Sean): the template check says PASS. 911 failures on 2027-01-01 03:31, 196 at 04:01: 57 names (Q448), 66 pages and pictures (Q449), 34 for the menu's list (Q450), 34 demo version lines, 5 others. Done: function layout, test scripts, inner functions, debug flags, setup block
@@ -79,8 +79,7 @@
 - none now
 ### Tests to run
 - **T046** (2027-01-01 21:33; W195): in the demo menu (`script_demo_VD`), type 14 and look at the line at the bottom, then press Enter: does choosing a demo this way feel right? Claude could only send the keys to a hidden menu. (A) Approve; (B) needs changes
-- **T047** (2027-01-01 22:45; W204): play `script_demo_VD_speedPlanner`: do panels 2, 3 and 5 play well, and is the small difference on the test track (panel 5) clear? (A) Approve; (B) needs changes
-- **T048** (2027-01-01 22:45; W205): play `script_demo_VD_vehicleParameters`; on its last panel, press the button: does the window come to the front, does the space bar still play and pause the demo afterward, and do panels 3 and 5 play well? Claude cannot open windows in a hidden run. (A) Approve; (B) needs changes
+- **T048b** (2027-01-01 23:06; W205; the first try stopped with an error, B025, now fixed): play `script_demo_VD_vehicleParameters`; on its last panel, press the button: does the window come to the front, does the space bar still play and pause the demo afterward, and do panels 3 and 5 play well? Claude cannot open windows in a hidden run. (A) Approve; (B) needs changes
 ### Merges
 - none asked for. MRG026, the suspension work, is merged (2027-01-01 03:29, main b9cd281, pull request 43); not released yet
 ### Waiting on other repos (nothing to do here)
@@ -89,7 +88,8 @@
 
 ## Bugs (open)
 - **B023** (**closed** 2027-01-01 22:55 with W198, commit bb82082, a test case for each; found 21:50) `Functions/Parking/`: (a) `fcn_VD_parkingPlotParkingSpot`: a spot is drawn 5 cm too wide (9/3.218, should be 9/3.281), its front line lies inside the car's nose, and `isfield` has its inputs swapped; (b) `fcn_VD_parkingCalcEntryArcExitPaths`: a change of heading across 180 deg is not wrapped, so a spot that can be reached is refused, and a goal with the same heading gives NaN; (c) `fcn_VD_parkingFillStandardParkingTurnPath` stops when `Data/parkingData.mat` is missing (`predictedTurnRadius` undefined); (d) the parking functions open an empty figure in fast mode. Read by Claude: (a) and (c), and the missing wrap of (b); the rest as the agent reported it
-- **B024** (fixed in commit b163d03 with test case 90001; closes with T047; found 2027-01-01 21:52 with the speed planner mock-up; Q472) `fcn_VD_computePredictiveSafetySpeedProfile`, lines 732 to 745: `sBrakingStart` and `brakingDistance` give the first braking for anything, not for the obstacle. With a bend before the obstacle it reports 212.2 m where 58.9 m is right. The speed plan is right. Read by Claude in the code
+- **B025** (Sean, 2027-01-01 23:00; fixed the same hour) Demo 5 stopped with "Subscripted assignment between dissimilar structures" when another demo had run before it from the same menu: the menu runs all demos in one workspace, and the roll axis and anti-roll bar demos leave a `turnRuns` there. Demo 5, the speed planner and several objects now clear such variables first. Guard: BUG case 90001 of `script_test_fcn_VD_demoRunExample`, which reads every demo. Claude's test had played each demo in an empty workspace, so it could not see this
+- **B024** (**closed** 2027-01-01 23:01 with T047; fixed in commit b163d03 with test case 90001; found 21:52 with the speed planner mock-up; Q472) `fcn_VD_computePredictiveSafetySpeedProfile`, lines 732 to 745: `sBrakingStart` and `brakingDistance` give the first braking for anything, not for the obstacle. With a bend before the obstacle it reports 212.2 m where 58.9 m is right. The speed plan is right. Read by Claude in the code
 - Closed since the last tidy: B002 to B022; their records are in git (see the top of this file) and, for B021 and B022, in the release notes.
 
 ## Item notes

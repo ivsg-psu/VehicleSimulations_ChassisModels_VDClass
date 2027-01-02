@@ -158,6 +158,8 @@
 %   % * The demos play without their waiting times (fcn_INTERNAL_playDemo)
 %   % * TEST case 20038: the vehicle's parameters, now in panels (W205); TEST
 %   %   case 20039: the speed planner demo (W204); TEST case 20040: parking (W198)
+%   % * BUG case 90001: a demo must not fill a variable that another demo left
+%   %   in the workspace (B025)
 
 % TO-DO:
 %
@@ -1438,7 +1440,34 @@ assert(isequal(slowText, fastText));
 % |____/ \____/ \_____|  \___\__,_|___/\___||___/
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% (none)
+% Figures start with 9 (9XXXXXX: BUG cases)
+%% BUG case: no demo fills a variable that it has not made itself (B025)
+% The menu runs every demo in one workspace. A demo that writes x(k) = ... or
+% x{k} = ... before making or clearing x writes into the x that another demo
+% left there, and may stop with "Subscripted assignment between dissimilar
+% structures" (Sean, 2027-01-01: Demo 5 after the roll axis demo). This reads
+% the scripts and runs nothing
+figNum = 90001;
+fprintf(1,'Figure %.0f: BUG case: no demo fills a variable that it has not made itself\n',figNum);
+for thisFile = dir(fullfile('DemoScripts', 'script_demo_VD_*.m'))'
+	scriptLines = regexprep(splitlines(string(fileread(fullfile('DemoScripts', thisFile.name)))), '^\s*%.*', '');
+	isLocalFunction = cumsum(startsWith(scriptLines, 'function ')) > 0;
+	scriptLines = scriptLines(~isLocalFunction);
+	madeNames = strings(1, 0);
+	for ith_line = 1:numel(scriptLines)
+		thisLine = scriptLines(ith_line);
+		filledName = regexp(thisLine, '^\s*([A-Za-z]\w*)[({][^=]*[)}](\.\w+)*\s*=(?!=)', 'tokens', 'once');
+		if ~isempty(filledName)
+			assert(ismember(filledName(1), madeNames), '%s fills "%s" without making it first: clear it, or give it a size', ...
+				thisFile.name, filledName(1));
+		end
+		% Names made here: x = ..., [x, y] = ..., or clear x y
+		wholeNames = regexp(thisLine, '(?:^|[;,])\s*([A-Za-z]\w*)\s*=(?!=)', 'tokens');
+		listedText = [regexp(thisLine, '(?<=^\s*\[)[^=]+(?=\]\s*=)', 'match', 'once') regexp(thisLine, '(?<=^\s*clear )[^%]+', 'match', 'once')];
+		listedNames = regexp(strjoin(listedText(~ismissing(listedText))), '[A-Za-z]\w*', 'match');
+		madeNames = [madeNames, wholeNames{:}, listedNames]; %#ok<AGROW>
+	end
+end
 
 %% Fail conditions
 if 1==0

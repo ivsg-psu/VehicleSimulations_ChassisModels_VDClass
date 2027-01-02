@@ -146,6 +146,7 @@ for sceneName = string(fieldnames(scenes))'
 	% pass on their left: from their right edge to their left edge, grown
 	sceneData.Outline.(sceneName) = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, scenes.(sceneName), fcn_INTERNAL_acrossFront(scenes.(sceneName), swerveTable, 0.1));
 end
+clear vanFromMiddle   % another demo run from the same menu may have left its own (B025)
 for ith_road = 1:3
 	sceneData.VanOnRoads(ith_road) = fcn_VD_maneuverEnvelopesKeepOutZone(swerveTable, scenes.WithVan, ...
 		fcn_INTERNAL_acrossFront(scenes.WithVan, swerveTable, 0.1), RoadCurvature=roadCurvatures(ith_road));

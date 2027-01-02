@@ -125,6 +125,7 @@ carMassBack.DistancesCGFromRearAxle = massPlace - massMovedBack;
 carOtherTires = prius;
 carOtherTires.TireRearCorneringCoefficient = otherRearCoefficient;
 turnCars = {prius, carMassBack, carOtherTires};
+clear turnRuns   % another demo run from the same menu may have left its own (B025)
 for ith_car = 3:-1:1
 	[states, times] = fcn_VD_st2dofRK4([0 0 0 0 0], 0.01, [0 drivingTime], [0 pi/180*steeringDegrees; drivingTime pi/180*steeringDegrees], turnCars{ith_car}, drivingSpeed, -1);
 	turnRuns(ith_car) = struct('Times', times, 'X', states(:,3), 'Y', states(:,4), 'Phi', states(:,5), 'YawRate', 180/pi*states(:,2));   % s, m, m, rad, deg/s

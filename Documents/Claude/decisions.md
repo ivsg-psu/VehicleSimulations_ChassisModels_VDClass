@@ -2014,3 +2014,8 @@ Affects: W194.
 "Approve it", to the question whether the parking demo is approved after playing it.
 The approval covers the demo and what it shows of the parking functions, backing up included (D269). The three old parking scripts are removed, as agreed (Q462 A); they stay in git (last in commit bb82082).
 Affects: W198, B023.
+
+## D393 · 2027-01-01 23:01 ET · Sean Brennan (T047 A)
+"Approve Demo 27"
+The speed planner demo is approved, and with it the corrected braking place (B024; D269). The three older speed planner scripts are removed, as agreed (Q460 A); they stay in git (last in commit d20da26).
+Affects: W204, B024.

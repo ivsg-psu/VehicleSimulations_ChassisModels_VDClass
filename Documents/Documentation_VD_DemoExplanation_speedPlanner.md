@@ -2,7 +2,7 @@
 
 *`DemoScripts/script_demo_VD_speedPlanner.m` (menu: "Plan a safe speed: a bend, an obstacle, and a test track"); it shows the speed planner `fcn_VD_computeSpeedProfile` and, with an obstacle, `fcn_VD_computePredictiveSafetySpeedProfile` (W204). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design.*
 
-**Status:** 2027-01-01, Sean Brennan (drafted with Claude). Built after a mock-up, which Sean approved; the demo itself waits for Sean's look.
+**Status:** 2027-01-01, Sean Brennan (drafted with Claude). Built after a mock-up, which Sean approved; the demo is approved too (T047, D393).
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:
