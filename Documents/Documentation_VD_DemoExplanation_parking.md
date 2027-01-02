@@ -2,7 +2,7 @@
 
 *`DemoScripts/script_demo_VD_parking.m` (menu: "Steering controller example 6: park with one turn, or drive through an intersection"); it shows `fcn_VD_parkingCalcEntryArcExitPaths`, with its option to back up, and the other functions in `Functions/Parking/`; the car is steered by `fcn_VD_controllerDriverPath` (W198). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design.*
 
-**Status:** 2027-01-01, Sean Brennan (drafted with Claude). Built after Sean's review of a mock-up; the demo itself is not yet approved.
+**Status:** 2027-01-01, Sean Brennan (drafted with Claude). Built after Sean's review of a mock-up, and approved on 2027-01-01 (T049, D392).
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:

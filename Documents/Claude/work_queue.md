@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q479 · S001 · W207 (W167 to W169 are free too) · D392 · T050 · B025 · L047 · R001**
+**ID ledger: next Q479 · S001 · W207 (W167 to W169 are free too) · D393 · T050 · B025 · L047 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -36,7 +36,7 @@
 - **How:** each model matches the smaller one in a case both can do. The half-car is drawn with the stick figure from the side, which has a spring and a damper at each wheel.
 - **Then:** braking and accelerating with the suspension's swing arms: anti-dive, anti-squat, anti-pitch (D341, W157); after that the roll axis and its demo (W197, D359); after both, the parking demo (W198, D365).
 - **Next by:** Claude
-- **Next:** the parking demo (W198), before the next release (D387), and the roll axis demo against lesson 37 (W197).
+- **Next:** the washboard demo (W194), before the next release (D387): its second mock-up, then the build.
 - **Sean's part:** Light: a mock-up to look at
 - **Duration:** Sean 5 min
 - **Can start:** now
@@ -45,7 +45,7 @@
   - W196 (**done** 2027-01-01 02:51, D370): the anti-roll bar demo, `script_demo_VD_antiRollBar`
   - W195 (**done** here 2027-01-01 02:51, D370): the demo menu as a list that scrolls. The request with the working code went to Templates (`REQ_VDClass_W195`, Q439 A)
   - W157 (D359 to D369; **done** 2027-01-01 02:26): the suspension's swing arms in dt14dof, in MATLAB and Simulink, their demo, and a panel in the MATLAB and Simulink demo, all approved
-  - W198 (D365; after W157 and W197): a menu demo of the parking functions in `Functions/Parking/` (path into a parking spot), in the steering controller series. Another repo needs them. First: read what they do and list what a demo can show; note that W039 planned to move them to a maneuver repo
+  - W198 (**done** 2027-01-01 22:55, D392): the parking demo, `script_demo_VD_parking`, approved; the parking functions can plan to back up, and B023 is fixed
   - W201 (**done** 2027-01-01 12:04; Sean, 12:02 PM: "please message template about this"): request to Templates, the demo menu as wide as its longest title (`REQ_VDClass_W201`, with W195). Resumes when: a Templates release has both
   - W200 (**done** 2027-01-01 19:58, D385): speed control from rest and back to rest, its demo `script_demo_VD_speedControl`, approved
   - W202 (D382, D383, D385): slip as a state, after SAE 950311: built, option `TireSlipStates` of st5dof and dt7dof, off by default, tested, shown in W200's demo and approved. Left: Simulink (L032) and the suspension model, when they are needed
@@ -81,7 +81,6 @@
 - **T046** (2027-01-01 21:33; W195): in the demo menu (`script_demo_VD`), type 14 and look at the line at the bottom, then press Enter: does choosing a demo this way feel right? Claude could only send the keys to a hidden menu. (A) Approve; (B) needs changes
 - **T047** (2027-01-01 22:45; W204): play `script_demo_VD_speedPlanner`: do panels 2, 3 and 5 play well, and is the small difference on the test track (panel 5) clear? (A) Approve; (B) needs changes
 - **T048** (2027-01-01 22:45; W205): play `script_demo_VD_vehicleParameters`; on its last panel, press the button: does the window come to the front, does the space bar still play and pause the demo afterward, and do panels 3 and 5 play well? Claude cannot open windows in a hidden run. (A) Approve; (B) needs changes
-- **T049** (2027-01-01 22:48; W198): play `script_demo_VD_parking`: are the added steps of panel 5 (backing up), the animation of panel 7 (aisle width and closest distance) and the intersection of panel 8 clear? (A) Approve; (B) needs changes
 ### Merges
 - none asked for. MRG026, the suspension work, is merged (2027-01-01 03:29, main b9cd281, pull request 43); not released yet
 ### Waiting on other repos (nothing to do here)
@@ -89,8 +88,8 @@
 - Repos Sean has not made yet: the map-route tools (W096), the maneuver repo that takes the parking code (W039).
 
 ## Bugs (open)
-- **B023** (2027-01-01 21:50, found while drawing the parking mock-up; fixed with W198) `Functions/Parking/`: (a) `fcn_VD_parkingPlotParkingSpot`: a spot is drawn 5 cm too wide (9/3.218, should be 9/3.281), its front line lies inside the car's nose, and `isfield` has its inputs swapped; (b) `fcn_VD_parkingCalcEntryArcExitPaths`: a change of heading across 180 deg is not wrapped, so a spot that can be reached is refused, and a goal with the same heading gives NaN; (c) `fcn_VD_parkingFillStandardParkingTurnPath` stops when `Data/parkingData.mat` is missing (`predictedTurnRadius` undefined); (d) the parking functions open an empty figure in fast mode. Read by Claude: (a) and (c), and the missing wrap of (b); the rest as the agent reported it
-- **B024** (2027-01-01 21:52, found with the speed planner mock-up; Q472) `fcn_VD_computePredictiveSafetySpeedProfile`, lines 732 to 745: `sBrakingStart` and `brakingDistance` give the first braking for anything, not for the obstacle. With a bend before the obstacle it reports 212.2 m where 58.9 m is right. The speed plan is right. Read by Claude in the code
+- **B023** (**closed** 2027-01-01 22:55 with W198, commit bb82082, a test case for each; found 21:50) `Functions/Parking/`: (a) `fcn_VD_parkingPlotParkingSpot`: a spot is drawn 5 cm too wide (9/3.218, should be 9/3.281), its front line lies inside the car's nose, and `isfield` has its inputs swapped; (b) `fcn_VD_parkingCalcEntryArcExitPaths`: a change of heading across 180 deg is not wrapped, so a spot that can be reached is refused, and a goal with the same heading gives NaN; (c) `fcn_VD_parkingFillStandardParkingTurnPath` stops when `Data/parkingData.mat` is missing (`predictedTurnRadius` undefined); (d) the parking functions open an empty figure in fast mode. Read by Claude: (a) and (c), and the missing wrap of (b); the rest as the agent reported it
+- **B024** (fixed in commit b163d03 with test case 90001; closes with T047; found 2027-01-01 21:52 with the speed planner mock-up; Q472) `fcn_VD_computePredictiveSafetySpeedProfile`, lines 732 to 745: `sBrakingStart` and `brakingDistance` give the first braking for anything, not for the obstacle. With a bend before the obstacle it reports 212.2 m where 58.9 m is right. The speed plan is right. Read by Claude in the code
 - Closed since the last tidy: B002 to B022; their records are in git (see the top of this file) and, for B021 and B022, in the release notes.
 
 ## Item notes

@@ -2009,3 +2009,8 @@ Affects: W204, B024.
 - 22:43, on the trial where the car slid off: "Sean's experience (quite a lot) with driving on washboards is that this is a very common problem and indeed limits the speed. Tires seem to loose steering capability in real life, when on washboards."
 A second mock-up follows, since the turn panels get new numbers.
 Affects: W194.
+
+## D392 · 2027-01-01 22:55 ET · Sean Brennan (T049 A)
+"Approve it", to the question whether the parking demo is approved after playing it.
+The approval covers the demo and what it shows of the parking functions, backing up included (D269). The three old parking scripts are removed, as agreed (Q462 A); they stay in git (last in commit bb82082).
+Affects: W198, B023.
