@@ -2019,3 +2019,8 @@ Affects: W198, B023.
 "Approve Demo 27"
 The speed planner demo is approved, and with it the corrected braking place (B024; D269). The three older speed planner scripts are removed, as agreed (Q460 A); they stay in git (last in commit d20da26).
 Affects: W204, B024.
+
+## D394 · 2027-01-01 23:05 ET · Sean Brennan (T048b A)
+"Approve Demo 5"
+The vehicle's parameters in panels, and the button that opens the window, are approved.
+Affects: W205, B025.
