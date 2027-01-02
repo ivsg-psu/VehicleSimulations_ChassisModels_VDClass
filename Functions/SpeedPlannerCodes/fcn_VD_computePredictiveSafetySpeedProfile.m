@@ -110,12 +110,14 @@ function [UxDesired, road, intersectionPoints, ...
 %     when no intersection is detected.
 %
 % sBrakingStart:
-%     Station where the collision-related terminal constraint first reduces
-%     the speed below the non-obstacle speed limit. Returns NaN when no
-%     collision-related braking is detected.
+%     Station where the braking that ends at the collision starts: the last
+%     place before the collision where the plan leaves the speed it would
+%     have without the obstacle. Braking for a bend on the way does not
+%     count. Returns NaN when no collision-related braking is detected.
 %
 % brakingDistance:
-%     Distance from sBrakingStart to sCollision. Returns NaN when no
+%     Distance from sBrakingStart to sCollision, in meters: how long before
+%     the obstacle the braking for it must start. Returns NaN when no
 %     collision-related braking is detected.
 %
 % speedProfileData:
@@ -172,6 +174,10 @@ function [UxDesired, road, intersectionPoints, ...
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_computePredictiveSafetySpeedProfile
 %   % * Section titles and header as in the IVSG template; same code (W189)
+%   % * Bug fix (B024): with a bend before the obstacle, sBrakingStart and
+%   %   brakingDistance were those of the braking for the bend. Now they are
+%   %   those of the braking that ends at the obstacle. The speed plan
+%   %   itself was right, and has not changed
 %
 % TO-DO:
 %
@@ -727,19 +733,35 @@ else
 
     tolerance = 1e-3;
 
-    UForward = speedProfileData.U_forward;
+    % The plan for the same road with nothing to stop for at its end. It may
+    % slow down too, for a bend. The two plans are the same up to the place
+    % where the braking for the obstacle starts, and differ from there on
+    settingsWithoutStop = localPlannerSettings;
+    settingsWithoutStop.U_terminal = plannerSettings.U_posted;
 
-    brakingIndex = find( ...
-        UxDesired < UForward - tolerance, ...
-        1, ...
-        'first');
+    UxWithoutStop = ...
+        fcn_VD_computeSpeedProfile( ...
+            road, ...
+            mu, ...
+            settingsWithoutStop, ...
+            -1);
 
-    if isempty(brakingIndex)
+    isSamePlan = UxDesired >= UxWithoutStop - tolerance;
+
+    if all(isSamePlan)
 
         sBrakingStart = NaN;
         brakingDistance = NaN;
 
     else
+
+        lastSameIndex = find(isSamePlan(1:end-1), 1, 'last');
+
+        if isempty(lastSameIndex)
+            brakingIndex = 1; % the plan is slower from the first station on
+        else
+            brakingIndex = lastSameIndex + 1;
+        end
 
         sBrakingStart = road.s(brakingIndex);
         brakingDistance = sCollision - sBrakingStart;

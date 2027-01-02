@@ -2,18 +2,9 @@
 
 ## Review now
 
-One new demo would replace two older demonstrations: an obstacle on the Penn State test track, and a path that crosses a boundary. Sean, please decide:
+Nothing to review here any more: this mock-up was approved and is built, as `DemoScripts/script_demo_VD_speedPlanner.m`. Its page, `Documentation_VD_DemoExplanation_speedPlanner.md`, replaces this one, which is kept as the record of how the demo came about.
 
-- **Q470: Should Claude build the demo as shown below?**
-  - A (recommended): Yes, as shown: seven panels.
-  - B: Yes, but shorter: leave out the bend (panels 1 and 2) and start with the obstacle.
-  - C: Change it first; Sean says what.
-- **Q471: Panels 5 and 6 use 20 m/s on the test track, as the older demonstration does. Clockwise braking is then 4.8 m longer. Which speed should the demo use?**
-  - A (recommended): Keep 20 m/s. It is just below the limit in the turn there (20.2 m/s), so only the obstacle makes the car brake.
-  - B: A higher speed. The car then also brakes for the turn itself, which is harder to follow.
-- **Q472: The planner can report the wrong place where braking for an obstacle starts, if there is a bend before it (see "Found on the way"). What should Claude do?**
-  - A (recommended): Correct the function, with a test, before the demo is built.
-  - B: Leave the function, and let the demo find the place itself, as the older demonstration does.
+The demo replaces two older demonstrations: an obstacle on the Penn State test track, and a path that crosses a boundary.
 
 All numbers come from the library's own planners. The car is a point that can use 90% of the friction (the planner's margin). In the drawings, the front bumper is at that point.
 
@@ -105,15 +96,15 @@ For the explanation page, not for the demo: the car is a point, with one frictio
 
 ## Found on the way
 
-- **The place where braking starts can be wrong.** `fcn_VD_computePredictiveSafetySpeedProfile` reports the first place where the plan brakes for anything. On the road of panel 1, from 25 m/s and with an obstacle 300 m along, it says braking starts 212.2 m before the obstacle. That is the braking for the bend. Braking for the obstacle starts 58.9 m before it. The speed plan itself is right, and so are all the numbers on this page (Q472).
+- **The place where braking starts can be wrong.** `fcn_VD_computePredictiveSafetySpeedProfile` reports the first place where the plan brakes for anything. On the road of panel 1, from 25 m/s and with an obstacle 300 m along, it says braking starts 212.2 m before the obstacle. That is the braking for the bend. Braking for the obstacle starts 58.9 m before it. The speed plan itself is right, and so are all the numbers on this page. Corrected since (B024).
 
 ## What was checked, and how
 
 | Check | Against | Result |
 |---|---|---|
-| Speed in the bend | by hand, sqrt(0.9 x 0.6 x 9.81 x 50) = 16.28 m/s | 16.28 m/s |
+| Speed in the bend | by hand, sqrt(0.9 x 0.6 x 9.81 x 50) = 16.27 m/s | 16.27 m/s |
 | Braking distance, five friction values | by hand, 22.65 to 113.26 m | up to 0.06 m shorter (the steps are 0.1 m) |
-| Speed at the obstacle when braking 25 m before | by hand, 11.63 m/s | 11.63 m/s |
+| Speed at the obstacle when braking 25 m before | by hand, 11.62 m/s | 11.62 m/s |
 | Test track, both directions | the older demonstration, run today | the same: 38.9 and 43.7 m, 33.1% and 67.3% |
 | Friction used in the bend and on the track | the limit, worked out from the slope of the planned speed | at most 100.03% |
 
@@ -125,4 +116,6 @@ Not checked:
 
 ## Change log
 
+- 2027-01-01 10:32 PM, Sean: "Looks good. Let's build it." Three questions are closed, built with the recommended answers: **Q470** (build it? A, seven panels as shown), **Q471** (the speed on the track? A, 20 m/s), and **Q472** (the planner's wrong braking start? A, correct the function first)
+- 2027-01-01, Claude: two hand values in the table of checks corrected by 0.01 m/s (16.27 and 11.62; they were rounded wrongly)
 - 2027-01-01 9:50 PM, Claude: first mock-up (scratch `claudeRun_W204_calc.m` and `claudeRun_W204_mock.m`)

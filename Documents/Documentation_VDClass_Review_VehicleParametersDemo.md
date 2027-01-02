@@ -2,9 +2,11 @@
 
 ## Review now
 
-Today this demo only opens the parameter window. Sean chose "a few panels, then the window" (Q461 A). This page shows six panels, one picture each. Nothing is built yet, and the window itself does not change.
+Nothing to review here any more: this mock-up was approved and is built, as `DemoScripts/script_demo_VD_vehicleParameters.m`. Its page, `Documentation_VD_DemoExplanation_vehicleParameters.md`, replaces this one. This page is kept as the record of how the demo came about; it describes the plan, not the built demo.
 
-**(Claude to user)** Three questions:
+Before, this demo only opened the parameter window. Sean chose "a few panels, then the window" (Q461 A). This page shows six panels, one picture each.
+
+The three questions. Sean approved the mock-up as a whole, and it was built with the recommended answers, A for each:
 
 - **Q467. Build the demo as shown?**
   - A: Yes, as shown (recommended)
@@ -129,8 +131,10 @@ When the demo is built, these must change with it:
 
 ## Open questions
 
-- Q467, Q468 and Q469, above.
+- None.
 
 ## Change log
 
+- 2027-01-01, Claude: built (W205). New since this page: all three cars are drawn in panel 5, and each start of the demo has its own copy of the file
+- 2027-01-01 10:30 PM, Sean: "mock up looks great. Let's build it". **Q467** (build it? A, as shown), **Q468** (which values in panel 5? A, both) and **Q469** (how does the window open? A, only by the button) are closed
 - 2027-01-01, Claude: first mock-up (W205)

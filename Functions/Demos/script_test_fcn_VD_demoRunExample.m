@@ -156,6 +156,8 @@
 %   % * Every demo's panels are checked: each text starts with the panel's
 %   %   number, and each axis label gives its unit in square brackets (W189)
 %   % * The demos play without their waiting times (fcn_INTERNAL_playDemo)
+%   % * TEST case 20038: the vehicle's parameters, now in panels (W205); TEST
+%   %   case 20039: the speed planner demo (W204)
 
 % TO-DO:
 %
@@ -243,7 +245,7 @@ end
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
 		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve" "severalObjects" "quarterCar" "vehicleDrawings" "roadSurfaces" ...
-		"halfCarPitch" "halfCarRoll" "dt14dofSuspension" "antiRollBar" "swingArmPitch" "rollAxis" "speedControl"]
+		"halfCarPitch" "halfCarRoll" "dt14dofSuspension" "antiRollBar" "swingArmPitch" "rollAxis" "speedControl" "speedPlanner"]
 	assert(any(strcmp(names, builtName)));
 end
 
@@ -256,7 +258,6 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 % copy is what it hands to fcn_VD_vehicleParameterWindow (whose Save writes it)
 thisExample = examples(strcmp(names, 'vehicleParameters'));
 allCommands = fileread(fullfile('DemoScripts', [thisExample.Script '.m']));
-assert(thisExample.IsInteractive);
 assert(contains(allCommands, 'tempdir') && contains(allCommands, 'copyfile'));
 assert(contains(allCommands, 'fcn_VD_vehicleParameterWindow(demoVehicleFile'));
 % No demo script saves anything, except the controller demo's save switch,
@@ -1346,6 +1347,43 @@ assert(iceHere(2).Speed(end)/iceHere(1).Speed(end) < 1.15);
 close all
 
 
+%% TEST case: the vehicle-parameter demo runs, and shows what its texts say
+figNum = 20038;
+titleString = sprintf('TEST case: the vehicle-parameter demo runs, and shows what its texts say (W205)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_playDemo('vehicleParameters');
+fcn_INTERNAL_assertSolidLines('vehicleParameters');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);   % no parameter window in a hidden run
+close all
+assert(evalin('base', 'numValues') == 46 && evalin('base', 'sum([valueGroups.NumValues])') == 46);
+loadsHere = [evalin('base', 'loadsInFile'); evalin('base', 'loadsFartherBack')];        % N, [front rear]
+assert(max(abs(loadsHere - [8172.8 5365.0; 6668.6 6869.2]), [], 'all') < 0.1);
+% One value hardly matters, the other changes the turn by 80%
+yawRatesHere = evalin('base', 'settledYawRates');                                          % deg/s
+assert(abs(yawRatesHere(2)/yawRatesHere(1) - 1) < 0.001 && abs(yawRatesHere(3)/yawRatesHere(1) - 1.80) < 0.01);
+
+%% TEST case: the speed planner demo runs, and shows what its texts say
+figNum = 20039;
+titleString = sprintf('TEST case: the speed planner demo runs, and shows what its texts say (W204)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_playDemo('speedPlanner');
+fcn_INTERNAL_assertSolidLines('speedPlanner');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+% The bend: its speed is the limit by hand, and the plan keeps to it
+assert(abs(evalin('base', 'bendSpeedLimit') - sqrt(0.9*0.6*9.81*50)) < 0.01);              % m/s
+assert(abs(evalin('base', 'min(bendPlan.Speed) - bendSpeedLimit')) < 0.01);
+assert(abs(evalin('base', 'bendBrakingDistance') - 42.5) < 0.2);                            % m
+% The obstacle: braking distances by hand for friction 0.2, 0.4, 0.6, 0.8 and 1
+byHand = 20^2./(2*0.9*(0.2:0.2:1)*9.81);                                                       % m
+assert(max(abs(reshape(evalin('base', 'brakingDistances'), 1, []) - byHand)) < 0.2);
+assert(abs(evalin('base', 'latePlan.HitSpeed') - 11.62) < 0.05);                            % m/s
+% The test track: clockwise takes longer, since its turn takes more friction
+assert(max(abs(reshape(evalin('base', 'trackDistances'), 1, []) - [38.9 43.7])) < 0.1);   % m
+assert(max(abs(reshape(evalin('base', 'mostTurning'), 1, []) - [0.33 0.67])) < 0.01);
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %  ______        _     __  __           _        _______        _
@@ -1457,8 +1495,9 @@ labelsWithoutUnit = {
 	'maneuverEnvelopes', "Number of maneuvers"
 	'frictionFromMoment', ["Friction coefficient" "Friction of the road"]
 	'workZoneGravel', ["Friction use" "Peak use"]
+	'speedPlanner', ["Friction coefficient" "Share for braking" "Share for turning" "Share of the friction"]
 };
-allowedLabels = [labelsWithoutUnit{strcmp(labelsWithoutUnit(:,1), demoName), 2}];
+allowedLabels = [strings(1,0) labelsWithoutUnit{strcmp(labelsWithoutUnit(:,1), demoName), 2}];
 demoFigure = findall(groot, 'Type', 'figure', '-function', @(thisFigure) isappdata(thisFigure, 'demoPanelsState'));
 assert(isscalar(demoFigure), '%s: expected one demo window, found %d', demoName, numel(demoFigure));
 progressAxes = findall(demoFigure, 'Tag', 'demoPanels_progress');

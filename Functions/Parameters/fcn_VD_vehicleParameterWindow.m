@@ -117,6 +117,8 @@ function [vehicleParameters, windowFigure] = fcn_VD_vehicleParameterWindow(vehic
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_vehicleParameterWindow
 %   % * Section titles and header as in the IVSG template; same code (W189)
+%   % * Closing the window keeps its values on groot only when a caller waits
+%   %   for them; with Wait=false they stayed there (W205)
 
 % TO-DO:
 %
@@ -215,6 +217,7 @@ state.StepIndex = options.Step;
 state.SelectedField = '';
 state.SaveFile = char(string(options.SaveFile));
 state.Message = '';
+state.IsCallerWaiting = options.Visible && options.Wait;   % does the caller wait for the values?
 
 % The window: steps | table | drawing; meaning below; buttons at the bottom
 windowFigure = uifigure('Name', 'Vehicle parameters', 'Position', [80 80 1280 720], ...
@@ -701,7 +704,9 @@ end % Ends fcn_INTERNAL_saveAs
 function fcn_INTERNAL_close(windowFigure)
 % Keeps the values for the caller waiting on the window, then closes it
 state = fcn_INTERNAL_state(windowFigure);
-setappdata(groot, 'fcn_VD_vehicleParameterWindow_lastValues', state.Current);
+if state.IsCallerWaiting
+	setappdata(groot, 'fcn_VD_vehicleParameterWindow_lastValues', state.Current);
+end
 delete(windowFigure);
 end % Ends fcn_INTERNAL_close
 

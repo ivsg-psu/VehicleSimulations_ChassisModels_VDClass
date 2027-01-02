@@ -129,6 +129,17 @@
 %   % template v1.11 (W189): each step starts with a clean plot, a click is never
 %   % lost while a step is drawn, and animations may have zoom buttons. The
 %   % animated model ladder uses those buttons in place of its own
+% - Every demo's panels start their text with the panel's number, and give
+%   % units, as in template v1.11 (W189)
+% - The demo menu takes a number of two digits: type it, then Enter (W195)
+% - New demo, script_demo_VD_speedPlanner (W204): where braking must start,
+%   % for a bend and for an obstacle. It replaces two older scripts in
+%   % Functions/SpeedPlannerCodes
+% - Fixed: with a bend before the obstacle,
+%   % fcn_VD_computePredictiveSafetySpeedProfile reported the braking for the
+%   % bend as the braking for the obstacle (B024)
+% - The demo of the vehicle's parameters now explains them in panels, and a
+%   % button on its last panel opens the window (W205)
 %
 % TO-DO:
 %
@@ -329,7 +340,7 @@ demoList = {
 	'script_demo_VD_modelLadderAnimated', 'Models: The model ladder animated: all five models on one winding road, side by side', 'about 1 min 10 s';
 	'script_demo_VD_rk4VsSimulink', 'Models: Every model run by RK4 in MATLAB and by Simulink, and their difference', 'about 1 min';
 	% Vehicle and its parts
-	'script_demo_VD_vehicleParameters', 'Vehicle and its parts: Vehicle parameters: view and edit them in a stepped window (fcn_VD_vehicleParameterWindow), on a COPY', 'waits for your answers';
+	'script_demo_VD_vehicleParameters', 'Vehicle and its parts: What a vehicle''s parameters are, and the window to change them', 'about 20 s';
 	'script_demo_VD_tires', 'Vehicle and its parts: The tire models side by side on the same slips and loads', 'about 45 s';
 	'script_demo_VD_steeringActuatorDynamics', 'Vehicle and its parts: Steering actuator dynamics, and what they do to a car and its driver', 'about 35 s';
 	'script_demo_VD_tireRelaxation', 'Vehicle and its parts: Tire relaxation length, what it is and what it does to the car', 'about 20 s';
@@ -352,6 +363,7 @@ demoList = {
 	'script_demo_VD_tuneLookAhead', 'Drivers: Steering controller example 4: tune the look-ahead controller: the trade-off plane and its Pareto front', 'about 35 s';
 	'script_demo_VD_steeringControllerWithDynamics', 'Drivers: Steering controller example 5: tune the driver with actuator dynamics and tire relaxation in the loop', 'about 1 min 15 s';
 	'script_demo_VD_speedControl', 'Drivers: Speed control from rest, and back to rest', 'about 35 s';
+	'script_demo_VD_speedPlanner', 'Drivers: Plan a safe speed: a bend, an obstacle, and a test track', 'about 30 s';
 	'script_demo_VD_brakeAndSwerve', 'Drivers: Braking and swerving with st5dof and dt7dof', 'about 35 s';
 	'script_demo_VD_osmRouteDrive', 'Drivers: From a map to a drive: across the Penn State campus as fast as the tires allow', 'about 1 min 25 s';
 	% Road shape and friction

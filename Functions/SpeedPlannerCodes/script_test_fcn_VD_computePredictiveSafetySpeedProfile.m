@@ -101,6 +101,9 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_computePredictiveSafetySpeedProfile
 %   % * Section titles and header as in the IVSG template; same code (W189)
+%   % * New BUG case 90001, a bend before the obstacle (B024)
+%   % * Test 10 builds Gao's oval itself, without the script
+%   %   script_VD_reproduceGaoChapter5Figs (W204)
 %
 % TO-DO:
 %
@@ -1450,17 +1453,24 @@ fprintf('Is stopping maneuver feasible: %d\n', ...
 
 %% BASIC test 10 - Gao-based oval trajectory
 
-% Generate the Gao-based oval trajectory
-script_VD_reproduceGaoChapter5Figs
+% Generate the Gao-based oval trajectory: two straights of 300 m and two
+% turns of 190 m radius, with a 150 m spiral into and out of each turn. It
+% is the road of TEST case 20004 in script_test_fcn_VD_computeSpeedProfile
+turnRadius = 190;
+spiralLength = 150;
+arcAngle = pi - spiralLength/turnRadius;
 
-% Save the generated centerline
-gaoRoad = road;
-
-% Close figures generated internally by the Gao reproduction script
-close(21001);
-close(21002);
-close(21003);
-close(21004);
+clear roadSpec frictionSpec
+roadSpec = struct( ...
+	'type',    {'straight', 'spiral', 'arc', 'spiral', 'straight', 'spiral', 'arc', 'spiral', 'straight'}, ...
+	'length',  {150, spiralLength, [], spiralLength, 300, spiralLength, [], spiralLength, 150}, ...
+	'radius',  {[], [], turnRadius, [], [], [], turnRadius, [], []}, ...
+	'angle',   {[], [], arcAngle, [], [], [], arcAngle, [], []}, ...
+	'k_start', {[], 0, [], 1/turnRadius, [], 0, [], 1/turnRadius, []}, ...
+	'k_end',   {[], 1/turnRadius, [], 0, [], 1/turnRadius, [], 0, []}, ...
+	'grade',   []);
+frictionSpec = struct('mu_default', 0.85, 's_start', [], 's_end', [], 'mu', []); % only the road's shape is used
+gaoRoad = fcn_VD_buildSampleRoad(roadSpec, frictionSpec, 1, -1);
 
 predictedPath = [
     gaoRoad.x, ...
@@ -3856,7 +3866,68 @@ legend('Location','northwest');
 % See: http://patorjk.com/software/taag/#p=display&v=0&f=Big&t=BUG%20cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % All bug case figures start with the number 9
-% (none yet)
+
+%% BUG case: a bend before the obstacle (B024, 2027_01_01)
+% The function gave the place where the plan brakes for the bend, 212.2 m
+% before the obstacle, as the start of the braking for the obstacle. That
+% braking starts after the bend.
+
+figNum = 90001;
+titleString = sprintf('BUG case: a bend before the obstacle');
+fprintf(1, 'Figure %.0f: %s\n', figNum, titleString);
+
+% A road with one bend to the left: 50 m radius, with a 30 m spiral into it
+% and out of it
+bendRadius = 50;
+spiralLength = 30;
+clear roadSpec frictionSpec
+roadSpec = struct( ...
+	'type',    {'straight', 'spiral', 'arc', 'spiral', 'straight'}, ...
+	'length',  {100, spiralLength, [], spiralLength, 100}, ...
+	'radius',  {[], [], bendRadius, [], []}, ...
+	'angle',   {[], [], pi/2 - spiralLength/bendRadius, [], []}, ...
+	'k_start', {[], 0, [], 1/bendRadius, []}, ...
+	'k_end',   {[], 1/bendRadius, [], 0, []}, ...
+	'grade',   []);
+frictionSpec = struct('mu_default', 0.6, 's_start', [], 's_end', [], 'mu', []);
+bendRoad = fcn_VD_buildSampleRoad(roadSpec, frictionSpec, 1, -1);
+predictedPath = [bendRoad.x bendRoad.y];
+
+% An obstacle across the last straight, which runs along Y
+boundaryPath = [bendRoad.x(end) + [-3; 3], (bendRoad.y(end) - 8)*[1; 1]];
+
+clear plannerSettings
+plannerSettings.U_posted   = 25.0;
+plannerSettings.U_initial  = 25.0;
+plannerSettings.U_terminal = 0.0;
+plannerSettings.lambda     = 0.9;
+plannerSettings.g          = 9.81;
+
+[UxDesired, road, ~, sCollision, sBrakingStart, brakingDistance, speedProfileData] = ...
+	fcn_VD_computePredictiveSafetySpeedProfile(predictedPath, boundaryPath, 0.6, plannerSettings, 0.1, []);
+
+figure(figNum); clf;
+hold on;
+grid on;
+plot(road.s, speedProfileData.U_corner, '-', 'LineWidth', 4, 'DisplayName', 'Limit in the bend');
+plot(road.s, UxDesired, '-', 'LineWidth', 2, 'DisplayName', 'Plan');
+plot(sBrakingStart, interp1(road.s, UxDesired, sBrakingStart), 'o', 'MarkerSize', 9, 'LineWidth', 2, 'DisplayName', 'Braking for the obstacle starts');
+xlabel('Station [m]');
+ylabel('Speed [m/s]');
+legend('Location', 'southwest');
+title(titleString, 'Interpreter', 'none');
+
+% The plan brakes for the bend as well, which is what misled the function
+assert(any(UxDesired(road.s < 130) < plannerSettings.U_posted - 1));
+
+% By hand: from 25 m/s to rest takes 25^2/(2*0.9*0.6*9.81) = 59.0 m. The car
+% is back at nearly 25 m/s when this braking starts, on the straight
+assert(abs(brakingDistance - 58.9) < 0.3);
+assert(abs(sCollision - sBrakingStart - brakingDistance) < 1e-9);
+
+% From there on the plan only slows down, and just before it did not
+assert(all(diff(UxDesired(road.s >= sBrakingStart)) < 0));
+assert(UxDesired(find(road.s >= sBrakingStart, 1) - 1) > UxDesired(find(road.s >= sBrakingStart, 1)) - 1e-2);
 
 %% Fail conditions
 if 1==0

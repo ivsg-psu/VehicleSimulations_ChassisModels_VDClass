@@ -1,64 +1,115 @@
-# Demo explanation: view and edit vehicle parameters (menu item "vehicleParameters")
+# Demo: what a vehicle's parameters are, and the window to change them
 
-*A demo explanation (D114): what a person running the demo should notice, and the questions and choices behind its design. The demo is `DemoScripts/script_demo_VD_vehicleParameters.m` (menu: "Vehicle parameters: view and edit them in a stepped window (fcn_VD_vehicleParameterWindow), on a COPY"); the window is `fcn_VD_vehicleParameterWindow`; what each parameter means is in `fcn_VD_vehicleParameterTemplate` and in `README.md`, "Vehicle and road parameters".*
+*`DemoScripts/script_demo_VD_vehicleParameters.m` (menu: "What a vehicle's parameters are, and the window to change them"); it shows the Prius file, `fcn_VD_st2dofRK4` and the window `fcn_VD_vehicleParameterWindow` (W127, W205). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. What each value means: `fcn_VD_vehicleParameterTemplate`. Why the Prius has the values it has: `README.md`, "Vehicle and road parameters".*
 
-**Status:** DRAFT, 2026-12-18, Sean Brennan (drafted with Claude, W127). Rewritten for the stepped window (D185); the command-window menu of the 2026-12-11 draft is still there, as `fcn_VD_getStudentVehicle`. Sean tried the window on 2026-12-18 (T007): two labels renamed, two mass checks added.
+**Status:** 2027-01-01, Sean Brennan (drafted with Claude). Built from an approved mock-up (`Documentation_VDClass_Review_VehicleParametersDemo.md`); Sean has not seen the built demo yet.
 
-## Review now
-- **(Claude to user)** Nothing to decide.
+## How to run it
+First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:
+```matlab
+script_demo_VD_vehicleParameters
+```
+To open it at a panel, give its number:
+```matlab
+demoStartPanel = 6; script_demo_VD_vehicleParameters
+```
+Each animation plays once, and a still panel stays 3 seconds. To read a panel in detail, pause (space bar).
 
-## 1. What it is for
+## Panel by panel
+Units: lengths in m (a tire's sizes in mm), masses in kg, forces in N, angles in degrees (deg), speeds in m/s, yaw rates in deg/s and times in s, as in the figure.
 
-**The question the demo answers:** where do a vehicle's numbers come from, and how does a student change them? Every VDClass model reads one structure of vehicle parameters (mass, inertia, wheelbase, CG position, tire markings, the steering axis, and more). This demo opens a window that shows them one group at a time, draws what they mean, and checks that they fit together before saving.
+### Panel 1: what a vehicle file is, and who reads it
+![Left: the six groups of values in the Prius file, each with an example. Right: models, tires, speed plans and drawings, which read the file](../Images/DemoExplanation_vehicleParameters_panel1.png)
 
-## 2. What to notice
+The groups are the steps of the window on panel 6.
 
-1. **It works on a copy.** The demo copies the Prius file to the computer's temporary folder and opens the window on that copy, so the file in `Data` is never changed. Save writes back to the copy; the last line printed says where it is.
-2. **Seven steps, one group each:** Vehicle, Masses, Lengths and CG, Inertia, Tires and steering, Engine, Check and save. The list on the left jumps to any step; Back and Next walk through them. The current step is marked by a triangle as well as by the highlight.
-3. **Each step's table** gives the field, its value and its units; the selected field's meaning is in the box below. Type a new value into the Value column. A value outside the field's allowed range, or text where a number is needed, is refused: the old value stays, and the message line (with a warning sign) says why.
+### Panel 2: the lengths and the center of mass
+![The Prius to scale, from the side and from above, with its lengths and the center of mass](../Images/DemoExplanation_vehicleParameters_panel2.png)
+
+### Panel 3: the closer axle carries more
+![The center of mass on its way back, the load on each axle as an arrow, and both loads against its place](../Images/DemoExplanation_vehicleParameters_panel3.png)
+
+Notice the arrows under the wheels: one grows by what the other loses. The black mark stays where the file has the center of mass.
+
+### Panel 4: the tires
+![Left: what the size marking 195/65R15 means, on a tire drawn to scale. Right: side force of each axle against slip angle](../Images/DemoExplanation_vehicleParameters_panel4.png)
+
+The cornering coefficient is the tire's stiffness divided by its load. The rear tires have the higher coefficient, and still push less: they carry less.
+
+### Panel 5: what one value does to the motion
+![Three cars with the same steering, their paths and their yaw rates, after 2.4 s](../Images/DemoExplanation_vehicleParameters_panel5.png)
+
+| Car | Yaw rate after 0.2 s | Largest yaw rate | Yaw rate at 4 s | Moved to the left in 4 s |
+|---|---|---|---|---|
+| As in the file | 4.79 deg/s | 5.82 deg/s | 5.13 deg/s | 16.0 m |
+| Center of mass 0.3 m farther back | 4.91 deg/s | 5.86 deg/s | 5.13 deg/s | 16.0 m |
+| Rear cornering coefficient 8 per rad, not 11 | 5.26 deg/s | 9.26 deg/s | 9.26 deg/s | 24.6 m |
+
+**Why the center of mass hardly matters here:** in a steady turn, each axle carries a share of the side force in proportion to its load. In this model its stiffness is in proportion to its load too. So the slip angles are the same wherever the center of mass is. Only the first second differs.
+
+### Panel 6: main points, and the window
+![The look of the parameter window, three main points, and the button that opens the window](../Images/DemoExplanation_vehicleParameters_lastPanel.png)
+
+## The window
+1. **It works on a copy.** The button copies the Prius file to the computer's temporary folder and opens the window on that copy, so the file in `Data` is never changed. Save writes to the copy, and the window then says where it is.
+2. **Seven steps, one group each:** Vehicle, Masses, Lengths and CG, Inertia, Tires and steering, Engine, Check and save. The list on the left jumps to any step; Back and Next walk through them.
+3. **Each step's table** gives the field, its value and its units; the selected field's meaning is in the box below. A value outside the allowed range, or text where a number is needed, is refused: the old value stays, and the message line says why.
 4. **The drawing redraws as values change, to scale.** The selected field's dimension is thick and orange; click any dimension to select its row. Every arrow points in a positive direction (forward, up, left).
 
    ![Step 3, lengths and CG: the car from the side and from above, to scale; the CG distance from the rear axle is selected (orange)](../Images/DemoExplanation_vehicleParameters_lengthsStep.png)
 
-   ![Step 5, tires and steering: the front tire from the front (section from the sidewall marking, kingpin inclination angle, scrub radius) and from the side (caster angle, mechanical trail, pneumatic trail), to scale](../Images/DemoExplanation_vehicleParameters_tireStep.png)
+   ![Step 5, tires and steering: the front tire from the front and from the side, with its steering axis, to scale](../Images/DemoExplanation_vehicleParameters_tireStep.png)
 
-5. **Check and save** lists every change (field, value in the file, value now), values worked out from the fields, and warnings where fields disagree. For the Prius file as it is, two warnings show:
-   - the CG position puts 60.4% of the weight on the front axle, the axle masses 55.5% (bug B005: which is right is still open);
-   - torque x speed / 5252 gives 104 hp at peak power, against the file's 134 hp (probably the hybrid's combined system power, not the engine alone).
-   Masses that cannot be right together are warned too: gross mass below curb mass, or the mass used outside curb to gross.
+5. **Check and save** lists every change, values worked out from the fields, and warnings where fields disagree. The Prius file as it is gives one: torque x speed / 5252 gives 104 hp at peak power, against the file's 134 hp (probably the hybrid's combined power, not the engine alone).
 6. **Save rebuilds the tire structures** (`TireFront`, `TireRear`) from the new values first, so a changed cornering coefficient reaches the tire models.
 
-**What to take away:** to simulate your own vehicle, give `fcn_VD_vehicleParameterWindow` your own file instead of the copy, and pass the structure it returns to any model.
+For your own vehicle, give the window your own file:
+```matlab
+vehicleParameters = fcn_VD_vehicleParameterWindow('myVehicle.mat');
+```
+It returns the values when you close it.
 
-## 3. Design questions and choices
+## Design questions and choices
+1. **Why panels before the window?** Sean's choice (Q461): the window alone shows 46 values without saying what they do.
+2. **Why change two values in panel 5?** Together they show that some values matter a lot for a turn and others hardly at all.
+3. **Why does the window open only by the button?** Nothing should open over the demo by itself (Q469 A).
+4. **Why does the demo not wait for the window?** It would stand still until the window is closed. The price: the demo never gets the values. Only what is saved reaches the copy.
+5. **Why a new copy at every start?** A window from an earlier start may still be open. With one shared copy, a Save there would write over the new one. Closing that window instead could lose values not saved yet. The copy is made at the first press of the button, so a demo that only plays leaves no file. Copies stay in the temporary folder.
+6. **Why the simplest model with tires?** Apart from the yaw inertia, it uses only values that the panels explain.
+7. **Why steps by group, a table and a drawing in the window?** Sean's choice among fifteen sketched layouts (D185). A student meets the numbers a group at a time and sees what each one measures.
+8. **Why checks at the end?** Each field can be inside its own range while the fields disagree with each other. Only the whole set shows that.
+9. **One list of fields:** the window, the demo and the older command-window menu (`fcn_VD_getStudentVehicle`) read the same template, so a field added there appears in all.
 
-1. **Why a copy in the temporary folder?** So running a demo can never change the repo's data (raw data is never modified), and a student who experiments loses nothing.
-2. **Why the Prius?** Every VDClass demo uses the 2013 Prius, so numbers can be compared across demos.
-3. **Why steps by parameter group, a table and a drawing?** Sean's choice among fifteen sketched layouts (D185, Q215 to Q217): the input table of one sketch, the topic-by-topic steps of another, the drawing of a third. A student meets the numbers a group at a time and sees what each one measures.
-4. **Why checks at the end, and not only ranges per field?** Each field can be inside its own range while the fields disagree with each other (axle masses against the CG, gross against curb). Only the whole set shows that.
-5. **One list of fields:** the window and the older menu read the same template, `fcn_VD_vehicleParameterTemplate`, so a field added there appears in both, with its meaning and units, even for files saved before it existed.
+**The weakest point:** in panel 5, tire stiffness grows in proportion to load. A real tire's grows more slowly as the load rises, so there the center of mass would matter more.
 
-**Left out on purpose:**
-- **The tire structures themselves** (`TireFront`, `TireRear`, the anchors of the tire models): rebuilt on save, not shown; a step for them may come with the tire work (card #2).
-- **Derived brush-tire stiffnesses** (from the sidewall marking): worked out by `fcn_VD_brushModelParameters` and `fcn_VD_processParameters`, shown in the brake-and-swerve demo's step 1.
+**Left out on purpose:** the tire structures themselves, which are rebuilt on save and not shown in the window.
 
-## Plan
-1. ~~The demo.~~ Done 2026-12-05 (the menu).
-2. ~~This explanation (W082).~~ Draft 2026-12-11.
-3. ~~The stepped window (W127).~~ Built 2026-12-18; the demo opens it.
+## Making the window's picture again
+Panel 6 loads `Images/DemoExplanation_vehicleParameters_window.png`. Today's picture is redrawn from the window's own title, steps, table and drawing; the box with the field's meaning is left out. To replace it with a true picture after the window changes, run this from the repo root, with MATLAB on the screen:
+```matlab
+[~, windowFigure] = fcn_VD_vehicleParameterWindow(fullfile('Data','vehicleParameters_2013ToyotaPriusFour.mat'), Step=3, Wait=false);
+windowActions = getappdata(windowFigure, 'windowActions');
+windowActions.selectField('DistancesCGFromRearAxle');
+drawnow; pause(2);
+exportapp(windowFigure, fullfile('Images','DemoExplanation_vehicleParameters_window.png'));
+delete(windowFigure);
+```
+
+## Try this
+- Set `massMovedBack = 0.6;`: do the turns in panel 5 still agree?
+- Set `otherRearCoefficient = 14;`: does the car turn more or less than the one in the file?
+
+## Where it is tested
+The window: `script_test_fcn_VD_vehicleParameterWindow`. The demo: `script_test_fcn_VD_demoRunExample`.
 
 ## Tests for the user
-- T007 (2026-12-18): Sean tried the window. Results: "kingpin" and "caster" labels renamed to "kingpin inclination angle" and "caster angle"; the checks at the end liked ("Warnings were thrown when I tried to give unrealistic values! Very nice."); two mass checks added.
+- T007 (2026-12-18): Sean tried the window. "Kingpin" and "caster" were renamed "kingpin inclination angle" and "caster angle"; the checks at the end liked ("Warnings were thrown when I tried to give unrealistic values! Very nice."); two mass checks added.
 
 ## Open questions
-
-### Question list
-- (none open)
+(none)
 
 ## Change log
+- 2027-01-01, Claude: rewritten for the demo with panels (W205, Q461 A), from the approved mock-up. The warning about the axle masses is gone, since the file was corrected (D212).
 - 2026-12-23, Claude (W147): the two pictures of the window redrawn with solid lines.
 - 2026-12-18, Claude: rewritten for the stepped window (W127, D185); T007's results.
 - 2026-12-11, Claude: first write (W082, D114), from the script and the function's header.
-
-## Sources
-- `DemoScripts/script_demo_VD_vehicleParameters.m`; `Functions/Parameters/fcn_VD_vehicleParameterWindow.m`; `Functions/Parameters/fcn_VD_vehicleParameterTemplate.m`; `Functions/Parameters/fcn_VD_getStudentVehicle.m`.

@@ -1982,3 +1982,30 @@ Affects: W189.
 - 21:32: "Sean wants to finish up this repo's work quickly. For items that can be run in the background, please do so."
 - 21:39: "For the demo mock-ups, please do these first. Please include the mock up the washboard demo also. The goal is to have the next release represent everything as done, with no pending items." So the washboard demo (W194) is in the next release too.
 Affects: W189, W194, W195, W197, W198, W203 to W206.
+
+## D388 · 2027-01-01 22:28 ET · Sean Brennan (Q464 A, Q465 A, Q466; on the parking mock-up)
+- Q465: the demo checks the area swept by the car's outline against the objects around it. "the method of Demo 34 probably won't work very well because the orientation is changing a lot for the parked vehicle ... So swept-area tests are a good approach."
+- Q466: "Most vehicles can steer up to about 25 degrees of road wheel angle. The planned radii were kept at 20 degrees because, to track a trajectory, the steering system cannot be up against a limit stop. So the 5 degrees of 'extra' were to allow for trajectory tracking"; worth saying in the page, perhaps in the panels.
+- Panel 5: "assuming no backing up"; more steps show what backing up on the approach or on the exit reaches. Panel 6: animated, for 90, 60 and 45 degrees, the swept area in purple, the closest distance labeled, beside the plot as it appears. A new panel before the last: the same maneuvers at a low-speed intersection, "for example, a T-intersection ... all the possible trajectories through the intersection as planned using this tool".
+- Backing up: an optional input of the existing function allows negative approach or exit distances. "The existing function was written, intentionally, to allow backing up if needed. It was just protected (in an 'if' statement ...) to avoid confusing students".
+Claude builds the demo with these changes, without a second mock-up, since most of them are animations.
+Affects: W198, B023.
+
+## D389 · 2027-01-01 22:30 ET · Sean Brennan (Q474 A)
+"W205 - mock up looks great. Let's build it"
+Demo 5 as its mock-up shows it, with the recommended answers to Q467, Q468 and Q469.
+Affects: W205.
+
+## D390 · 2027-01-01 22:32 ET · Sean Brennan (Q475 A)
+"Mock-up: planning a safe speed (W204) ... Looks good. Let's build it."
+The speed planner demo as its mock-up shows it, with the recommended answers to Q470, Q471 and Q472: the function's wrong braking place (B024) is corrected first.
+Affects: W204, B024.
+
+## D391 · 2027-01-01 22:41 ET · Sean Brennan (Q476 A, Q477 A, Q478 A; on the washboard mock-up)
+- The suspension model gets the tire relaxation option first; waves of 2 cm up and down on gravel; panel 6 stays.
+- "For panel naming, suggest leading each panel with a focus question", such as "What's a good strategy to drive on gravel roads with washboards? Let's define the problem here."
+- Panel 4 "should clearly show a curved road underneath both vehicles, to illustrate that the cars must steer to stay on road."
+- Panel 6 "seems to imply the vehicle is oversteer ... This situation is not typical of passenger vehicles, so please confirm!"
+- 22:43, on the trial where the car slid off: "Sean's experience (quite a lot) with driving on washboards is that this is a very common problem and indeed limits the speed. Tires seem to loose steering capability in real life, when on washboards."
+A second mock-up follows, since the turn panels get new numbers.
+Affects: W194.

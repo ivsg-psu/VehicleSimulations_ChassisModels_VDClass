@@ -20,6 +20,8 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_vehicleParameterWindow
 %   % * Section titles and header as in the IVSG template; same code (W189)
+%   % * TEST 20006: a closed window leaves its values behind only for a caller
+%   %   that waits for them (W205)
 
 % TO-DO:
 %
@@ -210,6 +212,28 @@ assert(isequal(rmfield(loaded.vehicleParameters, {'TireFrontCorneringCoefficient
 	rmfield(vehicleParameters, {'TireFrontCorneringCoefficient','TireFront','TireRear'})));   % nothing else changed
 delete(windowFigure);
 delete(saveFile);
+
+%% TEST case: closing leaves the values behind only for a caller that waits
+figNum = 20006;
+titleString = sprintf('TEST case: closing with and without a waiting caller');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+valuesName = 'fcn_VD_vehicleParameterWindow_lastValues';   % where a waiting caller finds them, on groot
+if isappdata(groot, valuesName)
+	rmappdata(groot, valuesName);
+end
+for flagCallerWaits = [false true]
+	[~, windowFigure] = fcn_VD_vehicleParameterWindow(vehicleParameters, Visible=false, Wait=false);
+	windowState = getappdata(windowFigure, 'windowState');
+	assert(~windowState.IsCallerWaiting);
+	windowState.IsCallerWaiting = flagCallerWaits;          % a hidden window has no waiting caller, so the test says so
+	setappdata(windowFigure, 'windowState', windowState);
+	windowState.Handles.Close.ButtonPushedFcn([], []);      % as a press of Close does
+	assert(~isvalid(windowFigure));
+	assert(isappdata(groot, valuesName) == flagCallerWaits);
+end
+assert(isequal(getappdata(groot, valuesName), vehicleParameters));
+rmappdata(groot, valuesName);
 
 
 %% Fast Mode Tests
