@@ -2,7 +2,7 @@
 
 *`DemoScripts/script_demo_VD_vehicleParameters.m` (menu: "What a vehicle's parameters are, and the window to change them"); it shows the Prius file, `fcn_VD_st2dofRK4` and the window `fcn_VD_vehicleParameterWindow` (W127, W205). A demo explanation (D114): what to notice, panel by panel, and the questions and choices behind the design. What each value means: `fcn_VD_vehicleParameterTemplate`. Why the Prius has the values it has: `README.md`, "Vehicle and road parameters".*
 
-**Status:** 2027-01-01, Sean Brennan (drafted with Claude). Built from an approved mock-up (`Documentation_VDClass_Review_VehicleParametersDemo.md`); the demo is approved too (T048b, D394).
+**Status:** 2027-01-01, Sean Brennan (drafted with Claude). Built from an approved mock-up (in git, commit 3c8676a); the demo is approved too (T048b, D394).
 
 ## How to run it
 First run `script_demo_VD` from the repo root (it installs the libraries and puts the folders on the path), then choose the demo from its menu, or type:

@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q484 · S001 · W209 (W167 to W169 are free too) · D401 · T050 · B026 · L047 · R001**
+**ID ledger: next Q485 · S001 · W209 (W167 to W169 are free too) · D402 · T050 · B026 · L047 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -40,7 +40,7 @@
 - **Can start:** now
 - **As of:** 2027-01-01 23:50
 - **W-items:**
-  - W194 (D356, D391, D396; building): the washboard demo, `script_demo_VD_washboard`, with dt14dof; last in "Road shape and friction"
+  - W194 (D356, D391, D396; building): the washboard demo, `script_demo_VD_washboard`, with dt14dof; last in "Road shape and friction". Once it is approved, its mock-up page and 7 `DemoReview_Washboard_` pictures go out with `git rm` (Q484 A, D401)
   - W189 (now): the template check says PASS. 911 failures on 2027-01-01 03:31, 3 at 23:05, all lines of `script_demo_VD.m` that change at the release; 41 approved exceptions (`style_exceptions.md`)
 
 ### #2 The Prius' pitch and yaw inertias agree with measured cars

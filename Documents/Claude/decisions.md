@@ -2049,3 +2049,7 @@ Affects: `Documents/Documentation_VDClass_TireAnchors.md`, goal G3.
 ## D400 · 2027-01-01 23:46 ET · Sean Brennan (Q483 C)
 "After the release": the panel with NHTSA's measured pitch inertias in the half-car pitch demo (W192). Claude suggested correcting the Prius' pitch and yaw inertias, both low beside those data, at the same time (W208).
 Affects: W192, W208; the release after the next one.
+
+## D401 · 2027-01-02 00:05 ET · Sean Brennan (Q484 A)
+"Remove them": the mock-up pages of the parking, speed control, speed planner and vehicle parameter demos with their 25 pictures, the look list of 2026-12-21 (`..._Review_Cards1and2.md`) and the unused `DemoExplanation_halfCarPitch_bump.png`. Last in commit 3c8676a. The washboard's page and 7 pictures follow once that demo is approved.
+Affects: the next release.

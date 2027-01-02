@@ -115,4 +115,4 @@ Backing up and the path: `script_test_fcn_VD_parkingCalcEntryArcExitPaths`, DEMO
 (none)
 
 ## Change log
-- 2027-01-01, Claude: built (W198), from the mock-up (`Documentation_VDClass_Review_ParkingDemo.md`) and Sean's review of it. New since then: backing up in panel 5, panel 7 as an animation, and the intersection in panel 8.
+- 2027-01-01, Claude: built (W198), from the mock-up (in git, commit 3c8676a) and Sean's review of it. New since then: backing up in panel 5, panel 7 as an animation, and the intersection in panel 8.

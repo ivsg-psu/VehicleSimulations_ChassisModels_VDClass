@@ -111,4 +111,4 @@ The planners: `script_test_fcn_VD_computeSpeedProfile`, with Gao's oval road as 
 (none)
 
 ## Change log
-- 2027-01-01 10:32 PM, Sean: "Looks good. Let's build it." Built by Claude (W204) from the mock-up, `Documentation_VDClass_Review_SpeedPlannerDemo.md`. New since then: the cars move, each drive of panel 3 has a road of its own, and the braking distances of panel 5 are also shown as bars.
+- 2027-01-01 10:32 PM, Sean: "Looks good. Let's build it." Built by Claude (W204) from the mock-up (in git, commit 3c8676a). New since then: the cars move, each drive of panel 3 has a road of its own, and the braking distances of panel 5 are also shown as bars.
