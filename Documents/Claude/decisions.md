@@ -2045,3 +2045,7 @@ Affects: the next release.
 ## D399 · 2027-01-01 23:32 ET · Sean Brennan (T008 A)
 "T008 approved, tire curves look fine." The differences look like real differences between models; the moment panel's scale is useful; of the thin gray lines at 0.0745 rad: "Mostly yes. They are a bit distracting, but overall are more helpful than distracting." They stay.
 Affects: `Documents/Documentation_VDClass_TireAnchors.md`, goal G3.
+
+## D400 · 2027-01-01 23:46 ET · Sean Brennan (Q483 C)
+"After the release": the panel with NHTSA's measured pitch inertias in the half-car pitch demo (W192). Claude suggested correcting the Prius' pitch and yaw inertias, both low beside those data, at the same time (W208).
+Affects: W192, W208; the release after the next one.

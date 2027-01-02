@@ -49,9 +49,7 @@ Leave `wheelSlips` out and the estimator assumes none, as in the paper it comes 
 **Left out on purpose:** the five Simulink models with the same estimator; only their tests check them (for example TEST case 20003 of `script_test_mdl_VD_dt7dofModelWithSteeringControl`).
 
 ## Tests for the user
-1. Is the point of panel 1, that braking moves the curve, clear without knowing the tire model?
-2. Is panel 2's step 3 (the 5% measuring error) worth showing, or a distraction?
-3. Is the map clear without the narration?
+(none; the demo is approved as it is, D272 and D276)
 
 ## Where it is tested
 The function: `script_test_fcn_VD_tireBrushFrictionFromMoment`. The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20023. Its panels: Claude's hidden panel check (PASS 2026-12-22, 3 panels, 9 steps).

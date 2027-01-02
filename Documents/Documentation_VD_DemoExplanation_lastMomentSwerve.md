@@ -67,10 +67,10 @@ Units: speeds in mph, distances in m, times in s, steering in deg, and accelerat
 `script_test_fcn_VD_maneuverEnvelopesSwerveTable`, `..._SwervePaths` and `..._KeepOutZone` (which simulates the real car, and starts it 5 m later to see it hit). The demo's numbers: case 20026 of `script_test_fcn_VD_demoRunExample`.
 
 ## Plan
-1. Sean's look at the changed panels (T021).
+(done; T021 approved, D315)
 
 ## Tests for the user
-- T021, in `Documents/Claude/work_queue.md`.
+(none; T021 approved, D315)
 
 ## Open questions
 - (none open)

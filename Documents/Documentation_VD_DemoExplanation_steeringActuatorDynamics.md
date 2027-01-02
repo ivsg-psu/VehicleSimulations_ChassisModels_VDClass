@@ -53,8 +53,7 @@ Then give a solver `SteeringSubsystem=steeringActuator`. Leave it out and the st
 **Left out on purpose:** the slew rate (the actuator has none here); the first-order actuator; the same runs in Simulink, and tuning with the actuator in the loop, which only their tests check so far.
 
 ## Tests for the user
-1. Panel 3: is the tuned driver (gain 0.7 rad/m) one Sean would call "fairly well tuned", or should it be a milder one?
-2. Is step 3, the gentler driver, wanted? Sean did not ask for it; it shows that the actuator does not always matter.
+(none; the demo is approved as it is, D272)
 
 ## Try this
 - `actuatorBandwidth = 1;`: even the gentle driver has trouble.

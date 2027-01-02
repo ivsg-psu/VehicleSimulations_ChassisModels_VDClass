@@ -2,11 +2,11 @@
 
 *Words: a **tire model** turns how a tire slips into the forces it makes. **Slip** means the slip angle (sideways) and the slip ratio (along the tire). A **tire family** is one model's formula (linear, brush, ...); **tire parameters** are the numbers one tire puts into it.*
 
-**Status:** DESIGN. Drafted by Claude 2026-12-03 12:09 for W032 (VDC-W070, request `from_VDCore_2026-12-03_b.md` §1; D026). Nothing built yet.
+**Status:** the first design, of 2026-12-03 (W032; D026), kept as a record. The tire family is built since: `fcn_VD_tireModel` and the others in `Functions/TireModels/`; what each model does is in `Documentation_VDClass_TireAnchors.md` and `Documentation_VDClass_TireCurves.md`.
 
 ## Review now
 
-- **(Claude to user)** Sections 2–5 (the interface), section 6 (the first models) and section 8 (code tests). Then Q023 and Q024 under "Open questions".
+(nothing open)
 
 ## 1. What it is for
 
@@ -117,17 +117,11 @@ Key: see `Documentation_VDClass_template.md`.
 
 ### Question list
 
-**Q023 (Claude to user, 2026-12-03 12:09).** How should cornering stiffness depend on normal force (section 5)?
-- A *(Recommended)*: the degressive form Cα = c·Fz·(1 − k·(Fz − Fz0)/Fz0). With k = 0 it is today's proportional rule exactly; k is one number per tire, easy for students to vary in HW2.
-- B: proportional only (k = 0 always), as today. Simpler, but load transfer then does not change the axle's total stiffness, which is the effect Sean wants to show.
-- C: Pacejka's form Cα = c1·sin(2·atan(Fz/c2)). Closer to measured tires, but its two numbers are harder to explain and to find for a student's vehicle.
-
-**Q024 (Claude to user, 2026-12-03 12:09).** Where do the tire parameters live (section 3)?
-- A *(Recommended)*: a new `Tire` part of the vehicle structure, `vehicleParameters.TireFront` and `vehicleParameters.TireRear` (each with the family's fields), filled with defaults from the existing cornering coefficients. One vehicle file then holds everything, and `fcn_VD_getStudentVehicle` asks for nothing new.
-- B: a separate tire structure, passed next to the vehicle. Easier to swap tires between vehicles, but one more input everywhere.
+(none open: Q023 and Q024 were answered 2026-12-17, see the Change log)
 
 ## Change log
 
+- 2026-12-17, Sean (D205): **Q024** (where do the tire parameters live?) A, in the vehicle file, `vehicleParameters.TireFront` and `.TireRear`. **Q023** (how does cornering stiffness depend on normal force?) closed by the load rule of D198: proportional at low load, falling to 0.8 of that at the rated load. Their options as asked: `git show 35a2d1b:Documents/Documentation_VDClass_TireModels.md`.
 - 2026-12-03 12:09, Claude: first draft (W032, D026).
 
 ## Sources

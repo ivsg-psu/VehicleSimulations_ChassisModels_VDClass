@@ -14,7 +14,8 @@
 % This script was written by S. Brennan using code from Satya
 % Questions or comments? sbrennan@psu.edu
 %
-% IVSG template: main demo v1.3 (2026-12-06)
+% IVSG template: main demo v1.9 (2026-12-23)
+% IVSG template release: v1.11 (2026-12-28)
 
 % REVISION HISTORY:
 %
@@ -48,109 +49,8 @@
 %   % up instead of simulated; one solver for st5dof and dt7dof
 % - VDClass_2026_12_28: the vehicle drawings side by side, now also from
 %   % the side; quarter-car suspension models and their demo
-%
-% 2026_12_29 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
-% - WHAT MAY BREAK:
-%   % * fcn_VD_roadSurface('list') has one more row, the ground type stGrid
-%   % * The demos' numbers in the menu go up by one from "The standard
-%   %   reference paths" on, and by more after the new suspension demos and
-%   %   from "Driving over low-friction patches" on
-% - Roads with shape (W190): fcn_VD_roadSurface reads a grid of heights
-%   % along and across the road, unevenly spaced if wanted, and gives
-%   % height, slopes and the surface normal; positions may be given as
-%   % station and transverse (InputCoordinates="ST"). The vehicle models
-%   % still use only a road's friction
-% - fcn_VD_fillStandardRoadSurface: eight roads with shape, from a gentle
-%   % grade and bank to potholes and rough ground
-% - New fcn_VD_plotRoadSurface: a road in four views
-% - New demo, script_demo_VD_roadSurfaces: these roads, and how to make
-%   % your own
-% - Suspension forces as shared functions, for any number of wheels
-%   % (fcn_VD_fillSuspensionCorners, fcn_VD_suspensionForces, ...TireForces,
-%   % ...WheelAccelerations, ...RoadMotion), and
-%   % fcn_VD_suspensionQuarterCarDerivatives, which shows how a model is
-%   % built from them. The quarter-cars use them, and take about 2 times
-%   % longer than in the last release
-% - Both quarter-cars now take steps of 1 ms inside (option InternalStep).
-%   % With a rigid tire, results no longer depend on how far apart the times
-%   % are, and sharp edges are no longer missed, so answers there change
-% - New fcn_VD_roadSurfaceGridHeights: only the height and slopes, fast
-% - script_demo_VD_quarterCar: new panel 9, a pothole at 20 m/s
-% - New half-car, fcn_VD_suspensionHalfCarPitch (W187): half the body on a
-%   % front and a rear wheel, moving up and down and pitching, at steady
-%   % speed; its equations, fcn_VD_suspensionHalfCarDerivatives; and its demo,
-%   % script_demo_VD_halfCarPitch
-% - fcn_VD_demoPanels: a panel may move what it drew instead of drawing it anew
-%   % (field InPlace), so its animation keeps real time; new option FigureSize
-% - New half-car seen from the rear, fcn_VD_suspensionHalfCarRoll (W191): it
-%   % moves up and down and rolls, on a road that may differ from left to
-%   % right, with or without an anti-roll bar (fcn_VD_suspensionAntiRollForces);
-%   % and its demo, script_demo_VD_halfCarRoll. Both half-cars drive with
-%   % fcn_VD_suspensionHalfCarSimulate
-% - New model dt14dof, the four-wheel car on its suspension (W156): dt7dof with
-%   % a body that heaves, rolls and pitches on four springs, and wheels that
-%   % move up and down; 14 degrees of freedom, order 21 (24 with the place on the
-%   % map). fcn_VD_dt14dofParameters, fcn_VD_dt14dofDerivatives and
-%   % fcn_VD_dt14dofRK4 in Functions/dt14dof_MATLAB, for steady speed, with
-%   % steering, on any road; and its demo, script_demo_VD_dt14dofSuspension. Its
-%   % states are in README C4's order, the place on the map first
-% - New demo, script_demo_VD_antiRollBar (W196): what anti-roll bars do to that
-%   % car in turns, at one axle only, and over a bump at one side
-% - New demo, script_demo_VD_swingArmPitch (W157): how the pivot of a suspension's
-%   % swing arm affects pitch, in braking and in acceleration. The arms are options
-%   % of fcn_VD_dt14dofParameters, ArmPivots and AxleKinds, off by default, in
-%   % MATLAB and Simulink
-% - New demo, script_demo_VD_rollAxis (W197): what the height of the roll axis
-%   % does. Another option of that function, RollCenterHeights, 0 by default
-% - New option TireSlipStates of fcn_VD_st5dofRK4 and fcn_VD_dt7dofRK4 (W202):
-%   % the tires' slip is a state, after Bernard and Clover (SAE 950311), so a car
-%   % can start from rest, spin its wheels, stop and hold on a hill. Off by
-%   % default; fcn_VD_tireSlipStates has its settings
-% - New demo, script_demo_VD_speedControl (W200): a speed controller takes a car
-%   % from rest to 25 m/s and back to rest
-% - The demo menu scrolls: it shows at most 20 demos at once (W195)
-% - New fcn_VD_plotVehicleStickFigureRear: the vehicle from the rear or the
-%   % front
-% - The wheel's default mass in all suspension models is 39 kg, not 20 (W193): the
-%   % whole car then weighs its 1380 kg, and the wheel hops at 12 Hz, not 17.
-%   % Answers of the released quarter-cars change where a tire can leave the road
-% - fcn_VD_suspensionQuarterCarFlexibleTire also drives on a road with a
-%   % grid of heights, and has a new TireShape, "envelope": one contact point
-%   % on a road that the tire's circle has rolled over
-%   % (fcn_VD_roadSurfaceTireEnvelope)
-% - IVSG template (W189): section titles, headers and test scripts as in
-%   % template v1.11; bootstrap v1.8, which says which folder it runs from and
-%   % warns in cloud-synced folders. The speed planner's functions now read
-%   % VDClass's own debug flags (MATLABFLAG_VD_...)
-% - The list of demos is in this script, as in the template (W189, D381);
-%   % fcn_VD_demoRunExample reads it, and no longer prints a description
-% - This script no longer reports the path clean-up itself: the bootstrap does
-% - The demos play through the newer demo player, fcn_VD_demoPanels as in
-%   % template v1.11 (W189): each step starts with a clean plot, a click is never
-%   % lost while a step is drawn, and animations may have zoom buttons. The
-%   % animated model ladder uses those buttons in place of its own
-% - Every demo's panels start their text with the panel's number, and give
-%   % units, as in template v1.11 (W189)
-% - The demo menu takes a number of two digits: type it, then Enter (W195)
-% - New demo, script_demo_VD_speedPlanner (W204): where braking must start,
-%   % for a bend and for an obstacle. It replaces two older scripts in
-%   % Functions/SpeedPlannerCodes
-% - Fixed: with a bend before the obstacle,
-%   % fcn_VD_computePredictiveSafetySpeedProfile reported the braking for the
-%   % bend as the braking for the obstacle (B024)
-% - The demo of the vehicle's parameters now explains them in panels, and a
-%   % button on its last panel opens the window (W205)
-% - New options of fcn_VD_dt14dofRK4 (W194): TireRelaxationLength, side forces
-%   % that build up as a tire rolls, and SteeringController, a driver. Both off
-%   % by default
-% - Off the MATLAB path, in Archive: fcn_VD_udpReceiveFriction and its two
-%   % S-functions, which asked an older project's database for friction
-% - New demo, script_demo_VD_parking (W198): plan a path into a parking spot,
-%   % or through an intersection, with one turn
-% - The parking functions can plan to back up, before or after the turn:
-%   % fcn_VD_parkingCalcEntryArcExitPaths, input flagAllowBackingUp. Fixed in
-%   % them (B023): spots were drawn 5 cm too wide, and some spots that the
-%   % car can reach were refused
+% - VDClass_2027_01_02: cars on their suspension (half-cars, dt14dof);
+%   % speed control from rest, parking, speed planning; IVSG template v1.11
 %
 % TO-DO:
 %

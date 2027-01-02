@@ -181,6 +181,9 @@ Unchanged names: `fcn_VD_st5dofRK4`, `fcn_VD_dt7dofRK4` and the two `...Derivati
 | script_test_fcn_VD_kinematicPointMassRK4_manyVehicles | a DEMO case in script_test_fcn_VD_kinematicPointMassRK4 |
 | script_test_dt7dofModelWithSteeringControl, ...WithVelocityControl | DEMO cases in script_test_fcn_VD_dt7dofModelForController |
 | script_test_dt7dofModelPathFollowing | removed; the same drive is in script_test_mdl_VD_dt7dofModelPathFollowing |
+| scriptTestParking, script_dynamicallyTestParking, script_showRotatedConfigIsSameAsUnrotated | removed; see the demo script_demo_VD_parking |
+| script_demo_predictiveSafetySpeedPlanning, ..._basic | removed; see the demo script_demo_VD_speedPlanner |
+| script_VD_reproduceGaoChapter5Figs | a TEST case (20004) in script_test_fcn_VD_computeSpeedProfile |
 
 ## 5. Moves (names unchanged)
 

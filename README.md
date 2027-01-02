@@ -390,7 +390,7 @@ A subsystem's fine-scale simulation (a very small time step, without the chassis
 
 ### Where files go, and how they are named
 
-*DRAFT for Sean's review (2026-12-17, card #29, W015): the decisions already made (D061, D064, D065, D066, D083, D114, L024), gathered into one rule.*
+*One rule, gathered from earlier decisions (D061, D064, D065, D066, D083, D114, L024) and accepted by Sean on 2026-12-17 (D191).*
 
 **Folders.** `Functions/` has one level of subfolders, of two kinds:
 1. **Model folders**, one per model and tool: `<model>_MATLAB`, `<model>_Simulink` (and `<model>_Python` for a port). The model stems are `KinematicPointMass`, `KinematicBicycle`, `st2dof`, `st5dof`, `dt7dof`, `FirstOrderEngineModel`. Every file in a model folder carries its model's stem: `fcn_VD_dt7dofRK4`, `fcn_VD_st2dofClosedLoopRK4` (D065). `BrushVehicle_MATLAB` holds the one solver and the one set of equations that st5dof and dt7dof share; `fcn_VD_st5dofRK4` and `fcn_VD_dt7dofRK4` call them (W017).

@@ -49,8 +49,7 @@ As a student would type it:
 **Left out on purpose:** noise and a varying speed.
 
 ## Tests for the user
-1. Is the table of numbers (panel 2) readable, or would colors alone be better?
-2. Is panel 4 worth its place, or does panel 3 say enough?
+(none; the demo is approved as it is, D276)
 
 ## Where it is tested
 The options: `script_test_fcn_VD_st2dofClosedLoopControllerRK4` (20008 to 20010), `script_test_fcn_VD_controllerDriverPathTune` (20005). The demo's numbers: `script_test_fcn_VD_demoRunExample`, TEST case 20024.

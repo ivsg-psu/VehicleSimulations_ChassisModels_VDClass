@@ -133,12 +133,10 @@ Every actuator tried makes the car reach the middle of the two lanes later (all 
 
 ### Question list
 
-**SUB-Q002.** With a long-look-ahead driver, a slightly slow steering actuator *lowers* the peak error before raising it (section 3.6: 0.29 m with none, 0.10 m at 0.3 s, then divergence by 0.6 s). The demo avoids it by using the short-look-ahead driver. What to do with the finding?
-- (A) Leave it in the docs (section 3.6 and the demo explanation's design question 2) for now. *Recommended:* it is one finding on one model, not yet understood beyond "the lag delays the corner cut".
-- (B) Add panels to this demo that show the long-look-ahead driver gaining from a small lag.
-- (C) Make it a later demo of its own (card #7, menu ideas), with steering controller example 4's tuning rerun with a lag.
+(none open)
 
 ## Change log
+- 2026-12-23 1:14 AM, Sean: C, a later demo of its own (W161, in `Documents/Claude/work_queue.md`, "Parked / Someday"). The question was: **SUB-Q002.** With a long-look-ahead driver, a slightly slow steering actuator *lowers* the peak error before raising it (section 3.6: 0.29 m with none, 0.10 m at 0.3 s, then divergence by 0.6 s). The demo avoids it by using the short-look-ahead driver. What to do with the finding? (A) Leave it in the docs (section 3.6 and the demo explanation's design question 2) for now. *Recommended:* it is one finding on one model, not yet understood beyond "the lag delays the corner cut". (B) Add panels to this demo that show the long-look-ahead driver gaining from a small lag. (C) Make it a later demo of its own (card #7, menu ideas), with steering controller example 4's tuning rerun with a lag.
 - 2026-12-23, Claude (W135): section 6, the steering limit is a setting.
 - 2026-12-23, Claude (W148): "actuator dynamics" in place of "lag", which is kept for a pure delay; the question SUB-Q002 keeps the words it was asked in.
 - 2026-12-23: section 6, the private steering filter of the dt7dof path-following models replaced by the shared actuator (W146, Claude).

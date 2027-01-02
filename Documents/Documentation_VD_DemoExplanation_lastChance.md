@@ -75,7 +75,7 @@ The envelope functions: `script_test_fcn_VD_maneuverEnvelopesCapability`, `..._P
 4. ~~Panel form (W109).~~ 2026-12-17.
 
 ## Tests for the user
-- **T045** Do the panel numbers in the text, and the units, read well? This demo is the sample for all the others.
+(none; T045, the panel numbers and units: approved 2027-01-01, "Looks good. Let's use it for all.")
 
 ## Open questions
 
