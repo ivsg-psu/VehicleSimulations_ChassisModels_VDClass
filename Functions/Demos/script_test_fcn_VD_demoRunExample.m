@@ -151,6 +151,8 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_demoRunExample
 %   % * TEST case 20037: the speed control demo (W200)
+%   % * Every case runs on its own: the list of demos is made in the setup,
+%   %   and 20015 loads 20014's numbers from Data/testData_trackOneSetting.mat
 
 % TO-DO:
 %
@@ -158,7 +160,11 @@
 % - (none)
 
 %% Set up the workspace
+% Every case below runs on its own after this section: what several cases
+% need is made here, and no case uses a variable of another case
 close all
+examples = fcn_VD_demoRunExample('examples');   % the list of demos
+names = {examples.Name};                        % and their names
 
 %% Code demos start here
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -201,8 +207,6 @@ figNum = 20001;
 titleString = sprintf('TEST case: every demo has a unique name, a group, a title and a page');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
-examples = fcn_VD_demoRunExample('examples');
-names = {examples.Name};
 assert(numel(unique(names)) == numel(names));
 assert(~any(ismember(names, {'examples', 'last'})));   % the reserved words
 for ith_example = 1:numel(examples)
@@ -517,6 +521,20 @@ assert(peakRateA > 1 && peakRateA < 30);            % inside the 30 deg/s limit
 assert(speedRangeA(1) > 24.5 && speedRangeA(2) < 25.5);   % the drive torque holds 25 m/s
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close(1);
+% The two numbers are kept in a file, so that the next case can run without
+% this one (Sean, 2027-01-01). A file that no longer matches is rewritten,
+% and this case fails once, so that the file cannot go stale unseen
+oneSettingFile = fullfile('Data', 'testData_trackOneSetting.mat');
+flagFileMatches = false;
+if isfile(oneSettingFile)
+	storedOneSetting = load(oneSettingFile, 'peakErrorA', 'peakRateA');
+	flagFileMatches = abs(storedOneSetting.peakErrorA - peakErrorA) < 1E-6 && abs(storedOneSetting.peakRateA - peakRateA) < 1E-6;
+end
+if ~flagFileMatches
+	save(oneSettingFile, 'peakErrorA', 'peakRateA');
+end
+assert(flagFileMatches, ['%s was missing or no longer matched the demo''s results, and was written again: ' ...
+	'run this test again, then commit the file'], oneSettingFile);
 
 %% TEST case: Workflow 3b: the search, its front, and 3a's setting on it
 figNum = 20015;
@@ -536,10 +554,12 @@ peakRatesB = evalin('base', 'peakRates');
 assert(numel(peakErrorsB) == 65);
 assert(evalin('base', 'numPassing') >= 10);
 assert(numel(evalin('base', 'passingFront')) >= 5);
-% Workflow 3a's setting is a dot of 3b's grid, with the same two numbers
+% Workflow 3a's setting is a dot of 3b's grid, with the same two numbers.
+% They are loaded; the case above checks the file against a new run
+oneSetting = load(fullfile('Data', 'testData_trackOneSetting.mat'), 'peakErrorA', 'peakRateA');
 [~, settingA] = min(abs(searchTimesB - 0.75) + abs(log10(searchGainsB) + 1.25));
-assert(abs(peakErrorsB(settingA) - peakErrorA) < 1E-6);
-assert(abs(peakRatesB(settingA) - peakRateA) < 1E-6);
+assert(abs(peakErrorsB(settingA) - oneSetting.peakErrorA) < 1E-6);
+assert(abs(peakRatesB(settingA) - oneSetting.peakRateA) < 1E-6);
 assert(numel(findall(groot, 'Type', 'figure')) == 1);
 close all
 

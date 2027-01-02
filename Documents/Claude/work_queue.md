@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q459 · S001 · W203 (W167 to W169 are free too) · D386 · T045 · B023 · L045 · R001**
+**ID ledger: next Q459 · S001 · W203 (W167 to W169 are free too) · D387 · T045 · B023 · L046 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -62,7 +62,7 @@
 - **How:** first a list of the failures by kind, and what each fix changes for people who use the code (new names break old calls); Sean decides on those; then one kind at a time, with the full test suite after each.
 - **Then:** the next release.
 - **Next by:** Claude
-- **Next:** the newer demo player is in the repo (Sean's look: T044); then each panel's text starts with its number, units in square brackets on every axis, and the demos' version lines (v2.2).
+- **Next:** the newer demo player is in the repo, approved (D386); now each panel's text starts with its number, units in square brackets on every axis, and the demos' version lines (v2.2).
 - **Sean's part:** Light: decide which names may change
 - **Duration:** not estimated yet; the list will show it
 - **Can start:** now
@@ -77,7 +77,7 @@
 - **Q445** (2026-12-31 11:46; W197): may Claude read the lecture slides of VDCore's lesson 37 (roll centers and bump steer), read only, to check the roll axis mock-up? (A) Yes (recommended); (B) no
 - **Q442** (2026-12-31 11:22; W195): typing 14 in the menu starts Demo 1, at the first digit. (A) Type the number, then Enter (recommended); (B) leave it, click instead
 ### Tests to run
-- **T044** (2027-01-01 20:16; W189): all demos now play through a newer demo player. Play `script_demo_VD_modelLadderAnimated` (during the drive, press the zoom's - and + buttons) and `script_demo_VD_dt14dofSuspension`: do they move as smoothly as before, and are the zoom buttons easy to find and use? (A) Approve the newer player; (B) needs changes
+- none now
 ### Merges
 - none asked for. MRG026, the suspension work, is merged (2027-01-01 03:29, main b9cd281, pull request 43); not released yet
 ### Waiting on other repos (nothing to do here)
@@ -118,6 +118,7 @@
 - W144 (Someday, D261, D263): compare the relaxation length, one rolling radius, with cornering stiffness over carcass stiffness, and find a citable source (Sean, online: most values are around 0.3 m). The LuGre forms and the hard Magic Formula (D203).
 
 ## Rules learned (to place into the kit)
+- L045 (Sean, 2027-01-01 8:19 PM, on a test case that "always fails when run alone because it needs case 12's results") "This seems inappropriate and a recurring error." → every test case runs on its own; what it needs from another is loaded from a saved file, and the case that makes the file checks it against a new run. A known failure is fixed, not explained in each report. Done in the menu test. For the kit: a candidate for `matlab-ivsg-style`, MUST 2.
 - L044 (Sean, 2027-01-01 00:56 AM) "no need to play the sequence 5 times. Sean thinks that an earlier instruction to play something 5 times in a prior demo got translated into a rule to play all demos 5 times. This was not the intended instruction." And of a still panel: "It should only be about 3 seconds. If the user wants to read in detail, they can pause." → CLAUDE.md, Conventions. Done in `script_demo_VD_swingArmPitch`; then, as Sean chose (1:12 AM), also in halfCarRoll and antiRollBar; halfCarPitch and dt14dofSuspension play a sequence at most three times ("some repetition here is fine").
 - L043 (Sean, 2026-12-31, D356) "when asking Sean to check demos, it would help to also list the demo number on the main demo list since Sean usually has this demo menu open." → CLAUDE.md, Conventions.
 - L042 (Sean, 2026-12-30 2:57 PM, D351) "demos - especially conclusions - should emphasize what they actually show, and avoid discussion of items that are not shown." → CLAUDE.md, Conventions; a candidate for the template's demo guide.

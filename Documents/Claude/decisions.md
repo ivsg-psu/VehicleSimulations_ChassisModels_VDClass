@@ -1964,3 +1964,8 @@ Affects: W200.
 "A: Approve the demo"
 The speed control demo, `script_demo_VD_speedControl`, is approved. It shows the solver option `TireSlipStates`, so W202 has its demo check-off too (D269).
 Affects: W200, W202.
+
+## D386 · 2027-01-01 20:23 ET · Sean Brennan (T044 A)
+"Demos 3 and 13 look good with the new player. Demo 3 zooms out well with all the dof variants."
+The newer demo player (`fcn_VD_demoPanels`, as in template v1.11) is approved for all demos.
+Affects: W189.
