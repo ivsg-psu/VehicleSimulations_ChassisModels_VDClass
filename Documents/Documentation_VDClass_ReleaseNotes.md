@@ -113,6 +113,8 @@ Each dated entry is kept word for word from the history in `script_demo_VD.m`. S
 - New options of fcn_VD_dt14dofRK4 (W194): TireRelaxationLength, side forces
   that build up as a tire rolls, and SteeringController, a driver. Both off
   by default
+- New demo, script_demo_VD_washboard (W194): that car on a gravel road with
+  waves across it, straight ahead and in a curve
 - Off the MATLAB path, in Archive: fcn_VD_udpReceiveFriction and its two
   S-functions, which asked an older project's database for friction
 - New demo, script_demo_VD_parking (W198): plan a path into a parking spot,

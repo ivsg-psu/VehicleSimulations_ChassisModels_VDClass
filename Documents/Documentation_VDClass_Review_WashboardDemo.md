@@ -2,15 +2,9 @@
 
 ## Review now
 
-**What Sean needs to decide:** is this the story for the demo? Two questions:
+Nothing to review here any more: this second version was approved (Q479 A, Q480 A) and is built, as `DemoScripts/script_demo_VD_washboard.m`. Its page is `Documentation_VD_DemoExplanation_washboard.md`, which replaces this one. This mock-up is kept as the record of how it came about.
 
-- **Q479. Should Claude build the demo as shown, seven panels?**
-  - **A (recommended):** yes, as shown.
-  - **B:** yes, but without panel 6 (understeer), which moves to the explanation page. The story does not need it.
-  - **C:** change the panels first (say which).
-- **Q480. The model's four tires are equally stiff up and down (200 kN/m, D326). The rear carries less weight, so it is in the air longer, and this sets how much steering a gentle turn needs on the washboard (panel 6). Keep it?**
-  - **A (recommended):** keep it. The loss of turning, the demo's message, is much the same either way.
-  - **B:** rear tires as much softer as their load is smaller, as with lower air pressure. The washboard then adds understeer instead of taking some away.
+**A correction, found while building:** the hardest turn on the washboard is **50 to 53%** of the smooth road's, not 61 to 69% as written below and in panels 5 and 7. Claude had taken yaw rate times speed as the sideways acceleration, which is too large while the car slides more and more. The same error is in panel 6's horizontal axis, in the understeer table and in the table of relaxation lengths; the new page has the right ones. The limits in the 100 m curve, 14 and 20 m/s, do not change.
 
 **The answer in short.** With tires that must roll to build up their side force (new option in the model, Q476 A), the car loses about a third of its turning on the washboard. It can no longer hold a 100 m curve above 14 m/s; on a smooth road it holds it up to 20 m/s. Past that the driver steers more and more, and the car still goes straight on.
 
@@ -176,6 +170,8 @@ Scratch files in `Project_VDClass\scratch`: `claudeRun_W194_runs2.m` (the drives
 
 ## Change log
 
+- 2027-01-02, Claude: built, and the hardest turn corrected (top of this page)
+- 2027-01-01 11:21 PM, Sean: "Build it". **Q479** (build the demo as shown, seven panels? A, as shown) and **Q480** (keep four equally stiff tires? A, keep) are closed
 - 2027-01-01 11:15 PM, Claude: second version. **Q476 A** (tires first), **Q477 A** (0.8 m waves, 2 cm, gravel) and **Q478 A** (panel 6 stays) are closed. What changed:
   - All turns are run again with the new option `TireRelaxationLength`. The turn panels are now about how much turning is left, after Sean's words of 10:43 PM (above).
   - Each panel starts with its question. Sean, 10:41 PM: "suggest leading each panel with a focus question", with the words for panels 1 and 2.

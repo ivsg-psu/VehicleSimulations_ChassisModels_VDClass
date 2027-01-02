@@ -157,7 +157,8 @@
 %   %   number, and each axis label gives its unit in square brackets (W189)
 %   % * The demos play without their waiting times (fcn_INTERNAL_playDemo)
 %   % * TEST case 20038: the vehicle's parameters, now in panels (W205); TEST
-%   %   case 20039: the speed planner demo (W204); TEST case 20040: parking (W198)
+%   %   case 20039: the speed planner demo (W204); TEST case 20040: parking (W198);
+%   %   TEST case 20041: the washboard (W194)
 %   % * BUG case 90001: a demo must not fill a variable that another demo left
 %   %   in the workspace (B025)
 
@@ -247,7 +248,7 @@ end
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
 		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve" "severalObjects" "quarterCar" "vehicleDrawings" "roadSurfaces" ...
-		"halfCarPitch" "halfCarRoll" "dt14dofSuspension" "antiRollBar" "swingArmPitch" "rollAxis" "speedControl" "speedPlanner" "parking"]
+		"halfCarPitch" "halfCarRoll" "dt14dofSuspension" "antiRollBar" "swingArmPitch" "rollAxis" "speedControl" "speedPlanner" "parking" "washboard"]
 	assert(any(strcmp(names, builtName)));
 end
 
@@ -1408,6 +1409,31 @@ assert(evalin('base', 'largestSteering') < 25);                                 
 aislesHere = evalin('base', 'aislesNeeded');                                                % m, 90, 60 and 45 deg
 assert(all(diff(aislesHere) < 0) && all(aislesHere > 1.745));
 assert(all(evalin('base', 'crossingMargins') > 0));   % every way through the intersection stays in its lanes
+
+%% TEST case: the washboard demo runs, and shows what its texts say
+figNum = 20041;
+titleString = sprintf('TEST case: the washboard demo runs, and shows what its texts say (W194)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_runComputedAgain('washboard');
+fcn_INTERNAL_assertSolidLines('washboard');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+% Straight ahead: faster, the body moves less, and the tires leave the road
+rideHere = evalin('base', 'ride');
+assert(all(diff(rideHere.BodyHalf) < 0.01) && rideHere.BodyHalf(1) > 1.5 && evalin('base', 'smoothRideFrom') == 8);      % cm, m/s
+assert(max(abs(rideHere.Airborne(evalin('base', 'airborneRow'),:) - [24 40])) < 1);         % percent, [front rear], at 10 m/s
+assert(abs(evalin('base', 'largestLoad') - 8.65) < 0.1);                                   % kN
+% The curve: the smooth road allows 20 m/s, the washboard 14 m/s
+assert(isequal(evalin('base', 'topSpeeds'), [20 14]));
+assert(abs(evalin('base', 'leaveTime') - 2.9) < 0.1);                                      % s, at 16 m/s
+% The hardest turn by hand on the smooth road: a little under friction times g,
+% since the front tires slide first. On the washboard about half of it
+turnsHere = evalin('base', 'hardestTurns');                                                % m/s^2, [smooth washboard]
+assert(all(turnsHere(:,1) < 0.5*9.81) && all(turnsHere(:,1) > 0.9*0.5*9.81));
+assert(all(abs(evalin('base', 'turnShares') - 51.5) < 2));                                 % percent
+% The front tires slip more than the rear ones on both roads: understeer
+assert(all(evalin('base', 'smallestUndersteer') > 0));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -245,6 +245,7 @@ demoList = {
 	'script_demo_VD_lowFrictionPatch', 'Road shape and friction: Driving over low-friction patches', 'about 25 s';
 	'script_demo_VD_workZoneGravel', 'Road shape and friction: A work zone shifts traffic onto a gravel shoulder: do pavement-tuned drivers cope?', 'about 1 min 45 s';
 	'script_demo_VD_frictionFromMoment', 'Road shape and friction: Reading the road''s friction from a tire''s aligning moment', 'about 55 s';
+	'script_demo_VD_washboard', 'Road shape and friction: A washboard road: a smoother ride, and less steering', 'about 35 s';
 	% Working backward
 	'script_demo_VD_maneuverEnvelopes', 'Working backward: Maneuver envelopes and the point of no return', 'about 45 s';
 	'script_demo_VD_lastChance', 'Working backward: The last chance to avoid an obstacle in the lane, at every speed', 'about 20 s';
