@@ -20,6 +20,7 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_demoMenu
 %   % * Section titles and header as in the IVSG template; same code (W189)
+%   % * TEST 20013: a number of two digits is typed, then Enter (W195, Q442)
 
 % TO-DO:
 %
@@ -396,6 +397,54 @@ assert(strcmp(get(findobj(menuFigure,'Tag','demoMenu_status'),'String'), 'Status
 assert(isequal(get(menuFigure,'Number'),figNum));
 delete(menuFigure);
 delete(memoryFile); % for automatic testing only: made by this section
+
+%% TEST case: With more than 9 demos, a number is typed, then Enter
+figNum = 20013;
+titleString = sprintf('TEST case: With more than 9 demos, a number is typed, then Enter');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+[testDemoList, testDemoFiles, testFolder, memoryFile] = fcn_INTERNAL_testSetup(); %#ok<ASGLU> for automatic testing only (the same line in every section)
+longDemoList = repmat(testDemoList, 20, 1); % 40 demos
+menuResult = fcn_VD_demoMenu(longDemoList, MenuTitle='Test demos', WaitForChoice=false, MaxRowsShown=8, FigNum=figNum);
+menuFigure = menuResult.MenuFigure;
+keyFcn = get(menuFigure, 'WindowKeyPressFcn');
+pressKeys = @(characters) arrayfun(@(c) keyFcn(menuFigure, struct('Key',c,'Character',c)), characters);
+statusNow = @() get(findobj(menuFigure,'Tag','demoMenu_status'),'String');
+choiceNow = @() getappdata(menuFigure,'demoMenuState').Choice;
+assert(contains(get(findobj(menuFigure,'Tag','demoMenu_help'),'String'), 'type its number, then Enter'));
+% The first digit runs nothing; both digits, then Enter, choose demo 14, whose
+% row is scrolled into view
+pressKeys('1');
+assert(isempty(choiceNow()) && strcmp(statusNow(), 'Demo 1: press Enter to run it.'));
+pressKeys('4');
+assert(isempty(choiceNow()) && strcmp(statusNow(), 'Demo 14: press Enter to run it.'));
+assert(ismember(14, fcn_INTERNAL_rowsInView(menuFigure)));
+keyFcn(menuFigure, struct('Key','return','Character',char(13)));
+assert(strcmp(choiceNow(), '14'));
+assert(isempty(getappdata(menuFigure,'demoMenuState').Typed)); % the next number starts afresh
+% Digits that make no demo's number are not taken: 0 first, or 41
+pressKeys('041');
+assert(strcmp(statusNow(), 'Demo 4: press Enter to run it.'));
+% Backspace takes the last digit back; with none left, the usual status
+pressKeys('0');
+assert(strcmp(statusNow(), 'Demo 40: press Enter to run it.'));
+keyFcn(menuFigure, struct('Key','backspace','Character',char(8)));
+assert(strcmp(statusNow(), 'Demo 4: press Enter to run it.'));
+keyFcn(menuFigure, struct('Key','backspace','Character',char(8)));
+assert(strcmp(statusNow(), 'Status: no demo shown yet; next is demo 1.'));
+% Escape clears a number first, and closes the menu only without one
+pressKeys('2');
+keyFcn(menuFigure, struct('Key','escape','Character',char(27)));
+assert(strcmp(choiceNow(), '14') && startsWith(statusNow(), 'Status:'));
+keyFcn(menuFigure, struct('Key','escape','Character',char(27)));
+assert(strcmp(choiceNow(), 'q'));
+% Enter alone still means the next demo; a click needs no Enter
+keyFcn(menuFigure, struct('Key','return','Character',char(13)));
+assert(strcmp(choiceNow(), 'enter'));
+pressKeys('3');
+fcn_INTERNAL_press(menuFigure, 'demoMenu_demo12');
+assert(strcmp(choiceNow(), '12') && isempty(getappdata(menuFigure,'demoMenuState').Typed));
+assert(isequal(get(menuFigure,'Number'),figNum));
+delete(menuFigure);
 
 %% TEST case: Wrong inputs and choices are errors
 figNum = 20009;

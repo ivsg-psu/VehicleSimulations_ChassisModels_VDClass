@@ -71,11 +71,10 @@ The arms' push and the sideways motion do no work: `script_test_fcn_VD_dt14dofDe
 (none)
 
 ## Open questions
-- **Q445** May Claude also read the lecture slides of lesson 37 (roll centers and bump steer), to check this demo against them? Q443 covered only anti-dive and anti-squat.
-  - (A) Yes, the `.pptx` in that folder only, read only (recommended).
-  - (B) No.
+(none)
 
 ## Change log
+- 2027-01-01 9:26 PM, Sean: Q445 (may Claude read the lecture slides of lesson 37, to check this demo against them?) A, yes, read only (D387). Not done yet.
 - 2027-01-01 03:10, Sean approved the demo (T042, D371).
 - 2027-01-01 03:03, Claude: built (W197, D370), from the second mock-up. The lean in panel 2 is drawn four times larger, not twice. The 0.4 degrees that the trial leaned more than the first hand formula are traced: that formula had no tires; with them, and the weight of the leaning body, it agrees within 2%.
 - 2027-01-01 02:29, Claude: second mock-up, after the rules of D364: panel 1 in two steps, the colored lines explained, headings, axis labels, the tires' part in gray, and only points that a plot shows.

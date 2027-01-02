@@ -1969,3 +1969,16 @@ Affects: W200, W202.
 "Demos 3 and 13 look good with the new player. Demo 3 zooms out well with all the dof variants."
 The newer demo player (`fcn_VD_demoPanels`, as in template v1.11) is approved for all demos.
 Affects: W189.
+
+## D387 · 2027-01-01 21:31 ET · Sean Brennan (T045 A; Q442, Q445, Q459 to Q462)
+- T045, the form of the last-chance demo (panel numbers, units in square brackets): "Looks good. Let's use it for all."
+- Q442 A, the menu's keyboard: the number, then Enter. "And if this is a change to the Template, please message Template about this. Sean will be restarting that agent soon and it would be good to have all the changes in at once." Claude kept one digit at once for menus of up to 9 demos.
+- Q445 A: Claude may read lesson 37's lecture slides, read only, to check the roll axis demo.
+- Q459 A: the old review page of the suspension demos, its 20 pictures and `DemoExplanation_halfCarRoll_bar.png` are removed from the repo; they stay in git (last in commit 96f9db4).
+- Q460 A: the two speed planner demonstrations become one menu demo, a mock-up first; Gao's figures become a case in the speed planner's test script.
+- Q461 A: Demo 5 gets a few panels, the last of which opens the parameter window; Sean sees it before a merge.
+- Q462 A: the parking demo (W198) comes before the next release; the three old parking scripts go into it.
+- Q463 A (21:32): the demo player's four additions also go to Templates (W206).
+- 21:32: "Sean wants to finish up this repo's work quickly. For items that can be run in the background, please do so."
+- 21:39: "For the demo mock-ups, please do these first. Please include the mock up the washboard demo also. The goal is to have the next release represent everything as done, with no pending items." So the washboard demo (W194) is in the next release too.
+Affects: W189, W194, W195, W197, W198, W203 to W206.

@@ -7,7 +7,9 @@ function menuResult = fcn_VD_demoMenu(demoList, options)
 % yet shown is marked "next"; Enter runs it, so pressing Enter again and
 % again leads the reader through every demo. "Play all" runs every demo
 % not yet shown, in order; "Start over" clears the marks; "Close" (or q,
-% or Escape) closes the menu. A demo's number key runs it too.
+% or Escape) closes the menu. A demo's number runs it too: with up to 9
+% demos at once, with more after Enter ("14", then Enter). Backspace takes the
+% last digit back, and Escape clears the number.
 %
 % A long list scrolls: the menu shows at most MaxRowsShown demos at once, and
 % never more than the screen has room for. The rest is reached with the bar at
@@ -84,8 +86,9 @@ function menuResult = fcn_VD_demoMenu(demoList, options)
 %
 %      While the menu is open, its figure's application data
 %      'demoMenuState' holds the fields DemoList, Shown, Choice (the
-%      choice waiting to be run: '' for none) and Running (the demo
-%      running, 0 for none). Each demo's clickable words have the Tag
+%      choice waiting to be run: '' for none), Running (the demo
+%      running, 0 for none) and Typed (the number typed so far, '' for
+%      none). Each demo's clickable words have the Tag
 %      'demoMenu_demo<n>' (n = 1, 2, ...; a click runs its ButtonDownFcn),
 %      its framed row 'demoMenu_row<n>', its mark 'demoMenu_mark<n>'
 %      (UserData 'done', 'notYet' or 'running'); the buttons have the
@@ -152,6 +155,11 @@ function menuResult = fcn_VD_demoMenu(demoList, options)
 %   % taller than a 1080-pixel screen; with many demos shown, the status
 %   % line counts them instead of naming each (VDClass W195, D356; goes to
 %   % Templates once Sean has approved it, D358)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - with more than 9 demos, a demo's number is typed in full and Enter runs
+%   % it: before, typing 14 started demo 1 at the first digit (VDClass W195,
+%   % Sean's Q442 A; goes to Templates)
 
 % TO-DO:
 %
@@ -264,6 +272,7 @@ state.DemoList = demoList;
 state.Shown = false(numDemos,1);
 state.Choice = '';
 state.Running = 0; % the demo running now; 0 for none
+state.Typed = ''; % the number typed so far, in a menu of more than 9 demos
 state.MemoryFile = char(options.MemoryFile);
 % (A file made by something else, such as the old DebugTools menu, which
 % used the same name, is left unread: the marks then start empty and the
@@ -462,6 +471,10 @@ if rowsShown < numDemos
     addlistener(scrollBar, 'ContinuousValueChange', @(sliderHandle, ~) fcn_INTERNAL_sliderMoved(sliderHandle)); % while it is dragged
 end
 
+keyText = 'key %.0f';
+if numDemos > 9
+    keyText = 'type %.0f, then Enter';
+end
 for ith_demo = 1:numDemos
     rowBottom = listHeight - rowHeight*ith_demo;
     thisChoice = sprintf('%.0f', ith_demo);
@@ -477,7 +490,7 @@ for ith_demo = 1:numDemos
         'String', rowTexts{ith_demo}, ...
         'HorizontalAlignment', 'left', 'FontSize', 10, 'Enable', 'inactive', 'BackgroundColor', [1 1 1], ...
         'Tag', sprintf('demoMenu_demo%.0f', ith_demo), ...
-        'TooltipString', sprintf('Runs %s (key %.0f)', demoList{ith_demo,1}, ith_demo), ...
+        'TooltipString', sprintf(['Runs %s (' keyText ')'], demoList{ith_demo,1}, ith_demo), ...
         'ButtonDownFcn', @(textHandle, ~) fcn_INTERNAL_choose(ancestor(textHandle,'figure'), thisChoice));
 end
 
@@ -529,22 +542,43 @@ if ~ishghandle(menuFigure)
 end
 state = getappdata(menuFigure, 'demoMenuState');
 state.Choice = thisChoice;
+state.Typed = '';
 setappdata(menuFigure, 'demoMenuState', state);
 uiresume(menuFigure);
 end % Ends fcn_INTERNAL_choose
 
 %% fcn_INTERNAL_keyPressed
 function fcn_INTERNAL_keyPressed(menuFigure, keyEvent)
-% The keyboard: a demo's number runs it (demos 1 to 9), Enter runs the
-% next demo not yet shown, a plays all, s starts over, q or Escape closes
+% The keyboard: a demo's number runs it (after Enter, if there are more than
+% 9 demos), Enter alone runs the next demo not yet shown, a plays all, s
+% starts over, q or Escape closes (Escape first clears a number typed)
 try
     typedCharacter = keyEvent.Character;
 catch
     typedCharacter = ''; % a key event made by a test may have no Character
 end
 state = getappdata(menuFigure, 'demoMenuState');
-if ~isempty(typedCharacter) && any(typedCharacter == '123456789') && str2double(typedCharacter) <= size(state.DemoList,1)
-    fcn_INTERNAL_choose(menuFigure, typedCharacter);
+numDemos = size(state.DemoList,1);
+if isscalar(typedCharacter) && any(typedCharacter == '0123456789')
+    newNumber = str2double([state.Typed typedCharacter]);
+    if newNumber < 1 || newNumber > numDemos || state.Running > 0
+        return % no such demo: the digit is not taken
+    elseif numDemos <= 9
+        fcn_INTERNAL_choose(menuFigure, typedCharacter);
+    else
+        fcn_INTERNAL_setTyped(menuFigure, sprintf('%.0f', newNumber));
+    end
+    return
+end
+if ~isempty(state.Typed) && any(strcmp(keyEvent.Key, {'return','backspace','escape'}))
+    switch keyEvent.Key
+        case 'return'
+            fcn_INTERNAL_choose(menuFigure, state.Typed);
+        case 'backspace'
+            fcn_INTERNAL_setTyped(menuFigure, state.Typed(1:end-1));
+        case 'escape'
+            fcn_INTERNAL_setTyped(menuFigure, '');
+    end
     return
 end
 switch keyEvent.Key
@@ -571,6 +605,19 @@ switch keyEvent.Key
         fcn_INTERNAL_scrollBy(menuFigure, Inf);
 end
 end % Ends fcn_INTERNAL_keyPressed
+
+%% fcn_INTERNAL_setTyped
+function fcn_INTERNAL_setTyped(menuFigure, newTyped)
+% Keeps the number typed so far, says it in the status line, and scrolls to
+% that demo's row
+state = getappdata(menuFigure, 'demoMenuState');
+state.Typed = newTyped;
+setappdata(menuFigure, 'demoMenuState', state);
+if ~isempty(newTyped)
+    fcn_INTERNAL_showRow(menuFigure, str2double(newTyped));
+end
+fcn_INTERNAL_writeStatus(menuFigure);
+end % Ends fcn_INTERNAL_setTyped
 
 %% fcn_INTERNAL_scrollBy
 function fcn_INTERNAL_scrollBy(menuFigure, numRows)
@@ -797,17 +844,33 @@ else
     set(findobj(menuFigure, '-regexp', 'Tag', '^demoMenu_(playAll|startOver|close)$'), 'Enable', 'on');
 end
 
+fcn_INTERNAL_writeStatus(menuFigure);
+drawnow;
+end % Ends fcn_INTERNAL_render
+
+%% fcn_INTERNAL_writeStatus
+function fcn_INTERNAL_writeStatus(menuFigure)
 % The status (bold), then the instructions on their own lines
+state = getappdata(menuFigure, 'demoMenuState');
+numDemos = size(state.DemoList,1);
+nextDemo = find(~state.Shown, 1, 'first');
 shownNumbers = find(state.Shown);
-if flagRunning
+numberHelp = 'type its number. Enter runs the next one';
+if numDemos > 9
+    numberHelp = 'type its number, then Enter. Enter alone runs the next one';
+end
+if ~isempty(state.Typed)
+    statusLine = sprintf('Demo %s: press Enter to run it.', state.Typed);
+    helpLines = 'Type another digit, or Backspace to take the last one back. Escape clears the number.';
+elseif state.Running > 0
     statusLine = sprintf('Status: running demo %.0f.', state.Running);
     helpLines = 'Press the cross button (or type q) in the demo window to come back to this menu.';
 elseif isempty(shownNumbers)
     statusLine = sprintf('Status: no demo shown yet; next is demo %.0f.', nextDemo);
-    helpLines = 'Click a demo, or type its number. Enter runs the next one; a plays all not yet shown; s starts over; q closes.';
+    helpLines = ['Click a demo, or ' numberHelp '; a plays all not yet shown; s starts over; q closes.'];
 elseif isempty(nextDemo)
     statusLine = 'Status: every demo has been shown.';
-    helpLines = 'Click a demo to see it again, or type its number. s starts over; Enter or q closes.';
+    helpLines = ['Click a demo to see it again, or ' strtok(numberHelp, '.') '. s starts over; Enter alone or q closes.'];
 else
     if numel(shownNumbers) > 6
         shownText = sprintf('%.0f of %.0f demos', numel(shownNumbers), numDemos); % naming each would not fit on the line
@@ -815,12 +878,11 @@ else
         shownText = fcn_INTERNAL_listDemos(shownNumbers);
     end
     statusLine = sprintf('Status: %s shown; next is demo %.0f.', shownText, nextDemo);
-    helpLines = 'Click a demo, or type its number. Enter runs the next one; a plays all not yet shown; s starts over; q closes.';
+    helpLines = ['Click a demo, or ' numberHelp '; a plays all not yet shown; s starts over; q closes.'];
 end
 set(findobj(menuFigure, 'Tag', 'demoMenu_status'), 'String', statusLine);
 set(findobj(menuFigure, 'Tag', 'demoMenu_help'), 'String', helpLines);
-drawnow;
-end % Ends fcn_INTERNAL_render
+end % Ends fcn_INTERNAL_writeStatus
 
 %% fcn_INTERNAL_listDemos
 function listText = fcn_INTERNAL_listDemos(demoNumbers)

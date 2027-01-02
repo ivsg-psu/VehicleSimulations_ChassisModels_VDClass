@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q459 · S001 · W203 (W167 to W169 are free too) · D387 · T046 · B023 · L046 · R001**
+**ID ledger: next Q464 · S001 · W207 (W167 to W169 are free too) · D388 · T047 · B023 · L047 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -36,8 +36,8 @@
 - **How:** each model matches the smaller one in a case both can do. The half-car is drawn with the stick figure from the side, which has a spring and a damper at each wheel.
 - **Then:** braking and accelerating with the suspension's swing arms: anti-dive, anti-squat, anti-pitch (D341, W157); after that the roll axis and its demo (W197, D359); after both, the parking demo (W198, D365).
 - **Next by:** Claude
-- **Next:** the parking demo (W198), after card #2 (D373). Open questions: Q442, Q445.
-- **Sean's part:** Light: two questions
+- **Next:** the parking demo (W198), before the next release (D387), and the roll axis demo against lesson 37 (W197).
+- **Sean's part:** Light: a mock-up to look at
 - **Duration:** Sean 5 min
 - **Can start:** now
 - **As of:** 2027-01-01 03:13
@@ -68,16 +68,17 @@
 - **Can start:** now
 - **As of:** 2027-01-01 20:16
 - **W-items:**
+  - W204 (D387, Q460 A; Claude, then Sean): one menu demo from the two speed planner demonstrations (a mock-up first), and Gao's figures as a case in the speed planner's test script
+  - W205 (D387, Q461 A; Claude, then Sean): Demo 5, a few panels that explain the vehicle's parameters, the last of which opens the window
+  - W203, W206 (**sent** 2027-01-01 21:33): requests to Templates, the menu's numbers above 9 and the player's four additions. Resumes when: a Templates release has them, with W195 and W201
   - W189 (now; Claude, then Sean): the template check says PASS. 911 failures on 2027-01-01 03:31, 196 at 04:01: 57 names (Q448), 66 pages and pictures (Q449), 34 for the menu's list (Q450), 34 demo version lines, 5 others. Done: function layout, test scripts, inner functions, debug flags, setup block
 
 ## Waiting on the user
 *Only what is still undecided or untested.*
 ### Questions
-*Options and reasons: Q445 under "Open questions" in `Documents/Documentation_VD_DemoExplanation_rollAxis.md`; Q442 in `Documents/Documentation_VDClass_Review_SuspensionDemos.md`.*
-- **Q445** (2026-12-31 11:46; W197): may Claude read the lecture slides of VDCore's lesson 37 (roll centers and bump steer), read only, to check the roll axis mock-up? (A) Yes (recommended); (B) no
-- **Q442** (2026-12-31 11:22; W195): typing 14 in the menu starts Demo 1, at the first digit. (A) Type the number, then Enter (recommended); (B) leave it, click instead
+- none now (Q442, Q445 and Q459 to Q463 answered 2027-01-01 21:32, D387)
 ### Tests to run
-- **T045** (2027-01-01 20:31; W189): the sample for all demos, `script_demo_VD_lastChance`: each panel's text starts with its number ("Panel 3: ..."), each number has a unit, the axes say "Speed [mph]", and the summary names the panels. Does it read well? (A) Use this form for all the demos; (B) needs changes
+- **T046** (2027-01-01 21:33; W195): in the demo menu (`script_demo_VD`), type 14 and look at the line at the bottom, then press Enter: does choosing a demo this way feel right? Claude could only send the keys to a hidden menu. (A) Approve; (B) needs changes
 ### Merges
 - none asked for. MRG026, the suspension work, is merged (2027-01-01 03:29, main b9cd281, pull request 43); not released yet
 ### Waiting on other repos (nothing to do here)
@@ -118,6 +119,7 @@
 - W144 (Someday, D261, D263): compare the relaxation length, one rolling radius, with cornering stiffness over carcass stiffness, and find a citable source (Sean, online: most values are around 0.3 m). The LuGre forms and the hard Magic Formula (D203).
 
 ## Rules learned (to place into the kit)
+- L046 (Sean, 2027-01-01 9:39 PM) "It seems foolish to run demo tests repeatedly when additional menu changes are likely. ... If a test applies to a just-changed item, that's fine. But it seems like all tests are being run over, and over, and over." → after a change, run only the test of the item changed, once; nothing for a comment; the full suite once, when the whole batch is done.
 - L045 (Sean, 2027-01-01 8:19 PM, on a test case that "always fails when run alone because it needs case 12's results") "This seems inappropriate and a recurring error." → every test case runs on its own; what it needs from another is loaded from a saved file, and the case that makes the file checks it against a new run. A known failure is fixed, not explained in each report. Done in the menu test. For the kit: a candidate for `matlab-ivsg-style`, MUST 2.
 - L044 (Sean, 2027-01-01 00:56 AM) "no need to play the sequence 5 times. Sean thinks that an earlier instruction to play something 5 times in a prior demo got translated into a rule to play all demos 5 times. This was not the intended instruction." And of a still panel: "It should only be about 3 seconds. If the user wants to read in detail, they can pause." → CLAUDE.md, Conventions. Done in `script_demo_VD_swingArmPitch`; then, as Sean chose (1:12 AM), also in halfCarRoll and antiRollBar; halfCarPitch and dt14dofSuspension play a sequence at most three times ("some repetition here is fine").
 - L043 (Sean, 2026-12-31, D356) "when asking Sean to check demos, it would help to also list the demo number on the main demo list since Sean usually has this demo menu open." → CLAUDE.md, Conventions.
