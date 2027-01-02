@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q459 · S001 · W203 (W167 to W169 are free too) · D387 · T045 · B023 · L046 · R001**
+**ID ledger: next Q459 · S001 · W203 (W167 to W169 are free too) · D387 · T046 · B023 · L046 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -77,7 +77,7 @@
 - **Q445** (2026-12-31 11:46; W197): may Claude read the lecture slides of VDCore's lesson 37 (roll centers and bump steer), read only, to check the roll axis mock-up? (A) Yes (recommended); (B) no
 - **Q442** (2026-12-31 11:22; W195): typing 14 in the menu starts Demo 1, at the first digit. (A) Type the number, then Enter (recommended); (B) leave it, click instead
 ### Tests to run
-- none now
+- **T045** (2027-01-01 20:31; W189): the sample for all demos, `script_demo_VD_lastChance`: each panel's text starts with its number ("Panel 3: ..."), each number has a unit, the axes say "Speed [mph]", and the summary names the panels. Does it read well? (A) Use this form for all the demos; (B) needs changes
 ### Merges
 - none asked for. MRG026, the suspension work, is merged (2027-01-01 03:29, main b9cd281, pull request 43); not released yet
 ### Waiting on other repos (nothing to do here)

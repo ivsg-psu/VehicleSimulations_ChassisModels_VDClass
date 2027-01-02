@@ -153,6 +153,8 @@
 %   % * TEST case 20037: the speed control demo (W200)
 %   % * Every case runs on its own: the list of demos is made in the setup,
 %   %   and 20015 loads 20014's numbers from Data/testData_trackOneSetting.mat
+%   % * 20005 also checks that each panel's text starts with its number, and
+%   %   that each axis label gives its unit in square brackets (W189)
 
 % TO-DO:
 %
@@ -296,6 +298,7 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 fcn_INTERNAL_runComputedAgain('lastChance');
 fcn_INTERNAL_assertSolidLines('lastChance');
+fcn_INTERNAL_assertPanelTexts('lastChance');
 gapEither = evalin('base', 'gapEither');
 gapBraking = evalin('base', 'gapBraking');
 gapSteering = evalin('base', 'gapSteering');
@@ -1424,6 +1427,33 @@ for ith_panel = 1:numel(stepCounts)
 	end
 end
 end % Ends fcn_INTERNAL_assertSolidLines
+
+%% fcn_INTERNAL_assertPanelTexts
+function fcn_INTERNAL_assertPanelTexts(demoName)
+% Each panel's text starts with the number the figure shows for it, such as
+% "Panel 2 (setup):" or "Panel 3:", and each axis label gives its unit in
+% square brackets, such as "Speed [mph]" (template v1.11, the demo guide's
+% rules 4 and 14). Looks at the first step of every panel
+demoFigure = findall(groot, 'Type', 'figure', '-function', @(thisFigure) isappdata(thisFigure, 'demoPanelsState'));
+assert(isscalar(demoFigure), '%s: expected one demo window, found %d', demoName, numel(demoFigure));
+progressAxes = findall(demoFigure, 'Tag', 'demoPanels_progress');
+goToStep = get(progressAxes, 'ButtonDownFcn');
+demoState = getappdata(demoFigure, 'demoPanelsState');
+stepsBefore = [0 cumsum([demoState.Panels.Nsteps])];
+for ith_panel = 1:numel(demoState.Panels)
+	firstLine = char(demoState.Panels(ith_panel).Lines{1});
+	assert(~isempty(regexp(firstLine, sprintf('^Panel %d( \\([^)]+\\))?: ', ith_panel), 'once')), ...
+		'%s: the text of panel %d starts with "%s"', demoName, ith_panel, firstLine(1:min(end, 30)));
+	goToStep(progressAxes, struct('IntersectionPoint', [stepsBefore(ith_panel) + 0.5, 0.5, 0]));
+	for thisAxes = findobj(demoFigure, 'Type', 'axes', 'Visible', 'on')'
+		for thisLabel = {thisAxes.XLabel.String, thisAxes.YLabel.String}
+			labelText = strjoin(cellstr(thisLabel{1}), ' ');
+			assert(isempty(labelText) || ~isempty(regexp(labelText, '\[[^\]]+\]', 'once')), ...
+				'%s, panel %d: the axis label "%s" has no unit in square brackets', demoName, ith_panel, labelText);
+		end
+	end
+end
+end % Ends fcn_INTERNAL_assertPanelTexts
 
 %% fcn_INTERNAL_runComputedAgain
 function fcn_INTERNAL_runComputedAgain(demoName)

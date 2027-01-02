@@ -19,7 +19,7 @@ demoStartPanel = 6; script_demo_VD_lastChance
 It opens at once, from stored results (`demoRecompute = true` first runs everything again). The buttons along the bottom (or the arrow keys) step back and forward, pause, and change the speed.
 
 ## Panel by panel
-A car (2013 Prius) drives straight at a 10 in (0.254 m) cube in its lane. Each curve is the gap from the front bumper to the cube at the **point of no return**, against speed (4 to 81 mph); blue is a dry road, orange a wet one.
+A car (2013 Prius) drives straight at a 10 in (0.254 m) cube in its lane. Each curve is the gap from the front bumper to the cube at the **point of no return**, against speed (4 to 81 mph); blue is a dry road, orange a wet one. Units: speeds in mph and distances in m, as in the figure.
 
 | Panel | What it shows | What to notice |
 |---|---|---|
@@ -29,7 +29,7 @@ A car (2013 Prius) drives straight at a 10 in (0.254 m) cube in its lane. Each c
 | 4 of 7 | Steering only (dark) added | It grows about in proportion to speed; at low speed it is the worse choice (about 4 m even at walking pace: the room to swing the car's corner past the cube). |
 | 5 of 7 | Either (wide) added | The last chance is whichever still works: the smaller of the two at each speed. |
 | 6 of 7 | Where the curves cross (circles) | Steering beats braking from about 27 mph dry, 18 mph wet. |
-| 7 of 7 | Summary | At 81 mph the driver must act at least about 19 m (dry) or 24 m (wet) before the cube, and only steering still works there. |
+| 7 of 7 | Summary | At 81 mph the driver must act at least about 19 m (dry) or 24 m (wet) before the cube, and only steering still works there. Braking alone needs about 88 m (dry) or 147 m (wet). Each point names the panel that shows it. |
 
 ## The idea
 For each speed, the envelope of everything the car can still do is simulated once, and the point of no return is the last place along the path where some maneuver in it still misses the cube. One speed on a dry road, as a student would type it:
@@ -75,7 +75,7 @@ The envelope functions: `script_test_fcn_VD_maneuverEnvelopesCapability`, `..._P
 4. ~~Panel form (W109).~~ 2026-12-17.
 
 ## Tests for the user
-(none: the look is judged in the W109 review file)
+- **T045** Do the panel numbers in the text, and the units, read well? This demo is the sample for all the others.
 
 ## Open questions
 
@@ -83,6 +83,7 @@ The envelope functions: `script_test_fcn_VD_maneuverEnvelopesCapability`, `..._P
 - (none open)
 
 ## Change log
+- 2027-01-01, Claude (W189): the form of demo script v2.2. Each panel's text starts with its number, every number has a unit, the axes' units are in square brackets, and the summary names the panels. The picture is redrawn; no result has changed.
 - 2026-12-23, Claude (L041): opens at once, from stored results.
 - 2026-12-11, Claude: first write (W082, D114), from the demo's printed summary and its figure.
 - 2026-12-17, Claude (W109, D157): rewritten for the panel form; panel table, how to run it, the idea, try this; the crossing speeds marked on the plot instead of printed; the picture is the new last panel, `..._lastPanel.png` (L024). The highway numbers are now given at the top speed, 81 mph (19 m dry, 24 m wet); the old text's 13 m and 17 m came from a lower speed.
