@@ -1,5 +1,5 @@
 # Work queue: VDClass
-**ID ledger: next Q479 · S001 · W207 (W167 to W169 are free too) · D392 · T049 · B025 · L047 · R001**
+**ID ledger: next Q479 · S001 · W207 (W167 to W169 are free too) · D392 · T050 · B025 · L047 · R001**
 <!-- Kit v0.9. The priorities are cards (skill session-handoff, cards.md); converted from the old High/Medium/Low list 2026-12-15 01:58. The start-up text stops at "## Item notes", so what a new session must see stays above it. Claude updates the ID ledger in the same edit that assigns an ID. -->
 <!-- Cleaned 2026-12-22 23:53 (D277): the detailed listings of 2026-12-17, closed bugs and finished history came out. Their full text is in git: `git show a21aa9c:Documents/Claude/work_queue.md` (the older tidy: `git show be7f241:...`). VDC-… IDs are VDCore references only. Off = Claude alone; On = needs Sean. -->
 
@@ -81,6 +81,7 @@
 - **T046** (2027-01-01 21:33; W195): in the demo menu (`script_demo_VD`), type 14 and look at the line at the bottom, then press Enter: does choosing a demo this way feel right? Claude could only send the keys to a hidden menu. (A) Approve; (B) needs changes
 - **T047** (2027-01-01 22:45; W204): play `script_demo_VD_speedPlanner`: do panels 2, 3 and 5 play well, and is the small difference on the test track (panel 5) clear? (A) Approve; (B) needs changes
 - **T048** (2027-01-01 22:45; W205): play `script_demo_VD_vehicleParameters`; on its last panel, press the button: does the window come to the front, does the space bar still play and pause the demo afterward, and do panels 3 and 5 play well? Claude cannot open windows in a hidden run. (A) Approve; (B) needs changes
+- **T049** (2027-01-01 22:48; W198): play `script_demo_VD_parking`: are the added steps of panel 5 (backing up), the animation of panel 7 (aisle width and closest distance) and the intersection of panel 8 clear? (A) Approve; (B) needs changes
 ### Merges
 - none asked for. MRG026, the suspension work, is merged (2027-01-01 03:29, main b9cd281, pull request 43); not released yet
 ### Waiting on other repos (nothing to do here)

@@ -20,6 +20,11 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_parkingFillStandardParkingTurnPath
 %   % * Section titles and header as in the IVSG template; same code (W189)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_parkingFillStandardParkingTurnPath
+%   % * New cases (W198):
+%   %   BUG 90001 and 90002: the turn without its data file; no empty figure
 
 % TO-DO:
 %
@@ -262,7 +267,29 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG
+%% BUG 90001: the turn is made when Data/parkingData.mat is missing
+[storedPath, storedT, storedU] = fcn_VD_parkingFillStandardParkingTurnPath(-1);
+repoFolder = pwd;
+emptyFolder = tempname;
+mkdir(emptyFolder);
+cd(emptyFolder);        % for automatic testing only: a folder with no Data folder
+caughtError = [];
+try
+	[madePath, madeT, madeU] = fcn_VD_parkingFillStandardParkingTurnPath(-1);
+catch caughtError
+end
+cd(repoFolder);
+rmdir(emptyFolder);     % it must still be empty
+assert(isempty(caughtError));
+assert(isequal(size(madePath), size(storedPath)) && max(abs(madePath - storedPath),[],'all') < 1E-9);
+assert(max(abs([madeT(2:end) - storedT(2:end); madeU(2:end) - storedU(2:end)])) < 1E-6);
+
+%% BUG 90002: no empty figure when no plot is asked for
+figuresBefore = numel(findall(groot,'Type','figure'));
+fcn_VD_parkingFillStandardParkingTurnPath(-1);
+fcn_VD_parkingFillStandardParkingTurnPath([]);
+assert(numel(findall(groot,'Type','figure')) == figuresBefore);
+
 
 %% Fail conditions
 if 1==0

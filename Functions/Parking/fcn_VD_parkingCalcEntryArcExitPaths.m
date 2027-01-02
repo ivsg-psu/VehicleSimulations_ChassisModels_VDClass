@@ -12,6 +12,12 @@ function [approachXYPsi, curveXYPsi, exitXYPsi, ...
 %
 %      [approachXYPsi, curveXYPsi, exitXYPsi] = fcn_VD_parkingCalcEntryArcExitPaths(...
 %    	standardParkingTurnPath, tDistancesEachAngle, uDistancesEachAngle, ...
+%       startingPointInXYphi, goalPointInXYphi, (flagAllowBackingUp), (figNum))
+%
+%      figNum is always the last input. With six inputs, the sixth is figNum:
+%
+%      [...] = fcn_VD_parkingCalcEntryArcExitPaths(...
+%    	standardParkingTurnPath, tDistancesEachAngle, uDistancesEachAngle, ...
 %       startingPointInXYphi, goalPointInXYphi, (figNum))
 %
 % INPUTS:
@@ -40,6 +46,12 @@ function [approachXYPsi, curveXYPsi, exitXYPsi, ...
 %
 %      (OPTIONAL INPUTS)
 %
+%      flagAllowBackingUp: true allows the car to back up before the turn
+%      (the approach distance is then negative) or after it (the exit
+%      distance is then negative). Default is false: a goal that needs
+%      backing up is an error. To give it, give figNum too ([] for no
+%      plot), as seven inputs.
+%
 %      figNum: a FID number to print results. If set to -1, skips any
 %      input checking or debugging, no prints will be generated, and sets
 %      up code to maximize speed.
@@ -56,14 +68,16 @@ function [approachXYPsi, curveXYPsi, exitXYPsi, ...
 %      of the exit path used for parking
 %
 %      approachPathDistance: a 1x1 scalar denoting how far (or back) the
-%      vehicle must move before starting the turning maneuver
+%      vehicle must move before starting the turning maneuver. Negative:
+%      the vehicle backs up (only with flagAllowBackingUp)
 %
 %      changeInArcAngleInRadians: a 1x1 scalar denoting how much the angle of
-%      the vehicle must change
+%      the vehicle must change, from -pi to pi (the short way round)
 %
 %      exitPathDistance: a 1x1 scalar denoting how far (or back) the
 %      vehicle must move after the turning arc, to complete the
-%      parking
+%      parking. Negative: the vehicle backs up (only with
+%      flagAllowBackingUp)
 %
 %
 % DEPENDENCIES:
@@ -102,6 +116,18 @@ function [approachXYPsi, curveXYPsi, exitXYPsi, ...
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_parkingCalcEntryArcExitPaths
 %   % * Section titles and header as in the IVSG template; same code (W189)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_parkingCalcEntryArcExitPaths
+%   % * New optional input flagAllowBackingUp, just before figNum: the car may
+%   %   back up before or after the turn. Default no, and calls with six
+%   %   inputs work as before
+%   % * The errors for a goal that one turn cannot reach say that backing up
+%   %   would reach it
+%   % * A change of heading across 180 degrees is taken the short way round
+%   % * A goal with the start's heading gives a straight path, or a clear error
+%   %   (it gave NaN)
+%   % * No longer opens an empty figure when no plot is asked for (W198)
 
 % TO-DO:
 % - 2026_10_29 by Sean Brennan, sbrennan@psu.edu
@@ -112,9 +138,9 @@ function [approachXYPsi, curveXYPsi, exitXYPsi, ...
 % Check if flag_max_speed set. This occurs if the figNum variable input
 % argument (varargin) is given a number of -1, which is not a valid figure
 % number.
-MAX_NARGIN = 6; % The largest Number of argument inputs to the function
+MAX_NARGIN = 7; % The largest Number of argument inputs to the function
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if (nargin>=MAX_NARGIN-1 && isequal(varargin{end},-1))
     flag_do_debug = 0; % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -156,7 +182,7 @@ if 0==flag_max_speed
 	if flag_check_inputs
 
 		% Are there the right number of inputs?
-		narginchk(MAX_NARGIN-1,MAX_NARGIN);
+		narginchk(MAX_NARGIN-2,MAX_NARGIN);
 
         % Validate the inputs
         fcn_DebugTools_checkInputsToFunctions(standardParkingTurnPath, '3column_of_numbers',[2 3]);
@@ -171,10 +197,20 @@ if 0==flag_max_speed
 	end
 end
 
+% Does user want to allow backing up? (Only with seven inputs: with six, the
+% sixth is figNum)
+flagAllowBackingUp = false; % Default
+if MAX_NARGIN == nargin
+    temp = varargin{1};
+    if ~isempty(temp)
+        flagAllowBackingUp = logical(temp);
+    end
+end
+
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
 figNum = [];
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
+if (0==flag_max_speed) && (MAX_NARGIN-1 <= nargin)
     temp = varargin{end};
     if ~isempty(temp) % Did the user NOT give an empty figure number?
         figNum = temp; 
@@ -182,9 +218,7 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
     end
 end
 
-if isempty(figNum)
-	figNum = gcf;
-end
+% (No figure is opened when none is asked for)
 
 %% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -198,24 +232,66 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Calculate Slip-Angles
 
-%% Step 1: Find the x-axis intercept of the given pose
-[tDistance, uDistance] = fcn_VD_parkingXYPhiToTU(startingPointInXYphi, goalPointInXYphi, (-1));
+%% Step 1: Find how much the heading changes, and where the two lines cross
+% The change is taken the short way round: from 170 to -100 degrees the car
+% turns left by 90 degrees, not right by 270
 changeInArcAngleInRadians = goalPointInXYphi(1,3) - startingPointInXYphi(1,3);
-
-%% Step 2: Make sure this is in the feasible range
-
-% Look up t-value for this goalPhiInRadians value
-minimumTfeasible = interp1(standardParkingTurnPath(:,3),tDistancesEachAngle,abs(changeInArcAngleInRadians),'linear','extrap');
-
-% Look up U-value for this goalPhiInRadians value
-maximumUfeasible = interp1(standardParkingTurnPath(:,3),uDistancesEachAngle,abs(changeInArcAngleInRadians),'linear','extrap');
-
-if tDistance<minimumTfeasible
-	error('t-value is not feasible');
+if abs(changeInArcAngleInRadians) > pi
+	changeInArcAngleInRadians = atan2(sin(changeInArcAngleInRadians), cos(changeInArcAngleInRadians));
+end
+largestAngle = max(standardParkingTurnPath(:,3));
+if abs(changeInArcAngleInRadians) >= largestAngle
+	error('fcn_VD_parkingCalcEntryArcExitPaths:turnTooLarge', ...
+		'The heading must change by %.1f degrees, but the standard turn ends at %.1f degrees.', ...
+		abs(changeInArcAngleInRadians)*180/pi, largestAngle*180/pi);
 end
 
-if uDistance>maximumUfeasible
-	error('u-value is not feasible');
+flagSameHeading = abs(changeInArcAngleInRadians) < 1E-6;   % rad
+if flagSameHeading
+	% The two lines are parallel and never cross. Only a goal on the car's own
+	% line can be reached: by driving straight, with no turn
+	changeInArcAngleInRadians = 0;
+	startDirection = [cos(startingPointInXYphi(1,3)) sin(startingPointInXYphi(1,3))];
+	startToGoal = goalPointInXYphi(1,1:2) - startingPointInXYphi(1,1:2);
+	sidewaysDistance = startToGoal*[-startDirection(2); startDirection(1)];
+	if abs(sidewaysDistance) > 1E-4   % m
+		error('fcn_VD_parkingCalcEntryArcExitPaths:parallelGoal', ...
+			['The goal has the same heading as the start, but lies %.2f m to the side. ' ...
+			'One turn cannot reach it.'], abs(sidewaysDistance));
+	end
+	tDistance = startToGoal*startDirection';
+	uDistance = 0;
+	minimumTfeasible = 0;
+	maximumUfeasible = 0;
+else
+	[tDistance, uDistance] = fcn_VD_parkingXYPhiToTU(startingPointInXYphi, goalPointInXYphi, (-1));
+
+	% How far before and after the crossing the turn starts and ends. The
+	% tables hold NaN for no change of heading, where both distances are 0
+	tTable = tDistancesEachAngle;
+	uTable = uDistancesEachAngle;
+	isStraight = standardParkingTurnPath(:,3)==0;
+	tTable(isStraight) = 0;
+	uTable(isStraight) = 0;
+	minimumTfeasible = interp1(standardParkingTurnPath(:,3),tTable,abs(changeInArcAngleInRadians),'linear');
+	maximumUfeasible = interp1(standardParkingTurnPath(:,3),uTable,abs(changeInArcAngleInRadians),'linear');
+end
+
+%% Step 2: Make sure this is in the feasible range
+% Outside it, the car must back up: before the turn when it is already too near
+% the crossing, after the turn when the goal is too near the crossing
+if ~flagAllowBackingUp
+	if tDistance<minimumTfeasible
+		error('fcn_VD_parkingCalcEntryArcExitPaths:needsBackingUpBefore', ...
+			['t-value is not feasible: the turn would start %.2f m behind the car. Backing up ' ...
+			'before the turn would reach this goal: set flagAllowBackingUp to true.'], minimumTfeasible-tDistance);
+	end
+
+	if uDistance>maximumUfeasible
+		error('fcn_VD_parkingCalcEntryArcExitPaths:needsBackingUpAfter', ...
+			['u-value is not feasible: the turn would end %.2f m past the goal. Backing up ' ...
+			'after the turn would reach this goal: set flagAllowBackingUp to true.'], uDistance-maximumUfeasible);
+	end
 end
 
 %% Step 3: Calculate the "approach" distance, the "exit" distance, and the arc angle

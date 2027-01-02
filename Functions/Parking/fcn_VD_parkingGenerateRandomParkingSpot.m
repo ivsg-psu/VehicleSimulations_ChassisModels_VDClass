@@ -120,6 +120,10 @@ function [goalParkingPointInXYphi, approachXYPsi, curveXYPsi, exitXYPsi , approa
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_parkingGenerateRandomParkingSpot
 %   % * Section titles and header as in the IVSG template; same code (W189)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_parkingGenerateRandomParkingSpot
+%   % * No longer opens an empty figure when no plot is asked for (W198)
 
 % TO-DO:
 % - 2026_11_08 by Sean Brennan, sbrennan@psu.edu
@@ -250,9 +254,7 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
     end
 end
 
-if isempty(figNum)
-	figNum = gcf;
-end
+% (No figure is opened when none is asked for)
 
 %% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

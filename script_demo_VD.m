@@ -140,6 +140,12 @@
 %   % bend as the braking for the obstacle (B024)
 % - The demo of the vehicle's parameters now explains them in panels, and a
 %   % button on its last panel opens the window (W205)
+% - New demo, script_demo_VD_parking (W198): plan a path into a parking spot,
+%   % or through an intersection, with one turn
+% - The parking functions can plan to back up, before or after the turn:
+%   % fcn_VD_parkingCalcEntryArcExitPaths, input flagAllowBackingUp. Fixed in
+%   % them (B023): spots were drawn 5 cm too wide, and some spots that the
+%   % car can reach were refused
 %
 % TO-DO:
 %
@@ -362,6 +368,7 @@ demoList = {
 	'script_demo_VD_trackOneSetting', 'Drivers: Steering controller example 3: one controller setting drives a sharp lane change, animated and scored', 'about 45 s';
 	'script_demo_VD_tuneLookAhead', 'Drivers: Steering controller example 4: tune the look-ahead controller: the trade-off plane and its Pareto front', 'about 35 s';
 	'script_demo_VD_steeringControllerWithDynamics', 'Drivers: Steering controller example 5: tune the driver with actuator dynamics and tire relaxation in the loop', 'about 1 min 15 s';
+	'script_demo_VD_parking', 'Drivers: Steering controller example 6: park with one turn, or drive through an intersection', 'about 1 min 10 s';
 	'script_demo_VD_speedControl', 'Drivers: Speed control from rest, and back to rest', 'about 35 s';
 	'script_demo_VD_speedPlanner', 'Drivers: Plan a safe speed: a bend, an obstacle, and a test track', 'about 30 s';
 	'script_demo_VD_brakeAndSwerve', 'Drivers: Braking and swerving with st5dof and dt7dof', 'about 35 s';

@@ -23,14 +23,15 @@ function [approachXYPsi, curveXYPsi, exitXYPsi, hPlots] = fcn_VD_parkingPlotSolu
 %      [m m rad]
 %
 %      approachPathDistance: a 1x1 scalar denoting how far (or back) the
-%      vehicle must move before starting the turning maneuver
+%      vehicle must move before starting the turning maneuver. Negative:
+%      the vehicle backs up
 %
 %      endOfArcAngleInRadians: a 1x1 scalar denoting how much the angle of
 %      the vehicle must change
 %
 %      exitPathDistance: a 1x1 scalar denoting how far (or back) the
 %      vehicle must move after the turning arc, to complete the
-%      parking
+%      parking. Negative: the vehicle backs up
 %
 %      (OPTIONAL INPUTS)
 %
@@ -87,6 +88,12 @@ function [approachXYPsi, curveXYPsi, exitXYPsi, hPlots] = fcn_VD_parkingPlotSolu
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_parkingPlotSolution
 %   % * Section titles and header as in the IVSG template; same code (W189)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_parkingPlotSolution
+%   % * Header: negative distances mean that the vehicle backs up (the code
+%   %   already worked that way)
+%   % * No longer opens an empty figure when no plot is asked for (W198)
 
 % TO-DO:
 % - 2026_10_22 by Sean Brennan, sbrennan@psu.edu
@@ -171,9 +178,7 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
     end
 end
 
-if isempty(figNum)
-	figNum = gcf;
-end
+% (No figure is opened when none is asked for)
 
 %% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

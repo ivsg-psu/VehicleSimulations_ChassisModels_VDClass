@@ -18,6 +18,11 @@ function [h_fig, xyPlottingPoints] = fcn_VD_parkingPlotParkingSpot(vehicleParame
 %            vehicleParameters(1).b          = 1.5621; % distance from rear axle to CG, in meters
 %            vehicleParameters(1).Caf        = 77500;  % Cornering stiffness of front axle, N/rad;
 %            vehicleParameters(1).Car	     = 116250; % Cornering stiffness of rear axle, N/rad;
+%          Only a and b are needed. Optional:
+%            L: wheelbase, in meters. Default is a + b.
+%            DistancesFrontOverhang: front axle to the front bumper, in meters.
+%              If given, the front line is 0.5 m ahead of the bumper;
+%              if not, 0.5 m ahead of the front axle.
 %
 %      vehicleGlobalStates: a 1x3 vector denoting the [X, Y, yaw] positions
 %      respectively, in units of [m m rad]
@@ -66,6 +71,15 @@ function [h_fig, xyPlottingPoints] = fcn_VD_parkingPlotParkingSpot(vehicleParame
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_parkingPlotParkingSpot
 %   % * Section titles and header as in the IVSG template; same code (W189)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_parkingPlotParkingSpot
+%   % * The spot is 9 feet wide: 2.743 m (3.218 feet to a meter was a typing
+%   %   error, and gave 2.797 m)
+%   % * With the front overhang given, the front line is 0.5 m ahead of the
+%   %   car's nose, so the whole car stands inside the spot
+%   % * A wheelbase L that is given is used (isfield's inputs were swapped)
+%   % * No longer opens an empty figure when no plot is asked for (W198)
 
 % TO-DO:
 % - 2026_10_30 by Sean Brennan, sbrennan@psu.edu
@@ -151,9 +165,7 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
     end
 end
 
-if isempty(figNum)
-	figNum = gcf;
-end
+% (No figure is opened when none is asked for)
 
 %% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -170,7 +182,7 @@ end
 
 h_fig = cell(1,1);
 
-if ~isfield('L',vehicleParameters)
+if ~isfield(vehicleParameters,'L')
 	vehicleParameters.L = vehicleParameters.a + vehicleParameters.b;
 end
 
@@ -181,6 +193,9 @@ yawAngle = vehicleGlobalStates(3);
 % Calculate the vehicle longitudinal axis
 angleRad = yawAngle;
 frontGapDistance = 0.5; % Meters, this is the distance from the front axle to the stripe
+if isfield(vehicleParameters,'DistancesFrontOverhang')
+	frontGapDistance = frontGapDistance + vehicleParameters.DistancesFrontOverhang; % The nose is ahead of the axle
+end
 rotation = [cos(angleRad) sin(angleRad); -sin(angleRad) cos(angleRad)];
 if flagPlotFromRear
 	offsetVehicle = [0 0; vehicleParameters.L 0]*rotation + [X*ones(2,1) Y*ones(2,1)] ;
@@ -193,10 +208,10 @@ end
 
 % A standard commercial parking space in the United States is 9 feet
 % (108 inches) wide and 18 feet long. There's 3.281 feet in a meter
-parkingWidth = 9/3.218;
+parkingWidth = 9/3.281;
 parkingLength = 18/3.281;
 
-unitXvector = (offsetVehicle(2,:)-offsetVehicle(1,:))./vehicleParameters.L;
+unitXvector = [cos(angleRad) sin(angleRad)];
 unitYvector = unitXvector*[0 1; -1 0];
 
 

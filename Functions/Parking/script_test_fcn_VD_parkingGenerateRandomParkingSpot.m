@@ -25,6 +25,11 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_parkingGenerateRandomParkingSpot
 %   % * Section titles and header as in the IVSG template; same code (W189)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_parkingGenerateRandomParkingSpot
+%   % * New cases (W198):
+%   %   BUG 90002: no empty figure
 
 % TO-DO:
 %
@@ -477,6 +482,13 @@ goalParkingPointInXYphi = fcn_VD_parkingGenerateRandomParkingSpot(...
 	standardParkingTurnPath, tDistancesEachAngle, uDistancesEachAngle, [0 0 0], 0, [0 10 45*pi/180 90*pi/180 0 10], 0, []);
 assert(isequal(size(goalParkingPointInXYphi), [1 3]));
 assert(numel(findall(groot, 'Type', 'figure')) == figuresBefore);   % no figure number: no plot
+
+%% BUG 90002: no empty figure when no plot is asked for
+load(fullfile(pwd,'Data','parkingData.mat'),'standardParkingTurnPath','tDistancesEachAngle','uDistancesEachAngle');
+figuresBefore = numel(findall(groot,'Type','figure'));
+fcn_VD_parkingGenerateRandomParkingSpot(standardParkingTurnPath, tDistancesEachAngle, uDistancesEachAngle, [0 0 0], [], [], [], -1);
+fcn_VD_parkingGenerateRandomParkingSpot(standardParkingTurnPath, tDistancesEachAngle, uDistancesEachAngle, [0 0 0], [], [], [], []);
+assert(numel(findall(groot,'Type','figure')) == figuresBefore);
 
 %% Fail conditions
 if 1==0

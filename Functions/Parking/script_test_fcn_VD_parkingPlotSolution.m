@@ -24,6 +24,11 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_parkingPlotSolution
 %   % * Section titles and header as in the IVSG template; same code (W189)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_parkingPlotSolution
+%   % * New cases (W198):
+%   %   BUG 90001 and 90002: negative distances, backing up; no empty figure
 
 % TO-DO:
 %
@@ -573,7 +578,20 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG
+%% BUG 90001: negative distances mean that the vehicle backs up
+load(fullfile(pwd,'Data','parkingData.mat'),'standardParkingTurnPath','tDistancesEachAngle','uDistancesEachAngle');
+[approachXYPsi, curveXYPsi, exitXYPsi] = fcn_VD_parkingPlotSolution(standardParkingTurnPath, [1 2 0], -3, pi/2, -4, [], -1);
+assert(max(abs(approachXYPsi(1,:) - [4 2 0])) < 1E-9);                    % starts 3 m ahead of the turn
+assert(max(abs(approachXYPsi(2,:) - curveXYPsi(1,:))) < 1E-9);
+assert(max(abs(exitXYPsi(2,:) - (curveXYPsi(end,:) - [0 4 0]))) < 1E-9);  % ends 4 m behind the end of the turn
+
+%% BUG 90002: no empty figure when no plot is asked for
+load(fullfile(pwd,'Data','parkingData.mat'),'standardParkingTurnPath','tDistancesEachAngle','uDistancesEachAngle');
+figuresBefore = numel(findall(groot,'Type','figure'));
+fcn_VD_parkingPlotSolution(standardParkingTurnPath, [0 0 0], 1, pi/2, 1, [], -1);
+fcn_VD_parkingPlotSolution(standardParkingTurnPath, [0 0 0], 1, pi/2, 1, [], []);
+assert(numel(findall(groot,'Type','figure')) == figuresBefore);
+
 
 %% Fail conditions
 if 1==0

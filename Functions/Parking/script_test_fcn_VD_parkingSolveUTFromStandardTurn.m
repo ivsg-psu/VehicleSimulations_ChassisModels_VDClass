@@ -20,6 +20,11 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_parkingSolveUTFromStandardTurn
 %   % * Section titles and header as in the IVSG template; same code (W189)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_parkingSolveUTFromStandardTurn
+%   % * New cases (W198):
+%   %   BUG 90001: no empty figure
 
 % TO-DO:
 %
@@ -278,7 +283,13 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG
+%% BUG 90001: no empty figure when no plot is asked for
+load(fullfile(pwd,'Data','parkingData.mat'),'standardParkingTurnPath','tDistancesEachAngle','uDistancesEachAngle');
+figuresBefore = numel(findall(groot,'Type','figure'));
+fcn_VD_parkingSolveUTFromStandardTurn(standardParkingTurnPath, -1);
+fcn_VD_parkingSolveUTFromStandardTurn(standardParkingTurnPath, []);
+assert(numel(findall(groot,'Type','figure')) == figuresBefore);
+
 
 %% Fail conditions
 if 1==0

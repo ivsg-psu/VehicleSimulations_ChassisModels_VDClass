@@ -20,6 +20,12 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_VD_parkingPlotParkingSpot
 %   % * Two cases no longer share one figure number (W189)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_VD_parkingPlotParkingSpot
+%   % * New cases (W198):
+%   %   BUG 90001 to 90004: the spot is 9 feet wide; the whole car stands in it;
+%   %     a wheelbase that is given is used; no empty figure
 
 % TO-DO:
 %
@@ -375,7 +381,38 @@ assert(~any(figHandles==figNum));
 
 % close all;
 
-%% BUG
+%% BUG 90001: the spot is 9 feet wide and 18 feet long
+vehicleParameters = struct('a', 1.07, 'b', 1.63);
+[~, spotPoints] = fcn_VD_parkingPlotParkingSpot(vehicleParameters, [0 0 0], true, -1);
+% rows 4 and 5: right line, rear then front; 7 and 8: left line
+assert(abs(spotPoints(7,2) - spotPoints(4,2) - 9*0.3048) < 1E-3);
+assert(abs(spotPoints(5,1) - spotPoints(4,1) - 18*0.3048) < 1E-3);
+assert(abs(spotPoints(5,1) - (2.7 + 0.5)) < 1E-9);      % no overhang given: 0.5 m ahead of the front axle, as before
+
+%% BUG 90002: with the front overhang given, the whole car stands in the spot
+load(fullfile(pwd,'Data','vehicleParameters_2013ToyotaPriusFour.mat'),'vehicleParameters');
+prius = vehicleParameters;
+spotVehicle = struct('a', prius.DistancesWheelbase - prius.DistancesCGFromRearAxle, 'b', prius.DistancesCGFromRearAxle, ...
+	'DistancesFrontOverhang', prius.DistancesFrontOverhang);
+[~, spotPoints] = fcn_VD_parkingPlotParkingSpot(spotVehicle, [0 0 0], true, -1);
+noseToLine = spotPoints(5,1) - (prius.DistancesWheelbase + prius.DistancesFrontOverhang);
+tailToEnd = -prius.DistancesRearOverhang - spotPoints(4,1);
+assert(abs(noseToLine - 0.5) < 1E-9);
+assert(tailToEnd > 0.4);
+clear vehicleParameters
+
+%% BUG 90003: a wheelbase that is given is used
+vehicleParameters = struct('a', 1, 'b', 1, 'L', 3);    % L differs from a + b on purpose
+[~, spotPoints] = fcn_VD_parkingPlotParkingSpot(vehicleParameters, [0 0 0], true, -1);
+assert(abs(spotPoints(5,1) - 3.5) < 1E-9);
+assert(abs(spotPoints(5,1) - spotPoints(4,1) - 18/3.281) < 1E-9);
+
+%% BUG 90004: no empty figure when no plot is asked for
+figuresBefore = numel(findall(groot,'Type','figure'));
+fcn_VD_parkingPlotParkingSpot(struct('a', 1, 'b', 1), [0 0 0], true, -1);
+fcn_VD_parkingPlotParkingSpot(struct('a', 1, 'b', 1), [0 0 0], true, []);
+assert(numel(findall(groot,'Type','figure')) == figuresBefore);
+
 
 %% Fail conditions
 if 1==0

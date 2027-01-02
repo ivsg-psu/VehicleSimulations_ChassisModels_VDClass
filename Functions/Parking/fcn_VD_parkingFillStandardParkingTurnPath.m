@@ -72,6 +72,13 @@ function [standardParkingTurnPath, tDistancesEachAngle, uDistancesEachAngle] = .
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_VD_parkingFillStandardParkingTurnPath
 %   % * Section titles and header as in the IVSG template; same code (W189)
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_VD_parkingFillStandardParkingTurnPath
+%   % * Makes the turn when Data/parkingData.mat is missing (it stopped, as the
+%   %   vehicle and the radius were not defined), and saves it only if there is
+%   %   a Data folder
+%   % * No longer opens an empty figure when no plot is asked for (W198)
 
 % TO-DO:
 % - 2026_10_30 by Sean Brennan, sbrennan@psu.edu
@@ -150,9 +157,7 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
     end
 end
 
-if isempty(figNum)
-	figNum = gcf;
-end
+% (No figure is opened when none is asked for)
 
 %% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -170,13 +175,19 @@ if 1==1 && exist(dataFileName,'file')
 	load(dataFileName,'standardParkingTurnPath','tDistancesEachAngle','uDistancesEachAngle'); 
 else
 
-	standard_parking_steering_amplitude_degrees = 20; % 2 degrees of steering amplitude for input sinewave
+	vehicleParameters.U = 2;     % m/s; the shape of the turn does not depend on it
+	vehicleParameters.L = 2.700; % m, the wheelbase of a 2013 Prius
+
+	% Most vehicles can steer to about 25 degrees at the road wheels. The turn
+	% uses 20, so that 5 degrees are left for a controller that tracks the path
+	standard_parking_steering_amplitude_degrees = 20;
 	standard_parking_steering_amplitude_radians = standard_parking_steering_amplitude_degrees*pi/180;
 
 	% Set the simulation time/state arguments
 	initialStates = [0 0 0]; % [X Y phi] in [m],[m],[rad]
 	deltaT = 0.01; % Units are [sec]
 	startTime = 0;
+	predictedTurnRadius = vehicleParameters.L/tan(standard_parking_steering_amplitude_radians); % m, of the rear axle
 	arcLength = 170*pi/180*predictedTurnRadius;
 	endTime = arcLength/vehicleParameters.U;
 	timeInterval = [startTime endTime];  % Units are [sec]
@@ -185,17 +196,18 @@ else
 	inputsVsTime = [simulationTimes standard_parking_steering_amplitude_radians*ones(length(simulationTimes(:,1)),1)]; % [times steering angles]
 
     % Call a function to generate a standard parking path
-	
-	figure(figNum);clf;
+
 	[standardParkingTurnPath, ~, ~] = ...
 		fcn_VD_kinematicBicycleRK4(initialStates, deltaT, ...
-		timeInterval, inputsVsTime, vehicleParameters, (figNum));
+		timeInterval, inputsVsTime, vehicleParameters, (-1));
 
 	% Call a function to convert the standard path into t- and u-distances
 	[tDistancesEachAngle, uDistancesEachAngle] = fcn_VD_parkingSolveUTFromStandardTurn(...
 		standardParkingTurnPath, (-1));
 
-	save(dataFileName,'standardParkingTurnPath','tDistancesEachAngle','uDistancesEachAngle');
+	if exist(fileparts(dataFileName),'dir')
+		save(dataFileName,'standardParkingTurnPath','tDistancesEachAngle','uDistancesEachAngle');
+	end
 
 end
 

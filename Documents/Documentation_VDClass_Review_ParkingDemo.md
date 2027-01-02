@@ -2,6 +2,8 @@
 
 ## Review now
 
+**Nothing to review here any more.** The demo is built, as `DemoScripts/script_demo_VD_parking.m`, with Sean's changes. Its page, `Documentation_VD_DemoExplanation_parking.md`, replaces this one. The mock-up below is kept as the record of how it came about. Its numbers are from before the parking spot's width was corrected. Sean's answers to Q464, Q465 and Q466 are in the change log.
+
 This mock-up shows a new demo of the library's parking functions. They find a path of three parts into a spot: straight (approach), one turn, straight (exit). Sean judges the story, panel by panel, and answers three questions:
 
 1. **Q464: Should the car drive the path in the demo (panel 6)?**
@@ -119,8 +121,16 @@ What was not checked:
 
 ## Open questions
 
-- Q464, Q465 and Q466, at the top.
+- None. Q464, Q465 and Q466 are answered: see the change log.
 
 ## Change log
 
+- 2027-01-01, Claude: built, with the changes below
+- 2027-01-01 10:28 PM, Sean's answers and review:
+  - **Q464** (should the car drive the path in the demo?): A, yes.
+  - **Q465** (the functions do not check whether the area swept by the car's outline hits objects around it; what should be done?): A, "the demo should check for this swept-area collision". Growing the objects by the car's size would be too careful for parking, as the car's heading changes a lot: "swept-area tests are a good approach".
+  - **Q466** (should the library offer tighter turns?): none added. "Most vehicles can steer up to about 25 degrees of road wheel angle. The planned radii were kept at 20 degrees because, to track a trajectory, the steering system cannot be up against a limit stop."
+  - **Panel 5:** show also what backing up reaches, before the turn and after it. Backing up becomes an optional input of the function.
+  - **Panel 6:** the right plot was not clear. Build it up in an animation, one angle after another, each in its own color.
+  - **New panel:** the same maneuvers at a low-speed intersection, for example a T-intersection.
 - 2027-01-01, Claude: first mock-up (scratch `claudeRun_W198_mock.m`)

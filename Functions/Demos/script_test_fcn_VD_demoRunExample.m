@@ -157,7 +157,7 @@
 %   %   number, and each axis label gives its unit in square brackets (W189)
 %   % * The demos play without their waiting times (fcn_INTERNAL_playDemo)
 %   % * TEST case 20038: the vehicle's parameters, now in panels (W205); TEST
-%   %   case 20039: the speed planner demo (W204)
+%   %   case 20039: the speed planner demo (W204); TEST case 20040: parking (W198)
 
 % TO-DO:
 %
@@ -245,7 +245,7 @@ end
 for builtName = ["modelLadder" "workflowOpenLoop" "workflowClosedLoop" "rk4VsSimulink" "maneuvers" "tires" "assessment" "trackOneSetting" "tuneLookAhead" "brakeAndSwerve" ...
 		"lowFrictionPatch" "maneuverEnvelopes" "lastChance" "vehicleParameters" "plotting" "workZoneGravel" "osmRouteDrive" ...
 		"steeringActuatorDynamics" "tireRelaxation" "ABS" "frictionFromMoment" "steeringControllerWithDynamics" "lastMomentSwerve" "severalObjects" "quarterCar" "vehicleDrawings" "roadSurfaces" ...
-		"halfCarPitch" "halfCarRoll" "dt14dofSuspension" "antiRollBar" "swingArmPitch" "rollAxis" "speedControl" "speedPlanner"]
+		"halfCarPitch" "halfCarRoll" "dt14dofSuspension" "antiRollBar" "swingArmPitch" "rollAxis" "speedControl" "speedPlanner" "parking"]
 	assert(any(strcmp(names, builtName)));
 end
 
@@ -1383,6 +1383,31 @@ assert(abs(evalin('base', 'latePlan.HitSpeed') - 11.62) < 0.05);                
 % The test track: clockwise takes longer, since its turn takes more friction
 assert(max(abs(reshape(evalin('base', 'trackDistances'), 1, []) - [38.9 43.7])) < 0.1);   % m
 assert(max(abs(reshape(evalin('base', 'mostTurning'), 1, []) - [0.33 0.67])) < 0.01);
+
+%% TEST case: the parking demo runs, and shows what its texts say
+figNum = 20040;
+titleString = sprintf('TEST case: the parking demo runs, and shows what its texts say (W198)');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+fcn_INTERNAL_runComputedAgain('parking');
+fcn_INTERNAL_assertSolidLines('parking');
+assert(numel(findall(groot, 'Type', 'figure')) == 1);
+close all
+% One path: the turn's radius is wheelbase/tan(20 deg), and the corner lies 12 m
+% ahead of the car and 10 m before the spot
+radiusByHand = 2.70/tan(20*pi/180);                                                         % m
+assert(abs(evalin('base', 'turnRadius') - radiusByHand) < 0.01);
+assert(abs(evalin('base', 'approachDistance') - (12 - radiusByHand)) < 0.01);
+assert(abs(evalin('base', 'exitDistance') - (10 - radiusByHand)) < 0.01);
+% Backing up: before the turn for one spot, after it for the other
+assert(evalin('base', 'reachPaths(1,2).ApproachDistance') < -3 && evalin('base', 'reachPaths(1,3).ExitDistance') < -3);
+% The drive stays near its path, clear of the parked cars, and below 25 deg of steering
+assert(evalin('base', 'largestOffset') < 0.04 && evalin('base', 'driveClosest') > 0.35);       % m
+assert(evalin('base', 'largestSteering') < 25);                                             % deg
+% Angled spots need less aisle, but never less than the car's width
+aislesHere = evalin('base', 'aislesNeeded');                                                % m, 90, 60 and 45 deg
+assert(all(diff(aislesHere) < 0) && all(aislesHere > 1.745));
+assert(all(evalin('base', 'crossingMargins') > 0));   % every way through the intersection stays in its lanes
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
